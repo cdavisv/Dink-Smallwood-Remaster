@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One Unreal step per call, at most TWO at a time on this machine (v5, 25 Nov 2026; v2 15 Nov, v3 GPU lock 16 Nov, v4 Oops guard 19 Nov).
+# One Unreal step per call, at most TWO at a time on this machine (v6 memory guard 30 Nov 2026; v5, 25 Nov 2026; v2 15 Nov, v3 GPU lock 16 Nov, v4 Oops guard 19 Nov).
 # Usage: unreal_turn.sh <command> [args...]   (ONE Unreal step: a build, an import, a test run, a capture, a package)
 #        unreal_turn.sh --status              (print the queue, the locks and the Unreal processes this script counts)
 # Installed copy: DinkRemasterUE/Saved/Gate2Coord/unreal_turn.sh (git-ignored); source: tools/coord/unreal_turn.sh.
@@ -73,7 +73,17 @@ isgpu=1; case "$*" in *build.sh*|*package.sh*|*UnrealBuildTool*|*RunUAT*|*Build.
 case "$1" in test.sh|./test.sh) isgpu=0;; esac
 [ -n "$DINK_GPU" ] && isgpu=$DINK_GPU
 [ $excl = 1 ] && isgpu=1   # an exclusive step also keeps every rendered step (and gpu_turn.sh) out
-run(){ dequeue; if [ "$isgpu" = 1 ]; then exec 7>"$GPULOCK"; flock 7; fi; "$@" 7>&- 8>&- 9>&-; rc=$?; exec 9>&- 8>&- 7>&- 2>/dev/null; exit $rc; }
+# MEMORY GUARD (30 Nov, v6): a rendered or exclusive step starts only with >= DINK_TURN_MIN_GB (default 10) of MemAvailable,
+# whatever holds the memory (Claude sessions, Blender and python are not counted as Unreal processes). On 30 Nov 14:04 a
+# packaged game died with the A181 render-thread hang right after the kernel's "page allocation failure" in its thread,
+# when another process had taken the machine down to 1.1 GB. It waits up to DINK_TURN_MEM_WAIT seconds (default 1800)
+# with its locks held (the next GPU step needs the memory too), then refuses with exit 98 and a line in the Master log.
+memwait(){ local need=${DINK_TURN_MIN_GB:-10} w=0 a
+  while a=$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo); [ "$a" -lt "$need" ]; do
+    [ $w -ge "${DINK_TURN_MEM_WAIT:-1800}" ] && { echo "- $(date '+%d %b %Y, %H:%M') (unreal_turn v6 memory guard): step refused, MemAvailable $a GB < $need GB after ${w}s: $(echo "$*" | cut -c1-80)" >> "$COORD/COMMON_RULES.md"; echo "unreal_turn: MemAvailable $a GB < $need GB after ${w}s; step refused" >&2; return 1; }
+    [ $w = 0 ] && echo "unreal_turn: waiting for $need GB available (now $a GB)" >&2
+    sleep 10; w=$((w + 10)); done; }
+run(){ dequeue; if [ "$isgpu" = 1 ]; then exec 7>"$GPULOCK"; flock 7; memwait "$@" || exit 98; fi; "$@" 7>&- 8>&- 9>&-; rc=$?; exec 9>&- 8>&- 7>&- 2>/dev/null; exit $rc; }
 exec 9>"$LOCK"
 exec 8>"$LOCK2"
 enqueue; trap dequeue EXIT
