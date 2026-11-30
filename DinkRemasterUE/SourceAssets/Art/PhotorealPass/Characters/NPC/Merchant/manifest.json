@@ -13,7 +13,7 @@
  "dimensions_m": [
   1.100469946861267,
   0.44223615527153015,
-  1.8076852560043335
+  1.8221582174301147
  ],
  "bone_count": 89,
  "root_bone": "root",
@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Merchant_Photoreal_LOD0",
-   "triangles": 31242,
-   "vertices": 21110,
+   "triangles": 32002,
+   "vertices": 21511,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD1",
-   "triangles": 19826,
-   "vertices": 15384,
+   "triangles": 20246,
+   "vertices": 15609,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD2",
-   "triangles": 14684,
-   "vertices": 12236,
+   "triangles": 14904,
+   "vertices": 12357,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD3",
-   "triangles": 9923,
-   "vertices": 7962,
+   "triangles": 10031,
+   "vertices": 8023,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 31242,
+ "lod0_triangles": 32002,
  "material_slots": [
   "MI_Merchant_PR_Skin",
   "MI_Merchant_PR_Eyes",
@@ -103,7 +103,7 @@
     "N": "../../../Unclaimed/npc_merchant_blue/Merchant/T_Merchant_PR_Outfit_N.png",
     "ORM": "../../../Unclaimed/npc_merchant_blue/Merchant/T_Merchant_PR_Outfit_ORM.png"
    },
-   "shading": "default lit, metallic from ORM.B (buckles)"
+   "shading": "default lit, MASKED by BC.a (a colour map without alpha shows everything), two-sided: boots, pouch and the cap; a bare-headed twin sets alpha 0 outside the boots and the pouch"
   }
  },
  "placement_scale": 0.932,
@@ -122,27 +122,27 @@
   [
    "warning",
    "NON_MANIFOLD",
-   "9030 non-manifold edges (9030 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9070 non-manifold edges (9070 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "8994 non-manifold edges (8994 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9022 non-manifold edges (9022 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "8112 non-manifold edges (8112 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "8132 non-manifold edges (8132 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "5075 non-manifold edges (5075 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "5087 non-manifold edges (5087 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (268.1 % of UV area, 4052 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (267.6 % of UV area, 4052 triangles); class character_hero needs unique UVs"
   ],
   [
    "info",
@@ -213,7 +213,7 @@
  "known_weaknesses": [
   "The coat, the mantle, the belt with its pouch, the trousers and the boots are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.",
   "The mantle is plain dark cloth; the 1997 pictures show fur on the shoulders.",
-  "The 1997 twins in blue, green and purple wear a cap of the coat's colour; these go bare-headed with brown hair.",
+  "The cap of the blue, green and purple figures (townsfolk_cap.py) is a smooth soft shape drawn over the hull of head and hair, rigid on the head bone, its cloth a disc of the coat's skirt: no seams, no folds of its own. The red twin hides it by the alpha of his Gear map.",
   "The face is sculpted with the kit's face operations (cfg/head.json): a townsman of no particular likeness."
  ]
 }

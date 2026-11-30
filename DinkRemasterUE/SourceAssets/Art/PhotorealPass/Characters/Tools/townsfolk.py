@@ -61,9 +61,15 @@ TOWNSFOLK = {
         # sets the hat of the source on the grown head: `hat` = lowest z of the hat in the port, its scale, and where the
         # centre of its brim goes (x, y, z on the rig); hair inside the hat is cut away.
         head_scale=1.5, hat=dict(z0=1.68, scale=1.2, to=(0.0, -0.040, 1.805), tilt=-6.0),
+        # The 1997 gnome is squat: a barrel of a body, thick short limbs, big hands. On the man's skeleton the height is given;
+        # townsfolk_grow.py makes him stout instead (`girth`): trunk bones (sideways, front to back), limbs about their axis,
+        # hands as a whole, feet in length and width.
+        girth=dict(trunk={'pelvis': (1.25, 1.34), 'spine_01': (1.30, 1.44), 'spine_02': (1.30, 1.46), 'spine_03': (1.28, 1.42), 'spine_04': (1.22, 1.28), 'spine_05': (1.12, 1.12),
+                          'clavicle_l': (1.10, 1.08), 'clavicle_r': (1.10, 1.08)},
+                   limbs={'thigh': 1.36, 'calf': 1.34, 'upperarm': 1.32, 'lowerarm': 1.32}, hands=1.50, feet=1.25, hem=dict(z0=0.98, z1=0.45, drop=0.13)),
         what='the gnome of pictures 561-569 (people/gnome/purple): pointed hat with stars, grey beard to the belt, yellow sleeves',
         weak=['The tunic, the belt, the boots and the hat are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.',
-              'His hands are the hero\'s at the rig\'s size: after the placement they are half a man\'s, where the 1997 gnome has large hands.',
+              'He is as tall on the rig as a man and brought down by the placement; the squat build of 1997 is girth on the man\'s skeleton (townsfolk_grow.py `girth`): a stout trunk, thick limbs and large hands, but legs of a man\'s proportion, not the short legs of the pictures.',
               'Hair and beard are cards rigid on the head bone: the beard does not swing and a deep nod carries it into the belly.',
               'The hat is rigid on the head bone; its point does not sway.',
               'The face is sculpted with the kit\'s face operations (cfg/head.json): an old gnome of no particular likeness.']),
@@ -73,9 +79,13 @@ TOWNSFOLK = {
     'Merchant': dict(
         body='port', src=('npc_merchant_blue/Merchant', 'Merchant_PR'), families=['npc_merchant_blue'], animation_set='NpcM', placement_scale=0.932, iris='84,66,44', eye_seed=37,
         gear=[(-0.24, 0.24, -0.25, 0.13, -0.02, 0.42)],
+        # The soft round cap of the blue, green and purple pictures (townsfolk_cap.py): the hull of head and hair above a rim plane
+        # (z = rim[0] + rim[1] * y on the rig; the face is at y < 0), its cloth a disc of the coat's skirt in the atlas (`uv`: centre
+        # u, v and radius). The red twin is bare-headed: his Gear colour map hides it (npc_variants.py, the Gear slot is masked).
+        cap=dict(centre=(0.0, -0.005, 1.700), rim=(1.7365, -0.196), uv=(0.36, 0.705, 0.088), margin=0.006, puff=0.006, band=0.005, top=0.008),
         what='the merchant of pictures 371-379 (people/merchant/blue): belted coat to the knee, a mantle on the shoulders, tall boots',
         weak=['The coat, the mantle, the belt with its pouch, the trousers and the boots are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.',
               'The mantle is plain dark cloth; the 1997 pictures show fur on the shoulders.',
-              'The 1997 twins in blue, green and purple wear a cap of the coat\'s colour; these go bare-headed with brown hair.',
+              'The cap of the blue, green and purple figures (townsfolk_cap.py) is a smooth soft shape drawn over the hull of head and hair, rigid on the head bone, its cloth a disc of the coat\'s skirt: no seams, no folds of its own. The red twin hides it by the alpha of his Gear map.',
               'The face is sculpted with the kit\'s face operations (cfg/head.json): a townsman of no particular likeness.']),
 }

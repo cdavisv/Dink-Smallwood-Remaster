@@ -576,6 +576,8 @@ HAIR_LOOK = {
     'Milder': {'tint': (0.85, 0.8, 0.75), 'scalars': {'RootShade': 0.95, 'DepthShade': 0.9, 'Scatter': 0.45, 'Specular': 0.3, 'StrandVariation': 0.12, 'BrowGain': 1.5}},
     # the maidens' long yellow hair (hair_styles.py 'Maiden'); the twins set their own Tint (npc_variants.py MAIDEN_HAIR)
     'Maiden': {'tint': (1.25, 1.12, 0.85), 'scalars': {'BrowScatter': 0.7, 'RootShade': 1.0, 'TipLight': 1.0, 'Scatter': 0.7, 'StrandVariation': 0.12, 'DepthShade': 0.8, 'Specular': 0.25, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 1.0}},
+    # the girl is the maiden made a child (girl_build.py): the same atlas, the same look
+    'Girl': {'tint': (1.25, 1.12, 0.85), 'scalars': {'BrowScatter': 0.7, 'RootShade': 1.0, 'TipLight': 1.0, 'Scatter': 0.7, 'StrandVariation': 0.12, 'DepthShade': 0.8, 'Specular': 0.25, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 1.0}},
     # Seth's own atlas (hair_styles.py 'Seth'): the dark brown crest of his 1997 pictures
     'Seth': {'tint': (2.3, 1.55, 1.05), 'scalars': {'Scatter': 0.5, 'BrowGain': 1.4, 'RootShade': 0.9, 'DepthShade': 0.7, 'Specular': 0.2, 'RoughnessScale': 1.3}},      # a neutral tint read as grey hair under the dim sky of SCR_086
     # the countryman's dark hair going grey (hair_styles.py 'Peasant'); the tint follows Seth's dark atlas and has NOT been calibrated in the running game yet
@@ -1376,7 +1378,7 @@ if 'npcs' in ONLY:
             change = row['materials'].get(slot_key)
             if not change:
                 continue
-            masked = 'Hair' in slot_key
+            masked = 'Hair' in slot_key or bool(change.get('masked'))      # 'masked': the twin's colour map carries alpha (the bare-headed merchant's Gear map hides the cap)
             tex = {role: import_texture(NPC / rel, folder + '/Textures', 'BCA' if (role == 'BC' and masked) else role)
                    for role, rel in change.get('textures', {}).items()}
             mi = instance(folder, 'MI_' + variant + '_PR_' + slot_key.split('_PR_')[-1], slot.get_editor_property('material_interface'), tex, change.get('scalars'))

@@ -88,6 +88,15 @@ for name, src, colour, gain, base, slot, what in (
                       'families': ['npc_knight_red', 'npc_knight_red_attacking'] if name == 'KnightRed' else ['npc_merchant_green'] if name == 'MerchantGreen' else [],
                       'materials': {f'MI_{base}_PR_{slot}': {'textures': {'BC': f'{name}/Textures/{out.name}'}}}}
     if base == 'Merchant': variants[name]['materials']['MI_Merchant_PR_Gear'] = {'textures': {'BC': f'{name}/Textures/{out.name}'}}      # his boots and pouch show the same map through the Gear slot
+    if name == 'MerchantRed':
+        # 1997: the man in red (341-349) is bare-headed, the others wear a cap of the coat's colour (townsfolk_cap.py: faces of the
+        # Gear slot that show a disc of the coat's cloth). His Gear map is his outfit map with alpha 0 everywhere but on the boots
+        # and the pouch (NPC/Merchant/cfg/gear_uv.json, merchant_outfit.py); the Gear material is masked.
+        from PIL import ImageDraw, ImageFilter
+        rgb = Image.open(out).convert('RGB'); S = rgb.size[0]; keep = Image.new('L', (S, S), 0); d = ImageDraw.Draw(keep)
+        for poly in json.loads((NPC / 'Merchant/cfg/gear_uv.json').read_text()): d.polygon([(u * S, (1 - v) * S) for u, v in poly], fill=255, outline=255)
+        gear = out.with_name(f'T_{name}_PR_Gear_BC.png'); rgb.putalpha(keep.filter(ImageFilter.MaxFilter(9))); rgb.save(gear, optimize=True)
+        variants[name]['materials']['MI_Merchant_PR_Gear'] = {'textures': {'BC': f'{name}/Textures/{gear.name}'}, 'masked': True}
     print('recoloured', out.name)
 
 
