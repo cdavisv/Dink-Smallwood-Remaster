@@ -1,0 +1,15 @@
+a69_door_out.png 125.4
+a69_entry1_00.png 130.2
+a69_entry1_01.png 20.8
+a69_entry1_02.png 1.3
+a69_entry1_03.png 0.5
+a69_entry1_04.png 0.5
+a69_entry1_05.png 0.5
+a69_entry1_06.png 0.5
+a69_entry1_07.png 0.5
+a69_entry1_08.png 0.5
+a69_entry1_09.png 0.5
+a69_entry1_10.png 0.5
+a69_entry1_11.png 0.5
+a69_entry1_12.png 0.5
+a69_entry1_13.png 0.5
