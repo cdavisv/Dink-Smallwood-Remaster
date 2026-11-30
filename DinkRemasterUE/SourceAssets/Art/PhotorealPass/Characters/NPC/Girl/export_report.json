@@ -3,44 +3,44 @@
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 1,
-  "warnings": 23
+  "errors": 2,
+  "warnings": 22
  },
  "findings": [
   [
-   "warning",
-   "TRIS_OVER_TARGET",
-   "LOD0 has 34754 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "error",
+   "TRIS_OVER_BUDGET",
+   "LOD0 has 35672 triangles, hard budget for character_humanoid is 35000"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11956 non-manifold edges (11946 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11992 non-manifold edges (11982 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11894 non-manifold edges (11884 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11930 non-manifold edges (11920 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11325 non-manifold edges (11315 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11361 non-manifold edges (11351 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7716 non-manifold edges (7706 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "7752 non-manifold edges (7742 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (258.6 % of UV area, 3529 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (285.3 % of UV area, 3729 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "957 triangles are collapsed in UV space"
+   "982 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -120,17 +120,17 @@
   [
    "warning",
    "NAME_TEXTURE",
-   "image 'T_Mother_PR_Gear_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+   "image 'T_Girl_PR_Gear_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ],
   [
    "warning",
    "NAME_TEXTURE",
-   "image 'T_Mother_PR_Gear_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+   "image 'T_Girl_PR_Gear_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ],
   [
    "warning",
    "NAME_TEXTURE",
-   "image 'T_Mother_PR_Gear_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+   "image 'T_Girl_PR_Gear_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ]
  ],
  "normals": [
@@ -154,29 +154,29 @@
  "lods": [
   {
    "mesh": "SK_Girl_Photoreal_LOD0",
-   "triangles": 34754,
-   "vertices": 24128,
+   "triangles": 35672,
+   "vertices": 24663,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD1",
-   "triangles": 24094,
-   "vertices": 18767,
+   "triangles": 25012,
+   "vertices": 19302,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD2",
-   "triangles": 18327,
-   "vertices": 15519,
+   "triangles": 19245,
+   "vertices": 16054,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD3",
-   "triangles": 12026,
-   "vertices": 10314,
+   "triangles": 12944,
+   "vertices": 10849,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -274,8 +274,8 @@
  ],
  "bone_count": 89,
  "dimensions_m": [
-  1.0957179069519043,
-  0.7117464542388916,
+  1.354112148284912,
+  0.7973598837852478,
   1.8485854864120483
  ],
  "materials": [
@@ -315,10 +315,10 @@
    "outside_0_1": 0
   },
   "MI_Girl_PR_Gear": {
-   "uv_area": 0.3953,
-   "texels_used_1k": 365260,
-   "texels_overlapping_1k": 851,
-   "overlap_fraction": 0.0023,
+   "uv_area": 0.2373,
+   "texels_used_1k": 218284,
+   "texels_overlapping_1k": 444,
+   "overlap_fraction": 0.002,
    "outside_0_1": 0
   }
  }

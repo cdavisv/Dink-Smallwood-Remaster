@@ -5,7 +5,9 @@ set -e
 cd "$(dirname "$0")"; CH=$(cd .. && pwd); G=$CH/NPC/Girl
 f() { "$@" 2>&1 | grep -E '^\[PR\]|Error|Traceback|line [0-9]+|EXPORT|VALIDATION error|manifest|girl' | cut -c1-300; return 0; }
 f python3 -I girl_build.py dress
+f python3 -I girl_build.py gear
 f blender -b -t 4 "$CH/NPC/Maiden/SK_Maiden_Photoreal.blend" --python girl_build.py
+f blender -b -t 4 "$G/SK_Girl_Photoreal.blend" --python girl_props.py      # her flowers and basket (faces of the Gear slot, rigid on the hands)
 f blender -b -t 4 "$G/SK_Girl_Photoreal.blend" --python export_char.py -- "$G/Export" "$G/export_report.json" character_humanoid
 f python3 -I girl_build.py manifest
 echo "GIRL_DONE $(date +%T)"

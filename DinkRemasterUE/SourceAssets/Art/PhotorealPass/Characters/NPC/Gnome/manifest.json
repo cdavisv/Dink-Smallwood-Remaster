@@ -11,9 +11,9 @@
   "Export/SK_Gnome_Photoreal_LOD3.fbx"
  ],
  "dimensions_m": [
-  1.1730204820632935,
-  0.9279698133468628,
-  2.3046393394470215
+  1.187530517578125,
+  1.0239075422286987,
+  2.3826022148132324
  ],
  "bone_count": 89,
  "root_bone": "root",
@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Gnome_Photoreal_LOD0",
-   "triangles": 29713,
-   "vertices": 20767,
+   "triangles": 29411,
+   "vertices": 20457,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD1",
-   "triangles": 18712,
-   "vertices": 15247,
+   "triangles": 18412,
+   "vertices": 14940,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD2",
-   "triangles": 13534,
-   "vertices": 11880,
+   "triangles": 13244,
+   "vertices": 11584,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD3",
-   "triangles": 10585,
-   "vertices": 9850,
+   "triangles": 10251,
+   "vertices": 9497,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 29713,
+ "lod0_triangles": 29411,
  "material_slots": [
   "MI_Gnome_PR_Skin",
   "MI_Gnome_PR_Eyes",
@@ -106,7 +106,7 @@
    "shading": "default lit, metallic from ORM.B (buckles)"
   }
  },
- "placement_scale": 0.554,
+ "placement_scale": 0.536,
  "animation_set": "NpcM",
  "families": [
   "npc_gnome_purple"
@@ -122,37 +122,37 @@
   [
    "error",
    "SCALE_RANGE",
-   "longest dimension 2.305 m is outside the character_hero range 1.40-2.20 m."
+   "longest dimension 2.383 m is outside the character_hero range 1.40-2.20 m."
   ],
   [
    "error",
    "SCALE_RANGE",
-   "height 2.305 m outside 1.40-2.20 m for character_hero"
+   "height 2.383 m outside 1.40-2.20 m for character_hero"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9577 non-manifold edges (9577 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9235 non-manifold edges (9235 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9540 non-manifold edges (9540 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9200 non-manifold edges (9200 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "8358 non-manifold edges (8358 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "8030 non-manifold edges (8030 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7501 non-manifold edges (7501 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "7117 non-manifold edges (7117 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (258.8 % of UV area, 4341 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (271.9 % of UV area, 4338 triangles); class character_hero needs unique UVs"
   ],
   [
    "info",

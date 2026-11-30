@@ -3,7 +3,7 @@
     blender -b -t 4 <Characters>/NPC/Maiden/SK_Maiden_Photoreal.blend --python girl_build.py      -> NPC/Girl/SK_Girl_Photoreal.blend
     blender -b -t 4 <Characters>/NPC/Girl/SK_Girl_Photoreal.blend --python export_char.py -- <abs>/NPC/Girl/Export <abs>/NPC/Girl/export_report.json character_humanoid
     python3 -I girl_build.py                                                                       her dress map and NPC/Girl/manifest.json
-    (run_girl.sh does the three)
+    (run_girl.sh does these and girl_props.py between the first two)
 
 The first pass carried the Unclaimed child onto the adult rig: adult limbs, an adult face made small. A child is not a
 small adult: her head is nearly a grown woman's while her body is two thirds of one, her face is short below the eyes,
@@ -19,7 +19,7 @@ gives the maiden's assembled figure, on every LOD:
      lower on a short neck.
 
 Her skin, hair and eye texture sets are the maiden's, referenced where they are; only the dress colour map is her own
-(the Mother's map in the dark rose of the pictures)."""
+(the Mother's map in the dark rose of the pictures). Her flowers and basket: girl_props.py."""
 import json, sys, os
 from pathlib import Path
 CHARS = Path(__file__).resolve().parent.parent; HERE = CHARS / 'NPC/Girl'
@@ -102,6 +102,22 @@ if 'dress' in sys.argv[1:] or len(sys.argv) == 1:
     out = a * (1 - m) + m * (a * 0.12 + 0.88 * np.clip(lum * 3.4, 0, 1.2) * np.array([0.46, 0.055, 0.21], np.float32))
     (HERE / 'Textures').mkdir(parents=True, exist_ok=True)
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(HERE / 'Textures/T_Girl_PR_Outfit_BC.png', optimize=True); print('girl dress map written')
+if 'gear' in sys.argv[1:] or len(sys.argv) == 1:
+    # her own gear set (girl_props.py): the Mother's gear atlas in the left half, the Unclaimed child's outfit atlas (flowers and basket) in the right half
+    for role in ('BC', 'N', 'ORM'):
+        out = Image.new('RGB', (2048, 2048))
+        out.paste(Image.open(CHARS / f'Mother/Textures/T_Mother_PR_Gear_{role}.png').convert('RGB').resize((1024, 2048), Image.LANCZOS), (0, 0))
+        src = np.asarray(Image.open(CHARS.parent / f'Unclaimed/npc_girl/Girl/T_Girl_PR_Outfit_{role}.png').convert('RGB'), np.float32)
+        if role == 'BC':      # the unbaked texels are black: grown over from the islands, or the squeeze draws black lines along the edges of the pieces
+            if role == 'BC': hole = src.sum(axis=2) < 10
+            for _ in range(24):
+                acc = np.zeros_like(src); cnt = np.zeros(hole.shape, np.float32)
+                for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)):
+                    acc += np.roll(np.where(hole[..., None], 0, src), sh, axis=ax); cnt += np.roll(~hole, sh, axis=ax)
+                fill = hole & (cnt > 0); src[fill] = acc[fill] / cnt[fill][:, None]; hole = hole & ~fill
+        out.paste(Image.fromarray((src + 0.5).clip(0, 255).astype(np.uint8)).resize((1024, 2048), Image.LANCZOS), (1024, 0))
+        out.save(HERE / f'Textures/T_Girl_PR_Gear_{role}.png', optimize=True)
+    print('girl gear set written')
 if 'manifest' in sys.argv[1:] or len(sys.argv) == 1:
     rep = json.loads((HERE / 'export_report.json').read_text()); maiden = json.loads((CHARS / 'NPC/Maiden/manifest.json').read_text())
     materials = {}
@@ -109,6 +125,7 @@ if 'manifest' in sys.argv[1:] or len(sys.argv) == 1:
         row = json.loads(json.dumps(row)); part = slot.rsplit('_', 1)[1]
         row['textures'] = {role: (rel if rel.startswith('../../') else '../Maiden/' + rel) for role, rel in row['textures'].items()}
         if part == 'Outfit': row['textures']['BC'] = 'Textures/T_Girl_PR_Outfit_BC.png'
+        if part == 'Gear': row['textures'] = {r: f'Textures/T_Girl_PR_Gear_{r}.png' for r in ('BC', 'N', 'ORM')}      # her shoes and belt, her flowers and basket (girl_props.py)
         assert all((HERE / rel).is_file() for rel in row['textures'].values()), slot
         materials[slot.replace('MI_Maiden_PR_', 'MI_Girl_PR_')] = row
     assert list(materials) == rep['materials'], (list(materials), rep['materials'])
@@ -127,7 +144,7 @@ if 'manifest' in sys.argv[1:] or len(sys.argv) == 1:
         'known_weaknesses': [
             'A child made from the maiden on the shared skeleton (girl_build.py): a larger head, a face short below the eyes, a slight build. Her legs and arms keep a woman\'s length to her trunk; the placement makes her small.',
             'Her face is the maiden\'s moved by one smooth field, her skin, hair and eyes are the maiden\'s texture sets: a child of no particular likeness, and the skin\'s fine detail is a grown woman\'s.',
-            'The 1997 girl carries flowers in both hands and a basket on her arm: not made.',
+            'Her flowers and basket (girl_props.py) are the low-poly pieces of the Unclaimed child, rigid on the hand bones: the fingers do not close round the stems or the handle, and the basket does not swing. With them LOD0 is 2 % over the kit\'s 35,000 triangles.',
             'The long hair is cards skinned to the head, the neck and the back: it does not swing.',
             'The dress is the Mother\'s with its laced bodice in another colour; the 1997 dress has puffed sleeves.',
         ],

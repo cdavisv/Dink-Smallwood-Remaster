@@ -54,19 +54,22 @@ TOWNSFOLK = {
     # people/gnome/purple, pictures 561-569 (Martridge of SCR_006): a squat little man with a head as big as a grown man's, a long
     # grey beard to the belt, a tall pointed hat with stars, a tunic with yellow sleeves, a belt, brown boots
     'Gnome': dict(
-        body='port', src=('npc_gnome_purple/Gnome_Wizard', 'Gnome_Wizard_PR'), families=['npc_gnome_purple'], animation_set='NpcM', placement_scale=0.554, iris='92,112,128', eye_seed=561,
+        body='port', src=('npc_gnome_purple/Gnome_Wizard', 'Gnome_Wizard_PR'), families=['npc_gnome_purple'], animation_set='NpcM', placement_scale=0.536, iris='92,112,128', eye_seed=561,
         drop=[(-0.14, 0.14, -0.28, -0.01, 1.28, 1.64)], gear=[(-0.26, 0.26, -0.27, 0.14, -0.02, 0.47)],
         # The port scales him 1.8 times onto the rig and the placement brings him back: a head of the hero's size would be half a
         # man's. townsfolk_grow.py grows head, hair and beard about the base of the neck (as seth_build.py does for Seth) and
         # sets the hat of the source on the grown head: `hat` = lowest z of the hat in the port, its scale, and where the
         # centre of its brim goes (x, y, z on the rig); hair inside the hat is cut away.
-        head_scale=1.5, hat=dict(z0=1.68, scale=1.2, to=(0.0, -0.040, 1.805), tilt=-6.0),
+        head_scale=1.65, hat=dict(z0=1.68, scale=1.32, to=(0.0, -0.046, 1.833), tilt=-6.0),      # 1.5 / 1.2 until 30 Nov 2026: in the game he still read as a small man (the head carries the figure in the pictures)
         # The 1997 gnome is squat: a barrel of a body, thick short limbs, big hands. On the man's skeleton the height is given;
         # townsfolk_grow.py makes him stout instead (`girth`): trunk bones (sideways, front to back), limbs about their axis,
         # hands as a whole, feet in length and width.
-        girth=dict(trunk={'pelvis': (1.25, 1.34), 'spine_01': (1.30, 1.44), 'spine_02': (1.30, 1.46), 'spine_03': (1.28, 1.42), 'spine_04': (1.22, 1.28), 'spine_05': (1.12, 1.12),
-                          'clavicle_l': (1.10, 1.08), 'clavicle_r': (1.10, 1.08)},
-                   limbs={'thigh': 1.36, 'calf': 1.34, 'upperarm': 1.32, 'lowerarm': 1.32}, hands=1.50, feet=1.25, hem=dict(z0=0.98, z1=0.45, drop=0.13)),
+        # Second measure (30 Nov 2026, after the first was seen in the game: stout in Blender's rest pose, nearly a man's build at the play
+        # camera with the arms down): half as wide again at the belly, limbs to match, and the skirt down to the boots so that the
+        # man's long legs do not show (the short legs of the pictures cannot be had on this skeleton).
+        girth=dict(trunk={'pelvis': (1.46, 1.56), 'spine_01': (1.54, 1.70), 'spine_02': (1.54, 1.72), 'spine_03': (1.48, 1.62), 'spine_04': (1.36, 1.42), 'spine_05': (1.18, 1.18),
+                          'clavicle_l': (1.16, 1.12), 'clavicle_r': (1.16, 1.12)},
+                   limbs={'thigh': 1.52, 'calf': 1.46, 'upperarm': 1.46, 'lowerarm': 1.44}, hands=1.60, feet=1.30, hem=dict(z0=0.98, z1=0.45, drop=0.20)),
         what='the gnome of pictures 561-569 (people/gnome/purple): pointed hat with stars, grey beard to the belt, yellow sleeves',
         weak=['The tunic, the belt, the boots and the hat are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.',
               'He is as tall on the rig as a man and brought down by the placement; the squat build of 1997 is girth on the man\'s skeleton (townsfolk_grow.py `girth`): a stout trunk, thick limbs and large hands, but legs of a man\'s proportion, not the short legs of the pictures.',

@@ -11,8 +11,8 @@
   "Export/SK_Girl_Photoreal_LOD3.fbx"
  ],
  "dimensions_m": [
-  1.0957179069519043,
-  0.7117464542388916,
+  1.354112148284912,
+  0.7973598837852478,
   1.8485854864120483
  ],
  "bone_count": 89,
@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Girl_Photoreal_LOD0",
-   "triangles": 34754,
-   "vertices": 24128,
+   "triangles": 35672,
+   "vertices": 24663,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD1",
-   "triangles": 24094,
-   "vertices": 18767,
+   "triangles": 25012,
+   "vertices": 19302,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD2",
-   "triangles": 18327,
-   "vertices": 15519,
+   "triangles": 19245,
+   "vertices": 16054,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD3",
-   "triangles": 12026,
-   "vertices": 10314,
+   "triangles": 12944,
+   "vertices": 10849,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 34754,
+ "lod0_triangles": 35672,
  "material_slots": [
   "MI_Girl_PR_Skin",
   "MI_Girl_PR_Eyes",
@@ -99,9 +99,9 @@
   },
   "MI_Girl_PR_Gear": {
    "textures": {
-    "BC": "../../Mother/Textures/T_Mother_PR_Gear_BC.png",
-    "N": "../../Mother/Textures/T_Mother_PR_Gear_N.png",
-    "ORM": "../../Mother/Textures/T_Mother_PR_Gear_ORM.png"
+    "BC": "Textures/T_Girl_PR_Gear_BC.png",
+    "N": "Textures/T_Girl_PR_Gear_N.png",
+    "ORM": "Textures/T_Girl_PR_Gear_ORM.png"
    },
    "shading": "default lit, metallic from ORM.B (buckles)"
   }
@@ -119,44 +119,44 @@
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 1,
-  "warnings": 23
+  "errors": 2,
+  "warnings": 22
  },
  "validator_findings": [
   [
-   "warning",
-   "TRIS_OVER_TARGET",
-   "LOD0 has 34754 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "error",
+   "TRIS_OVER_BUDGET",
+   "LOD0 has 35672 triangles, hard budget for character_humanoid is 35000"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11956 non-manifold edges (11946 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11992 non-manifold edges (11982 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11894 non-manifold edges (11884 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11930 non-manifold edges (11920 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11325 non-manifold edges (11315 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11361 non-manifold edges (11351 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7716 non-manifold edges (7706 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "7752 non-manifold edges (7742 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (258.6 % of UV area, 3529 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (285.3 % of UV area, 3729 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "957 triangles are collapsed in UV space"
+   "982 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -236,23 +236,23 @@
   [
    "warning",
    "NAME_TEXTURE",
-   "image 'T_Mother_PR_Gear_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+   "image 'T_Girl_PR_Gear_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ],
   [
    "warning",
    "NAME_TEXTURE",
-   "image 'T_Mother_PR_Gear_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+   "image 'T_Girl_PR_Gear_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ],
   [
    "warning",
    "NAME_TEXTURE",
-   "image 'T_Mother_PR_Gear_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+   "image 'T_Girl_PR_Gear_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ]
  ],
  "known_weaknesses": [
   "A child made from the maiden on the shared skeleton (girl_build.py): a larger head, a face short below the eyes, a slight build. Her legs and arms keep a woman's length to her trunk; the placement makes her small.",
   "Her face is the maiden's moved by one smooth field, her skin, hair and eyes are the maiden's texture sets: a child of no particular likeness, and the skin's fine detail is a grown woman's.",
-  "The 1997 girl carries flowers in both hands and a basket on her arm: not made.",
+  "Her flowers and basket (girl_props.py) are the low-poly pieces of the Unclaimed child, rigid on the hand bones: the fingers do not close round the stems or the handle, and the basket does not swing. With them LOD0 is 2 % over the kit's 35,000 triangles.",
   "The long hair is cards skinned to the head, the neck and the back: it does not swing.",
   "The dress is the Mother's with its laced bodice in another colour; the 1997 dress has puffed sleeves."
  ]
