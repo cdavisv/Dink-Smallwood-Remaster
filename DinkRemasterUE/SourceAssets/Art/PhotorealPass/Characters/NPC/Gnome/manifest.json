@@ -11,8 +11,8 @@
   "Export/SK_Gnome_Photoreal_LOD3.fbx"
  ],
  "dimensions_m": [
-  1.100469946861267,
-  0.8094901442527771,
+  1.1730204820632935,
+  0.9279698133468628,
   2.3046393394470215
  ],
  "bone_count": 89,
@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Gnome_Photoreal_LOD0",
-   "triangles": 29313,
-   "vertices": 20367,
+   "triangles": 29713,
+   "vertices": 20767,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD1",
-   "triangles": 18314,
-   "vertices": 14848,
+   "triangles": 18712,
+   "vertices": 15247,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD2",
-   "triangles": 13138,
-   "vertices": 11484,
+   "triangles": 13534,
+   "vertices": 11880,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD3",
-   "triangles": 10189,
-   "vertices": 9454,
+   "triangles": 10585,
+   "vertices": 9850,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 29313,
+ "lod0_triangles": 29713,
  "material_slots": [
   "MI_Gnome_PR_Skin",
   "MI_Gnome_PR_Eyes",
@@ -132,27 +132,27 @@
   [
    "warning",
    "NON_MANIFOLD",
-   "9177 non-manifold edges (9177 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9577 non-manifold edges (9577 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9140 non-manifold edges (9140 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9540 non-manifold edges (9540 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7962 non-manifold edges (7962 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "8358 non-manifold edges (8358 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7105 non-manifold edges (7105 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "7501 non-manifold edges (7501 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (261.9 % of UV area, 4336 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (258.8 % of UV area, 4341 triangles); class character_hero needs unique UVs"
   ],
   [
    "info",
@@ -232,7 +232,7 @@
  ],
  "known_weaknesses": [
   "The tunic, the belt, the boots and the hat are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.",
-  "His hands are the hero's at the rig's size: after the placement they are half a man's, where the 1997 gnome has large hands.",
+  "He is as tall on the rig as a man and brought down by the placement; the squat build of 1997 is girth on the man's skeleton (townsfolk_grow.py `girth`): a stout trunk, thick limbs and large hands, but legs of a man's proportion, not the short legs of the pictures.",
   "Hair and beard are cards rigid on the head bone: the beard does not swing and a deep nod carries it into the belly.",
   "The hat is rigid on the head bone; its point does not sway.",
   "The face is sculpted with the kit's face operations (cfg/head.json): an old gnome of no particular likeness."

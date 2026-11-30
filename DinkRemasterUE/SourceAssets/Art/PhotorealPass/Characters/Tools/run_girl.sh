@@ -1,0 +1,11 @@
+#!/bin/bash
+# The girl (NPC/Girl): a child made from the maiden's assembled file (girl_build.py). Blender on the CPU (DINK_CPU=1 PR_CPU=1).
+#   run_girl.sh        after run_maiden.sh body (the maiden's SK_Maiden_Photoreal.blend is the input)
+set -e
+cd "$(dirname "$0")"; CH=$(cd .. && pwd); G=$CH/NPC/Girl
+f() { "$@" 2>&1 | grep -E '^\[PR\]|Error|Traceback|line [0-9]+|EXPORT|VALIDATION error|manifest|girl' | cut -c1-300; return 0; }
+f python3 -I girl_build.py dress
+f blender -b -t 4 "$CH/NPC/Maiden/SK_Maiden_Photoreal.blend" --python girl_build.py
+f blender -b -t 4 "$G/SK_Girl_Photoreal.blend" --python export_char.py -- "$G/Export" "$G/export_report.json" character_humanoid
+f python3 -I girl_build.py manifest
+echo "GIRL_DONE $(date +%T)"

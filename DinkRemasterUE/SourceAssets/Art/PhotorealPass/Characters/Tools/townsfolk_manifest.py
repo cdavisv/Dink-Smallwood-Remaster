@@ -34,6 +34,8 @@ for slot, row in hero['materials'].items():
         else:
             textures[role] = '../../Dink/' + rel
     row['textures'] = textures
+    if part == 'Gear' and ROW.get('cap'):      # townsfolk_cap.py: a bare-headed twin hides the cap by the alpha of its Gear colour map (npc_variants.py)
+        row['shading'] = 'default lit, MASKED by BC.a (a colour map without alpha shows everything), two-sided: boots, pouch and the cap; a bare-headed twin sets alpha 0 outside the boots and the pouch'
     materials[slot.replace('MI_Dink_PR_', f'MI_{NAME}_PR_')] = row
 assert list(materials) == rep['materials'], (list(materials), rep['materials'])
 manifest = {

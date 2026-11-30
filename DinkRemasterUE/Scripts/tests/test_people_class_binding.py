@@ -49,6 +49,31 @@ class PeopleClassBinding(unittest.TestCase):
                 for rel in change.get('textures', {}).values():
                     self.assertTrue((NPC / rel).is_file(), rel)
 
+    def test_the_bare_headed_merchant_hides_the_cap(self):
+        # townsfolk_cap.py puts the cap in the merchant's Gear slot; that slot is masked, and only the red twin's Gear map carries alpha
+        m = json.loads((NPC / 'Merchant/manifest.json').read_text())
+        self.assertIn('masked', m['materials']['MI_Merchant_PR_Gear']['shading'].lower())
+        self.assertNotIn('masked', m['materials']['MI_Merchant_PR_Outfit']['shading'].lower())
+        variants = json.loads((NPC / 'variants.json').read_text())['variants']
+        gear = {n: variants[n]['materials']['MI_Merchant_PR_Gear'] for n in ('MerchantRed', 'MerchantGreen', 'MerchantPurple')}
+        self.assertTrue(gear['MerchantRed'].get('masked'))
+        self.assertNotEqual(gear['MerchantRed']['textures']['BC'], variants['MerchantRed']['materials']['MI_Merchant_PR_Outfit']['textures']['BC'])
+        for n in ('MerchantGreen', 'MerchantPurple'):
+            self.assertFalse(gear[n].get('masked'), n)
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest('Pillow is not installed')
+        im = Image.open(NPC / gear['MerchantRed']['textures']['BC'])
+        self.assertEqual(im.mode, 'RGBA')
+        alpha = im.getchannel('A')
+        lo, hi = alpha.getextrema()
+        self.assertEqual((lo, hi), (0, 255))
+        cap = json.loads(json.dumps(__import__('ast').literal_eval(re.search(r"cap=dict\(.*?uv=(\([^)]*\))", (NPC.parent / 'Tools/townsfolk.py').read_text(), re.S).group(1))))
+        w = im.size[0]
+        for du, dv in ((0, 0), (0.9, 0), (-0.9, 0), (0, 0.9), (0, -0.9)):      # the disc of coat cloth the cap shows is cut out
+            self.assertEqual(alpha.getpixel((int((cap[0] + du * cap[2]) * w), int((1 - cap[1] - dv * cap[2]) * w))), 0)
+
     def test_class_rows_are_what_the_generator_writes(self):
         done = subprocess.run([sys.executable, '-I', str(ROOT / 'Scripts/bind_people_classes.py'), '--check'], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, 'creatures.json people rows differ from Scripts/bind_people_classes.py:\n' + done.stdout + done.stderr)

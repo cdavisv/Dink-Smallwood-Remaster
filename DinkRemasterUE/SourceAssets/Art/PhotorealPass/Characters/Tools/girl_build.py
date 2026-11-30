@@ -1,0 +1,135 @@
+"""The girl (NPC/Girl, 1997 pictures 331-339, people/girl): a child made from the maiden.
+
+    blender -b -t 4 <Characters>/NPC/Maiden/SK_Maiden_Photoreal.blend --python girl_build.py      -> NPC/Girl/SK_Girl_Photoreal.blend
+    blender -b -t 4 <Characters>/NPC/Girl/SK_Girl_Photoreal.blend --python export_char.py -- <abs>/NPC/Girl/Export <abs>/NPC/Girl/export_report.json character_humanoid
+    python3 -I girl_build.py                                                                       her dress map and NPC/Girl/manifest.json
+    (run_girl.sh does the three)
+
+The first pass carried the Unclaimed child onto the adult rig: adult limbs, an adult face made small. A child is not a
+small adult: her head is nearly a grown woman's while her body is two thirds of one, her face is short below the eyes,
+her shoulders are narrow and her limbs thin. On the shared skeleton the height is the placement's (0.66); this stage
+gives the maiden's assembled figure, on every LOD:
+
+  1. a child's face: everything below the eye line is drawn up towards it (a short nose, mouth and chin), running out down
+     the neck; the cheeks a little wider. One smooth field over skin, eyes, teeth, brows and hair, so nothing parts.
+  2. a larger head: skin, eyes and hair grow about the base of the neck by the weight each vertex has on the head and
+     neck bones (as seth_build.py and townsfolk_grow.py; her long hair grows where it hangs from the head and stays on
+     the back where the back carries it).
+  3. a slight build (girthlib.py): narrower trunk and shoulders, thinner limbs, small hands; a flat chest; the grown head set
+     lower on a short neck.
+
+Her skin, hair and eye texture sets are the maiden's, referenced where they are; only the dress colour map is her own
+(the Mother's map in the dark rose of the pictures)."""
+import json, sys, os
+from pathlib import Path
+CHARS = Path(__file__).resolve().parent.parent; HERE = CHARS / 'NPC/Girl'
+FACE = dict(eye_z=1.672, chin_z=1.565, neck_z=1.490, k=0.86, cheek=(1.615, 0.045, 0.045))      # on the rig, before the head grows
+HEAD = 1.28; SINK = 0.034
+CHEST = (1.325, 0.10, -0.085, 0.35)      # centre z, half height, the y the front goes back to, how much of the bust stays
+GIRTH = dict(trunk={'pelvis': (0.93, 0.93), 'spine_01': (0.90, 0.92), 'spine_02': (0.90, 0.90), 'spine_03': (0.89, 0.88), 'spine_04': (0.88, 0.88), 'spine_05': (0.90, 0.92),
+                    'clavicle_l': (0.90, 0.95), 'clavicle_r': (0.90, 0.95)},
+             limbs={'thigh': 0.90, 'calf': 0.90, 'upperarm': 0.88, 'lowerarm': 0.88}, hands=0.92)
+PLACEMENT = 0.66
+try:
+    import bpy
+except ImportError:
+    bpy = None
+
+if bpy is not None:
+    import numpy as np
+    sys.path.insert(0, os.path.dirname(__file__))
+    from girthlib import stout
+    arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
+    assert not arm.get('head_scale'), 'girl_build: start from the maiden\'s assembled file'
+    pivot = np.array(arm.matrix_world @ arm.data.bones['neck_01'].head_local, np.float64)
+    SHARE = {'head': 1.0, 'neck_02': 0.62, 'neck_01': 0.22}
+    lods = sorted((o for o in bpy.data.objects if o.type == 'MESH' and '_LOD' in o.name), key=lambda o: o.name)
+    assert len(lods) == 4, [o.name for o in lods]
+    ez, cz, nz, k = FACE['eye_z'], FACE['chin_z'], FACE['neck_z'], FACE['k']; cz0, cw, ca = FACE['cheek']
+    for o in lods:
+        me = o.data; n = len(me.vertices); assert not me.shape_keys
+        slot = [m.material.name.rsplit('_', 1)[-1] if m.material else '' for m in o.material_slots]
+        co = np.empty(n * 3, np.float64); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+        body = np.zeros(n, bool)      # skin, eyes, hair: what the face field and the head growth move
+        for p in me.polygons:
+            if slot[p.material_index] in ('Skin', 'Eyes', 'Hair'): body[list(p.vertices)] = True
+        # 1. the face field (a function of the place only)
+        z = co[:, 2]; up = np.zeros(n)
+        lower = (z < ez) & (z >= cz); up[lower] = (ez - z[lower]) * (1 - k)
+        neck = (z < cz) & (z > nz); up[neck] = (ez - cz) * (1 - k) * (z[neck] - nz) / (cz - nz)
+        head = body & (np.abs(co[:, 0]) < 0.30)
+        co[:, 2] = np.where(head, z + up, z)
+        wide = 1.0 + ca * np.exp(-((z - cz0) / cw) ** 2) * np.clip((0.02 - co[:, 1]) / 0.06, 0, 1)      # the cheeks (the face is at y < 0), not the back of the head
+        co[:, 0] = np.where(head, co[:, 0] * wide, co[:, 0])
+        # 2. the head grows
+        index = {g.index: SHARE[g.name] for g in o.vertex_groups if g.name in SHARE}
+        w = np.zeros(n, np.float64)
+        for v in me.vertices:
+            total = sum(g.weight for g in v.groups)
+            if total > 0: w[v.index] = sum(g.weight * index.get(g.group, 0.0) for g in v.groups) / total
+        w = np.clip(w, 0.0, 1.0) ** 0.85; w[~body] = 0.0
+        # 3. the slight build, by the weights (hair on the back goes in with the back)
+        co = stout(o, arm, co, GIRTH)
+        # a flat chest: the front of the bodice (and the skin under it) between waist and collar bone goes back towards the ribs
+        zc, zh, y0, kc = CHEST; win = np.clip(1 - ((co[:, 2] - zc) / zh) ** 2, 0, 1) ** 2 * (np.abs(co[:, 0]) < 0.20)
+        front = np.minimum(co[:, 1] - y0, 0.0); co[:, 1] -= front * (1 - kc) * win
+        co = pivot + (co - pivot) * (1.0 + (HEAD - 1.0) * w)[:, None]
+        co[:, 2] -= SINK * w      # a child's short neck: the grown head sits lower
+        me.vertices.foreach_set('co', co.reshape(-1)); me.update()
+        o.name = o.name.replace('Maiden', 'Girl'); me.name = me.name.replace('Maiden', 'Girl')
+        print('[PR] girl_build', o.name, 'vertices', n, 'head vertices', int((w > 0.01).sum()), 'top z', round(float(co[:, 2].max()), 3), 'width', round(float(np.ptp(co[:, 0])), 3))
+    for m in bpy.data.materials: m.name = m.name.replace('Maiden', 'Girl')
+    arm['head_scale'] = HEAD
+    dress = HERE / 'Textures/T_Girl_PR_Outfit_BC.png'
+    if dress.is_file():
+        for m in bpy.data.materials:
+            if m.name.endswith('_PR_Outfit') and m.use_nodes:
+                for nd in m.node_tree.nodes:
+                    if nd.type == 'TEX_IMAGE' and nd.image and nd.image.filepath.endswith('_Outfit_BC.png'): nd.image = bpy.data.images.load(str(dress))
+    HERE.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(HERE / 'SK_Girl_Photoreal.blend'), compress=True, relative_remap=True)
+    bpy.ops.file.make_paths_relative(); bpy.ops.wm.save_mainfile(compress=True)
+    print('[PR] girl_build saved', HERE / 'SK_Girl_Photoreal.blend'); sys.exit(0)
+
+import numpy as np
+from PIL import Image
+Image.MAX_IMAGE_PIXELS = None
+LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
+if 'dress' in sys.argv[1:] or len(sys.argv) == 1:
+    # the Mother's dress map in the dark rose of pictures 331-339 (as npc_variants.py recolour(): red cloth keeps its light and dark)
+    a = np.asarray(Image.open(CHARS / 'Mother/Textures/T_Mother_PR_Outfit_BC.png').convert('RGB').resize((2048, 2048), Image.LANCZOS), np.float32) / 255.0
+    m = np.clip((a[..., 0] - np.maximum(a[..., 1], a[..., 2]) - 0.06) * 8.0, 0, 1)[..., None]; lum = (a @ LUMA)[..., None]
+    out = a * (1 - m) + m * (a * 0.12 + 0.88 * np.clip(lum * 3.4, 0, 1.2) * np.array([0.46, 0.055, 0.21], np.float32))
+    (HERE / 'Textures').mkdir(parents=True, exist_ok=True)
+    Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(HERE / 'Textures/T_Girl_PR_Outfit_BC.png', optimize=True); print('girl dress map written')
+if 'manifest' in sys.argv[1:] or len(sys.argv) == 1:
+    rep = json.loads((HERE / 'export_report.json').read_text()); maiden = json.loads((CHARS / 'NPC/Maiden/manifest.json').read_text())
+    materials = {}
+    for slot, row in maiden['materials'].items():
+        row = json.loads(json.dumps(row)); part = slot.rsplit('_', 1)[1]
+        row['textures'] = {role: (rel if rel.startswith('../../') else '../Maiden/' + rel) for role, rel in row['textures'].items()}
+        if part == 'Outfit': row['textures']['BC'] = 'Textures/T_Girl_PR_Outfit_BC.png'
+        assert all((HERE / rel).is_file() for rel in row['textures'].values()), slot
+        materials[slot.replace('MI_Maiden_PR_', 'MI_Girl_PR_')] = row
+    assert list(materials) == rep['materials'], (list(materials), rep['materials'])
+    manifest = {
+        'schema': 'dink-photoreal-character/1', 'asset': rep['asset'], 'class': 'character_humanoid',
+        'source_blend': 'NPC/Girl/SK_Girl_Photoreal.blend', 'build': 'Characters/Tools/run_girl.sh (girl_build.py on the maiden\'s assembled file)',
+        'fbx': [f'Export/{rep["asset"]}_LOD{i}.fbx' for i in range(4)],
+        'dimensions_m': rep['dimensions_m'], 'bone_count': rep['bone_count'], 'root_bone': 'root',
+        'skeleton': maiden['skeleton'], 'lods': rep['lods'], 'lod0_triangles': rep['lods'][0]['triangles'],
+        'material_slots': rep['materials'], 'materials': materials,
+        # sets the Mother and the maiden already imported are used where they are (the maiden must be imported before the girl on empty content)
+        'shared_textures': {'../../Mother/Textures': '/Game/Dink/Photoreal/Characters/Mother/Textures', '../Maiden/Textures': '/Game/Dink/Photoreal/Characters/NPC/Maiden/Textures'},
+        'placement_scale': PLACEMENT, 'animation_set': 'NpcF', 'families': ['npc_girl'],
+        'what': 'the girl of the 1997 pictures 331-339 (people/girl): a child in a dark rose dress with long yellow hair',
+        'validation': rep['validation'], 'validator_findings': rep['findings'],
+        'known_weaknesses': [
+            'A child made from the maiden on the shared skeleton (girl_build.py): a larger head, a face short below the eyes, a slight build. Her legs and arms keep a woman\'s length to her trunk; the placement makes her small.',
+            'Her face is the maiden\'s moved by one smooth field, her skin, hair and eyes are the maiden\'s texture sets: a child of no particular likeness, and the skin\'s fine detail is a grown woman\'s.',
+            'The 1997 girl carries flowers in both hands and a basket on her arm: not made.',
+            'The long hair is cards skinned to the head, the neck and the back: it does not swing.',
+            'The dress is the Mother\'s with its laced bodice in another colour; the 1997 dress has puffed sleeves.',
+        ],
+    }
+    (HERE / 'manifest.json').write_text(json.dumps(manifest, indent=1) + '\n'); print('manifest', HERE / 'manifest.json', 'LOD0 triangles', manifest['lod0_triangles'])

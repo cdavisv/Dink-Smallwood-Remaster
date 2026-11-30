@@ -217,8 +217,9 @@
     },
     "MI_Merchant_PR_Gear": {
      "textures": {
-      "BC": "MerchantRed/Textures/T_MerchantRed_PR_Outfit_BC.png"
-     }
+      "BC": "MerchantRed/Textures/T_MerchantRed_PR_Gear_BC.png"
+     },
+     "masked": true
     }
    },
    "walk_bases": [

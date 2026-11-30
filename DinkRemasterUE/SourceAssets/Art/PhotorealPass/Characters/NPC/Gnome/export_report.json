@@ -20,27 +20,27 @@
   [
    "warning",
    "NON_MANIFOLD",
-   "9177 non-manifold edges (9177 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9577 non-manifold edges (9577 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9140 non-manifold edges (9140 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9540 non-manifold edges (9540 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7962 non-manifold edges (7962 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "8358 non-manifold edges (8358 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7105 non-manifold edges (7105 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "7501 non-manifold edges (7501 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (261.9 % of UV area, 4336 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (258.8 % of UV area, 4341 triangles); class character_hero needs unique UVs"
   ],
   [
    "info",
@@ -121,47 +121,47 @@
  "normals": [
   {
    "mesh": "SK_Gnome_Photoreal_LOD0",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 2
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD1",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 2
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 2
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 2
   }
  ],
  "lods": [
   {
    "mesh": "SK_Gnome_Photoreal_LOD0",
-   "triangles": 29313,
-   "vertices": 20367,
+   "triangles": 29713,
+   "vertices": 20767,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD1",
-   "triangles": 18314,
-   "vertices": 14848,
+   "triangles": 18712,
+   "vertices": 15247,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD2",
-   "triangles": 13138,
-   "vertices": 11484,
+   "triangles": 13534,
+   "vertices": 11880,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD3",
-   "triangles": 10189,
-   "vertices": 9454,
+   "triangles": 10585,
+   "vertices": 9850,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -259,8 +259,8 @@
  ],
  "bone_count": 89,
  "dimensions_m": [
-  1.100469946861267,
-  0.8094901442527771,
+  1.1730204820632935,
+  0.9279698133468628,
   2.3046393394470215
  ],
  "materials": [
@@ -287,9 +287,9 @@
   },
   "MI_Gnome_PR_Hair": {
    "uv_area": 11.9103,
-   "texels_used_1k": 569201,
-   "texels_overlapping_1k": 355700,
-   "overlap_fraction": 0.6249,
+   "texels_used_1k": 569733,
+   "texels_overlapping_1k": 355873,
+   "overlap_fraction": 0.6246,
    "outside_0_1": 0
   },
   "MI_Gnome_PR_Outfit": {

@@ -11,7 +11,13 @@ The second stage does on every LOD of the assembled file what seth_build.py does
 grow about the base of the neck by the weight each vertex has on the head and neck bones. The clothes do not grow. A
 hat of the source (`hat`: everything of the Outfit slot above z0) is set on the grown head as one rigid piece: scaled
 about the centre of its brim, turned about the x axis there by `tilt` degrees, and the centre moved to `to`. Hair cards that
-lie inside the hat (cloth above them and cloth outside them) are cut away, so nothing comes through the cone."""
+lie inside the hat (cloth above them and cloth outside them) are cut away, so nothing comes through the cone.
+
+`girth` (townsfolk.py, the gnome; the rule is girthlib.py): a squat build on the man's skeleton. Both stages make every vertex stouter by the bones
+that carry it, before anything else: the trunk grows sideways and (more) front to back about the spine, bone by bone (a
+belly, not a barrel: least at the collar), arms and legs grow about their own bone's axis, hands grow as a whole about
+the wrist, feet in length and width about the ankle, and the skirt of the robe comes down (`hem`: from z0 on the rig, by `drop` at its edge z1). Head, neck, hair and hat are not touched. Bones stay where they
+are, so every clip of the shared set plays as before."""
 import bpy, sys, os, math
 import numpy as np
 from mathutils import Vector
@@ -24,6 +30,15 @@ NAME = argv[0]; ROW = TOWNSFOLK[NAME]; F = float(ROW['head_scale']); n_ = NAME.l
 CH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARE = {'head': 1.0, 'neck_02': 0.62, 'neck_01': 0.22}      # as seth_build.py
 
+GIRTH = ROW.get('girth')
+
+
+from girthlib import stout as _stout
+
+
+def stout(o, arm, co, cloth=None): return _stout(o, arm, co, GIRTH, cloth)
+
+
 if len(argv) > 1 and argv[1] == 'over':
     bpy.ops.wm.open_mainfile(filepath=os.path.join(CH, 'NPC', NAME, 'Work', f'{n_}_packed.blend'))
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
@@ -31,6 +46,7 @@ if len(argv) > 1 and argv[1] == 'over':
     for o in bpy.data.objects:
         if o.type != 'MESH': continue
         me = o.data; co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+        co = stout(o, arm, co, np.full(len(co), o.get('mat') == 'outfit'))      # the beard is laid over the clothes of the stout build
         me.vertices.foreach_set('co', (pivot + (co - pivot) / F).reshape(-1)); me.update()
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(CH, 'NPC', NAME, 'Work', f'{n_}_over.blend'), compress=True)
     print('[PR] townsfolk_grow over', NAME, 'clothes brought down by', F); sys.exit(0)
@@ -59,6 +75,11 @@ for o in lods:
     w = np.clip(w, 0.0, 1.0) ** 0.85
     w[hair] = 1.0       # cards are rigid on the head bone: a beard grows as one piece, whatever weights its lower end was given
     w[cloth] = 0.0
+    if GIRTH:
+        robe = np.zeros(n, bool)
+        for p in me.polygons:
+            if slot[p.material_index] == 'Outfit': robe[list(p.vertices)] = True
+        keep = co[hair].copy(); co = stout(o, arm, co, robe); co[hair] = keep      # cards are rigid on the head: no girth
     co = pivot + (co - pivot) * (1.0 + (F - 1.0) * w)[:, None]
     if HAT:
         hat = cloth & (co[:, 2] > HAT['z0'])

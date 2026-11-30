@@ -63,5 +63,13 @@ for role in ('BC', 'ORM', 'N'):
     bad = np.asarray(Image.fromarray((bad * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)), np.uint8) > 127      # and the soft edge round each blot
     bad &= m
     out = fill(a, bad)
+    if role == 'BC':
+        # The source's cloth is a bright violet; the 1997 pictures 561-569 show a dark indigo tunic and hat (the yellow of the
+        # stars, the sleeves and the trim stays). Violet texels keep their light and dark and take the indigo.
+        r, g, b = out[..., 0], out[..., 1], out[..., 2]
+        violet = np.clip((b - g - 0.10) * 7.0, 0, 1) * np.clip((r - g + 0.02) * 12.0, 0, 1)
+        l = (out @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
+        indigo = np.clip(l / 0.27, 0, 1.6) * np.array([0.135, 0.125, 0.345], np.float32)
+        out = out * (1 - violet[..., None]) + indigo * violet[..., None]
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(HERE / f'Textures/T_Gnome_PR_Outfit_{role}.png', optimize=True)
     print('townsfolk gnome_outfit', f'T_Gnome_PR_Outfit_{role}.png', 'hat texels', int(m.sum()), 'filled', int(bad.sum()))

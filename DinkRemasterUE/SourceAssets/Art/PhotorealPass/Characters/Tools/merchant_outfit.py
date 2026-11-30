@@ -33,7 +33,10 @@ if bpy is not None:
         for ps in comps.values():
             z = co[sorted({v for p in ps for v in p.vertices})][:, 2]
             if z.min() > 1.28 and z.max() < 1.60: out += [[[round(c, 5) for c in uv[l].uv] for l in p.loop_indices] for p in ps]
-    (HERE / 'cfg/mantle_uv.json').write_text(json.dumps(out)); print('[PR] merchant_outfit: mantle faces', len(out)); sys.exit(0)
+    (HERE / 'cfg/mantle_uv.json').write_text(json.dumps(out)); print('[PR] merchant_outfit: mantle faces', len(out))
+    # the boots and the pouch (the Gear slot before the cap goes on): what the bare-headed twin's Gear map keeps (npc_variants.py)
+    gear = [[[round(c, 5) for c in o.data.uv_layers.active.data[l].uv] for l in p.loop_indices] for o in bpy.data.objects if o.type == 'MESH' and o.get('mat') == 'gear' for p in o.data.polygons]
+    (HERE / 'cfg/gear_uv.json').write_text(json.dumps(gear)); print('[PR] merchant_outfit: gear faces', len(gear)); sys.exit(0)
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
