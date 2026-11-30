@@ -2612,12 +2612,12 @@
         "gaits": [
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
-            "speed_cm_s": 151.2,
+            "speed_cm_s": 146.3,
             "cycles": 2
           },
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd.MF_Unarmed_Jog_Fwd",
-            "speed_cm_s": 332.4,
+            "speed_cm_s": 321.6,
             "cycles": 3
           }
         ]
@@ -2627,7 +2627,7 @@
         -90.0,
         0
       ],
-      "scale": 0.554,
+      "scale": 0.536,
       "roles": {
         "walk": {
           "sequences": [

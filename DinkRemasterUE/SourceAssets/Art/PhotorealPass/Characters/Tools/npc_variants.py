@@ -51,7 +51,8 @@ DRESS = {   # name: (base, slot stem, colour, pick, gain, hair tint, animation s
     'MaidenRed': ('Mother', (0.50, 0.03, 0.10), is_red, 3.4, (1.45, 1.15, 0.62), 'NpcF', 'npc_maiden_red', 'woman in a long crimson dress, blonde hair'),
     # the stout woman in the green dress (pictures 361-369: Nadine of Terris, the mother of Joppa): the Mother herself, her own aged skin
     'MatronGreen': ('Mother', (0.17, 0.24, 0.08), is_red, 3.4, (0.40, 0.36, 0.30), 'NpcF', None, 'older woman in a long green dress, greying brown hair'),
-    'Soldier': ('Milder', (0.22, 0.13, 0.07), is_blue, 2.4, (0.40, 0.34, 0.28), 'NpcM', 'npc_soldier', 'soldier: Milder\'s harness with a brown gambeson, dark hair'),
+    # pictures 401-409: a dark slate-blue cloth round the neck over the brown jerkin (brown, 0.22/0.13/0.07, until 30 Nov 2026: it read as a second piece of leather)
+    'Soldier': ('Milder', (0.075, 0.10, 0.21), is_blue, 2.4, (0.40, 0.34, 0.28), 'NpcM', 'npc_soldier', 'soldier: Milder\'s harness with a dark blue neck cloth, dark hair'),
 }
 # hair of the maidens as the 1997 pictures have it (221 and 251: bright yellow; 241: orange auburn), as the Tint of the twin's hair material (the maiden's atlas is yellow; HAIR_LOOK 'Maiden' in the importer has the base's)
 MAIDEN_HAIR = {'MaidenBlue': (1.25, 1.12, 0.85), 'MaidenRed': (1.25, 1.12, 0.85), 'MaidenBrown': (1.0, 0.50, 0.28)}

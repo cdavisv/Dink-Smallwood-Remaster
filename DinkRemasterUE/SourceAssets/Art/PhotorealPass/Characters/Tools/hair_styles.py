@@ -124,8 +124,9 @@ STYLES = {
  # The gnome (NPC/Gnome, pictures 561-569): grey-white hair out from under his pointed hat over the ears and the collar, and a full
  # grey beard to the belt. townsfolk_grow.py grows head, hair and beard 1.5 times after the assembly: every length here is before that
  # growth, the beard lies over the tunic brought to the same measure (gnome_over.blend), and the hair inside the hat is cut away.
+ # The nape hair reaches the collar (L_nape .075 until 30 Nov 2026: a hand of bare brown neck showed between white hair and white beard in the game).
  'Gnome': dict(dir='NPC/Gnome', kind='short', seed=561, hairline=(.62, .20, -.5), guides=1000, density=600000, interp=4,
-               L_top=.030, L_side=.085, L_nape=.075, L_fringe=.020, el_top=8, el_side=10, el_jit=6, sweep=.3, tousle=.8, jit=.16, gravity=1.5, lift_tip=.003, wander=.06,
+               L_top=.030, L_side=.105, L_nape=.135, L_fringe=.020, el_top=8, el_side=10, el_jit=6, sweep=.3, tousle=.8, jit=.16, gravity=1.5, lift_tip=.003, wander=.06,
                clump=.75, clump_d=.011, noise_d=.0015, frizz_d=.0010, trim_rand=.02, tip_spread=.001,
                strand=dict(melanin=.08, redness=.20, rough=.40, radial=.4, rand_col=.10),
                albedo=(.30, .295, .285), col_var=.16, brow_melanin=.10, brow=dict(th=.0066, n=700, inner_up=-.0010, z0=.0190), brow_dark=.75, card_mat=dict(spec=.006, transl=.8, spec2=14.0), brow_rgb='156,152,146', lash_rgb='70,62,56',

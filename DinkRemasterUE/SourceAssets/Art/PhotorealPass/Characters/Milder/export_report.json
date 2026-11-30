@@ -3,44 +3,64 @@
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 1,
+  "errors": 5,
   "warnings": 23
  },
  "findings": [
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 34964 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 34987 triangles, target for character_humanoid is 20000 (hard max 35000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12506 non-manifold edges (12496 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "12435 non-manifold edges (12412 open boundary, 23 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+  ],
+  [
+   "error",
+   "NORMALS_INCONSISTENT",
+   "5 edges join faces with opposite winding (flipped faces)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12273 non-manifold edges (12263 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "12200 non-manifold edges (12177 open boundary, 23 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+  ],
+  [
+   "error",
+   "NORMALS_INCONSISTENT",
+   "5 edges join faces with opposite winding (flipped faces)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "10053 non-manifold edges (10043 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "10004 non-manifold edges (9981 open boundary, 23 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+  ],
+  [
+   "error",
+   "NORMALS_INCONSISTENT",
+   "5 edges join faces with opposite winding (flipped faces)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "5337 non-manifold edges (5327 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "5323 non-manifold edges (5300 open boundary, 23 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+  ],
+  [
+   "error",
+   "NORMALS_INCONSISTENT",
+   "5 edges join faces with opposite winding (flipped faces)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (3.9 % of UV area, 5727 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (4.1 % of UV area, 5640 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "2819 triangles are collapsed in UV space"
+   "2903 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -154,29 +174,29 @@
  "lods": [
   {
    "mesh": "SK_Milder_Photoreal_LOD0",
-   "triangles": 34964,
-   "vertices": 25127,
+   "triangles": 34987,
+   "vertices": 25091,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD1",
-   "triangles": 19229,
-   "vertices": 17146,
+   "triangles": 19242,
+   "vertices": 17103,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD2",
-   "triangles": 10919,
-   "vertices": 11703,
+   "triangles": 10926,
+   "vertices": 11667,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD3",
-   "triangles": 5685,
-   "vertices": 6110,
+   "triangles": 5699,
+   "vertices": 6089,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -275,7 +295,7 @@
  "bone_count": 89,
  "dimensions_m": [
   1.1510167121887207,
-  0.5182441473007202,
+  0.5182482004165649,
   1.8523708581924438
  ],
  "materials": [
@@ -287,10 +307,10 @@
  ],
  "uv_per_slot": {
   "MI_Milder_PR_Skin": {
-   "uv_area": 0.3782,
-   "texels_used_1k": 349924,
-   "texels_overlapping_1k": 482,
-   "overlap_fraction": 0.0014,
+   "uv_area": 0.3866,
+   "texels_used_1k": 356359,
+   "texels_overlapping_1k": 1809,
+   "overlap_fraction": 0.0051,
    "outside_0_1": 0
   },
   "MI_Milder_PR_Eyes": {
@@ -308,17 +328,17 @@
    "outside_0_1": 0
   },
   "MI_Milder_PR_Outfit": {
-   "uv_area": 0.3552,
-   "texels_used_1k": 317657,
-   "texels_overlapping_1k": 8249,
-   "overlap_fraction": 0.026,
+   "uv_area": 0.3548,
+   "texels_used_1k": 324335,
+   "texels_overlapping_1k": 2575,
+   "overlap_fraction": 0.0079,
    "outside_0_1": 0
   },
   "MI_Milder_PR_Gear": {
-   "uv_area": 0.8212,
-   "texels_used_1k": 762203,
-   "texels_overlapping_1k": 1730,
-   "overlap_fraction": 0.0023,
+   "uv_area": 0.8224,
+   "texels_used_1k": 759658,
+   "texels_overlapping_1k": 1801,
+   "overlap_fraction": 0.0024,
    "outside_0_1": 0
   }
  }

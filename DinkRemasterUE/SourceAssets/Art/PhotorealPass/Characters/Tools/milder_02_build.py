@@ -37,6 +37,13 @@ def hemz(P):
 def neck_r(P): return np.sqrt(P[:, 0] ** 2 + (P[:, 1] - .004) ** 2)
 jk = dup(bv, 'Tabard_Base')
 implicit_cut(jk, lambda P: folds.arm_h(P) - .036)     # short cap over the shoulder: the armhole edge sits on the upper arm, under the pauldron
+def arm_near(P):
+    """> 0 round the upper arm from three centimetres past the shoulder joint. The armhole surface of folds.arm_h leaves the
+    body volume's web between arm and back on the jerkin: behind each armpit a pointed wing of leather hung down to the elbow and
+    came out under the pauldron as torn shreds (seen from behind, 30 Nov 2026). The jerkin is sleeveless: nothing of it follows the arm."""
+    m = folds._mir(P); _, _, d_arm = poly_params(m, [folds.S, folds.E_, folds.Wr], (0, 0, -1)); s0 = (m - folds.S) @ ((folds.E_ - folds.S) / folds.LU)
+    return np.minimum(s0 - .03, .085 - d_arm)
+implicit_cut(jk, arm_near)
 implicit_cut(jk, lambda P: np.minimum(.116 - neck_r(P), P[:, 2] - 1.40))
 implicit_cut(jk, lambda P: hemz(P) - P[:, 2])
 def tab_fold(p, fine):
@@ -64,8 +71,8 @@ def tab_seams(p):
     st = np.minimum.reduce([np.abs(seam - .0045), np.abs(ah + .003), np.abs(ah + .008), np.abs(neck_r(p) - .124) + (z < 1.39) * 1.0, np.abs(z - hemz(p) - .008), np.abs(z - hemz(p) - .013)])
     return seam, st
 RIM = .0045      # the second cut sits this far inside the first, clear of every vertex the decimation moved
-tab, tab_hi = G.finish(jk, tab_fold, 1900, tab_class, tab_charts, 'leather_tabard', 'Tabard', lip=(.003, .014), seams=tab_seams,
-                       recut=(lambda P: folds.arm_h(P) - .036 + RIM, lambda P: np.minimum(.116 - neck_r(P), P[:, 2] - 1.40) + RIM, lambda P: hemz(P) - P[:, 2] + RIM))
+tab, tab_hi = G.finish(jk, tab_fold, 1540, tab_class, tab_charts, 'leather_tabard', 'Tabard', lip=(.003, .014), seams=tab_seams,
+                       recut=(lambda P: folds.arm_h(P) - .036 + RIM, lambda P: arm_near(P) + RIM, lambda P: np.minimum(.116 - neck_r(P), P[:, 2] - 1.40) + RIM, lambda P: hemz(P) - P[:, 2] + RIM))
 made += [tab, tab_hi]
 
 # ------------------------------------------------------------------ BLUE PADDED COLLAR
