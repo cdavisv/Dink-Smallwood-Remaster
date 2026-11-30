@@ -1,3 +1,8 @@
+## Burn marks on the ground are a black scorch; decal sets can set their specular (23 November 2026, art-fx-5; picture 158 outdoors)
+
+- Class `burn_hole_decal` (`environment.json`, `MI_Decal_BurnHole_0..3`, `Props/tools/decals.py` `burn_set`) read in the game as a pale grey slab of cracked plates. A lit BLACK decal with the engine's default specular (0.5) is grey in the sun: a decal set's manifest row may carry `"specular"` (scalar `Specular` of `M_Decal_Sheet`, default 0.5; the burn marks use 0). Plate crazing in a normal map reads as stone; a scorch wants a ragged outline and fine grain.
+- `decals.py` writes BOTH sets; on this machine it rewrites `T_Decal_BloodSplat_*` with other bytes: `git checkout --` them after a run unless the blood is what you are changing.
+- To import ONLY a kit's decal sets (a whole Props import re-imports and re-saves every prop mesh of a copy whose source files carry new mtimes): a throw-away kit folder in the copy with a manifest of `{"integration": {"materials": {}, "assets": {}}, "materials": [], "assets": [], "decals": {...}}` and `DINK_KIT=<that folder> DINK_KIT_FOLDER=Props Scripts/import_town_exteriors.sh`; delete the folder afterwards.
 ## Explosion atlases: the pale outline of the dark phases (23 November 2026, stream art-fx-2; 161, 167, 70)
 
 - `Unclaimed/tools/fx_grade.py` gained `defringe()`: the outermost texels of the rendered smoke (a veil lit nearly white) take the colour of the shape's inside, pale wisps with nothing behind them fade out, fire's orange edge and white-hot heart are untouched. Applied to `Atomic`, `Shock` and `Splode` (manifest flag `defringed`); `build_fx_vol.py` applies it to new renders. Only the three flipbook textures changed in `/Game/Dink/Photoreal/Unclaimed/Textures`.
