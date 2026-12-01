@@ -604,6 +604,8 @@ void UDinkDirector::RegisterCommands()
 	{
         // force_vision rebuilds the whole screen (dink.cpp:8497 BuildScreenBackground -> 6750), which stops ownerless repeating sounds.
         if (UWorld* World = GetWorld()) if (UDinkAudioSubsystem* Local = World->GetSubsystem<UDinkAudioSubsystem>()) Local->StopOwnerlessRepeats();
+        // The same rebuild kills every text but a say_stop_xy's (kill_last_sprite, 6158-6186; alpha bug A60).
+        Story->KillNonLiveTexts();
         if(Story->ForceOriginalHardnessVision(Ctx.Instance,Ctx.Int(0)))return FDinkCommandResult();
 		if (UDinkFactSubsystem* Facts = Story->GetFacts())
 		{
@@ -1790,6 +1792,10 @@ int32 UDinkDirector::SpriteProperty(FDinkScriptInstance* Instance, FName Prop, i
 				Actor->SetActorScale3D(FVector(Value / 100.0));
 				if (Actor->ActorHasTag(TEXT("DinkScriptHumanoid")))
 					if (UDinkArtSubsystem* Art = Actor->GetWorld()->GetSubsystem<UDinkArtSubsystem>()) Art->ApplyScriptCharacter(Actor, Sprite->Script, Value / 100.f);
+			}
+			else if (Prop == Kill && Sprite->bText)
+			{
+				Story->SetTextKill(Handle, Value); // a text's lifetime is its kill timer (alpha bug A60)
 			}
 			else if (Prop == Kill && Value > 0)
 			{
