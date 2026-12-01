@@ -98,5 +98,24 @@ class LandformsHelpers(unittest.TestCase):
         self.assertAlmostEqual(float(v[0, 6]), 0.25, places=5)
 
 
+class LevelGround(unittest.TestCase):
+    """A frozen lake is level (30 Nov 2026): tile class `ice` joins the flat mask, and the shipped data shows it."""
+
+    def test_ice_is_a_level_ground_class(self):
+        self.assertIn("ice", lf.LEVEL_GROUND_CLASSES)
+        self.assertNotIn("ice", lf.FLAT_TILE_CLASSES)      # FLAT_TILE_CLASSES is for ground nobody reaches
+
+    def test_shipped_ice_screens_have_no_swell(self):
+        import json
+        data = Path(__file__).resolve().parent.parent.parent / "Content/Dink/Data/Environment"
+        rows = {r["screen"]: r for r in json.loads((data / "landforms.json").read_text())["screens"]}
+        ground = json.loads((data / "ground_classes.json").read_text())["screens"]
+        all_ice = [int(n) for n, g in ground.items() if g.get("classes") == {"ice": 96}]
+        self.assertTrue(all_ice)
+        for n in all_ice:                                   # level all over: no row, or a row within a hand's breadth
+            if n in rows:
+                self.assertLessEqual(rows[n]["max_mm"] - rows[n]["min_mm"], 100, n)
+
+
 if __name__ == "__main__":
     unittest.main()
