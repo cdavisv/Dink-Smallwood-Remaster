@@ -1,3 +1,10 @@
+## Burn marks of the burning house, second look: charcoal, not timber (30 November 2026, art-fx-6; 155-157)
+
+- A LIT decal's base colour is seen in the sun: the laths of `FableF/tools/build_burn_mark.py` were brown wood (linear 0.115) and read on the thatch as pale loose planks with no scorch; they are charcoal now (0.02) with alligator checks, and embers breathe in the checks. `M_FX_Flipbook_Decal` has specular 0 (soot has no sheen; at the default 0.5 a black decal is grey in the sun, as the ground burn marks found).
+- 256 px frames over a 1 to 2 m sheet are a blur from Dink's height: the sheets are 4 x 4 frames of 512 px at 8 fps (same texture area as 8 x 4 of 256). A burn mark needs slow ember breath, not a fire's frame rate.
+- Glow 5 on broad heat patches blooms into one blob that hides the drawing: small sharp patches, glow 3, threshold 0.2.
+- Long rays (0.8 of the radius) read on a wall as spikes standing off it: five to seven short ones (0.1 to 0.32).
+- The scorch is the mark: a wide feathered soot field (alpha 0.97 at the break) carries it at the play camera; the break itself is the smaller part of the sheet, so the rows' `size_cm` grew (130, 230) to keep the break's size.
 ## Indoor camera stays in the room; a warp cuts the view (30 November 2026, camera-2, A69 + A61)
 
 - Measured rendered (`dink.CameraProbe`, frames `Docs/Verification/InteriorCameraRoom_30Nov2026`): entering Ethel's house (SCR_409 door -> SCR_002 at 292,373, Dink facing the room) the eye stood 232 cm behind Dink, OUTSIDE the room's south wall, with no probe hit: the drawn interior walls (family art, 1997 wall cards) carry no camera collision and the hardness prisms (`DinkHardSolid`) ignore the Camera channel. The view was the wall's dark outside for 3 s (mean luminance 130 -> 21 -> 0.5; eye adaptation sank into it). With the camera on a wall's side 13 of 18 spots by the walls of SCR_002/066/036/033/067 showed the same (A61: "the room floating on the empty interior plane" is this view where no wall face is in the way).
