@@ -737,6 +737,7 @@ int32 UDinkStorySubsystem::ShowText(const FDinkStoryLine& Line, int32 Speaker, i
 	// strlen of the original string, which still had its 2-character colour code when it had a colour.
 	const int32 Length = Line.Text.Len() + (Line.Color != 14 ? 2 : 0);
 	T.ExpireMs = NowMs + DinkNarrative::TextDurationMs(Length);
+	T.ShownMs = NowMs;
 	T.ShownSerial = ++LastTextSerial;
     if(Gameplay)Gameplay->RecordOriginalHardnessBirth(T.Handle);
 	ActiveTexts.Add(T);
@@ -778,6 +779,44 @@ void UDinkStorySubsystem::RemoveTextSprite(int32 Handle)
 			Director->Sprites.Remove(Handle);
 		}
 	}
+}
+
+int32 UDinkStorySubsystem::KillNonLiveTexts()
+{
+	// Alpha bug A60: s3-st2.c's sign ("The best in bows", a say_xy kept forever by sp_kill(&text, 0)) stayed on screen after Dink left
+	// SCR_097. In the engine the rebuild's `while (kill_last_sprite());` deactivates every active sprite but Dink and the live ones, texts
+	// included: say, say_stop, say_stop_npc and say_xy texts end with the old screen, say_stop_xy's text (live, D:7977) stays. A killed
+	// text never runs its kill-timer callback (D:16811-16833), but the only scripts that survive the rebuild (kill_all_scripts, D:6751)
+	// are attached to 1000, and a say_stop of one of those never spans a screen load in the base game; here a waiter whose text is gone
+	// goes on (UpdateBlocks), as for a skipped line.
+	int32 Killed = 0;
+	ActiveTexts.RemoveAll([this, &Killed](const FDinkActiveText& T)
+	{
+		const bool bLive = T.bXY && T.bBlocking; // say_stop_xy
+		if (!bLive)
+		{
+			RemoveTextSprite(T.Handle);
+			++Killed;
+		}
+		return !bLive;
+	});
+	if (Killed > 0)
+	{
+		UE_LOG(LogDinkNarrative, Log, TEXT("screen build killed %d non-live text(s) (kill_last_sprite, dink.cpp:6158-6186)"), Killed);
+	}
+	return Killed;
+}
+
+bool UDinkStorySubsystem::SetTextKill(int32 Handle, int32 Ms)
+{
+	FDinkActiveText* T = FindText(Handle);
+	if (!T)
+	{
+		return false;
+	}
+	constexpr double Never = 1e15; // kill 0: the kill timer never fires
+	T->ExpireMs = Ms > 0 ? T->ShownMs + Ms : Never;
+	return true;
 }
 
 void UDinkStorySubsystem::RemoveText(int32 Handle)
@@ -1353,6 +1392,8 @@ void UDinkStorySubsystem::OnScreenEntered(int32 Screen,bool bForceVisionRebuild,
 		}
 	}
 	AddEvent(TEXT("screen"), FString::FromInt(Screen), FString::Printf(TEXT("from %d"), Previous));
+	// The full rebuild kills every non-live sprite before kill_all_scripts (D:6750-6751): the old screen's texts go first.
+	KillNonLiveTexts();
 	// load_map builds the hardness anew (D:5966): what draw_hard_sprite / draw_hard_map changed on the last screen is gone.
 	if (Gameplay)
 	{

@@ -110,6 +110,8 @@ struct DINKNARRATIVE_API FDinkActiveText
 	FString LineId;
 	int32 Color = 14;
 	double ExpireMs = 0.0;
+	/** When the text was shown (its kill timer starts there: kill_timer, dink.cpp:16812); sp_kill counts from it. Not saved (a loaded text keeps ExpireMs). */
+	double ShownMs = 0.0;
 	bool bBlocking = false;
 	bool bXY = false;
 	int32 X = 0;
@@ -401,6 +403,17 @@ public:
 	void RemoveText(int32 Handle);
 	/** Takes a text's sprite out of the sprite table, but only while that handle still is a text sprite (a released handle may belong to a monster by now). */
 	void RemoveTextSprite(int32 Handle);
+	/**
+	 * A full screen build kills every text that is not `live` (kill_last_sprite, dink.cpp:6158-6186, run by BuildScreenBackground's full
+	 * rebuild at 6743-6750: a screen load by edge, warp or load_screen/draw_screen, and force_vision at 8497). Only say_stop_xy makes its
+	 * text live (7977). Returns how many texts were killed.
+	 */
+	int32 KillNonLiveTexts();
+	/**
+	 * sp_kill on a text sets its kill time (dink.cpp:10064-10073: g_sprite[].kill), counted from when it was shown; 0 means never (the
+	 * timer test is `kill > 0`, 16811): s3-st2.c's sign stays until a screen build kills it (alpha bug A60). False if Handle is no text.
+	 */
+	bool SetTextKill(int32 Handle, int32 Ms);
 	/** Shows a line for Speaker (handle) the way the director shows spoken lines. Returns the text handle. */
 	int32 ShowText(const FDinkStoryLine& Line, int32 Speaker, int32 InstanceId);
 

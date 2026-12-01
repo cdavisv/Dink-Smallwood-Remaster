@@ -149,11 +149,11 @@ engine command. "D:" is the dink.cpp line range of the command's branch.
 | `spawn` | 7 | 7 scripts | E | 8181-8202 | DinkDirector spawn |  |
 | `add_magic` | 7 | 6 scripts | E | 7648-7660 | Gameplay::AddItem(magic) |  |
 | `sp_brain_parm2` | 7 | 7 scripts | E | 9830-9845 | SpriteProperty |  |
-| `sp_kill` | 7 | 5 scripts | E | 10064-10081 | KillAtMs |  |
+| `sp_kill` | 7 | 5 scripts | E | 10064-10081 | KillAtMs, SetTextKill | on a text it sets the text's own kill timer, counted from when it was shown, 0 = never (16811; s3-st2.c's sign); before A60 (30 Nov 2026) a text ignored it |
 | `draw_hard_map` | 6 | s1-h1-4, s1-roc, s4-ducks, s4-rock | E | 8224-8235 | Gameplay::DrawHardMap |  |
 | `fill_screen` | 6 | 5 scripts | R | 8507-8525 | recorded | palette fill of the 2D buffer |
 | `kill_this_item` | 6 | s2-out, s4-st1p | E | 7663-7675, 1505-1537 | Gameplay::KillThisItem |  |
-| `say_xy` | 5 | 5 scripts | D | 7990-8008 | HandleSpokenLine | no block; kill_returning_stuff missing until A40: fixed (A40, 21 Nov 2026) |
+| `say_xy` | 5 | 5 scripts | D | 7990-8008 | HandleSpokenLine | no block; kill_returning_stuff missing until A40: fixed (A40, 21 Nov 2026); the text is not live, so a full screen build kills it (6158-6186, 6750; only say_stop_xy's is live, 7977): fixed (A60, 30 Nov 2026) |
 | `kill_game` | 4 | dinfo, escape, start, start-4 | E | 8283-8301 | quit |  |
 | `sp_attack_hit_sound_speed` | 4 | item-axe, item-sw1, item-sw2, item-sw3 | R | 10336-10356 | recorded | audio |
 | `sp_follow` | 4 | s1-duck, s3-freak | E | 9847-9862 | SpriteProperty follow |  |
