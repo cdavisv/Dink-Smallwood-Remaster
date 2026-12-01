@@ -321,28 +321,86 @@ def baked_master(defaults, name='M_Struct_Baked', emissive=False, kind='opaque')
     return mat
 
 
-STAIRWELL_CODE = (
-    # UV: 0..1 over the opening, U along the flight (down towards U = 1). V: camera vector in tangent space (towards the
-    # camera). Size = (length m, width m, rise m, going m). A stepped box under the quad is marched from the quad down.
-    'float3 d = -normalize(V); d.z = min(d.z, -0.08); '
-    'float3 p = float3(UV.x * Size.x, UV.y * Size.y, 0.0); float3 q = p; float3 prev = p; float hit = 0.0; '
-    'for (int i = 0; i < 64; i++) { prev = q; q = p + d * (0.05 * (i + 1)); '
-    'if (q.x < 0.0 || q.x > Size.x || q.y < 0.0 || q.y > Size.y) { hit = 2.0; break; } '
-    'if (q.z < -(floor(q.x / Size.w) + 1.0) * Size.z) { hit = 1.0; break; } } '
-    'float depth = max(-q.z, 0.0); float fade = exp(-depth * 1.15); float3 col = float3(0.0, 0.0, 0.0); '
-    'if (hit > 0.5 && hit < 1.5) { '
-    'bool riser = floor(prev.x / Size.w) != floor(q.x / Size.w) && prev.z >= -(floor(prev.x / Size.w) + 1.0) * Size.z; '
-    'float nosing = 1.0 - smoothstep(0.0, 0.10, frac(q.x / Size.w)); '
-    'float grain = 0.85 + 0.15 * sin(q.y * 37.0 + floor(q.x / Size.w) * 5.0); '
-    'col = Wood * (riser ? 0.45 : 0.8 + 0.5 * nosing) * grain * fade; } '
-    'else if (hit > 1.5) { col = Wood * 0.55 * (0.8 + 0.2 * step(0.5, frac(depth / 0.22))) * fade; } '
-    'return col;')
+STAIRWELL_CODE = """
+// The flight going down under a floor that cannot be cut, drawn on the quad that closes the opening (30 Nov 2026, third
+// look). UV: 0..1 over the opening, U along the flight (down towards U = 1). Size = (length m, width m, rise m),
+// Going = going m (its own pin: a vector parameter's plain output is RGB; `Size.w` never compiled and the game drew
+// the default material). The view ray is carried into the opening's own metres from the screen derivatives of UV and
+// world position, so it is right whatever way the quad's UVs run (the right-hand well is mirrored; the tangent-space
+// camera vector read the mirrored one backwards and the picture stood up as a lid).
+float3 D = -normalize(V);
+float2 ax = ddx(UV), ay = ddy(UV);
+float3 px = ddx(WP), py = ddy(WP);
+float det = ax.x * ay.y - ay.x * ax.y;
+det = abs(det) < 1e-12 ? 1e-12 : det;
+float3 T = (px * ay.y - py * ax.y) / det;      // cm per unit of U
+float3 B = (py * ax.x - px * ay.x) / det;      // cm per unit of V
+float3 Nn = normalize(N);
+float3 d = float3(dot(D, T) / max(dot(T, T), 1e-6) * 100.0 * Size.x, dot(D, B) / max(dot(B, B), 1e-6) * 100.0 * Size.y, min(dot(D, Nn), -0.06));
+float3 p = float3(UV.x * Size.x, UV.y * Size.y, 0.0);
+float3 q = p, prev = p;
+float hit = 0.0;
+for (int i = 0; i < 96; i++)
+{
+    prev = q; q = p + d * (0.035 * (i + 1));
+    if (q.x < 0.0 || q.x > Size.x || q.y < 0.0 || q.y > Size.y) { hit = 2.0; break; }
+    if (q.z < -(floor(q.x / Going) + 1.0) * Size.z) { hit = 1.0; break; }
+}
+if (hit < 0.5) return float3(0.0, 0.0, 0.0);
+// the crossing itself, by halving the last step (crisp nosings instead of 3.5 cm bands)
+float3 a = prev, b = q;
+for (int j = 0; j < 7; j++)
+{
+    float3 m = (a + b) * 0.5;
+    bool out_ = m.x < 0.0 || m.x > Size.x || m.y < 0.0 || m.y > Size.y;
+    bool under = !out_ && m.z < -(floor(m.x / Going) + 1.0) * Size.z;
+    if (out_ || under) b = m; else a = m;
+}
+q = a;
+float depth = max(-q.z, 0.0);
+// daylight falls in through the opening: it dies with depth, and the walls shade the flight's edges
+float light = exp(-depth * 1.45);
+float side = min(q.y, Size.y - q.y);
+float k = floor(q.x / Going);
+float tread = -(k + 1.0) * Size.z;
+float f = frac(q.x / Going);
+float3 col;
+if (hit < 1.5)
+{
+    bool riser = (q.z - tread) > 0.012;
+    float grain = 0.86 + 0.14 * sin(q.y * 41.0 + k * 5.0) * sin(q.y * 7.3 + k * 1.7);
+    if (riser)
+        col = Wood * 0.30 * grain * (0.55 + 0.45 * saturate((q.z - tread) / Size.z));     // a riser stands in its own tread's shade
+    else
+    {
+        float nosing = smoothstep(0.80, 0.97, f);                 // the worn front edge catches the light
+        float back = 0.45 + 0.55 * smoothstep(0.0, 0.35, f);      // the corner under the riser above is dark
+        col = Wood * (0.95 + 0.55 * nosing) * back * grain;
+    }
+    col *= 0.6 + 0.4 * saturate(side / 0.18);
+}
+else
+{
+    // the well's walls: dark boards, and the stringer, a band that goes down with the treads
+    float wk = floor(clamp(q.x, 0.0, Size.x - 0.001) / Going);
+    float above = q.z + (wk + 1.0) * Size.z;                       // height over the tread beside this piece of wall
+    float stringer = 1.0 - smoothstep(0.20, 0.24, above);
+    float boards = 0.82 + 0.18 * step(0.06, frac(depth / 0.19));
+    col = Wood * lerp(0.26 * boards, 0.48, stringer);
+    if (q.x <= 0.0 || q.x >= Size.x) col = Wood * 0.22 * boards;
+}
+return col * light;
+"""
 
 
 def stairwell_material(name, row):
     """A stair opening in a floor that cannot be cut (materials row "procedural": "stairwell"; FableF/tools/build_stair_pit.py):
-    the quad that closes the opening shows the flight going down under it: a stepped box marched along the view ray in
-    tangent space, treads lighter at their nosing, risers and the well's walls darker, everything sinking into the dark."""
+    the quad that closes the opening shows the flight going down under it: a stepped box marched along the view ray,
+    treads lighter at their nosing, risers and the well's walls darker, everything sinking into the dark.
+    UNLIT and held against the camera's exposure (EyeAdaptationInverse): as a lit surface the quad took the railing's
+    shadow and the room's light and read as a dark floor (23 Nov); as plain emissive the dim room's exposure lifted it
+    into a pale lid, and more glow made it worse (26 Nov). Scalar Glow (row "glow", default 1) scales the whole picture
+    (`dink.MatParam Stair_Pit Glow 1.5` to try it in the game)."""
     path = FOLDER + '/' + name
     mat = LIB.load_asset(path) if LIB.does_asset_exist(path) else None
     if mat is None:
@@ -351,21 +409,29 @@ def stairwell_material(name, row):
         if EDIT.get_num_material_expressions(mat) == 0:
             break
         EDIT.delete_all_material_expressions(mat)
-    cam = expr(mat, unreal.MaterialExpressionCameraVectorWS, -1100, 0)
-    ts = expr(mat, unreal.MaterialExpressionTransform, -900, 0, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD,
-              transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
-    link(cam, '', ts, '')
     size = row.get('size_m', [2.9, 1.2])
     wood = row.get('wood', [0.165, 0.092, 0.04])
-    pit = custom(mat, -500, 0, STAIRWELL_CODE, F3, ['UV', 'V', 'Size', 'Wood'], 'Stair flight under the floor')
+    pit = custom(mat, -500, 0, STAIRWELL_CODE, F3, ['UV', 'V', 'WP', 'N', 'Size', 'Going', 'Wood'], 'Stair flight under the floor')
     link(expr(mat, unreal.MaterialExpressionTextureCoordinate, -900, -200), '', pit, 'UV')
-    link(ts, '', pit, 'V')
-    link(expr(mat, unreal.MaterialExpressionVectorParameter, -900, 200, parameter_name='Size',
-              default_value=unreal.LinearColor(float(size[0]), float(size[1]), float(row.get('rise_m', 0.1944)), float(row.get('going_m', 0.235)))), '', pit, 'Size')
+    link(expr(mat, unreal.MaterialExpressionCameraVectorWS, -900, -100), '', pit, 'V')
+    link(expr(mat, unreal.MaterialExpressionWorldPosition, -900, 0, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE), '', pit, 'WP')
+    link(expr(mat, unreal.MaterialExpressionVertexNormalWS, -900, 100), '', pit, 'N')
+    dims = expr(mat, unreal.MaterialExpressionVectorParameter, -900, 200, parameter_name='Size',
+                default_value=unreal.LinearColor(float(size[0]), float(size[1]), float(row.get('rise_m', 0.1944)), float(row.get('going_m', 0.235))))
+    link(dims, '', pit, 'Size')
+    link(dims, 'A', pit, 'Going')
     link(expr(mat, unreal.MaterialExpressionVectorParameter, -900, 400, parameter_name='Wood', default_value=unreal.LinearColor(float(wood[0]), float(wood[1]), float(wood[2]), 1.0)), '', pit, 'Wood')
-    EDIT.connect_material_property(pit, '', MP.MP_BASE_COLOR)
-    EDIT.connect_material_property(expr(mat, unreal.MaterialExpressionConstant, -300, 200, r=0.9), '', MP.MP_ROUGHNESS)
-    EDIT.connect_material_property(expr(mat, unreal.MaterialExpressionConstant, -300, 280, r=0.1), '', MP.MP_SPECULAR)
+    mat.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    lit = expr(mat, unreal.MaterialExpressionMultiply, -300, 0)
+    link(pit, '', lit, 'A')
+    link(expr(mat, unreal.MaterialExpressionScalarParameter, -500, 260, parameter_name='Glow', default_value=float(row.get('glow', 1.0))), '', lit, 'B')
+    held = expr(mat, unreal.MaterialExpressionEyeAdaptationInverse, -150, 0)
+    for pin_name in ('LightValue', 'LightValueInput', ''):
+        if EDIT.connect_material_expressions(lit, '', held, pin_name):
+            break
+    else:
+        raise RuntimeError('cannot connect the picture to EyeAdaptationInverse')
+    EDIT.connect_material_property(held, '', MP.MP_EMISSIVE_COLOR)
     EDIT.recompile_material(mat)
     save(mat)
     return mat
