@@ -166,6 +166,7 @@ for name in list(R):
 if __name__ == '__main__':
     import build_sets2  # noqa: more recipes register themselves
     import build_sets3  # noqa: round 2, replaces earlier recipes of the same name
+    import build_sets4  # noqa: lake ice (30 Nov 2026)
     want = sys.argv[1:] or list(R)
     for w in want:
         print('==', w)

@@ -100,6 +100,7 @@ RISE_BLUR_CELLS = 3.0
 
 ROCK_CLASSES = ("cliff_face", "rock_mass", "cave_wall")
 FLAT_TILE_CLASSES = ("structure_facade", "lava", "wood_floor", "stone_floor")
+LEVEL_GROUND_CLASSES = ("ice",)   # walkable ground that is level by nature: a frozen lake has no swell (30 Nov 2026)
 PATH_CLASSES = ("path", "dirt")
 
 
@@ -408,6 +409,7 @@ def build(data: Path, bundle: Path, project: Path, only=None, log=print):
         canopy = free & (tpix == "forest_canopy") & ~water
         chasm = free & np.isin(tpix, ("chasm", "void")) & ~water
         facade = free & np.isin(tpix, FLAT_TILE_CLASSES) & ~water
+        facade = facade | (np.isin(tpix, LEVEL_GROUND_CLASSES) & ~water)
         hill = free & ~water & ~canopy & ~chasm & ~facade & ~np.logical_or.reduce(list(rocks.values()))
         path = reached & np.isin(tpix, PATH_CLASSES)
 
