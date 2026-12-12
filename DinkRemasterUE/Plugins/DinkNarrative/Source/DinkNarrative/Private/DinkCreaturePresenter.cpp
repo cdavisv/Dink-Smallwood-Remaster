@@ -80,6 +80,7 @@ void UDinkCreaturePresenter::Present()
 		SeenScreen = Screen;
 		SeenResetSerial = ResetSerial;
 		Seen.Reset();
+		ScriptRemains.Reset();
 		Creatures->ClearCorpses();
 	}
 	if (UDinkCreatureEventSubsystem* Events = World->GetSubsystem<UDinkCreatureEventSubsystem>()) Events->Observe(*Director);
@@ -101,6 +102,29 @@ void UDinkCreaturePresenter::Present()
 			Body = Creatures->PresentScriptSprite(Actor, View, -ScriptSpriteLiftCm, Yaw, Size > 0 ? Size : 100);
 		}
 		if (!Body) continue;
+		// A script that lays the remains out itself: Mog's `die` (en-gmog.c:44-53) takes the brain away and shows the corpse
+		// picture 785 on the LIVING sprite (it goes on talking), so add_kill_sprite never runs. A still picture that is a
+		// corpse of the class's rows is drawn as that corpse in its pool, with the death clip, exactly as a kill's; the
+		// standing body is hidden while the sprite shows it. The corpse goes with the screen (ClearCorpses).
+		const bool bRemainsPicture = Seq <= 0 && PSeq > 0 && Creatures->GetClassBindings().ContainsByPredicate([Body, PSeq](const FDinkCreatureClassBinding& B)
+			{ return B.ClassId == Body->GetClassId() && B.Corpses.ContainsByPredicate([PSeq](const FDinkCreatureCorpse& C) { return C.Sequences.Contains(PSeq); }); });
+		if (bRemainsPicture && !ScriptRemains.Contains(Pair.Key) &&
+			Creatures->LeaveCorpse(Body->GetClassId(), -1, Sprite.Dir, Body->GetShownLocation(), Body->GetShownYaw(), Size > 0 ? Size : 100, PSeq - 5))
+		{
+			ScriptRemains.Add(Pair.Key);
+			if (UDinkCreatureDeathSubsystem* Deaths = World->GetSubsystem<UDinkCreatureDeathSubsystem>()) Deaths->BeginDeath(*Body, Creatures->GetNewestCorpse());
+			Body->SetHiddenInGame(true);
+		}
+		else if (!bRemainsPicture && ScriptRemains.Remove(Pair.Key) > 0) Body->SetHiddenInGame(false); // the script stood it up again
+		if (ScriptRemains.Contains(Pair.Key))
+		{
+			Alive.Add(Pair.Key); // followed, but neither posed nor read for a later kill: its remains already lie there
+			// The director shows a script sprite's grey marker again when its picture changes to one no layer draws (785 here).
+			if (const ADinkScriptSpriteActor* ScriptActor = Cast<ADinkScriptSpriteActor>(Actor); ScriptActor && ScriptActor->Marker && !ScriptActor->Marker->bHiddenInGame)
+				ScriptActor->Marker->SetHiddenInGame(true);
+			Seen.Remove(Pair.Key);
+			continue;
+		}
 		// The body shows this frame's sprite: it ticks after this step (both are in TG_PostUpdateWork).
 		if (!Seen.Contains(Pair.Key) && PresentTick.IsTickFunctionRegistered()) Body->PrimaryComponentTick.AddPrerequisite(this, PresentTick);
 		FDinkCreatureSpriteState State;

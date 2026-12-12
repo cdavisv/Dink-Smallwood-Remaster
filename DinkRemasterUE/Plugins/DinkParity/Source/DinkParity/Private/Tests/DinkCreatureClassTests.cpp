@@ -559,6 +559,50 @@ bool FDinkCreatureClassFollowTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassScriptRemainsTest, "Dink.Art.CreatureClass.ScriptShownCorpsePictureLeavesTheCorpse", DINK_TEST_FLAGS)
+bool FDinkCreatureClassScriptRemainsTest::RunTest(const FString&)
+{
+	// Mog (en-gmog.c:44-53): `die` takes the brain away and shows the corpse picture on the sprite, which lives on and talks;
+	// add_kill_sprite never runs. The class corpse of that picture is left for it, once, and the standing body is hidden.
+	if (!ShippedPillbugRowReady(*this)) return true;
+	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	FClassArtMode Art(2);
+	FPillbugScene Scene;
+	if (!TestTrue(TEXT("scene starts"), Scene.Start(Plane))) return false;
+	ON_SCOPE_EXIT { Scene.Stop(); };
+	Scene.Presenter->Present();
+	UDinkCreatureClassComponent* Body = UDinkCreatureSubsystem::FindClassBody(Scene.Bugs[1]);
+	if (!TestNotNull(TEXT("the placement has its creature"), Body)) return false;
+	TestEqual(TEXT("no corpse while it stands"), Scene.Creatures->GetCorpseCount(), 0);
+	FDinkSprite* Sprite = Scene.D->FindSprite(Scene.Handles[1]);
+	const int32 Hitpoints = Sprite->GetProp(TEXT("hitpoints"));
+	const FVector Stood = Body->GetShownLocation();
+	Sprite->Props.Add(TEXT("brain"), 0);
+	Sprite->Props.Add(TEXT("seq"), 0);
+	Sprite->Props.Add(TEXT("pseq"), 141); // a corpse picture of the pillbug's row
+	Scene.Presenter->Present();
+	TestEqual(TEXT("the corpse of the picture is left"), Scene.Creatures->GetCorpseCount(), 1);
+	TestEqual(TEXT("with its pool"), Scene.Creatures->GetCorpseDecalCount(), 1);
+	TestTrue(TEXT("the standing body is hidden"), bool(Body->bHiddenInGame));
+	TestTrue(TEXT("the sprite lives on"), Sprite->bActive);
+	TestEqual(TEXT("nothing of the sprite is written"), Sprite->GetProp(TEXT("hitpoints")), Hitpoints);
+	if (UStaticMeshComponent* Carcass = Scene.Creatures->GetNewestCorpse())
+		TestTrue(TEXT("it lies where the body stood"), FVector::DistXY(Carcass->GetComponentLocation(), Stood) < 1.0);
+	Scene.Presenter->Present();
+	Scene.Presenter->Present();
+	TestEqual(TEXT("and only one"), Scene.Creatures->GetCorpseCount(), 1);
+	// a walking picture is no corpse: nothing for the others
+	TestFalse(TEXT("the other bodies stay shown"), bool(UDinkCreatureSubsystem::FindClassBody(Scene.Bugs[0])->bHiddenInGame));
+	// the script shows a living picture again: the body is back (the remains stay until the screen changes, as a corpse sprite would)
+	Sprite->Props.Add(TEXT("pseq"), 131);
+	Scene.Presenter->Present();
+	TestFalse(TEXT("stood up again: the body is shown"), bool(Body->bHiddenInGame));
+	Scene.Story->GetFacts()->SetFact(TEXT("player_map"), 998);
+	Scene.Presenter->Present();
+	TestEqual(TEXT("the remains go with the screen"), Scene.Creatures->GetCorpseCount(), 0);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassParityTest, "Dink.Art.CreatureClass.SimulationIdenticalWithAndWithoutTheLayer", DINK_TEST_FLAGS)
 bool FDinkCreatureClassParityTest::RunTest(const FString&)
 {
