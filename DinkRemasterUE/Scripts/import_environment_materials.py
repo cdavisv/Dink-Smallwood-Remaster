@@ -320,6 +320,14 @@ link(cam, '', backlight, 'Cam'); link(sun, '', backlight, 'Sun'); link(weights, 
 for L in LAYERS:
     link(S[L]['BL'], '', backlight, 'B' + L)
 macro_strength = scalar_param(mat, 'MacroStrength', 0.4, -1300, -200)
+# Glossy sheets (lake ice): a set whose ORM blue channel is 1 (metallic is not an output here; every other set has 0).
+# Such a layer keeps its own low roughness (no roughness floor, no macro or far roughening), gets full specular, and
+# loses what belongs to loose ground: the far (5.8 x larger) lookup, the macro value drift and the close detail normal.
+gloss4 = custom(mat, -1300, -1700, 'return saturate(float4(OA.b, OB.b, OC.b, OD.b));', F4, ['OA', 'OB', 'OC', 'OD'], 'Glossy layers')
+for L in LAYERS:
+    link(S[L]['ORM'], 'RGB', gloss4, 'O' + L)
+gloss = custom(mat, -1100, -1700, 'return saturate(dot(W, G));', F1, ['W', 'G'], 'Gloss weight')
+link(weights, '', gloss, 'W'); link(gloss4, '', gloss, 'G')
 # Field-scale variation (one repeat per 110 m): value drift and patches of drier, yellower ground.
 big_uv = expr(mat, unreal.MaterialExpressionMultiply, -2450, -700, const_b=1.0 / 11000.0)
 link(xy, '', big_uv, 'A')
@@ -331,12 +339,13 @@ dry_amount = scalar_param(mat, 'FieldDryness', 0.3, -2300, -820)
 color = custom(mat, -900, 0, '''
 float vmix = smoothstep(0.35, 0.65, Fine.r);
 float4 fr = 1.0 - St;   // 0 for a structured layer: one lookup, straight and at one scale
-float3 ca = lerp(lerp(BCA, VA, vmix * fr.x), FA, Far * fr.x), cb = lerp(lerp(BCB, VB, vmix * fr.y), FB, Far * fr.y), cc = lerp(lerp(BCC, VC, vmix * fr.z), FC, Far * fr.z);
-float3 cd = lerp(lerp(BCD, VD, vmix * fr.w), FD, Far * fr.w);
+float4 ff = fr * (1.0 - Gl);   // a glossy sheet keeps its fine cracks at their size: no far lookup
+float3 ca = lerp(lerp(BCA, VA, vmix * fr.x), FA, Far * ff.x), cb = lerp(lerp(BCB, VB, vmix * fr.y), FB, Far * ff.y), cc = lerp(lerp(BCC, VC, vmix * fr.z), FC, Far * ff.z);
+float3 cd = lerp(lerp(BCD, VD, vmix * fr.w), FD, Far * ff.w);
 ca *= TA; cb *= TB; cc *= TC; cd *= TD;
 float loose = dot(W, Dr);   // field-scale drift and dry patches belong to open ground, not to a floor or to snow
 float3 k = float3(0.5, 0.32, 0.18);
-float4 m = float4(dot(MA, k), dot(MB, k), dot(MC, k), dot(MD, k)) * 2.0 - 1.0;
+float4 m = (float4(dot(MA, k), dot(MB, k), dot(MC, k), dot(MD, k)) * 2.0 - 1.0) * (1.0 - Gl);
 // value drift plus a slight warm/cool drift, strongest in the largest octave
 float3 warm = float3(1.0, 0.9, 0.72);
 ca *= 1.0 + Strength * m.x * warm; cb *= 1.0 + Strength * m.y * warm; cc *= 1.0 + Strength * m.z * warm; cd *= 1.0 + Strength * m.w * warm;
@@ -351,10 +360,10 @@ c *= Tint;
 if (HRange > 0.0) c = lerp(c, c * HTint, saturate(Z / HRange));
 return c;''', F3,
                ['BCA', 'BCB', 'BCC', 'BCD', 'FA', 'FB', 'FC', 'FD', 'MA', 'MB', 'MC', 'MD', 'W', 'Far', 'Strength', 'Big', 'BigStrength', 'Dry',
-                'VA', 'VB', 'VC', 'VD', 'Fine', 'BL', 'Wet', 'Tint', 'HTint', 'HRange', 'Z', 'St', 'Dr', 'TA', 'TB', 'TC', 'TD'], 'Layer colour')
+                'VA', 'VB', 'VC', 'VD', 'Fine', 'BL', 'Wet', 'Tint', 'HTint', 'HRange', 'Z', 'St', 'Dr', 'TA', 'TB', 'TC', 'TD', 'Gl'], 'Layer colour')
 for L in LAYERS:
     link(S[L]['Tint'], '', color, 'T' + L)
-link(structured4, '', color, 'St'); link(drift4, '', color, 'Dr')
+link(structured4, '', color, 'St'); link(drift4, '', color, 'Dr'); link(gloss4, '', color, 'Gl')
 link(fine_tex, 'RGB', color, 'Fine'); link(backlight, '', color, 'BL'); link(wet, '', color, 'Wet'); link(wz, '', color, 'Z')
 link(vector_param(mat, 'Tint', (1.0, 1.0, 1.0), -1300, -1160, group='Terrain'), '', color, 'Tint')
 link(vector_param(mat, 'HeightTint', (1.0, 1.0, 1.0), -1300, -1320, group='Terrain'), '', color, 'HTint')
@@ -372,7 +381,7 @@ wp_rel = expr(mat, unreal.MaterialExpressionWorldPosition, -1300, 480,
               world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE)
 normal = custom(mat, -900, 400, '''
 float3 n = NA * float3(SA, SA, 1.0) * W.x + NB * float3(SB, SB, 1.0) * W.y + NC * float3(SC, SC, 1.0) * W.z + N4 * float3(S4, S4, 1.0) * W.w;
-n.xy += ND.xy * DS * (1.0 - saturate(Depth / 450.0)) * (1.0 - dot(W, St));
+n.xy += ND.xy * DS * (1.0 - saturate(Depth / 450.0)) * (1.0 - dot(W, St)) * (1.0 - Gl);
 n.xy *= (1.0 - Far * 0.55) * (1.0 - 0.5 * Wet);
 n = normalize(n);
 // Geometric normal from the surface itself: the authored pond banks carry unusable shading
@@ -386,8 +395,8 @@ float3 t = float3(1.0, 0.0, 0.0) - nv * nv.x;
 t = dot(t, t) > 1e-4 ? normalize(t) : float3(0.0, 1.0, 0.0);
 float3 b = cross(nv, t);
 // world-aligned UVs: U = +X, V = +Y; green of the (DirectX-convention) sample points towards -V
-return normalize(t * n.x - b * n.y + nv * n.z);''', F3, ['NA', 'NB', 'NC', 'N4', 'SA', 'SB', 'SC', 'S4', 'W', 'Far', 'VN', 'WP', 'ND', 'DS', 'Depth', 'Wet', 'St'], 'World normal')
-link(structured4, '', normal, 'St')
+return normalize(t * n.x - b * n.y + nv * n.z);''', F3, ['NA', 'NB', 'NC', 'N4', 'SA', 'SB', 'SC', 'S4', 'W', 'Far', 'VN', 'WP', 'ND', 'DS', 'Depth', 'Wet', 'St', 'Gl'], 'World normal')
+link(structured4, '', normal, 'St'); link(gloss, '', normal, 'Gl')
 # close-range detail normal: layer A's own normal map at 6.4x, faded out by 4.5 m
 uv_detail = expr(mat, unreal.MaterialExpressionMultiply, -1800, 560, const_b=6.37)
 link(S['A']['UV'], '', uv_detail, 'A')
@@ -406,7 +415,8 @@ float3 o = OA * W.x + OB * W.y + OC * W.z + OD * W.w;
 float m = dot(MA * W.x + MB * W.y + MC * W.z + MD * W.w, float3(0.2, 0.4, 0.4)) * 2.0 - 1.0;
 // A flat plane has no blade-scale self shadowing: keep a floor on roughness so low-sun glare
 // does not sheet across a field, and let it rise with distance (lost normal detail).
-o.g = saturate(max(o.g, RoughMin) + m * RoughVar + Far * 0.08 - BL * 0.14);
+float gl = saturate(o.b);   // glossy sheet (ice): the set's own roughness, no floor, no macro or far roughening
+o.g = saturate(max(o.g, RoughMin * (1.0 - gl)) + (m * RoughVar + Far * 0.08) * (1.0 - gl) - BL * 0.14);
 o.g = lerp(o.g, 0.42, Wet * 0.85);
 return o;''', F3, ['OA', 'OB', 'OC', 'OD', 'MA', 'MB', 'MC', 'MD', 'W', 'Far', 'RoughVar', 'RoughMin', 'BL', 'Wet'], 'AO / roughness')
 link(backlight, '', orm, 'BL'); link(wet, '', orm, 'Wet')
@@ -420,8 +430,8 @@ rough = expr(mat, unreal.MaterialExpressionComponentMask, -650, 860, r=False, g=
 link(orm, '', ao, ''); link(orm, '', rough, '')
 out(ao, '', MP.MP_AMBIENT_OCCLUSION)
 out(rough, '', MP.MP_ROUGHNESS)
-spec = custom(mat, -650, 960, 'return lerp(0.2 * lerp(0.5, 1.0, AO), 0.3, Wet);', F1, ['AO', 'Wet'], 'Cavity specular')
-link(ao, '', spec, 'AO'); link(wet, '', spec, 'Wet')
+spec = custom(mat, -650, 960, 'return lerp(lerp(0.2 * lerp(0.5, 1.0, AO), 0.3, Wet), 0.5, Gl);', F1, ['AO', 'Wet', 'Gl'], 'Cavity specular')
+link(ao, '', spec, 'AO'); link(wet, '', spec, 'Wet'); link(gloss, '', spec, 'Gl')
 out(spec, '', MP.MP_SPECULAR)
 # Emissive layers (lava crust): the set's E mask glows in the catalogue's lava colour.
 lava = CATALOGUE.get('lava_colour', [1.0, 0.33, 0.07])
