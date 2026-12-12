@@ -315,7 +315,7 @@ void UDinkFamilyDuplicatesSubsystem::Unsuppress(UDinkArtFamilySubsystem& Familie
 		if (USceneComponent* Shown = Component.Get()) Shown->SetHiddenInGame(false);
 	if (Record.bTagged) Actor.Tags.Remove(UDinkArtFamilySubsystem::FamilyTag);
 	// A copy hidden before it was dressed (the dropped copy at the build) gets its family mesh now, from its own picture.
-	if (bDress && !Actor.ActorHasTag(UDinkArtFamilySubsystem::FamilyTag) && Families.IsScreenApplied(Actor.ScreenNumber)) Families.DressActor(Actor);
+	if (bDress && !Actor.ActorHasTag(UDinkArtFamilySubsystem::FamilyTag) && Families.IsScreenStarted(Actor.ScreenNumber)) Families.DressActor(Actor);
 }
 
 UDinkFamilyDuplicatesSubsystem* UDinkFamilyDuplicatesSubsystem::For(UDinkArtFamilySubsystem& Families)

@@ -363,9 +363,20 @@ public:
 	 */
 	static void FollowCardVisibility(const USceneComponent* Card);
 
-	/** Dresses one screen (idempotent; called on screen activation). Returns the placements dressed by this call. */
+	/** Dresses one screen (idempotent; called on screen activation). Returns the placements dressed by this call. A screen
+	 *  begun by ApplyScreenUntil is finished here, at once. */
 	int32 ApplyScreen(int32 ScreenNumber);
-	bool IsScreenApplied(int32 ScreenNumber) const { return AppliedScreens.Contains(ScreenNumber); }
+	/**
+	 * perf-2 (A180, dink.Perf.Fixes): ApplyScreen spread over several calls, for the neighbour screens the environment dresses
+	 * under a frame budget. Dresses the screen's placements, then its decor instances, in ApplyScreen's order, until
+	 * FPlatformTime::Seconds() passes DeadlineSeconds (0 = no limit; at least one placement or decor screen per call).
+	 * True once the whole screen is dressed. Presentation only: the dressed result is ApplyScreen's.
+	 */
+	bool ApplyScreenUntil(int32 ScreenNumber, double DeadlineSeconds);
+	/** The screen is completely dressed (a screen ApplyScreenUntil has begun but not finished is not). */
+	bool IsScreenApplied(int32 ScreenNumber) const { return AppliedScreens.Contains(ScreenNumber) && !PartialScreens.Contains(ScreenNumber); }
+	/** The screen has been activated: dressed, or begun by ApplyScreenUntil (a placement changed there is dressed at once). */
+	bool IsScreenStarted(int32 ScreenNumber) const { return AppliedScreens.Contains(ScreenNumber); }
 	/** The screen Dink was last seen on (the greybox's screen change), 0 before the first. */
 	int32 GetCurrentScreen() const { return CurrentScreen; }
 	bool IsReady() const { return bReady; }
@@ -414,6 +425,10 @@ private:
         FDinkFamilyCollisionFitCandidate& Out,FString& Error,bool Release) const;
 	void ScreenChanged(ADinkScreenVolume* Screen);
 	void BuildIndex(UWorld& World);
+	/** ApplyScreen / ApplyScreenUntil: dress from where the screen's job stopped until the deadline (0 = to the end); OutState
+	 *  is the job after the call (its Count = placements dressed on the screen so far). True when the screen is finished. */
+	struct FPartialScreen { int32 NextActor = 0; int32 NextGreybox = 0; int32 Count = 0; };
+	bool ApplyScreenSteps(int32 ScreenNumber, double DeadlineSeconds, FPartialScreen& OutState);
 	UStaticMesh* MeshFor(const FDinkFamilyBinding& Binding);
 	/** The binding's mesh or one of its variants for this origin; falls back to the main mesh when a variant is missing. */
 	UStaticMesh* MeshFor(const FDinkFamilyBinding& Binding, const FString& Origin);
@@ -450,6 +465,8 @@ private:
 	/** (sequence << 16 | frame) -> class id, from every placement; frame 0 holds the sequence's class when it is unique (None otherwise). */
 	TMap<int32, FName> ClassByPicture;
 	TSet<int32> AppliedScreens;
+	/** ApplyScreenUntil: the screens begun and not finished, with the next placement / decor screen to dress. */
+	TMap<int32, FPartialScreen> PartialScreens;
 	TMap<EDinkFamilyDecision, int32> DecisionCounts;
 	FDelegateHandle ScreenHandle;
 	TWeakObjectPtr<class UDinkGreyboxSubsystem> Greybox;

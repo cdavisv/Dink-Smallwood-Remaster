@@ -1,5 +1,6 @@
 #include "Hardness/DinkRegisteredHardnessOwner.h"
 #include "DinkArtFamilySubsystem.h"
+#include "DinkPerfScope.h"
 #include "Hardness/DinkFamilyCollisionFit.h"
 #include "Chaos/TriangleMeshImplicitObject.h"
 #include "Hardness/DinkHardnessPrismComponent.h"
@@ -278,6 +279,7 @@ bool FDinkRegisteredHardnessOwner::HasAdmittedBaseline() const noexcept { return
 void FDinkRegisteredHardnessOwner::InvalidateForScreenRebuild() noexcept { Impl->Admitted = false; }
 bool FDinkRegisteredHardnessOwner::RearmForScreenBuild(int32 Vision, FString& Error)
 {
+    DINK_PERF_SCOPE(Dink_Hard_Rearm);
     if (!IsInGameThread() || Impl->Preparing || !Impl->ValidateFoundation(Error)) return false;
     Impl->Definition.Vision = Vision; Impl->Admitted = true; return true;
 }
@@ -289,6 +291,7 @@ std::unique_ptr<DinkHardness::PreparedPhysics> FDinkRegisteredHardnessOwner::Pre
     const std::vector<DinkHardness::OwnedRect>& Candidate,const std::vector<DinkHardness::FittedOwner>& Fits,
     const std::vector<std::uint8_t>& SuppressedCodes)
 {
+    DINK_PERF_SCOPE(Dink_Hard_PreparePhysics);
     auto& I = *Impl;
     if (!IsInGameThread() || I.Preparing || !I.Admitted || !I.FastValid() || IsAuthoredScreen()) return nullptr;
     TSet<uint8> Suppressed;

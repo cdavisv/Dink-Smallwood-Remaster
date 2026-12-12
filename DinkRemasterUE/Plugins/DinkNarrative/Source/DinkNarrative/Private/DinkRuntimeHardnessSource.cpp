@@ -1,5 +1,6 @@
 #include "Hardness/DinkRuntimeHardnessSource.h"
 #include "Dom/JsonObject.h"
+#include "DinkPerfScope.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -23,6 +24,7 @@ bool Field(const TSharedPtr<FJsonObject>& O, const TCHAR* Name, int32& Out)
 bool FDinkRuntimeHardnessSource::Load(const FString& File, int32 ExpectedVision,
                                      FDinkRuntimeHardnessSource& Out, FString& Error)
 {
+    DINK_PERF_SCOPE(Dink_Hard_SourceParse);
     auto Fail = [&Error](const TCHAR* Why) { Error = Why; return false; };
     FString Text;
     TSharedPtr<FJsonObject> Object;

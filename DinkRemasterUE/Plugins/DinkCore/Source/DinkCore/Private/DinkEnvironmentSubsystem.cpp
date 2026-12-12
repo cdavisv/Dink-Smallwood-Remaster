@@ -1224,6 +1224,7 @@ void UDinkEnvironmentSubsystem::LoadTownHouseFile(const TCHAR* ContentRelativePa
 
 void UDinkEnvironmentSubsystem::ApplyTownHouses(int32 ScreenNumber, const FDinkScreenCorners& Corners)
 {
+	DINK_PERF_SCOPE(Dink_Env_ApplyTownHouses);
 	const FDinkTownScreen* Town = TownScreens.Find(ScreenNumber);
 	if (!Town || TownApplied.Contains(ScreenNumber) || CVarDinkTownHouses.GetValueOnGameThread() == 0) return;
 	TownApplied.Add(ScreenNumber);
@@ -1509,6 +1510,7 @@ bool UDinkEnvironmentSubsystem::ReliefDiscBlocked(const FVector& Centre, double 
 
 void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScreenCorners& Corners)
 {
+	DINK_PERF_SCOPE(Dink_Env_ApplyRelief);
 	const TArray<FDinkReliefRock>* Rocks = ReliefRocks.Find(ScreenNumber);
 	const TArray<FBox2D>* Water = WaterTileRects.Find(ScreenNumber);
 	if ((!Rocks && !Water) || ReliefApplied.Contains(ScreenNumber)) return;
@@ -1653,6 +1655,7 @@ static TAutoConsoleVariable<int32> CVarDinkWaterBlockers(TEXT("dink.WaterBlocker
 
 void UDinkEnvironmentSubsystem::ApplyWaterBlockers(int32 ScreenNumber, const FDinkScreenCorners& Corners)
 {
+	DINK_PERF_SCOPE(Dink_Env_ApplyWaterBlockers);
 	const TArray<FBox2D>* Rects = WaterBlockRects.Find(ScreenNumber);
 	if (!Rects || Rects->IsEmpty() || WaterBlockApplied.Contains(ScreenNumber) || CVarDinkWaterBlockers.GetValueOnGameThread() == 0) return;
 	WaterBlockApplied.Add(ScreenNumber);
@@ -1691,6 +1694,7 @@ void UDinkEnvironmentSubsystem::ApplyWaterBlockers(int32 ScreenNumber, const FDi
 
 void UDinkEnvironmentSubsystem::ApplyForest(int32 ScreenNumber, const FDinkScreenCorners& Corners)
 {
+	DINK_PERF_SCOPE(Dink_Env_ApplyForest);
 	const TArray<FDinkForestTree>* Trees = ForestTrees.Find(ScreenNumber);
 	if (!Trees || ForestMeshes.IsEmpty() || ForestApplied.Contains(ScreenNumber) || CVarDinkForest.GetValueOnGameThread() == 0) return;
 	// Trunks stand only where the walker collision blocks (see ReliefDiscBlocked): wait until it is in the world.
@@ -1805,6 +1809,7 @@ void UDinkEnvironmentSubsystem::DecalGroundFit(TFunctionRef<double(const FVector
 
 void UDinkEnvironmentSubsystem::ApplyDecals(int32 ScreenNumber)
 {
+	DINK_PERF_SCOPE(Dink_Env_ApplyDecals);
 	// Half the depth of a decal's box on flat ground: 40 cm drew the blood up the root flare of a tree that stood beside a
 	// splat (screen 91), in long stretched streaks. On the landforms the box lies on the ground under its middle and deepens by
 	// the largest height difference under its footprint (DecalGroundFit).

@@ -10,6 +10,7 @@
 
 #include "DinkGameplay.h"
 #include "DinkDirector.h"
+#include "DinkPerfScope.h"
 #include "DinkStorySubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -477,6 +478,7 @@ bool UDinkGameplay::IsSealedForPlayer(int32 Screen, int32 MapX, int32 MapY) cons
 
 void UDinkGameplay::ApplyPhysicalPlayCollision(int32 Screen)
 {
+    DINK_PERF_SCOPE(Dink_Play_ApplyCollision);
 	// Only with the layer on and a relaxed box or an open tile on this screen: otherwise nothing is called, so the 1997 collision
 	// path is untouched.
 	if (!IsPhysicalPlayPartOn(EPhysicalPlayPart::Collision) || RequiresOriginalHardnessScreen(Screen)) return;

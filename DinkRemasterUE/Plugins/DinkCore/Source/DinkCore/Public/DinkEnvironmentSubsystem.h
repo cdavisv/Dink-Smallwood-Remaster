@@ -464,11 +464,14 @@ private:
 	// perf-stutter (dink.Perf.Fixes, DinkEnvironmentNeighbours.cpp): the screens around a newly entered one are dressed
 	// nearest first within a per-frame time budget instead of all in the entry frame, and a screen waits (up to
 	// 2 s) until the water mask and town meshes it needs have been loaded in the background.
-	struct FPendingNeighbour { int32 ScreenIndex = 0; double DistSq = 0.0; double Since = 0.0; };
+	// perf-2 (A180): a screen is dressed in steps (0 town, 1 forest, 2 relief, 3 water blockers, 4 decals, 5 family placements);
+	// Step is where the next call goes on, so one heavy screen spreads over frames
+	struct FPendingNeighbour { int32 ScreenIndex = 0; double DistSq = 0.0; double Since = 0.0; int32 Step = 0; };
 	void QueueNeighbourScreens(const FVector& Around, int32 CurrentNumber);
 	void DrainNeighbourScreens();
 	bool IsNeighbourReady(int32 ScreenNumber) const;
-	void ApplyNeighbourScreen(const FScreenInfo& Screen, double DistSq);
+	/** Dresses Item's screen from Item.Step on until DeadlineSeconds (FPlatformTime; 0 = to the end). True when finished. */
+	bool ApplyNeighbourScreen(const FScreenInfo& Screen, FPendingNeighbour& Item, double DeadlineSeconds);
 	void PrefetchTownMeshes();
 	TArray<FPendingNeighbour> PendingNeighbours;
 	int32 PendingCurrentScreen = -1;

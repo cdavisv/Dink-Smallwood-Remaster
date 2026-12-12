@@ -8,6 +8,14 @@
 // meshes are still loading in the background waits for them (at most 2 s, then it loads them as before). Per screen
 // the order is the original's (town, forest, relief, decals, then family meshes), and screens do not read each
 // other's dressing, so the dressed result is the same; only the frame it appears in moves. Presentation only.
+//
+// perf-2 (30 Nov 2026, A180): one neighbour screen is no longer dressed in one piece. Its dressing is a list of steps
+// (town houses, forest, relief, water blockers, decals, then the family placements one by one and the family decor
+// screens), and a screen the camera can see is dressed under its own budget (dink.Perf.NeighbourInViewBudgetMs) over as
+// many frames as it needs, nearest first: a heavy screen in view (Terris 530's neighbours) took 58 ms in one call. The
+// screen the player is on, and any screen within reach of the player, is still dressed to the end at once: collision,
+// player-only blockers and hidden cards are complete before gameplay reads them. Master also put the waterline blockers
+// (ApplyWaterBlockers, player only) on the screens around; the budgeted path had left them out: they are a step again.
 #include "DinkEnvironmentSubsystem.h"
 #include "DinkArtFamilySubsystem.h"
 #include "DinkPerfScope.h"
@@ -19,6 +27,7 @@
 #include "UObject/Package.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Camera/PlayerCameraManager.h"
 #include "HAL/IConsoleManager.h"
@@ -26,6 +35,8 @@
 
 static TAutoConsoleVariable<float> CVarDinkNeighbourBudgetMs(TEXT("dink.Perf.NeighbourBudgetMs"), 3.f,
 	TEXT("Game-thread milliseconds per frame for dressing the screens around the current one (dink.Perf.Fixes 1). The entered screen is always dressed at once."));
+static TAutoConsoleVariable<float> CVarDinkNeighbourInViewBudgetMs(TEXT("dink.Perf.NeighbourInViewBudgetMs"), 6.f,
+	TEXT("Game-thread milliseconds per frame for dressing neighbour screens the camera can see (dink.Perf.Fixes 1); a seen screen is dressed step by step over frames within it. 0 = a seen screen is dressed in one piece (the 16 Nov behaviour). The entered screen and screens within the player's reach are always dressed at once."));
 
 namespace
 {
@@ -34,6 +45,9 @@ namespace
 	// A screen whose ground comes within this distance of the camera can be in view from the play camera (the boom
 	// looks over the current screen into its neighbours): it is dressed at once, whatever the budget or the prefetch.
 	constexpr double InViewCm = 7000.0;
+	// A screen whose ground comes within this distance of the player can hold collision the player meets (player-only
+	// blockers stand on its edge): it is dressed to the end at once, like the screen the player is on.
+	constexpr double PlayerReachCm = 1500.0;
 
 	FString MaskObjectPath(int32 ScreenNumber)
 	{
@@ -89,17 +103,34 @@ void UDinkEnvironmentSubsystem::QueueNeighbourScreens(const FVector& Around, int
 	NeighbourQueueFrame = GFrameCounter;
 }
 
-void UDinkEnvironmentSubsystem::ApplyNeighbourScreen(const FScreenInfo& Screen, double DistSq)
+bool UDinkEnvironmentSubsystem::ApplyNeighbourScreen(const FScreenInfo& Screen, FPendingNeighbour& Item, double DeadlineSeconds)
 {
 	DINK_PERF_SCOPE(Dink_Env_ApplyNeighbourScreen);
-	// the radii and conditions of ApplyNeighbourFamilies, for one screen
-	if (!TownScreens.IsEmpty() && DistSq < FMath::Square(TownRangeCm)) ApplyTownHouses(Screen.Number, Screen.Corners);
-	if (!ForestTrees.IsEmpty() && DistSq < FMath::Square(ForestRangeCm)) ApplyForest(Screen.Number, Screen.Corners);
-	if ((!ReliefRocks.IsEmpty() || !WaterTileRects.IsEmpty()) && DistSq < FMath::Square(ReliefRangeCm)) ApplyRelief(Screen.Number, Screen.Corners);
-	if (!DecalClasses.IsEmpty() && DistSq < FMath::Square(DecalRangeCm)) ApplyDecals(Screen.Number);
+	// the radii and conditions of ApplyNeighbourFamilies, for one screen, one step at a time: after each step the deadline
+	// (FPlatformTime seconds; 0 = none) may stop the screen, and the next call goes on from the step it stopped before
+	const double DistSq = Item.DistSq;
 	UDinkArtFamilySubsystem* Families = GetWorld()->GetSubsystem<UDinkArtFamilySubsystem>();
-	if (Families && Families->IsReady() && DistSq < FMath::Square(FamilyRangeCm) && !Families->IsScreenApplied(Screen.Number)) Families->ApplyScreen(Screen.Number);
+	auto OutOfTime = [DeadlineSeconds] { return DeadlineSeconds > 0.0 && FPlatformTime::Seconds() >= DeadlineSeconds; };
+	while (Item.Step < 6)
+	{
+		switch (Item.Step)
+		{
+		case 0: if (!TownScreens.IsEmpty() && DistSq < FMath::Square(TownRangeCm)) ApplyTownHouses(Screen.Number, Screen.Corners); break;
+		case 1: if (!ForestTrees.IsEmpty() && DistSq < FMath::Square(ForestRangeCm)) ApplyForest(Screen.Number, Screen.Corners); break;
+		case 2: if ((!ReliefRocks.IsEmpty() || !WaterTileRects.IsEmpty()) && DistSq < FMath::Square(ReliefRangeCm)) ApplyRelief(Screen.Number, Screen.Corners); break;
+		case 3: if (!WaterBlockRects.IsEmpty() && DistSq < FMath::Square(TownRangeCm)) ApplyWaterBlockers(Screen.Number, Screen.Corners); break;
+		case 4: if (!DecalClasses.IsEmpty() && DistSq < FMath::Square(DecalRangeCm)) ApplyDecals(Screen.Number); break;
+		default:
+			// the family placements, a few at a time (each family call dresses at least one placement or decor screen)
+			if (Families && Families->IsReady() && DistSq < FMath::Square(FamilyRangeCm) && !Families->IsScreenApplied(Screen.Number)
+				&& !Families->ApplyScreenUntil(Screen.Number, DeadlineSeconds)) return false;
+			break;
+		}
+		++Item.Step;
+		if (Item.Step < 6 && OutOfTime()) return false;
+	}
 	MaskPrefetch.Remove(Screen.Number);   // the texture is referenced by the sheet's material now (or not needed)
+	return true;
 }
 
 void UDinkEnvironmentSubsystem::DrainNeighbourScreens()
@@ -108,28 +139,44 @@ void UDinkEnvironmentSubsystem::DrainNeighbourScreens()
 	DINK_PERF_SCOPE(Dink_Env_DrainNeighbours);
 	const double Start = FPlatformTime::Seconds();
 	const double Budget = FMath::Max(0.0, double(CVarDinkNeighbourBudgetMs.GetValueOnGameThread())) / 1000.0;
+	const double InViewBudgetMs = double(CVarDinkNeighbourInViewBudgetMs.GetValueOnGameThread());
+	const double InViewEnd = InViewBudgetMs > 0.0 ? Start + FMath::Max(InViewBudgetMs / 1000.0, Budget) : 0.0;   // 0: seen screens in one piece
 	const double Now = GetWorld()->GetTimeSeconds();
 	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	const FVector2D Camera = PC && PC->PlayerCameraManager ? FVector2D(PC->PlayerCameraManager->GetCameraLocation()) : FVector2D(Screens[PendingNeighbours.IsEmpty() ? 0 : PendingNeighbours[0].ScreenIndex].Centre);
-	auto InView = [&](const FPendingNeighbour& Item)
+	const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+	const TOptional<FVector2D> Player = Pawn ? TOptional<FVector2D>(FVector2D(Pawn->GetActorLocation())) : TOptional<FVector2D>();
+	auto Near = [&](const FPendingNeighbour& Item, const FVector2D& Point, double Cm)
 	{
-		return ScreenBounds.IsValidIndex(Item.ScreenIndex) && ScreenBounds[Item.ScreenIndex].ComputeSquaredDistanceToPoint(Camera) < FMath::Square(InViewCm);
+		return ScreenBounds.IsValidIndex(Item.ScreenIndex) && ScreenBounds[Item.ScreenIndex].ComputeSquaredDistanceToPoint(Point) < FMath::Square(Cm);
 	};
+	auto InView = [&](const FPendingNeighbour& Item) { return Near(Item, Camera, InViewCm); };
 	bool bOverBudget = false, bDressedSeen = false;
 	DinkPerf::GLateInViewDressed = 0;
 	for (int32 I = 0; I < PendingNeighbours.Num();)
 	{
-		const FPendingNeighbour Item = PendingNeighbours[I];
+		FPendingNeighbour& Item = PendingNeighbours[I];
 		const FScreenInfo& Screen = Screens[Item.ScreenIndex];
-		const bool bCurrent = Screen.Number == PendingCurrentScreen;
+		// the entered screen and any screen within the player's reach: to the end, now (gameplay reads their collision)
+		const bool bWhole = Screen.Number == PendingCurrentScreen || (Player.IsSet() && Near(Item, Player.GetValue(), PlayerReachCm));
 		const bool bSeen = InView(Item);
-		const bool bForce = bCurrent || bSeen || Now - Item.Since > MaxWaitSeconds;
-		// past the budget only what can be seen is still dressed this frame
-		if ((bOverBudget && !bSeen && !bCurrent) || (!bForce && !IsNeighbourReady(Screen.Number))) { ++I; continue; }
+		const bool bForce = bWhole || bSeen || Now - Item.Since > MaxWaitSeconds;
+		const double Clock = FPlatformTime::Seconds();
+		// past the budget only what can be seen is still dressed this frame, and that only within the in-view budget
+		const bool bSeenOverBudget = bSeen && InViewEnd > 0.0 && Clock >= InViewEnd;
+		if ((bOverBudget && !bSeen && !bWhole) || (!bWhole && bSeenOverBudget) || (!bForce && !IsNeighbourReady(Screen.Number))) { ++I; continue; }
+		const double Deadline = bWhole ? 0.0 : bSeen ? InViewEnd : Start + Budget;
+		if (!ApplyNeighbourScreen(Screen, Item, Deadline))
+		{
+			// stopped by the deadline: the rest of this screen next frame (it keeps its place, nearest first)
+			bOverBudget = true;
+			++I;
+			continue;
+		}
+		const bool bLate = bSeen && !bWhole && GFrameCounter != NeighbourQueueFrame;
 		PendingNeighbours.RemoveAt(I);
-		ApplyNeighbourScreen(Screen, Item.DistSq);
-		bDressedSeen |= bCurrent || bSeen;
-		if (bSeen && !bCurrent && GFrameCounter != NeighbourQueueFrame) ++DinkPerf::GLateInViewDressed;
+		bDressedSeen |= bWhole || bSeen;
+		if (bLate) ++DinkPerf::GLateInViewDressed;
 		bOverBudget = FPlatformTime::Seconds() - Start > Budget;
 	}
 	if (bDressedSeen)

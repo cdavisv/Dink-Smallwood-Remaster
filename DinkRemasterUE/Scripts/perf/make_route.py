@@ -30,6 +30,14 @@ STOPS = [
 # extra stops a route can pick with --stops (not in the standard lap)
 EXTRA_STOPS = [
     ("willows_446", 446, 300, 200, None),                       # willow-heavy screen: family-art trees in the wind
+    # screen-entry hitch stops (A15 / A57 / A180, perf-2 30 Nov 2026): the worst entries of the rendered story and soak
+    ("stonebrook_439", 439, 300, 200, (660, 200)),              # Stonebrook east, busy screen (world-scale GPU check)
+    ("joppa_419", 419, 300, 200, (660, 200)),                   # Joppa town
+    ("joppa_basement_229", 229, 300, 200, None),                # Joppa basement interior (758 ms in the rendered probe)
+    ("screen_278", 278, 300, 200, (660, 200)),                  # A15: ~110 ms on every entry in the editor game
+    ("screen_156", 156, 300, 200, (660, 200)),                  # A15: ~110 ms on every entry in the editor game
+    ("koka_causeway_727", 727, 300, 200, None),                 # world scale: the Koka causeway (stretched y x 2)
+    ("koka_759", 759, 300, 200, None),                          # Koka Isle end of the causeway
 ]
 HARD = Path(__file__).resolve().parents[2] / "Content/Dink/Data/Gameplay/Hardness"
 
