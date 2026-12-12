@@ -432,6 +432,8 @@ def stairwell_material(name, row):
     else:
         raise RuntimeError('cannot connect the picture to EyeAdaptationInverse')
     EDIT.connect_material_property(held, '', MP.MP_EMISSIVE_COLOR)
+    # the wells are drawn as instances (families.json stairs_wood): without the flag they showed the grey default material
+    mat.set_editor_property('used_with_instanced_static_meshes', True)
     EDIT.recompile_material(mat)
     save(mat)
     return mat
