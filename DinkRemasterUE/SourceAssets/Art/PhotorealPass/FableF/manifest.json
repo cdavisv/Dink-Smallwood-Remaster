@@ -166,7 +166,8 @@
    "class": "prop_large",
    "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/FableF/stairs_wood/Stair_Well_L/SM_Stair_Well_L_PR.fbx",
    "materials": [
-    "MI_Stair_Well_L_PR"
+    "MI_Stair_Well_L_PR",
+    "MI_Stair_Pit"
    ],
    "dimensions_m": [
     3.05,
@@ -185,7 +186,8 @@
    "class": "prop_large",
    "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/FableF/stairs_wood/Stair_Well_R/SM_Stair_Well_R_PR.fbx",
    "materials": [
-    "MI_Stair_Well_R_PR"
+    "MI_Stair_Well_R_PR",
+    "MI_Stair_Pit"
    ],
    "dimensions_m": [
     3.05,
@@ -527,6 +529,20 @@
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/FableF/stairs_wood/Stair_Well_L/T_Stair_Well_L_PR_N.png",
      "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/FableF/stairs_wood/Stair_Well_L/T_Stair_Well_L_PR_ORM.png"
     }
+   },
+   "MI_Stair_Pit": {
+    "procedural": "stairwell",
+    "size_m": [
+     2.9,
+     1.2
+    ],
+    "rise_m": 0.1944,
+    "going_m": 0.235,
+    "wood": [
+     0.165,
+     0.092,
+     0.04
+    ]
    },
    "MI_Stair_Well_R_PR": {
     "baked": true,

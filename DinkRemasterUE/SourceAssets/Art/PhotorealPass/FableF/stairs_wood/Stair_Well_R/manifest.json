@@ -19,7 +19,7 @@
   0.715,
   1.125
  ],
- "lod0_triangles": 840,
+ "lod0_triangles": 770,
  "triangle_budget": {
   "soft": 20000,
   "hard": 60000,
@@ -104,6 +104,22 @@
  "dresses": "as Stair_Well_L, entered from the right",
  "third_party": [],
  "status": "source delivered",
- "known_weaknesses": "There is no hole: the floor of the room cannot be cut, so the opening is a black board 5 mm above the floor with five treads painted darker and darker. From the play camera the rails hide most of it; from straight above it is flat. Boards are bevelled blocks butted together: no joints, pegs or nails are modelled, and the grain is procedural streaking, not a scan. Every board is 12 triangles in the game mesh, so edge rounding is in the normal map only.",
- "source_note": "the .blend holds the game mesh with its baked set; the dense boards it was baked from are rebuilt by the script (they were removed after the bake to keep the file small)"
+ "known_weaknesses": "The hole is drawn, not cut: one quad whose unlit material ray-marches the flight under the floor (treads, risers and the well's walls shift with the camera and sink into the dark). It does not take the room's light (a torch held over it changes nothing) and nothing can fall into it. Boards are bevelled blocks butted together: no joints, pegs or nails are modelled, and the grain is procedural streaking, not a scan. Every board is 12 triangles in the game mesh, so edge rounding is in the normal map only.",
+ "source_note": "the .blend holds the game mesh with its baked set; the dense boards it was baked from are rebuilt by the script (they were removed after the bake to keep the file small)",
+ "extra_materials": {
+  "MI_Stair_Pit": {
+   "procedural": "stairwell",
+   "size_m": [
+    2.9,
+    1.2
+   ],
+   "rise_m": 0.1944,
+   "going_m": 0.235,
+   "wood": [
+    0.165,
+    0.092,
+    0.04
+   ]
+  }
+ }
 }
