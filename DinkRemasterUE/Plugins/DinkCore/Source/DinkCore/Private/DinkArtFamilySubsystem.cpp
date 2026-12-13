@@ -534,6 +534,7 @@ bool DinkArtFamily::ParseFamilies(const FString& Json, TArray<FDinkFamilyBinding
 			}
 		}
 		(*Row)->TryGetNumberField(TEXT("yaw_offset"), B.YawOffset);
+		(*Row)->TryGetBoolField(TEXT("placements_only"), B.bPlacementsOnly);
 		if ((*Row)->TryGetNumberField(TEXT("scale"), B.Scale) && (B.Scale < DinkArtFamily::MinScale || B.Scale > DinkArtFamily::MaxScale))
 		{
 			Errors.Add(FString::Printf(TEXT("%s: scale %g is outside %g..%g"), *B.Family, B.Scale, double(DinkArtFamily::MinScale), double(DinkArtFamily::MaxScale)));
@@ -634,6 +635,8 @@ const FDinkFamilyBinding* DinkArtFamily::ResolveScriptSprite(const TArray<FDinkF
 		B = Resolve(Bindings, Sequence, NAME_None, Frame);
 		if (B && B->bEffectPlaced) B = nullptr;
 	}
+	// a placements-only row never dresses a script's sprite (no fallback: such pictures had no row before)
+	if (B && B->bPlacementsOnly) B = nullptr;
 	return B;
 }
 

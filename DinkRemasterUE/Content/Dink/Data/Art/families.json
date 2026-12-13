@@ -1181,6 +1181,213 @@
       "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). food_drumstick, frame 2: the ham lying on the ground of screen 149. Frame 1 lies on a table of screen 70 and stays unbound (no table-top placement)."
     },
     {
+      "family": "421 items/food/food- green fruit on the table",
+      "frame": 19,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Pepper_Green_PR.SM_Pepper_Green_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S070_P35": [
+          0,
+          110.1,
+          101
+        ]
+      },
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+    },
+    {
+      "family": "421 items/food/food- orange fruit on the table",
+      "frame": 21,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Pumpkin_PR.SM_Pumpkin_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S070_P36": [
+          0,
+          110.1,
+          101
+        ]
+      },
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+    },
+    {
+      "family": "421 items/food/food- red fruit on the table",
+      "frame": 22,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Tomato_PR.SM_Tomato_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S070_P37": [
+          0,
+          110.1,
+          101
+        ]
+      },
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+    },
+    {
+      "family": "421 items/food/food- purple fruit on the table",
+      "frame": 25,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Aubergine_PR.SM_Aubergine_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S070_P31": [
+          0,
+          112.6,
+          101
+        ]
+      },
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+    },
+    {
+      "family": "421 items/food/food- cheese on the table",
+      "frame": 9,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Cheese_Wheel_PR.SM_Cheese_Wheel_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S070_P26": [
+          -5.6,
+          107.6,
+          101
+        ]
+      },
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+    },
+    {
+      "family": "421 items/food/food- grapes on the table",
+      "frame": 14,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Grapes_PR.SM_Grapes_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S070_P30": [
+          -85.6,
+          116.3,
+          101
+        ]
+      },
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+    },
+    {
+      "family": "421 items/food/food- steak on the table",
+      "frame": 3,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Steak_TBone_PR.SM_Steak_TBone_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S070_P32": [
+          0,
+          116.3,
+          101
+        ]
+      },
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+    },
+    {
+      "family": "421 items/food/food- bread on the table",
+      "frame": 7,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Bread_Braided_PR.SM_Bread_Braided_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S070_P33": [
+          56.8,
+          116.3,
+          101
+        ]
+      },
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+    },
+    {
+      "family": "420 items/bomb/bomb- on the shop shelf",
+      "frame": 1,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Bomb_PR.SM_Bomb_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S228_P40": [
+          0,
+          147.2,
+          102
+        ],
+        "S228_P41": [
+          0,
+          132.2,
+          102
+        ],
+        "S228_P42": [
+          -57.1,
+          252.2,
+          102
+        ]
+      },
+      "note": "A209 (30 Nov 2026): the three bombs of the Joppa shop (screen 228) stand on the shelf unit that dresses shelf_empty S228_P24 (SM_Shelf_Bottles_PR): on its dresser top (z 102, the first board at 1.02 m) at its front edge (y 431521, the unit's front is 431516), x kept (S228_P42 clamped 15 cm inside its east end). FOR FABLE: the unit carries bottles on that board, the bombs stand in front of them and may touch one; shelf_empty was meant to be this unit without bottles (Props notes). placements_only: the bomb Dink drops (dam-bom.c creates 420/1) keeps its 1997 card."
+    },
+    {
+      "family": "462 inner/poster \"Hark!\" notice",
+      "frame": 3,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Notice_Hark_PR.SM_Notice_Hark_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "placements_only": true,
+      "scripted_scripts": [
+        "poster"
+      ],
+      "offset_cm": {
+        "S033_P30": [
+          0,
+          73.4,
+          125
+        ],
+        "S195_P30": [
+          0,
+          73.4,
+          125
+        ],
+        "S225_P30": [
+          0,
+          73.4,
+          125
+        ],
+        "S226_P30": [
+          0,
+          73.4,
+          125
+        ]
+      },
+      "note": "A209 (30 Nov 2026): the notice hangs on the drawn north wall: offset_cm moves it from the 1997 point (in the wall band of the picture) to the plaster wall's inner face (+3.3 cm: half its 5.6 cm board and a gap), its bottom 1.25 m up (centre about 1.57 m). Talking still uses the placement. placements_only. FOR FABLE: which face of the board is printed and so which way it must face (yaw_from_sprite, yaw 0). Script poster only talks."
+    },
+    {
+      "family": "462 inner/poster \"Wanted\" poster",
+      "frame": 2,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Notice_Wanted_PR.SM_Notice_Wanted_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "placements_only": true,
+      "scripted_scripts": [
+        "s2-want"
+      ],
+      "offset_cm": {
+        "S035_P27": [
+          0,
+          103.5,
+          125
+        ]
+      },
+      "note": "A209 (30 Nov 2026): the notice hangs on the drawn north wall: offset_cm moves it from the 1997 point (in the wall band of the picture) to the plaster wall's inner face (+3.3 cm: half its 5.6 cm board and a gap), its bottom 1.25 m up (centre about 1.57 m). Talking still uses the placement. placements_only. FOR FABLE: which face of the board is printed and so which way it must face (yaw_from_sprite, yaw 0). Script s2-want only talks."
+    },
+    {
       "family": "159 struct/stone/mdink/monum- dragon statue facing left",
       "frame": 5,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Dragon_Statue_PR.SM_Dragon_Statue_PR",

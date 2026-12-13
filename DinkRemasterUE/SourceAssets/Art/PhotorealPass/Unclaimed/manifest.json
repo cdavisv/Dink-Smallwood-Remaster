@@ -2,7 +2,7 @@
  "schema": "dink-props/1",
  "root": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed",
  "generated_by": "Unclaimed/tools/make_kit_manifest.py (do not edit by hand)",
- "summary": "39 static meshes of the unclaimed gate 2 families that families.json binds, each with one baked opaque set (BC / N OpenGL / ORM). Every FBX holds one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull that the importer drops: the family layer is visual only.",
+ "summary": "50 static meshes of the unclaimed gate 2 families that families.json binds, each with one baked opaque set (BC / N OpenGL / ORM). Every FBX holds one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull that the importer drops: the family layer is visual only.",
  "assets": [
   {
    "name": "SM_Axe_Throwing_PR",
@@ -745,6 +745,215 @@
     "450 inter/health/hm-br- frames 1, 2"
    ],
    "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/wall_stripe_red/Banner_Red"
+  },
+  {
+   "name": "SM_Bomb_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/bomb_item/Bomb/SM_Bomb_PR.fbx",
+   "materials": [
+    "MI_Bomb_PR"
+   ],
+   "dimensions_m": [
+    0.212,
+    0.211,
+    0.312
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "bomb_item",
+    "420 items/bomb/bomb- frame 1"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/bomb_item/Bomb"
+  },
+  {
+   "name": "SM_Bread_Braided_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_bread/Bread_Braided/SM_Bread_Braided_PR.fbx",
+   "materials": [
+    "MI_Bread_Braided_PR"
+   ],
+   "dimensions_m": [
+    0.354,
+    0.146,
+    0.091
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "food_bread",
+    "421 items/food/food- frame 7"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_bread/Bread_Braided"
+  },
+  {
+   "name": "SM_Cheese_Wheel_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_cheese/Cheese_Wheel/SM_Cheese_Wheel_PR.fbx",
+   "materials": [
+    "MI_Cheese_Wheel_PR"
+   ],
+   "dimensions_m": [
+    0.19,
+    0.192,
+    0.079
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "food_cheese",
+    "421 items/food/food- frame 9"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_cheese/Cheese_Wheel"
+  },
+  {
+   "name": "SM_Aubergine_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Aubergine/SM_Aubergine_PR.fbx",
+   "materials": [
+    "MI_Aubergine_PR"
+   ],
+   "dimensions_m": [
+    0.239,
+    0.087,
+    0.101
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "food_fruit",
+    "421 items/food/food- frame 25"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Aubergine"
+  },
+  {
+   "name": "SM_Pepper_Green_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Pepper_Green/SM_Pepper_Green_PR.fbx",
+   "materials": [
+    "MI_Pepper_Green_PR"
+   ],
+   "dimensions_m": [
+    0.086,
+    0.122,
+    0.121
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "food_fruit",
+    "421 items/food/food- frame 19"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Pepper_Green"
+  },
+  {
+   "name": "SM_Pumpkin_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Pumpkin/SM_Pumpkin_PR.fbx",
+   "materials": [
+    "MI_Pumpkin_PR"
+   ],
+   "dimensions_m": [
+    0.194,
+    0.198,
+    0.182
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "food_fruit",
+    "421 items/food/food- frame 21"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Pumpkin"
+  },
+  {
+   "name": "SM_Tomato_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Tomato/SM_Tomato_PR.fbx",
+   "materials": [
+    "MI_Tomato_PR"
+   ],
+   "dimensions_m": [
+    0.075,
+    0.074,
+    0.073
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "food_fruit",
+    "421 items/food/food- frame 22"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Tomato"
+  },
+  {
+   "name": "SM_Grapes_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_grapes/Grapes/SM_Grapes_PR.fbx",
+   "materials": [
+    "MI_Grapes_PR"
+   ],
+   "dimensions_m": [
+    0.289,
+    0.107,
+    0.07
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "food_grapes",
+    "421 items/food/food- frame 14"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_grapes/Grapes"
+  },
+  {
+   "name": "SM_Steak_TBone_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_ham/Steak_TBone/SM_Steak_TBone_PR.fbx",
+   "materials": [
+    "MI_Steak_TBone_PR"
+   ],
+   "dimensions_m": [
+    0.277,
+    0.189,
+    0.026
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "food_ham",
+    "421 items/food/food- frame 3"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_ham/Steak_TBone"
+  },
+  {
+   "name": "SM_Notice_Hark_PR",
+   "class": "prop",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/poster_hark/Notice_Hark/SM_Notice_Hark_PR.fbx",
+   "materials": [
+    "MI_Notice_Hark_PR"
+   ],
+   "dimensions_m": [
+    0.46,
+    0.056,
+    0.64
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "poster_hark",
+    "462 inner/poster frame 3"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/poster_hark/Notice_Hark"
+  },
+  {
+   "name": "SM_Notice_Wanted_PR",
+   "class": "prop",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/poster_wanted/Notice_Wanted/SM_Notice_Wanted_PR.fbx",
+   "materials": [
+    "MI_Notice_Wanted_PR"
+   ],
+   "dimensions_m": [
+    0.46,
+    0.057,
+    0.64
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "poster_wanted",
+    "462 inner/poster frame 2"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/poster_wanted/Notice_Wanted"
   }
  ],
  "flipbooks": [
@@ -955,11 +1164,6 @@
    "why": "not a static mesh"
   },
   {
-   "name": "SM_Bomb_PR",
-   "class": "prop_small",
-   "why": "no families.json row uses it: three bombs on the shelf of a shop. the layer stands a mesh on the floor under the card (Z 0); this one sits on a table top or shelf, so it would lie on the floor"
-  },
-  {
    "name": "SK_Bonca_PR",
    "class": "creature",
    "why": "not a static mesh"
@@ -1105,46 +1309,6 @@
    "why": "not a static mesh"
   },
   {
-   "name": "SM_Bread_Braided_PR",
-   "class": "prop_small",
-   "why": "no families.json row uses it: the layer stands a mesh on the floor under the card (Z 0); this one sits on a table top or shelf, so it would lie on the floor"
-  },
-  {
-   "name": "SM_Cheese_Wheel_PR",
-   "class": "prop_small",
-   "why": "no families.json row uses it: the layer stands a mesh on the floor under the card (Z 0); this one sits on a table top or shelf, so it would lie on the floor"
-  },
-  {
-   "name": "SM_Aubergine_PR",
-   "class": "prop_small",
-   "why": "no families.json row uses it: bound for the fruit lying under the trees of screen 693 (pictures 18 and 20); the four on the tables of screen 70 stay cards: the layer stands a mesh on the floor under the card (Z 0); this one sits on a table top or shelf, so it would lie on the floor"
-  },
-  {
-   "name": "SM_Pepper_Green_PR",
-   "class": "prop_small",
-   "why": "no families.json row uses it: bound for the fruit lying under the trees of screen 693 (pictures 18 and 20); the four on the tables of screen 70 stay cards: the layer stands a mesh on the floor under the card (Z 0); this one sits on a table top or shelf, so it would lie on the floor"
-  },
-  {
-   "name": "SM_Pumpkin_PR",
-   "class": "prop_small",
-   "why": "no families.json row uses it: bound for the fruit lying under the trees of screen 693 (pictures 18 and 20); the four on the tables of screen 70 stay cards: the layer stands a mesh on the floor under the card (Z 0); this one sits on a table top or shelf, so it would lie on the floor"
-  },
-  {
-   "name": "SM_Tomato_PR",
-   "class": "prop_small",
-   "why": "no families.json row uses it: bound for the fruit lying under the trees of screen 693 (pictures 18 and 20); the four on the tables of screen 70 stay cards: the layer stands a mesh on the floor under the card (Z 0); this one sits on a table top or shelf, so it would lie on the floor"
-  },
-  {
-   "name": "SM_Grapes_PR",
-   "class": "prop_small",
-   "why": "no families.json row uses it: the layer stands a mesh on the floor under the card (Z 0); this one sits on a table top or shelf, so it would lie on the floor"
-  },
-  {
-   "name": "SM_Steak_TBone_PR",
-   "class": "prop_small",
-   "why": "no families.json row uses it: the layer stands a mesh on the floor under the card (Z 0); this one sits on a table top or shelf, so it would lie on the floor"
-  },
-  {
    "name": "FX_Fountain_Spray",
    "class": "effect flipbook",
    "why": "not a static mesh"
@@ -1278,16 +1442,6 @@
    "name": "SM_Ore_Rock_Blue_PR",
    "class": "prop",
    "why": "no families.json row uses it: its only placement is scripted (s3-rock); scripted rocks keep their cards, like the other boulder classes"
-  },
-  {
-   "name": "SM_Notice_Hark_PR",
-   "class": "prop",
-   "why": "no families.json row uses it: hangs on a wall in the sprite; the layer stands a mesh on the floor (Z 0), so it needs a per-screen placement"
-  },
-  {
-   "name": "SM_Notice_Wanted_PR",
-   "class": "prop",
-   "why": "no families.json row uses it: hangs on a wall in the sprite; the layer stands a mesh on the floor (Z 0), so it needs a per-screen placement"
   },
   {
    "name": "SK_Slayer_PR",
@@ -1686,6 +1840,105 @@
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/wall_stripe_red/Banner_Red/T_Banner_Red_PR_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/wall_stripe_red/Banner_Red/T_Banner_Red_PR_N.png",
      "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/wall_stripe_red/Banner_Red/T_Banner_Red_PR_ORM.png"
+    }
+   },
+   "MI_Bomb_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/bomb_item/Bomb/T_Bomb_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/bomb_item/Bomb/T_Bomb_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/bomb_item/Bomb/T_Bomb_PR_ORM.png"
+    }
+   },
+   "MI_Bread_Braided_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_bread/Bread_Braided/T_Bread_Braided_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_bread/Bread_Braided/T_Bread_Braided_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_bread/Bread_Braided/T_Bread_Braided_PR_ORM.png"
+    }
+   },
+   "MI_Cheese_Wheel_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_cheese/Cheese_Wheel/T_Cheese_Wheel_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_cheese/Cheese_Wheel/T_Cheese_Wheel_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_cheese/Cheese_Wheel/T_Cheese_Wheel_PR_ORM.png"
+    }
+   },
+   "MI_Aubergine_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Aubergine/T_Aubergine_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Aubergine/T_Aubergine_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Aubergine/T_Aubergine_PR_ORM.png"
+    }
+   },
+   "MI_Pepper_Green_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Pepper_Green/T_Pepper_Green_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Pepper_Green/T_Pepper_Green_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Pepper_Green/T_Pepper_Green_PR_ORM.png"
+    }
+   },
+   "MI_Pumpkin_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Pumpkin/T_Pumpkin_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Pumpkin/T_Pumpkin_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Pumpkin/T_Pumpkin_PR_ORM.png"
+    }
+   },
+   "MI_Tomato_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Tomato/T_Tomato_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Tomato/T_Tomato_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_fruit/Tomato/T_Tomato_PR_ORM.png"
+    }
+   },
+   "MI_Grapes_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_grapes/Grapes/T_Grapes_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_grapes/Grapes/T_Grapes_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_grapes/Grapes/T_Grapes_PR_ORM.png"
+    }
+   },
+   "MI_Steak_TBone_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_ham/Steak_TBone/T_Steak_TBone_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_ham/Steak_TBone/T_Steak_TBone_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_ham/Steak_TBone/T_Steak_TBone_PR_ORM.png"
+    }
+   },
+   "MI_Notice_Hark_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/poster_hark/Notice_Hark/T_Notice_Hark_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/poster_hark/Notice_Hark/T_Notice_Hark_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/poster_hark/Notice_Hark/T_Notice_Hark_PR_ORM.png"
+    }
+   },
+   "MI_Notice_Wanted_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/poster_wanted/Notice_Wanted/T_Notice_Wanted_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/poster_wanted/Notice_Wanted/T_Notice_Wanted_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/poster_wanted/Notice_Wanted/T_Notice_Wanted_PR_ORM.png"
     }
    }
   }

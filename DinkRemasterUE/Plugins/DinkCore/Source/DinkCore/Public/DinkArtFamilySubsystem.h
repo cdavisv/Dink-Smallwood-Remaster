@@ -133,6 +133,12 @@ struct DINKCORE_API FDinkFamilyBinding
 	 *  card's middle for as long as the sprite lives (a flying fireball, an explosion's flash). */
 	FVector EffectOffsetCm = FVector::ZeroVector;
 	bool bEffectPlaced = false;
+	/**
+	 * JSON "placements_only" (A209, 30 Nov 2026): the row dresses placed sprites only; a sprite a script creates with the same
+	 * picture keeps its 1997 card (ResolveScriptSprite returns nullptr): the shop's bombs on their shelf are a row, the bomb Dink
+	 * drops (dam-bom.c, 420/1) is not; the table-top food and the notices likewise.
+	 */
+	bool bPlacementsOnly = false;
 	FVector2D EffectFit = FVector2D(1.0, 1.0);
 	double EffectSink = 0.0;
 	bool bEffectGround = false;
