@@ -137,6 +137,7 @@ bool FDinkGameplayData::Load(FString* OutError)
 	ByScreen.Reset();
 	BaseScripts.Reset();
 	InitSequences.Reset();
+	ReloadedBoxes.Reset();
 	auto Fail = [OutError](const FString& Message)
 	{
 		if (OutError)
@@ -277,6 +278,51 @@ bool FDinkGameplayData::Load(FString* OutError)
 const FDinkFrameInfo* FDinkGameplayData::FindFrame(int32 Seq, int32 Frame) const
 {
 	return Frames.Find(Key(Seq, Frame));
+}
+
+int32 FDinkGameplayData::ReloadSequenceBoxes(int32 Seq, int32 Left, int32 Top, int32 Right, int32 Bottom)
+{
+	const int32* Count = FrameCounts.Find(Seq);
+	if (!Count)
+	{
+		return 0;
+	}
+	int32 Changed = 0;
+	for (int32 F = 1; F <= *Count; ++F)
+	{
+		const int64 K = Key(Seq, F);
+		FDinkFrameInfo* Info = Frames.Find(K);
+		if (!Info || Info->bEmpty || Info->bLoop)
+		{
+			continue; // no picture in this slot
+		}
+		if (!ReloadedBoxes.Contains(K))
+		{
+			ReloadedBoxes.Add(K, FIntRect(Info->Left, Info->Top, Info->Right, Info->Bottom));
+		}
+		if (Right > 0) { Info->Left = Left; Info->Right = Right; }
+		else { const int32 Work = Info->Width / 4; Info->Left = -Work; Info->Right = Work; }
+		if (Bottom > 0) { Info->Top = Top; Info->Bottom = Bottom; }
+		else { const int32 Work = Info->Height / 10; Info->Top = -Work; Info->Bottom = Work; }
+		++Changed;
+	}
+	return Changed;
+}
+
+void FDinkGameplayData::RestoreInitSequences()
+{
+	for (const TPair<int64, FIntRect>& Pair : ReloadedBoxes)
+	{
+		if (FDinkFrameInfo* Info = Frames.Find(Pair.Key))
+		{
+			Info->Left = Pair.Value.Min.X;
+			Info->Top = Pair.Value.Min.Y;
+			Info->Right = Pair.Value.Max.X;
+			Info->Bottom = Pair.Value.Max.Y;
+		}
+	}
+	ReloadedBoxes.Reset();
+	InitSequences.Reset();
 }
 
 int32 FDinkGameplayData::FrameCode(int32 Seq, int32 Frame) const
@@ -821,13 +867,28 @@ bool UDinkGameplay::ApplyInitLine(const FString& Line)
 		return false;
 	}
 	const int32 Seq = FCString::Atoi(*W[2]);
-	// Only a sequence that is not active yet is read from the line (dink.cpp:2338-2342); dink.ini's are (frames.csv).
-	if (Seq <= 0 || Data.SeqExists(Seq) || Data.FindInitSequence(Seq))
+	if (Seq <= 0)
 	{
 		return false;
 	}
-	// ReadFromLoadSequenceString (dink.cpp:2190-2226): BLACK / LEFTALIGN / NOTANIM in word 4 is no animation and gives no hardbox.
-	if (W.Num() < 10 || W[3].Equals(TEXT("BLACK"), ESearchCase::IgnoreCase) || W[3].Equals(TEXT("LEFTALIGN"), ESearchCase::IgnoreCase) || W[3].Equals(TEXT("NOTANIM"), ESearchCase::IgnoreCase))
+	// ReadFromLoadSequenceString (dink.cpp:2190-2226): BLACK / LEFTALIGN / NOTANIM in word 4 is no animation and gives no hardbox (the
+	// sequence keeps the box it had, 2213-2225 runs only for an animation).
+	const bool bNotAnim = W.Num() < 4 || W[3].Equals(TEXT("BLACK"), ESearchCase::IgnoreCase) || W[3].Equals(TEXT("LEFTALIGN"), ESearchCase::IgnoreCase) ||
+		W[3].Equals(TEXT("NOTANIM"), ESearchCase::IgnoreCase);
+	if (Data.SeqExists(Seq))
+	{
+		// An active sequence (dink.ini's) is read from the line and reloaded (dink.cpp:2343-2366, alpha bug A96): Seth's walks 581-589
+		// (s7-mil.c:9-12) take his boxes instead of the green gnome's; every item's arm script sets Dink's walk, idle and attack boxes
+		// (item-sw1.c: the sword's). A missing word reads as 0 (atol of an empty word), which guesses the box from the picture.
+		if (bNotAnim)
+		{
+			return false;
+		}
+		auto Word = [&W](int32 I) { return W.IsValidIndex(I) ? FCString::Atoi(*W[I]) : 0; };
+		return Data.ReloadSequenceBoxes(Seq, Word(6), Word(7), Word(8), Word(9)) > 0; // (no event: the trace records the init command itself)
+	}
+	// A sequence that is not active yet is read from the line (dink.cpp:2338-2342).
+	if (W.Num() < 10 || bNotAnim)
 	{
 		return false;
 	}
