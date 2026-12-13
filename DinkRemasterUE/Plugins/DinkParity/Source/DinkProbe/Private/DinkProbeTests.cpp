@@ -20,6 +20,7 @@
 #include "Engine/OverlapResult.h"
 #include "DinkDirector.h"
 #include "DinkGameplay.h"
+#include "DinkProbeStandSpot.h"
 #include "HAL/IConsoleManager.h"
 #include "DinkInventoryComponent.h"
 #include "DinkSaveSubsystem.h"
@@ -706,6 +707,19 @@ namespace DinkProbeTest
 			}
 			const double X = bOnIt ? T->X : (G->GetHardbox(*T, L, Tp, R, B) ? L - Gap : T->X - Gap);
 			const double Y = T->Y;
+			Goto(T->Screen, X, Y);
+			Face(T->Screen, X, Y, 6);
+			return true;
+		}
+		/** Stands Gap px below the sprite's hardbox, on its x, facing east (6) as StandBy does: a healer's counter (DinkProbeStandSpot.h, alpha bug A68). */
+		bool StandSouthOf(int32 Handle, int32 Gap) const
+		{
+			const FDinkSprite* T = D->FindSprite(Handle);
+			double X = 0.0, Y = 0.0;
+			if (!T || !DinkProbeStandSpot::SouthOf(*G, *T, Gap, X, Y))
+			{
+				return StandBy(Handle, Gap);
+			}
 			Goto(T->Screen, X, Y);
 			Face(T->Screen, X, Y, 6);
 			return true;
@@ -4466,7 +4480,7 @@ namespace DinkProbeTest
 				{
 					if (C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) { return; }
 					if (!C.OnScreen(33)) { C.Goto(33, 300, 250); return; }
-					if (const int32 Healer = C.Placement(33, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+					if (const int32 Healer = C.Placement(33, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 				},
 				[](FCtx& C) { return C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax")) && C.Idle(); }, 60.0, { TEXT("Get healed") }, 0.5, true);
 			// Terris (s2-aunt, s2-auntp, s2-h2-s, s2-jack).
@@ -4593,7 +4607,7 @@ namespace DinkProbeTest
 					{
 						C.P->Mark = -1; C.P->bSawDrop = false; C.P->LootSinceMs = -1.0; C.P->FeudSinceMs = -1.0;
 						if (!C.OnScreen(33)) { C.Goto(33, 300, 250); return; }
-						if (const int32 Healer = C.Placement(33, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+						if (const int32 Healer = C.Placement(33, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 						return;
 					}
 					if (!C.OnScreen(Screen)) { C.P->Mark = -1; C.P->bSawDrop = false; C.P->LootSinceMs = -1.0; C.P->FeudSinceMs = -1.0; C.Goto(Screen, X, Y); return; }
@@ -4768,7 +4782,7 @@ namespace DinkProbeTest
 				{
 					if (C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) { return; }
 					if (!C.OnScreen(33)) { C.Goto(33, 300, 250); return; }
-					if (const int32 Healer = C.Placement(33, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); } // the bench the script is attached to
+					if (const int32 Healer = C.Placement(33, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); } // the bench the script is attached to
 				},
 				[](FCtx& C) { return C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax")) && C.Idle(); }, 60.0, { TEXT("Get healed") }, 0.5, true); // the healer's main loops on wait(500) for ever: Busy() is always true there
 			// A goblin is pulled by one fireball (its `hit` makes only it hostile, s3-gh.c:32); the others walk about (brain 16) and hurt by touch.
@@ -4807,7 +4821,7 @@ namespace DinkProbeTest
 				{
 					if (C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) { return; }
 					if (!C.OnScreen(33)) { C.Goto(33, 300, 250); return; }
-					if (const int32 Healer = C.Placement(33, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+					if (const int32 Healer = C.Placement(33, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 				},
 				[](FCtx& C) { return C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax")) && C.Idle(); }, 60.0, { TEXT("Get healed") }, 0.5, true);
 		}
@@ -5108,7 +5122,7 @@ namespace DinkProbeTest
 				{
 					if (C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) { return; }
 					if (!C.OnScreen(195)) { C.Goto(195, 300, 250); return; }
-					if (const int32 Healer = C.Placement(195, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+					if (const int32 Healer = C.Placement(195, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 				},
 				[](FCtx& C) { return C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax")) && C.Idle(); }, 60.0, { TEXT("Get healed") }, 0.5, true);
 			// Step 32 (optional): the three permanent pickups of the wilds and the sanctuary village: +1 strength (SCR_663 rpotion), +1 defense (SCR_603 bpotion),
@@ -5201,7 +5215,7 @@ namespace DinkProbeTest
 				{
 					if (C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) { return; }
 					if (!C.OnScreen(195)) { C.Goto(195, 300, 250); return; }
-					if (const int32 Healer = C.Placement(195, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+					if (const int32 Healer = C.Placement(195, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 				},
 				[](FCtx& C) { return C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax")) && C.Idle(); }, 60.0, { TEXT("Get healed") }, 0.5, true);
 			Add(TEXT("back to Joppa (SCR_419, s5-jops with &s5-jop 2: s5-fguy's scene, two dragons en-drag, screenlock): the fight can begin"),
@@ -5339,7 +5353,7 @@ namespace DinkProbeTest
 				{
 					if (C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) { return; }
 					if (!C.OnScreen(195)) { C.Goto(195, 300, 250); return; }
-					if (const int32 Healer = C.Placement(195, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+					if (const int32 Healer = C.Placement(195, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 				},
 				[](FCtx& C) { return C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax")) && C.Idle(); }, 60.0, { TEXT("Get healed") }, 0.5, true);
 			Add(TEXT("SCR_156 (s7-bong 40 hp, s7-slay 100 hp, s7-drag 80 hp with harm 30; screenlock): the dragon first (it casts at him half the time), then the slayer and the bong"),
@@ -5388,7 +5402,7 @@ namespace DinkProbeTest
 				{
 					if (C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) { return; }
 					if (!C.OnScreen(195)) { C.Goto(195, 300, 250); return; }
-					if (const int32 Healer = C.Placement(195, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+					if (const int32 Healer = C.Placement(195, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 				},
 				[](FCtx& C) { return C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax")) && C.Idle(); }, 60.0, { TEXT("Get healed") }, 0.5, true);
 			Add(TEXT("SCR_157: the four slayers (s7-slay 100 hp, defense 5, strength 20, range 45; screenlock): SquadFight with the sword"),
@@ -5425,7 +5439,7 @@ namespace DinkProbeTest
 				{
 					if (C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) { return; }
 					if (!C.OnScreen(195)) { C.Goto(195, 300, 250); return; }
-					if (const int32 Healer = C.Placement(195, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+					if (const int32 Healer = C.Placement(195, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 				},
 				[](FCtx& C) { return C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax")) && C.Idle(); }, 60.0, { TEXT("Get healed") }, 0.5, true);
 			Add(TEXT("SCR_190: the three duck-bugs (s7-duck 50 hp, no defense, touch 25; screenlock): SquadFight with the sword"),
@@ -5454,7 +5468,7 @@ namespace DinkProbeTest
 				{
 					if (C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) { return; }
 					if (!C.OnScreen(195)) { C.Goto(195, 300, 250); return; }
-					if (const int32 Healer = C.Placement(195, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+					if (const int32 Healer = C.Placement(195, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 				},
 				[](FCtx& C) { return C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax")) && C.Idle(); }, 60.0, { TEXT("Get healed") }, 0.5, true);
 			// The route goes SCR_222 (barrels), SCR_254 (save machine, the hole S254_P04) -> SCR_085 -> east to SCR_086; the probe teleports to SCR_086.
@@ -5487,7 +5501,7 @@ namespace DinkProbeTest
 				{
 					if (C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) { return; }
 					if (!C.OnScreen(195)) { C.Goto(195, 300, 250); return; }
-					if (const int32 Healer = C.Placement(195, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+					if (const int32 Healer = C.Placement(195, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 				},
 				[](FCtx& C) { return C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax")) && C.Idle(); }, 60.0, Answers, 0.5, true);
 		}
@@ -5504,7 +5518,7 @@ namespace DinkProbeTest
 				{
 					if (C.CountItem(TEXT("item-eli")) >= Count || C.Fact(TEXT("gold")) < Keep + 25) { return; }
 					if (!C.OnScreen(33)) { C.Goto(33, 300, 250); return; }
-					if (const int32 Healer = C.Placement(33, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+					if (const int32 Healer = C.Placement(33, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 				},
 				[Count, Keep](FCtx& C) { return (C.CountItem(TEXT("item-eli")) >= Count || C.Fact(TEXT("gold")) < Keep + 25) && C.Idle(); }, 90.0, Answers, 0.5, true); // the healer's main loops on wait: a fight step (pitfall 43)
 		}
@@ -5684,7 +5698,7 @@ namespace DinkProbeTest
 					{
 						if (Rich(C) || C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) { return; }
 						if (!C.OnScreen(195)) { C.Goto(195, 300, 250); return; }
-						if (const int32 Healer = C.Placement(195, 19)) { C.StandBy(Healer, 25); C.S->TryTalk(C.Pawn); }
+						if (const int32 Healer = C.Placement(195, 19)) { C.StandSouthOf(Healer, 6); C.S->TryTalk(C.Pawn); }
 					},
 					[Rich](FCtx& C) { return (Rich(C) || C.Fact(TEXT("life")) >= C.Fact(TEXT("lifemax"))) && C.Idle(); }, 60.0, Answers, 0.5, true);
 			};
