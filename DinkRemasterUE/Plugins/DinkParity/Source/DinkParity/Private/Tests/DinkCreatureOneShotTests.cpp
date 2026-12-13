@@ -438,6 +438,8 @@ bool FDinkCreatureOneShotDuckTest::RunTest(const FString&)
 	FDinkSprite* Sprite = Scene.D->FindSprite(Scene.Handles[0]);
 	Sprite->Props.Add(TEXT("brain"), 3);
 	Sprite->Props.Add(TEXT("base_walk"), 20);
+	// Its picture, as a placed duck's map.dat picture gives it: duck_brain's first death needs pseq in base_walk (dink.cpp:12744, A49).
+	Sprite->Props.Add(TEXT("pseq"), 21);
 	Sprite->Props.Add(TEXT("hitpoints"), 5);
 	for (int32 I = 0; I < 30; ++I) Scene.Step(1.f / 60.f);
 	UDinkCreatureClassComponent* Body = UDinkCreatureSubsystem::FindClassBody(Scene.Boncas[0]);

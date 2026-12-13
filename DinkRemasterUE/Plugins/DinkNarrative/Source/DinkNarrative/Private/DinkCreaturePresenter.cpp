@@ -89,6 +89,8 @@ void UDinkCreaturePresenter::Present()
 		const FDinkSprite& Sprite = Pair.Value;
 		AActor* Actor = Sprite.Actor.Get();
 		if (Pair.Key == 1 || Sprite.bText || !Sprite.bActive || !Actor || (Sprite.Screen > 0 && Sprite.Screen != Screen)) continue;
+		// A pig killed by pig_brain stays active while it plays sequence 164 under brain 7 (dink.cpp:13378-13381): its body bursts now.
+		if (Sprite.bBurstKill) continue;
 		const int32 Seq = Sprite.GetProp(C_Seq), PSeq = Sprite.GetProp(C_PSeq), Size = Sprite.GetProp(C_Size, 100);
 		UDinkCreatureClassComponent* Body = UDinkCreatureSubsystem::FindClassBody(Actor);
 		if (!Body && Sprite.bSpawned && Actor->IsA<ADinkScriptSpriteActor>())
@@ -151,7 +153,7 @@ void UDinkCreaturePresenter::Present()
 				Body ? Body->GetShownLocation() : Last.Ground, Body ? Body->GetShownYaw() : Last.Yaw, Last.SizePercent, Sprite->GetProp(C_BaseWalk, 0)) && Body)
 				if (UDinkCreatureDeathSubsystem* Deaths = World->GetSubsystem<UDinkCreatureDeathSubsystem>()) Deaths->BeginDeath(*Body, Creatures->GetNewestCorpse());
 		}
-		else if (Sprite && !Sprite->bActive && Sprite->bBurstKill)
+		else if (Sprite && Sprite->bBurstKill)
 		{
 			// duck_brain's second hit (dink.cpp:12728-12740) and pig_brain's kill (13370-13382): the sprite goes in the blood
 			// burst of sequence 164. Only that kill path marks it (UDinkGameplay::ProcessDamage): a duck or pig a script

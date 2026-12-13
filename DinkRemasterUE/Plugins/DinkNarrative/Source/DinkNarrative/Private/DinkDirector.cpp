@@ -2439,6 +2439,14 @@ void UDinkDirector::LoadState(const TSharedPtr<FJsonObject>& State)
 				S.Actor = Actor;
 				HandleByActor.Add(Actor, S.Handle);
 				bool bPresent = S.bActive;
+				// A pig killed by pig_brain stays active under brain 7 while its blood burst plays (D:13378-13381, alpha bug A49), but
+				// its placement is already removed and its body hidden: a game saved then keeps the body hidden, as a 1997 load, which
+				// rebuilds the screen without the removed placement, shows none.
+				if (bPresent && S.GetProp(TEXT("brain")) == 7)
+				{
+					const UDinkWorldStateSubsystem* WorldState = Story ? Story->GetWorldState() : nullptr;
+					bPresent = !(WorldState && WorldState->IsPlacementRemoved(S.Origin));
+				}
 				if (const ADinkPlaceholderActor* Placement = Cast<ADinkPlaceholderActor>(Actor); Placement && Placement->Vision != 0)
 				{
 					bPresent &= Story && Story->GetFacts() && Placement->Vision == Story->GetFacts()->GetFact(TEXT("vision"));
