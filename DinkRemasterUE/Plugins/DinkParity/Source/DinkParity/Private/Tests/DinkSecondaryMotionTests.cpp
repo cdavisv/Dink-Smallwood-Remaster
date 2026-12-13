@@ -171,6 +171,20 @@ bool FDinkPhysicsBodiesTest::RunTest(const FString& Parameters)
 			const TArray<float>& F = C->GetCustomPrimitiveData().Data;
 			TestTrue(TEXT("a teleport does not fling the hair"), FVector(F[0], F[1], F[2]).Size() < .02f);
 		}
+		// Constant physical acceleration sampled at alternating frame times. Neither the hair nor
+		// the skirt should see an artificial pulse on each short frame.
+		const FVector Start = Pos + FVector(500.f, 0, 0);
+		double Time = 0.;
+		for (int32 I = 0; I < 26; ++I)
+		{
+			const float Dt = I % 2 ? 1.f / 30.f : 1.f / 90.f;
+			Time += Dt;
+			Pos = Start + FVector(300. * Time * Time, 0, 0);
+			C->SetWorldLocation(Pos);
+			Sub->StepForTest(Dt);
+		}
+		TestEqual(TEXT("head acceleration on uneven frames"), B->HeadAccel.X, 600., .1);
+		TestEqual(TEXT("pelvis acceleration on uneven frames"), B->PelvisAccel.X, 600., .1);
 		// off switches write zeros
 		{
 			FCVarScope Hair(TEXT("dink.Hair.Physics"), TEXT("0")), Garment(TEXT("dink.Garment.Physics"), TEXT("0"));
@@ -406,6 +420,31 @@ bool FDinkPhysicsLoosePartsTest::RunTest(const FString& Parameters)
 		bool bSame = true;
 		for (FCompactPoseBoneIndex I(0); I.GetInt() < P2.GetNumBones(); ++I) bSame &= P2[I].Equals(Before[I], 1e-5);
 		TestTrue(TEXT("dink.LooseParts.Physics 0 leaves the pose alone"), bSame);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkSpringCadenceTest, "Dink.Physics.SpringCadence", DINK_TEST_FLAGS)
+bool FDinkSpringCadenceTest::RunTest(const FString&)
+{
+	for (const int32 Rate : {30, 40, 50, 60, 75, 90, 120, 144})
+	{
+		FDinkSecondaryBody Body;
+		int32 Ticks = 0;
+		float Time = 0;
+		for (int32 I = 0; I < Rate; ++I)
+		{
+			const float Step = Body.SpringStep(1.f / Rate, true);
+			Ticks += Step > 0.f;
+			Time += Step;
+		}
+		TestEqual(FString::Printf(TEXT("30 spring updates per second at %d fps"), Rate), Ticks, 30);
+		TestEqual(TEXT("one second of physical time"), Time, 1.f, 1.e-5f);
+		Body.SpringStep(.02f, true);
+		Body.ResetMotion();
+		TestEqual(TEXT("no residual time after a warp"), Body.SpringStep(.02f, true), 0.f);
+		TestEqual(TEXT("high quality uses actual frame duration"), Body.SpringStep(.01f, false), .01f);
+		TestEqual(TEXT("no residual time after a quality switch"), Body.SpringStep(.02f, true), 0.f);
 	}
 	return true;
 }

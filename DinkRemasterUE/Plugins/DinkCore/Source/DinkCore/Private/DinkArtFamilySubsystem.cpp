@@ -35,6 +35,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
+const FName UDinkArtFamilySubsystem::PickupMeshTag(TEXT("DinkPickupMesh"));
 const FName UDinkArtFamilySubsystem::FamilyTag(TEXT("DinkFamilyArt"));
 const FName UDinkArtFamilySubsystem::ScriptSpriteTag(TEXT("DinkScriptFamilyArt"));
 const FName UDinkArtFamilySubsystem::ScriptEffectTag(TEXT("DinkScriptFamilyEffect"));
@@ -522,6 +523,7 @@ bool DinkArtFamily::ParseFamilies(const FString& Json, TArray<FDinkFamilyBinding
 		}
 		(*Row)->TryGetBoolField(TEXT("yaw_from_sprite"), B.bYawFromSprite);
 		(*Row)->TryGetBoolField(TEXT("scripted"), B.bScripted);
+		(*Row)->TryGetBoolField(TEXT("shrink_on_pickup"), B.bShrinkOnPickup);
 		{
 			const TArray<TSharedPtr<FJsonValue>>* Scripts = nullptr;
 			if ((*Row)->TryGetArrayField(TEXT("scripted_scripts"), Scripts) && Scripts)
@@ -1380,6 +1382,7 @@ bool UDinkArtFamilySubsystem::DressActor(ADinkPlaceholderActor& Actor)
 		Part->SetCanEverAffectNavigation(false);
 		Part->SetGenerateOverlapEvents(false);
 		Part->ComponentTags.Add(FamilyTag);
+		if (B->bShrinkOnPickup && P.bScripted && Pieces.Num() == 1) Part->ComponentTags.Add(PickupMeshTag);
 		Part->SetStaticMesh(PieceMesh);
 		DinkPerf::CacheVegetationShadows(*Part, PieceMesh);   // perf-stutter: wind-swayed trees and bushes keep cached rest-pose shadows
 		Part->SetRelativeTransform(DinkArtFamily::SpanTransform(StandsAs && PieceMesh == Mesh ? PlaceBounds : PieceMesh->GetBoundingBox(), FVector(Stand.X, Stand.Y, Lift), Yaw, Scale, Pieces[Index]));

@@ -3,6 +3,7 @@
 #include "DinkSecondaryMotion.h"
 #include "Engine/World.h"
 #include "DinkPerfScope.h"
+#include "DinkLandforms.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimationPoseData.h"
 #include "Animation/AttributesRuntime.h"
@@ -412,7 +413,9 @@ void UDinkCreatureClassComponent::Present(float DeltaTime)
 	Shown = Smoother.Update(Target, TargetYaw, DeltaTime);
 	const float Yaw = Smoother.GetYaw();
 	const double Scale = Binding.Scale * SizePercent / 100.0;
-	const FVector Location = Shown + FRotator(0.0, Yaw, 0.0).RotateVector(Binding.OffsetCm * Scale);
+	// Keep Shown in the scripted frame for reach and contact queries. Only the drawn mesh follows the slope.
+	FVector Location = Shown + FRotator(0.0, Yaw, 0.0).RotateVector(Binding.OffsetCm * Scale);
+	Location.Z += DinkLandforms::BodyGroundDeltaCm(Owner, Shown);
 	SetWorldLocationAndRotation(Location, FRotator(Binding.RotationDeg.X, Yaw + Binding.RotationDeg.Y, Binding.RotationDeg.Z));
 	SetWorldScale3D(FVector(Scale));
 	BuildLayers(DeltaTime);

@@ -72,21 +72,25 @@ FDinkFootLock::FOutput FDinkFootLock::Update(const FInput& In, float DeltaTime, 
 	if (!In.bAllowed)
 	{
 		State = EState::Free;
-		Weight = 0.f;
+		Weight = ReleaseLift = 0.f;
 	}
+	// A pivot belongs to the standing pose. If locomotion takes over, blend out from the last
+	// point on the arc instead of forcing the moving foot down and counting a fictitious plant.
+	if (State == EState::Stepping && !In.bStanding) State = EState::Free;
 	switch (State)
 	{
 	case EState::Free:
 		// Let go: the pin fades into the pose's own foot. A foot the pose sets down is pinned where it is drawn now.
 		Weight = FMath::Max(0.f, Weight - (S.ReleaseTime > 0.f ? Dt / S.ReleaseTime : 1.f));
-		if (In.bAllowed && In.bNewPins && bPlantedByPose)
+		Out.Lift = ReleaseLift * Weight;
+		if (In.bAllowed && In.bNewPins && bPlantedByPose && Out.Lift < .01f)
 		{
 			const FVector At = Current();
 			Pin = At;
 			PinYaw = Weight > 0.f ? PinYaw + FMath::FindDeltaAngleDegrees(PinYaw, In.DesiredYaw) * (1.f - Weight) : In.DesiredYaw;
 			Weight = 1.f;
 			State = EState::Locked;
-			FastFrames = 0;
+			FastTime = ReleaseLift = 0.f;
 			if (bLifted) { ++Plants; bLifted = false; }
 		}
 		break;
@@ -95,9 +99,9 @@ FDinkFootLock::FOutput FDinkFootLock::Update(const FInput& In, float DeltaTime, 
 		const float Error = float(FVector::Dist2D(Pin, In.Desired));
 		const float YawError = FMath::Abs(FMath::FindDeltaAngleDegrees(PinYaw, In.DesiredYaw));
 		// Hysteresis: the pin holds until the pose lifts the foot, or (walking) the pose's foot runs off over the ground
-		// for two frames running; LockSpeed is only the threshold to engage.
-		FastFrames = In.GroundSpeed > 3.f * S.LockSpeed ? FastFrames + 1 : 0;
-		if (In.Height >= S.LockHeight + 1.f || (!In.bStanding && FastFrames >= 3))
+		// for 50 ms (three frames at 60 Hz). One outlier, e.g. a change of LOD, never releases a foot.
+		FastTime = !In.bStanding && In.GroundSpeed > 3.f * S.LockSpeed ? FastTime + FMath::Min(Dt, 1.f / 30.f) : 0.f;
+		if (In.Height >= S.LockHeight + 1.f || FastTime >= .05f - SMALL_NUMBER)
 		{
 			// The pose lifts the foot (a step of the gait or of an action): follow it, blending out of the pin.
 			State = EState::Free;
@@ -121,7 +125,7 @@ FDinkFootLock::FOutput FDinkFootLock::Update(const FInput& In, float DeltaTime, 
 			if (In.bOtherPinned)
 			{
 				State = EState::Stepping;
-				StepFrom = Pin; StepFromYaw = PinYaw; StepT = 0.f;
+				StepFrom = Pin; StepT = 0.f;
 				StepDist = Error;
 				StepTime = FMath::Lerp(S.StepTimeMin, S.StepTimeMax, FMath::Clamp(Error / 30.f, 0.f, 1.f)) * FMath::Clamp(In.StepTimeScale, .5f, 2.f);
 				++Steps;
@@ -130,16 +134,23 @@ FDinkFootLock::FOutput FDinkFootLock::Update(const FInput& In, float DeltaTime, 
 		break;
 	}
 	case EState::Stepping:
+	{
+		const float Previous = FMath::SmoothStep(0.f, 1.f, StepT);
 		StepT = FMath::Min(1.f, StepT + Dt / FMath::Max(.05f, StepTime));
+		// Ease the remaining angle from the current boot, avoiding a 360-degree branch change
+		// when the moving goal passes the opposite of the starting angle.
+		const float E = FMath::SmoothStep(0.f, 1.f, StepT);
+		PinYaw += FMath::FindDeltaAngleDegrees(PinYaw, In.DesiredYaw) * ((E - Previous) / FMath::Max(SMALL_NUMBER, 1.f - Previous));
 		if (StepT >= 1.f)
 		{
 			Pin = In.Desired; PinYaw = In.DesiredYaw;
 			State = EState::Locked;
-			FastFrames = 0;
+			FastTime = ReleaseLift = 0.f;
 			++Plants;
 			bLifted = false;
 		}
 		break;
+	}
 	}
 	if (State == EState::Stepping)
 	{
@@ -147,16 +158,16 @@ FDinkFootLock::FOutput FDinkFootLock::Update(const FInput& In, float DeltaTime, 
 		const float E = FMath::SmoothStep(0.f, 1.f, StepT);
 		const FVector To(In.Desired.X, In.Desired.Y, In.Desired.Z);
 		Pin = FMath::Lerp(FVector(StepFrom.X, StepFrom.Y, To.Z), To, E);
-		PinYaw = StepFromYaw + FMath::FindDeltaAngleDegrees(StepFromYaw, In.DesiredYaw) * E;
-		Out.Lift = S.StepLift * FMath::Clamp(StepDist / 20.f, .35f, 1.2f) * FMath::Sin(PI * StepT);
+		Out.Lift = ReleaseLift = S.StepLift * FMath::Clamp(StepDist / 20.f, .35f, 1.2f) * FMath::Sin(PI * StepT);
 		Weight = 1.f;
 	}
-	if (State == EState::Locked)
-	{
-		// The pin keeps its yaw, within what the ankle and knee can twist.
-		const float D = FMath::FindDeltaAngleDegrees(In.DesiredYaw, PinYaw);
-		if (FMath::Abs(D) > S.MaxPinnedYaw) PinYaw = In.DesiredYaw + FMath::Sign(D) * S.MaxPinnedYaw;
-	}
+	// Limit ankle twist throughout a pivot, including the release into a run.
+	if (Weight > 0.f)
+		PinYaw = In.DesiredYaw + FMath::Clamp(FMath::FindDeltaAngleDegrees(In.DesiredYaw, PinYaw), -S.MaxPinnedYaw, S.MaxPinnedYaw);
+	// During release the body may already be sprinting. A fading world-space pin can otherwise
+	// drag the foot far behind a fast pose. Limit the correction before blending it away.
+	if (State == EState::Free && Weight > 0.f)
+		Pin = In.Desired + (Pin - In.Desired).GetClampedToMaxSize2D(S.MaxError);
 	Out.Weight = Weight;
 	Out.Position = Current();
 	Out.Position.Z = In.Desired.Z + Out.Lift;
@@ -236,6 +247,17 @@ FDinkGaitStyle FDinkGaitStyle::For(FName Set, float Confidence)
 	return Row ? Lerp(Row->Key, Row->Value, Confidence) : FDinkGaitStyle();
 }
 
+void FDinkFootSupport::Update(bool bHit, float Height, const FVector& SurfaceNormal, float Dt, bool bSnap)
+{
+	// Match the old 0.30 weight at 60 Hz for heights. Filter the slope in world space so a
+	// planted boot stays parallel to the ground as the body turns under the camera.
+	const float Alpha = bSnap ? 1.f : 1.f - FMath::Pow(.7f, 60.f * Dt);
+	Offset = FMath::Lerp(Offset, bHit ? Height : 0.f, Alpha);
+	Normal = FMath::Lerp(Normal, bHit ? SurfaceNormal : FVector::UpVector, Alpha).GetSafeNormal();
+	bActive = bHit || FMath::Abs(Offset) > .01f || Normal.Z < .99999;
+	if (!bActive) { Offset = 0.f; Normal = FVector::UpVector; }
+}
+
 bool FDinkFootGround::Trace(UWorld* World, const FVector& At, float FloorZ, const AActor* Ignore, float& OutZ, FVector& OutNormal, FString* OutWhat)
 {
 	if (!World) return false;
@@ -258,7 +280,9 @@ bool FDinkFootGround::Trace(UWorld* World, const FVector& At, float FloorZ, cons
 		if (!World->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params, Responses)) break;
 		const UPrimitiveComponent* C = Hit.GetComponent();
 		const AActor* A = Hit.GetActor();
-		if (C && !Hit.bStartPenetrating && C->IsVisible() && !C->bHiddenInGame && !(A && (A->IsHidden() || Cast<APawn>(A))) && !Cast<USkinnedMeshComponent>(C))
+		// A steep side or a top beyond the ankle's reach must not mask the usable ground underneath.
+		if (C && !Hit.bStartPenetrating && Hit.ImpactNormal.Z >= .7 && FMath::Abs(Hit.ImpactPoint.Z - FloorZ) < 30. &&
+			C->IsVisible() && !C->bHiddenInGame && !(A && (A->IsHidden() || Cast<APawn>(A))) && !Cast<USkinnedMeshComponent>(C))
 		{
 			if (bLand && Hit.ImpactPoint.Z < LandZ + 1.f) break;   // under the drawn ground
 			OutZ = float(Hit.ImpactPoint.Z);

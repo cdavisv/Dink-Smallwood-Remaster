@@ -170,6 +170,14 @@ float DinkLandforms::ActorLiftCm(const AActor* Actor)
 	return HeightCm(Actor->GetWorld(), FVector2D(Actor->GetActorLocation()), /*bBelowZero*/ false);
 }
 
+float DinkLandforms::BodyGroundDeltaCm(const AActor* Actor, const FVector& Body)
+{
+	if (!Actor || !Actor->ActorHasTag(LiftedTag) || IsPlayerPawn(Actor)) return 0.f;
+	const FVector2D Root(Actor->GetActorLocation()), Drawn(Body);
+	if (Root.Equals(Drawn, .01)) return 0.f;
+	return HeightCm(Actor->GetWorld(), Drawn, false) - HeightCm(Actor->GetWorld(), Root, false);
+}
+
 float DinkLandforms::GeometryLiftCm(const UPrimitiveComponent* Component)
 {
 	if (!Component || Component->ComponentHasTag(FlatTag)) return 0.f;
@@ -677,6 +685,98 @@ int32 UDinkLandformsSubsystem::SnapScreenDecor(ADinkGreyboxScreen& Screen)
 	return Instances;
 }
 
+void DinkLandforms::BuildSurface(const FDinkLandformsData& Data, const FDinkLandformsScreen& Screen, bool bNear,
+	TArray<FVector>& Vertices, TArray<FVector2D>& UVs, TArray<FVector>& Normals, TArray<FProcMeshTangent>& Tangents, TArray<int32>& Triangles)
+{
+	static_assert(FarStepPx == 2 * NearStepPx);
+	const int32 Step = bNear ? NearStepPx : FarStepPx;
+	const int32 NX = 600 / Step + 1, NY = 400 / Step + 1;
+	const FVector Pivot = DinkLayout::MapPixelToUnreal(Screen.Corners, 300, 200);
+	auto Point = [&Data](const FDinkLandformsScreen& S, int32 X, int32 Y)
+	{
+		return DinkLayout::MapPixelToUnreal(S.Corners, X, Y, Data.SurfaceMAtPixel(S.Screen, X, Y));
+	};
+
+	// Sample every incident patch at the same spacing, independent of draw order and the neighbour's current LOD.
+	// Consecutive map numbers can be on different islands. Only join corners that actually coincide in the world.
+	auto RimNormal = [&](int32 X, int32 Y, const FVector& At, FVector& Tangent)
+	{
+		FVector Sum = FVector::ZeroVector;
+		for (int32 V = Y == 0 ? -1 : 0; V <= (Y == 400 ? 1 : 0); ++V)
+			for (int32 U = X == 0 ? -1 : 0; U <= (X == 600 ? 1 : 0); ++U)
+			{
+				const int32 Column = (Screen.Screen - 1) % 32 + U;
+				if (Column < 0 || Column >= 32) continue;
+				const FDinkLandformsScreen* Other = Data.Screens.Find(Screen.Screen + U + V * 32);
+				const int32 A = X - U * 600, B = Y - V * 400;
+				if (!Other || !Point(*Other, A, B).Equals(At, .15)) continue;
+				const FVector DX = Point(*Other, FMath::Min(A + NearStepPx, 600), B) - Point(*Other, FMath::Max(A - NearStepPx, 0), B);
+				const FVector DY = Point(*Other, A, FMath::Min(B + NearStepPx, 400)) - Point(*Other, A, FMath::Max(B - NearStepPx, 0));
+				if (!U && !V) Tangent = DX;
+				const FVector N = FVector::CrossProduct(DX, DY).GetSafeNormal();
+				Sum += N.Z < 0 ? -N : N;
+			}
+		return Sum.GetSafeNormal();
+	};
+
+	const int32 Capacity = NX * NY + (bNear ? 0 : 2 * (NX + NY - 2));
+	Vertices.Reset(Capacity);
+	UVs.Reset(Capacity);
+	Normals.Reset(Capacity);
+	Tangents.Reset(Capacity);
+	auto AddVertex = [&](int32 X, int32 Y)
+	{
+		const FVector At = Point(Screen, X, Y);
+		const int32 Index = Vertices.Add(At - Pivot);
+		UVs.Emplace(X / 600., Y / 400.);
+		if (X == 0 || X == 600 || Y == 0 || Y == 400)
+		{
+			FVector DX = FVector::ZeroVector;
+			const FVector N = RimNormal(X, Y, At, DX);
+			Normals.Add(N);
+			Tangents.Emplace(FVector::VectorPlaneProject(DX, N).GetSafeNormal(), false);
+		}
+		else
+		{
+			Normals.AddUninitialized();
+			Tangents.AddDefaulted();
+		}
+		return Index;
+	};
+	for (int32 J = 0; J < NY; ++J)
+		for (int32 I = 0; I < NX; ++I)
+			AddVertex(I * Step, J * Step);
+	for (int32 J = 1; J < NY - 1; ++J)
+		for (int32 I = 1; I < NX - 1; ++I)
+		{
+			const int32 K = J * NX + I;
+			const FVector DX = Vertices[K + 1] - Vertices[K - 1];
+			const FVector DY = Vertices[K + NX] - Vertices[K - NX];
+			const FVector N = FVector::CrossProduct(DX, DY).GetSafeNormal();
+			Normals[K] = N.Z < 0 ? -N : N;
+			Tangents[K] = FProcMeshTangent(DX.GetSafeNormal(), false);
+		}
+	GridTriangles(Vertices, NX, NY, Step, &Screen, Triangles);
+	if (bNear) return;
+
+	// The fine rim follows the spline, not the chord between coarse endpoints. Bisect only the surviving
+	// triangles with an outside edge. Both halves keep their winding. A corner can have two such edges.
+	for (int32 K = 0; K < Triangles.Num(); K += 3)
+	{
+		for (int32 E = 0; E < 3; ++E)
+		{
+			const int32 A = Triangles[K + E], B = Triangles[K + (E + 1) % 3], C = Triangles[K + (E + 2) % 3];
+			if (A >= NX * NY || B >= NX * NY) continue;
+			const int32 X = A % NX, Y = A / NX;
+			if (!(X == B % NX && (X == 0 || X == NX - 1)) && !(Y == B / NX && (Y == 0 || Y == NY - 1))) continue;
+			const int32 Mid = AddVertex((X + B % NX) * NearStepPx, (Y + B / NX) * NearStepPx);
+			Triangles[K + (E + 1) % 3] = Mid;
+			Triangles.Append({Mid, B, C});
+			E = -1; // check the retained half as well as the appended half
+		}
+	}
+}
+
 bool UDinkLandformsSubsystem::BuildScreen(int32 Screen, bool bNear)
 {
 	const FDinkLandformsScreen* S = Data.Screens.Find(Screen);
@@ -734,37 +834,11 @@ bool UDinkLandformsSubsystem::BuildScreen(int32 Screen, bool bNear)
 		Actor->AddInstanceComponent(Mesh);
 	}
 
-	const int32 NX = 600 / Step + 1, NY = 400 / Step + 1;
-	TArray<FVector> Vertices;
+	TArray<FVector> Vertices, Normals;
 	TArray<FVector2D> UVs;
-	TArray<FVector> Normals;
 	TArray<FProcMeshTangent> Tangents;
 	TArray<int32> Triangles;
-	Vertices.SetNumUninitialized(NX * NY);
-	UVs.SetNumUninitialized(NX * NY);
-	for (int32 J = 0; J < NY; ++J)
-		for (int32 I = 0; I < NX; ++I)
-		{
-			const double X = I * Step, Y = J * Step;
-			FVector P = DinkLayout::MapPixelToUnreal(S->Corners, X, Y) - Pivot;
-			P.Z = Data.SurfaceMAtPixel(Screen, X, Y) * 100.0;
-			Vertices[J * NX + I] = P;
-			UVs[J * NX + I] = FVector2D(X / 600.0, Y / 400.0);
-		}
-	Normals.SetNumUninitialized(NX * NY);
-	Tangents.SetNumUninitialized(NX * NY);
-	for (int32 J = 0; J < NY; ++J)
-		for (int32 I = 0; I < NX; ++I)
-		{
-			const FVector DX = Vertices[J * NX + FMath::Min(I + 1, NX - 1)] - Vertices[J * NX + FMath::Max(I - 1, 0)];
-			const FVector DY = Vertices[FMath::Min(J + 1, NY - 1) * NX + I] - Vertices[FMath::Max(J - 1, 0) * NX + I];
-			FVector N = FVector::CrossProduct(DX, DY).GetSafeNormal();
-			if (N.Z < 0.0) N = -N;
-			Normals[J * NX + I] = N;
-			Tangents[J * NX + I] = FProcMeshTangent(DX.GetSafeNormal(), false);
-		}
-	// the grid's triangles, without those in an opening of this screen (A10; none until art adds rows)
-	DinkLandforms::GridTriangles(Vertices, NX, NY, Step, S, Triangles);
+	DinkLandforms::BuildSurface(Data, *S, bNear, Vertices, UVs, Normals, Tangents, Triangles);
 	Mesh->ClearAllMeshSections();
 	Mesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, TArray<FLinearColor>(), Tangents, /*bCreateCollision*/ false);
 	Mesh->SetMaterial(0, Ground);
@@ -793,7 +867,7 @@ bool UDinkLandformsSubsystem::BuildScreen(int32 Screen, bool bNear)
 	Record.Mesh = Mesh;
 	Record.Greybox = Greybox;
 	Record.Step = Step;
-	UE_LOG(LogDink, Verbose, TEXT("DINK LANDFORMS: screen %d ground %dx%d%s in %.1f ms"), Screen, NX, NY, bNear ? TEXT(" (near)") : TEXT(""),
+	UE_LOG(LogDink, Verbose, TEXT("DINK LANDFORMS: screen %d ground %dx%d%s in %.1f ms"), Screen, 600 / Step + 1, 400 / Step + 1, bNear ? TEXT(" (near)") : TEXT(""),
 		(FPlatformTime::Seconds() - T0) * 1000.0);
 	return true;
 }

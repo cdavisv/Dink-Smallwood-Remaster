@@ -81,9 +81,9 @@
   "binding": "its only placement is scripted (s3-rock); scripted rocks keep their cards, like the other boulder classes"
  },
  "gold_coin": {
-  "why": "1 mesh, a 31 mm coin (40 triangles); too small to read at the gameplay camera without a scale-up, and its flat face mirrors the sky. Review of 12 Nov 2026 (PR #83 / #85) downgraded it: the ten-sided rim shows in the close render",
+  "why": "Single 16 cm pickup with a raised rim and a stamped sun. Check legibility in grass in the packaged game.",
   "status": "partial",
-  "binding": "the coin is 4 mm thick and Dink.Art.Family.ManifestMeshesExist requires every side of a bound mesh to exceed 1 cm; it needs a thicker game mesh"
+  "binding": "178 frame 1, 1gold, shrinks on pickup"
  },
  "gold_coins_small": {
   "why": "1 mesh: eleven spilled coins",

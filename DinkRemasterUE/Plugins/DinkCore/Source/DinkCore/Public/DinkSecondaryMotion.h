@@ -94,7 +94,9 @@ struct DINKCORE_API FDinkSecondaryBody
 	int32 HistoryFrames = 0;
 	double LastUpdate = 0.0;
 	/** Spring time owed at Medium quality (the springs step at 30 Hz, the pose data every frame). */
-	float SpringDebt = 0.f;
+	double SpringDebt = 0.;
+	float PreviousDt = 0.f;
+	float SpringStep(float Dt, bool bMedium);
 	bool bWritten = false;
 	void ResetMotion();
 };

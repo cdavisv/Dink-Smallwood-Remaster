@@ -432,6 +432,8 @@ def stairwell_material(name, row):
     else:
         raise RuntimeError('cannot connect the picture to EyeAdaptationInverse')
     EDIT.connect_material_property(held, '', MP.MP_EMISSIVE_COLOR)
+    # the wells are drawn as instances (families.json stairs_wood): without the flag they showed the grey default material
+    mat.set_editor_property('used_with_instanced_static_meshes', True)
     EDIT.recompile_material(mat)
     save(mat)
     return mat
@@ -662,7 +664,7 @@ if isinstance(manifest.get('flipbooks'), list) and manifest['flipbooks']:
     report['flipbooks'] = []
     fx_parents = {}
 
-    def flipbook_master(blend, tex):
+    def flipbook_master(blend, tex, near_fade):
         """M_FX_Flipbook (additive: light only, the twinkle) or M_FX_Flipbook_Blend (translucent: a flipbook with dark
         parts: fire with smoke, charred wood under its embers, blood, water; the frame's alpha is the opacity, pixels
         brighter than Hot.x glow by the Grid glow factor, the rest keep their colour times Hot.z).
@@ -671,6 +673,8 @@ if isinstance(manifest.get('flipbooks'), list) and manifest['flipbooks']:
         Roll (turns the picture inside its square card, in whole turns: 0.25 puts the picture's bottom on the right,
         0.5 on top, 0.75 on the left; a kit row's "roll": the fireball's four directions share one texture)."""
         name = {'translucent': 'M_FX_Flipbook_Blend', 'lit': 'M_FX_Flipbook_Lit', 'decal': 'M_FX_Flipbook_Decal'}.get(blend, 'M_FX_Flipbook')
+        if near_fade:
+            name += '_NearFade'
         path = FOLDER + '/' + name
         mat = LIB.load_asset(path) if LIB.does_asset_exist(path) else None
         if mat is None:
@@ -739,7 +743,19 @@ if isinstance(manifest.get('flipbooks'), list) and manifest['flipbooks']:
             link(grid, 'A', glow, 'Glow')
             link(expr(mat, unreal.MaterialExpressionScalarParameter, -600, 250, parameter_name='GlowScale', default_value=1.0), '', glow, 'Scale')
             EDIT.connect_material_property(glow, '', MP.MP_EMISSIVE_COLOR)
-            EDIT.connect_material_property(frames, 'A', MP.MP_OPACITY)
+            if near_fade:
+                # The scripted camera can pass through a flame plane. Fade the pixels near the lens,
+                # retaining the far side of a slanted plane, the glow light and the rest of the room.
+                opacity = custom(mat, -260, -340,
+                                 'float d = max(FadeCm, 0.01); return A * smoothstep(0.25 * d, d, EyeDepth);',
+                                 F1, ['A', 'EyeDepth', 'FadeCm'], 'Fade translucent pixels at the lens')
+                link(frames, 'A', opacity, 'A')
+                link(expr(mat, unreal.MaterialExpressionPixelDepth, -610, -370), '', opacity, 'EyeDepth')
+                link(expr(mat, unreal.MaterialExpressionScalarParameter, -610, -520,
+                          parameter_name='NearFadeCm', default_value=0.0), '', opacity, 'FadeCm')
+                EDIT.connect_material_property(opacity, '', MP.MP_OPACITY)
+            else:
+                EDIT.connect_material_property(frames, 'A', MP.MP_OPACITY)
         else:
             lit = expr(mat, unreal.MaterialExpressionMultiply, -300, 0)
             link(frames, 'RGB', lit, 'A')
@@ -766,11 +782,17 @@ if isinstance(manifest.get('flipbooks'), list) and manifest['flipbooks']:
             # texture streaming does not see a decal's size on screen: the sheet stayed at a coarse mip (blocks) on a far roof
             tex.set_editor_property('never_stream', True)
             save(tex)
-        if blend not in fx_parents:
-            fx_parents[blend] = flipbook_master(blend, tex)
-        mi = instance('MI_FX_' + row['name'], fx_parents[blend], {'Flipbook': tex},
-                      {'OneShot': 0.0 if row.get('loop', True) else 1.0, 'CameraOffset': float(row.get('camera_offset_cm', 0.0)),
-                       'Roll': float(row.get('roll', 0.0))}, {})
+        fade_cm = float(row.get('near_fade_cm', 0.0))
+        if fade_cm < 0 or (fade_cm and blend != 'translucent'):
+            raise ValueError(f"{row['name']}: near_fade_cm requires a positive distance and translucent blend")
+        key = (blend, fade_cm > 0.0)
+        if key not in fx_parents:
+            fx_parents[key] = flipbook_master(blend, tex, fade_cm > 0.0)
+        params = {'OneShot': 0.0 if row.get('loop', True) else 1.0, 'CameraOffset': float(row.get('camera_offset_cm', 0.0)),
+                  'Roll': float(row.get('roll', 0.0))}
+        if fade_cm:
+            params['NearFadeCm'] = fade_cm
+        mi = instance('MI_FX_' + row['name'], fx_parents[key], {'Flipbook': tex}, params, {})
         if blend in ('translucent', 'decal') and isinstance(row.get('hot'), list) and len(row['hot']) == 3:
             EDIT.set_material_instance_vector_parameter_value(mi, 'Hot', unreal.LinearColor(float(row['hot'][0]), float(row['hot'][1]), float(row['hot'][2]), 0.0))
         g = row.get('grid', [8, 8])

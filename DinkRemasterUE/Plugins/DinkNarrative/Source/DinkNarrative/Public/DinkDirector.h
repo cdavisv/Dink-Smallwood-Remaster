@@ -12,6 +12,7 @@ class UDinkStatsComponent;
 class ADinkScreenVolume;
 class APlayerController;
 class UCharacterMovementComponent;
+class UStaticMeshComponent;
 struct FDinkScriptInstance;
 struct FDinkScreenCorners;
 class FDinkInkStory;
@@ -223,6 +224,8 @@ public:
 	 * die/touch script carries on).
 	 */
 	void DeactivateSprite(int32 Handle, int32 ExceptInstanceId, bool bEndScripts = true);
+	/** Mirror scale_brain on a placed pickup's mesh only. Spawned sprites already scale their own actor. */
+	void PresentPickupShrink(const FDinkSprite& Sprite, int32 PreviousSize, int32 Size);
 	/** Frees handles of sprites that belong to another screen (screen change). Dink, 1000-attached and spawned sprites of live instances stay. */
 	void ReleaseScreenSprites(int32 KeepScreen, const TSet<int32>& KeepHandles);
     bool CarryOriginalLiveSprites(int32 Screen,FString& Error);
@@ -387,6 +390,15 @@ private:
 	/** Per created sprite, the picture (seq, pseq, pframe, size, brain, brain_parm) its presentation was last made for:
 	 * Tick presents it again when walking (changedir), a brain or a script changed the picture by any path. */
 	TMap<int32, uint32> PresentedPicture;
+	struct FPickupPose
+	{
+		TWeakObjectPtr<UStaticMeshComponent> Mesh;
+		FTransform Rest;
+		FVector Base;
+		int32 InitialSize = 100;
+	};
+	TMap<int32, FPickupPose> ShrinkingPickups;
+	void RestorePickup(int32 Handle);
 	TMap<FDinkOriginId, int32> HandleByOrigin;
 	TMap<TWeakObjectPtr<AActor>, int32> HandleByActor;
 	TMap<FDinkOriginId, TWeakObjectPtr<AActor>> OriginIndex;

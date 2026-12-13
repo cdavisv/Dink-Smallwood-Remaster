@@ -227,7 +227,12 @@ void UDinkGameplay::ThinkSprite(int32 H, double Tick)
 			if (bAuthoredBody) D->ApplyDir(*S, &ValidatedFacing);
 		}
 	}
-	if (S->bSpawned && S->GetProp(B_Size, 100) != Size0)
+	// Present the size after a picture change, on the new mesh. Placed actors keep their authored scale and collision.
+	if (!S->bSpawned && S->GetProp(B_Brain) == 12 && S->GetProp(B_Size, 100) < Size0)
+	{
+		D->PresentPickupShrink(*S, Size0, S->GetProp(B_Size, 100));
+	}
+	else if (S->bSpawned && S->GetProp(B_Size, 100) != Size0)
 	{
 		if (AActor* Actor = S->Actor.Get())
 		{

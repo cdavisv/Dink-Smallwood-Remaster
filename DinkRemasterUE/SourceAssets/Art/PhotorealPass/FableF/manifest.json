@@ -281,7 +281,8 @@
     0.45,
     0.85,
     1.0
-   ]
+   ],
+   "near_fade_cm": 80.0
   },
   {
    "name": "Fountain_Spray",

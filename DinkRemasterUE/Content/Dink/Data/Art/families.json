@@ -1230,7 +1230,17 @@
       "fit": "none",
       "yaw_from_sprite": false,
       "scripted": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 178 bonuses/coins/coin- frame 4. Coins baked onto a smooth mound: reads as a gold heap from the play camera, as a dome close up. A pickup: its script only kills it on touch, so the mesh goes with the actor; the shrink before the kill is not shown."
+      "shrink_on_pickup": true,
+      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 178 bonuses/coins/coin- frame 4. Coins baked onto a smooth mound: reads as a gold heap from the play camera, as a dome close up. The mesh shrinks on pickup with the script."
+    },
+    {
+      "family": "gold_coin",
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Gold_Coin_PR.SM_Gold_Coin_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "scripted": true,
+      "shrink_on_pickup": true,
+      "note": "178 frame 1. Single struck sun coin for 1gold, larger than a loose coin in a heap. The raised lip keeps its silhouette as it shrinks."
     },
     {
       "family": "gold_coins_small",
@@ -1238,7 +1248,8 @@
       "fit": "footprint",
       "yaw_from_sprite": false,
       "scripted": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 178 frame 2. fit footprint: the scatter is scaled to the card (about 0.7 m) so the pickup can be seen; the coins then show their ten-sided rims close up. A pickup: its script only kills it on touch, so the mesh goes with the actor; the shrink before the kill is not shown."
+      "shrink_on_pickup": true,
+      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 178 frame 2. fit footprint: the scatter is scaled to the card (about 0.7 m) so the pickup can be seen; the coins then show their ten-sided rims close up. The mesh shrinks on pickup with the script."
     },
     {
       "family": "small_heart",
@@ -1246,7 +1257,8 @@
       "fit": "footprint",
       "yaw_from_sprite": true,
       "scripted": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 54 bonuses/heart (small). fit footprint: a pickup is a game token, shown at the size the original draws it (0.4 m), not at the 11 cm of the mesh. Static: the original pulses. A pickup: its script only kills it on touch, so the mesh goes with the actor; the shrink before the kill is not shown."
+      "shrink_on_pickup": true,
+      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 54 bonuses/heart (small). fit footprint: a pickup is a game token, shown at the size the original draws it (0.4 m), not at the 11 cm of the mesh. Static: the original pulses. The mesh shrinks on pickup with the script."
     },
     {
       "family": "heart_pickup",
@@ -1254,7 +1266,8 @@
       "fit": "footprint",
       "yaw_from_sprite": true,
       "scripted": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 52 bonuses/heart. fit footprint (0.8 m), as small_heart. A pickup: its script only kills it on touch, so the mesh goes with the actor; the shrink before the kill is not shown."
+      "shrink_on_pickup": true,
+      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 52 bonuses/heart. fit footprint (0.8 m), as small_heart. The mesh shrinks on pickup with the script."
     },
     {
       "family": "golden_heart",
@@ -1262,7 +1275,8 @@
       "fit": "footprint",
       "yaw_from_sprite": true,
       "scripted": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 53 bonuses/heart (gold). fit footprint (0.8 m), as small_heart. A pickup: its script only kills it on touch, so the mesh goes with the actor; the shrink before the kill is not shown."
+      "shrink_on_pickup": true,
+      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 53 bonuses/heart (gold). fit footprint (0.8 m), as small_heart. The mesh shrinks on pickup with the script."
     },
     {
       "family": "snake_pillar",
@@ -1531,7 +1545,8 @@
       "fit": "none",
       "yaw_from_sprite": false,
       "scripted": true,
-      "note": "56 bonuses/bottles (red, strength). A pickup: the script (touch) adds the stat, shrinks the sprite and kills it, so the mesh goes with the actor; the shrink and the idle shimmer of the sprite are not shown. Real size (a 36 cm flask), not the card size. Gate 2 batch 1, 13 Nov 2026: scale 1.3 (a 47 cm flask): at real size it could not be seen from the play camera, at the size of the 1997 picture it would be absurd close up.",
+      "shrink_on_pickup": true,
+      "note": "56 bonuses/bottles (red, strength). The mesh shrinks on pickup with the script. The idle shimmer is still absent. Real size (a 36 cm flask), not the card size. Gate 2 batch 1, 13 Nov 2026: scale 1.3 (a 47 cm flask): at real size it could not be seen from the play camera, at the size of the 1997 picture it would be absurd close up.",
       "scale": 1.3
     },
     {
@@ -1540,7 +1555,8 @@
       "fit": "none",
       "yaw_from_sprite": false,
       "scripted": true,
-      "note": "57 bonuses/bottles (purple, magic): the flask with the purple glass tint. A pickup: the script (touch) adds the stat, shrinks the sprite and kills it, so the mesh goes with the actor; the shrink and the idle shimmer of the sprite are not shown. Real size (a 36 cm flask), not the card size. Gate 2 batch 1, 13 Nov 2026: scale 1.3 (a 47 cm flask): at real size it could not be seen from the play camera, at the size of the 1997 picture it would be absurd close up.",
+      "shrink_on_pickup": true,
+      "note": "57 bonuses/bottles (purple, magic): the flask with the purple glass tint. The mesh shrinks on pickup with the script. The idle shimmer is still absent. Real size (a 36 cm flask), not the card size. Gate 2 batch 1, 13 Nov 2026: scale 1.3 (a 47 cm flask): at real size it could not be seen from the play camera, at the size of the 1997 picture it would be absurd close up.",
       "scale": 1.3
     },
     {
@@ -1549,7 +1565,8 @@
       "fit": "none",
       "yaw_from_sprite": false,
       "scripted": true,
-      "note": "55 bonuses/bottles (blue, defense) and the megapotion that starts on the blue picture: the flask with the blue glass tint. A pickup: the script (touch) adds the stat, shrinks the sprite and kills it, so the mesh goes with the actor; the shrink and the idle shimmer of the sprite are not shown. Real size (a 36 cm flask), not the card size. Gate 2 batch 1, 13 Nov 2026: scale 1.3 (a 47 cm flask): at real size it could not be seen from the play camera, at the size of the 1997 picture it would be absurd close up.",
+      "shrink_on_pickup": true,
+      "note": "55 bonuses/bottles (blue, defense) and the megapotion that starts on the blue picture: the flask with the blue glass tint. The mesh shrinks on pickup with the script. The idle shimmer is still absent. Real size (a 36 cm flask), not the card size. Gate 2 batch 1, 13 Nov 2026: scale 1.3 (a 47 cm flask): at real size it could not be seen from the play camera, at the size of the 1997 picture it would be absurd close up.",
       "scale": 1.3
     },
     {

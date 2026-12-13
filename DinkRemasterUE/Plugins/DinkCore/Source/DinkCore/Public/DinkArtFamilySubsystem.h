@@ -77,6 +77,8 @@ struct DINKCORE_API FDinkFamilyBinding
 	EDinkFamilyAnchor Anchor = EDinkFamilyAnchor::Card;
 	/** true: also dress placements that carry a DinkC script (default: scripted placements keep their card). */
 	bool bScripted = false;
+	/** "shrink_on_pickup": the placement's collisionless mesh follows the script's brain 12 size. */
+	bool bShrinkOnPickup = false;
 	/**
 	 * JSON "offset_cm": {"S439_P05": [x, y, z]}: the mesh or effect card of single placements moves by this in world axes
 	 * (cm; x east, y south, z up) after the anchor and every other rule. For the few placements whose 1997 point is not
@@ -270,6 +272,7 @@ class DINKCORE_API UDinkArtFamilySubsystem : public UWorldSubsystem
 public:
 	/** Tag on every family component and on the actors that carry one. Never DinkAuthoredArt: gameplay keeps pixel rules. */
 	static const FName FamilyTag;
+	static const FName PickupMeshTag;
 
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	virtual void Deinitialize() override;

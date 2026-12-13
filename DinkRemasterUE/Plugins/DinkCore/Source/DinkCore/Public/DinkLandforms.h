@@ -9,6 +9,7 @@ class AActor;
 class ADinkGreyboxScreen;
 class UInstancedStaticMeshComponent;
 class UProceduralMeshComponent;
+struct FProcMeshTangent;
 class UPrimitiveComponent;
 
 /**
@@ -94,6 +95,9 @@ namespace DinkLandforms
 	 */
 	DINKCORE_API void GridTriangles(const TArray<FVector>& Vertices, int32 NX, int32 NY, int32 Step, const FDinkLandformsScreen* Screen,
 		TArray<int32>& OutTriangles, int32* OutCut = nullptr);
+	/** Drawn terrain only. Both detail levels use the near perimeter, with shared normals even at four-screen corners. */
+	DINKCORE_API void BuildSurface(const FDinkLandformsData& Data, const FDinkLandformsScreen& Screen, bool bNear,
+		TArray<FVector>& Vertices, TArray<FVector2D>& UVs, TArray<FVector>& Normals, TArray<FProcMeshTangent>& Tangents, TArray<int32>& Triangles);
 	/** Catmull-Rom sample of a W x H grid at grid coordinates (GX, GY), clamped at the rim (exact at the vertices). */
 	DINKCORE_API float SampleGrid(const TArray<float>& Grid, int32 W, int32 H, double GX, double GY);
 	/**
@@ -115,6 +119,8 @@ namespace DinkLandforms
 	DINKCORE_API bool IsPlayerPawn(const AActor* Actor);
 	/** How far the landforms lift this actor's root now (0: player, flat actors, layer off). */
 	DINKCORE_API float ActorLiftCm(const AActor* Actor);
+	/** Z correction from the scripted position to the eased body's XY. Preserves authored offsets and the flat collision plane. */
+	DINKCORE_API float BodyGroundDeltaCm(const AActor* Actor, const FVector& Body);
 	/** How far the landforms lift this primitive now (0 for a primitive held flat or on an unlifted actor). */
 	DINKCORE_API float GeometryLiftCm(const UPrimitiveComponent* Component);
 	/**
