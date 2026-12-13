@@ -354,7 +354,7 @@ private:
 	FName SetName;
 	FVector LookWorld = FVector::ZeroVector;
 	float LookWeight = 0.f, AirTime = 0.f, LandTime = 10.f, LandAmplitude = 0.f;
-	float GroundSmoothed[2] = {0.f, 0.f};
+	FDinkFootSupport Support[2];
 	FVector LastComponentLocation = FVector::ZeroVector;
 	FDinkLegTelemetry LegTelemetry;
 	float LastPlant[2] = {-1.f, -1.f};

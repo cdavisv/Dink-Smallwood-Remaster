@@ -31,6 +31,8 @@ def build():
                 row['blend'] = fb['blend']
             if fb.get('hot'):
                 row['hot'] = fb['hot']
+            if fb.get('near_fade_cm'):
+                row['near_fade_cm'] = fb['near_fade_cm']
             flipbooks.append(row)
             continue
         mat = m.get('material_name') or 'MI_' + m['name'][len('SM_'):]      # states of one thing share one material

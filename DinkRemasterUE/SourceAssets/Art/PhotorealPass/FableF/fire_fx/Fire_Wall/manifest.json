@@ -37,7 +37,8 @@
    1.0
   ],
   "alpha_coverage": 0.462,
-  "stands_on_bottom_edge": true
+  "stands_on_bottom_edge": true,
+  "near_fade_cm": 80.0
  },
  "preview": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/FableF/fire_fx/Fire_Wall/frames_strip.png",
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/FableF/fire_fx/Fire_Wall/FX_Fire_Wall.blend",

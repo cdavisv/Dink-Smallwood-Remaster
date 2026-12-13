@@ -78,6 +78,69 @@ bool FDinkLandformsDataTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkLandformsRimTest, "Dink.Movement.Landforms.SharedRims", DINK_TEST_FLAGS)
+bool FDinkLandformsRimTest::RunTest(const FString&)
+{
+	const FString Path = DinkLandforms::DefaultPath();
+	FString Json, Error;
+	TArray<uint8> Png;
+	FDinkLandformsData Data;
+	if (!FFileHelper::LoadFileToString(Json, *Path) || !FFileHelper::LoadFileToArray(Png, *(FPaths::GetPath(Path) / TEXT("landforms.png"))) ||
+		!Data.Load(Json, Png, Error)) { AddError(TEXT("Cannot read terrain: ") + Error); return false; }
+
+	struct FSample { FVector At, Normal; };
+	TMap<FIntPoint, FSample> Borders;
+	TArray<FVector> Vertices, Normals;
+	TArray<FVector2D> UVs;
+	TArray<FProcMeshTangent> Tangents;
+	TArray<int32> Indices;
+	double Gap = 0, NormalError = 0, OldGap = 0;
+	int32 Shared = 0;
+	for (const auto& Pair : Data.Screens)
+	{
+		const FDinkLandformsScreen& S = Pair.Value;
+		const FVector Origin = DinkLayout::MapPixelToUnreal(S.Corners, 300, 200);
+		for (const bool bNear : {true, false})
+		{
+			DinkLandforms::BuildSurface(Data, S, bNear, Vertices, UVs, Normals, Tangents, Indices);
+			if (!TestEqual(TEXT("only outer triangles subdivided"), Indices.Num(), 3 * (bNear ? 19200 : 5000))) return false;
+			for (int32 K = 0; K < Indices.Num(); K += 3)
+			{
+				const FVector A = Vertices[Indices[K]], B = Vertices[Indices[K+1]], C = Vertices[Indices[K+2]];
+				if (FVector::CrossProduct(B-A, C-A).Z >= 0) { AddError(TEXT("inverted or collapsed triangle")); return false; }
+			}
+			int32 RimCount = 0;
+			for (int32 K = 0; K < Vertices.Num(); ++K)
+			{
+				const int32 X = FMath::RoundToInt(UVs[K].X * 600), Y = FMath::RoundToInt(UVs[K].Y * 400);
+				if (X != 0 && X != 600 && Y != 0 && Y != 400) continue;
+				++RimCount;
+				const FIntPoint Key((Pair.Key - 1) % 32 * 600 + X, (Pair.Key - 1) / 32 * 400 + Y);
+				const FVector At = Origin + Vertices[K];
+				if (const FSample* Old = Borders.Find(Key); Old && Old->At.Equals(At, 1.))
+				{
+					Gap = FMath::Max(Gap, FVector::Dist(Old->At, At));
+					NormalError = FMath::Max(NormalError, FVector::Dist(Old->Normal, Normals[K]));
+					if (bNear) ++Shared;
+					if (bNear && (X % 10 || Y % 10))
+					{
+						const int32 Span = X % 10 ? 1 : 121;
+						OldGap = FMath::Max(OldGap, FMath::Abs(At.Z - (Vertices[K-Span].Z + Vertices[K+Span].Z + 2. * Origin.Z) * .5));
+					}
+				}
+				else if (bNear) Borders.Add(Key, FSample{At, Normals[K]});
+				else { AddError(TEXT("coarse rim not on fine rim")); return false; }
+			}
+			if (!TestEqual(TEXT("perimeter samples at both LODs"), RimCount, 400)) return false;
+		}
+	}
+	AddInfo(FString::Printf(TEXT("Rims: %d screens, %d shared samples, old chord error %.3f cm, new gap %.5f cm, normal error %.6f"),
+		Data.Screens.Num(), Shared, OldGap, Gap, NormalError));
+	TestTrue(TEXT("a meaningful sweep of shared edges"), Shared > 1000 && OldGap > 1.);
+	TestTrue(TEXT("matching positions and normals at both LODs"), Gap < .01 && NormalError < .0001);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkLandformsVisualOnlyTest, "Dink.Movement.Landforms.VisualOnly", DINK_TEST_FLAGS)
 bool FDinkLandformsVisualOnlyTest::RunTest(const FString&)
 {
@@ -385,6 +448,13 @@ bool FDinkLandformsHolesTest::RunTest(const FString&)
 	TestEqual(TEXT("the square opening takes its 10 x 10 cells' 200 triangles plus the crack's"), NumCut, 200 + Crack);
 	TestTrue(TEXT("the crack takes some triangles"), Crack > 0);
 	TestEqual(TEXT("cut + kept = the full grid"), Cut.Num() / 3 + NumCut, Full.Num() / 3);
+
+	TArray<FVector> Normals;
+	TArray<FVector2D> UVs;
+	TArray<FProcMeshTangent> Tangents;
+	TArray<int32> Stitched;
+	DinkLandforms::BuildSurface(D, D.Screens.FindChecked(7), false, V, UVs, Normals, Tangents, Stitched);
+	TestEqual(TEXT("stitching the outside leaves both openings cut"), Stitched.Num(), Cut.Num() + 200 * 3);
 
 	// malformed rows are refused as a whole (the layer then cuts nothing)
 	TestFalse(TEXT("a polygon of two points is refused"), D.LoadHoles(TEXT("{\"schema\": \"dink-landform-holes/1\", \"holes\": [{\"screen\": 7, \"polygon_px\": [[0, 0], [1, 1]]}]}"), Error, Skipped));

@@ -2,7 +2,7 @@
  "schema": "dink-props/1",
  "root": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed",
  "generated_by": "Unclaimed/tools/make_kit_manifest.py (do not edit by hand)",
- "summary": "39 static meshes of the unclaimed gate 2 families that families.json binds, each with one baked opaque set (BC / N OpenGL / ORM). Every FBX holds one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull that the importer drops: the family layer is visual only.",
+ "summary": "40 static meshes of the unclaimed gate 2 families that families.json binds, each with one baked opaque set (BC / N OpenGL / ORM). Every FBX holds one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull that the importer drops: the family layer is visual only.",
  "assets": [
   {
    "name": "SM_Axe_Throwing_PR",
@@ -307,6 +307,25 @@
     "66 lands/garden/gardn- frames 23, 24"
    ],
    "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/fountain_stone/Fountain_Stone"
+  },
+  {
+   "name": "SM_Gold_Coin_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/SM_Gold_Coin_PR.fbx",
+   "materials": [
+    "MI_Gold_Coin_PR"
+   ],
+   "dimensions_m": [
+    0.16,
+    0.16,
+    0.014
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "gold_coin",
+    "178 bonuses/coins/coin- frame 1"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin"
   },
   {
    "name": "SM_Gold_Coins_Few_PR",
@@ -1165,11 +1184,6 @@
    "why": "not a static mesh"
   },
   {
-   "name": "SM_Gold_Coin_PR",
-   "class": "prop_small",
-   "why": "no families.json row uses it: the coin is 4 mm thick and Dink.Art.Family.ManifestMeshesExist requires every side of a bound mesh to exceed 1 cm; it needs a thicker game mesh"
-  },
-  {
    "name": "Decal_Crack_Diagonal_01",
    "class": "decal",
    "why": "not a static mesh"
@@ -1479,6 +1493,15 @@
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/fountain_stone/Fountain_Stone/T_Fountain_Stone_PR_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/fountain_stone/Fountain_Stone/T_Fountain_Stone_PR_N.png",
      "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/fountain_stone/Fountain_Stone/T_Fountain_Stone_PR_ORM.png"
+    }
+   },
+   "MI_Gold_Coin_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_ORM.png"
     }
    },
    "MI_Gold_Coins_Few_PR": {

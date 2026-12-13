@@ -1,5 +1,6 @@
 #include "DinkHumanoidComponent.h"
 #include "DinkPerfScope.h"
+#include "DinkLandforms.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Animation/BlendSpace.h"
 #include "GameFramework/Actor.h"
@@ -111,7 +112,7 @@ void UDinkHumanoidComponent::PresentBody()
 	// A warp since the component ticked (a screen change, sp_x): the body goes with the actor at once.
 	if (FVector::DistSquared2D(Location, Smoother.GetLocation()) > FMath::Square(Smoother.WarpDistance)) Smoother.Reset(Location, ActorYaw);
 	FVector Visual = Smoother.GetLocation();
-	Visual.Z = Location.Z;
+	Visual.Z = Location.Z + DinkLandforms::BodyGroundDeltaCm(Owner, Visual);
 	// The lag and the eased facing are applied on top of whatever transform art authored;
 	// if someone replaced that transform since it was last applied, start from theirs.
 	const FTransform Parent = GetAttachParent() ? GetAttachParent()->GetComponentTransform() : FTransform::Identity;

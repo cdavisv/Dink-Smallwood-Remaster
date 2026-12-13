@@ -29,6 +29,8 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Components/MeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
@@ -1311,6 +1313,40 @@ int32 UDinkDirector::CreateVirtualSprite(int32 Screen, double X, double Y)
 	return Handle;
 }
 
+void UDinkDirector::PresentPickupShrink(const FDinkSprite& Sprite, int32 PreviousSize, int32 Size)
+{
+	AActor* Actor = Sprite.Actor.Get();
+	if (!Actor || Sprite.bSpawned || Size >= PreviousSize || PreviousSize <= 0) return;
+	FPickupPose* Pose = ShrinkingPickups.Find(Sprite.Handle);
+	if (!Pose || !Pose->Mesh.IsValid())
+	{
+		UStaticMeshComponent* Mesh = Actor->FindComponentByTag<UStaticMeshComponent>(UDinkArtFamilySubsystem::PickupMeshTag);
+		if (!Mesh || !Mesh->GetStaticMesh() || Mesh->GetCollisionEnabled() != ECollisionEnabled::NoCollision) return;
+		const int32 InitialSize = Pose ? Pose->InitialSize : PreviousSize;
+		Pose = &ShrinkingPickups.FindOrAdd(Sprite.Handle);
+		Pose->Mesh = Mesh;
+		Pose->Rest = Mesh->GetRelativeTransform();
+		const FBox Box = Mesh->GetStaticMesh()->GetBoundingBox();
+		Pose->Base = Pose->Rest.TransformPosition(FVector(Box.GetCenter().X, Box.GetCenter().Y, Box.Min.Z));
+		Pose->InitialSize = InitialSize;
+	}
+	// Scale from the imported size around the bottom centre. A flask with an off-centre pivot stays on its shelf.
+	const double Ratio = double(FMath::Max(1, Size)) / Pose->InitialSize;
+	FTransform Drawn = Pose->Rest;
+	Drawn.SetScale3D(Pose->Rest.GetScale3D() * Ratio);
+	Drawn.SetLocation(Pose->Base + (Pose->Rest.GetLocation() - Pose->Base) * Ratio);
+	Pose->Mesh->SetRelativeTransform(Drawn);
+}
+
+void UDinkDirector::RestorePickup(int32 Handle)
+{
+	if (const FPickupPose* Pose = ShrinkingPickups.Find(Handle))
+	{
+		if (UStaticMeshComponent* Mesh = Pose->Mesh.Get()) Mesh->SetRelativeTransform(Pose->Rest);
+		ShrinkingPickups.Remove(Handle);
+	}
+}
+
 void UDinkDirector::DeactivateSprite(int32 Handle, int32 ExceptInstanceId, bool bEndScripts)
 {
 	FDinkSprite* Sprite = FindSprite(Handle);
@@ -1323,6 +1359,7 @@ void UDinkDirector::DeactivateSprite(int32 Handle, int32 ExceptInstanceId, bool 
 		return;
 	}
 	Sprite->bActive = false;
+	RestorePickup(Handle);
     if (auto* G=Story->GetGameplay()) G->RecordOriginalHardnessRelease(Handle);
 	Sprite->bMoving = false;
 	if (AActor* Actor = Sprite->Actor.Get())
@@ -1506,6 +1543,7 @@ void UDinkDirector::ReleaseScreenSprites(int32 KeepScreen, const TSet<int32>& Ke
         if(auto* G=Story->GetGameplay())G->RecordOriginalHardnessRelease(H);
         if(!Sprite.bRetainedOriginalEditor)HandleByOrigin.Remove(Sprite.Origin);
 		HandleByActor.Remove(Sprite.Actor);
+		RestorePickup(H);
 		Sprites.Remove(H);
 	}
 	GetDink().Screen = KeepScreen;
@@ -1539,6 +1577,9 @@ void UDinkDirector::ResetSprites()
 			}
 		}
 	}
+	for (const auto& Pair : ShrinkingPickups)
+		if (UStaticMeshComponent* Mesh = Pair.Value.Mesh.Get()) Mesh->SetRelativeTransform(Pair.Value.Rest);
+	ShrinkingPickups.Reset();
 	Sprites.Reset();
 	PresentedPicture.Reset();
 	HandleByOrigin.Reset();

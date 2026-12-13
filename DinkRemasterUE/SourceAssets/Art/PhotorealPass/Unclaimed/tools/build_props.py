@@ -117,11 +117,20 @@ def b_ore(hi, c):
 
 
 # ---------------------------------------------------------------------------------------------- gold
-def gold_mat(seed=0.0):
+def gold_mat(seed=0.0, struck=False):
     """struck gold coin: design in low relief (rings and a blundered device), bag wear on the high points, dirt in the recesses"""
     t = NT('gold'); sp = t.sep(t.obj); n = t.noise(240, 3, 0.6); n2 = t.noise(30, 4, 0.6, vec=t.mapping(loc=(seed, 0, 0))); ao = t.ao(0.004, 8)
     base = t.mix(n2, (0.86, 0.47, 0.085), (1.0, 0.62, 0.15)); base = t.mix(t.math('MULTIPLY', t.ramp(ao, [(0.35, 1.0), (0.85, 0.0)]), 0.7), base, (0.14, 0.07, 0.02))
     base = t.mix(t.math('MULTIPLY', t.ramp(t.noise(55, 4, 0.7), [(0.66, 0.0), (0.76, 1.0)]), 0.25), base, (0.40, 0.20, 0.05))
+    if struck:
+        # Polished high points above warm, tarnished recesses. Keep the stamp legible under a cool sky.
+        raised = t.maprange(sp[2], .01208, .01288)
+        patina = t.mix(n2, (.28, .09, .017), (.54, .245, .049))
+        field = t.mix(raised, patina, base)
+        face = t.maprange(sp[2], .010, .0116)
+        rough = t.mixf(raised, t.mixf(n, .44, .58), t.mixf(n, .26, .36))
+        return t.set(base=t.mix(face, base, field), rough=rough, metal=t.mixf(raised, .88, .96),
+                     normal=t.bump(n, .16, .0003))
     t.set(base=base, rough=t.mixf(n2, 0.22, 0.42), metal=1.0, normal=t.bump(n, 0.15, 0.0003)); return t.mat
 
 
@@ -163,10 +172,27 @@ def scatter_coins(c, hi, n, spread, seed, heap=None, lo_seg=24):
 
 
 def g_coin(hi, c):
-    o = coin('coin', c, hi, r=0.0155, seed=3)
-    if hi:
-        o.data.materials.append(gold_mat())
-    return [o]
+    """Single pickup, deliberately larger than the loose change on the heap. A struck sun with a beaded border."""
+    # The raised lip and recessed field survive even when the normal map loses its smallest mip details.
+    profile = [(0, 0), (.075, 0), (.079, .0015), (.080, .004), (.080, .010),
+               (.0785, .013), (.076, .014), (.072, .014), (.069, .012)]
+    if not hi:
+        return [L.lathe('coin', profile + [(0, .012)], seg=48, c=c)]
+    disc = L.lathe('coin', profile + [(.069 * i / 90, .012) for i in range(89, -1, -1)], seg=256, c=c)
+    points = L.co(disc)
+    x, y, z = points.T
+    rho, angle = np.hypot(x, y) / .080, np.arctan2(y, x)
+    # Alternating long and short rays, surrounded by a punched groove and 32 round dots.
+    tip = .32 + (.30 + .075 * np.cos(8 * angle)) * (.5 + .5 * np.cos(16 * angle)) ** 2
+    rays = smoothstep(tip + .02, tip - .02, rho) * smoothstep(.26, .30, rho)
+    boss = np.sqrt(np.maximum(0, 1 - (rho / .245) ** 2))
+    dots = np.hypot(rho - .785, .785 * np.sin(16 * angle) / 16)
+    relief = .0015 * rays + .0022 * boss + .0011 * smoothstep(.031, .01, dots)
+    relief -= .00085 * smoothstep(.022, .004, np.abs(rho - .72))
+    z += np.where(z >= .012 - 1e-7, relief, 0)
+    L.set_co(disc, points)
+    disc.data.materials.append(gold_mat(struck=True))
+    return [disc]
 
 
 def g_few(hi, c):
@@ -297,9 +323,9 @@ SPECS = {
     'Ore_Rock_Blue': dict(fn=b_ore, fam='ore_rock_blue', seq='95 lands/rocks/rock- frame 8', cls='prop', px=1024, tris=1800, ground='forrest_ground_01', third=['rock_boulder_dry'],
                           weak=W_ROCK + ' The blue mineral is a glossy colour mask on the rock plus nine plain prisms; it is not a modelled crystal druse and has no transmission or internal colour.',
                           dresses='dark angular rock, 0.75 x 0.6 x 0.45 m, crusted with blue-green mineral and a cluster of small blue crystal prisms on top'),
-    'Gold_Coin': dict(fn=g_coin, fam='gold_coin', seq='178 bonuses/coins/coin- frame 1', cls='prop_small', px=256, tris=96, lo='param', ground='weathered_brown_planks', third=[], extrude=0.0006, maxdist=0.002,
-                      weak='A 3.1 cm coin: at the gameplay camera it is a few pixels, so it will need a scale-up or a glint effect to read as a pickup. The device on its faces is a noise relief, not a designed coin. A 24-sided disc with a chamfered rim; the relief is in the normal map only.',
-                      dresses='one hammered gold coin, 31 mm, lying flat'),
+    'Gold_Coin': dict(fn=g_coin, fam='gold_coin', seq='178 bonuses/coins/coin- frame 1', cls='prop_small', px=512, tris=800, lo='param', ground='weathered_brown_planks', third=[], extrude=0.003, maxdist=0.006,
+                      weak='Oversized for play. The sun and punched dots are baked relief and fade at distance.',
+                      dresses='one struck gold pickup, 16 cm across, with a raised lip and a beaded sun motif'),
     'Gold_Coins_Few': dict(fn=g_few, fam='gold_coins_small', seq='178 bonuses/coins/coin- frame 2', cls='prop_small', px=512, tris=500, lo='param', ground='weathered_brown_planks', third=[], extrude=0.0006, maxdist=0.002,
                            weak='Eleven identical-profile coins laid by rule (three leaning); they do not overlap or stack as spilled coins would. Relief is in the normal map only.',
                            dresses='eleven gold coins spilled over 25 cm'),

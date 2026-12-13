@@ -555,9 +555,7 @@
   "class": "prop_small",
   "passed": true,
   "errors": [],
-  "warnings": [
-   "TEXEL_DENSITY"
-  ],
+  "warnings": [],
   "error_messages": []
  },
  "gold_coins_small/Gold_Coins_Few/SM_Gold_Coins_Few_PR.blend": {

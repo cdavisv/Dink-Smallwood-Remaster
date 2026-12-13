@@ -434,13 +434,18 @@ void UDinkBodyAnimInstance::UpdateLegInput(float Dt)
 	L.bAirborne = bAirborne || AirAlpha > .5f;
 	// A landing sinks the hips into the knees for a moment, deeper the longer the fall (the Land clip carries the
 	// standing crouch; moving, the legs keep running and only this absorbs it).
+	if (L.bTeleport)
+	{
+		AirTime = LandAmplitude = 0.f;
+		bWasAirborne = false;
+	}
 	if (bAirborne) AirTime += Dt;
 	if (bWasAirborne && !bAirborne)
 	{
 		LandAmplitude = FMath::Clamp((AirTime - .2f) / .6f, 0.f, 1.f) * 8.f * FMath::Lerp(.35f, 1.f, MoveAlpha) * FMath::Lerp(1.2f, .85f, Confidence);
 		LandTime = 0.f;
 	}
-	if (!bAirborne && !bWasAirborne) AirTime = 0.f;
+	if (!bAirborne) AirTime = 0.f;
 	bWasAirborne = bAirborne;
 	LandTime += Dt;
 	L.LandingDip = LandTime < .07f ? LandAmplitude * FMath::SmoothStep(0.f, 1.f, LandTime / .07f) : LandAmplitude * FMath::Exp(-(LandTime - .07f) / .16f);
@@ -448,29 +453,20 @@ void UDinkBodyAnimInstance::UpdateLegInput(float Dt)
 	// Off screen or hidden, nobody sees the feet: keep the last ground and spend no traces.
 	const bool bSeen = Mesh->WasRecentlyRendered(.25f) && !(Mesh->GetOwner() && Mesh->GetOwner()->IsHidden());
 	const bool bGround = L.bEnabled && !L.bAirborne && CVarDinkGroundAdapt.GetValueOnGameThread() != 0;
-	if (bGround && !bSeen && !L.bTeleport)
+	for (int32 S = 0; S < 2; ++S)
 	{
-		for (int32 S = 0; S < 2; ++S) L.GroundOffset[S] = GroundSmoothed[S];
-	}
-	else for (int32 S = 0; S < 2; ++S)
-	{
-		float Target = 0.f;
-		L.bGround[S] = false;
-		L.GroundNormal[S] = FVector::UpVector;
-		if (bGround)
+		if (!bGround) Support[S] = FDinkFootSupport();
+		else if (bSeen || L.bTeleport)
 		{
 			const FVector At = LegTelemetry.bValid && !L.bTeleport ? LegTelemetry.FootWorld[S] : C2W.TransformPosition(FVector(S == 0 ? 12.f : -12.f, 0.f, 0.f));
 			float Z = 0.f;
 			FVector N = FVector::UpVector;
-			if (FDinkFootGround::Trace(World, At, float(Location.Z), Mesh->GetOwner(), Z, N) && FMath::Abs(Z - Location.Z) < 30.f)
-			{
-				Target = Z - float(Location.Z);
-				L.bGround[S] = true;
-				L.GroundNormal[S] = C2W.InverseTransformVectorNoScale(N).GetSafeNormal();
-			}
+			const bool bHit = FDinkFootGround::Trace(World, At, float(Location.Z), Mesh->GetOwner(), Z, N) && FMath::Abs(Z - Location.Z) < 30.f;
+			Support[S].Update(bHit, Z - float(Location.Z), N, Dt, L.bTeleport);
 		}
-		GroundSmoothed[S] = L.bTeleport ? Target : FMath::FInterpTo(GroundSmoothed[S], Target, Dt, 18.f);
-		L.GroundOffset[S] = GroundSmoothed[S];
+		L.bGround[S] = Support[S].bActive;
+		L.GroundOffset[S] = Support[S].Offset;
+		L.GroundNormal[S] = C2W.InverseTransformVectorNoScale(Support[S].Normal);
 	}
 	// The head turns towards whatever the owner asked to be looked at.
 	if (L.bEnabled && LookWeight > .001f && CVarDinkLookAt.GetValueOnGameThread() != 0)

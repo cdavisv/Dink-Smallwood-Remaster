@@ -86,7 +86,7 @@ struct DINKCORE_API FDinkFootLock
 	};
 	FOutput Update(const FInput& In, float DeltaTime, const FDinkFootLockSettings& S);
 	/** Back to the pose's own foot at once (a warp). The plant count is kept; the next pin after a reset is not a plant. */
-	void Reset() { State = EState::Free; Weight = 0.f; StepT = 0.f; bWantsStep = false; bLifted = false; FastFrames = 0; }
+	void Reset() { State = EState::Free; Weight = 0.f; StepT = 0.f; bWantsStep = false; bLifted = false; FastTime = ReleaseLift = 0.f; }
 	/** Feet set down so far: a pin after the pose lifted the foot, or the end of a pivot step (footsteps). */
 	int32 GetPlants() const { return Plants; }
 	/** Why pins were let go so far: the pose lifted the foot, it ran off over the ground, it was too far from the pose. */
@@ -99,9 +99,10 @@ struct DINKCORE_API FDinkFootLock
 private:
 	EState State = EState::Free;
 	FVector Pin = FVector::ZeroVector, StepFrom = FVector::ZeroVector;
-	float PinYaw = 0.f, StepFromYaw = 0.f, Weight = 0.f, StepT = 0.f, StepTime = .2f, StepDist = 0.f;
+	float PinYaw = 0.f, Weight = 0.f, StepT = 0.f, StepTime = .2f, StepDist = 0.f;
 	bool bWantsStep = false, bLifted = false;
-	int32 Steps = 0, Plants = 0, FastFrames = 0;
+	int32 Steps = 0, Plants = 0;
+	float FastTime = 0.f, ReleaseLift = 0.f;
 	int32 Releases[3] = {0, 0, 0};
 };
 
@@ -129,10 +130,20 @@ struct DINKCORE_API FDinkGaitStyle
 	static void Reload();
 };
 
+/** Smoothed foot support, in world space. Missing a trace relaxes the ankle instead of snapping it level. */
+struct DINKCORE_API FDinkFootSupport
+{
+	float Offset = 0.f;
+	FVector Normal = FVector::UpVector;
+	bool bActive = false;
+
+	void Update(bool bHit, float Height, const FVector& SurfaceNormal, float Dt, bool bSnap);
+};
+
 class AActor;
 class UWorld;
 /** The visible ground under a point, as the leg layer and dink.Motion.Trace see it: the first hit on a visible, non-character
- * surface between 45 cm above and 50 cm below FloorZ. The 1997 hardness prisms and the player-only blockers are never
+ * surface within 30 cm of FloorZ and with an upward normal (Z >= 0.7), or the landform beneath it. The 1997 hardness prisms and the player-only blockers are never
  * ground, nor is a hit that starts inside a surface. Game thread. */
 struct DINKCORE_API FDinkFootGround
 {

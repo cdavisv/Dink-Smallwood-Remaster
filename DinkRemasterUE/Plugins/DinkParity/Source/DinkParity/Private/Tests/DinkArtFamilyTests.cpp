@@ -766,3 +766,23 @@ bool FDinkArtFamilyEffectSwitchTest::RunTest(const FString&)
 		Roof->Card->bHiddenInGame || Light->bHiddenInGame || Plume->bHiddenInGame || Late->Card->bHiddenInGame || LateLight->bHiddenInGame);
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkFlameNearFadeTest, "Dink.Art.Family.FlameNearFade", DINK_TEST_FLAGS)
+bool FDinkFlameNearFadeTest::RunTest(const FString&)
+{
+	// SCR_001, story 3: the camera crosses the wall of fire on the scripted walk. The hearth shares
+	// the atlas pipeline but sits safely behind the grate and must keep its normal opacity.
+	auto Check = [this](const TCHAR* Name, bool bFade)
+	{
+		const FString Path = FString::Printf(TEXT("/Game/Dink/Photoreal/FableF/MI_FX_%s.MI_FX_%s"), Name, Name);
+		UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, *Path);
+		if (!TestNotNull(Name, Material)) return;
+		float Distance = 0.f;
+		const bool bHasFade = Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("NearFadeCm")), Distance);
+		TestEqual(TEXT("only wall flames have close-range fading"), bHasFade, bFade);
+		if (bFade) TestEqual(TEXT("full flame at 80 cm"), Distance, 80.f, .01f);
+	};
+	Check(TEXT("Fire_Wall"), true);
+	Check(TEXT("Hearth"), false);
+	return true;
+}

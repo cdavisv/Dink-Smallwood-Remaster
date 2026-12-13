@@ -63,12 +63,14 @@ def build(everything=False):
     for path in sorted(glob.glob(os.path.join(UNC, '*', '*', 'manifest.json'))):
         m = json.load(open(path))
         folder = os.path.dirname(path)
-        if m.get('flipbook') and ('MI_' + m['name']) in effects:
-            fb = m['flipbook']
+        # A kit can still supply the east/west rolls when another kit supplies front/back.
+        # Keep the atlas's base material whenever any of its directional variants is bound.
+        fb = m.get('flipbook')
+        if fb and any('MI_' + m['name'] + suffix in effects for suffix in [''] + [v['suffix'] for v in fb.get('variants', [])]):
             base = m['name'][len('FX_'):] if m['name'].startswith('FX_') else m['name']
             # "variants": the same texture turned inside its card (a missile's other directions): {"suffix": "_W", "roll": 0.75}
             for v in [{'suffix': '', 'roll': 0.0}] + list(fb.get('variants', [])):
-                if ('MI_FX_' + base + v['suffix']) not in effects:
+                if v['suffix'] and ('MI_FX_' + base + v['suffix']) not in effects:
                     continue
                 row = {'name': base + v['suffix'], 'file': m['textures'][0]['file'],
                        'grid': fb['grid'], 'fps': fb['fps'], 'glow': fb.get('glow', 6), 'loop': bool(fb.get('loop', True)),

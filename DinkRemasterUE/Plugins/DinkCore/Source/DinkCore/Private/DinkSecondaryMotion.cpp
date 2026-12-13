@@ -160,6 +160,19 @@ void FDinkSecondaryBody::ResetMotion()
 	HeadAccel = PelvisAccel = PrevHeadVel = PrevPelvisVel = FVector::ZeroVector;
 	YawAccel = PrevYawRate = 0.f;
 	HistoryFrames = 0;
+	SpringDebt = PreviousDt = 0.f;
+}
+
+float FDinkSecondaryBody::SpringStep(float Dt, bool bMedium)
+{
+	if (!bMedium) { SpringDebt = 0.f; return Dt; }
+	// Preserve fractional ticks. Dropping the remainder ran the 30 Hz springs at just 20 Hz on a 40 fps display.
+	// Accumulate in double. At 144 fps a float remainder can miss the last tick of a second.
+	constexpr double Interval = 1. / 30.;
+	SpringDebt += Dt;
+	const double Step = FMath::FloorToDouble((SpringDebt + UE_DOUBLE_SMALL_NUMBER) / Interval) * Interval;
+	SpringDebt = FMath::Max(0., SpringDebt - Step);
+	return float(Step);
 }
 
 float FDinkSecondaryMotion::FoliageGust(const FVector2D& P, float T, const FVector2D& WindDir, float Travel, float Gustiness)
@@ -467,7 +480,7 @@ void UDinkSecondaryMotionSubsystem::Tick(float DeltaTime)
 void UDinkSecondaryMotionSubsystem::Advance(float DeltaTime, bool bForce)
 {
 	UWorld* World = GetWorld();
-	if (!World) return;
+	if (!World || !FMath::IsFinite(DeltaTime) || DeltaTime <= 0.f) return;
 	int32 Quality = CVarSecondaryQuality.GetValueOnGameThread();
 	if (Quality < 0)
 	{
@@ -487,13 +500,7 @@ void UDinkSecondaryMotionSubsystem::Advance(float DeltaTime, bool bForce)
 	for (FDinkSecondaryBody& B : Bodies)
 	{
 		// Medium: the springs step at 30 Hz (they sub-step inside), the pose data goes out every frame
-		float SpringDt = DeltaTime;
-		if (Quality == 1)
-		{
-			B.SpringDebt += DeltaTime;
-			SpringDt = B.SpringDebt >= 1.f / 30.f ? B.SpringDebt : 0.f;
-			if (SpringDt > 0.f) B.SpringDebt = 0.f;
-		}
+		const float SpringDt = B.SpringStep(DeltaTime, Quality == 1);
 		const uint64 Start = FPlatformTime::Cycles64();
 		if (UpdateBody(B, DeltaTime, SpringDt))
 		{
@@ -548,6 +555,10 @@ bool UDinkSecondaryMotionSubsystem::UpdateBody(FDinkSecondaryBody& B, float Dt, 
 	// a teleport (screen change, load, warp, death restart) or a long hitch starts the springs again from rest
 	const bool bJump = B.HistoryFrames > 0 && (FVector::DistSquared(HeadWorld, B.PrevHead) > FMath::Square(150.f) || Dt > .25f);
 	if (bJump) B.ResetMotion();
+	// Each measured velocity is centred on its own frame interval. The separation of their
+	// midpoints is the mean of the two intervals, even on alternating short and long frames.
+	const float AccelDt = .5f * (Dt + B.PreviousDt);
+	B.PreviousDt = Dt;
 	if (B.HistoryFrames > 0)
 	{
 		const FVector HeadVel = (HeadWorld - B.PrevHead) / Dt, PelvisVel = (PelvisWorld - B.PrevPelvis) / Dt;
@@ -556,9 +567,9 @@ bool UDinkSecondaryMotionSubsystem::UpdateBody(FDinkSecondaryBody& B, float Dt, 
 		{
 			// light low-pass (about 30 ms): the scripted bodies arrive in steps of whole frames
 			const float A = 1.f - FMath::Exp(-Dt / .03f);
-			B.HeadAccel = FMath::Lerp(B.HeadAccel, ((HeadVel - B.PrevHeadVel) / Dt).GetClampedToMaxSize(6000.f), A);
-			B.PelvisAccel = FMath::Lerp(B.PelvisAccel, ((PelvisVel - B.PrevPelvisVel) / Dt).GetClampedToMaxSize(6000.f), A);
-			B.YawAccel = FMath::Lerp(B.YawAccel, FMath::Clamp((YawRate - B.PrevYawRate) / Dt, -400.f, 400.f), A);
+			B.HeadAccel = FMath::Lerp(B.HeadAccel, ((HeadVel - B.PrevHeadVel) / AccelDt).GetClampedToMaxSize(6000.f), A);
+			B.PelvisAccel = FMath::Lerp(B.PelvisAccel, ((PelvisVel - B.PrevPelvisVel) / AccelDt).GetClampedToMaxSize(6000.f), A);
+			B.YawAccel = FMath::Lerp(B.YawAccel, FMath::Clamp((YawRate - B.PrevYawRate) / AccelDt, -400.f, 400.f), A);
 		}
 		B.PrevHeadVel = HeadVel; B.PrevPelvisVel = PelvisVel; B.PrevYawRate = YawRate;
 	}
@@ -641,7 +652,7 @@ bool UDinkSecondaryMotionSubsystem::UpdateBody(FDinkSecondaryBody& B, float Dt, 
 		{
 			const FVector Vel = (Root - B.ChainPrev[C]) / Dt;
 			const float A = 1.f - FMath::Exp(-Dt / .03f);
-			if (B.HistoryFrames > 2) B.ChainAccel[C] = FMath::Lerp(B.ChainAccel[C], ((Vel - B.ChainPrevVel[C]) / Dt).GetClampedToMaxSize(6000.f), A);
+			if (B.HistoryFrames > 2) B.ChainAccel[C] = FMath::Lerp(B.ChainAccel[C], ((Vel - B.ChainPrevVel[C]) / AccelDt).GetClampedToMaxSize(6000.f), A);
 			B.ChainPrevVel[C] = Vel;
 		}
 		B.ChainPrev[C] = Root;

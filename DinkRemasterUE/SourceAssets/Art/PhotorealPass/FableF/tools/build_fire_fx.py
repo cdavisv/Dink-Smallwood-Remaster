@@ -25,7 +25,7 @@ COMPACT_WINDOW = (96, 416, 190, 510)
 
 SETS = {
     # frame = the square the camera sees (m), fire stands on its bottom edge; logs = (x, y, radius) of the burning lumps
-    'Fire_Wall': dict(family='fire_fx', folder='fire_fx', frame_m=2.6, grid=8, px=512, fps=20, warm=36, xfade=20,
+    'Fire_Wall': dict(family='fire_fx', folder='fire_fx', near_fade_cm=80.0, frame_m=2.6, grid=8, px=512, fps=20, warm=36, xfade=20,
                       domain=(3.1, 1.3, 2.9), logs=[(-0.86, 0.03, 0.08), (-0.66, -0.04, 0.10), (-0.45, 0.05, 0.115), (-0.22, -0.03, 0.12), (0.0, 0.04, 0.125),
                             (0.23, -0.05, 0.12), (0.45, 0.03, 0.115), (0.67, -0.02, 0.10), (0.87, 0.04, 0.08)],
                       fuel=1.5, time_scale=1.2, vort=0.35, flame_vort=0.75, noise=0.0, burn=0.5, strength=26.0, l0=2.6, seed=427,
@@ -445,6 +445,8 @@ def write_manifest(S, o, folder, cov):
         'status': 'source delivered',
         'known_weaknesses': 'A flipbook on a camera-facing card, not a volume in the game: it has no depth against the scene and from straight above it is still a side view. The smoke is made from the flame frames, not simulated, and ends at the top of the frame (1 m above the flames): it does not gather under a ceiling or trail off downwind. The material is unlit: the smoke keeps its own brightness in a dark room. One loop of 3.2 s.',
     }
+    if S.get('near_fade_cm'):
+        m['flipbook']['near_fade_cm'] = S['near_fade_cm']
     if S.get('from_set'):
         m['source_note'] = 'made from the frames of %s (same simulation and render): the window %s of its %d px frame, the flames lowered towards the sides, scaled to %d px; colour, opacity, the little smoke and the sparks by tools/fire_encode.py. Needs the frame cache of %s (--cache); stage atlas only.' % (S['from_set'], list(S['window']), SETS[S['from_set']]['px'], S['px'], S['from_set'])
         m['build'] = 'blender -b --factory-startup -t 4 --python FableF/tools/build_fire_fx.py -- %s --cache <cache of %s> --stage atlas' % (o['name'], S['from_set'])

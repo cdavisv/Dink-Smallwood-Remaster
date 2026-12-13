@@ -8,6 +8,10 @@
 
 #include "DinkTestHelpers.h"
 #include "DinkCombat.h"
+#include "DinkArtFamilySubsystem.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Misc/ScopeExit.h"
 #include "DinkDirector.h"
 #include "DinkGameplay.h"
 #include "DinkInventoryComponent.h"
@@ -1214,5 +1218,63 @@ bool FDinkGameplayStaleTextTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("no text is left"), E.Story->GetActiveTexts().Num(), 0);
 	Reused = E.D->FindSprite(TextHandle);
 	TestTrue(TEXT("the Bong that has the handle now is still there"), Reused && Reused->bActive && Reused->Script == FName(TEXT("en-bong")));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkPlacedPickupShrinkTest, "Dink.Art.Family.PickupShrink", DINK_TEST_FLAGS)
+bool FDinkPlacedPickupShrinkTest::RunTest(const FString&)
+{
+	auto E = DinkGameplayTest::Make(*this);
+	if (!E.IsValid()) return false;
+	FString Text;
+	TArray<FDinkFamilyBinding> Bindings;
+	TArray<FString> Errors;
+	if (!TestTrue(TEXT("pickup rows"), FFileHelper::LoadFileToString(Text, *DinkArtFamily::DefaultFamiliesPath()) &&
+		DinkArtFamily::ParseFamilies(Text, Bindings, Errors))) return false;
+	const FDinkFamilyBinding* Row = Bindings.FindByPredicate([](const FDinkFamilyBinding& B) { return B.Family == TEXT("potion_red"); });
+	if (!TestTrue(TEXT("placed flask opts in"), Row && Row->bScripted && Row->bShrinkOnPickup)) return false;
+	const FDinkFamilyBinding* Coin = Bindings.FindByPredicate([](const FDinkFamilyBinding& B) { return B.Family == TEXT("gold_coin"); });
+	if (!TestTrue(TEXT("1gold uses pickup motion"), Coin && Coin->bScripted && Coin->bShrinkOnPickup)) return false;
+	UStaticMesh* Asset = LoadObject<UStaticMesh>(nullptr, *Coin->Mesh);
+	if (!TestNotNull(TEXT("gold coin"), Asset)) return false;
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+	ON_SCOPE_EXIT { GEngine->DestroyWorldContext(World); World->DestroyWorld(false); };
+	AActor* Actor = World->SpawnActor<AActor>();
+	USceneComponent* Root = NewObject<USceneComponent>(Actor);
+	Actor->SetRootComponent(Root);
+	Root->RegisterComponent();
+	UStaticMeshComponent* Mesh = NewObject<UStaticMeshComponent>(Actor);
+	Mesh->SetupAttachment(Root);
+	Mesh->SetStaticMesh(Asset);
+	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	const FTransform Rest(FRotator(0, 42, 0), FVector(12, -18, 72), FVector(1.3));
+	Mesh->SetRelativeTransform(Rest);
+	Mesh->RegisterComponent();
+	const FBox Box = Asset->GetBoundingBox();
+	const FVector Base(Box.GetCenter().X, Box.GetCenter().Y, Box.Min.Z);
+	const int32 Handle = E.D->HandleForActor(Actor);
+	FDinkSprite* Sprite = E.D->FindSprite(Handle);
+	if (!TestNotNull(TEXT("placed sprite"), Sprite)) return false;
+	E.D->PresentPickupShrink(*Sprite, 80, 60);
+	TestTrue(TEXT("untagged mesh untouched"), Mesh->GetRelativeTransform().Equals(Rest));
+	Mesh->ComponentTags.Add(UDinkArtFamilySubsystem::PickupMeshTag);
+	// The touch handler in 1gold.c sets brain 12, target 10. Exercise the real brain with a non-default starting size.
+	Sprite->Dir = 0;
+	Sprite->Props.Add(TEXT("size"), 80);
+	Sprite->Props.Add(TEXT("brain"), 12);
+	Sprite->Props.Add(TEXT("brain_parm"), 10);
+	for (int32 Frame = 1; Frame <= 8; ++Frame) E.G->ThinkSprite(Handle, Frame * 17.);
+	TestEqual(TEXT("scripted size after eight thinks"), Sprite->GetProp(TEXT("size")), 40);
+	TestTrue(TEXT("half of starting size, no compounding"), Mesh->GetRelativeScale3D().Equals(Rest.GetScale3D() * .5, .001));
+	TestTrue(TEXT("base stays put"), Mesh->GetRelativeTransform().TransformPosition(Base).Equals(Rest.TransformPosition(Base), .001));
+	TestTrue(TEXT("actor scale unchanged"), Actor->GetActorScale3D().Equals(FVector::OneVector));
+	for (int32 Frame = 9; Frame <= 15; ++Frame) E.G->ThinkSprite(Handle, Frame * 17.);
+	TestTrue(TEXT("hidden pickup returns to original size"), Actor->IsHidden() && Mesh->GetRelativeTransform().Equals(Rest));
+	Sprite->bActive = true;
+	Actor->SetActorHiddenInGame(false);
+	E.D->PresentPickupShrink(*Sprite, 80, 30);
+	E.D->ResetSprites();
+	TestTrue(TEXT("load during pickup restores art"), Mesh->GetRelativeTransform().Equals(Rest));
 	return true;
 }

@@ -5,6 +5,8 @@
 #include "DinkArtSubsystem.h"
 #include "DinkBodyAnimInstance.h"
 #include "DinkFootPlacement.h"
+#include "DinkLandforms.h"
+#include "Components/BoxComponent.h"
 #include "AnimationRuntime.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/Engine.h"
@@ -445,5 +447,132 @@ bool FDinkLegLayerEngineTest::RunTest(const FString&)
 		if (Case.WantPitchSign != 0.f) TestTrue(TEXT("the head tips towards the target"), DPitch * Case.WantPitchSign > 10.f);
 	}
 	Body->SetLookAt(FVector::ZeroVector, 0.f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkFootTransitionTest, "Dink.Animation.Legs.Transitions", DINK_TEST_FLAGS)
+bool FDinkFootTransitionTest::RunTest(const FString&)
+{
+	const FDinkFootLockSettings S;
+	for (const int32 Rate : {30, 40, 60, 90, 120, 144})
+	{
+		const float Dt = 1.f / Rate;
+		FDinkFootLock Lock;
+		FDinkFootLock::FInput In;
+		In.bStanding = false;
+		Lock.Update(In, Dt, S);
+		In.GroundSpeed = 1000.f;
+		Lock.Update(In, Dt, S);
+		TestTrue(TEXT("one velocity outlier does not release the stance"), Lock.IsPinned());
+		In.GroundSpeed = 0.f;
+		Lock.Update(In, Dt, S);
+		In.GroundSpeed = 155.f;
+		int32 Frames = 0;
+		while (Lock.IsPinned() && Frames < Rate)
+		{
+			In.Desired.X += In.GroundSpeed * Dt;
+			Lock.Update(In, Dt, S);
+			++Frames;
+		}
+		TestTrue(TEXT("sustained fast motion releases in 50 ms to within one frame"), Frames * Dt >= .0499f && Frames * Dt < .0501f + Dt);
+
+		Lock.Reset();
+		In = FDinkFootLock::FInput();
+		Lock.Update(In, Dt, S);
+		In.Desired.X = 18;
+		In.DesiredYaw = 80;
+		Lock.Update(In, Dt, S);
+		FDinkFootLock::FOutput Last;
+		for (int32 I = 0; I < Rate / 10; ++I) Last = Lock.Update(In, Dt, S);
+		TestTrue(TEXT("mid-pivot with foot lifted"), Last.Lift > 2.f);
+		In.bStanding = In.bNewPins = false;
+		In.GroundSpeed = 780.f;
+		for (int32 I = 0; I < Rate / 3; ++I)
+		{
+			In.Desired.X += In.GroundSpeed * Dt;
+			const auto Out = Lock.Update(In, Dt, S);
+			TestTrue(TEXT("release stays in reach"), FVector::Dist2D(In.Desired, Out.Position) <= S.MaxError * Out.Weight + .001);
+			TestTrue(TEXT("interrupted pivot lowers smoothly"), Out.Lift <= Last.Lift && Last.Lift - Out.Lift <= S.StepLift * Dt / S.ReleaseTime + .001f);
+			Last = Out;
+		}
+		TestTrue(TEXT("run returns to its clip without a spurious footstep"), Last.Weight == 0.f && Last.Lift == 0.f && Lock.GetPlants() == 0);
+
+		Lock.Reset();
+		In = FDinkFootLock::FInput();
+		float PreviousYaw = Lock.Update(In, Dt, S).Yaw;
+		for (int32 I = 1; I <= Rate; ++I)
+		{
+			In.DesiredYaw = FRotator::NormalizeAxis(I * 900.f * Dt);
+			const float Yaw = Lock.Update(In, Dt, S).Yaw;
+			const float Change = FMath::FindDeltaAngleDegrees(PreviousYaw, Yaw);
+			TestTrue(TEXT("pivot follows through wrap without reversing"), Change >= -.001f && Change <= 2.f * 900.f * Dt + .01f);
+			TestTrue(TEXT("pivot does not twist ankle"), FMath::Abs(FMath::FindDeltaAngleDegrees(In.DesiredYaw, Yaw)) <= S.MaxPinnedYaw + .01f);
+			PreviousYaw = Yaw;
+		}
+
+		FDinkFootSupport Floor;
+		const FVector Bank = FVector(0, .5, 1.).GetSafeNormal();
+		Floor.Update(true, 18.f, Bank, Dt, true);
+		Floor.Update(false, 0.f, FVector::UpVector, Dt, false);
+		TestTrue(TEXT("a trace dropout drops neither heel nor slope at once"), Floor.bActive && Floor.Offset > 8.f && Floor.Normal.Y > .1);
+		for (int32 I = 1; I < Rate; ++I) Floor.Update(false, 0.f, FVector::UpVector, Dt, false);
+		TestTrue(TEXT("unsupported foot returns to neutral"), !Floor.bActive && Floor.Offset == 0.f && Floor.Normal == FVector::UpVector);
+		Floor.Update(true, 18.f, Bank, Dt, true);
+		Floor.Update(false, 0.f, FVector::UpVector, Dt, true);
+		TestFalse(TEXT("warp never keeps old ground"), Floor.bActive);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkFootSupportTest, "Dink.Animation.Legs.SlopeContact", DINK_TEST_FLAGS)
+bool FDinkFootSupportTest::RunTest(const FString&)
+{
+	DinkMotionRealismTest::FWorldFixture Fixture;
+	UWorld* World = Fixture.World;
+	UDinkLandformsSubsystem* Land = World->GetSubsystem<UDinkLandformsSubsystem>();
+	if (!TestNotNull(TEXT("landforms"), Land)) return false;
+	// 20 cm of rise over a metre. The body is still catching up with a script actor that moved uphill.
+	FDinkLandformsData Data;
+	auto& Ramp = Data.Screens.Add(1);
+	Ramp.Screen = 1;
+	Ramp.Corners.NW = FVector2D(0, 0); Ramp.Corners.NE = FVector2D(6, 0);
+	Ramp.Corners.SW = FVector2D(0, 4); Ramp.Corners.SE = FVector2D(6, 4);
+	Ramp.BoundsCm = FBox2D(FVector2D(0, 0), FVector2D(600, 400));
+	for (int32 J = 0; J < Data.GridH; ++J)
+		for (int32 I = 0; I < Data.GridW; ++I) Ramp.HeightsM.Add(I * .02f);
+	Land->SetDataForTest(MoveTemp(Data), true);
+	AActor* Actor = World->SpawnActor<AActor>();
+	USceneComponent* Root = NewObject<USceneComponent>(Actor);
+	Actor->SetRootComponent(Root);
+	Root->RegisterComponent();
+	const FVector Script(150, 200, 30), Drawn(100, 200, 30);
+	Actor->SetActorLocation(Script);
+	TestEqual(TEXT("unlifted body stays flat"), DinkLandforms::BodyGroundDeltaCm(Actor, Drawn), 0.f);
+	Actor->Tags.Add(DinkLandforms::LiftedTag);
+	TestEqual(TEXT("body stands on its own part of the ramp"), DinkLandforms::BodyGroundDeltaCm(Actor, Drawn), -10.f, .001f);
+	TestTrue(TEXT("script position unchanged"), Actor->GetActorLocation().Equals(Script, .001));
+
+	// A thin prop too high for a foot must not hide either a usable step or the terrain beneath it.
+	auto Box = [World](double Top)
+	{
+		AActor* Prop = World->SpawnActor<AActor>();
+		UBoxComponent* Surface = NewObject<UBoxComponent>(Prop);
+		Prop->SetRootComponent(Surface);
+		Surface->InitBoxExtent(FVector(10, 10, 1));
+		Surface->SetHiddenInGame(false);
+		Surface->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		Surface->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+		Surface->RegisterComponent();
+		Prop->SetActorLocation(FVector(100, 200, Top - 1));
+	};
+	Box(56);
+	FVector N;
+	float Z = 0.f;
+	TestTrue(TEXT("trace finds ramp"), FDinkFootGround::Trace(World, Drawn, 20.f, Actor, Z, N));
+	TestEqual(TEXT("high prop skipped"), Z, 20.f, .001f);
+	TestTrue(TEXT("boot receives uphill normal"), N.Equals(FVector(-.2, 0, 1).GetSafeNormal(), .001));
+	Box(26);
+	TestTrue(TEXT("trace finds reachable step"), FDinkFootGround::Trace(World, Drawn, 20.f, Actor, Z, N));
+	TestEqual(TEXT("step above ramp wins"), Z, 26.f, .001f);
 	return true;
 }
