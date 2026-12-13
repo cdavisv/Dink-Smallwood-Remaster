@@ -19,8 +19,11 @@ class DINKCORE_API ADinkArtContextActor : public AActor
     GENERATED_BODY()
   public:
     ADinkArtContextActor();
+    /** Builds the context; elements whose mesh environment.json "mesh_swaps" lists get the photoreal visual (A207; rendering
+     *  processes only unless bForceMeshSwapsForTest). */
     static ADinkArtContextActor *CreateFromManifest(UWorld &World, const TSharedPtr<FJsonObject> &Manifest,
-                                                    const TMap<FString, UStaticMesh *> &Meshes, int32 OwnerScreen);
+                                                    const TMap<FString, UStaticMesh *> &Meshes, int32 OwnerScreen,
+                                                    bool bForceMeshSwapsForTest = false);
     /** Call after all components are prepared, so an incomplete manifest remains hidden. */
     void ConfigureOwnerScreen(int32 ScreenNumber);
     /** Optional shared exterior group; owner must be included. No visibility outside this set. */

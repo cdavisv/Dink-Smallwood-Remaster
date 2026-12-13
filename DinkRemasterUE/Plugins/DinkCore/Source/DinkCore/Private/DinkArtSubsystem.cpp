@@ -19,6 +19,7 @@
 #include "Greybox/DinkScreenVolume.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "DinkPlayerBlockers.h"
+#include "DinkEnvMeshSwap.h"
 #include "Components/PointLightComponent.h"
 #include "Components/RectLightComponent.h"
 #include "Components/PostProcessComponent.h"
@@ -56,9 +57,18 @@ static TAutoConsoleVariable<int32> CVarDinkEnvMaterials(TEXT("dink.EnvMaterials"
 static TAutoConsoleVariable<int32> CVarDinkEnvMeshSwaps(TEXT("dink.EnvMeshSwaps"), 1,
 	TEXT("1 = swap the old stylised vegetation of authored screens for the photoreal meshes (visual only; read when art is applied)."));
 
-static int32 DinkApplyEnvironmentMeshSwap(UStaticMeshComponent* Component)
+const FName DinkEnvMeshSwap::VisualName(TEXT("EnvSwapVisual"));
+
+bool DinkEnvMeshSwap::IsSwapVisual(const UObject* Component)
 {
-	if (!Component || !Component->GetStaticMesh() || !FApp::CanEverRender() || CVarDinkEnvMeshSwaps.GetValueOnGameThread() == 0) return 0;
+	// EnvSwapVisual (number 0) on an authored element's actor; EnvSwapVisual_<n> beside it on a context actor (A207)
+	return Component && Component->GetFName().IsEqual(VisualName, ENameCase::IgnoreCase, false);
+}
+
+int32 DinkEnvMeshSwap::Apply(UStaticMeshComponent* Component, const FOptions& Options)
+{
+	if (!Component || !Component->GetStaticMesh() || !Component->GetOwner() || (!FApp::CanEverRender() && !Options.bIgnoreRenderCheck)
+		|| CVarDinkEnvMeshSwaps.GetValueOnGameThread() == 0) return 0;
 	static bool bLoaded = false;
 	static TMap<FString, TArray<FString>> Table;
 	static TMap<FString, FName> OnlyTag; // mesh_swap_only_tag: a swap limited to owners with this actor tag (one screen's art)
@@ -96,21 +106,25 @@ static int32 DinkApplyEnvironmentMeshSwap(UStaticMeshComponent* Component)
 	if (!FPackageName::DoesPackageExist(Path.Left(Path.Find(TEXT("."))))) return 0;
 	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (!Mesh) return 0;
-	UStaticMeshComponent* Visual = NewObject<UStaticMeshComponent>(Component->GetOwner(), TEXT("EnvSwapVisual"));
+	// one visual per authored actor keeps the plain name; a context actor holds many elements: EnvSwapVisual_<n> (IsSwapVisual)
+	const FName Name = FindObjectFast<UObject>(Component->GetOwner(), VisualName) ? MakeUniqueObjectName(Component->GetOwner(), UStaticMeshComponent::StaticClass(), VisualName) : VisualName;
+	UStaticMeshComponent* Visual = NewObject<UStaticMeshComponent>(Component->GetOwner(), Name);
 	Visual->SetMobility(Component->Mobility);
 	Visual->SetupAttachment(Component);
 	Visual->SetStaticMesh(Mesh);
 	Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Visual->SetGenerateOverlapEvents(false);
 	Visual->SetCanEverAffectNavigation(false);
-	// the new mesh stands on its own base centre; the old one may have been scaled to a sprite: keep world scale 1
-	Visual->SetUsingAbsoluteScale(true);
+	// the new mesh stands on its own base centre; the old one may have been scaled to a sprite: keep world scale 1 (authored);
+	// a context element's scale is the manifest's placement and stays (A207)
+	Visual->SetUsingAbsoluteScale(!Options.bKeepElementScale);
 	Visual->SetRelativeLocation(FVector::ZeroVector);
 	Component->GetOwner()->AddInstanceComponent(Visual);
 	Visual->RegisterComponent();
 	// the photoreal mesh is larger than the old one whose collision stays: it stops the player at its own body (player
-	// only; Data/Art/player_blockers.json; the 14 Nov 2026 walk audit walked into the Stonebrook boulders)
-	DinkPlayerBlockers::Add(*Component->GetOwner(), *Visual, FTransform::Identity, Mesh);
+	// only; Data/Art/player_blockers.json; the 14 Nov 2026 walk audit walked into the Stonebrook boulders). Not for context
+	// manifests: they are presentation only.
+	if (Options.bPlayerBlocker) DinkPlayerBlockers::Add(*Component->GetOwner(), *Visual, FTransform::Identity, Mesh);
 	// the authored component keeps its collision and is no longer drawn or lit
 	Component->SetHiddenInGame(true);
 	Component->SetCastShadow(false);
@@ -490,7 +504,7 @@ void UDinkArtSubsystem::ApplyManifest(UWorld& World, const TSharedPtr<FJsonObjec
 			Component->SetGenerateOverlapEvents(false);
 			if (Navigation.IsValid() && !bDisableNavigation) Component->SetCanEverAffectNavigation(true);
 			RegisterExteriorCameraRule(ManifestFile,Row,TargetScreen,Component);
-			MeshSwaps += DinkApplyEnvironmentMeshSwap(Component);
+			MeshSwaps += DinkEnvMeshSwap::Apply(Component, DinkEnvMeshSwap::FOptions());
 			// A solid-looking element (a boulder, a trunk) stops the player even when it has no collision, or when its mesh
 			// carries none to block with (the Stonebrook boulders: the 14 Nov 2026 walk audit walked into them). Player only;
 			// Data/Art/player_blockers.json lists the meshes; after the photoreal swap, which may change the mesh.

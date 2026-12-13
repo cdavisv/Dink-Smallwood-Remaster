@@ -1,6 +1,8 @@
 #include "DinkArtContextActor.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "DinkCoreModule.h"
+#include "DinkEnvMeshSwap.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
@@ -129,7 +131,7 @@ void ADinkArtContextActor::EndPlay(const EEndPlayReason::Type Reason)
 
 ADinkArtContextActor *ADinkArtContextActor::CreateFromManifest(UWorld &World, const TSharedPtr<FJsonObject> &Manifest,
                                                                const TMap<FString, UStaticMesh *> &Meshes,
-                                                               int32 OwnerScreen)
+                                                               int32 OwnerScreen, bool bForceMeshSwapsForTest)
 {
     if (!Manifest.IsValid())
         return nullptr;
@@ -206,12 +208,30 @@ ADinkArtContextActor *ADinkArtContextActor::CreateFromManifest(UWorld &World, co
     ADinkArtContextActor *Actor = World.SpawnActor<ADinkArtContextActor>();
     if (!Actor)
         return nullptr;
+    TArray<UStaticMeshComponent *> Added;
     for (const FPrepared &Row : Prepared)
-        if (!Actor->AddRenderOnlyMesh(Row.Mesh, Row.Transform))
+    {
+        UStaticMeshComponent *Component = Actor->AddRenderOnlyMesh(Row.Mesh, Row.Transform);
+        if (!Component)
         {
             Actor->Destroy();
             return nullptr;
         }
+        Added.Add(Component);
+    }
+    // A207: the photoreal mesh_swaps of environment.json apply to context elements too (rendering processes only), presentation
+    // only: no player blocker, the visual has no collision, the element's placement scale stays. mesh_swap_only_tag swaps stay
+    // with their screen's authored art (the context actor never carries DinkArtScreen_<n>): the vista's old cottages remain.
+    DinkEnvMeshSwap::FOptions Swap;
+    Swap.bPlayerBlocker = false;
+    Swap.bKeepElementScale = true;
+    Swap.bIgnoreRenderCheck = bForceMeshSwapsForTest;
+    int32 Swapped = 0;
+    for (UStaticMeshComponent *Component : Added)
+        Swapped += DinkEnvMeshSwap::Apply(Component, Swap);
+    if (Swapped > 0)
+        UE_LOG(LogDink, Display, TEXT("DINK ART: render-only context of screen %d: %d of %d elements show photoreal meshes (dink.EnvMeshSwaps)"),
+            OwnerScreen, Swapped, Added.Num());
     Actor->ConfigureOwnerScreen(OwnerScreen);
     if (!ScreenSet.IsEmpty() && !Actor->ConfigureScreenSet(ScreenSet))
     {

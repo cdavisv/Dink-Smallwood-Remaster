@@ -2,6 +2,7 @@
 #include "DinkLandforms.h"
 #include "DinkPerfScope.h"
 #include "DinkScreenIndex.h"
+#include "DinkEnvMeshSwap.h"
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
 #endif
@@ -1127,7 +1128,7 @@ void UDinkEnvironmentSubsystem::UpdateStateSwaps()
 			TInlineComponentArray<UStaticMeshComponent*> Meshes(*It);
 			for (UStaticMeshComponent* M : Meshes)
 			{
-				if (M->GetFName() != TEXT("EnvSwapVisual") || M->GetStaticMesh() != (bOn ? S.From : S.To)) continue;
+				if (!DinkEnvMeshSwap::IsSwapVisual(M) || M->GetStaticMesh() != (bOn ? S.From : S.To)) continue;
 				// the swap visual took the authored component's Static mobility: a static component refuses a new mesh
 				M->SetMobility(EComponentMobility::Movable);
 				if (!M->SetStaticMesh(bOn ? S.To : S.From)) continue;
@@ -2221,7 +2222,7 @@ void UDinkEnvironmentSubsystem::GatherGrassClears()
 							|| Name.Contains(TEXT("Weed")) || Name.Contains(TEXT("Fern")) || Name.Contains(TEXT("Flower")) || Name.Contains(TEXT("Reed")) || Name.Contains(TEXT("Bush"))
 							|| Name.Contains(TEXT("Thorn")) || Name.Contains(TEXT("Vine")) || Name.Contains(TEXT("Stump")) || Name.Contains(TEXT("Tree"));
 					};
-					bool bExcluded = M->GetFName() == TEXT("EnvSwapVisual");
+					bool bExcluded = DinkEnvMeshSwap::IsSwapVisual(M);
 					if (!bExcluded && DinkPerf::FixesEnabled())
 					{
 						static TMap<TWeakObjectPtr<const UObject>, bool> Decided;   // names never change; weak keys survive GC
@@ -2388,7 +2389,7 @@ void UDinkEnvironmentSubsystem::GatherGrassSources()
 		TInlineComponentArray<UStaticMeshComponent*> Meshes(*It);
 		for (UStaticMeshComponent* M : Meshes)
 		{
-			if (!M->GetStaticMesh() || M->GetFName() == TEXT("EnvSwapVisual") || Cast<UInstancedStaticMeshComponent>(M)) continue;
+			if (!M->GetStaticMesh() || DinkEnvMeshSwap::IsSwapVisual(M) || Cast<UInstancedStaticMeshComponent>(M)) continue;
 			const UMaterialInterface* Material = M->GetNumMaterials() > 0 ? M->GetMaterial(0) : nullptr;
 			const FString MaterialName = Material ? Material->GetName() : FString();
 			const FString Name = M->GetStaticMesh()->GetName();
