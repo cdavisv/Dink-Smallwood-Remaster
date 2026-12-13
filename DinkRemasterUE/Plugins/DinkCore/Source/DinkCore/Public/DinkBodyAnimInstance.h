@@ -73,6 +73,8 @@ struct FDinkBodyActionFrame
 {
 	FDinkBodyLayer Timid, Confident;
 	float Weight = 0.f, LowerBodyWeight = 0.f;
+	/** Balance gestures can borrow less arm travel without weakening the catch step. */
+	float ArmWeight = 1.f;
 };
 
 /** What the leg layer gets from the game thread each frame (see DinkFootPlacement.h). */
@@ -131,8 +133,7 @@ struct FDinkLegTelemetry
  * are playing. Posture is a pair of additive poses (Posture_Timid, Posture_Confident: bone
  * rotations away from the reference pose, applied in each bone's own frame) mixed by
  * confidence. The gait part belongs to the unsure lad only and fades to nothing with
- * confidence: arms that hang instead of swinging (one more than the other), a trunk that
- * rocks unevenly over the steps, a head that bobs, elbows that stick out when he runs. None of
+ * confidence: slight asymmetry in the arm swing and a little uneven trunk roll. None of
  * it touches the pelvis or the legs' timing, so the feet stay where the gait put them.
  */
 struct FDinkBodyMannerFrame
@@ -149,6 +150,8 @@ struct FDinkBodyMannerFrame
 	float Phase = 0.f, MoveAlpha = 0.f, RunAlpha = 0.f;
 	/** 0..1 after the actions' share is taken out: how much of the timid gait layer shows. */
 	float Gait = 0.f;
+	/** Amount of ordinary grounded motion left after actions. Angles in mesh space, in degrees. */
+	float Free = 0.f, Breath = 0.f, Shift = 0.f, Glance = 0.f, Turn = 0.f;
 	bool IsActive() const { return PostureTimid && PostureConfident; }
 };
 
@@ -203,6 +206,9 @@ struct DINKCORE_API FDinkBodyAnimProxy : public FAnimInstanceProxy
 private:
 	void ApplyLegs(FCompactPose& Out);
 	void ApplyChestSwing(FCompactPose& Out);
+	void BalanceHero(FCompactPose& Out);
+	FVector HeadForward = FVector::YAxisVector;
+	int32 Wrist[2] = {INDEX_NONE, INDEX_NONE};
 	void ApplyLook(FCompactPose& Out);
 	FTransform ComponentSpace(const FCompactPose& Pose, int32 Index) const;
 	TArray<bool> LowerBody;
@@ -312,6 +318,8 @@ public:
 	void SetActionRushWhenMoving(float Rate) { Slots[0].RushRate = FMath::Max(1.f, Rate); }
 	/** A toe catches: the step hangs and two quick ones follow (see FDinkMannerMaths::CatchCadence). */
 	void TriggerCatchStep() { CatchTime = 0.f; }
+	/** Rise and descent of a real jump. Preview clips keep their own clock. */
+	void SetJumpVelocity(float VerticalCmS, float LaunchCmS);
 	/** True when the hero's additive posture clips are loaded: the bone-level mannerism layer is on. */
 	bool HasMannerisms() const { return bMannerisms; }
 	/** 0..1 scale of the mannerism layer (a wall in front of him takes most of the slump away). */
@@ -334,6 +342,8 @@ private:
 		FDinkBodyClipPair Clips;
 		float Time = 0.f, BlendIn = .07f, BlendOut = .2f, Scale = 1.f, Fade = 1.f, FadeSeconds = .09f, RushRate = 1.f, PostureShare = 1.f;
 		bool bFullBody = false, bActive = false, bFading = false, bHold = false;
+		bool bJump = false, bBalance = false;
+		float Flight = 0.f;
 	};
 	bool FindPair(const TMap<FName, FDinkBodyClip>& Library, FName Name, FDinkBodyClipPair& Out) const;
 	UPROPERTY(Transient) TMap<FName, FDinkBodyClip> Clips;
@@ -369,6 +379,7 @@ private:
 	void UpdateLegInput(float Dt);
 	void PublishFrame();
 	float CatchTime = 1.e9f, MannerScale = 1.f;
+	float BreathPhase = 0.f, Effort = 0.f, TurnLead = 0.f, LastFacing = 0.f;
 	UPROPERTY(Transient) FDinkBodyClip PostureTimid;
 	UPROPERTY(Transient) FDinkBodyClip PostureConfident;
 	UPROPERTY(Transient) FDinkBodyClip RunArms;

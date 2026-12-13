@@ -95,6 +95,20 @@ struct FDinkHeroPhysicality
         return FMath::Lerp(FMath::Lerp(5.f, 11.f, U), FMath::Lerp(18.f, 36.f, U), C);
     }
 
+    // Quick lid closure, a short contact, then a slower reopening. Uneven intervals
+    // decouple the eyes from the breathing and foot cycles. No gameplay RNG consumed.
+    static float BlinkAmount(float Clock)
+    {
+        const float Phase = FMath::Fmod(Clock, 21.7f);
+        for (const float At : {2.1f, 6.8f, 10.3f, 10.66f, 16.5f, 20.2f})
+        {
+            const float T = Phase - At;
+            if (T >= 0.f && T < .205f)
+                return T < .07f ? FMath::SmoothStep(0.f, .07f, T) : 1.f - FMath::SmoothStep(.093f, .205f, T);
+        }
+        return 0.f;
+    }
+
     enum class EBotch : uint8 { None, Stagger, Faceplant };
 
     /** A landing. True when it was a clumsy one (IsStumbling follows; ConsumeBotch says which

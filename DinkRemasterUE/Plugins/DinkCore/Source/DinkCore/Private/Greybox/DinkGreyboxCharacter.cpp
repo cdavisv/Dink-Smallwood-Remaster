@@ -34,6 +34,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
+const FName ADinkGreyboxCharacter::BlinkShape(TEXT("Face_Blink"));
 const FName ADinkGreyboxCharacter::ScrawnyShape(TEXT("Physique_Scrawny"));
 const FName ADinkGreyboxCharacter::BrawnyShape(TEXT("Physique_Brawny"));
 
@@ -367,7 +368,7 @@ void ADinkGreyboxCharacter::OnJumped_Implementation()
 {
 	Super::OnJumped_Implementation();
 	if (UDinkBodyAnimInstance* Body = Cast<UDinkBodyAnimInstance>(GetMesh()->GetAnimInstance()))
-		Body->PlayAction(TEXT("Jump"), true, 1.f, .06f, .25f);
+		Body->PlayAction(TEXT("Jump"), true, 1.f, .085f, .16f);
 }
 
 namespace
@@ -396,10 +397,10 @@ void ADinkGreyboxCharacter::PlayBotch(UDinkBodyAnimInstance& Body, FDinkHeroPhys
 		Body.SetActionRushWhenMoving(2.5f);
 		return;
 	}
-	if (Kind != FDinkHeroPhysicality::EBotch::None && Body.PlayAction(TEXT("Botch_Stagger"), false, 1.f, .05f, .25f)) return;
+	if (Kind != FDinkHeroPhysicality::EBotch::None && Body.PlayAction(TEXT("Botch_Stagger"), false, 1.f, .09f, .29f)) return;
 	// A toe catch: the upper body lurches while the legs hang a step and hurry two.
 	const bool bRunning = GetVelocity().Size2D() > FDinkHeroPhysicality::RunTripSpeed;
-	if (Kind == FDinkHeroPhysicality::EBotch::None && Body.PlayAction(bRunning ? TEXT("Trip_Run") : TEXT("Trip_Walk"), false, 1.f, .07f, .25f))
+	if (Kind == FDinkHeroPhysicality::EBotch::None && Body.PlayAction(bRunning ? TEXT("Trip_Run") : TEXT("Trip_Walk"), false, 1.f, .105f, .29f))
 	{
 		Body.TriggerCatchStep();
 		return;
@@ -436,8 +437,13 @@ bool ADinkGreyboxCharacter::ForceMannerism(FName Kind)
 void ADinkGreyboxCharacter::UpdateMannerisms(UDinkBodyAnimInstance& Body, bool bAllowed, bool bTeleported, bool bGrounded)
 {
 	float Impact = 0.f;
-	if (HeroPhysicality.ConsumeLanding(Impact) && bAllowed) Body.PlayAction(TEXT("Land"), false, FMath::Lerp(.45f, 1.f, Impact), .05f, .25f);
-	if (HeroPhysicality.ConsumeStumbleStart() && bAllowed) PlayBotch(Body, HeroPhysicality.GetBotch());
+	// Only one contact pose per landing. Starting Land and Botch together used to discard
+	// the airborne pose before either new clip had any weight.
+	const bool bLanded = HeroPhysicality.ConsumeLanding(Impact);
+	const bool bStumbled = HeroPhysicality.ConsumeStumbleStart();
+	if (bAllowed && bStumbled) PlayBotch(Body, HeroPhysicality.GetBotch());
+	else if (bAllowed && bLanded && !IsAttackClip(Body.GetActionName()))
+		Body.PlayAction(TEXT("Land"), false, FMath::Lerp(.5f, 1.f, Impact), .075f, .3f);
 	const int32 Life = Stats->Stats.Life;
 	if (bAllowed && !bTeleported && PreviousLife > 0 && Life < PreviousLife && Life > 0)
 	{
@@ -536,11 +542,9 @@ void ADinkGreyboxCharacter::Tick(float DeltaSeconds)
 	{
 		Body->SetMotion(GetVelocity().Size2D(), !Grounded, HeroPhysicality.GetConfidence(),
 			HeroPhysicality.GetLean() * (1.f - .8f * WallLeanDamping));
-		// With the additive posture poses imported the slump is theirs (rounded back, head down
-		// and forward, shoulders in, arms turned in, toes in; chest open and chin level for the
-		// hero); without them the old three-angle layer stands in.
+		if (!Grounded) Body->SetJumpVelocity(GetVelocity().Z, GetCharacterMovement()->JumpZVelocity);
+		// With authored posture clips only the row's arm clearance is needed.
 		Body->SetMannerScale(1.f - .8f * WallLeanDamping);
-		// The posture row's W (upper arms brought in, A102) is kept either way: the additive poses own only the stoop.
 		if (UDinkArtSubsystem* Art = GetWorld()->GetSubsystem<UDinkArtSubsystem>())
 		{
 			FVector4f Row = Art->GetAnimationPosture(TEXT("Hero"), HeroPhysicality.GetConfidence()) * (1.f - .8f * WallLeanDamping);
@@ -561,6 +565,8 @@ void ADinkGreyboxCharacter::Tick(float DeltaSeconds)
 		BuildMesh = ShownMesh;
 		bBuildShapes = ShownMesh && ShownMesh->FindMorphTarget(ScrawnyShape) && ShownMesh->FindMorphTarget(BrawnyShape);
 		AppliedBuild = FVector2f(-1.f, -1.f);
+		bBlinkShape = ShownMesh && ShownMesh->FindMorphTarget(BlinkShape);
+		AppliedBlink = -1.f;
 	}
 	const FVector BaseScale = GetMesh()->GetRelativeScale3D() / AppliedPhysique;
 	AppliedPhysique = bBuildShapes ? HeroPhysicality.GetBuildScale() : HeroPhysicality.GetPhysiqueScale();
@@ -569,6 +575,16 @@ void ADinkGreyboxCharacter::Tick(float DeltaSeconds)
 		GetMesh()->SetMorphTarget(ScrawnyShape, Build.X, false);
 		GetMesh()->SetMorphTarget(BrawnyShape, Build.Y, false);
 		AppliedBuild = Build;
+	}
+	if (bBlinkShape)
+	{
+		BlinkClock = FMath::Fmod(BlinkClock + DeltaSeconds, 21.7f);
+		const float Blink = Stats->IsDead() ? 1.f : FDinkHeroPhysicality::BlinkAmount(BlinkClock);
+		if (!FMath::IsNearlyEqual(Blink, AppliedBlink, .0001f))
+		{
+			GetMesh()->SetMorphTarget(BlinkShape, Blink, true);
+			AppliedBlink = Blink;
+		}
 	}
 	// Wall clearance composes with the physicality offset: measure the mesh where the body
 	// layer puts it, then pull it back along the facing (actor-local -X) by the overlap. It

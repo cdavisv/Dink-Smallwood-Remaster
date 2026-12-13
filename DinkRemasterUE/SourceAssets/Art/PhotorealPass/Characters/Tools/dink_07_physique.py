@@ -46,5 +46,8 @@ for lod in range(4):
 report['tape_note'] = 'Measured over the clothes on LOD0 in the rest pose (convex girths in cm; the pack is left out). Farmhand is the exported mesh.'
 (OUT / 'Dink/physique_report.json').write_text(json.dumps(report, indent=1) + '\n')
 log('TAPE', json.dumps(report['tape_cm']))
+if blend.name == 'SK_Dink_Photoreal.blend':
+    from dink_blink import build_blink
+    build_blink(blend.parent)
 save_blend()
 log('PHYSIQUE DONE')

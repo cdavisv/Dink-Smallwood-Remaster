@@ -107,7 +107,7 @@ public:
 	UFUNCTION(BlueprintPure, Category="Dink|Physicality")
 	float GetConfidence() const { return HeroPhysicality.GetConfidence(); }
 	/** Names of the build shapes (morph targets) a hero mesh may carry; see FDinkHeroPhysicality::GetBuild. */
-	static const FName ScrawnyShape, BrawnyShape;
+	static const FName ScrawnyShape, BrawnyShape, BlinkShape;
 	/** True while the shown hero mesh carries both build shapes and they are being driven. */
 	UFUNCTION(BlueprintPure, Category="Dink|Physicality")
 	bool HasBuildShapes() const { return bBuildShapes; }
@@ -209,6 +209,8 @@ private:
 	FVector2f AppliedBuild = FVector2f(-1.f, -1.f);
 	TWeakObjectPtr<class USkeletalMesh> BuildMesh;
 	bool bBuildShapes = false;
+	bool bBlinkShape = false;
+	float BlinkClock = 0.f, AppliedBlink = 0.f;
 	float AppliedJumpConfidence = -1.f;
 	float AirSeconds = 0.f;
     float PreviousBodyYaw = 0.f;

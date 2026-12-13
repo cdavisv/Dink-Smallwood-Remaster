@@ -3,6 +3,7 @@
 // look-at limits and each character's gait style. Presentation only: none of this touches gameplay.
 #include "DinkTestHelpers.h"
 #include "DinkArtSubsystem.h"
+#include "DinkHeroPhysicality.h"
 #include "DinkBodyAnimInstance.h"
 #include "DinkFootPlacement.h"
 #include "DinkLandforms.h"
@@ -574,5 +575,130 @@ bool FDinkFootSupportTest::RunTest(const FString&)
 	Box(26);
 	TestTrue(TEXT("trace finds reachable step"), FDinkFootGround::Trace(World, Drawn, 20.f, Actor, Z, N));
 	TestEqual(TEXT("step above ramp wins"), Z, 26.f, .001f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkHeroBearingTest, "Dink.Animation.Hero.BearingAndRecovery", DINK_TEST_FLAGS)
+bool FDinkHeroBearingTest::RunTest(const FString&)
+{
+	DinkMotionRealismTest::FWorldFixture Fixture;
+	UWorld* World = Fixture.World;
+	UDinkArtSubsystem* Art = World->GetSubsystem<UDinkArtSubsystem>();
+	USkeletalMesh* Hero = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Dink/Photoreal/Characters/Dink/SK_Dink_Photoreal.SK_Dink_Photoreal"));
+	if (!TestNotNull(TEXT("art subsystem"), Art) || !TestNotNull(TEXT("game hero"), Hero)) return false;
+	TestTrue(TEXT("hero eyelids imported"), Hero->FindMorphTarget(TEXT("Face_Blink")) != nullptr);
+	for (float Rate : {30.f, 60.f, 120.f})
+	{
+		int32 Closures = 0;
+		float Last = 0.f;
+		for (int32 K = 0; K < FMath::RoundToInt(21.7f * Rate); ++K)
+		{
+			const float Lid = FDinkHeroPhysicality::BlinkAmount(K / Rate);
+			if (Lid >= .9f && Last < .9f) ++Closures;
+			if (!TestTrue(TEXT("eyelid stays in range"), Lid >= 0.f && Lid <= 1.f)) return false;
+			Last = Lid;
+		}
+		TestEqual(TEXT("six distinct blinks including a double blink"), Closures, 6);
+	}
+	AActor* Stage = World->SpawnActor<AActor>();
+	USkeletalMeshComponent* Mesh = NewObject<USkeletalMeshComponent>(Stage);
+	Stage->SetRootComponent(Mesh);
+	Mesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	Mesh->SetSkeletalMesh(Hero);
+	Mesh->RegisterComponent();
+	Mesh->SetComponentTickEnabled(false);
+	Mesh->SetAnimInstanceClass(UDinkBodyAnimInstance::StaticClass());
+	UDinkBodyAnimInstance* Body = Cast<UDinkBodyAnimInstance>(Mesh->GetAnimInstance());
+	if (!TestTrue(TEXT("live hero library"), Body && Body->Configure(Art->GetAnimationLibrary(), TEXT("Hero")) && Body->HasMannerisms())) return false;
+	const FReferenceSkeleton& Ref = Hero->GetRefSkeleton();
+	const int32 Head = Ref.FindBoneIndex(TEXT("head")), Pelvis = Ref.FindBoneIndex(TEXT("pelvis"));
+	const int32 Left = Ref.FindBoneIndex(TEXT("hand_l")), Right = Ref.FindBoneIndex(TEXT("hand_r"));
+	if (!TestTrue(TEXT("required joints"), Head >= 0 && Pelvis >= 0 && Left >= 0 && Right >= 0)) return false;
+	FTransform Rest = FTransform::Identity;
+	for (int32 K = Head; K != INDEX_NONE; K = Ref.GetParentIndex(K)) Rest = Rest * Ref.GetRefBonePose()[K];
+	const FVector Forward = Rest.GetRotation().UnrotateVector(FVector::YAxisVector);
+	auto Step = [&](float Dt, float Speed, float Confidence, bool bAir)
+	{
+		Mesh->SetWorldLocation(Mesh->GetComponentLocation() + FVector(0., Speed * Dt, 0.));
+		Body->SetMotion(Speed, bAir, Confidence);
+		Body->SetPosture(FVector4f(0, 0, 0, Art->GetAnimationPosture(TEXT("Hero"), Confidence).W));
+		Mesh->TickAnimation(Dt, false);
+		Mesh->RefreshBoneTransforms();
+	};
+	for (float Confidence : {0.f, 1.f})
+	{
+		for (float Speed : {0.f, 170.f, 600.f})
+		{
+			double MinSide = 1.e6, Ahead = 0., Pitch = 0., WorstPitch = 0., MinYaw = 180., MaxYaw = -180.;
+			constexpr int32 Samples = 240;
+			for (int32 K = -30; K < Samples; ++K)
+			{
+				Step(1.f / 60.f, Speed, Confidence, false);
+				if (K < 0) continue;
+				const auto& Pose = Mesh->GetComponentSpaceTransforms();
+				const FVector Waist = Pose[Pelvis].GetLocation();
+				const FVector Gaze = Pose[Head].GetRotation().RotateVector(Forward);
+				const double Elevation = FMath::RadiansToDegrees(FMath::Asin(Gaze.Z));
+				const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Gaze.X, Gaze.Y));
+				MinYaw = FMath::Min(MinYaw, Yaw);
+				MaxYaw = FMath::Max(MaxYaw, Yaw);
+				WorstPitch = FMath::Max(WorstPitch, FMath::Abs(Elevation));
+				Pitch += Elevation / Samples;
+				Ahead += (Pose[Head].GetLocation().Y - Waist.Y) / Samples;
+				MinSide = FMath::Min(MinSide, FMath::Min(Pose[Left].GetLocation().X - Waist.X, Waist.X - Pose[Right].GetLocation().X));
+			}
+			AddInfo(FString::Printf(TEXT("Bearing confidence %.0f speed %.0f: head ahead %.2f cm, pitch mean %.2f peak %.2f deg, yaw span %.2f deg, min wrist side %.2f cm"),
+				Confidence, Speed, Ahead, Pitch, WorstPitch, MaxYaw - MinYaw, MinSide));
+			TestTrue(TEXT("level eye line through locomotion"), FMath::Abs(Pitch) < 9. && WorstPitch < 17.);
+			TestTrue(TEXT("wrists stay on their own side of the trunk"), MinSide > (Speed == 0.f ? 17. : 8.));
+			if (Speed == 0.f) TestTrue(TEXT("idle glances without a continuous turn"), MaxYaw - MinYaw > 4. && MaxYaw - MinYaw < 38.);
+		}
+	}
+	for (float Rate : {30.f, 60.f, 120.f})
+	{
+		const float Dt = 1.f / Rate;
+		for (int32 K = 0; K < 20; ++K) Step(Dt, 0.f, 0.f, false);
+		if (!TestTrue(TEXT("takeoff"), Body->PlayAction(TEXT("Jump"), true, 1.f, .085f, .16f))) return false;
+		float LastTime = -1.f;
+		for (int32 K = 0; K < FMath::RoundToInt(.4f * Rate); ++K)
+		{
+			const float Vertical = 280.f - 1400.f * K * Dt;
+			Body->SetJumpVelocity(Vertical, 280.f);
+			Step(Dt, 0.f, 0.f, true);
+			const auto& Actions = Body->GetFrame().Actions;
+			if (Actions.Num())
+			{
+				TestTrue(TEXT("jump samples progress through the apex"), Actions[0].Confident.Time >= LastTime);
+				LastTime = Actions[0].Confident.Time;
+				TestTrue(TEXT("natural motion leads the hop"), Actions[0].Confident.Weight >= .8f);
+			}
+		}
+		TestTrue(TEXT("takeoff and descent both sampled"), LastTime > .25f);
+		if (!TestTrue(TEXT("stagger"), Body->PlayAction(TEXT("Botch_Stagger"), false, 1.f, .09f, .29f))) return false;
+		for (int32 K = 0; K < FMath::RoundToInt(1.5f * Rate); ++K)
+		{
+			Step(Dt, K * Dt > .3f ? 170.f : 0.f, 0.f, false);
+			if (K * Dt > .35f && Body->GetFrame().Actions.Num())
+			{
+				const auto& Action = Body->GetFrame().Actions[0];
+				if (!TestTrue(TEXT("walking keeps its feet during recovery"), Action.LowerBodyWeight == 0.f && Action.ArmWeight < 1.f)) return false;
+			}
+		}
+		TestTrue(TEXT("clean return to locomotion"), !Body->IsActionActive() && Body->GetFrame().Manner.Free > .99f);
+	}
+	// Jumping off an edge should settle back to the same fall loop as walking off it.
+	for (int32 K = 0; K < 12; ++K) Step(1.f / 60.f, 600.f, 1.f, true);
+	if (!TestEqual(TEXT("single fall at full confidence"), Body->GetFrame().Base.Num(), 1)) return false;
+	const auto FallSequence = Body->GetFrame().Base[0].Sequence;
+	for (int32 K = 0; K < 12; ++K) Step(1.f / 60.f, 600.f, 1.f, false);
+	if (!TestTrue(TEXT("running jump"), Body->PlayAction(TEXT("Jump"), true))) return false;
+	for (int32 K = 0; K < 42; ++K)
+	{
+		Body->SetJumpVelocity(340.f - 1421.f * K / 60.f, 340.f);
+		Step(1.f / 60.f, 600.f, 1.f, true);
+		if (K >= 10) TestEqual(TEXT("no midair running stride"), Body->GetFrame().Manner.MoveAlpha, 0.f);
+	}
+	const auto& Drop = Body->GetFrame();
+	TestTrue(TEXT("long descent back to free fall"), Drop.Actions.IsEmpty() && Drop.Base.Num() == 1 && Drop.Base[0].Sequence == FallSequence);
 	return true;
 }

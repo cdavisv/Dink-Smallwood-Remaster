@@ -142,6 +142,7 @@ bool UDinkBodyAnimInstance::Configure(const TMap<FName, FDinkBodyClip>& Library,
 	RunArms = bMannerisms && Wings ? *Wings : FDinkBodyClip();
 	StopActions();
 	Phase = IdleTime = FallTime = AirAlpha = 0.f;
+	BreathPhase = Effort = TurnLead = LastFacing = 0.f;
 	CatchTime = 1.e9f;
 	return true;
 }
@@ -156,7 +157,8 @@ float FDinkMannerMaths::GaitRoll(float Phase, float Timid, float MoveAlpha, floa
 FVector2f FDinkMannerMaths::ArmSwingDamping(float Timid, float MoveAlpha, float RunAlpha)
 {
 	const float W = FMath::Clamp(Timid, 0.f, 1.f) * FMath::Clamp(MoveAlpha, 0.f, 1.f) * (1.f - .65f * FMath::Clamp(RunAlpha, 0.f, 1.f));
-	return FVector2f(.6f, .3f) * W;
+	// Retain the counter-swing of the opposite arm even at level one.
+	return FVector2f(.19f, .12f) * W;
 }
 
 float FDinkMannerMaths::CatchCadence(float Seconds)
@@ -205,9 +207,19 @@ bool UDinkBodyAnimInstance::PlayAction(FName Name, bool bFullBody, float Scale, 
 	S.bFullBody = bFullBody;
 	S.bHold = bHoldLastFrame;
 	S.PostureShare = FDinkMannerMaths::PostureShareFor(Name);
+	S.bBalance = Name == TEXT("Botch_Stagger") || Name == TEXT("Trip_Walk") || Name == TEXT("Trip_Run") || Name == TEXT("Stumble");
 	S.bActive = true;
 	ActionName = Name;
 	return true;
+}
+
+void UDinkBodyAnimInstance::SetJumpVelocity(float VerticalCmS, float LaunchCmS)
+{
+	if (ActionName != TEXT("Jump") || !Slots[0].bActive || !FMath::IsFinite(VerticalCmS) || !FMath::IsFinite(LaunchCmS) || LaunchCmS <= 0.f) return;
+	// A held jump can linger on the way up. Do not pedal the legs or replay the takeoff.
+	FSlot& Jump = Slots[0];
+	Jump.bJump = true;
+	Jump.Flight = FMath::Max(Jump.Flight, FMath::Clamp(.5f - .5f * VerticalCmS / LaunchCmS, 0.f, 1.4f));
 }
 
 void UDinkBodyAnimInstance::StopActions()
@@ -322,7 +334,13 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	const bool bFallReady = Fall.IsValid();
 	AirAlpha = bFallReady ? FMath::FInterpConstantTo(AirAlpha, bAirborne ? 1.f : 0.f, Dt, bAirborne ? 9.f : 7.f) : 0.f;
 	FallTime = AirAlpha > 0.f ? FallTime + Dt : 0.f;
+	// Reach down into a neutral stance, never a running stride in midair. Keep that
+	// extension through contact as the jump fades. If he has passed takeoff height
+	// without landing (e.g. a ledge), release smoothly back into the falling loop.
+	const FSlot& Hop = Slots[0].bJump ? Slots[0] : Slots[1];
 	const float Ground = 1.f - AirAlpha;
+	const float Reach = Hop.bJump ? AirAlpha * Hop.Fade * .65f * FMath::SmoothStep(.60f, 1.f, Hop.Flight)
+		* (1.f - FMath::SmoothStep(1.f, 1.4f, Hop.Flight)) : 0.f;
 	auto Add = [this](const FDinkBodyClip& Clip, float Time, float Weight)
 	{
 		if (Weight > .0005f) Frame.Base.Add({Clip.Sequence, Time, Weight});
@@ -334,9 +352,9 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		Add(Pair.Timid, bPhase ? Pair.Timid.TimeAtPhase(Cycle) : FMath::Fmod(Cycle, Pair.Timid.Duration), bSame ? Weight : Weight * (1.f - C));
 		if (!bSame) Add(Pair.Confident, bPhase ? Pair.Confident.TimeAtPhase(Cycle) : FMath::Fmod(Cycle, Pair.Confident.Duration), Weight * C);
 	};
-	AddPair(Idle, IdleTime, IdleWeight * Ground, false);
+	AddPair(Idle, IdleTime, IdleWeight * Ground + Reach, false);
 	for (int32 i = 0; i < Gaits.Num(); ++i) AddPair(Gaits[i], Phase, Weights[i] * Ground, true);
-	if (bFallReady) AddPair(Fall, FallTime, AirAlpha, false);
+	if (bFallReady) AddPair(Fall, FallTime, AirAlpha - Reach, false);
 
 	float ActionShare = 0.f, PostureKeep = 1.f;
 	for (FSlot& S : Slots)
@@ -353,6 +371,18 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		A.Timid = {S.Clips.Timid.Sequence, FMath::Min(S.Time, S.Clips.Timid.Duration), 1.f - C};
 		A.Confident = {S.Clips.Confident.Sequence, FMath::Min(S.Time, S.Clips.Confident.Duration), C};
 		A.Weight = FMath::Min(In, Out) * S.Scale * S.Fade;
+		if (S.bJump)
+		{
+			// Sample both performances at corresponding phases. The natural jump drives
+			// the motion, with a little of the novice's loose balance in his first hops.
+			const float ClipPhase = .035f + .74f * FMath::Min(1.f, S.Flight);
+			A.Timid.Time = S.Clips.Timid.Duration * ClipPhase;
+			A.Confident.Time = S.Clips.Confident.Duration * ClipPhase;
+			A.Timid.Weight = .16f * (1.f - C);
+			A.Confident.Weight = 1.f - A.Timid.Weight;
+			A.Weight *= 1.f - FMath::SmoothStep(.55f, 1.f, S.Flight);
+		}
+		if (S.bBalance) A.ArmWeight = .68f;
 		A.LowerBodyWeight = S.bFullBody ? 1.f : 1.f - MoveAlpha;
 		if (A.Weight > .0005f) Frame.Actions.Add(A);
 		ActionShare = FMath::Max(ActionShare, A.Weight);
@@ -372,8 +402,24 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		M.Confidence = C;
 		M.PostureWeight = PostureKeep * MannerScale;
 		M.Phase = Phase;
-		M.MoveAlpha = MoveAlpha * Ground;
-		M.RunAlpha = FMath::Clamp((Speed - 250.f) / 300.f, 0.f, 1.f);
+		// Use the pose actually being drawn, including the ease into and out of a stop.
+		M.MoveAlpha = (1.f - IdleWeight) * Ground;
+		M.RunAlpha = Weights.Num() > 1 ? Weights.Last() / FMath::Max(1.f - IdleWeight, .001f) : 0.f;
+		M.Free = (1.f - ActionShare) * (1.f - AirAlpha) * MannerScale;
+		// Breath speeds up with exertion and settles slowly after running. Use elapsed time,
+		// independent of the foot cycle, so freezing the walk never freezes the upper body.
+		const float Demand = FMath::Clamp(Speed / 600.f, 0.f, 1.f);
+		Effort = FMath::Lerp(Effort, Demand, 1.f - FMath::Exp(-Dt * (Demand > Effort ? 1.6f : .48f)));
+		BreathPhase = FMath::Fmod(BreathPhase + Dt * (1.51f + 1.31f * Effort), 2.f * UE_PI);
+		M.Breath = (FMath::Sin(BreathPhase) - .14f * FMath::Sin(2.f * BreathPhase)) * (1.f + .38f * Effort);
+		M.Shift = IdleWeight * FMath::Sin(.84f * IdleTime + .3f * FMath::Sin(1.29f * IdleTime));
+		// Brief looks with rests between them. Avoid a continuous clockwork pan.
+		const float T = FMath::Fmod(IdleTime, 14.7f);
+		auto Glance = [T](float Start, float Hold)
+		{
+			return FMath::SmoothStep(Start, Start + .42f, T) * (1.f - FMath::SmoothStep(Start + Hold, Start + Hold + .64f, T));
+		};
+		M.Glance = IdleWeight * (13.f * Glance(2.1f, 1.f) - 9.f * Glance(8.4f, .75f));
 		M.Gait = (1.f - C) * (1.f - ActionShare) * MannerScale;
 		if (M.Gait * M.MoveAlpha > .001f) M.ArmRest = {Idle.Timid.Sequence, FMath::Fmod(IdleTime, Idle.Timid.Duration), 1.f};
 	}
@@ -389,6 +435,19 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		Frame.Posture.W *= LastArmScale;
 	}
 	UpdateLegInput(Dt);
+	if (bMannerisms)
+	{
+		const float Facing = YawOf(Frame.Legs.ComponentToWorld.GetRotation().RotateVector(FVector::YAxisVector));
+		const float Change = FMath::FindDeltaAngleDegrees(LastFacing, Facing);
+		if (Frame.Legs.bTeleport || FMath::Abs(Change) > 75.f) TurnLead = 0.f;
+		else if (Dt > SMALL_NUMBER)
+		{
+			const float Target = FMath::Clamp(Change * .055f / Dt, -14.f, 14.f);
+			TurnLead = FMath::Lerp(TurnLead, Target, 1.f - FMath::Exp(-Dt * 10.f));
+		}
+		LastFacing = Facing;
+		Frame.Manner.Turn = TurnLead;
+	}
 	PublishFrame();
 }
 
@@ -515,6 +574,16 @@ void FDinkBodyAnimProxy::BuildAdditives(FPoseContext& Output)
 		const FQuat Reference = Bones.GetRefPoseTransform(Bone).GetRotation().Inverse();
 		FAdditive A{Bone.GetInt(), (Reference * Timid[Bone].GetRotation()).GetNormalized(), (Reference * Confident[Bone].GetRotation()).GetNormalized(),
 			M.RunArms ? (Reference * Wings[Bone].GetRotation()).GetNormalized() : FQuat::Identity};
+		// The source pose cumulatively bends the spine, neck and head by 44 degrees.
+		// Preserve the difference in bearing without folding the neck or double-twisting
+		// the shoulders, elbows and wrists on top of a motion-captured arm swing.
+		const FString Name = Bones.GetReferenceSkeleton().GetBoneName(Bones.MakeMeshPoseIndex(Bone).GetInt()).ToString();
+		const bool bHead = Name == TEXT("head") || Name.StartsWith(TEXT("neck_"));
+		const bool bArm = Name.StartsWith(TEXT("upperarm")) || Name.StartsWith(TEXT("lowerarm")) || Name.StartsWith(TEXT("hand_"));
+		const float Share = bHead ? .08f : bArm ? .08f : Name.StartsWith(TEXT("clavicle_")) ? .22f : Name.StartsWith(TEXT("spine_")) ? .27f : 1.f;
+		A.Timid = FQuat::Slerp(FQuat::Identity, A.Timid, Share);
+		A.Confident = FQuat::Slerp(FQuat::Identity, A.Confident, Share);
+		A.RunArms = FQuat::Slerp(FQuat::Identity, A.RunArms, bHead ? .20f : .08f);
 		const double Smallest = FMath::DegreesToRadians(.05);
 		if (A.Timid.GetAngle() > Smallest || A.Confident.GetAngle() > Smallest || A.RunArms.GetAngle() > Smallest) Additives.Add(A);
 	}
@@ -555,6 +624,7 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 		ArmBonesL.Reset(); ArmBonesR.Reset();
 		ChestBone = HeadBone = ClavicleL = ClavicleR = UpperArmL = UpperArmR = INDEX_NONE;
 		PelvisBone = NeckBone = Spine3Bone = INDEX_NONE;
+		Wrist[0] = Wrist[1] = INDEX_NONE;
 		for (int32 S = 0; S < 2; ++S) { Thigh[S] = Calf[S] = Foot[S] = INDEX_NONE; GripBones[S].Reset(); CarryBones[S].Reset(); }
 		const FReferenceSkeleton& Reference = Bones.GetReferenceSkeleton();
 		for (FCompactPoseBoneIndex Bone(0); Bone.GetInt() < NumBones; ++Bone)
@@ -564,7 +634,16 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 				Name.StartsWith(TEXT("calf")) || Name.StartsWith(TEXT("foot")) || Name.StartsWith(TEXT("ball")) || Name.StartsWith(TEXT("ik_foot"));
 			if (Name == TEXT("spine_01") || Name == TEXT("spine_03")) LeanBones.Add(Bone.GetInt());
 			if (Name == TEXT("spine_04")) ChestBone = Bone.GetInt();
-			if (Name == TEXT("head")) HeadBone = Bone.GetInt();
+			if (Name == TEXT("head"))
+			{
+				HeadBone = Bone.GetInt();
+				FTransform Ref = FTransform::Identity;
+				for (FCompactPoseBoneIndex B = Bone; B.GetInt() != INDEX_NONE; B = Out.GetParentBoneIndex(B))
+					Ref = Ref * Bones.GetRefPoseTransform(B);
+				HeadForward = Ref.GetRotation().UnrotateVector(FVector::YAxisVector);
+			}
+			if (Name == TEXT("hand_l")) Wrist[0] = Bone.GetInt();
+			if (Name == TEXT("hand_r")) Wrist[1] = Bone.GetInt();
 			if (Name == TEXT("clavicle_l")) ClavicleL = Bone.GetInt();
 			if (Name == TEXT("clavicle_r")) ClavicleR = Bone.GetInt();
 			if (Name == TEXT("upperarm_l")) UpperArmL = Bone.GetInt();
@@ -625,8 +704,10 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 		MaskSerial = Bones.GetSerialNumber();
 		bMaskReady = true;
 	}
-	for (const FDinkBodyActionFrame& Action : Frame.Actions)
+	// Slots are newest first. Lay the fading pose underneath the incoming action.
+	for (int32 I = Frame.Actions.Num() - 1; I >= 0; --I)
 	{
+		const FDinkBodyActionFrame& Action = Frame.Actions[I];
 		if (!Action.Timid.Sequence || !Action.Confident.Sequence) continue;
 		FCompactPose Timid, Confident;
 		const bool bBoth = Action.Timid.Sequence != Action.Confident.Sequence && Action.Timid.Weight > .001f && Action.Confident.Weight > .001f;
@@ -634,7 +715,9 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 		if (bBoth) Sample(Action.Confident, Output, Confident);
 		for (FCompactPoseBoneIndex Bone(0); Bone.GetInt() < NumBones; ++Bone)
 		{
-			const float W = Action.Weight * (LowerBody[Bone.GetInt()] ? Action.LowerBodyWeight : 1.f);
+			float W = Action.Weight * (LowerBody[Bone.GetInt()] ? Action.LowerBodyWeight : 1.f);
+			if (Action.ArmWeight < 1.f && (CarryBones[0].Contains(Bone.GetInt()) || CarryBones[1].Contains(Bone.GetInt()) ||
+				Bone.GetInt() == ClavicleL || Bone.GetInt() == ClavicleR)) W *= Action.ArmWeight;
 			if (W <= .0005f) continue;
 			FTransform Pose = Timid[Bone];
 			if (bBoth) { Pose.Blend(Timid[Bone], Confident[Bone], Action.Confident.Weight); }
@@ -685,14 +768,22 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 		if (CachedTimid != M.PostureTimid || CachedConfident != M.PostureConfident || CachedRunArms != M.RunArms || AdditiveSerial != Bones.GetSerialNumber())
 			BuildAdditives(Output);
 		const float GaitShown = M.Gait * M.MoveAlpha;
-		// Arms that hang instead of swinging: pulled towards the standing pose, the left more than the right.
+		// Retain a little left/right asymmetry. A hand on a grip stays in the carry pose.
 		if (GaitShown > .001f && M.ArmRest.Sequence)
 		{
 			const FVector2f Damping = FDinkMannerMaths::ArmSwingDamping(M.Gait, M.MoveAlpha, M.RunAlpha);
 			FCompactPose Rest;
 			Sample(M.ArmRest, Output, Rest);
-			for (const int32 Index : ArmBonesL) { FCompactPoseBoneIndex B(Index); Out[B].SetRotation(FQuat::Slerp(Out[B].GetRotation(), Rest[B].GetRotation(), Damping.X)); }
-			for (const int32 Index : ArmBonesR) { FCompactPoseBoneIndex B(Index); Out[B].SetRotation(FQuat::Slerp(Out[B].GetRotation(), Rest[B].GetRotation(), Damping.Y)); }
+			for (const int32 Index : ArmBonesL)
+			{
+				FCompactPoseBoneIndex B(Index);
+				Out[B].SetRotation(FQuat::Slerp(Out[B].GetRotation(), Rest[B].GetRotation(), Damping.X * (1.f - Frame.Grip[0].Weight)));
+			}
+			for (const int32 Index : ArmBonesR)
+			{
+				FCompactPoseBoneIndex B(Index);
+				Out[B].SetRotation(FQuat::Slerp(Out[B].GetRotation(), Rest[B].GetRotation(), Damping.Y * (1.f - Frame.Grip[1].Weight)));
+			}
 		}
 		const float Wings = M.Gait * M.MoveAlpha * M.RunAlpha;
 		for (const FAdditive& A : Additives)
@@ -706,10 +797,10 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 		{
 			// The trunk rocks over each step, unevenly; the head rolls against it and nods at a run.
 			const float Roll = FDinkMannerMaths::GaitRoll(M.Phase, M.Gait, M.MoveAlpha, M.RunAlpha);
-			Lean.Y += Roll;
+			Lean.Y += .64f * Roll;
 			const float A = 2.f * UE_PI * M.Phase;
-			RotateInMeshSpace(Out, HeadBone, FQuat(FVector::YAxisVector, FMath::DegreesToRadians(-.5f * Roll + 3.f * Wings * FMath::Sin(A + .9f))) *
-				FQuat(FVector::XAxisVector, FMath::DegreesToRadians(2.5f * Wings * FMath::Cos(2.f * A))));
+			RotateInMeshSpace(Out, HeadBone, FQuat(FVector::YAxisVector, FMath::DegreesToRadians(-.42f * Roll + 1.f * Wings * FMath::Sin(A + .9f))) *
+				FQuat(FVector::XAxisVector, FMath::DegreesToRadians(.9f * Wings * FMath::Cos(2.f * A))));
 		}
 	}
 	if (!Frame.Posture.IsNearlyZero3(.01f) || FMath::Abs(Frame.Posture.W) > .01f)
@@ -729,6 +820,8 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 			RotateInMeshSpace(Out, Index, Tilt(FVector::UpVector, Lean.X / LeanBones.Num(), Lean.Y / LeanBones.Num(), FVector::YAxisVector, FVector::XAxisVector));
 	}
 	const float LegShare = Frame.Legs.bEnabled ? LyingLegShare(Out) : 0.f;
+	if (Frame.Legs.bEnabled && LegShare > .01f) ApplyChestSwing(Out);
+	if (Frame.Manner.IsActive()) BalanceHero(Out);
 	if (Frame.Legs.bEnabled && LegShare > .01f)
 	{
 		// While the pose lies or kneels the leg layer gives way (LyingLegShare): its bones go back towards the clip's.
@@ -740,7 +833,6 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 				for (const int32 Index : {Thigh[S], Calf[S], Foot[S]})
 					if (Index != INDEX_NONE) Clip.Emplace(Index, Out[FCompactPoseBoneIndex(Index)]);
 		}
-		ApplyChestSwing(Out);
 		ApplyLegs(Out);
 		for (const TPair<int32, FTransform>& Pair : Clip)
 		{
@@ -770,6 +862,70 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 	}
 	FDinkSecondaryMotion::ApplyToPose(GetSkelMeshComponent(), Out);
 	return true;
+}
+
+void FDinkBodyAnimProxy::BalanceHero(FCompactPose& Out)
+{
+	const FDinkBodyMannerFrame& M = Frame.Manner;
+	if (M.Free <= .001f || PelvisBone == INDEX_NONE) return;
+	const float Rest = 1.f - M.MoveAlpha;
+	const float Inhale = M.Free * M.Breath * (.45f + .55f * Rest);
+	// A small shift of weight over planted feet. The ribcage expands before the
+	// shoulders rise. Keep the authored leg contact, action poses and weapon hand.
+	RotateInMeshSpace(Out, Spine3Bone, FQuat(FVector::YAxisVector, FMath::DegreesToRadians(1.2f * M.Free * M.Shift)));
+	RotateInMeshSpace(Out, ChestBone, FQuat(FVector::XAxisVector, FMath::DegreesToRadians(.95f * Inhale)));
+	RotateInMeshSpace(Out, ClavicleL, FQuat(FVector::YAxisVector, FMath::DegreesToRadians(-1.1f * Inhale)));
+	RotateInMeshSpace(Out, ClavicleR, FQuat(FVector::YAxisVector, FMath::DegreesToRadians(1.1f * Inhale)));
+
+	// The captured stance is asymmetric. When layered over the narrower hero, a wrist
+	// can fall behind the hip or even cross the spine during a jog. Guide the whole
+	// arm from the shoulder, never move a joint or stretch an arm to reach a point.
+	const FVector Waist = ComponentSpace(Out, PelvisBone).GetLocation();
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const int32 Arm = Side == 0 ? UpperArmL : UpperArmR;
+		const float Share = M.Free * (1.f - Frame.Grip[Side].Weight);
+		if (Share < .001f || Arm == INDEX_NONE || Wrist[Side] == INDEX_NONE) continue;
+		const FVector Shoulder = ComponentSpace(Out, Arm).GetLocation();
+		const FVector Hand = ComponentSpace(Out, Wrist[Side]).GetLocation();
+		const FVector Reach = Hand - Shoulder;
+		// As the hand clears the torso in a swing it can pass closer to the midline.
+		// Preserve the shoulder-to-wrist radius. Simply pushing X then normalizing
+		// pulls a bent arm back through the hip, particularly in the confident run.
+		const double Sign = Side == 0 ? 1. : -1.;
+		const double Forward = Hand.Y - Waist.Y;
+		const double MinSide = FMath::Lerp(22., 13., M.MoveAlpha * FMath::SmoothStep(14., 32., Forward));
+		const double Radius = Reach.Size();
+		if (Radius < 1.) continue;
+		FVector Aim = Reach;
+		Aim.Y += Rest * FMath::Clamp((3. - Forward) * .65, -6., 12.);
+		Aim = Aim.GetSafeNormal() * Radius;
+		const double Limit = FMath::Clamp(MinSide - (Shoulder.X - Waist.X) * Sign, -.85 * Radius, .85 * Radius);
+		if (Aim.X * Sign < Limit)
+		{
+			const double Sagittal = FMath::Sqrt(FMath::Square(Aim.Y) + FMath::Square(Aim.Z));
+			if (Sagittal < .001) continue;
+			Aim *= FMath::Sqrt(Radius * Radius - Limit * Limit) / Sagittal;
+			Aim.X = Sign * Limit;
+		}
+		const FQuat Guide = FQuat::FindBetweenNormals(Reach.GetSafeNormal(), Aim.GetSafeNormal());
+		RotateInMeshSpace(Out, Arm, FQuat::Slerp(FQuat::Identity, Guide, Share));
+	}
+
+	if (HeadBone == INDEX_NONE || NeckBone == INDEX_NONE) return;
+	// Stabilize the eye line against the chest's forward pitch. Read the posed head
+	// relative to its bind pose, independent of the skeleton's local bone axes.
+	const FVector View = ComponentSpace(Out, HeadBone).GetRotation().RotateVector(HeadForward);
+	const float Pitch = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(float(View.Z), -1.f, 1.f)));
+	const float Neutral = FMath::Lerp(-1.7f, -.5f, M.Confidence) - 1.25f * M.RunAlpha;
+	const float Lift = FMath::Clamp((Neutral - Pitch) * .9f, -14.f, 25.f);
+	// Look-at applies a relative rotation on top of this neutral pitch. Suppress only
+	// the voluntary glances while aiming so an explicit target keeps the same limits.
+	const float Spontaneous = 1.f - Frame.Look.Weight;
+	const FQuat Gaze = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians((M.Turn + M.Glance) * Spontaneous)) *
+		FQuat(FVector::XAxisVector, FMath::DegreesToRadians(Lift + .7f * M.Breath * Spontaneous));
+	RotateInMeshSpace(Out, NeckBone, FQuat::Slerp(FQuat::Identity, Gaze, M.Free * .55f));
+	RotateInMeshSpace(Out, HeadBone, FQuat::Slerp(FQuat::Identity, Gaze, M.Free * .45f));
 }
 
 float FDinkBodyAnimProxy::LyingLegShare(const FCompactPose& Pose) const
