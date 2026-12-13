@@ -142,7 +142,8 @@ bool UDinkBodyAnimInstance::Configure(const TMap<FName, FDinkBodyClip>& Library,
 	RunArms = bMannerisms && Wings ? *Wings : FDinkBodyClip();
 	StopActions();
 	Phase = IdleTime = FallTime = AirAlpha = 0.f;
-	BreathPhase = Effort = TurnLead = LastFacing = 0.f;
+	BreathPhase = Effort = TurnLead = LastFacing = DescentReach = TrailingSpeed = 0.f;
+	PendingImpact = -1.f;
 	CatchTime = 1.e9f;
 	return true;
 }
@@ -163,9 +164,19 @@ FVector2f FDinkMannerMaths::ArmSwingDamping(float Timid, float MoveAlpha, float 
 
 float FDinkMannerMaths::CatchCadence(float Seconds)
 {
-	if (Seconds < 0.f || Seconds >= CatchSeconds) return 1.f;
-	if (Seconds < CatchHang) return CatchHangRate;
-	return 1.f + (1.f - CatchHangRate) * CatchHang / (CatchSeconds - CatchHang);
+	if (Seconds <= 0.f || Seconds >= CatchSeconds) return 1.f;
+	const float Recovery = CatchSeconds - CatchHang;
+	// Match the areas of the two half-sines. Cadence is continuous at both ends and at release.
+	const float Loss = 1.f - CatchHangRate;
+	if (Seconds < CatchHang) return 1.f - Loss * FMath::Sin(UE_PI * Seconds / CatchHang);
+	return 1.f + Loss * CatchHang / Recovery * FMath::Sin(UE_PI * (Seconds - CatchHang) / Recovery);
+}
+
+float FDinkMannerMaths::CatchDelay(float Seconds)
+{
+	if (Seconds <= 0.f || Seconds >= CatchSeconds) return 0.f;
+	const float Fraction = Seconds < CatchHang ? Seconds / CatchHang : (CatchSeconds - Seconds) / (CatchSeconds - CatchHang);
+	return (1.f - CatchHangRate) * CatchHang / UE_PI * (1.f - FMath::Cos(UE_PI * Fraction));
 }
 
 float FDinkMannerMaths::PostureShareFor(FName Action)
@@ -322,9 +333,12 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	Frame.Legs.CadenceWarp = CadenceWarpApplied;
 	BlendedStride = CyclesPerSecond > 0.f ? Speed / CyclesPerSecond : 0.f;
 	// A toe catch holds the step back and then hurries two: the same ground covered in the end.
-	const float Catch = FDinkMannerMaths::CatchCadence(CatchTime);
-	CatchTime = FMath::Min(CatchTime + Dt, 1.e9f);
-	Phase = FMath::Fmod(Phase + CyclesPerSecond * Catch * Dt, 12.f); // whole cycles of clips holding 1, 2, 3 or 4
+	// Integrate across the frame, even if it straddles the release. A jump cancels
+	// the remaining catch so it cannot speed up the next landing.
+	if (bAirborne) CatchTime = FDinkMannerMaths::CatchSeconds;
+	const float Advance = Dt + FDinkMannerMaths::CatchDelay(CatchTime) - FDinkMannerMaths::CatchDelay(CatchTime + Dt);
+	CatchTime = FMath::Min(CatchTime + Dt, FDinkMannerMaths::CatchSeconds);
+	Phase = FMath::Fmod(Phase + CyclesPerSecond * Advance, 12.f); // whole cycles of clips holding 1, 2, 3 or 4
 	IdleTime += Dt;
 	Frame.Legs.Style = Style;
 	// Like the stride, the uneven pair of steps is a walk's: at a run's 3.5 m cycle it pushed a foot 6 cm past the leg's reach.
@@ -337,10 +351,17 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	// Reach down into a neutral stance, never a running stride in midair. Keep that
 	// extension through contact as the jump fades. If he has passed takeoff height
 	// without landing (e.g. a ledge), release smoothly back into the falling loop.
-	const FSlot& Hop = Slots[0].bJump ? Slots[0] : Slots[1];
+	// Keep the last reach through contact independently of the outgoing action slot.
+	// Otherwise its shorter crossfade pulls the knees back into the fall pose on landing.
+	if (bAirborne)
+	{
+		const FSlot& Hop = Slots[0].bJump ? Slots[0] : Slots[1];
+		DescentReach = Hop.bJump ? Hop.Fade * .65f * FMath::SmoothStep(.60f, 1.f, Hop.Flight)
+			* (1.f - FMath::SmoothStep(1.f, 1.4f, Hop.Flight)) : 0.f;
+	}
+	else if (AirAlpha <= 0.f) DescentReach = 0.f;
 	const float Ground = 1.f - AirAlpha;
-	const float Reach = Hop.bJump ? AirAlpha * Hop.Fade * .65f * FMath::SmoothStep(.60f, 1.f, Hop.Flight)
-		* (1.f - FMath::SmoothStep(1.f, 1.4f, Hop.Flight)) : 0.f;
+	const float Reach = AirAlpha * DescentReach;
 	auto Add = [this](const FDinkBodyClip& Clip, float Time, float Weight)
 	{
 		if (Weight > .0005f) Frame.Base.Add({Clip.Sequence, Time, Weight});
@@ -447,6 +468,11 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		}
 		LastFacing = Facing;
 		Frame.Manner.Turn = TurnLead;
+		// Hands trail the accelerating trunk and swing past the hips during braking.
+		// Reset on discontinuities rather than carrying a stop impulse across a warp.
+		if (Frame.Legs.bTeleport || bAirborne || ActionShare > .5f) TrailingSpeed = Speed;
+		TrailingSpeed = FMath::Lerp(TrailingSpeed, Speed, 1.f - FMath::Exp(-Dt / .13f));
+		Frame.Manner.ArmLag = FMath::Clamp((TrailingSpeed - Speed) * .032f, -5.f, 8.f);
 	}
 	PublishFrame();
 }
@@ -491,23 +517,32 @@ void UDinkBodyAnimInstance::UpdateLegInput(float Dt)
 	L.MoveAlpha = MoveAlpha;
 	L.bStanding = Speed < 15.f;
 	L.bAirborne = bAirborne || AirAlpha > .5f;
-	// A landing sinks the hips into the knees for a moment, deeper the longer the fall (the Land clip carries the
+	// A landing sinks the hips into the knees for a moment, scaled by the impact speed (the Land clip carries the
 	// standing crouch; moving, the legs keep running and only this absorbs it).
 	if (L.bTeleport)
 	{
 		AirTime = LandAmplitude = 0.f;
 		bWasAirborne = false;
 	}
-	if (bAirborne) AirTime += Dt;
+	if (bAirborne)
+	{
+		AirTime += Dt;
+		LandAmplitude = 0.f;
+	}
 	if (bWasAirborne && !bAirborne)
 	{
-		LandAmplitude = FMath::Clamp((AirTime - .2f) / .6f, 0.f, 1.f) * 8.f * FMath::Lerp(.35f, 1.f, MoveAlpha) * FMath::Lerp(1.2f, .85f, Confidence);
+		// A short hard drop and a held hop can have the same air time. Prefer the actual
+		// impact. Scripted bodies without a movement component retain their duration estimate.
+		const float Load = PendingImpact >= 0.f ? PendingImpact : FMath::Clamp((AirTime - .2f) / .6f, 0.f, 1.f);
+		LandAmplitude = Load * 8.f * FMath::Lerp(.35f, 1.f, MoveAlpha) * FMath::Lerp(1.2f, .85f, Confidence);
 		LandTime = 0.f;
 	}
-	if (!bAirborne) AirTime = 0.f;
+	if (!bAirborne) { AirTime = 0.f; PendingImpact = -1.f; }
 	bWasAirborne = bAirborne;
 	LandTime += Dt;
-	L.LandingDip = LandTime < .07f ? LandAmplitude * FMath::SmoothStep(0.f, 1.f, LandTime / .07f) : LandAmplitude * FMath::Exp(-(LandTime - .07f) / .16f);
+	// Ease into the bottom of the crouch with zero velocity, then settle without a sudden reversal.
+	const float Release = FMath::Max(0.f, LandTime - .075f) / .085f;
+	L.LandingDip = LandAmplitude * FMath::SmoothStep(0.f, .075f, LandTime) * (1.f + Release) * FMath::Exp(-Release);
 	// The visible ground under each foot, where it was drawn last frame.
 	// Off screen or hidden, nobody sees the feet: keep the last ground and spend no traces.
 	const bool bSeen = Mesh->WasRecentlyRendered(.25f) && !(Mesh->GetOwner() && Mesh->GetOwner()->IsHidden());
@@ -869,6 +904,10 @@ void FDinkBodyAnimProxy::BalanceHero(FCompactPose& Out)
 	const FDinkBodyMannerFrame& M = Frame.Manner;
 	if (M.Free <= .001f || PelvisBone == INDEX_NONE) return;
 	const float Rest = 1.f - M.MoveAlpha;
+	// Distribute a change in heading between chest and neck. The total turn stays
+	// bounded by TurnLead, and an explicit look target retains control.
+	const float TorsoTurn = .32f * M.Turn * (1.f - Frame.Look.Weight);
+	RotateInMeshSpace(Out, Spine3Bone, FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(M.Free * TorsoTurn)));
 	const float Inhale = M.Free * M.Breath * (.45f + .55f * Rest);
 	// A small shift of weight over planted feet. The ribcage expands before the
 	// shoulders rise. Keep the authored leg contact, action poses and weapon hand.
@@ -898,7 +937,7 @@ void FDinkBodyAnimProxy::BalanceHero(FCompactPose& Out)
 		const double Radius = Reach.Size();
 		if (Radius < 1.) continue;
 		FVector Aim = Reach;
-		Aim.Y += Rest * FMath::Clamp((3. - Forward) * .65, -6., 12.);
+		Aim.Y += M.ArmLag + Rest * FMath::Clamp((3. - Forward) * .65, -6., 12.);
 		Aim = Aim.GetSafeNormal() * Radius;
 		const double Limit = FMath::Clamp(MinSide - (Shoulder.X - Waist.X) * Sign, -.85 * Radius, .85 * Radius);
 		if (Aim.X * Sign < Limit)
@@ -922,7 +961,7 @@ void FDinkBodyAnimProxy::BalanceHero(FCompactPose& Out)
 	// Look-at applies a relative rotation on top of this neutral pitch. Suppress only
 	// the voluntary glances while aiming so an explicit target keeps the same limits.
 	const float Spontaneous = 1.f - Frame.Look.Weight;
-	const FQuat Gaze = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians((M.Turn + M.Glance) * Spontaneous)) *
+	const FQuat Gaze = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians((M.Turn + M.Glance) * Spontaneous - TorsoTurn)) *
 		FQuat(FVector::XAxisVector, FMath::DegreesToRadians(Lift + .7f * M.Breath * Spontaneous));
 	RotateInMeshSpace(Out, NeckBone, FQuat::Slerp(FQuat::Identity, Gaze, M.Free * .55f));
 	RotateInMeshSpace(Out, HeadBone, FQuat::Slerp(FQuat::Identity, Gaze, M.Free * .45f));

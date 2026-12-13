@@ -73,3 +73,20 @@ The Linux Development editor built with zero warnings. All 1,087 Python tests an
 The Linux Development package built with zero warnings and passed its content check for 3,034 assets referenced by path. An offscreen run of the staged launcher played `jumpstagger`, captured the four frames below and exited normally. The launch used a separate test profile on screen 438.
 
 ![Packaged game at rest, airborne, stumbling and back on its feet](packaged.jpg)
+
+## Movement transitions · second pass
+
+A change of heading starts at the chest and continues through the neck. The head keeps its turn limit. A free hand trails when accelerating and swings through when slowing down. Grips, jumps, action poses and teleports suppress or reset this response.
+
+The foot slows into a toe catch and speeds up through the next step. Computing elapsed gait time from the difference in accumulated delay prevents a frame at the release point from adding or losing part of a stride. A jump cancels any remaining delay. On landing, the outgoing pose retains the leg extension and the hips settle according to the measured impact. Bodies without a movement component use time in the air as a fallback.
+
+Hold Left Shift to run. Release movement to check the stop. Press Space while moving to test a jump. In the Development console, `dink.Hero.Mannerism trip` triggers a toe catch and `dink.Hero.Mannerism jumpstagger` forces a jump with a stumble. The commands leave normal gameplay probabilities unchanged.
+
+The merged build’s animation test measured the following results. Dip is the requested pelvis displacement before the foot solver, at equal air times with impact values 0.25 and 0.80. The maximum residual step delay after recovery was 0.001 ms across these samples.
+
+| Update rate | Peak hesitation | Light landing dip | Hard landing dip |
+| ---: | ---: | ---: | ---: |
+| 30 Hz | 75.33 ms | 2.32 cm | 7.42 cm |
+| 60 Hz | 75.37 ms | 2.39 cm | 7.65 cm |
+| 120 Hz | 75.75 ms | 2.40 cm | 7.68 cm |
+| 144 Hz | 75.75 ms | 2.40 cm | 7.68 cm |

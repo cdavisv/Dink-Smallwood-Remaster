@@ -3,6 +3,7 @@
 - `Dink.Animation.Hero.BearingAndRecovery` samples the imported hero at both ends of the confidence range. His mesh faces +Y. Measure eye direction relative to the reference head transform and wrist positions relative to the pelvis. The authored timid posture already pitches the whole spine and neck, so adding the full pose to a running clip drives the chin into the chest.
 - Use `dink.Hero.Mannerism jumpclean`, `jumpstagger` and `jumpfaceplant` for physical jumps. `dink.Hero.Play jump` previews the clip on its own clock. One contact must select one landing action. Playing Land and then Stagger on the same tick evicts the outgoing jump from the two animation slots.
 - The final physique stage runs `Characters/Tools/dink_blink.py` on the assembled Dink mesh. Re-export all four FBXs, refresh the manifest and run `DINK_PHOTOREAL_ONLY=hero Scripts/import_photoreal_art.sh`. Inspect the per-LOD moved vertex counts for `Face_Blink` and both physique shapes in `Saved/PhotorealPass/import_photoreal.json`.
+- A toe catch slows and recovers over two half-sines. Advance the animation clock by elapsed time plus the change in `FDinkMannerMaths::CatchDelay` from the beginning to the end of a frame. A point sample of cadence gives different phase errors at 30 and 144 Hz. Give `SetLandingImpact` the value consumed by the pawn before selecting a landing action. The duration fallback is for bodies without a measured impact.
 
 ## Terrain, movement, pickups and near-camera fire (12 December 2026)
 

@@ -152,6 +152,8 @@ struct FDinkBodyMannerFrame
 	float Gait = 0.f;
 	/** Amount of ordinary grounded motion left after actions. Angles in mesh space, in degrees. */
 	float Free = 0.f, Breath = 0.f, Shift = 0.f, Glance = 0.f, Turn = 0.f;
+	/** Fore/aft momentum of a free hand when the body changes pace, cm. */
+	float ArmLag = 0.f;
 	bool IsActive() const { return PostureTimid && PostureConfident; }
 };
 
@@ -186,6 +188,8 @@ struct DINKCORE_API FDinkMannerMaths
 	/** Cadence multiplier during a toe catch that began Seconds ago: the foot hangs, then two
 	 * quick steps make the lost ground up. Its integral over CatchSeconds is CatchSeconds. */
 	static float CatchCadence(float Seconds);
+	/** Time held back from the gait clock. Its difference across a frame integrates the catch exactly. */
+	static float CatchDelay(float Seconds);
 	static constexpr float CatchHang = .14f, CatchSeconds = .36f, CatchHangRate = .15f;
 	/** How a walk slower than the walk clip is taken (FDinkGaitBlend's cadence power): the lad
 	 * shuffles in short quick steps, the hero strides. Base is the body's own setting. */
@@ -320,6 +324,8 @@ public:
 	void TriggerCatchStep() { CatchTime = 0.f; }
 	/** Rise and descent of a real jump. Preview clips keep their own clock. */
 	void SetJumpVelocity(float VerticalCmS, float LaunchCmS);
+	/** Contact strength from the movement component, consumed once on the landing frame. */
+	void SetLandingImpact(float Impact) { PendingImpact = FMath::Clamp(Impact, 0.f, 1.f); }
 	/** True when the hero's additive posture clips are loaded: the bone-level mannerism layer is on. */
 	bool HasMannerisms() const { return bMannerisms; }
 	/** 0..1 scale of the mannerism layer (a wall in front of him takes most of the slump away). */
@@ -379,6 +385,7 @@ private:
 	void UpdateLegInput(float Dt);
 	void PublishFrame();
 	float CatchTime = 1.e9f, MannerScale = 1.f;
+	float PendingImpact = -1.f, DescentReach = 0.f, TrailingSpeed = 0.f;
 	float BreathPhase = 0.f, Effort = 0.f, TurnLead = 0.f, LastFacing = 0.f;
 	UPROPERTY(Transient) FDinkBodyClip PostureTimid;
 	UPROPERTY(Transient) FDinkBodyClip PostureConfident;

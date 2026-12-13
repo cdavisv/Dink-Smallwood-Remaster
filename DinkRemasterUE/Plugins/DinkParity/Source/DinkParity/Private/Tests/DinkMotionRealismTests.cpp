@@ -686,6 +686,49 @@ bool FDinkHeroBearingTest::RunTest(const FString&)
 		}
 		TestTrue(TEXT("clean return to locomotion"), !Body->IsActionActive() && Body->GetFrame().Manner.Free > .99f);
 	}
+	// A catch must give the same amount of gait time back at any frame rate.
+	// Test the animation clock itself, including frames spanning both breakpoints.
+	for (int32 Rate : {30, 60, 120, 144})
+	{
+		const float Dt = 1.f / Rate;
+		for (int32 K = 0; K < Rate; ++K) Step(Dt, 600.f, 1.f, false);
+		Body->TriggerCatchStep();
+		float Previous = Body->GetPhase(), Delay = 0.f, Peak = 0.f;
+		for (int32 K = 0; K < Rate / 2; ++K)
+		{
+			Step(Dt, 600.f, 1.f, false);
+			const float Phase = Body->GetPhase();
+			const float Advance = Phase - Previous + (Phase < Previous ? 12.f : 0.f);
+			Delay += Dt - Advance / Body->GetCyclesPerSecond();
+			Peak = FMath::Max(Peak, Delay);
+			Previous = Phase;
+		}
+		TestTrue(TEXT("a toe catch holds the foot briefly"), Peak > .07f && Peak < .08f);
+		TestTrue(TEXT("the catch returns all gait time"), FMath::Abs(Delay) < .0001f);
+		Step(Dt, 0.f, 1.f, false);
+		TestTrue(TEXT("hands follow through a sudden stop"), Body->GetFrame().Manner.ArmLag > 3.f);
+		for (int32 K = 0; K < Rate; ++K) Step(Dt, 0.f, 1.f, false);
+		TestTrue(TEXT("hands settle at rest"), FMath::Abs(Body->GetFrame().Manner.ArmLag) < .02f);
+
+		auto Land = [&](float Impact)
+		{
+			for (int32 K = 0; K < Rate / 2; ++K) Step(Dt, 170.f, 0.f, true);
+			Body->SetLandingImpact(Impact);
+			float Depth = 0.f;
+			for (int32 K = 0; K < Rate; ++K)
+			{
+				Step(Dt, 170.f, 0.f, false);
+				Depth = FMath::Max(Depth, Body->GetFrame().Legs.LandingDip);
+			}
+			TestTrue(TEXT("contact settles within a second"), Body->GetFrame().Legs.LandingDip < .01f);
+			return Depth;
+		};
+		const float Hop = Land(.25f);
+		const float Drop = Land(.8f);
+		AddInfo(FString::Printf(TEXT("Recovery %d Hz: peak delay %.2f ms, residual %.3f ms, knee dip %.2f / %.2f cm"),
+			Rate, Peak * 1000.f, Delay * 1000.f, Hop, Drop));
+		TestTrue(TEXT("hard contact absorbs more than a hop of equal duration"), Hop > 2.f && Hop < 2.5f && Drop > 7.f && Drop < 8.f);
+	}
 	// Jumping off an edge should settle back to the same fall loop as walking off it.
 	for (int32 K = 0; K < 12; ++K) Step(1.f / 60.f, 600.f, 1.f, true);
 	if (!TestEqual(TEXT("single fall at full confidence"), Body->GetFrame().Base.Num(), 1)) return false;

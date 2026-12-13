@@ -441,6 +441,7 @@ void ADinkGreyboxCharacter::UpdateMannerisms(UDinkBodyAnimInstance& Body, bool b
 	// the airborne pose before either new clip had any weight.
 	const bool bLanded = HeroPhysicality.ConsumeLanding(Impact);
 	const bool bStumbled = HeroPhysicality.ConsumeStumbleStart();
+	if (bAllowed && bLanded) Body.SetLandingImpact(Impact);
 	if (bAllowed && bStumbled) PlayBotch(Body, HeroPhysicality.GetBotch());
 	else if (bAllowed && bLanded && !IsAttackClip(Body.GetActionName()))
 		Body.PlayAction(TEXT("Land"), false, FMath::Lerp(.5f, 1.f, Impact), .075f, .3f);
