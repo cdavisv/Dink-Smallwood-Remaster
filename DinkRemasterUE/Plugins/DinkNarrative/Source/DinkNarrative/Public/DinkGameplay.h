@@ -291,6 +291,16 @@ public:
 	 */
 	void AddInitSequence(int32 Seq, const FDinkFrameInfo& Box) { InitSequences.Add(Seq, Box); }
 	const FDinkFrameInfo* FindInitSequence(int32 Seq) const { return InitSequences.Find(Seq); }
+	/**
+	 * figure_out for a sequence that is already active (dink.cpp:2343-2366): the line is read (ReadFromLoadSequenceString, 2165-2226) and
+	 * the sequence reloaded (FreeSequence, ReloadSequence 2229), so every picture of it gets the line's hardbox (LoadSpriteSingleFrame,
+	 * 1899-1922): left/right from the line when its right > 0, else -/+ a quarter of the picture's width; top/bottom from the line when its
+	 * bottom > 0, else -/+ a tenth of its height. Frame delays and special frames stay (the reload does not run setup_anim again, 2025).
+	 * dink.ini's boxes are kept to put back (RestoreInitSequences). Returns the number of frames changed (alpha bug A96).
+	 */
+	int32 ReloadSequenceBoxes(int32 Seq, int32 Left, int32 Top, int32 Right, int32 Bottom);
+	/** dink.ini's boxes again for every frame a reload changed, and no init-only sequence (a loaded game applies its own init lines). */
+	void RestoreInitSequences();
 	/** Time from the start of Seq until its first special (hit) frame shows; INDEX_NONE if it has none. */
 	int32 HitFrameDelayMs(int32 Seq) const;
 	/** Sum of the sequence's frame delays, ms (0 if the sequence is unknown). */
@@ -314,6 +324,8 @@ private:
 	TMap<int32, TArray<FDinkOriginId>> ByScreen;
 	TMap<int32, FName> BaseScripts;
 	TMap<int32, FDinkFrameInfo> InitSequences;
+	/** dink.ini's box (left, top, right, bottom) of every frame ReloadSequenceBoxes changed. */
+	TMap<int64, FIntRect> ReloadedBoxes;
 	/** Screen -> vision -> map (lazy; the files are ~9 KB each). */
 	mutable TMap<int32, TMap<int32, TSharedPtr<FDinkHardnessMap>>> Hardness;
 	TMap<int32, TSharedPtr<FDinkHardnessMap>> HardnessOverrides;
@@ -514,10 +526,13 @@ public:
 	 */
 	void PresentAnimatedPlacement(const FDinkSprite& Sprite) const;
 	/**
-	 * The DinkC init("load_sequence_now <file> <seq> <speed> <x> <y> <left> <top> <right> <bottom>") line, for a sequence the base data (dink.ini)
-	 * does not define: from now on its frames have that hardbox (FDinkGameplayData::AddInitSequence). False if the line defines nothing new.
+	 * The DinkC init("load_sequence_now <file> <seq> <speed> <x> <y> <left> <top> <right> <bottom>") line (figure_out, dink.cpp:2318-2366): a
+	 * sequence the base data (dink.ini) does not define gets that hardbox for its frames (FDinkGameplayData::AddInitSequence); one it defines
+	 * is reloaded with the line's box (FDinkGameplayData::ReloadSequenceBoxes, alpha bug A96). False if the line changes no box.
 	 */
 	bool ApplyInitLine(const FString& Line);
+	/** A loaded game starts from dink.ini's sequences and applies its own init lines again (UDinkDirector::LoadState). */
+	void RestoreInitSequences() { Data.RestoreInitSequences(); }
 	/** Absolute hardbox of a sprite (getpic(): its current sequence/frame); false if no picture data. */
 	bool GetHardbox(const FDinkSprite& Sprite, int32& L, int32& T, int32& R, int32& B) const;
 	/** Script set sp_seq: a sequence with a hit frame schedules that sprite's melee test. */

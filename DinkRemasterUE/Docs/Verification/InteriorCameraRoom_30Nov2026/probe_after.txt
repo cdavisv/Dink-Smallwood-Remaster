@@ -1,0 +1,44 @@
+a69_door_out.png: 
+a69_entry1_00.png: interior 0, view cuts 1, clear pitch 0.0 lift 0.0 arm 0.0, body hidden 0, room known 0 cap 0.0, eye over the room 1
+a69_entry1_01.png: interior 1, view cuts 2, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry1_02.png: interior 1, view cuts 2, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry1_03.png: interior 1, view cuts 2, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry1_04.png: interior 1, view cuts 2, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry1_05.png: interior 1, view cuts 2, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry1_06.png: interior 1, view cuts 2, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry1_07.png: interior 1, view cuts 2, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry1_08.png: interior 1, view cuts 2, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry1_09.png: interior 1, view cuts 2, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry1_10.png: interior 1, view cuts 2, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry1_11.png: interior 1, view cuts 2, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry2_00.png: interior 0, view cuts 3, clear pitch 0.0 lift 0.0 arm 0.0, body hidden 0, room known 0 cap 0.0, eye over the room 1
+a69_entry2_01.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry2_02.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry2_03.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry2_04.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry2_05.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry2_06.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry2_07.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry2_08.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry2_09.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry2_10.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a69_entry2_11.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_002_south_292_373.png: interior 1, view cuts 4, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_002_north_300_125.png: interior 1, view cuts 5, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_002_west_150_230.png: interior 1, view cuts 6, clear pitch -10.0 lift 0.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_002_east_450_230.png: interior 1, view cuts 7, clear pitch -10.0 lift 0.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_066_south_300_335.png: interior 1, view cuts 8, clear pitch 0.0 lift 0.0 arm 244.2, body hidden 0, room known 1 cap 0.0, eye over the room 1
+a61_066_north_300_125.png: interior 1, view cuts 9, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_066_west_150_230.png: interior 1, view cuts 10, clear pitch -10.0 lift 0.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_066_east_450_230.png: interior 1, view cuts 11, clear pitch -10.0 lift 0.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_036_south_300_300.png: interior 1, view cuts 12, clear pitch 0.0 lift 0.0 arm 195.3, body hidden 0, room known 1 cap 190.0, eye over the room 1
+a61_036_north_300_140.png: interior 1, view cuts 13, clear pitch 0.0 lift 0.0 arm 244.2, body hidden 0, room known 1 cap 0.0, eye over the room 1
+a61_036_west_100_230.png: interior 1, view cuts 14, clear pitch -10.0 lift 0.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_036_east_500_230.png: interior 1, view cuts 15, clear pitch -10.0 lift 0.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_033_south_300_310.png: interior 1, view cuts 16, clear pitch 0.0 lift 0.0 arm 137.6, body hidden 0, room known 1 cap 130.0, eye over the room 1
+a61_033_north_300_125.png: interior 1, view cuts 17, clear pitch 0.0 lift 25.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_033_west_150_230.png: interior 1, view cuts 18, clear pitch -10.0 lift 0.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_033_east_450_230.png: interior 1, view cuts 19, clear pitch -10.0 lift 0.0 arm 83.2, body hidden 0, room known 1 cap 70.0, eye over the room 1
+a61_067_north_300_150.png: interior 1, view cuts 20, clear pitch 0.0 lift 25.0 arm 91.8, body hidden 0, room known 1 cap 80.0, eye over the room 1
+a61_067_west_60_290.png: interior 1, view cuts 21, clear pitch -5.0 lift 0.0 arm 120.0, body hidden 0, room known 1 cap 120.0, eye over the room 1
+a61_067_east_450_230.png: interior 1, view cuts 22, clear pitch 0.0 lift 0.0 arm 244.2, body hidden 0, room known 1 cap 0.0, eye over the room 1

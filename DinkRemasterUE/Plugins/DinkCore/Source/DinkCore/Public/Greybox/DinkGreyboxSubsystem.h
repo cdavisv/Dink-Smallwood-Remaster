@@ -131,6 +131,11 @@ public:
 	void NotifyWarped(APawn* Pawn, const UDinkWarpComponent& Warp);
 	/** Grows by one with every warp taken (NotifyWarped): the story tells a warp's screen load from an edge crossing by it. */
 	int32 GetWarpSerial() const { return WarpSerial; }
+	/**
+	 * The screen's baked solid hardness, one bit per 1997 map pixel (600 x 400, row by row), or null (no greybox collision there, or an
+	 * authored replacement switched it off). Read once per screen and kept. The indoor camera's room (DinkCameraRoom.h) is made from it.
+	 */
+	const TBitArray<>* SolidMaskForCamera(int32 ScreenNumber) { return BakedMask(ScreenNumber, false); }
 	int32 WarpSerial = 0;
 
 	/** Seconds after a warp during which the same pawn cannot warp again. */
