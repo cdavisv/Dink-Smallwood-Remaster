@@ -1366,6 +1366,7 @@ bool UDinkStorySubsystem::ForceOriginalHardnessVision(FDinkScriptInstance& Calle
 
 void UDinkStorySubsystem::OnScreenEntered(int32 Screen,bool bForceVisionRebuild,int32 InitialVision,bool bRestartSavedRuntime)
 {
+    DINK_PERF_SCOPE(Dink_Story_ScreenEntered);
 	if (Screen == LastScreen && !bForceVisionRebuild)
 	{
 		return;
@@ -1522,6 +1523,7 @@ void UDinkStorySubsystem::OnScreenEntered(int32 Screen,bool bForceVisionRebuild,
 		const int32 Id = StartProcedure(BaseScript, NAME_Main, 0, {}, Screen, /*bNewInstance*/ true);
 		// dink.cpp:6805-6814: the base script's main runs with no_running_main set (only for this first run, up to its first block).
 		TGuardValue<bool> NoRunningMain(bNoRunningMain, true);
+		DINK_PERF_SCOPE(Dink_Story_BaseMain);
 		StepInstance(Id, MaxLinesPerStep);
 	}
 	EnterScreenPlacements(Screen);
@@ -1531,6 +1533,7 @@ void UDinkStorySubsystem::OnScreenEntered(int32 Screen,bool bForceVisionRebuild,
 
 void UDinkStorySubsystem::EnterScreenPlacements(int32 Screen)
 {
+    DINK_PERF_SCOPE(Dink_Story_EnterPlacements);
     if(Gameplay&&Gameplay->IsHardnessLoading())return;
 	// place_sprites_game (D:5966) runs after the base script's main (D:6805-6820, so with its &vision) and starts with update_play_changes
 	// (D:5974): the hardness of the save's editor_type 1-5 placements (pitfall 77). Tagged screens do this in their own admission.

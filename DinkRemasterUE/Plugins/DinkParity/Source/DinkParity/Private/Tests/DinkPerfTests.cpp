@@ -5,12 +5,26 @@
 //   Dink.Perf.Tick.Bounded                    the real world in PIE ticks a bounded number of actors/components, and no
 //                                             placeholder, screen or family-art piece ticks
 //   Dink.Perf.Route.WritesSummary             dink.Perf.Route runs a two-line route and writes its csv and json
+//   Dink.Perf.FamilySplit.SameAsWhole         a screen's family art dressed one placement per call (ApplyScreenUntil, the
+//                                             budgeted neighbour dressing of A180) ends exactly as ApplyScreen dresses it in
+//                                             one call, is not reported applied before the end, and ApplyScreen finishes a
+//                                             screen begun piecewise at once (perf-2, 30 Nov 2026)
+//   Dink.Perf.CookedReadCache.SameAsFresh     the barrel's cooked-geometry read kept by identity (dink.Perf.Fixes 1, the
+//                                             per-entry hitch of A57/A15) hands back exactly the fresh read, at least
+//                                             ten times faster (perf-3, 12 Dec 2026)
 #include "DinkTestHelpers.h"
+#include "Hardness/DinkFamilyCollisionFit.h"
+#include "PhysicsEngine/BodySetup.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/ScopeExit.h"
+#include "DinkArtFamilySubsystem.h"
 #include "DinkPerfScope.h"
 #include "DinkStorySubsystem.h"
 #include "Greybox/DinkGreyboxSubsystem.h"
 #include "Greybox/DinkPlaceholderActor.h"
 #include "Greybox/DinkScreenVolume.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "AssetCompilingManager.h"
 #include "Editor.h"
 #include "Engine/Engine.h"
@@ -221,6 +235,134 @@ namespace
 		double Began = 0;
 		bool bStarted = false;
 	};
+
+	/** What the family layer did on one screen: per placement its tags, card and every component it carries (name, class,
+	 *  mesh, relative transform), per decor screen every instanced component (mesh, instance count, summed positions). */
+	TArray<FString> FamilySignature(UWorld& World, int32 ScreenNumber)
+	{
+		TArray<FString> Out;
+		auto Mesh = [](const UStaticMeshComponent* C) { return C && C->GetStaticMesh() ? C->GetStaticMesh()->GetPathName() : FString(TEXT("-")); };
+		for (TActorIterator<ADinkPlaceholderActor> It(&World); It; ++It)
+		{
+			if (It->ScreenNumber != ScreenNumber) continue;
+			FString Line = FString::Printf(TEXT("%s family=%d card=%d"), *It->GetName(), It->ActorHasTag(UDinkArtFamilySubsystem::FamilyTag),
+				It->Card ? int32(It->Card->bHiddenInGame) : -1);
+			TArray<FString> Parts;
+			TInlineComponentArray<USceneComponent*> Components(*It);
+			for (const USceneComponent* C : Components)
+			{
+				const FTransform T = C->GetRelativeTransform();
+				Parts.Add(FString::Printf(TEXT("%s:%s:%s:%s:%s:%d"), *C->GetName(), *C->GetClass()->GetName(), *Mesh(Cast<UStaticMeshComponent>(C)),
+					*T.GetLocation().ToCompactString(), *T.GetScale3D().ToCompactString(), C->bHiddenInGame));
+			}
+			Parts.Sort();
+			Out.Add(Line + TEXT(" ") + FString::Join(Parts, TEXT(" ")));
+		}
+		for (TActorIterator<ADinkGreyboxScreen> It(&World); It; ++It)
+		{
+			if (It->ScreenNumber != ScreenNumber) continue;
+			TInlineComponentArray<USceneComponent*> Components(*It);
+			for (const USceneComponent* C : Components)
+			{
+				FString Line = FString::Printf(TEXT("%s/%s:%s:%s"), *It->GetName(), *C->GetName(), *C->GetClass()->GetName(), *Mesh(Cast<UStaticMeshComponent>(C)));
+				if (const UInstancedStaticMeshComponent* I = Cast<UInstancedStaticMeshComponent>(C))
+				{
+					FVector Sum = FVector::ZeroVector;
+					for (int32 N = 0; N < I->GetInstanceCount(); ++N) { FTransform T; I->GetInstanceTransform(N, T); Sum += T.GetLocation(); }
+					Line += FString::Printf(TEXT(" n=%d sum=%s"), I->GetInstanceCount(), *Sum.ToCompactString());
+				}
+				Out.Add(Line);
+			}
+		}
+		Out.Sort();
+		return Out;
+	}
+
+	/** Two heavy screens of the benchmark (Terris and Stonebrook): A is dressed whole or piecewise, B begun piecewise and finished by ApplyScreen. */
+	constexpr int32 GSplitScreenA = 530, GSplitScreenB = 438;
+	struct FSplitResult { TArray<FString> A, B; int32 CountA = 0, CountB = 0, Calls = 0; bool bDone = false; };
+
+	class FDinkPerfFamilySplitCheck : public IAutomationLatentCommand
+	{
+	public:
+		FDinkPerfFamilySplitCheck(FAutomationTestBase* InTest, bool bInSplit, TSharedRef<FSplitResult> InOut) : Test(InTest), bSplit(bInSplit), Out(InOut) {}
+		bool Update() override
+		{
+			if (Began == 0) Began = FPlatformTime::Seconds();
+			if (FPlatformTime::Seconds() - Began > 120) { Test->AddError(TEXT("family split check timed out")); return true; }
+			UWorld* World = ReadyPlayWorld();
+			UDinkArtFamilySubsystem* Family = World ? World->GetSubsystem<UDinkArtFamilySubsystem>() : nullptr;
+			const UDinkGreyboxSubsystem* Grey = World ? World->GetSubsystem<UDinkGreyboxSubsystem>() : nullptr;
+			if (!Family || !Grey || ++Frames < 30) return false;
+			if (!Test->TestTrue(TEXT("family subsystem ready"), Family->IsReady())) return true;
+			const int32 Current = Grey->GetCurrentScreen() ? Grey->GetCurrentScreen()->ScreenNumber : -1;
+			if (Current == GSplitScreenA || Current == GSplitScreenB || Family->IsScreenStarted(GSplitScreenA) || Family->IsScreenStarted(GSplitScreenB))
+			{
+				Test->AddWarning(FString::Printf(TEXT("skipped: screen %d or %d already dressed at the start (current %d)"), GSplitScreenA, GSplitScreenB, Current));
+				return true;
+			}
+			if (!bSplit)
+			{
+				Out->CountA = Family->ApplyScreen(GSplitScreenA);
+				Out->CountB = Family->ApplyScreen(GSplitScreenB);
+			}
+			else
+			{
+				// a deadline already passed: every call dresses exactly one placement or decor screen
+				int32 Calls = 0;
+				for (;;)
+				{
+					++Calls;
+					if (Family->ApplyScreenUntil(GSplitScreenA, 1e-9)) break;
+					if (Calls == 1) Test->TestTrue(TEXT("begun piecewise: started, not applied"), Family->IsScreenStarted(GSplitScreenA) && !Family->IsScreenApplied(GSplitScreenA));
+					if (Calls > 100000) { Test->AddError(TEXT("ApplyScreenUntil never finished")); return true; }
+				}
+				Out->Calls = Calls;
+				Test->TestTrue(TEXT("applied once finished"), Family->IsScreenApplied(GSplitScreenA));
+				Test->TestEqual(TEXT("a finished screen dresses nothing more"), Family->ApplyScreen(GSplitScreenA), 0);
+				Test->TestFalse(TEXT("one step of B does not finish it"), Family->ApplyScreenUntil(GSplitScreenB, 1e-9));
+				Out->CountB = Family->ApplyScreen(GSplitScreenB);
+				Test->TestTrue(TEXT("ApplyScreen finished B at once"), Family->IsScreenApplied(GSplitScreenB));
+			}
+			Out->A = FamilySignature(*World, GSplitScreenA);
+			Out->B = FamilySignature(*World, GSplitScreenB);
+			Out->bDone = true;
+			return true;
+		}
+	private:
+		FAutomationTestBase* Test;
+		bool bSplit;
+		TSharedRef<FSplitResult> Out;
+		double Began = 0;
+		int32 Frames = 0;
+	};
+
+	class FDinkPerfFamilySplitCompare : public IAutomationLatentCommand
+	{
+	public:
+		FDinkPerfFamilySplitCompare(FAutomationTestBase* InTest, TSharedRef<FSplitResult> InWhole, TSharedRef<FSplitResult> InSplit) : Test(InTest), Whole(InWhole), Split(InSplit) {}
+		bool Update() override
+		{
+			if (!Whole->bDone || !Split->bDone) return true;   // skipped or failed above
+			Test->AddInfo(FString::Printf(TEXT("screen %d: %d placements dressed whole, %d calls piecewise; screen %d: %d whole, %d (one step + ApplyScreen)"),
+				GSplitScreenA, Whole->CountA, Split->Calls, GSplitScreenB, Whole->CountB, Split->CountB));
+			Test->TestTrue(TEXT("screen A has family art to dress"), Whole->CountA > 1);
+			Test->TestTrue(TEXT("piecewise took more than one call"), Split->Calls > 1);
+			Test->TestTrue(TEXT("B: the one step plus ApplyScreen's rest = the whole count"), Whole->CountB - Split->CountB >= 0 && Whole->CountB - Split->CountB <= 1);
+			for (const TPair<const TArray<FString>*, const TArray<FString>*>& P : {TPair<const TArray<FString>*, const TArray<FString>*>(&Whole->A, &Split->A), TPair<const TArray<FString>*, const TArray<FString>*>(&Whole->B, &Split->B)})
+			{
+				Test->TestEqual(TEXT("same number of signature lines"), P.Value->Num(), P.Key->Num());
+				int32 Diffs = 0;
+				for (int32 I = 0; I < FMath::Min(P.Key->Num(), P.Value->Num()); ++I)
+					if ((*P.Key)[I] != (*P.Value)[I] && ++Diffs <= 5) Test->AddError(FString::Printf(TEXT("whole: %s\n piecewise: %s"), *(*P.Key)[I], *(*P.Value)[I]));
+				Test->TestEqual(TEXT("dressed piecewise = dressed whole"), Diffs, 0);
+			}
+			return true;
+		}
+	private:
+		FAutomationTestBase* Test;
+		TSharedRef<FSplitResult> Whole, Split;
+	};
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkPerfScopeTest, "Dink.Perf.Scope.CountsGameThreadCalls", DINK_TEST_FLAGS)
@@ -275,5 +417,63 @@ bool FDinkPerfRouteTest::RunTest(const FString&)
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 	ADD_LATENT_AUTOMATION_COMMAND(FDinkPerfRouteCheck(this, Prefix));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkPerfFamilySplitTest, "Dink.Perf.FamilySplit.SameAsWhole", DINK_TEST_FLAGS)
+bool FDinkPerfFamilySplitTest::RunTest(const FString&)
+{
+	if (!LoadGreyboxWorld(*this)) return true;
+	TSharedRef<FSplitResult> Whole = MakeShared<FSplitResult>(), Split = MakeShared<FSplitResult>();
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FDinkPerfFamilySplitCheck(this, false, Whole));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FDinkPerfFamilySplitCheck(this, true, Split));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(FDinkPerfFamilySplitCompare(this, Whole, Split));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkPerfCookedReadCacheTest, "Dink.Perf.CookedReadCache.SameAsFresh", DINK_TEST_FLAGS)
+bool FDinkPerfCookedReadCacheTest::RunTest(const FString&)
+{
+	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Dink/Props/Stonebrook/PhotorealBarrelV1/SM_Barrel_Oak_01.SM_Barrel_Oak_01"));
+	if (!TestNotNull(TEXT("actual family kit barrel"), Mesh)) return false;
+	FAssetCompilingManager::Get().FinishAllCompilation();
+	if (!TestNotNull(TEXT("actual barrel body setup"), Mesh->GetBodySetup())) return false;
+	Mesh->GetBodySetup()->CreatePhysicsMeshes();
+	IConsoleVariable* Fixes = IConsoleManager::Get().FindConsoleVariable(TEXT("dink.Perf.Fixes"));
+	if (!TestNotNull(TEXT("dink.Perf.Fixes registered"), Fixes)) return false;
+	const int32 Was = Fixes->GetInt();
+	ON_SCOPE_EXIT { Fixes->Set(Was, ECVF_SetByCode); };
+	auto Read = [&](int32 FixesValue, FDinkFamilyFittedGeometry& Out, double& Ms)
+	{
+		Fixes->Set(FixesValue, ECVF_SetByCode);
+		FString Error;
+		const double T0 = FPlatformTime::Seconds();
+		const bool bOk = DinkFamilyCollisionFit::ReadCookedGeometry(*Mesh, Out, Error);
+		Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
+		if (!bOk) AddError(Error);
+		return bOk;
+	};
+	auto Same = [&](const TCHAR* What, const FDinkFamilyFittedGeometry& A, const FDinkFamilyFittedGeometry& B)
+	{
+		TestEqual(FString::Printf(TEXT("%s: cooked identity"), What), B.CookedGeometrySha1, A.CookedGeometrySha1);
+		TestEqual(FString::Printf(TEXT("%s: canonical surface"), What), B.CanonicalSurfaceSha1, A.CanonicalSurfaceSha1);
+		TestTrue(FString::Printf(TEXT("%s: same mesh and body"), What), B.Mesh == A.Mesh && B.BodySetup == A.BodySetup && B.BodySetupGuid == A.BodySetupGuid);
+		TestTrue(FString::Printf(TEXT("%s: same vertices, triangles, materials, UCX"), What), B.Vertices == A.Vertices && B.Triangles == A.Triangles
+			&& B.MaterialIndices == A.MaterialIndices && B.AuthoredUCXVertices == A.AuthoredUCXVertices);
+		TestTrue(FString::Printf(TEXT("%s: same flags and bounds"), What), B.bDoubleSided == A.bDoubleSided && B.bCullsBackFaceRaycast == A.bCullsBackFaceRaycast
+			&& B.bSourceCullsBackFaceRaycast == A.bSourceCullsBackFaceRaycast && B.RenderBounds.Equals(A.RenderBounds, 0.0));
+	};
+	FDinkFamilyFittedGeometry Fresh, First, Kept;
+	double FreshMs = 0, FirstMs = 0, KeptMs = 0;
+	if (!Read(0, Fresh, FreshMs) || !Read(1, First, FirstMs) || !Read(1, Kept, KeptMs)) return false;
+	TestEqual(TEXT("the photoreal barrel's full cooked surface"), Fresh.Triangles.Num(), 16648);
+	Same(TEXT("first read with the cache on"), Fresh, First);
+	Same(TEXT("read kept by identity"), Fresh, Kept);
+	AddInfo(FString::Printf(TEXT("cooked read: fresh %.2f ms, first %.2f ms, kept %.3f ms"), FreshMs, FirstMs, KeptMs));
+	TestTrue(FString::Printf(TEXT("the kept read is at least 10x faster than a fresh one (%.3f vs %.2f ms)"), KeptMs, FreshMs), KeptMs * 10.0 < FreshMs);
 	return true;
 }

@@ -1,6 +1,7 @@
 #include "Hardness/DinkFamilyCollisionFit.h"
 #include "Hardness/DinkFamilyFitMath.h"
 #include "Hardness/DinkCanonicalSurface.h"
+#include "DinkPerfScope.h"
 #include "DinkArtFamilySubsystem.h"
 #include "DinkOriginComponent.h"
 #include "Greybox/DinkPlaceholderActor.h"
@@ -242,6 +243,40 @@ bool DinkFamilyCollisionFit::ReadCookedGeometry(UStaticMesh& Mesh,FDinkFamilyFit
         Seen.Add(FString::Printf(TEXT("%d,%d,%d"),V.X>0,V.Y>0,V.Z>50));
     }
     if(Seen.Num()!=8)return Fail(TEXT("authored UCX duplicate corners"));
+    DINK_PERF_SCOPE(Dink_Fit_ReadCookedGeometry);
+    // perf-2 (30 Nov 2026, dink.Perf.Fixes): the read below walks and hashes every cooked triangle (16648 on the photoreal
+    // barrel) and runs several times per fitted barrel on every screen entry (prepare, validate, each Current() check):
+    // about 85 ms per barrel, 740 ms on SCR_229's eight. A cooked trimesh is immutable once created: the engine builds a
+    // NEW implicit object when it recooks. So a read of the same mesh, body setup (same GUID) and the same implicit object
+    // with the same particle and triangle counts returns the same geometry and hashes; it is kept and handed back. Any
+    // change of identity reads the triangles again. Game thread only; a refused read is never kept.
+    struct FCookedRead
+    {
+        TWeakObjectPtr<UStaticMesh> Mesh; TWeakObjectPtr<UBodySetup> Body; FGuid Guid; const void* Implicit=nullptr;
+        int32 Particles=0, Triangles=0; bool bDoubleSided=false; FDinkFamilyFittedGeometry Geometry;
+    };
+    static TArray<FCookedRead> CookedReads;
+    const auto& Implicit=*Body->TriMeshGeometries[0];
+    const bool bUseCache=DinkPerf::FixesEnabled()&&IsInGameThread();
+    if(bUseCache)
+        for(const FCookedRead& R:CookedReads)
+            if(R.Mesh.Get()==&Mesh&&R.Body.Get()==Body&&R.Guid==Body->BodySetupGuid&&R.Implicit==&Implicit&&
+               R.Particles==static_cast<int32>(Implicit.Particles().Size())&&R.Triangles==Implicit.Elements().GetNumTriangles()&&
+               R.bDoubleSided==Body->bDoubleSidedGeometry)
+            {
+                Out=R.Geometry;
+                Out.bSourceCullsBackFaceRaycast=Implicit.GetCullsBackFaceRaycast();   // the raw cache flag the engine writes at registration
+                Error.Reset();return true;
+            }
+    ON_SCOPE_EXIT
+    {
+        if(!bUseCache||!Error.IsEmpty()||Out.Mesh.Get()!=&Mesh||Out.CookedGeometrySha1.IsEmpty())return;
+        CookedReads.RemoveAll([](const FCookedRead& R){return !R.Mesh.IsValid()||!R.Body.IsValid();});
+        FCookedRead& R=CookedReads.AddDefaulted_GetRef();
+        R.Mesh=&Mesh;R.Body=Body;R.Guid=Body->BodySetupGuid;R.Implicit=&Implicit;
+        R.Particles=static_cast<int32>(Implicit.Particles().Size());R.Triangles=Implicit.Elements().GetNumTriangles();
+        R.bDoubleSided=Body->bDoubleSidedGeometry;R.Geometry=Out;
+    };
     FDinkFamilyFittedGeometry G;G.Mesh=&Mesh;G.BodySetup=Body;G.BodySetupGuid=Body->BodySetupGuid;
     G.bDoubleSided=Body->bDoubleSidedGeometry;G.RenderBounds=Bounds;G.AuthoredUCXVertices=UCX.VertexData;
     const auto& TriMesh=*Body->TriMeshGeometries[0];G.bSourceCullsBackFaceRaycast=TriMesh.GetCullsBackFaceRaycast();G.bCullsBackFaceRaycast=!Body->bDoubleSidedGeometry;FSHA1 Hash;

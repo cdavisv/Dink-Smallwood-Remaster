@@ -1,5 +1,6 @@
 #include "Hardness/DinkRuntimeHardnessWorldSubsystem.h"
 #include "Hardness/DinkRegisteredHardnessOwner.h"
+#include "DinkPerfScope.h"
 #include "Hardness/DinkHardnessFoundationSource.h"
 #include "DinkArtSubsystem.h"
 #include "DinkGameplay.h"
@@ -73,6 +74,7 @@ bool UDinkRuntimeHardnessWorldSubsystem::IsAuthoredCollisionScreen(int32 Screen)
 TSharedPtr<DinkHardness::PhysicsOwner> UDinkRuntimeHardnessWorldSubsystem::AcquireOrRearm(
     int32 Screen,int32 Vision,FString& Error)
 {
+    DINK_PERF_SCOPE(Dink_Hard_Acquire);
     auto Fail=[&Error](const TCHAR* Why)->TSharedPtr<DinkHardness::PhysicsOwner>{Error=Why;return nullptr;};
     UWorld* World=GetWorld();
     if(!IsInGameThread() || !World || !RequiresScreenCapability(Screen))return Fail(TEXT("no explicit runtime-hardness world capability"));

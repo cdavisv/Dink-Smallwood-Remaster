@@ -156,6 +156,12 @@ Evidence: `Docs/Verification/BloodDecals_23Nov2026/README.md` (seen in the runni
   Exclude `:shot:` and `:switch:` segments when reading hitches (HighResShot frames and preset switches are 200-500 ms by nature).
 - `dink.Perf.Fixes` (default 1) gates every optimisation; 0 = master's paths. `dink.Perf.NeighbourBudgetMs` (3) bounds the
   neighbour dressing per frame; the entered screen is dressed at once. `DINK_PERF_SCOPE(Name)` = one Insights event + game-thread totals.
+- Screen-entry hitches (perf-2/perf-3, Dec 2026, A57/A15/A180): a neighbour screen is dressed in steps (town, forest, relief,
+  water blockers, decals, then family placements one by one); a screen the camera sees gets `dink.Perf.NeighbourInViewBudgetMs`
+  (6) per frame, the entered screen and any screen within 15 m of the player are still dressed whole at once. The per-entry
+  cost on the 38 screens with collision-fitted barrels was `DinkFamilyCollisionFit::ReadCookedGeometry` hashing all 16648 cooked
+  triangles several times per barrel: under `dink.Perf.Fixes` a read of the same mesh/body/GUID/implicit object is kept.
+  Evidence: `Docs/Verification/PerfScreenEntry_12Dec2026/README.md`.
 - Never call `UGameUserSettings::RunHardwareBenchmark`: its synthetic GPU test hung the RX 6800 on RADV (A182). The first-run
   detection (`dink.Perf.AutoDetect`, off by default) measures the game's own GPU frame time instead.
 - Pitfall: `Scripts/package.sh` refuses while any other Unreal process runs; in the shared lock wrap it so it starts only at zero

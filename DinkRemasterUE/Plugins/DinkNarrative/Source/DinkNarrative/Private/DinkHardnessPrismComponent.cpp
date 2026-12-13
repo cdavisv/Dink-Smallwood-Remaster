@@ -1,5 +1,6 @@
 #include "Hardness/DinkHardnessPrismComponent.h"
 #include "Hardness/DinkHardnessShell.h"
+#include "DinkPerfScope.h"
 #include "Chaos/TriangleMeshImplicitObject.h"
 #include "Engine/World.h"
 #include "PhysicsEngine/BodySetup.h"
@@ -83,6 +84,7 @@ UDinkHardnessPrismComponent::UDinkHardnessPrismComponent(const FObjectInitialize
 bool UDinkHardnessPrismComponent::PrepareGeometry(const TArray<TArray<FVector>>& Prisms,
                                                  const UPrimitiveComponent& Reference)
 {
+    DINK_PERF_SCOPE(Dink_Hard_PrismGeometry);
     if (IsRegistered() || ShapeBodySetup || Prisms.IsEmpty() || Reference.GetGenerateOverlapEvents()) return false;
     const FBodyInstance* ReferenceBody = Reference.GetBodyInstance();
     if (!ReferenceBody || ReferenceBody->bSimulatePhysics || Reference.GetCollisionEnabled() != ECollisionEnabled::QueryAndPhysics) return false;

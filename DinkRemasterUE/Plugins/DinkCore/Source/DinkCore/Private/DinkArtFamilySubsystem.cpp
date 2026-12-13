@@ -1207,31 +1207,64 @@ bool UDinkArtFamilySubsystem::FollowPlacementPicture(ADinkPlaceholderActor& Acto
 int32 UDinkArtFamilySubsystem::ApplyScreen(int32 ScreenNumber)
 {
 	DINK_PERF_SCOPE(Dink_Family_ApplyScreen);
+	if (!bReady || !GetWorld() || IsScreenApplied(ScreenNumber)) return 0;
+	const FPartialScreen* Begun = PartialScreens.Find(ScreenNumber);
+	const int32 Before = Begun ? Begun->Count : 0;
+	FPartialScreen Done;
+	ApplyScreenSteps(ScreenNumber, 0.0, Done);
+	return Done.Count - Before;
+}
+
+bool UDinkArtFamilySubsystem::ApplyScreenUntil(int32 ScreenNumber, double DeadlineSeconds)
+{
+	DINK_PERF_SCOPE(Dink_Family_ApplyScreenUntil);
+	if (!bReady || !GetWorld() || IsScreenApplied(ScreenNumber)) return true;
+	FPartialScreen Unused;
+	return ApplyScreenSteps(ScreenNumber, DeadlineSeconds, Unused);
+}
+
+bool UDinkArtFamilySubsystem::ApplyScreenSteps(int32 ScreenNumber, double DeadlineSeconds, FPartialScreen& OutState)
+{
 	UWorld* World = GetWorld();
-	if (!bReady || !World || AppliedScreens.Contains(ScreenNumber)) return 0;
-	AppliedScreens.Add(ScreenNumber);
+	if (!AppliedScreens.Contains(ScreenNumber))
+	{
+		AppliedScreens.Add(ScreenNumber);
+		PartialScreens.Add(ScreenNumber);
+	}
 	if (!bIndexed) BuildIndex(*World);
-	int32 Count = 0;
+	// a copy, written back when the deadline stops it (DressActor may reach other screens' state)
+	FPartialScreen Job = PartialScreens.FindRef(ScreenNumber);
+	bool bDidOne = false;
+	auto OutOfTime = [&] { return DeadlineSeconds > 0.0 && bDidOne && FPlatformTime::Seconds() >= DeadlineSeconds; };
+	// ApplyScreen's order: every placement, then the decor instances of each greybox screen (one unit each)
 	if (const TArray<TWeakObjectPtr<ADinkPlaceholderActor>>* Actors = ActorsByScreen.Find(ScreenNumber))
 	{
-		for (const TWeakObjectPtr<ADinkPlaceholderActor>& Actor : *Actors)
+		for (; Job.NextActor < Actors->Num(); )
 		{
-			if (Actor.IsValid() && DressActor(*Actor.Get())) ++Count;
+			if (OutOfTime()) { PartialScreens.Add(ScreenNumber, Job); OutState = Job; return false; }
+			const TWeakObjectPtr<ADinkPlaceholderActor>& Actor = (*Actors)[Job.NextActor++];
+			if (Actor.IsValid() && DressActor(*Actor.Get())) ++Job.Count;
+			bDidOne = true;
 		}
 	}
 	if (const TArray<TWeakObjectPtr<ADinkGreyboxScreen>>* Screens = GreyboxByScreen.Find(ScreenNumber))
 	{
-		for (const TWeakObjectPtr<ADinkGreyboxScreen>& Screen : *Screens)
+		for (; Job.NextGreybox < Screens->Num(); )
 		{
+			if (OutOfTime()) { PartialScreens.Add(ScreenNumber, Job); OutState = Job; return false; }
+			const TWeakObjectPtr<ADinkGreyboxScreen>& Screen = (*Screens)[Job.NextGreybox++];
+			bDidOne = true;
 			if (!Screen.IsValid()) continue;
-			Count += DressInstances(*Screen.Get());
+			Job.Count += DressInstances(*Screen.Get());
 			// the family meshes and their player-only blockers are made at the flat ground: on the landforms' ground with the rest
 			if (UDinkLandformsSubsystem* Landforms = World->GetSubsystem<UDinkLandformsSubsystem>()) Landforms->SnapScreenDecor(*Screen.Get());
 		}
 	}
-	Dressed += Count;
-	UE_LOG(LogDink, Log, TEXT("Family art: screen %d, %d placements dressed (%d in all)"), ScreenNumber, Count, Dressed);
-	return Count;
+	OutState = Job;
+	PartialScreens.Remove(ScreenNumber);
+	Dressed += OutState.Count;
+	UE_LOG(LogDink, Log, TEXT("Family art: screen %d, %d placements dressed (%d in all)"), ScreenNumber, OutState.Count, Dressed);
+	return true;
 }
 
 FDinkFamilyPlacement UDinkArtFamilySubsystem::PlacementOf(ADinkPlaceholderActor& Actor) const

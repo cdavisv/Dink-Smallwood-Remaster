@@ -1,5 +1,6 @@
 #include "Hardness/DinkHardnessFoundationSource.h"
 #include "Hardness/DinkHardnessShell.h"
+#include "DinkPerfScope.h"
 #include "DinkGameplay.h"
 #include "DinkCollision.h"
 #include "Greybox/DinkPlaceholderActor.h"
@@ -30,6 +31,7 @@ FString Hash(const TArray<uint8>& Bytes) { return FSHA1::HashBuffer(Bytes.GetDat
 bool FDinkHardnessFoundationSource::Load(const FString& File,int32 ExpectedScreen,
                                         FDinkHardnessFoundationSource& Out,FString& Error)
 {
+    DINK_PERF_SCOPE(Dink_Hard_FoundationLoad);
     auto Fail=[&Error](const TCHAR* Why){Error=Why;return false;};
     TArray<uint8> Bytes;FString Text;TSharedPtr<FJsonObject> O;
     if(!FFileHelper::LoadFileToArray(Bytes,*File))return Fail(TEXT("foundation descriptor missing"));
@@ -71,6 +73,7 @@ bool FDinkHardnessFoundationSource::Load(const FString& File,int32 ExpectedScree
 
 bool FDinkHardnessFoundationSource::VerifyGameplayInputs(FString& Error) const
 {
+    DINK_PERF_SCOPE(Dink_Hard_VerifyInputs);
     for(const auto& Pair:GameplaySha1) {TArray<uint8> B;
         if(!FFileHelper::LoadFileToArray(B,*FDinkGameplayData::GetDataPath(*Pair.Key))||Hash(B)!=Pair.Value)
         {Error=TEXT("foundation and gameplay source snapshot differ: ")+Pair.Key;return false;}}
@@ -79,6 +82,7 @@ bool FDinkHardnessFoundationSource::VerifyGameplayInputs(FString& Error) const
 
 bool FDinkHardnessFoundationSource::VerifyInstances(ADinkScreenVolume& Volume,ADinkGreyboxScreen& Host,FString& Error,bool RequireMarker) const
 {
+    DINK_PERF_SCOPE(Dink_Hard_VerifyInstances);
     if(Volume.ScreenNumber!=Screen||Host.ScreenNumber!=Screen||!(Volume.Corners==Corners)||(RequireMarker&&!Host.ActorHasTag(TEXT("DinkHardnessWorldV1"))))
     {Error=TEXT("foundation world identity/corners invalid");return false;}
     const FVector Pivot=DinkLayout::MapPixelToUnreal(Corners,300,200);

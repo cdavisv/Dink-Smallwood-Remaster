@@ -1,5 +1,6 @@
 #include "DinkGameplay.h"
 #include "DinkDirector.h"
+#include "DinkPerfScope.h"
 #include "DinkFactSubsystem.h"
 #include "DinkStorySubsystem.h"
 #include "DinkWorldStateSubsystem.h"
@@ -105,6 +106,7 @@ void UDinkGameplay::SetHardnessLoading(bool Loading)
 
 bool UDinkGameplay::BeginOriginalHardnessScreen(int32 Screen,FString& Error,int32 InitialVision)
 {
+    DINK_PERF_SCOPE(Dink_Hard_Begin);
     HardnessProjection.Reset();
     auto* Provider=Story&&Story->GetWorld()?Story->GetWorld()->GetSubsystem<UDinkRuntimeHardnessWorldSubsystem>():nullptr;
     const bool Required=Provider&&Provider->RequiresScreenCapability(Screen);
@@ -134,6 +136,7 @@ bool UDinkGameplay::BeginOriginalHardnessScreen(int32 Screen,FString& Error,int3
 
 bool UDinkGameplay::LoadPlayHardnessSource(int32 Screen,const FString& File,int32 Vision,FDinkRuntimeHardnessSource& Out,FString& Error) const
 {
+    DINK_PERF_SCOPE(Dink_Hard_LoadSource);
     // Physical play layer, part Collision (playtest 20 Nov P1): on an original-hardness screen the open tiles' painted boulders
     // leave the tile base, so neither the projected bodies (Dink's collision) nor get_hard meet them. Every load of a screen's
     // source takes the same path, so the baseline comparisons between loads stay exact. Off: the 1997 tile base unchanged.
@@ -197,6 +200,7 @@ bool UDinkGameplay::ValidateRetainedLegacyEditorFlags(int32 Screen,FString& Erro
 
 void UDinkGameplay::ApplyOriginalHardnessVision(int32 Screen,int32 Vision,bool bBackgroundOnly)
 {
+    DINK_PERF_SCOPE(Dink_Hard_ApplyVision);
     if(!Story||!Story->GetWorld()||!UsesOriginalHardnessProjection(Screen)||IsHardnessLoading())return;
     if(!bBackgroundOnly)
         if(auto* Greybox=Story->GetWorld()->GetSubsystem<UDinkGreyboxSubsystem>())Greybox->SetScreenVision(Screen,Vision);
@@ -237,6 +241,7 @@ void UDinkGameplay::EffectiveHardnessPicture(const FDinkPlacementInfo& P,int32& 
 
 bool UDinkGameplay::PrepareOriginalHardnessPlacements(int32 Screen,FString& Error)
 {
+    DINK_PERF_SCOPE(Dink_Hard_PrepareInitial);
     if(!UsesOriginalHardnessProjection(Screen))return false;
     auto& P=*HardnessProjection;
     auto Fail=[&](const TCHAR* Why){RefuseOriginalHardnessProjection();Error=Why;return false;};
@@ -319,6 +324,7 @@ void UDinkGameplay::BindOriginalHardnessPlacement(const FDinkOriginId& Origin,in
 }
 bool UDinkGameplay::FinishOriginalHardnessPlacements(int32 Screen,FString& Error)
 {
+    DINK_PERF_SCOPE(Dink_Hard_Finish);
     if(!UsesOriginalHardnessProjection(Screen)||HardnessProjection->Phase!=EOriginalHardnessPhase::InitialPlacements||
         !HardnessProjection->Identity->Slots.Valid()||!HardnessProjection->Identity->Slots.Bound())
     {RefuseOriginalHardnessProjection();Error=TEXT("initial original slot bindings incomplete");return false;}
@@ -459,6 +465,7 @@ bool UDinkGameplay::AdmitRuntimeHardness(int32 Screen,int32 Vision,
 bool UDinkGameplay::AdmitRuntimeHardnessFromSourceFile(int32 Screen,int32 Vision,
     TSharedPtr<DinkHardness::PhysicsOwner> Owner,const FString& SourceFile,FString& Error)
 {
+    DINK_PERF_SCOPE(Dink_Hard_Admit);
     auto Fail=[&](const TCHAR* Why){Error=Why;return false;};
     if(!Owner.IsValid()||Owner->Version()!=1||!Owner->HasAdmittedBaseline()||Owner->IsAuthoredScreen()||
         Owner->GetScreen()!=Screen||Owner->GetVision()!=Vision||!Story||!Story->GetWorld()||
@@ -538,6 +545,7 @@ bool UDinkGameplay::TryRuntimeHardnessCode(int32 Screen,int32 Vision,int32 X,int
 bool UDinkGameplay::PrepareHardnessFit(const FDinkSprite& S,uint8 Code,bool bPrebirth,
     FDinkHardnessFitSet& Fits,std::vector<DinkHardness::Stamp>& Runs,bool& Replaced,FString& Error) const
 {
+    DINK_PERF_SCOPE(Dink_Hard_PrepareFit);
     Replaced=false;Runs.clear();
     UWorld* World=Story?Story->GetWorld():nullptr;
     auto* Family=World?World->GetSubsystem<UDinkArtFamilySubsystem>():nullptr;
@@ -648,6 +656,7 @@ bool UDinkGameplay::RefreshOriginalHardnessProp(int32 Screen,FString& Error)
 
 bool UDinkGameplay::PublishHardnessFitVisuals(const TSharedPtr<FDinkHardnessFitSet>& Before,FString& Error)
 {
+    DINK_PERF_SCOPE(Dink_Hard_PublishFitVisuals);
     if(!HardnessProjection||!HardnessProjection->Fits||!IsHardnessLoading())
     {Error=TEXT("fitted visual publication requires admitted projection and loading gate");return false;}
     auto* World=Story?Story->GetWorld():nullptr;
