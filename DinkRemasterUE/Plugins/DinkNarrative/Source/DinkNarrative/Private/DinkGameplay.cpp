@@ -1627,6 +1627,13 @@ void UDinkGameplay::ProcessDamage()
 			break;
 		}
 		case 3: // duck_brain (D:12723)
+			if (!S->bHeadless && (S->GetProp(P_PSeq) / 10) * 10 != S->GetProp(P_BaseWalk, -1)) // in_this_base (D:12197)
+			{
+				// The first death needs the duck's picture in its walk base (in_this_base(pseq, base_walk), D:12744): otherwise neither of
+				// duck_brain's hit branches runs and the damage waits, uncleared, for a think that passes the test (alpha bug A49).
+				S->Damage = Dmg;
+				break;
+			}
 			ShowFloatingNumber(H, Dmg, false); // both of duck_brain's hit branches draw_damage (D:12736, 12747)
 			if (S->bHeadless)
 			{
@@ -1661,21 +1668,39 @@ void UDinkGameplay::ProcessDamage()
 				}
 			}
 			break;
-		case 4: // pig_brain (D:13370)
+		case 4: // pig_brain (D:13356)
 		{
+			if (S->bMoving)
+			{
+				// pig_brain runs process_move and returns before it looks at the damage (D:13360-13364): a hit during a scripted
+				// move waits until the move ends (alpha bug A49).
+				S->Damage = Dmg;
+				break;
+			}
 			ShowFloatingNumber(H, Dmg, false); // draw_damage (D:13369)
 			const int32 Hp = S->GetProp(P_Hitpoints) - Dmg;
 			S->Props.Add(P_Hitpoints, Hp);
 			if (Hp < 1)
 			{
-				S->bBurstKill = true; // seq 164, brain 7 (D:13378-13381)
+				S->bBurstKill = true; // the class layer bursts the body now (UDinkCreaturePresenter)
 				AddExp(S->GetProp(P_Exp), H);
 				Note(FString::Printf(TEXT("die %d (%s)"), H, *S->Script.ToString()));
 				RunProc(H, NAME_Die);
 				if (FDinkSprite* After = D->FindSprite(H))
 				{
-					After->Props.Add(P_Brain, 7); // a one-time corpse animation, then gone
-					D->DeactivateSprite(H, 0, /*bEndScripts*/ false);
+					// speed 0, base_walk -1, seq 164, brain 7 (D:13378-13381): the pig stays an active sprite and plays the blood-burst
+					// sequence (from its current frame: the engine does not reset it) under one_time_brain_for_real, which removes it when
+					// the sequence ends (D:15785-15789). Its slot is taken until then (alpha bug A49: it used to go at once). The body is
+					// hidden at once, as a removed placement's (the burst draws over it).
+					After->Props.Add(P_Speed, 0);
+					After->Props.Add(P_BaseWalk, -1);
+					After->Props.Add(P_Seq, 164);
+					After->Props.Add(P_Brain, 7);
+					if (AActor* Actor = After->bActive ? After->Actor.Get() : nullptr)
+					{
+						Actor->SetActorHiddenInGame(true);
+						Actor->SetActorEnableCollision(false);
+					}
 				}
 			}
 			break;
