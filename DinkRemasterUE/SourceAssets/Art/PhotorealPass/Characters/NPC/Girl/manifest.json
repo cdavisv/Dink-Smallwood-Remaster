@@ -11,8 +11,8 @@
   "Export/SK_Girl_Photoreal_LOD3.fbx"
  ],
  "dimensions_m": [
-  1.354112148284912,
-  0.7973598837852478,
+  1.3158698081970215,
+  0.7919981479644775,
   1.8485854864120483
  ],
  "bone_count": 89,
@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Girl_Photoreal_LOD0",
-   "triangles": 35672,
-   "vertices": 24663,
-   "max_influences": 4,
+   "triangles": 34880,
+   "vertices": 24265,
+   "max_influences": 5,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD1",
-   "triangles": 25012,
-   "vertices": 19302,
+   "triangles": 24775,
+   "vertices": 19187,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD2",
-   "triangles": 19245,
-   "vertices": 16054,
+   "triangles": 19008,
+   "vertices": 15939,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD3",
-   "triangles": 12944,
-   "vertices": 10849,
+   "triangles": 12707,
+   "vertices": 10734,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 35672,
+ "lod0_triangles": 34880,
  "material_slots": [
   "MI_Girl_PR_Skin",
   "MI_Girl_PR_Eyes",
@@ -119,44 +119,44 @@
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 2,
-  "warnings": 22
+  "errors": 1,
+  "warnings": 24
  },
  "validator_findings": [
   [
-   "error",
-   "TRIS_OVER_BUDGET",
-   "LOD0 has 35672 triangles, hard budget for character_humanoid is 35000"
+   "warning",
+   "TRIS_OVER_TARGET",
+   "LOD0 has 34880 triangles, target for character_humanoid is 20000 (hard max 35000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11992 non-manifold edges (11982 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "12002 non-manifold edges (11992 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11930 non-manifold edges (11920 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11951 non-manifold edges (11941 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11361 non-manifold edges (11351 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11382 non-manifold edges (11372 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7752 non-manifold edges (7742 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "7773 non-manifold edges (7763 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (285.3 % of UV area, 3729 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (285.4 % of UV area, 3725 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "982 triangles are collapsed in UV space"
+   "897 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -247,12 +247,17 @@
    "warning",
    "NAME_TEXTURE",
    "image 'T_Girl_PR_Gear_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "SKIN_INFLUENCES",
+   "16 vertices have more than 4 influences (limit weights to 4 for the Deck)"
   ]
  ],
  "known_weaknesses": [
   "A child made from the maiden on the shared skeleton (girl_build.py): a larger head, a face short below the eyes, a slight build. Her legs and arms keep a woman's length to her trunk; the placement makes her small.",
   "Her face is the maiden's moved by one smooth field, her skin, hair and eyes are the maiden's texture sets: a child of no particular likeness, and the skin's fine detail is a grown woman's.",
-  "Her flowers and basket (girl_props.py) are the low-poly pieces of the Unclaimed child, rigid on the hand bones: the fingers do not close round the stems or the handle, and the basket does not swing. With them LOD0 is 2 % over the kit's 35,000 triangles.",
+  "Her flowers and basket (girl_props.py) are the low-poly pieces of the Unclaimed child, rigid on the hand bones; her four fingers are curled round them in the mesh and ride the hand bone (no clip opens or moves them, the thumbs stay open), and the basket does not swing. The dress of LOD0 gives up the triangles the two pieces add.",
   "The long hair is cards skinned to the head, the neck and the back: it does not swing.",
   "The dress is the Mother's with its laced bodice in another colour; the 1997 dress has puffed sleeves."
  ]

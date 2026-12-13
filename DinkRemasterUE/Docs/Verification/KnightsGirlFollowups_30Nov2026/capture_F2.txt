@@ -1,0 +1,305 @@
+wait 22
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Npc.Hold 1
+dink.TimeDilation 1
+dink.CalCam off
+dink.Goto 408 491 153
+wait 3
+dink.Skip
+wait 2
+dink.Npc.Hold 1
+wait 1
+shot <copy>/Saved/CharQA/F2/silver_play.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 0 380 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_full_000.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 269 269 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_full_045.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 380 0 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_full_090.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 269 -269 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_full_135.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 0 -380 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_full_180.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam -269 -269 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_full_225.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam -380 0 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_full_270.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam -269 269 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_full_315.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 64 64 175 0 0 170 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_head_045.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 64 -64 175 0 0 170 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_head_135.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam -64 -64 175 0 0 170 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_head_225.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam -64 64 175 0 0 170 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_head_315.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 0 110 135 0 0 130 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_chest_000.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 110 0 135 0 0 130 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_chest_090.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 0 -110 135 0 0 130 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_chest_180.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam -110 0 135 0 0 130 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_chest_270.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 0 130 60 0 0 55 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_legs_000.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 130 0 60 0 0 55 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_legs_090.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 0 -130 60 0 0 55 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_legs_180.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam -130 0 60 0 0 55 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_legs_270.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 0 150 215 0 0 215 45 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_axe_000.png
+dink.CalAnchorOrigin S408_P04
+dink.CalCam 0 -150 215 0 0 215 45 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/silver_axe_180.png
+dink.TimeDilation 1
+dink.CalCam off
+dink.Goto 149 300 250
+wait 3
+dink.Skip
+wait 2
+dink.Npc.Hold 1
+wait 1
+shot <copy>/Saved/CharQA/F2/red_play.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S149_P05
+dink.CalCam 0 380 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/red_full_000.png
+dink.CalAnchorOrigin S149_P05
+dink.CalCam 380 0 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/red_full_090.png
+dink.CalAnchorOrigin S149_P05
+dink.CalCam 0 -380 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/red_full_180.png
+dink.CalAnchorOrigin S149_P05
+dink.CalCam -380 0 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/red_full_270.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S149_P05
+dink.CalCam 0 110 135 0 0 130 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/red_chest_000.png
+dink.CalAnchorOrigin S149_P05
+dink.CalCam 0 -110 135 0 0 130 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/red_chest_180.png
+dink.TimeDilation 1
+dink.CalCam off
+dink.Goto 70 300 250
+wait 3
+dink.Skip
+wait 2
+dink.Npc.Hold 1
+wait 1
+shot <copy>/Saved/CharQA/F2/blue_play.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S070_P13
+dink.CalCam 0 380 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/blue_full_000.png
+dink.CalAnchorOrigin S070_P13
+dink.CalCam 380 0 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/blue_full_090.png
+dink.CalAnchorOrigin S070_P13
+dink.CalCam 0 -380 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/blue_full_180.png
+dink.CalAnchorOrigin S070_P13
+dink.CalCam -380 0 125 0 0 115 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/blue_full_270.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S070_P13
+dink.CalCam 0 110 135 0 0 130 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/blue_chest_000.png
+dink.CalAnchorOrigin S070_P13
+dink.CalCam 0 -110 135 0 0 130 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/blue_chest_180.png
+dink.TimeDilation 1
+dink.CalCam off
+dink.Goto 410 341 319
+wait 3
+dink.Skip
+wait 2
+dink.Vision 410 1
+wait 2
+dink.Npc.Hold 1
+wait 1
+shot <copy>/Saved/CharQA/F2/soldier_play.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 0 300 104 0 0 87 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_full_000.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 300 0 104 0 0 87 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_full_090.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 0 -300 104 0 0 87 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_full_180.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -300 0 104 0 0 87 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_full_270.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 0 85 172 0 0 162 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_head_000.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 60 60 172 0 0 162 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_head_045.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 85 0 172 0 0 162 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_head_090.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 60 -60 172 0 0 162 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_head_135.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 0 -85 172 0 0 162 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_head_180.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -60 -60 172 0 0 162 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_head_225.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -85 0 172 0 0 162 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_head_270.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -60 60 172 0 0 162 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/soldier_head_315.png
+dink.TimeDilation 1
+dink.CalCam off
+dink.Goto 126 393 261
+wait 3
+dink.Skip
+wait 2
+dink.Npc.Hold 1
+wait 1
+shot <copy>/Saved/CharQA/F2/girl_play.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S126_P06
+dink.CalCam 0 300 62 0 0 52 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_full_000.png
+dink.CalAnchorOrigin S126_P06
+dink.CalCam 300 0 62 0 0 52 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_full_090.png
+dink.CalAnchorOrigin S126_P06
+dink.CalCam 0 -300 62 0 0 52 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_full_180.png
+dink.CalAnchorOrigin S126_P06
+dink.CalCam -300 0 62 0 0 52 55 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_full_270.png
+dink.TimeDilation 0.004
+dink.CalAnchorOrigin S126_P06
+dink.CalCam 0 110 66 0 0 56 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_hands_000.png
+dink.CalAnchorOrigin S126_P06
+dink.CalCam 78 78 66 0 0 56 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_hands_045.png
+dink.CalAnchorOrigin S126_P06
+dink.CalCam 110 0 66 0 0 56 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_hands_090.png
+dink.CalAnchorOrigin S126_P06
+dink.CalCam 78 -78 66 0 0 56 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_hands_135.png
+dink.CalAnchorOrigin S126_P06
+dink.CalCam 0 -110 66 0 0 56 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_hands_180.png
+dink.CalAnchorOrigin S126_P06
+dink.CalCam -78 -78 66 0 0 56 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_hands_225.png
+dink.CalAnchorOrigin S126_P06
+dink.CalCam -110 0 66 0 0 56 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_hands_270.png
+dink.CalAnchorOrigin S126_P06
+dink.CalCam -78 78 66 0 0 56 50 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2/girl_hands_315.png
+dink.TimeDilation 1
+dink.CalCam off
+quit

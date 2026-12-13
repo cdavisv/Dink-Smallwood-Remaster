@@ -16,7 +16,7 @@ SCRIPT = 'build_tools.py'
 
 # ---------------------------------------------------------------------------------------------- materials
 def iron_mat(name, polish=None, rust=0.5, seed=0.0):
-    """forged iron: brown-black patina with fine rust bloom (scan), heavier rust in the hollows, bright worn metal on edges; polish = (axis, lo, hi) ground-bright band"""
+    """forged iron: brown-black patina with fine rust bloom (scan), heavier rust in the hollows, bright worn metal on edges; polish = (axis, lo, hi[, centre]) ground-bright band (with a centre: on both sides of it, lo and hi measured from it)"""
     t = NT(name); sc = t.scan('rusty_metal_02', scale=7.0, loc=(seed, seed * 0.7, 0)); n1 = t.noise(34, 6, 0.7, vec=t.mapping(loc=(seed, 0, 0))); n2 = t.noise(210, 3, 0.6)
     n3 = t.noise(9, 3, 0.5, vec=t.mapping(loc=(0, seed, 0)))
     patina = t.mix(n2, (0.020, 0.017, 0.015), (0.050, 0.040, 0.033))
@@ -26,7 +26,9 @@ def iron_mat(name, polish=None, rust=0.5, seed=0.0):
     base = t.mix(t.math('MULTIPLY', rm, 0.85), patina, rust_c)
     edge = t.math('MULTIPLY', t.ramp(t.pointiness, [(0.52, 0.0), (0.57, 1.0)]), t.ramp(t.noise(60, 3, 0.6), [(0.3, 0.2), (0.7, 0.9)]))
     if polish:
-        ax, lo, hi = polish; v = t.sep(t.obj)[ax]; edge = t.math('MAXIMUM', edge, t.math('MULTIPLY', t.maprange(v, lo, hi, 0.0, 1.0, interp='SMOOTHSTEP'), t.ramp(n1, [(0.2, 0.7), (0.8, 1.0)])))
+        ax, lo, hi = polish[:3]; v = t.sep(t.obj)[ax]
+        if len(polish) > 3: v = t.math('ABSOLUTE', t.math('SUBTRACT', v, polish[3]))      # a band on both sides of polish[3] (the two bits of a pole axe)
+        edge = t.math('MAXIMUM', edge, t.math('MULTIPLY', t.maprange(v, lo, hi, 0.0, 1.0, interp='SMOOTHSTEP'), t.ramp(n1, [(0.2, 0.7), (0.8, 1.0)])))
     scratch = t.noise(3.0, 2, 0.5, vec=t.mapping(scale=(300, 14, 14)))
     steel = t.mix(scratch, (0.22, 0.21, 0.20), (0.42, 0.41, 0.39)); base = t.mix(edge, base, steel)
     metal = t.mixf(edge, t.mixf(rm, 0.6, 0.0), 1.0); rough = t.mixf(edge, t.mixf(rm, t.mixf(n2, 0.45, 0.65), 0.85), t.mixf(scratch, 0.25, 0.42))

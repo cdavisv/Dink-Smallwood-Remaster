@@ -162,17 +162,13 @@
    "families": [
     "npc_knight_silver"
    ],
-   "what": "the knight in bright harness",
+   "what": "the knight in dark steel harness",
    "materials": {
     "MI_Knight_PR_Outfit": {
      "textures": {
-      "BC": "../../Unclaimed/npc_knight_blue/Knight/T_Knight_PR_Silver_BC.png"
-     },
-     "tint": [
-      2.5,
-      2.3,
-      1.8
-     ]
+      "BC": "KnightSilver/Textures/T_KnightSilver_PR_Outfit_BC.png",
+      "ORM": "KnightSilver/Textures/T_KnightSilver_PR_Outfit_ORM.png"
+     }
     }
    },
    "walk_bases": [

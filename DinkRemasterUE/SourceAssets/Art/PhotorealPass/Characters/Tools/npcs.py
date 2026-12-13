@@ -5,8 +5,8 @@ of the old man only the clothes still come from the port. The girl is no longer 
 the maiden made a child (girl_build.py, run_girl.sh)."""
 NPCS = {
     'Knight': dict(src='npc_knight_blue/Knight', asset='SK_Knight_PR', set='NpcM', families=['npc_knight_blue'], pole_xy=(.30, -.10), body=dict(uv=(.193, .369), half=.027, inside=.90),
-                   weak=['Plate harness of clean swept plates, rigid on one bone each, no straps or rivets, mitten gauntlets; the body under it is tubes and a lofted trunk in the harness\'s mail (npc_port.py add_body), enough to close the joints, not an anatomy.',
-                         'The halberd stands upright beside him on the root bone; the idle clip Guard_Stand closes his right fist on it, a walking knight lets go of it.']),
+                   weak=['Plate harness of swept plates, rigid on one bone each, with rolled lips, rivets and straps baked into the normal map, mitten gauntlets; the body under it is tubes and a lofted trunk in the harness\'s mail (npc_port.py add_body), enough to close the joints, not an anatomy.',
+                         'The pole axe stands upright beside him on the root bone; the idle clip Guard_Stand closes his right fist on it, a walking knight lets go of it.']),
     # townsfolk since 23 Nov 2026 (townsfolk.py body='port'): only their clothes come from this port
     'Merchant': dict(src='npc_merchant_blue/Merchant', asset='SK_Merchant_PR', set='NpcM', families=['npc_merchant_blue'], townsfolk=True),
     # townsfolk: since 23 Nov 2026 only his habit, shoes and cane come from this port (townsfolk.py body='port'); npc_port.py never exports him

@@ -1,0 +1,53 @@
+wait 22
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Npc.Hold 1
+dink.TimeDilation 1
+dink.Vision 374 1
+dink.Goto 374 400 300
+wait 3.5
+dink.Sprites
+shot <copy>/Saved/CharQA/F2r/robbery_play.png
+dink.TimeDilation 0.02
+dink.CalAnchorOrigin S374_P04
+dink.CalCam 420 0 170 0 0 110 40 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2r/S374_P04_000.png
+dink.CalCam 0 420 170 0 0 110 40 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2r/S374_P04_090.png
+dink.CalCam -420 0 170 0 0 110 40 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2r/S374_P04_180.png
+dink.CalCam -0 -420 170 0 0 110 40 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2r/S374_P04_270.png
+dink.CalCam -30 230 175 0 0 150 30 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2r/S374_P04_bust.png
+dink.CalAnchorOrigin S374_P03
+dink.CalCam 420 0 170 0 0 110 40 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2r/S374_P03_000.png
+dink.CalCam 0 420 170 0 0 110 40 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2r/S374_P03_090.png
+dink.CalCam -420 0 170 0 0 110 40 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2r/S374_P03_180.png
+dink.CalCam -0 -420 170 0 0 110 40 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2r/S374_P03_270.png
+dink.CalCam -30 230 175 0 0 150 30 0
+wait 1.2
+shot <copy>/Saved/CharQA/F2r/S374_P03_bust.png
+dink.CalCam off
+dink.TimeDilation 1
+dink.Skip
+quit

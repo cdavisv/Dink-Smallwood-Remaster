@@ -4,9 +4,14 @@
   "assets": 1,
   "assets_passed": 0,
   "errors": 1,
-  "warnings": 4
+  "warnings": 5
  },
  "findings": [
+  [
+   "warning",
+   "TRIS_OVER_TARGET",
+   "LOD0 has 21086 triangles, target for character_humanoid is 20000 (hard max 35000)"
+  ],
   [
    "warning",
    "NON_MANIFOLD",
@@ -30,7 +35,7 @@
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (2895.0 % of UV area, 1832 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (3429.9 % of UV area, 1780 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "info",
@@ -49,39 +54,39 @@
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 2
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 2
+   "flat_faces_for_cancelled_normals": 46
   }
  ],
  "lods": [
   {
    "mesh": "SK_Knight_Photoreal_LOD0",
-   "triangles": 17788,
-   "vertices": 9156,
+   "triangles": 21086,
+   "vertices": 11023,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD1",
-   "triangles": 9784,
-   "vertices": 5154,
+   "triangles": 11432,
+   "vertices": 6196,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD2",
-   "triangles": 5782,
-   "vertices": 3153,
+   "triangles": 6606,
+   "vertices": 3783,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD3",
-   "triangles": 3700,
-   "vertices": 2112,
+   "triangles": 4096,
+   "vertices": 2528,
    "max_influences": 2,
    "unweighted": 0
   }
@@ -179,19 +184,19 @@
  ],
  "bone_count": 89,
  "dimensions_m": [
-  1.1532938480377197,
-  0.46190983057022095,
-  2.351436138153076
+  1.152684211730957,
+  0.46218645572662354,
+  2.231983184814453
  ],
  "materials": [
   "MI_Knight_PR_Outfit"
  ],
  "uv_per_slot": {
   "MI_Knight_PR_Outfit": {
-   "uv_area": 3.0757,
-   "texels_used_1k": 445127,
-   "texels_overlapping_1k": 2807,
-   "overlap_fraction": 0.0063,
+   "uv_area": 2.9247,
+   "texels_used_1k": 305829,
+   "texels_overlapping_1k": 2832,
+   "overlap_fraction": 0.0093,
    "outside_0_1": 0
   }
  }

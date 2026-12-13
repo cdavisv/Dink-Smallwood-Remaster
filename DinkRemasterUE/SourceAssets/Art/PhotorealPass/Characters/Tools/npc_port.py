@@ -235,7 +235,7 @@ def port(name):
                 side = 1.0 if axis[0] > 0 else -1.0; sel = np.zeros(n, bool); sel[idx0] = True
                 for c in np.unique(comp[only_hand]):
                     idx = np.where(comp == c)[0]; ctr = co[idx].mean(0)
-                    if only_hand[idx].all() and np.linalg.norm(ctr[:2] - axis) < .16 and ctr[2] > src['head'][2] + .12: sel[idx] = True
+                    if only_hand[idx].all() and np.linalg.norm(ctr[:2] - axis) < .16 and (ctr[2] > src['head'][2] + .12 or ctr[2] < .30): sel[idx] = True      # the head above him, the iron shoe at the butt
                 target = np.array(cfg.get('pole_xy', (.33, -.07))) * (side, 1)
                 newco[sel] = (co[sel] - (axis[0], axis[1], 0)) * g + (target[0], target[1], 0)
                 if 'root' not in o.vertex_groups: o.vertex_groups.new(name='root')
