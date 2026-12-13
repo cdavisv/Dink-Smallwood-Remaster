@@ -104,6 +104,36 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dink|Camera") float InteriorClearArm = 0.f;
     /** Dink's body is not drawn for the play camera (its eye is inside InteriorHeadClearance of his head). */
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dink|Camera") bool bInteriorHeroHidden = false;
+    /**
+     * A69 (30 Nov 2026): when Dink is moved in one step (a warp through a door, dink.Goto, a load) the play view cuts for
+     * TeleportCutFrames frames: the renderer drops the old place's history, so eye adaptation starts at the new place's exposure
+     * instead of easing for seconds from daylight into a dark room (the black second entering Ethel's house), and TAA / motion blur
+     * do not smear the old view into the new one. A move of more than TeleportCutDistance in one tick, or a new warp, is a step.
+     * Presentation only: nothing here touches Dink, his movement or the story.
+     */
+    UPROPERTY(EditAnywhere, Category="Dink|Camera") float TeleportCutDistance = 300.f;
+    UPROPERTY(EditAnywhere, Category="Dink|Camera") int32 TeleportCutFrames = 3;
+    /** How many view cuts this camera has started (one per step; tests and dink.CameraProbe read it). */
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dink|Camera") int32 TeleportCutCount = 0;
+    /**
+     * A61 / A69 (30 Nov 2026): indoors the eye stays over the room Dink stands in (DinkCameraRoom.h: the screen's solid hardness, the
+     * open floor joined to Dink plus its furniture), at least InteriorRoomMargin inside it. The drawn walls have no camera collision,
+     * so the arm used to pass through the wall behind him: the view showed the wall's dark outside (the black entry of Ethel's house)
+     * or the room floating on the interior sheet's empty plane. The room limit counts as the arm's clear length for the A62 rule
+     * (UpdateInteriorClearance): near a wall the camera looks down more steeply / from higher rather than leaving the room; what
+     * remains caps the arm. Rooms whose open floor reaches the screen's edge, and screens without greybox hardness, are not limited.
+     */
+    UPROPERTY(EditAnywhere, Category="Dink|Camera") float InteriorRoomMargin = 20.f;
+    /** By a drawn wall the camera first tries a view that still looks into the room: at most this much steeper (deg, <= 0), from a pivot
+     *  raised up to InteriorMaximumClearLift, with an arm of at least InteriorRoomMinimumArm (cm); the A62 steep views come after. */
+    UPROPERTY(EditAnywhere, Category="Dink|Camera") float InteriorRoomMaximumExtraPitch = -20.f;
+    UPROPERTY(EditAnywhere, Category="Dink|Camera") float InteriorRoomMinimumArm = 80.f;
+    /** The arm length the room allows this tick (cm), or 0 when the room does not shorten the arm. */
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dink|Camera") float InteriorRoomArmCap = 0.f;
+    /** A closed room was found around Dink on this screen (the limit applies). */
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dink|Camera") bool bInteriorRoomKnown = false;
+    /** Is this world point over the room the camera keeps to (true when no room is known)? Tests and dink.CameraProbe use it. */
+    bool IsOverRoom(const FVector& Point) const;
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -116,6 +146,11 @@ private:
     void UpdateInteriorClearance(float DeltaTime);
     void SetHeroHidden(bool bHidden);
     void ReleaseInteriorClearance();
+    void UpdateTeleportCut(const APawn& Pawn);
+    void UpdateRoom();
+    /** The longest arm (<= Length) whose line from Pivot to its eye stays over the room, along rotation R with the arm's socket offset. */
+    double RoomReach(const FVector& Pivot, const FRotator& R, double Length) const;
+    bool IsOverRoomWithin(const FVector& Point, double Margin) const;
     bool CalculateFraming(float ShoulderY, const FMatrix& Projection, FVector2D& Shift) const;
     /** Fades the crowns between the camera and Dink (see DinkCameraFoliage.h); restores them when they are clear. */
     void UpdateFoliage(float DeltaTime);
@@ -146,6 +181,15 @@ private:
     float CurrentShoulderY = 45.f;
     bool bSnapFraming = true;
     FVector InteriorClearAppliedOffset = FVector::ZeroVector;
+    FVector CutPawnLocation = FVector::ZeroVector;
+    bool bCutHaveLocation = false;
+    int32 CutWarpSerial = INDEX_NONE;
+    int32 CutFramesLeft = 0;
+    bool bSnapClearance = false;
+    bool bShoulderDropped = false;
+    TBitArray<> RoomPixels;
+    TWeakObjectPtr<ADinkScreenVolume> RoomScreen;
+    int32 RoomTries = 0;
     float OutdoorArm = 400.f;
     float UncappedOutdoorArm = 400.f;
     float OutdoorFOV = 90.f;

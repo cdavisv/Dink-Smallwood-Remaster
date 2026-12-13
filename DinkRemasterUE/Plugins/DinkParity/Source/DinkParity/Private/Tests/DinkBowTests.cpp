@@ -428,14 +428,14 @@ bool FDinkBowInitPoseTest::RunTest(const FString& Parameters)
 	int32 L = 0, T = 0, R = 0, B = 0;
 	TestFalse(TEXT("before the init line, pose 580 has no hardbox (dink.ini lacks it)"), E.G->GetHardbox(S, L, T, R, B));
 	TestTrue(TEXT("s7-mil.c's line for 580 defines it"), E.G->ApplyInitLine(TEXT("load_sequence_now graphics\\effects\\magic\\pose 580 75 41 129 -30 -16 31 10")));
-	TestFalse(TEXT("a sequence dink.ini has (581) is left alone"), E.G->ApplyInitLine(TEXT("load_sequence_now graphics\\effects\\magic\\seth1w 581 75 43 133 -19 -16 23 16")));
+	TestTrue(TEXT("a sequence dink.ini has (581) is reloaded from the line (dink.cpp:2343-2366, A96)"), E.G->ApplyInitLine(TEXT("load_sequence_now graphics\\effects\\magic\\seth1w 581 75 43 133 -19 -16 23 16")));
 	TestFalse(TEXT("a line without an animation's numbers defines nothing"), E.G->ApplyInitLine(TEXT("load_sequence_now graphics\\foo 590 NOTANIM")));
 	if (TestTrue(TEXT("pose 580 has the line's hardbox"), E.G->GetHardbox(*E.D->FindSprite(Seth), L, T, R, B)))
 	{
 		TestTrue(FString::Printf(TEXT("-30 -16 31 10 around 320,200 (%d %d %d %d)"), L, T, R, B), L == 290 && T == 184 && R == 351 && B == 210);
 	}
 	const FDinkFrameInfo* Walk = E.G->GetData().FindFrame(581, 1);
-	TestTrue(TEXT("581 keeps dink.ini's box"), Walk && Walk->Left == -15 && Walk->Bottom == 17);
+	TestTrue(TEXT("581 has Seth's box from the line, not the green gnome's (-15 -7 17 17)"), Walk && Walk->Left == -19 && Walk->Top == -16 && Walk->Right == 23 && Walk->Bottom == 16);
 	// An arrow (power shot) now meets him in his pose: 75 / 2 + 0 + 1 - 25 = 13.
 	E.G->SetRandomSource(MakeShared<FDinkScriptedRandomSource>(TArray<int32>{ 0, 0 }));
 	Shoot(E, 100);

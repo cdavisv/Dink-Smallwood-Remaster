@@ -6,6 +6,10 @@ Project operating instructions for AI assistants working in this repository.
 
 The owner chose this GitHub repository for the Unreal remaster on7Nov2026. `DinkRemasterUE/` contains the UE5.8.4 project, source art/audio and imported assets in Git LFS; read its AGENTS.md before changes. The original engine remains at the repository root and is not replaced. Unreal extraction defaults discover this parent repo; standalone sibling layouts also work. Never commit Engine, generated worlds, builds, caches or local credentials.
 
+## Hero motion (13 December 2026)
+
+The [hero motion review](DinkRemasterUE/Docs/Verification/HeroMotion_13Dec2026/README.md) covers the level-one pose, wrist clearance, jump timing, landing choices and the new blink. Run `Scripts/test.sh Dink.Animation.Hero.BearingAndRecovery` after rebuilding the editor and importing Dink.
+
 ## Unreal movement and art checks (12 December 2026)
 
 The [ground contact and pickup review](DinkRemasterUE/Docs/Verification/GroundedMotion_12Dec2026/README.md) records the shared-border sweep, frame-rate checks, pickup script behavior and the remaining art backlog. A clean headless run checks geometry and automation. Evaluate the camera and material appearance in a rendered build before sign-off.

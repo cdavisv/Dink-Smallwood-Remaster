@@ -1,5 +1,25 @@
 # The probe in a packaged game (done 7 Nov 2026)
 
+> **Re-baselined with A96 (init `load_sequence_now` reloads an active sequence, PR `fix/a96-init-reload`; 30 Nov 2026, PIE, master
+> cf691e5ea + the branch, private copy, clean build, world imported).** figure_out (source/dink/dink.cpp:2343-2366: ReadFromLoadSequenceString,
+> FreeSequence, ReloadSequence) gives every picture of a sequence dink.ini already defines the init line's hardbox (LoadSpriteSingleFrame
+> 1899-1922). The remaster had read only lines for sequences dink.ini lacks, so Seth's walks kept the green gnome's boxes and Dink kept the
+> fists' boxes with any weapon armed. `Dink.Gameplay.Probe` twice from a new game, layer off: twenty of twenty chapters complete and all
+> twenty md5s equal in both runs; chapters 1-15 keep their md5s.
+> Ch1 ca319f4754, Ch2 d9d836afef, Ch3 a797a40812, Ch4 1bb9f4986f, Ch5 085ede4dd4, Ch6 25ea8cd985, Ch7 c3fdfa1869, Ch8 a20ff963c1,
+> Ch9 1d3a1516cc, Ch10 c44c7280ee, Ch11 2a91042a40, Ch12 42d42beb77, Ch13 1d5dde4638, Ch14 f17e952d2c, Ch15 190fded2bf, Ch16 b20d3dc4e2,
+> Ch17 e3bdefefdf, Ch18 eb17468653, Ch19 685f32c681, Ch20 be3fb38fdf.
+> - Ch16, first difference (trace event 1078, 40.8 s into `ChGSlayers`): `hit 1 by 7 strength 20 damage 11`, where the old run had the
+>   probe's next `squad strike` line. Dink's picture is 106 (the sword swing); item-sw1.c's arm line reloads 106 as
+>   `d-sa6- 106 75 33 92 -18 -14 18 10`, where the remaster had kept dink.ini's last 106 line (`ds-h6-`, the fists, `-18 -10 18 10`). With
+>   the taller 1997 box the slayer's blow reaches Dink.
+> - Ch17, Ch18, Ch19 follow from Ch16 through the saved state: Ch17 heals 9 life less at the Windemere healer ("$14" instead of "$23"), Ch18's
+>   trace is event for event the same with its times shifted, Ch19 finds Dink at full life (no heal at the Terris healer).
+> - Ch20, its own difference: Seth's bomb (missile 10) hits Seth 133 ms earlier, because his walks 581-589 now have s7-mil.c:9-12's boxes
+>   (581: `-19 -16 23 16`; the green gnome's dink.ini box was `-15 -7 17 17`). Seth still dies and `&story` reaches 16.
+> - No bot change was needed. The table below (the world-scale table) stays as history.
+> - Packaged run: not run yet (PIE only; three identical layer-off runs, 30 Nov twice and 12 Dec on master 863972c5c content).
+
 > **Re-baselined with the enlarged world ON (PR #238, owner decision 23 Nov 2026 "Yes, approved ratios", option A of
 > `doc/remaster/WORLD_SCALE.md` section 11; 26 Nov 2026, PIE, master bc26c8ecf + the branch, private copy, clean build). The 1997 rules
 > are unchanged; only the probe's timing and the bot's tactics moved.** `Dink.Gameplay.Probe` twice from a new game, layer off: twenty of

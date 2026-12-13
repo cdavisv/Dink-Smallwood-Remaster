@@ -160,7 +160,8 @@
    "unweighted": 0,
    "shape_keys": [
     "Physique_Scrawny",
-    "Physique_Brawny"
+    "Physique_Brawny",
+    "Face_Blink"
    ]
   },
   {
@@ -171,7 +172,8 @@
    "unweighted": 0,
    "shape_keys": [
     "Physique_Scrawny",
-    "Physique_Brawny"
+    "Physique_Brawny",
+    "Face_Blink"
    ]
   },
   {
@@ -182,7 +184,8 @@
    "unweighted": 0,
    "shape_keys": [
     "Physique_Scrawny",
-    "Physique_Brawny"
+    "Physique_Brawny",
+    "Face_Blink"
    ]
   },
   {
@@ -193,7 +196,8 @@
    "unweighted": 0,
    "shape_keys": [
     "Physique_Scrawny",
-    "Physique_Brawny"
+    "Physique_Brawny",
+    "Face_Blink"
    ]
   }
  ],

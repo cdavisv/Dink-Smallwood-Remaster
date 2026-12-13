@@ -1,5 +1,6 @@
 // Small, observable controls for manual/desktop playtesting. Movement still comes from normal input.
 #include "DinkCoreModule.h"
+#include "DinkInteriorCameraComponent.h"
 #include "DinkLayout.h"
 #include "DinkOriginComponent.h"
 #include "EngineUtils.h"
@@ -76,6 +77,12 @@ static FAutoConsoleCommandWithWorld GDinkCameraProbeCommand(
 				Hit.bStartPenetrating ? 1 : 0, Hit.bBlockingHit ? 1 : 0);
 		}
 		if (Hits.IsEmpty()) UE_LOG(LogDink, Display, TEXT("DINK CAMERA PROBE: no hit"));
+		if (const UDinkInteriorCameraComponent* Rule = Pawn->FindComponentByClass<UDinkInteriorCameraComponent>())
+		{
+			UE_LOG(LogDink, Display, TEXT("DINK CAMERA PROBE: interior %d, view cuts %d, clear pitch %.1f lift %.1f arm %.1f, body hidden %d, room known %d cap %.1f, eye over the room %d"),
+				Rule->bInteriorMode ? 1 : 0, Rule->TeleportCutCount, Rule->InteriorClearPitch, Rule->InteriorClearLift, Rule->InteriorClearArm,
+				Rule->bInteriorHeroHidden ? 1 : 0, Rule->bInteriorRoomKnown ? 1 : 0, Rule->InteriorRoomArmCap, Rule->IsOverRoom(Eye) ? 1 : 0);
+		}
 	}));
 
 static FAutoConsoleCommandWithWorldAndArgs GDinkViewCommand(

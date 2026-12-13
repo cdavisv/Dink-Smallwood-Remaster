@@ -73,7 +73,7 @@ engine command. "D:" is the dink.cpp line range of the command's branch.
 | `create_sprite` | 340 | 95 scripts | F | 9041-9056, 3089-3135 | DinkDirector create_sprite + EXTERNAL | add_sprite_dumb: speed 0, timing 0, base_* -1 (`UDinkDirector::InitDumbSprite`, both create_sprite paths). Fixed 22 Nov 2026 (A41); the remake had used add_sprite (speed 1, timing 33, bases 0) |
 | `say` | 339 | 161 scripts | E | 7742-7765 | HandleSpokenLine | sprite 0 skipped, kill_text_owned_by(speaker) unless 1000, no block |
 | `playsound` | 298 | 136 scripts | E | 8395-8411 | UDinkAudioSubsystem (cue) | audio routing, not script semantics |
-| `init` | 289 | 17 scripts | R | 10400-10411, 2335-2460 | ApplyInitLine | dink.ini line; hardbox of a missing sequence applied (parity), the 2D frames are not |
+| `init` | 289 | 17 scripts | R | 10400-10411, 2335-2460 | ApplyInitLine | dink.ini line; hardbox of a missing sequence applied (parity); an active sequence is reloaded with the line's hardbox (2343-2366: Seth's walks, every item's walk/idle/attack boxes; A96, 30 Nov 2026); delays, special frames and the 2D frames (frame count) are not changed |
 | `freeze` | 269 | 115 scripts | E | 7406-7430 | SetFrozen | Dink: move input and gravity held |
 | `sp_brain` | 255 | 160 scripts | E | 9699-9726 | SpriteProperty + DinkBrains | brains: see the brains table |
 | `move_stop` | 216 | 53 scripts | d | 8588-8618, 12669 | StartMove/StepMove | blocks until arrival: equal. The move ignores sp_timing and, for sprites other than Dink, hardness (process_move runs inside the brain, D:12669, 16893); a 60 s escape the engine lacks (A46) |

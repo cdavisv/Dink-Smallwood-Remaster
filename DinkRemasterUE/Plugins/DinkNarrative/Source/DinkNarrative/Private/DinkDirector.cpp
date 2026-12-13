@@ -844,7 +844,10 @@ void UDinkDirector::RegisterCommands()
 	});
 	Register(TEXT("init"), S::Recorded, TEXT("dink.ini line: recorded for the animation layer; a sequence dink.ini lacks gets the line's hardbox (dink.cpp:2335-2344)"), [this](FDinkCommandContext& Ctx)
 	{
-		InitLines.AddUnique(Ctx.Str(0));
+		// Kept in the order of their last use: a loaded game applies them again in this order, so a line used again (an item armed a
+		// second time) wins over the lines used since its first use, as it did when it ran.
+		InitLines.Remove(Ctx.Str(0));
+		InitLines.Add(Ctx.Str(0));
 		if (UDinkGameplay* Gameplay = Story->GetGameplay())
 		{
 			Gameplay->ApplyInitLine(Ctx.Str(0));
@@ -2421,6 +2424,10 @@ void UDinkDirector::LoadState(const TSharedPtr<FJsonObject>& State)
 	if (!Audio.CurrentMusic.IsEmpty() && Audio.Playback) Audio.Playback(TEXT("music:") + Audio.CurrentMusic);
 	InitLines.Reset();
 	UDinkArtFamilySubsystem::ClearInitSequencePictures();
+	if (UDinkGameplay* Gameplay = Story ? Story->GetGameplay() : nullptr)
+	{
+		Gameplay->RestoreInitSequences(); // the saved game's init lines below rebuild the boxes they gave, not this session's
+	}
 	const TArray<TSharedPtr<FJsonValue>>* Inits = nullptr;
 	if (State->TryGetArrayField(TEXT("init"), Inits))
 	{
@@ -2480,6 +2487,14 @@ void UDinkDirector::LoadState(const TSharedPtr<FJsonObject>& State)
 				S.Actor = Actor;
 				HandleByActor.Add(Actor, S.Handle);
 				bool bPresent = S.bActive;
+				// A pig killed by pig_brain stays active under brain 7 while its blood burst plays (D:13378-13381, alpha bug A49), but
+				// its placement is already removed and its body hidden: a game saved then keeps the body hidden, as a 1997 load, which
+				// rebuilds the screen without the removed placement, shows none.
+				if (bPresent && S.GetProp(TEXT("brain")) == 7)
+				{
+					const UDinkWorldStateSubsystem* WorldState = Story ? Story->GetWorldState() : nullptr;
+					bPresent = !(WorldState && WorldState->IsPlacementRemoved(S.Origin));
+				}
 				if (const ADinkPlaceholderActor* Placement = Cast<ADinkPlaceholderActor>(Actor); Placement && Placement->Vision != 0)
 				{
 					bPresent &= Story && Story->GetFacts() && Placement->Vision == Story->GetFacts()->GetFact(TEXT("vision"));

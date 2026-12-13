@@ -4,12 +4,15 @@
 #include "DinkCoreModule.h"
 #include "DinkArtSubsystem.h"
 #include "DinkCameraFraming.h"
+#include "DinkCameraRoom.h"
+#include "DinkLayout.h"
 #include "DinkCameraHeadroom.h"
 #include "DinkCameraOcclusion.h"
 #include "Components/CapsuleComponent.h"
 #include "Greybox/DinkGreyboxSubsystem.h"
 #include "Greybox/DinkScreenVolume.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Engine/LocalPlayer.h"
@@ -187,7 +190,8 @@ void UDinkInteriorCameraComponent::RestoreOccluders()
 void UDinkInteriorCameraComponent::SelectScreen(ADinkScreenVolume* Screen)
 {
     const bool SameMode = bSelectedScreen && bInteriorMode == bool(Screen && Screen->bIndoor);
-    const float PreviousArm = OutdoorPortalArmCap>0 ? UncappedOutdoorArm : Arm->TargetArmLength;
+    const float PreviousArm = (OutdoorPortalArmCap>0 || InteriorRoomArmCap>0) ? UncappedOutdoorArm : Arm->TargetArmLength;
+    InteriorRoomArmCap=0.f;
     RestoreOccluders(); CurrentScreen=Screen; bSelectedScreen=true;
     bAppliedCutaway=bEnableWallCutaway;
     bInteriorMode = Screen && Screen->bIndoor;
@@ -361,6 +365,7 @@ void UDinkInteriorCameraComponent::ReleaseInteriorClearance()
     if (!Arm) return;
     if (InteriorClearLift!=0.f && Arm->TargetOffset.Equals(InteriorClearAppliedOffset)) Arm->TargetOffset-=FVector(0,0,InteriorClearLift);
     if (!Arm->bUsePawnControlRotation) Arm->bUsePawnControlRotation=true;
+    if (bShoulderDropped) { if (bInteriorMode && FMath::IsNearlyEqual(Arm->SocketOffset.Y,OutdoorSocket.Y)) Arm->SocketOffset.Y=OutdoorSocket.Y+InteriorShoulderOffset.Y; bShoulderDropped=false; }
     InteriorClearPitch=0.f; InteriorClearLift=0.f; InteriorClearArm=0.f;
 }
 
@@ -372,6 +377,8 @@ void UDinkInteriorCameraComponent::UpdateInteriorClearance(float DeltaTime)
     const UCapsuleComponent* Capsule=GetOwner()->FindComponentByClass<UCapsuleComponent>();
     // the base offset: what this rule added last tick comes off again, unless SelectScreen/UpdateFraming set the offset anew
     if (InteriorClearLift!=0.f && Arm->TargetOffset.Equals(InteriorClearAppliedOffset)) Arm->TargetOffset-=FVector(0,0,InteriorClearLift);
+    // the shoulder this rule dropped last tick comes back (UpdateFraming, when it runs, has set the socket anew)
+    if (bShoulderDropped) { if (FMath::IsNearlyEqual(Arm->SocketOffset.Y,OutdoorSocket.Y)) Arm->SocketOffset.Y=OutdoorSocket.Y+InteriorShoulderOffset.Y; bShoulderDropped=false; }
     if (!Controller || !Capsule || !Arm->bDoCollisionTest || Arm->TargetArmLength<=0 || Arm->bEnableCameraLag || Arm->bEnableCameraRotationLag)
     {
         ReleaseInteriorClearance(); return;
@@ -390,8 +397,15 @@ void UDinkInteriorCameraComponent::UpdateInteriorClearance(float DeltaTime)
         if (Lift>0 && GetWorld()->SweepSingleByChannel(Hit,Base,Pivot,FQuat::Identity,Arm->ProbeChannel,Shape,Params)) return 0.0;
         const FRotator R(Pitch,Control.Yaw,0.);
         const FVector Desired=Pivot-R.Vector()*Length+R.RotateVector(Arm->SocketOffset);
-        if (!GetWorld()->SweepSingleByChannel(Hit,Pivot,Desired,FQuat::Identity,Arm->ProbeChannel,Shape,Params)) return FVector::Dist(Pivot,Desired);
-        return Hit.bStartPenetrating ? 0.0 : Hit.Time*FVector::Dist(Pivot,Desired);
+        // A61/A69: the room's limit counts as a hit (the eye of the longest arm the room allows, measured like the sweep's)
+        double Room=FVector::Dist(Pivot,Desired);
+        if (bInteriorRoomKnown)
+        {
+            const double Reach=RoomReach(Pivot,R,Length);
+            if (Reach<Length) Room=FVector::Dist(Pivot,Pivot-R.Vector()*Reach+R.RotateVector(Arm->SocketOffset))*(Reach>0. ? 1. : 0.);
+        }
+        if (!GetWorld()->SweepSingleByChannel(Hit,Pivot,Desired,FQuat::Identity,Arm->ProbeChannel,Shape,Params)) return FMath::Min(Room,FVector::Dist(Pivot,Desired));
+        return Hit.bStartPenetrating ? 0.0 : FMath::Min(Room,Hit.Time*FVector::Dist(Pivot,Desired));
     };
     const ACharacter* Hero=Cast<ACharacter>(GetOwner());
     const USkeletalMeshComponent* Body=Hero ? Hero->GetMesh() : nullptr;
@@ -410,23 +424,60 @@ void UDinkInteriorCameraComponent::UpdateInteriorClearance(float DeltaTime)
         const double OwnHead=FVector::Dist(EyeAt(ControlPitch,0.,Own),Head);
         double BestHead=OwnHead;
         bool bFound=false;
-        for (int32 Step=0; Step<=4 && !bFound; ++Step)
+        auto Search=[&]()
         {
-            const double Lift=InteriorMaximumClearLift*Step/4.;
-            for (double Pitch=FMath::Min(ControlPitch,0.)-5.; Pitch>=InteriorMaximumClearPitch-.01 && !bFound; Pitch-=5.)
+            for (int32 Step=0; Step<=4 && !bFound; ++Step)
             {
-                const double Got=Clear(Pitch,Lift);
-                if (Got>=InteriorMinimumClearArm) { Best=Got; BestPitch=Pitch; BestLift=Lift; bFound=true; break; }
-                const double ToHead=FVector::Dist(EyeAt(Pitch,Lift,Got),Head);
-                if (Got>0. && ToHead>BestHead) { BestHead=ToHead; Best=Got; BestPitch=Pitch; BestLift=Lift; }
+                const double Lift=InteriorMaximumClearLift*Step/4.;
+                for (double Pitch=FMath::Min(ControlPitch,0.)-5.; Pitch>=InteriorMaximumClearPitch-.01 && !bFound; Pitch-=5.)
+                {
+                    const double Got=Clear(Pitch,Lift);
+                    if (Got>=InteriorMinimumClearArm) { Best=Got; BestPitch=Pitch; BestLift=Lift; bFound=true; break; }
+                    const double ToHead=FVector::Dist(EyeAt(Pitch,Lift,Got),Head);
+                    if (Got>0. && ToHead>BestHead) { BestHead=ToHead; Best=Got; BestPitch=Pitch; BestLift=Lift; }
+                }
             }
+            // A61: a room too tight on the camera's side for any of those views: look down from above him, the highest pivot and
+            // nearly straight down
+            if (!bFound && bInteriorRoomKnown)
+            {
+                const double Steep=-88.;
+                const double Got=Clear(Steep,InteriorMaximumClearLift);
+                if (Got>=InteriorMinimumClearArm*.5) { Best=Got; BestPitch=Steep; BestLift=InteriorMaximumClearLift; bFound=true; }
+            }
+        };
+        // A61/A69: when it is the room that is too short (a drawn wall behind him), first a view that still looks INTO the room: a
+        // little steeper (at most InteriorRoomMaximumExtraPitch) from a higher pivot, with an arm of at least InteriorRoomMinimumArm; the
+        // cheapest such view (5 deg of pitch weighs like 25 cm of lift). Only then the steep views of the A62 rule.
+        if (bInteriorRoomKnown)
+        {
+            double Cost=TNumericLimits<double>::Max();
+            for (double Extra=0.; Extra>=InteriorRoomMaximumExtraPitch-.01; Extra-=5.)
+                for (int32 Step=0; Step<=4; ++Step)
+                {
+                    const double Lift=InteriorMaximumClearLift*Step/4.;
+                    const double Pitch=FMath::Min(ControlPitch,0.)+Extra;
+                    const double Here=-Extra/5.+Lift/25.;
+                    if (Here>=Cost || (Extra==0. && Step==0)) continue;
+                    const double Got=Clear(Pitch,Lift);
+                    if (Got>=InteriorRoomMinimumArm) { Cost=Here; Best=Got; BestPitch=Pitch; BestLift=Lift; bFound=true; }
+                }
+        }
+        if (!bFound) Search();
+        // A61: in a corner the shoulder offset itself carries the eye into the side wall: over his head instead (this tick only)
+        if (!bFound && bInteriorRoomKnown && !FMath::IsNearlyEqual(Arm->SocketOffset.Y,OutdoorSocket.Y))
+        {
+            Arm->SocketOffset.Y=OutdoorSocket.Y; bShoulderDropped=true;
+            Search();
         }
         if (!bFound && BestHead<OwnHead+20.) { BestPitch=ControlPitch; BestLift=0.; Best=Own; }
     }
     // ease the pitch and the lift (no jump when Dink backs into a wall), snap when the rule lets go
     const float WantPitch=float(BestPitch-ControlPitch), WantLift=float(BestLift);
-    InteriorClearPitch=FMath::FInterpTo(InteriorClearPitch,WantPitch,DeltaTime,8.f);
-    const float Lift=FMath::FInterpTo(InteriorClearLift,WantLift,DeltaTime,8.f);
+    // a step (warp, Goto) starts at the wanted view: no easing in from the old place's (A69)
+    InteriorClearPitch=bSnapClearance ? WantPitch : FMath::FInterpTo(InteriorClearPitch,WantPitch,DeltaTime,8.f);
+    const float Lift=bSnapClearance ? WantLift : FMath::FInterpTo(InteriorClearLift,WantLift,DeltaTime,8.f);
+    bSnapClearance=false;
     if (FMath::Abs(InteriorClearPitch)<.05f && WantPitch==0.f) InteriorClearPitch=0.f;
     InteriorClearLift=(FMath::Abs(Lift)<.05f && WantLift==0.f) ? 0.f : Lift;
     InteriorClearArm=float(Best);
@@ -441,9 +492,96 @@ void UDinkInteriorCameraComponent::UpdateInteriorClearance(float DeltaTime)
     // never draw the frame from inside Dink's head: the eye this view will have, against his head
     const FRotator Final(ControlPitch+InteriorClearPitch,Control.Yaw,0.);
     const FVector Pivot=Base+FVector(0,0,InteriorClearLift);
+    // A61/A69: what the room still forbids at the chosen view caps the arm (the spring arm's own sweep sees no drawn wall)
+    if (bInteriorRoomKnown)
+    {
+        const double Reach=RoomReach(Pivot,Final,Length);
+        if (Reach<Length) { InteriorRoomArmCap=float(FMath::Max(Reach,1.)); Arm->TargetArmLength=InteriorRoomArmCap; }
+    }
     const double Reach=FMath::Min(double(Clear(Final.Pitch,InteriorClearLift)),Length);
     const FVector Eye=Pivot-Final.Vector()*Reach+Final.RotateVector(Arm->SocketOffset)*(Reach/FMath::Max(Length,1.));
     SetHeroHidden(FVector::Dist(Eye,Head)<InteriorHeadClearance);
+}
+
+void UDinkInteriorCameraComponent::UpdateTeleportCut(const APawn& Pawn)
+{
+    // A69: see the header. A warp moves Dink inside the physics step (the door's overlap), before this tick: the cut lands on the
+    // first frame drawn at the new place. The flag is the engine's own (the renderer reads it for this frame, the viewport clears it).
+    const FVector Here=Pawn.GetActorLocation();
+    const UDinkGreyboxSubsystem* Grey=GetWorld()->GetSubsystem<UDinkGreyboxSubsystem>();
+    const int32 Serial=Grey ? Grey->GetWarpSerial() : 0;
+    const bool bStep=(bCutHaveLocation && FVector::DistSquared(Here,CutPawnLocation)>FMath::Square(double(TeleportCutDistance))) ||
+        (CutWarpSerial!=INDEX_NONE && Serial!=CutWarpSerial);
+    CutPawnLocation=Here; bCutHaveLocation=true; CutWarpSerial=Serial;
+    if (bStep) { CutFramesLeft=FMath::Max(TeleportCutFrames,1); ++TeleportCutCount; bSnapClearance=true; }
+    if (CutFramesLeft<=0) return;
+    --CutFramesLeft;
+    const APlayerController* PC=Cast<APlayerController>(Pawn.GetController());
+    if (PC && PC->PlayerCameraManager) PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+}
+
+void UDinkInteriorCameraComponent::UpdateRoom()
+{
+    // A61/A69: see the header. The room is made once per screen, again when Dink stands outside the one made (a door, a hardness change).
+    constexpr int32 W=600,H=400;
+    ADinkScreenVolume* Screen=CurrentScreen.Get();
+    UDinkGreyboxSubsystem* Grey=GetWorld()->GetSubsystem<UDinkGreyboxSubsystem>();
+    if (!Screen || !Grey) { bInteriorRoomKnown=false; return; }
+    const FVector Here=GetOwner()->GetActorLocation();
+    double MX=0,MY=0;
+    if (!DinkLayout::MetresToMapPixel(Screen->Corners,DinkLayout::UnrealToMetres(Here),MX,MY)) { bInteriorRoomKnown=false; return; }
+    const int32 PX=FMath::FloorToInt32(MX),PY=FMath::FloorToInt32(MY);
+    const bool bSame=RoomScreen.Get()==Screen;
+    if (bSame && bInteriorRoomKnown && PX>=0 && PY>=0 && PX<W && PY<H && RoomPixels.Num()==W*H && RoomPixels[PY*W+PX]) return;
+    // an open screen (or none here) is not retried every tick: once per screen, and on each new spot after a few seconds of ticks
+    if (bSame && !bInteriorRoomKnown && ++RoomTries%120!=0) return;
+    RoomScreen=Screen; RoomTries=0; bInteriorRoomKnown=false; RoomPixels.Reset();
+    const TBitArray<>* Solid=Grey->SolidMaskForCamera(Screen->ScreenNumber);
+    int32 SX=0,SY=0;
+    if (!Solid || Solid->Num()!=W*H || !DinkCameraRoom::FindOpenPixel(*Solid,W,H,PX,PY,12,SX,SY)) return;
+    bInteriorRoomKnown=DinkCameraRoom::BuildRoom(*Solid,W,H,SX,SY,RoomPixels);
+}
+
+bool UDinkInteriorCameraComponent::IsOverRoom(const FVector& Point) const
+{
+    return IsOverRoomWithin(Point,InteriorRoomMargin);
+}
+
+bool UDinkInteriorCameraComponent::IsOverRoomWithin(const FVector& Point,double M) const
+{
+    constexpr int32 W=600,H=400;
+    const ADinkScreenVolume* Screen=RoomScreen.Get();
+    if (!bInteriorRoomKnown || !Screen || RoomPixels.Num()!=W*H) return true;
+    // the point and four points M around it
+    for (const FVector& Offset : {FVector::ZeroVector,FVector(M,0,0),FVector(-M,0,0),FVector(0,M,0),FVector(0,-M,0)})
+    {
+        double MX=0,MY=0;
+        if (!DinkLayout::MetresToMapPixel(Screen->Corners,DinkLayout::UnrealToMetres(Point+Offset),MX,MY)) return false;
+        const int32 PX=FMath::FloorToInt32(MX),PY=FMath::FloorToInt32(MY);
+        if (PX<0 || PY<0 || PX>=W || PY>=H || !RoomPixels[PY*W+PX]) return false;
+    }
+    return true;
+}
+
+double UDinkInteriorCameraComponent::RoomReach(const FVector& Pivot,const FRotator& R,double Length) const
+{
+    if (!bInteriorRoomKnown) return Length;
+    // Dink himself closer to the room's edge than the margin (a 1997 spot by a wall-side cupboard): the margin is dropped; Dink
+    // outside the room altogether (a script or a test put him there): no limit, rather than a camera in his head
+    double Margin=InteriorRoomMargin;
+    if (!IsOverRoomWithin(Pivot,Margin)) { if (!IsOverRoomWithin(Pivot,0.)) return Length; Margin=0.; }
+    // the arm's line from the pivot to the eye of length L (with the full socket offset, as the spring arm places it), sampled every
+    // 10 cm; the longest L, in 10 cm steps down from Length, whose whole line keeps over the room
+    auto LineOver=[&](double L)
+    {
+        const FVector Eye=Pivot-R.Vector()*L+R.RotateVector(Arm->SocketOffset);
+        const int32 Steps=FMath::Max(1,FMath::CeilToInt32(FVector::Dist(Pivot,Eye)/10.));
+        for (int32 I=1; I<=Steps; ++I) if (!IsOverRoomWithin(FMath::Lerp(Pivot,Eye,double(I)/Steps),Margin)) return false;
+        return true;
+    };
+    if (LineOver(Length)) return Length;
+    for (double L=FMath::FloorToDouble(Length/10.)*10.; L>0.; L-=10.) if (LineOver(L)) return L;
+    return 0.;
 }
 
 void UDinkInteriorCameraComponent::UpdateOutdoorHeadroom()
@@ -548,14 +686,16 @@ void UDinkInteriorCameraComponent::TickComponent(float DeltaTime, ELevelTick Tic
         if (!FoliageFades.IsEmpty()) RestoreFoliage();
         return;
     }
+    UpdateTeleportCut(*Pawn);
     UDinkGreyboxSubsystem* Grey=GetWorld()->GetSubsystem<UDinkGreyboxSubsystem>();
     ADinkScreenVolume* Screen=Grey ? Grey->GetCurrentScreen() : nullptr;
     if (!bSelectedScreen || Screen!=CurrentScreen.Get() || bAppliedCutaway!=bEnableWallCutaway) SelectScreen(Screen);
-    const float PreviousNominal=OutdoorPortalArmCap>0 ? UncappedOutdoorArm : Arm->TargetArmLength;
+    const float PreviousNominal=(OutdoorPortalArmCap>0 || InteriorRoomArmCap>0) ? UncappedOutdoorArm : Arm->TargetArmLength;
     Arm->TargetArmLength = FMath::FInterpTo(PreviousNominal, GetDesiredArmLength(), DeltaTime, 10.f);
     UncappedOutdoorArm=Arm->TargetArmLength;
-    if (bInteriorMode) { OutdoorHeadroomLift=0.f; UpdateFraming(DeltaTime); UpdateInteriorClearance(DeltaTime); }
-    else { ReleaseInteriorClearance(); UpdateOutdoorHeadroom(); }
+    InteriorRoomArmCap=0.f;
+    if (bInteriorMode) { OutdoorHeadroomLift=0.f; UpdateRoom(); UpdateFraming(DeltaTime); UpdateInteriorClearance(DeltaTime); }
+    else { ReleaseInteriorClearance(); UpdateOutdoorHeadroom(); bInteriorRoomKnown=false; RoomPixels.Reset(); RoomScreen.Reset(); }
     UpdateFoliage(DeltaTime);
     if (Occluders.IsEmpty()) return;
     const FRotator Rotation=Arm->GetTargetRotation();
