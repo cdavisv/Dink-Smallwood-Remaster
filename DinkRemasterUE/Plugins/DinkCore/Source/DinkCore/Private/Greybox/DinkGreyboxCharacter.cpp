@@ -368,7 +368,10 @@ void ADinkGreyboxCharacter::OnJumped_Implementation()
 {
 	Super::OnJumped_Implementation();
 	if (UDinkBodyAnimInstance* Body = Cast<UDinkBodyAnimInstance>(GetMesh()->GetAnimInstance()))
-		Body->PlayAction(TEXT("Jump"), true, 1.f, .085f, .16f);
+	{
+		if (Body->PlayAction(TEXT("Jump"), true, 1.f, .105f, .16f))
+			Body->SetJumpVelocity(GetVelocity().Z, GetCharacterMovement()->JumpZVelocity);
+	}
 }
 
 namespace
@@ -397,7 +400,11 @@ void ADinkGreyboxCharacter::PlayBotch(UDinkBodyAnimInstance& Body, FDinkHeroPhys
 		Body.SetActionRushWhenMoving(2.5f);
 		return;
 	}
-	if (Kind != FDinkHeroPhysicality::EBotch::None && Body.PlayAction(TEXT("Botch_Stagger"), false, 1.f, .09f, .29f)) return;
+	if (Kind != FDinkHeroPhysicality::EBotch::None && Body.PlayAction(TEXT("Botch_Stagger"), false, 1.f, .12f, .36f))
+	{
+		if (GetVelocity().Size2D() > FDinkHeroPhysicality::WalkTripSpeed) Body.TriggerCatchStep();
+		return;
+	}
 	// A toe catch: the upper body lurches while the legs hang a step and hurry two.
 	const bool bRunning = GetVelocity().Size2D() > FDinkHeroPhysicality::RunTripSpeed;
 	if (Kind == FDinkHeroPhysicality::EBotch::None && Body.PlayAction(bRunning ? TEXT("Trip_Run") : TEXT("Trip_Walk"), false, 1.f, .105f, .29f))
@@ -444,7 +451,7 @@ void ADinkGreyboxCharacter::UpdateMannerisms(UDinkBodyAnimInstance& Body, bool b
 	if (bAllowed && bLanded) Body.SetLandingImpact(Impact);
 	if (bAllowed && bStumbled) PlayBotch(Body, HeroPhysicality.GetBotch());
 	else if (bAllowed && bLanded && !IsAttackClip(Body.GetActionName()))
-		Body.PlayAction(TEXT("Land"), false, FMath::Lerp(.5f, 1.f, Impact), .075f, .3f);
+		Body.PlayAction(TEXT("Land"), false, FMath::Lerp(.37f, .96f, Impact), .105f, .34f);
 	const int32 Life = Stats->Stats.Life;
 	if (bAllowed && !bTeleported && PreviousLife > 0 && Life < PreviousLife && Life > 0)
 	{

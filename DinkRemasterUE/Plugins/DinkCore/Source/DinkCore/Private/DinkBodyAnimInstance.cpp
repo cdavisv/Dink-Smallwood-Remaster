@@ -159,7 +159,7 @@ FVector2f FDinkMannerMaths::ArmSwingDamping(float Timid, float MoveAlpha, float 
 {
 	const float W = FMath::Clamp(Timid, 0.f, 1.f) * FMath::Clamp(MoveAlpha, 0.f, 1.f) * (1.f - .65f * FMath::Clamp(RunAlpha, 0.f, 1.f));
 	// Retain the counter-swing of the opposite arm even at level one.
-	return FVector2f(.19f, .12f) * W;
+	return FVector2f(.10f, .07f) * W;
 }
 
 float FDinkMannerMaths::CatchCadence(float Seconds)
@@ -209,6 +209,7 @@ bool UDinkBodyAnimInstance::PlayAction(FName Name, bool bFullBody, float Scale, 
 	// The running action (if any) fades under the new one: a combo flows instead of popping.
 	Slots[1] = Slots[0];
 	Slots[1].bFading = Slots[1].bActive;
+	if (Slots[1].bJump) Slots[1].FadeSeconds = .14f;
 	FSlot& S = Slots[0];
 	S = FSlot();
 	S.Clips = Pair;
@@ -218,10 +219,20 @@ bool UDinkBodyAnimInstance::PlayAction(FName Name, bool bFullBody, float Scale, 
 	S.bFullBody = bFullBody;
 	S.bHold = bHoldLastFrame;
 	S.PostureShare = FDinkMannerMaths::PostureShareFor(Name);
+	S.bLand = Name == TEXT("Land");
 	S.bBalance = Name == TEXT("Botch_Stagger") || Name == TEXT("Trip_Walk") || Name == TEXT("Trip_Run") || Name == TEXT("Stumble");
 	S.bActive = true;
 	ActionName = Name;
 	return true;
+}
+
+void UDinkBodyAnimInstance::TriggerCatchStep()
+{
+	// The same hesitation at a sprint would drag a planted foot half a metre.
+	// Set the scale once so acceleration cannot cause a discontinuity on release.
+	const float Travel = Speed * FDinkMannerMaths::CatchDelay(FDinkMannerMaths::CatchHang);
+	CatchScale = 15.f / FMath::Max(15.f, Travel);
+	CatchTime = 0.f;
 }
 
 void UDinkBodyAnimInstance::SetJumpVelocity(float VerticalCmS, float LaunchCmS)
@@ -264,7 +275,7 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		const float Step = FMath::IsFinite(DeltaSeconds) ? FMath::Max(DeltaSeconds, 0.f) / GripBlendSeconds : 0.f;
 		GripShown[S] = bHeld ? FMath::Min(1.f, GripShown[S] + Step) : FMath::Max(0.f, GripShown[S] - Step);
 		Frame.Grip[S] = FDinkBodyLayer();
-		if (Clip && Clip->IsValid() && GripShown[S] > 0.f) Frame.Grip[S] = {Clip->Sequence.Get(), Clip->Duration, GripShown[S]};
+		if (Clip && Clip->IsValid() && (bMannerisms || GripShown[S] > 0.f)) Frame.Grip[S] = {Clip->Sequence.Get(), Clip->Duration, GripShown[S]};
 	}
 	Frame.Carry = CVarDinkWeaponCarry.GetValueOnGameThread() != 0 ? 1.f : 0.f;
 	if (!IsConfigured()) { PublishFrame(); return; }
@@ -336,7 +347,7 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	// Integrate across the frame, even if it straddles the release. A jump cancels
 	// the remaining catch so it cannot speed up the next landing.
 	if (bAirborne) CatchTime = FDinkMannerMaths::CatchSeconds;
-	const float Advance = Dt + FDinkMannerMaths::CatchDelay(CatchTime) - FDinkMannerMaths::CatchDelay(CatchTime + Dt);
+	const float Advance = Dt + CatchScale * (FDinkMannerMaths::CatchDelay(CatchTime) - FDinkMannerMaths::CatchDelay(CatchTime + Dt));
 	CatchTime = FMath::Min(CatchTime + Dt, FDinkMannerMaths::CatchSeconds);
 	Phase = FMath::Fmod(Phase + CyclesPerSecond * Advance, 12.f); // whole cycles of clips holding 1, 2, 3 or 4
 	IdleTime += Dt;
@@ -346,18 +357,17 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	Frame.Legs.StrideScale = StrideScale;
 	Frame.Legs.StepCycleCm = BlendedStride;
 	const bool bFallReady = Fall.IsValid();
-	AirAlpha = bFallReady ? FMath::FInterpConstantTo(AirAlpha, bAirborne ? 1.f : 0.f, Dt, bAirborne ? 9.f : 7.f) : 0.f;
+	const float RiseRate = Slots[0].bJump ? 7.f : 9.f;
+	AirAlpha = bFallReady ? FMath::FInterpConstantTo(AirAlpha, bAirborne ? 1.f : 0.f, Dt, bAirborne ? RiseRate : 7.f) : 0.f;
 	FallTime = AirAlpha > 0.f ? FallTime + Dt : 0.f;
-	// Reach down into a neutral stance, never a running stride in midair. Keep that
-	// extension through contact as the jump fades. If he has passed takeoff height
-	// without landing (e.g. a ledge), release smoothly back into the falling loop.
-	// Keep the last reach through contact independently of the outgoing action slot.
-	// Otherwise its shorter crossfade pulls the knees back into the fall pose on landing.
+	// The falling loop already raises both arms and tucks the feet. Under a real jump
+	// use a relaxed base instead, so the jump supplies that motion only once. Retain
+	// extension through contact, releasing to free fall if he clears a ledge.
 	if (bAirborne)
 	{
 		const FSlot& Hop = Slots[0].bJump ? Slots[0] : Slots[1];
-		DescentReach = Hop.bJump ? Hop.Fade * .65f * FMath::SmoothStep(.60f, 1.f, Hop.Flight)
-			* (1.f - FMath::SmoothStep(1.f, 1.4f, Hop.Flight)) : 0.f;
+		const float Extend = FMath::Lerp(.82f, .96f, FMath::SmoothStep(.55f, .95f, Hop.Flight));
+		DescentReach = Hop.bJump ? Hop.Fade * Extend * (1.f - FMath::SmoothStep(1.f, 1.4f, Hop.Flight)) : 0.f;
 	}
 	else if (AirAlpha <= 0.f) DescentReach = 0.f;
 	const float Ground = 1.f - AirAlpha;
@@ -377,7 +387,7 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	for (int32 i = 0; i < Gaits.Num(); ++i) AddPair(Gaits[i], Phase, Weights[i] * Ground, true);
 	if (bFallReady) AddPair(Fall, FallTime, AirAlpha - Reach, false);
 
-	float ActionShare = 0.f, PostureKeep = 1.f;
+	float ActionShare = 0.f, ArmShare = 0.f, PostureKeep = 1.f;
 	for (FSlot& S : Slots)
 	{
 		if (!S.bActive) continue;
@@ -396,17 +406,41 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		{
 			// Sample both performances at corresponding phases. The natural jump drives
 			// the motion, with a little of the novice's loose balance in his first hops.
-			const float ClipPhase = .035f + .74f * FMath::Min(1.f, S.Flight);
+			const float ClipPhase = .035f + .74f * FMath::Min(.81f, S.Flight);
 			A.Timid.Time = S.Clips.Timid.Duration * ClipPhase;
 			A.Confident.Time = S.Clips.Confident.Duration * ClipPhase;
 			A.Timid.Weight = .16f * (1.f - C);
 			A.Confident.Weight = 1.f - A.Timid.Weight;
-			A.Weight *= 1.f - FMath::SmoothStep(.55f, 1.f, S.Flight);
+			// The feet push off before the hands rise. Preserve the lead knee in a running leap.
+			A.PelvisTravel = .25f;
+			// The legs extend before contact, while the torso and hands stay forward into
+			// the catch. Do not pass through an upright idle frame between the two clips.
+			const float Extend = FMath::SmoothStep(.52f, .98f, S.Flight);
+			const float Upper = 1.f - FMath::Lerp(.68f, .45f, MoveAlpha) * Extend;
+			A.Weight *= FMath::Lerp(.71f, .84f, MoveAlpha) * Upper * (1.f - FMath::SmoothStep(1.f, 1.38f, S.Flight));
+			A.LowerBodyWeight = (1.f - Extend) / Upper;
+			A.ArmWeight = .86f * FMath::SmoothStep(0.f, .145f, S.Time) / FMath::Max(.001f, In);
+			A.ArmWeight = FMath::Min(1.f, A.ArmWeight);
 		}
-		if (S.bBalance) A.ArmWeight = .68f;
-		A.LowerBodyWeight = S.bFullBody ? 1.f : 1.f - MoveAlpha;
+		if (S.bBalance)
+		{
+			// Reach to catch balance first. Let the arms pick up the cadence before the
+			// back straightens. At rest retain the authored recovery steps and look down.
+			const float Progress = S.Time / Length;
+			const float Recover = FMath::SmoothStep(.29f, .69f, Progress);
+			A.ArmWeight = FMath::Lerp(.62f, .26f, Recover * MoveAlpha);
+			A.Weight *= 1.f - MoveAlpha * .70f * FMath::SmoothStep(.42f, .85f, Progress);
+		}
+		if (S.bLand)
+		{
+			const float Resume = MoveAlpha * FMath::SmoothStep(.09f, .40f, S.Time);
+			A.ArmWeight = FMath::Lerp(.70f, .22f, Resume);
+			A.Weight *= 1.f - .85f * Resume;
+		}
+		if (!S.bJump) A.LowerBodyWeight = S.bFullBody ? 1.f : 1.f - MoveAlpha;
 		if (A.Weight > .0005f) Frame.Actions.Add(A);
 		ActionShare = FMath::Max(ActionShare, A.Weight);
+		ArmShare = FMath::Max(ArmShare, A.Weight * A.ArmWeight);
 		float Share = S.PostureShare;
 		if (const FDinkBodyClip& Clip = S.Clips.Timid; Clip.PostureOnS > Clip.PostureOffS)
 			Share *= 1.f - FMath::SmoothStep(Clip.PostureOffS, Clip.PostureOffS + .15f, S.Time) * (1.f - FMath::SmoothStep(Clip.PostureOnS - .25f, Clip.PostureOnS, S.Time));
@@ -427,6 +461,7 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		M.MoveAlpha = (1.f - IdleWeight) * Ground;
 		M.RunAlpha = Weights.Num() > 1 ? Weights.Last() / FMath::Max(1.f - IdleWeight, .001f) : 0.f;
 		M.Free = (1.f - ActionShare) * (1.f - AirAlpha) * MannerScale;
+		M.FreeArms = (1.f - ArmShare) * (1.f - AirAlpha) * MannerScale;
 		// Breath speeds up with exertion and settles slowly after running. Use elapsed time,
 		// independent of the foot cycle, so freezing the walk never freezes the upper body.
 		const float Demand = FMath::Clamp(Speed / 600.f, 0.f, 1.f);
@@ -659,8 +694,8 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 		ArmBonesL.Reset(); ArmBonesR.Reset();
 		ChestBone = HeadBone = ClavicleL = ClavicleR = UpperArmL = UpperArmR = INDEX_NONE;
 		PelvisBone = NeckBone = Spine3Bone = INDEX_NONE;
-		Wrist[0] = Wrist[1] = INDEX_NONE;
-		for (int32 S = 0; S < 2; ++S) { Thigh[S] = Calf[S] = Foot[S] = INDEX_NONE; GripBones[S].Reset(); CarryBones[S].Reset(); }
+		Wrist[0] = Wrist[1] = Elbow[0] = Elbow[1] = INDEX_NONE;
+		for (int32 S = 0; S < 2; ++S) { Thigh[S] = Calf[S] = Foot[S] = INDEX_NONE; GripBones[S].Reset(); CarryBones[S].Reset(); CurlSource[S] = nullptr; }
 		const FReferenceSkeleton& Reference = Bones.GetReferenceSkeleton();
 		for (FCompactPoseBoneIndex Bone(0); Bone.GetInt() < NumBones; ++Bone)
 		{
@@ -677,6 +712,8 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 					Ref = Ref * Bones.GetRefPoseTransform(B);
 				HeadForward = Ref.GetRotation().UnrotateVector(FVector::YAxisVector);
 			}
+			if (Name == TEXT("lowerarm_l")) Elbow[0] = Bone.GetInt();
+			if (Name == TEXT("lowerarm_r")) Elbow[1] = Bone.GetInt();
 			if (Name == TEXT("hand_l")) Wrist[0] = Bone.GetInt();
 			if (Name == TEXT("hand_r")) Wrist[1] = Bone.GetInt();
 			if (Name == TEXT("clavicle_l")) ClavicleL = Bone.GetInt();
@@ -756,6 +793,12 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 			if (W <= .0005f) continue;
 			FTransform Pose = Timid[Bone];
 			if (bBoth) { Pose.Blend(Timid[Bone], Confident[Bone], Action.Confident.Weight); }
+			if (Bone.GetInt() == PelvisBone && Action.PelvisTravel < 1.f)
+			{
+				FVector Hip = Pose.GetTranslation();
+				Hip.Z = FMath::Lerp(Out[Bone].GetTranslation().Z, Hip.Z, Action.PelvisTravel);
+				Pose.SetTranslation(Hip);
+			}
 			FTransform Base = Out[Bone];
 			Out[Bone].Blend(Base, Pose, W);
 		}
@@ -769,15 +812,30 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 	for (int32 S = 0; S < 2; ++S)
 	{
 		const FDinkBodyLayer& Grip = Frame.Grip[S];
-		if (!Grip.Sequence || Grip.Weight <= .0005f || GripBones[S].IsEmpty()) continue;
+		if (!Grip.Sequence || GripBones[S].IsEmpty()) continue;
+		// Relax the open fingers into a loose curl as pace increases. A free hand
+		// never takes the carry pose, and authored actions retain their own fingers.
+		const float Curl = Frame.Manner.Free * Frame.Manner.MoveAlpha * FMath::Lerp(.18f, .52f, Frame.Manner.RunAlpha);
+		if (Grip.Weight <= .0005f && Curl <= .0005f) continue;
 		FCompactPose Closed;
-		Sample(Grip, Output, Closed);
 		const float Hold = FMath::Min(Grip.Weight, 1.f), Carry = Hold * NoAction * FMath::Clamp(Frame.Carry, 0.f, 1.f);
-		for (const int32 Index : GripBones[S])
+		const bool bRefresh = CurlSource[S] != Grip.Sequence;
+		if (bRefresh || Carry > .0005f || Hold > .0005f) Sample(Grip, Output, Closed);
+		if (bRefresh)
 		{
-			const FCompactPoseBoneIndex Bone(Index);
-			const FTransform Open = Out[Bone];
-			Out[Bone].Blend(Open, Closed[Bone], Hold);
+			CurlSource[S] = Grip.Sequence;
+			CurlPose[S].Reset();
+			for (const int32 Index : GripBones[S]) CurlPose[S].Add(Closed[FCompactPoseBoneIndex(Index)].GetRotation());
+		}
+		for (int32 I = 0; I < GripBones[S].Num(); ++I)
+		{
+			const FCompactPoseBoneIndex Bone(GripBones[S][I]);
+			if (Curl > .0005f) Out[Bone].SetRotation(FQuat::Slerp(Out[Bone].GetRotation(), CurlPose[S][I], Curl));
+			if (Hold > .0005f)
+			{
+				const FTransform Open = Out[Bone];
+				Out[Bone].Blend(Open, Closed[Bone], Hold);
+			}
 		}
 		if (Carry > .0005f)
 		{
@@ -902,8 +960,18 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 void FDinkBodyAnimProxy::BalanceHero(FCompactPose& Out)
 {
 	const FDinkBodyMannerFrame& M = Frame.Manner;
-	if (M.Free <= .001f || PelvisBone == INDEX_NONE) return;
+	if (M.FreeArms <= .001f || PelvisBone == INDEX_NONE) return;
 	const float Rest = 1.f - M.MoveAlpha;
+	// The walk and jog are phase aligned. The left arm comes forward with the right
+	// foot. The chest leads the hand a little, then the elbow opens on the way back.
+	const float Cycle = 2.f * UE_PI * (M.Phase + .055f * M.RunAlpha);
+	const float ReachForward = -FMath::Sin(Cycle);
+	const float Bend = -FMath::Sin(Cycle - .30f);
+	const float Torso = M.Free * M.MoveAlpha * (1.f - FMath::Max(Frame.Grip[0].Weight, Frame.Grip[1].Weight));
+	const float Twist = -Torso * FMath::Lerp(3.6f, 1.8f, M.RunAlpha) * FMath::Sin(Cycle + .22f);
+	const FQuat CounterTurn(FVector::ZAxisVector, FMath::DegreesToRadians(Twist));
+	RotateInMeshSpace(Out, Spine3Bone, CounterTurn);
+	RotateInMeshSpace(Out, NeckBone, CounterTurn.Inverse());
 	// Distribute a change in heading between chest and neck. The total turn stays
 	// bounded by TurnLead, and an explicit look target retains control.
 	const float TorsoTurn = .32f * M.Turn * (1.f - Frame.Look.Weight);
@@ -923,29 +991,56 @@ void FDinkBodyAnimProxy::BalanceHero(FCompactPose& Out)
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const int32 Arm = Side == 0 ? UpperArmL : UpperArmR;
-		const float Share = M.Free * (1.f - Frame.Grip[Side].Weight);
+		const float Share = M.FreeArms * (1.f - Frame.Grip[Side].Weight);
 		if (Share < .001f || Arm == INDEX_NONE || Wrist[Side] == INDEX_NONE) continue;
+		const float Swing = Share * M.MoveAlpha;
+		const float Sign = Side == 0 ? 1.f : -1.f;
 		const FVector Shoulder = ComponentSpace(Out, Arm).GetLocation();
+		if (Swing > .001f && Elbow[Side] != INDEX_NONE)
+		{
+			// Use the bend plane of the sampled arm, including any humeral twist. Keep
+			// a soft bend at the back and take up more of the forearm on the forward pass.
+			const FVector Joint = ComponentSpace(Out, Elbow[Side]).GetLocation();
+			const FVector Upper = (Joint - Shoulder).GetSafeNormal();
+			const FVector Lower = (ComponentSpace(Out, Wrist[Side]).GetLocation() - Joint).GetSafeNormal();
+			const FVector Axis = FVector::CrossProduct(Upper, Lower);
+			const float Flex = FMath::RadiansToDegrees(FMath::Atan2(Axis.Size(), FVector::DotProduct(Upper, Lower)));
+			const float Target = FMath::Lerp(28.f + Sign * 10.f * Bend, 85.f + Sign * 16.f * Bend, M.RunAlpha);
+			const float Adjust = FMath::Clamp((Target - Flex) * .67f, -19.f, 12.f) * Swing * FMath::SmoothStep(1.f, 9.f, Flex);
+			if (FMath::Abs(Adjust) > .001f)
+				RotateInMeshSpace(Out, Elbow[Side], FQuat(Axis.GetSafeNormal(), FMath::DegreesToRadians(Adjust)));
+			// The jog can take a trailing elbow above shoulder level. Ease the upper
+			// arm down before the end of that arc, leaving the forward drive intact.
+			const float Behind = FMath::RadiansToDegrees(FMath::Atan2(-Upper.Y, -Upper.Z));
+			const float LowerBack = 27.f * FMath::SmoothStep(36.f, 100.f, Behind);
+			const float Arc = Swing * (Sign * FMath::Lerp(5.2f, 1.5f, M.RunAlpha) * ReachForward + M.RunAlpha * LowerBack);
+			RotateInMeshSpace(Out, Arm, FQuat(FVector::XAxisVector, FMath::DegreesToRadians(Arc)));
+		}
 		const FVector Hand = ComponentSpace(Out, Wrist[Side]).GetLocation();
 		const FVector Reach = Hand - Shoulder;
 		// As the hand clears the torso in a swing it can pass closer to the midline.
 		// Preserve the shoulder-to-wrist radius. Simply pushing X then normalizing
 		// pulls a bent arm back through the hip, particularly in the confident run.
-		const double Sign = Side == 0 ? 1. : -1.;
 		const double Forward = Hand.Y - Waist.Y;
-		const double MinSide = FMath::Lerp(22., 13., M.MoveAlpha * FMath::SmoothStep(14., 32., Forward));
+		const double Front = FMath::SmoothStep(8., 39., Forward);
+		const double MinSide = 22. - M.MoveAlpha * Front * FMath::Lerp(4., 9., double(M.RunAlpha));
 		const double Radius = Reach.Size();
 		if (Radius < 1.) continue;
 		FVector Aim = Reach;
 		Aim.Y += M.ArmLag + Rest * FMath::Clamp((3. - Forward) * .65, -6., 12.);
 		Aim = Aim.GetSafeNormal() * Radius;
 		const double Limit = FMath::Clamp(MinSide - (Shoulder.X - Waist.X) * Sign, -.85 * Radius, .85 * Radius);
-		if (Aim.X * Sign < Limit)
+		// Round the transition into hip clearance instead of clipping the arc to a straight line.
+		const double Margin = 4. * M.MoveAlpha;
+		const double SideReach = Aim.X * Sign;
+		if (SideReach < Limit + Margin)
 		{
+			const double Guided = SideReach <= Limit - Margin ? Limit :
+				Limit + FMath::Square(SideReach - Limit + Margin) / (4. * Margin);
 			const double Sagittal = FMath::Sqrt(FMath::Square(Aim.Y) + FMath::Square(Aim.Z));
 			if (Sagittal < .001) continue;
-			Aim *= FMath::Sqrt(Radius * Radius - Limit * Limit) / Sagittal;
-			Aim.X = Sign * Limit;
+			Aim *= FMath::Sqrt(FMath::Max(0., Radius * Radius - Guided * Guided)) / Sagittal;
+			Aim.X = Sign * Guided;
 		}
 		const FQuat Guide = FQuat::FindBetweenNormals(Reach.GetSafeNormal(), Aim.GetSafeNormal());
 		RotateInMeshSpace(Out, Arm, FQuat::Slerp(FQuat::Identity, Guide, Share));

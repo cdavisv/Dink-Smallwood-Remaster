@@ -90,3 +90,28 @@ The merged build’s animation test measured the following results. Dip is the r
 | 60 Hz | 75.37 ms | 2.39 cm | 7.65 cm |
 | 120 Hz | 75.75 ms | 2.40 cm | 7.68 cm |
 | 144 Hz | 75.75 ms | 2.40 cm | 7.68 cm |
+
+## Arm swing, takeoff and recovery · third pass
+
+The new walk rotates the chest ahead of the free hand. The elbow bends along its own hinge, then opens behind the body. The sprint brings the trailing elbow down before it reaches shoulder height. The open hand gradually curls at running speed. Equipment and action poses still control the gripping hand.
+
+During a jump the capsule carries the vertical travel. We keep a quarter of the clip’s vertical pelvis motion and delay the hand rise. The legs extend separately from the upper body so Dink can still be leaning forward when he hits the ground. As he recovers, the arm swing resumes before the back finishes straightening.
+
+A catch now limits the stride delayed at the initial speed to 15 cm. At 600 cm/s the previous 75.75 ms delay held back about 45 cm of movement. The new test measures a peak delay of 24.86–25.00 ms at that speed and 75.33–75.75 ms at 170 cm/s across 30, 60, 120 and 144 Hz. At both speeds the full delay is returned to the gait cycle by the end of the catch.
+
+### In-game measurements
+
+Two separate 22-second `dink.Motion.Trace` runs on screen 438 used starting confidence. The baseline is `ccc161dda`. Both used the same route, skipping dialogue and forcing the same sequence of jumps and balance actions. The camera sampled 132 review frames per run. The table uses the continuous joint trace. The two runs are independent, so the sampled strides and exact frame counts differ.
+
+| Measurement | Previous | Revised |
+| --- | ---: | ---: |
+| Left wrist fore/aft travel, 170 cm/s | 51.8 cm | 62.1 cm |
+| Right wrist fore/aft travel, 170 cm/s | 49.3 cm | 59.1 cm |
+| Minimum elbow drop below shoulder, 694 cm/s | −1.5 cm | 9.0 cm |
+| Peak wrist speed relative to hips, first standing jump | 11.75 m/s | 5.54 m/s |
+| Peak wrist speed relative to hips, clean landing | 4.81 m/s | 1.83 m/s |
+| Peak wrist speed relative to hips, running jump | 11.81 m/s | 7.02 m/s |
+
+The elbow value is negative when the elbow rises above the shoulder. The moving recovery keeps more of the run, with higher wrist speeds than the previous subdued swing. The same test route does not cover every obstacle, slope or item combination.
+
+Run `Scripts/test.sh 'Dink.Animation+Dink.Physics+Dink.Movement+Dink.Art.HeroBow+Dink.Art.HeroWeapon+Dink.Art.PlayerAction'` after building the editor and importing the game maps. The bearing test checks opposite arm and leg timing, shoulder clearance, jump height, wrist speed, walk and run catch timing, and the return to a free swing.

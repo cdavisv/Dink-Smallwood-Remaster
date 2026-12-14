@@ -613,7 +613,12 @@ bool FDinkHeroBearingTest::RunTest(const FString&)
 	const FReferenceSkeleton& Ref = Hero->GetRefSkeleton();
 	const int32 Head = Ref.FindBoneIndex(TEXT("head")), Pelvis = Ref.FindBoneIndex(TEXT("pelvis"));
 	const int32 Left = Ref.FindBoneIndex(TEXT("hand_l")), Right = Ref.FindBoneIndex(TEXT("hand_r"));
-	if (!TestTrue(TEXT("required joints"), Head >= 0 && Pelvis >= 0 && Left >= 0 && Right >= 0)) return false;
+	const int32 FootL = Ref.FindBoneIndex(TEXT("foot_l")), FootR = Ref.FindBoneIndex(TEXT("foot_r"));
+	if (!TestTrue(TEXT("required joints"), Head >= 0 && Pelvis >= 0 && Left >= 0 && Right >= 0 && FootL >= 0 && FootR >= 0)) return false;
+	const int32 UpperArm[] = {Ref.FindBoneIndex(TEXT("upperarm_l")), Ref.FindBoneIndex(TEXT("upperarm_r"))};
+	const int32 Elbow[] = {Ref.FindBoneIndex(TEXT("lowerarm_l")), Ref.FindBoneIndex(TEXT("lowerarm_r"))};
+	for (int32 Side = 0; Side < 2; ++Side)
+		if (!TestTrue(TEXT("arm chain"), UpperArm[Side] >= 0 && Elbow[Side] >= 0)) return false;
 	FTransform Rest = FTransform::Identity;
 	for (int32 K = Head; K != INDEX_NONE; K = Ref.GetParentIndex(K)) Rest = Rest * Ref.GetRefBonePose()[K];
 	const FVector Forward = Rest.GetRotation().UnrotateVector(FVector::YAxisVector);
@@ -630,6 +635,7 @@ bool FDinkHeroBearingTest::RunTest(const FString&)
 		for (float Speed : {0.f, 170.f, 600.f})
 		{
 			double MinSide = 1.e6, Ahead = 0., Pitch = 0., WorstPitch = 0., MinYaw = 180., MaxYaw = -180.;
+			double Opposite = 0., ArmEnergy = 0., LegEnergy = 0., ElbowClearance = 1.e6;
 			constexpr int32 Samples = 240;
 			for (int32 K = -30; K < Samples; ++K)
 			{
@@ -637,6 +643,13 @@ bool FDinkHeroBearingTest::RunTest(const FString&)
 				if (K < 0) continue;
 				const auto& Pose = Mesh->GetComponentSpaceTransforms();
 				const FVector Waist = Pose[Pelvis].GetLocation();
+				const double Arms = Pose[Left].GetLocation().Y - Pose[Right].GetLocation().Y;
+				const double Legs = Pose[FootR].GetLocation().Y - Pose[FootL].GetLocation().Y;
+				for (int32 Side = 0; Side < 2; ++Side)
+					ElbowClearance = FMath::Min(ElbowClearance, Pose[UpperArm[Side]].GetLocation().Z - Pose[Elbow[Side]].GetLocation().Z);
+				Opposite += Arms * Legs;
+				ArmEnergy += Arms * Arms;
+				LegEnergy += Legs * Legs;
 				const FVector Gaze = Pose[Head].GetRotation().RotateVector(Forward);
 				const double Elevation = FMath::RadiansToDegrees(FMath::Asin(Gaze.Z));
 				const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Gaze.X, Gaze.Y));
@@ -651,36 +664,65 @@ bool FDinkHeroBearingTest::RunTest(const FString&)
 				Confidence, Speed, Ahead, Pitch, WorstPitch, MaxYaw - MinYaw, MinSide));
 			TestTrue(TEXT("level eye line through locomotion"), FMath::Abs(Pitch) < 9. && WorstPitch < 17.);
 			TestTrue(TEXT("wrists stay on their own side of the trunk"), MinSide > (Speed == 0.f ? 17. : 8.));
+			if (Speed > 0.f)
+			{
+				const double Alignment = Opposite / FMath::Sqrt(FMath::Max(ArmEnergy * LegEnergy, 1.));
+				const double Swing = FMath::Sqrt(ArmEnergy / Samples);
+				AddInfo(FString::Printf(TEXT("Swing confidence %.0f speed %.0f: opposing stride %.3f, wrist separation RMS %.1f cm, elbow below shoulder %.1f cm"), Confidence, Speed, Alignment, Swing, ElbowClearance));
+				TestTrue(TEXT("elbows stay below shoulders"), ElbowClearance > 2.);
+				TestTrue(TEXT("wrist leads with opposite foot"), Alignment > .75);
+				TestTrue(TEXT("arms swing through without flailing"), Swing > 24. && Swing < 68.);
+			}
 			if (Speed == 0.f) TestTrue(TEXT("idle glances without a continuous turn"), MaxYaw - MinYaw > 4. && MaxYaw - MinYaw < 38.);
 		}
 	}
 	for (float Rate : {30.f, 60.f, 120.f})
 	{
 		const float Dt = 1.f / Rate;
-		for (int32 K = 0; K < 20; ++K) Step(Dt, 0.f, 0.f, false);
-		if (!TestTrue(TEXT("takeoff"), Body->PlayAction(TEXT("Jump"), true, 1.f, .085f, .16f))) return false;
+		for (int32 K = 0; K < FMath::RoundToInt(.5f * Rate); ++K) Step(Dt, 0.f, 0.f, false);
+		auto LocalHand = [&](int32 Index)
+		{
+			const auto& Pose = Mesh->GetComponentSpaceTransforms();
+			return Pose[Index].GetLocation() - Pose[Pelvis].GetLocation();
+		};
+		FVector PreviousL = LocalHand(Left), PreviousR = LocalHand(Right);
+		const double StandZ = Mesh->GetComponentSpaceTransforms()[Pelvis].GetLocation().Z;
+		double ExtraLift = 0., MaxWristSpeed = 0.;
+		if (!TestTrue(TEXT("takeoff"), Body->PlayAction(TEXT("Jump"), true, 1.f, .105f, .16f))) return false;
 		float LastTime = -1.f;
 		for (int32 K = 0; K < FMath::RoundToInt(.4f * Rate); ++K)
 		{
 			const float Vertical = 280.f - 1400.f * K * Dt;
 			Body->SetJumpVelocity(Vertical, 280.f);
 			Step(Dt, 0.f, 0.f, true);
+			const FVector CurrentL = LocalHand(Left), CurrentR = LocalHand(Right);
+			MaxWristSpeed = FMath::Max(MaxWristSpeed, FMath::Max((CurrentL - PreviousL).Size(), (CurrentR - PreviousR).Size()) / Dt);
+			PreviousL = CurrentL;
+			PreviousR = CurrentR;
+			ExtraLift = FMath::Max(ExtraLift, Mesh->GetComponentSpaceTransforms()[Pelvis].GetLocation().Z - StandZ);
 			const auto& Actions = Body->GetFrame().Actions;
 			if (Actions.Num())
 			{
 				TestTrue(TEXT("jump samples progress through the apex"), Actions[0].Confident.Time >= LastTime);
 				LastTime = Actions[0].Confident.Time;
+				if (Vertical < -220.f)
+					TestTrue(TEXT("feet extend while chest stays forward"), Actions[0].LowerBodyWeight < .5f && Actions[0].Weight > .1f);
 				TestTrue(TEXT("natural motion leads the hop"), Actions[0].Confident.Weight >= .8f);
 			}
 		}
 		TestTrue(TEXT("takeoff and descent both sampled"), LastTime > .25f);
-		if (!TestTrue(TEXT("stagger"), Body->PlayAction(TEXT("Botch_Stagger"), false, 1.f, .09f, .29f))) return false;
+		AddInfo(FString::Printf(TEXT("Hop %.0f Hz: extra lift %.2f cm, peak wrist speed %.1f cm/s"), Rate, ExtraLift, MaxWristSpeed));
+		TestTrue(TEXT("jump height follows the capsule"), ExtraLift < 9.);
+		TestTrue(TEXT("hands rise without a takeoff snap"), MaxWristSpeed < 780.);
+		if (!TestTrue(TEXT("stagger"), Body->PlayAction(TEXT("Botch_Stagger"), false, 1.f, .12f, .36f))) return false;
 		for (int32 K = 0; K < FMath::RoundToInt(1.5f * Rate); ++K)
 		{
 			Step(Dt, K * Dt > .3f ? 170.f : 0.f, 0.f, false);
 			if (K * Dt > .35f && Body->GetFrame().Actions.Num())
 			{
 				const auto& Action = Body->GetFrame().Actions[0];
+				if (K * Dt > .74f && K * Dt < .80f)
+					TestTrue(TEXT("arms resume their swing before the torso settles"), Body->GetFrame().Manner.FreeArms > .8f && Body->GetFrame().Manner.FreeArms > Body->GetFrame().Manner.Free);
 				if (!TestTrue(TEXT("walking keeps its feet during recovery"), Action.LowerBodyWeight == 0.f && Action.ArmWeight < 1.f)) return false;
 			}
 		}
@@ -691,20 +733,26 @@ bool FDinkHeroBearingTest::RunTest(const FString&)
 	for (int32 Rate : {30, 60, 120, 144})
 	{
 		const float Dt = 1.f / Rate;
-		for (int32 K = 0; K < Rate; ++K) Step(Dt, 600.f, 1.f, false);
-		Body->TriggerCatchStep();
-		float Previous = Body->GetPhase(), Delay = 0.f, Peak = 0.f;
-		for (int32 K = 0; K < Rate / 2; ++K)
+		auto MeasureDelay = [&](float Speed)
 		{
-			Step(Dt, 600.f, 1.f, false);
-			const float Phase = Body->GetPhase();
-			const float Advance = Phase - Previous + (Phase < Previous ? 12.f : 0.f);
-			Delay += Dt - Advance / Body->GetCyclesPerSecond();
-			Peak = FMath::Max(Peak, Delay);
-			Previous = Phase;
-		}
-		TestTrue(TEXT("a toe catch holds the foot briefly"), Peak > .07f && Peak < .08f);
-		TestTrue(TEXT("the catch returns all gait time"), FMath::Abs(Delay) < .0001f);
+			for (int32 K = 0; K < Rate; ++K) Step(Dt, Speed, 1.f, false);
+			Body->TriggerCatchStep();
+			float Previous = Body->GetPhase(), Delay = 0.f, Peak = 0.f;
+			for (int32 K = 0; K < Rate / 2; ++K)
+			{
+				Step(Dt, Speed, 1.f, false);
+				const float Phase = Body->GetPhase();
+				const float Advance = Phase - Previous + (Phase < Previous ? 12.f : 0.f);
+				Delay += Dt - Advance / Body->GetCyclesPerSecond();
+				Peak = FMath::Max(Peak, Delay);
+				Previous = Phase;
+			}
+			TestTrue(TEXT("the catch returns all gait time"), FMath::Abs(Delay) < .0001f);
+			return Peak;
+		};
+		const float WalkDelay = MeasureDelay(170.f), RunDelay = MeasureDelay(600.f);
+		TestTrue(TEXT("a walking catch holds the foot briefly"), WalkDelay > .07f && WalkDelay < .08f);
+		TestTrue(TEXT("a running catch holds back at most 15 cm of the stride"), RunDelay * 600.f > 14.f && RunDelay * 600.f < 15.1f);
 		Step(Dt, 0.f, 1.f, false);
 		TestTrue(TEXT("hands follow through a sudden stop"), Body->GetFrame().Manner.ArmLag > 3.f);
 		for (int32 K = 0; K < Rate; ++K) Step(Dt, 0.f, 1.f, false);
@@ -714,19 +762,22 @@ bool FDinkHeroBearingTest::RunTest(const FString&)
 		{
 			for (int32 K = 0; K < Rate / 2; ++K) Step(Dt, 170.f, 0.f, true);
 			Body->SetLandingImpact(Impact);
+			TestTrue(TEXT("landing clip available"), Body->PlayAction(TEXT("Land"), false, FMath::Lerp(.37f, .96f, Impact), .105f, .34f));
 			float Depth = 0.f;
 			for (int32 K = 0; K < Rate; ++K)
 			{
 				Step(Dt, 170.f, 0.f, false);
 				Depth = FMath::Max(Depth, Body->GetFrame().Legs.LandingDip);
+				if (K == Rate / 2)
+					TestTrue(TEXT("arms swing freely half a second after a moving landing"), Body->GetFrame().Manner.FreeArms > .95f);
 			}
 			TestTrue(TEXT("contact settles within a second"), Body->GetFrame().Legs.LandingDip < .01f);
 			return Depth;
 		};
 		const float Hop = Land(.25f);
 		const float Drop = Land(.8f);
-		AddInfo(FString::Printf(TEXT("Recovery %d Hz: peak delay %.2f ms, residual %.3f ms, knee dip %.2f / %.2f cm"),
-			Rate, Peak * 1000.f, Delay * 1000.f, Hop, Drop));
+		AddInfo(FString::Printf(TEXT("Recovery %d Hz: walk / run delay %.2f / %.2f ms, knee dip %.2f / %.2f cm"),
+			Rate, WalkDelay * 1000.f, RunDelay * 1000.f, Hop, Drop));
 		TestTrue(TEXT("hard contact absorbs more than a hop of equal duration"), Hop > 2.f && Hop < 2.5f && Drop > 7.f && Drop < 8.f);
 	}
 	// Jumping off an edge should settle back to the same fall loop as walking off it.
