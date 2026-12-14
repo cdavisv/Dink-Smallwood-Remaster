@@ -1,0 +1,133 @@
+wait 22
+dink.Goto 471 215 125
+dink.View 10 5
+wait 40
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 0
+r.VSync 0
+dink.Fact lifemax 900
+dink.Fact life 900
+wait 1
+dink.Fact gobpass 1
+dink.Goto 680 317 340
+wait 4
+dink.Skip
+wait 1
+dink.View -90 -35
+wait 1
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_00_arrive.png
+dink.HurtSprite S680_P11 500
+wait 1.5
+dink.Choose 1
+wait 0.5
+dink.Fact life 900
+dink.HurtSprite S680_P12 500
+wait 1.5
+dink.Choose 1
+wait 0.5
+dink.Fact life 900
+dink.HurtSprite S680_P13 500
+wait 1.5
+dink.Choose 1
+wait 0.5
+dink.Fact life 900
+dink.HurtSprite S680_P14 500
+wait 1.5
+dink.Choose 1
+wait 0.5
+dink.Fact life 900
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_01_goblins_dead.png
+wait 1.5
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_02_mog_appears.png
+dink.Skip
+wait 0.9
+dink.Skip
+wait 0.9
+dink.Skip
+wait 0.9
+dink.Skip
+wait 0.9
+dink.Skip
+wait 0.9
+dink.Skip
+wait 0.9
+dink.Skip
+wait 0.9
+dink.Skip
+wait 0.9
+dink.Skip
+wait 0.9
+dink.Skip
+wait 0.9
+dink.View -90 -35
+wait 0.5
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_03_mog_stands.png
+dink.Choose 1
+wait 0.3
+dink.Choose 1
+wait 0.2
+dink.CalAnchor -80 -150
+dink.CalCam 0 700 480 0 0 60 60 1
+dink.HurtSprite en-gmog 500
+wait 0.45
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_10_death.png
+wait 0.45
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_11_death.png
+wait 0.45
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_12_death.png
+wait 0.45
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_13_death.png
+wait 0.45
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_14_death.png
+wait 0.45
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_15_death.png
+wait 0.45
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_16_death.png
+wait 0.6
+dink.TimeDilation 0.05
+dink.CalCam 0 650 520 0 0 60 60
+wait 1
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_2_remains_play.png
+wait 0.5
+dink.CalCam 0 430 300 0 0 40 55
+wait 1
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_2_remains_mid.png
+wait 0.5
+dink.CalCam 150 300 190 0 0 30 55
+wait 1
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_2_remains_close.png
+wait 0.5
+dink.CalCam 0 60 620 0 0 0 60
+wait 1
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_2_remains_top.png
+wait 0.5
+dink.CalCam 330 330 130 0 0 30 55
+wait 1
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_2_remains_low_se.png
+wait 0.5
+dink.CalCam -420 120 110 0 0 30 55
+wait 1
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_2_remains_low_w.png
+wait 0.5
+dink.CalCam 0 -520 330 0 0 40 55
+wait 1
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_2_remains_north.png
+wait 0.5
+dink.CalCam 0 1400 1100 0 0 60 60
+wait 1
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_2_remains_far.png
+wait 0.5
+dink.CalCam off
+dink.View -90 -35
+wait 1
+shot <copy>/Saved/PhotorealPass/fin2/mog_f2/mog_3_game.png
+dink.CalCam off
+dink.TimeDilation 1
+dink.Fact story 1
+wait 1
+quit

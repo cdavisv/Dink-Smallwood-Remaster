@@ -13,7 +13,8 @@
  * sprite of the current screen (sequence, frame, direction, size) and hands that to the
  * creature body on the sprite's actor; a script-made sprite whose picture belongs to a bound class gets its body here.
  * When the simulation kills a sprite (ProcessDamage -> add_kill_sprite), the class's corpse is left where the body
- * stood, until the screen changes, as the original's corpse sprite.
+ * stood, until the screen changes, as the original's corpse sprite. A living sprite whose script sets a corpse picture
+ * of its class as its still picture (Mog's `die`) gets the same corpse.
  *
  * Strictly one way: it holds the director and the gameplay object as const, never sets a sprite property, never moves
  * an actor, never draws from the simulation's random stream. With the layer off (dink.CreatureClassArt 0, or 1 in a
@@ -65,6 +66,8 @@ private:
 	float SequenceDuration(const class UDinkGameplay& Game, int32 Sequence);
 	FDinkCreaturePresentTickFunction PresentTick;
 	TMap<int32, FSeen> Seen;
+	/** Living sprites whose script shows a corpse picture of their class (Mog, en-gmog.c `die`): the corpse was left for them. */
+	TSet<int32> ScriptRemains;
 	TMap<int32, float> Durations;
 	int32 SeenScreen = 0;
 	/** UDinkDirector::GetSpriteResetSerial as of the last step. */
