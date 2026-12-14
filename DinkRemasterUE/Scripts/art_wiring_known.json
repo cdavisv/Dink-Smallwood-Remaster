@@ -114,11 +114,6 @@
       "why": "Coastal/BeachPebblesV1: source-only per-frame candidate (seq 92 frames 5-11); beach_pebbles (281 placements) is bound to the scatter pebbles SM_BeachPebbles_A-D. Art decision"
     },
     {
-      "match": "^SM_(Aubergine|Pepper_Green|Pumpkin|Tomato)_PR$",
-      "kind": "queued",
-      "why": "Unclaimed STATUS.md food_fruit: these four lie on the tables of screen 70 and the family layer stands a mesh on the floor: bug row A209 (placement work, no new art)"
-    },
-    {
       "match": "^SM_Wall_Dungeon_(Ivy|Breach)$",
       "kind": "alternate",
       "why": "interim wall-kit modules; families.json rows dungeon_wall_stone_ivy / _cracked show the plain straight modules as a written STAND-IN until these are accepted. Art decision: DS-02"
@@ -251,9 +246,9 @@
       "why": "dungeon_arch_freestanding is bound to a stand-in wall arch; swapping in this arch needs a look in game: Fable row DS-02"
     },
     {
-      "match": "^(SM_Bomb_PR|SM_Bread_Braided_PR|SM_Cheese_Wheel_PR|SM_Grapes_PR|SM_Steak_TBone_PR|SM_Banner_Red_PR|SM_Notice_Hark_PR|SM_Notice_Wanted_PR|SM_Cellar_Hatch_PR)$",
-      "kind": "queued",
-      "why": "delivered mesh the family layer cannot place (table top or shelf, wall, flat under a wall): bug row A209 (with the four table-top fruits) (a per-placement height / wall mount, or per-screen manifest elements)"
+      "match": "^SM_Cellar_Hatch_PR$",
+      "kind": "superseded",
+      "why": "cellar_hatch S068_P24/25 (428 frame 5) is bound by Fable stream F to /Game/Dink/Photoreal/FableF/SM_Door_Barred_PR (a barred plank door on the cellar wall), not a flat hatch (A209, 30 Nov 2026)"
     }
   ]
 }
