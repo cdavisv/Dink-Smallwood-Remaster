@@ -71,8 +71,20 @@ for name, (base, colour, pick, gain, hair, aset, fam, what) in DRESS.items():
                               materials={'MI_Maiden_PR_Outfit': {'textures': {'BC': f'{name}/Textures/{out.name}'}}, 'MI_Maiden_PR_Hair': {'tint': list(MAIDEN_HAIR[name])},
                                          'MI_Maiden_PR_Skin': {'tint': [0.80, 0.75, 0.72]}})
     print('recoloured', out.name)
-variants['KnightSilver'] = {'base': 'NPC/Knight', 'base_asset': 'SK_Knight_Photoreal', 'animation_set': 'NpcM', 'families': ['npc_knight_silver'], 'what': 'the knight in bright harness',
-                            'materials': {'MI_Knight_PR_Outfit': {'textures': {'BC': f'{UNC}/npc_knight_blue/Knight/T_Knight_PR_Silver_BC.png'}, 'tint': [2.5, 2.3, 1.8]}}}   # the silver map is nearly as dark and blue as the blue one, and polished metal shows the blue of the sky light: in a hall both read blue
+# The silver knight (291-299) is dark gunmetal in 1997, not bright: his own map is the blue one with the paint turned to a dark
+# neutral steel (the kit's silver map kept half of the blue, and a tint of 2.5 made him polished aluminium in daylight). Polished
+# metal mirrors the blue of the sky, so his ORM map is the knight's with the roughness raised: a duller, oil-blackened harness.
+def silver_knight():
+    src = (NPC / UNC).resolve() / 'npc_knight_blue/Knight'; out = NPC / 'KnightSilver/Textures'; out.mkdir(parents=True, exist_ok=True)
+    recolour(src / 'T_Knight_PR_BC.png', out / 'T_KnightSilver_PR_Outfit_BC.png', (0.33, 0.325, 0.315), is_blue, gain=3.2)
+    orm = np.asarray(Image.open(src / 'T_Knight_PR_ORM.png').convert('RGB'), np.float32) / 255.0
+    metal = orm[..., 2] > 0.5; orm[..., 1] = np.where(metal, np.clip(orm[..., 1] * 0.55 + 0.30, 0, 1), orm[..., 1])
+    Image.fromarray((orm * 255 + 0.5).astype(np.uint8)).save(out / 'T_KnightSilver_PR_Outfit_ORM.png', optimize=True)
+    return {'base': 'NPC/Knight', 'base_asset': 'SK_Knight_Photoreal', 'animation_set': 'NpcM', 'families': ['npc_knight_silver'], 'what': 'the knight in dark steel harness',
+            'materials': {'MI_Knight_PR_Outfit': {'textures': {'BC': 'KnightSilver/Textures/T_KnightSilver_PR_Outfit_BC.png', 'ORM': 'KnightSilver/Textures/T_KnightSilver_PR_Outfit_ORM.png'}}}}
+
+
+variants['KnightSilver'] = silver_knight()
 # the townsmen in red and purple (pictures 341-349 Jack and the men of Terris, 391-399 the barkeep) and the gold knights (301-309, the Cast):
 # the merchant's and the knight's own maps, blue turned to the 1997 colour
 for name, src, colour, gain, base, slot, what in (

@@ -102,19 +102,27 @@ if 'dress' in sys.argv[1:] or len(sys.argv) == 1:
     out = a * (1 - m) + m * (a * 0.12 + 0.88 * np.clip(lum * 3.4, 0, 1.2) * np.array([0.46, 0.055, 0.21], np.float32))
     (HERE / 'Textures').mkdir(parents=True, exist_ok=True)
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(HERE / 'Textures/T_Girl_PR_Outfit_BC.png', optimize=True); print('girl dress map written')
+STEM_UV = (0.125, 0.25)      # a free place of the source's outfit atlas (neither the basket nor the flowers lie there)
 if 'gear' in sys.argv[1:] or len(sys.argv) == 1:
     # her own gear set (girl_props.py): the Mother's gear atlas in the left half, the Unclaimed child's outfit atlas (flowers and basket) in the right half
     for role in ('BC', 'N', 'ORM'):
         out = Image.new('RGB', (2048, 2048))
         out.paste(Image.open(CHARS / f'Mother/Textures/T_Mother_PR_Gear_{role}.png').convert('RGB').resize((1024, 2048), Image.LANCZOS), (0, 0))
         src = np.asarray(Image.open(CHARS.parent / f'Unclaimed/npc_girl/Girl/T_Girl_PR_Outfit_{role}.png').convert('RGB'), np.float32)
-        if role == 'BC':      # the unbaked texels are black: grown over from the islands, or the squeeze draws black lines along the edges of the pieces
-            if role == 'BC': hole = src.sum(axis=2) < 10
+        # The unbaked texels are black in all three maps: grown over from the islands in the colour and ORM maps (or the squeeze draws
+        # black lines along the edges of the pieces), flat in the normal map (a black normal texel shaded petals and leaves black).
+        if role == 'BC': hole0 = src.sum(axis=2) < 10
+        hole = hole0.copy()
+        if role == 'N': src[hole] = (127.5, 127.5, 255.0)
+        else:
             for _ in range(24):
                 acc = np.zeros_like(src); cnt = np.zeros(hole.shape, np.float32)
                 for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)):
                     acc += np.roll(np.where(hole[..., None], 0, src), sh, axis=ax); cnt += np.roll(~hole, sh, axis=ax)
                 fill = hole & (cnt > 0); src[fill] = acc[fill] / cnt[fill][:, None]; hole = hole & ~fill
+        # one clean patch for the stems and leaves of the bunch (girl_props.py STEM_UV): the source's bake of them is broken
+        S = src.shape[0]; u, v = STEM_UV; h = int(S * 0.035)
+        src[int((1 - v) * S) - h:int((1 - v) * S) + h, int(u * S) - h:int(u * S) + h] = {'BC': (52.0, 92.0, 38.0), 'N': (127.5, 127.5, 255.0), 'ORM': (255.0, 185.0, 0.0)}[role]
         out.paste(Image.fromarray((src + 0.5).clip(0, 255).astype(np.uint8)).resize((1024, 2048), Image.LANCZOS), (1024, 0))
         out.save(HERE / f'Textures/T_Girl_PR_Gear_{role}.png', optimize=True)
     print('girl gear set written')
@@ -144,7 +152,7 @@ if 'manifest' in sys.argv[1:] or len(sys.argv) == 1:
         'known_weaknesses': [
             'A child made from the maiden on the shared skeleton (girl_build.py): a larger head, a face short below the eyes, a slight build. Her legs and arms keep a woman\'s length to her trunk; the placement makes her small.',
             'Her face is the maiden\'s moved by one smooth field, her skin, hair and eyes are the maiden\'s texture sets: a child of no particular likeness, and the skin\'s fine detail is a grown woman\'s.',
-            'Her flowers and basket (girl_props.py) are the low-poly pieces of the Unclaimed child, rigid on the hand bones: the fingers do not close round the stems or the handle, and the basket does not swing. With them LOD0 is 2 % over the kit\'s 35,000 triangles.',
+            'Her flowers and basket (girl_props.py) are the low-poly pieces of the Unclaimed child, rigid on the hand bones; her four fingers are curled round them in the mesh and ride the hand bone (no clip opens or moves them, the thumbs stay open), and the basket does not swing. The dress of LOD0 gives up the triangles the two pieces add.',
             'The long hair is cards skinned to the head, the neck and the back: it does not swing.',
             'The dress is the Mother\'s with its laced bodice in another colour; the 1997 dress has puffed sleeves.',
         ],

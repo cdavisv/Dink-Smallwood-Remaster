@@ -11,24 +11,24 @@
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/SK_Knight_PR.blend",
  "build": "Unclaimed/tools/bl.sh build_knight.py final",
  "dimensions_m": [
-  0.7527,
-  0.4616,
-  2.3343
+  0.8873,
+  0.4617,
+  2.2088
  ],
  "bounds_min_m": [
-  -0.3774,
-  -0.297,
-  -0.0041
+  -0.5112,
+  -0.2971,
+  0.0015
  ],
  "bounds_max_m": [
-  0.3753,
+  0.3762,
   0.1646,
-  2.3302
+  2.2103
  ],
- "lod0_triangles": 16008,
- "lod1_triangles": 8004,
- "lod2_triangles": 4002,
- "lod3_triangles": 1920,
+ "lod0_triangles": 19306,
+ "lod1_triangles": 9652,
+ "lod2_triangles": 4826,
+ "lod3_triangles": 2316,
  "triangle_budget": {
   "soft": 20000,
   "hard": 35000,
@@ -127,24 +127,24 @@
   "loose_verts": 0,
   "zero_area_faces": 0,
   "uv_range": [
-   0.0049,
-   0.9951
+   0.0055,
+   0.9945
   ],
   "transforms_applied": true
  },
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 78.8,
-   "p99": 161.0
+   "mean": 75.2,
+   "p99": 159.7
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.407,
-   "p95": 0.703
+   "mean": 0.411,
+   "p95": 0.698
   },
-  "metallic_mean": 0.534,
-  "ao_mean": 0.432
+  "metallic_mean": 0.461,
+  "ao_mean": 0.367
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
  "families": [
@@ -158,48 +158,19 @@
   "712 people/knight/red/attack"
  ],
  "origin_ids": {
-  "npc_knight_blue": [
-   "S070_P13",
-   "S070_P14",
-   "S070_P15",
-   "S070_P16",
-   "S070_P17",
-   "S070_P18",
-   "S102_P05",
-   "S102_P06",
-   "S102_P07",
-   "S102_P08",
-   "S102_P09",
-   "S102_P10",
-   "S102_P11",
-   "S102_P12",
-   "S102_P13",
-   "S102_P14",
-   "S243_P11",
-   "S243_P12"
-  ],
+  "npc_knight_blue": [],
   "npc_knight_red": [
    "S149_P05",
-   "S149_P09",
-   "S374_P03",
-   "S374_P04"
+   "S149_P09"
   ],
-  "npc_knight_silver": [
-   "S402_P03",
-   "S402_P05",
-   "S408_P04",
-   "S568_P06"
-  ],
-  "npc_knight_red_attacking": [
-   "S241_P03",
-   "S242_P03"
-  ]
+  "npc_knight_silver": [],
+  "npc_knight_red_attacking": []
  },
  "supersedes": "none (placeholder greybox cards)",
- "dresses": "castle guard in full plate, 1.85 m, with a 2.3 m halberd in the right hand: sallet with pointed visor and bevor, globose cuirass, three-lame pauldrons and fauld, mail skirt, tassets, winged couters and poleyns, greaves, pointed sabatons; blue painted steel worn to bare metal",
+ "dresses": "castle guard in full plate, 1.85 m, with a 2.2 m pole axe (two bits) in the right hand: sallet with pointed visor and bevor, globose cuirass, three-lame pauldrons and fauld, mail skirt, tassets, winged couters and poleyns, greaves, pointed sabatons; blue painted steel worn to bare metal",
  "third_party": [],
  "status": "source delivered; not imported into Unreal, not bound to any placement",
- "known_weaknesses": "NOT photoreal at 1 m. The harness is forty clean swept solids: lames have no rolled edges, rivets, straps, buckles or hinges, the helm has a painted-dark sight and breaths rather than cut ones, and there are no fingers, only a mitten gauntlet. Nobody is inside: no arming doublet at the joints, no mail at the armpit or neck, so gaps between plates look into empty space when the limbs bend. The halberd is merged into the mesh on hand_r rather than delivered as a separate weapon with a grip socket. Rest pose is a standing guard pose with the arms down, not the A pose of the Manny skeleton, so retargeted clips need a pose offset. Rigid one-bone skinning (correct for plate, wrong for the mail skirt and belt). No animation clips, no Physics Asset. The red and silver sets recolour only the blue paint of the base colour map.",
+ "known_weaknesses": "NOT photoreal at 1 m. The harness is forty clean swept solids: the lips, rivets, straps and buckles are simple solids baked into the normal map (no hinges, no strap holes), the helm has a painted-dark sight and breaths rather than cut ones, and there are no fingers, only a mitten gauntlet. Nobody is inside: no arming doublet at the joints, no mail at the armpit or neck, so gaps between plates look into empty space when the limbs bend. The pole axe is merged into the mesh on hand_r rather than delivered as a separate weapon with a grip socket. Rest pose is a standing guard pose with the arms down, not the A pose of the Manny skeleton, so retargeted clips need a pose offset. Rigid one-bone skinning (correct for plate, wrong for the mail skirt and belt). No animation clips, no Physics Asset. The red and silver sets recolour only the blue paint of the base colour map.",
  "colour_families": {
   "npc_knight_blue": "T_Knight_PR_BC.png",
   "npc_knight_red": "T_Knight_PR_Red_BC.png",
