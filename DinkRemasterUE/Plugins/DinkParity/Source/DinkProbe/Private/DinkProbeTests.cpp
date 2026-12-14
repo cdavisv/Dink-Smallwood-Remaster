@@ -214,6 +214,13 @@ namespace DinkProbeTest
 		double SquadSeenMs = -1.0e9;
 		bool bSquadPress = false;
 		int32 SquadPressLife = 0;
+		/**
+		 * KiteFight's stall clock (FFightOpts::UnstickAfterSec): since when every step Dink was sent on has not moved him, when KiteFight last
+		 * ran (game ms), and whether a step that does not move him now makes its cell a wall.
+		 */
+		double KiteStuckSinceMs = 0.0;
+		double KiteSeenMs = -1.0e9;
+		bool bKiteUnstick = false;
 	};
 
 	/**
@@ -255,6 +262,13 @@ namespace DinkProbeTest
 		/** A cell the threat cannot walk to (another walled-off part of the screen: SCR_480's pen) has no time limit: he may stand and fire across the fence. */
 		bool bWalkReach = false;
 		FIntPoint GotoAt = FIntPoint(0, 0);
+		/**
+		 * The stall clock (0 = off). A walk step that the pawn refuses (the checked teleport finds the capsule against something the 1997
+		 * hardness does not have) only marks its cell a wall when Dink lands more than 3 px from where he was sent, and one frame's step is
+		 * 3 px: a refused step is tried again every frame. When no step has moved him for this many seconds, every step that does not move
+		 * him makes the path's next cell a wall for the rest of the fight, so the walk is planned round it.
+		 */
+		double UnstickAfterSec = 0.0;
 	};
 
 	/** Knobs of FCtx::OrbitFight (the knights: three chasers that cannot be out-fought on foot). */
@@ -1489,6 +1503,18 @@ namespace DinkProbeTest
 			const double Now = S->GetNowMs();
 			const double Dt = P->LastWalkMs < 0.0 ? 17.0 : FMath::Clamp(Now - P->LastWalkMs, 0.0, 100.0);
 			P->LastWalkMs = Now;
+			// The stall clock (Opt.UnstickAfterSec): it runs only while every frame sends Dink on a step that does not move him (below); a
+			// frame that moves him, or sends him nowhere, starts it again. A gap of more than 1 s between calls is a new fight.
+			const double StuckSinceMs = P->KiteStuckSinceMs;
+			if (Opt.UnstickAfterSec > 0.0)
+			{
+				if (Now - P->KiteSeenMs > 1000.0)
+				{
+					P->bKiteUnstick = false;
+				}
+				P->KiteSeenMs = Now;
+				P->KiteStuckSinceMs = Now;
+			}
 			FString Route = TEXT("entry");
 			FString RouteDetail;
 			const bool bRecordRoute = Screen == 680 && Opt.Pull != 0 && !P->bCh6RouteFrozen;
@@ -1962,6 +1988,24 @@ namespace DinkProbeTest
 				if (FMath::Abs(D->GetDink().X - X) > 3.0 || FMath::Abs(D->GetDink().Y - Y) > 3.0)
 				{
 					P->Free[CellAt(X, Y)] = 0; // the capsule did not fit: not walkable
+				}
+				// 14 Dec 2026, layer on: a drifted chapter 2 left Dink at 516,53 in SCR_238's north-east corner, inside the last slayer's keep-away
+				// ring, fleeing to the far west by a path whose first cell (515,45) lies north of a wall the pawn meets at y 53.09 (the 1997 hardness
+				// is open there). Each frame's 3 px step was refused and landed 2.99 px off, under the 3 px rule above, so the same step was tried
+				// for 500 s while the slayer milled 55-70 px off without a blow, until the step's 600 s ran out.
+				if (Opt.UnstickAfterSec > 0.0 && FVector2D::Distance(FVector2D(BeforeX, BeforeY), FVector2D(D->GetDink().X, D->GetDink().Y)) < 0.5)
+				{
+					P->KiteStuckSinceMs = StuckSinceMs;
+					if (!P->bKiteUnstick && Now - StuckSinceMs > Opt.UnstickAfterSec * 1000.0)
+					{
+						P->bKiteUnstick = true;
+						S->AddEvent(TEXT("game"), FString::Printf(TEXT("probe: kite unstick: no step has moved Dink from %.0f,%.0f for %.1f s (goal %d,%d); a step that does not move him makes its cell a wall"),
+							BeforeX, BeforeY, (Now - StuckSinceMs) / 1000.0, CellCentre(Goal).X, CellCentre(Goal).Y));
+					}
+					if (P->bKiteUnstick && Path[0] != DinkCell)
+					{
+						P->Free[Path[0]] = 0;
+					}
 				}
 			}
 			const FDinkSprite& Dk2 = D->GetDink();
@@ -6129,6 +6173,9 @@ namespace DinkProbeTest
 					O.bFlee = true;
 					O.OpenWeight = 60.0;
 					O.PaceMarginSec = 0.3;
+					// 14 Dec 2026, layer on: a refused step tried for 500 s (FFightOpts::UnstickAfterSec). The layer-off probe's longest KiteFight
+					// stand with a far goal is 7.9 s (chapter 11), so 15 s never fires there.
+					O.UnstickAfterSec = 15.0;
 					C.KiteFight(TEXT("s2-cman"), 79, O);
 				},
 				[](FCtx& C) { return !C.D->bScreenLocked && C.Idle() && !C.Busy(); }, 300.0, {}, 0.001, true);
