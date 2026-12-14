@@ -188,16 +188,17 @@ class OwnerIds(unittest.TestCase):
 class Swaps(unittest.TestCase):
     """environment.json mesh_swaps: which roots the runtime swaps (review 2 of PR #154)."""
 
-    def test_authored_swapped_context_and_family_not(self):
+    def test_authored_and_context_swapped_family_not(self):
         swapped = {'/Game/K/SM_Oak': ['/Game/P/SM_Veg_Oak']}
         roots = {'/Game/K/SM_Oak': {'Content/Dink/Data/Art/stonebrook_exterior.json', 'Content/Dink/Data/Art/vista.json',
                                     'Content/Dink/Data/Art/families.json', 'Content/Dink/Data/Art/camera_exteriors.json'}}
         authored = {'Content/Dink/Data/Art/stonebrook_exterior.json': 439}
         context = {'Content/Dink/Data/Art/vista.json'}
         done, decided, missed = A.swap_status(['/Game/K/SM_Oak'], roots, swapped, {}, authored, context)
-        self.assertEqual(done, ['Content/Dink/Data/Art/stonebrook_exterior.json'])
+        # A207: the render-only context manifests run the swap too
+        self.assertEqual(done, ['Content/Dink/Data/Art/stonebrook_exterior.json', 'Content/Dink/Data/Art/vista.json'])
         self.assertEqual(decided, [])
-        self.assertEqual(missed, ['Content/Dink/Data/Art/families.json', 'Content/Dink/Data/Art/vista.json'])  # camera_* ignored
+        self.assertEqual(missed, ['Content/Dink/Data/Art/families.json'])  # camera_* ignored
 
     def test_only_tag_limits_the_swap_on_purpose(self):
         g = '/Game/K/SM_Cottage'

@@ -258,10 +258,11 @@ def swapped_sources():
 
 
 def swap_status(games, roots, swapped, only_tag, authored, context):
-    """How mesh_swaps treats a swap source, per root (DinkArtSubsystem DinkApplyEnvironmentMeshSwap runs only for
-    elements of authored, non-context dink-art manifests, and with mesh_swap_only_tag only on owners tagged
-    DinkArtScreen_<screen>). -> (swapped roots, roots unswapped by a written only-tag decision, roots unswapped by
-    the wiring). camera_*.json name meshes for the fade rules only and place nothing."""
+    """How mesh_swaps treats a swap source, per root (DinkEnvMeshSwap::Apply runs for the elements of authored dink-art
+    manifests and, since A207, of render-only context manifests; with mesh_swap_only_tag only on owners tagged
+    DinkArtScreen_<screen>, which a context actor never is). -> (swapped roots, roots unswapped by a written only-tag
+    decision, roots unswapped by the wiring: families.json, A206). camera_*.json name meshes for the fade rules only
+    and place nothing."""
     done, decided, missed = [], [], []
     for g in games:
         if g not in swapped:
@@ -271,6 +272,8 @@ def swap_status(games, roots, swapped, only_tag, authored, context):
             if os.path.basename(w).startswith("camera_"):
                 continue
             if w in authored and (tag is None or tag == "DinkArtScreen_%s" % authored[w]):
+                done.append(w)
+            elif w in context and tag is None:
                 done.append(w)
             elif tag is not None and (w in authored or w in context):
                 decided.append(w)
@@ -1095,8 +1098,8 @@ def main():
                     flags.append("bug")
                     cov = cov or " ".join(x for x, hit in (("A206", any(os.path.basename(w) == "families.json" for w in missed)),
                                                            ("A207", any(w in context for w in missed))) if hit)
-                    details.append("drawn unswapped by %s: mesh_swaps (-> %s) runs only for elements of authored (non-context) "
-                                   "dink-art manifests%s" % (", ".join(missed), targets, "; seen in the sweep: " + seen_s if seen_s else ""))
+                    details.append("drawn unswapped by %s: mesh_swaps (-> %s) runs only for elements of dink-art manifests "
+                                   "(authored and render-only context)%s" % (", ".join(missed), targets, "; seen in the sweep: " + seen_s if seen_s else ""))
                 elif decided:
                     flags.append("deliberate")
                     reason = reason or ("deliberate: environment.json mesh_swap_only_tag limits the swap to %s; %s keep the old "
