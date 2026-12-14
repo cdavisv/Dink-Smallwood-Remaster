@@ -14,6 +14,12 @@
 - Building the editor and rerunning the world import creates three instanced meshes and their material under `_Generated/Shared`. The packaging script includes that directory for the string-loaded assets. Geometry lives in `DinkWildPlants.inl`. Bump the `wild-plant/3` asset hash in `DinkGreyboxAssets.cpp` when editing it. StaticMeshBuilder writes sRGB bytes that the material reads directly. Keep the linear albedo conversion in the mesh writer to avoid pale foliage.
 - Run `Scripts/test.sh 'Dink.Import.Greybox.WildPlants+Dink.Art.Landscape+Dink.Art.CameraFoliage+Dink.Movement.Landforms'` to check plant bounds, triangles, colour, camera and terrain. Use `Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/woodland.txt"` for a forest and village traversal with a return to SCR_312. The companion `woodland_detail.txt` uses low, fixed cameras to inspect roots, leaves and seed heads.
 
+## Arm swing and landing contact (13 December 2026)
+
+- Test the imported hero with `Dink.Animation.Hero.BearingAndRecovery`. Measure arm swing against the opposite foot over complete strides. A wrist can stay on the right side while its elbow still rises above the shoulder. The test now measures both and checks wrist speed on takeoff.
+- `FDinkMannerMaths::CatchDelay` describes the walk. `TriggerCatchStep` scales its peak to at most 15 cm of travel at the starting speed. The two half-sines retain their original durations. The jump slot keeps its upper body weight at contact while the legs extend. In the captured test route the movement capsule already supplies the jump height.
+- The run uses the final finger rotations of the existing hand poses, cached per bone set. Keep this partial curl independent of the actual grip and carry weight. Include `Dink.Art.HeroWeapon` and `Dink.Art.HeroBow` in hand-motion checks.
+
 ## Dink’s bearing, eyelids and jump (13 December 2026)
 
 - `Dink.Animation.Hero.BearingAndRecovery` samples the imported hero at both ends of the confidence range. His mesh faces +Y. Measure eye direction relative to the reference head transform and wrist positions relative to the pelvis. The authored timid posture already pitches the whole spine and neck, so adding the full pose to a running clip drives the chin into the chest.

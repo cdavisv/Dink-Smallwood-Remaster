@@ -75,6 +75,8 @@ struct FDinkBodyActionFrame
 	float Weight = 0.f, LowerBodyWeight = 0.f;
 	/** Balance gestures can borrow less arm travel without weakening the catch step. */
 	float ArmWeight = 1.f;
+	/** The movement component already supplies the ballistic rise of a physical jump. */
+	float PelvisTravel = 1.f;
 };
 
 /** What the leg layer gets from the game thread each frame (see DinkFootPlacement.h). */
@@ -154,6 +156,8 @@ struct FDinkBodyMannerFrame
 	float Free = 0.f, Breath = 0.f, Shift = 0.f, Glance = 0.f, Turn = 0.f;
 	/** Fore/aft momentum of a free hand when the body changes pace, cm. */
 	float ArmLag = 0.f;
+	/** Free-arm swing returns before the spine finishes a balance gesture. */
+	float FreeArms = 0.f;
 	bool IsActive() const { return PostureTimid && PostureConfident; }
 };
 
@@ -212,6 +216,7 @@ private:
 	void ApplyChestSwing(FCompactPose& Out);
 	void BalanceHero(FCompactPose& Out);
 	FVector HeadForward = FVector::YAxisVector;
+	int32 Elbow[2] = {INDEX_NONE, INDEX_NONE};
 	int32 Wrist[2] = {INDEX_NONE, INDEX_NONE};
 	void ApplyLook(FCompactPose& Out);
 	FTransform ComponentSpace(const FCompactPose& Pose, int32 Index) const;
@@ -241,6 +246,9 @@ private:
 	int32 ChestBone = INDEX_NONE, HeadBone = INDEX_NONE, ClavicleL = INDEX_NONE, ClavicleR = INDEX_NONE, UpperArmL = INDEX_NONE, UpperArmR = INDEX_NONE;
 	/** The finger bones below each hand (0 left, 1 right): what the grip pose replaces. */
 	TArray<int32, TInlineAllocator<16>> GripBones[2];
+	/** Cached end pose in GripBones order. Relaxed fingers use only these rotations. */
+	TArray<FQuat, TInlineAllocator<16>> CurlPose[2];
+	const UAnimSequence* CurlSource[2] = {nullptr, nullptr};
 	/** The arm of each side (upper arm, forearm, hand and their twist bones): what carries the weapon on guard. */
 	TArray<int32, TInlineAllocator<8>> CarryBones[2];
 	uint16 MaskSerial = 0;
@@ -321,7 +329,7 @@ public:
 	 * scrambles out of instead of sliding along the ground). */
 	void SetActionRushWhenMoving(float Rate) { Slots[0].RushRate = FMath::Max(1.f, Rate); }
 	/** A toe catches: the step hangs and two quick ones follow (see FDinkMannerMaths::CatchCadence). */
-	void TriggerCatchStep() { CatchTime = 0.f; }
+	void TriggerCatchStep();
 	/** Rise and descent of a real jump. Preview clips keep their own clock. */
 	void SetJumpVelocity(float VerticalCmS, float LaunchCmS);
 	/** Contact strength from the movement component, consumed once on the landing frame. */
@@ -348,7 +356,7 @@ private:
 		FDinkBodyClipPair Clips;
 		float Time = 0.f, BlendIn = .07f, BlendOut = .2f, Scale = 1.f, Fade = 1.f, FadeSeconds = .09f, RushRate = 1.f, PostureShare = 1.f;
 		bool bFullBody = false, bActive = false, bFading = false, bHold = false;
-		bool bJump = false, bBalance = false;
+		bool bJump = false, bBalance = false, bLand = false;
 		float Flight = 0.f;
 	};
 	bool FindPair(const TMap<FName, FDinkBodyClip>& Library, FName Name, FDinkBodyClipPair& Out) const;
@@ -384,7 +392,7 @@ private:
 	static constexpr float GripBlendSeconds = .12f;
 	void UpdateLegInput(float Dt);
 	void PublishFrame();
-	float CatchTime = 1.e9f, MannerScale = 1.f;
+	float CatchTime = 1.e9f, CatchScale = 1.f, MannerScale = 1.f;
 	float PendingImpact = -1.f, DescentReach = 0.f, TrailingSpeed = 0.f;
 	float BreathPhase = 0.f, Effort = 0.f, TurnLead = 0.f, LastFacing = 0.f;
 	UPROPERTY(Transient) FDinkBodyClip PostureTimid;
