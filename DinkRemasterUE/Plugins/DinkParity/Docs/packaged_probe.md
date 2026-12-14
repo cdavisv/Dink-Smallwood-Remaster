@@ -20,6 +20,18 @@
 > - No bot change was needed. The table below (the world-scale table) stays as history.
 > - Packaged run: not run yet (PIE only; three identical layer-off runs, 30 Nov twice and 12 Dec on master 863972c5c content).
 
+> **LAYER-ON reference (physical play layer on: `physical_play.ini` Mode=2 + `dink.CreatureClassArt=2`; NOT the layer-off gate above; 14 Dec 2026,
+> PIE, master 51b46a4d1 + PR `fix/probe-knights-squad`, private copy, world imported).** The chained layer-on run had stopped at chapter 8 step 9
+> (the knights of SCR_521) since #270 shifted chapter 2's s2-cbon fight by one frame: a refuge in SCR_521's south-west corner plus `PathCheb`
+> 70 left the fight with nobody hurt for 69 s until the step's 300 s ran out. With `SquadFight` pressing a stalled fight (`PressAfterSec` 15)
+> and the step's timeout 200 s (400 s layer on): twenty of twenty chapters complete, twice, every md5 equal in both runs (the knights fall
+> in 149 s; two presses, each ended when Dink was hurt). Same result on master 6636427a1 (knights 132 s), and chapter 8 wins on drifted
+> streams too (three reseeds, two creatures.json variants). Layer-on md5s move with any art or creature change (chaotic drift): they are a
+> reference for a run on this master, not a gate. `Dink.Gameplay.Probe.Repeatable` fails with the layer on (chapter 1's Bonca), as on 30 Nov.
+> Ch1 42c5a7e64c, Ch2 a9a4b9cdfd, Ch3 872aa5fee3, Ch4 ba68d4bd74, Ch5 8dd973dac2, Ch6 cc05a33a1d, Ch7 24c3493fbe, Ch8 eb180146e5,
+> Ch9 d81a586135, Ch10 854d77d705, Ch11 66871070ea, Ch12 80983811c1, Ch13 e25e3ab05a, Ch14 1026853e42, Ch15 7a63eb02a7, Ch16 d9646616eb,
+> Ch17 4472655994, Ch18 8acd5ec242, Ch19 4f95dc8191, Ch20 9bbc0cce92.
+
 > **Re-baselined with the enlarged world ON (PR #238, owner decision 23 Nov 2026 "Yes, approved ratios", option A of
 > `doc/remaster/WORLD_SCALE.md` section 11; 26 Nov 2026, PIE, master bc26c8ecf + the branch, private copy, clean build). The 1997 rules
 > are unchanged; only the probe's timing and the bot's tactics moved.** `Dink.Gameplay.Probe` twice from a new game, layer off: twenty of

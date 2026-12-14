@@ -205,6 +205,15 @@ namespace DinkProbeTest
 		/** StallBreak: the monsters' hit points summed, and since when they have not changed (game ms). */
 		int32 StallHp = -1;
 		double StallSinceMs = -1.0;
+		/**
+		 * SquadFight's own stall clock (FSquadOpts::PressAfterSec): the monsters' summed hit points, their number and Dink's life as last seen,
+		 * since when they have not changed and when SquadFight last saw them (game ms); whether it presses, and Dink's life when it began.
+		 */
+		int32 SquadStallKey = -1;
+		double SquadStallSinceMs = 0.0;
+		double SquadSeenMs = -1.0e9;
+		bool bSquadPress = false;
+		int32 SquadPressLife = 0;
 	};
 
 	/**
@@ -336,6 +345,13 @@ namespace DinkProbeTest
 		double PathCheb = 0.0;
 		/** Below this share of lifemax (0 = never) Dink runs from the squad instead of baiting or striking. */
 		double KiteBelow = 0.0;
+		/**
+		 * A fight in which neither the monsters' hit points nor Dink's life have changed for this many seconds presses (0 = never): the walks may
+		 * close in on the squad (PathCheb is lifted), and Dink waits and baits no farther than BaitCheb + 12 px from the nearest monster, so a
+		 * strike cell beside one that has given a gate can be reached. It presses until Dink is hurt, then plans as before and the clock starts
+		 * again. Off while the plan works: it only acts after a stall longer than any the fight has when it wins.
+		 */
+		double PressAfterSec = 0.0;
 		int32 Range = 0;
 		/** Log the choice every this many ms. */
 		double LogMs = 100.0;
@@ -2620,6 +2636,45 @@ namespace DinkProbeTest
 			{
 				return;
 			}
+			// The stall clock (Opt.PressAfterSec). 13 Dec 2026, layer on: a drifted chapter 8 left one knight at 7 hp milling 70-80 px from Dink in
+			// SCR_521's south-west corner (Dink "waited" at 47,339 for 69 s; something between them stopped the knight's straight chase) and PathCheb
+			// kept every walk from closing in, so the step timed out with nobody hurt. A fight that has stalled presses until Dink is hurt.
+			bool bPress = false;
+			if (Opt.PressAfterSec > 0.0)
+			{
+				const int32 Life = Fact(TEXT("life"));
+				int32 HpSum = 0;
+				for (const FFoe& Fo : Foes) { HpSum += FMath::Max(Fo.Hp, 0); }
+				const int32 Key = (FMath::Min(HpSum, 99999) * 16 + FMath::Min(Foes.Num(), 15)) * 1024 + FMath::Clamp(Life, 0, 1023);
+				if (Now - P->SquadSeenMs > 1000.0)
+				{
+					// a new fight, or SquadFight was not run for a while (an elixir, StallBreak): the clock starts again
+					P->bSquadPress = false;
+					P->SquadStallKey = Key;
+					P->SquadStallSinceMs = Now;
+				}
+				else if (Key != P->SquadStallKey)
+				{
+					if (P->bSquadPress && Life < P->SquadPressLife)
+					{
+						P->bSquadPress = false;
+						S->AddEvent(TEXT("game"), FString::Printf(TEXT("probe: squad press ends: Dink hurt (life %d, was %d)"), Life, P->SquadPressLife));
+					}
+					P->SquadStallKey = Key;
+					P->SquadStallSinceMs = Now;
+				}
+				P->SquadSeenMs = Now;
+				if (P->bSquadPress) { P->SquadPressLife = FMath::Max(P->SquadPressLife, Life); }
+				if (!P->bSquadPress && Now - P->SquadStallSinceMs > Opt.PressAfterSec * 1000.0)
+				{
+					P->bSquadPress = true;
+					P->SquadPressLife = Life;
+					S->AddEvent(TEXT("game"), FString::Printf(TEXT("probe: squad press: %d monsters' hit points (%d) and Dink's life (%d) unchanged for %.1f s"),
+						Foes.Num(), HpSum, Life, (Now - P->SquadStallSinceMs) / 1000.0));
+				}
+				bPress = P->bSquadPress;
+			}
+			const double PathCheb = bPress ? 0.0 : Opt.PathCheb;
 			BuildGrid(Screen);
 			// Dink's picture while punching or standing: -19..19 x -10..10 (plus the margin).
 			auto HitBy = [&](const FFoe& Fo, int32 FoeDir, double Qx, double Qy)
@@ -2706,7 +2761,7 @@ namespace DinkProbeTest
 						const FIntPoint C = CellCentre(I);
 						// Opt.PathCheb: the walk keeps this far (Chebyshev px) from every monster too, so no goal is reached past them
 						// (19 Nov 2026: "leave" walked between the knights to a cell behind them and all three swung at once).
-						if (InTouch(C.X, C.Y) || (Opt.PathCheb > 0.0 && NearestCheb(C.X, C.Y) < Opt.PathCheb && NearestCheb(C.X, C.Y) < NearestCheb(Dk.X, Dk.Y))) { P->Free[I] = 0; }
+						if (InTouch(C.X, C.Y) || (PathCheb > 0.0 && NearestCheb(C.X, C.Y) < PathCheb && NearestCheb(C.X, C.Y) < NearestCheb(Dk.X, Dk.Y))) { P->Free[I] = 0; }
 					}
 				}
 				WalkDistances(DinkCell, 0.0, DistDink, &Parent);
@@ -2827,7 +2882,10 @@ namespace DinkProbeTest
 			}
 			if (Goal == INDEX_NONE)
 			{
-				const bool bStayOk = !Pending(Dk.X, Dk.Y) && !Potential(Dk.X, Dk.Y) && !TouchSoon(Dk.X, Dk.Y, Opt.TouchSec) && MinCheb >= Opt.BaitCheb - 6.0;
+				// Pressing: wait and bait within BaitCheb + 12 px of the nearest monster (where it can start a blow, so it swings or gives a gate), not
+				// in a far cell it does not come to; where no such cell is reachable, as before.
+				const double PressCheb = Opt.BaitCheb + 12.0;
+				const bool bStayOk = !Pending(Dk.X, Dk.Y) && !Potential(Dk.X, Dk.Y) && !TouchSoon(Dk.X, Dk.Y, Opt.TouchSec) && MinCheb >= Opt.BaitCheb - 6.0 && (!bPress || MinCheb <= PressCheb);
 				if (bStayOk)
 				{
 					Mode = TEXT("wait");
@@ -2836,7 +2894,14 @@ namespace DinkProbeTest
 				else
 				{
 					Mode = TEXT("bait");
-					Goal = Nearest([&](int32, const FIntPoint& C) { return !Pending(C.X, C.Y) && !Potential(C.X, C.Y) && !TouchSoon(C.X, C.Y, Opt.TouchSec, 8.0) && NearestCheb(C.X, C.Y) >= Opt.BaitCheb; }, Isolation);
+					if (bPress)
+					{
+						Goal = Nearest([&](int32, const FIntPoint& C) { return !Pending(C.X, C.Y) && !Potential(C.X, C.Y) && !TouchSoon(C.X, C.Y, Opt.TouchSec, 8.0) && NearestCheb(C.X, C.Y) >= Opt.BaitCheb && NearestCheb(C.X, C.Y) <= PressCheb; }, Isolation);
+					}
+					if (Goal == INDEX_NONE)
+					{
+						Goal = Nearest([&](int32, const FIntPoint& C) { return !Pending(C.X, C.Y) && !Potential(C.X, C.Y) && !TouchSoon(C.X, C.Y, Opt.TouchSec, 8.0) && NearestCheb(C.X, C.Y) >= Opt.BaitCheb; }, Isolation);
+					}
 					if (Goal == INDEX_NONE)
 					{
 						// Out of a touch that is coming first (21 Nov 2026: with only "not in a blow's box" the nearest such cell was Dink's own,
@@ -2890,8 +2955,8 @@ namespace DinkProbeTest
 				}
 				int32 Reach = 0, Walk = 0;
 				for (int32 I = 0; I < Cols * Rows; ++I) { Reach += DistDink[I] >= 0.0 ? 1 : 0; Walk += P->Free[I] ? 1 : 0; }
-				S->AddEvent(TEXT("game"), FString::Printf(TEXT("probe: squad %s Dink %.0f,%.0f life %d;%s goal %d,%d step %.1f,%.1f hold %d cells %d/%d"),
-					Mode, Dk2.X, Dk2.Y, Fact(TEXT("life")), *FoeText, GoalC.X, GoalC.Y, X, Y, int32(P->HoldUntilMs - Now), Reach, Walk));
+				S->AddEvent(TEXT("game"), FString::Printf(TEXT("probe: squad %s Dink %.0f,%.0f life %d;%s goal %d,%d step %.1f,%.1f hold %d cells %d/%d%s"),
+					Mode, Dk2.X, Dk2.Y, Fact(TEXT("life")), *FoeText, GoalC.X, GoalC.Y, X, Y, int32(P->HoldUntilMs - Now), Reach, Walk, bPress ? TEXT(" press") : TEXT("")));
 			}
 			if (FCString::Strcmp(Mode, TEXT("strike")) != 0 || FMath::Abs(Dk2.X - GoalC.X) > 3.5 || FMath::Abs(Dk2.Y - GoalC.Y) > 3.5)
 			{
@@ -4936,11 +5001,16 @@ namespace DinkProbeTest
 					O.Margin = 8.0;
 					O.KiteBelow = 0.6;
 					O.PathCheb = 70.0;
+					// A stalled fight presses (13 Dec 2026, layer on: a knight that could not get at Dink in SCR_521's south-west corner kept the
+					// step waiting for 69 s, nobody hurt, until the step timed out). 15 s: the longest stall of the layer-off fight that wins is
+					// 11.6 s, so the layer-off run never presses.
+					O.PressAfterSec = 15.0;
 					// An elixir when one more blow (12) could kill, then the fists again.
 					if (C.DrinkAndRearm(12)) { return; }
 					C.SquadFight(O);
 				},
-				[](FCtx& C) { return C.SpriteWithScript(TEXT("s3-dorks")) == 0 && !C.D->bScreenLocked && C.Idle(); }, 150.0, { TEXT("Increase Attack"), TEXT("Increase Attack"), TEXT("Increase Attack") }, 0.001, true);
+				// 200 s (was 150; the layer-off fight takes 149 s and the layer-on one, twice the time, took 261 s before the press)
+				[](FCtx& C) { return C.SpriteWithScript(TEXT("s3-dorks")) == 0 && !C.D->bScreenLocked && C.Idle(); }, 200.0, { TEXT("Increase Attack"), TEXT("Increase Attack"), TEXT("Increase Attack") }, 0.001, true);
 			// The last knight's kill (exp 900, lraise) can open the level-up menu 50 ms after the fight's step is done, and with no answer here
 			// the menu takes its last line, "Increase Magic" (bot tactics, no game rule). One strength short (29: item-b1.c's arrow is
 			// power/100 * strength/5 = 25 against Seth's defense 25), chapter 20's arrows do nothing but the power shots and Dink dies to Seth.
