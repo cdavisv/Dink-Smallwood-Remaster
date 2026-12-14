@@ -12,33 +12,33 @@
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/FableF/burn_mark_fx/Burn_Mark_B/T_FX_Burn_Mark_B_Flipbook.png",
    "size_px": [
     2048,
-    1024
+    2048
    ],
-   "channels": "RGB straight colour (sRGB) + alpha (opacity of the soot and the break); 8 x 4 frames of 256 px, row by row from the top left"
+   "channels": "RGB straight colour (sRGB) + alpha (opacity of the soot and the break); 4 x 4 frames of 512 px, row by row from the top left"
   }
  ],
  "flipbook": {
-  "frames": 32,
+  "frames": 16,
   "grid": [
-   8,
+   4,
    4
   ],
-  "fps": 12,
+  "fps": 8,
   "loop": true,
   "billboard_size_m": [
    1.0,
    1.0
   ],
   "blend": "decal",
-  "glow": 5.0,
+  "glow": 3.0,
   "hot": [
-   0.16,
+   0.2,
    0.5,
    1.0
   ]
  },
  "preview": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/FableF/burn_mark_fx/Burn_Mark_B/frames_strip.png",
- "source_note": "made by code, no .blend: FableF/tools/build_burn_mark.py (a torn outline with rays, charred laths, a periodic rising noise as the fire behind them).",
+ "source_note": "made by code, no .blend: FableF/tools/build_burn_mark.py (a torn outline with rays in a wide feathered scorch, charcoal laths with alligator checks, small patches of fire and embers in the gaps and checks; 30 Nov 2026 second look).",
  "build": "python3 -I FableF/tools/build_burn_mark.py",
  "families": [
   "small_fire_fx",

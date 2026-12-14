@@ -733,6 +733,8 @@ if isinstance(manifest.get('flipbooks'), list) and manifest['flipbooks']:
             EDIT.connect_material_property(glow, '', MP.MP_EMISSIVE_COLOR)
             EDIT.connect_material_property(frames, 'A', MP.MP_OPACITY)
             EDIT.connect_material_property(expr(mat, unreal.MaterialExpressionConstant, -300, 150, r=0.92), '', MP.MP_ROUGHNESS)
+            # soot and charcoal have no sheen: at the default specular (0.5) a black decal is grey in the sun
+            EDIT.connect_material_property(expr(mat, unreal.MaterialExpressionConstant, -300, 220, r=0.0), '', MP.MP_SPECULAR)
         elif blend == 'translucent':
             hot = expr(mat, unreal.MaterialExpressionVectorParameter, -1100, 300, parameter_name='Hot', default_value=unreal.LinearColor(0.25, 0.6, 1.0, 0.0))
             # GlowScale (review: `dink.MatParam MI_FX_<name> GlowScale 2`) multiplies the row's glow at run time
