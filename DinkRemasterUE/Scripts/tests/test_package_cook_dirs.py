@@ -39,7 +39,7 @@ class PackageCookDirs(unittest.TestCase):
                 path = project / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(content)
-            for name in ('Dink/_Generated/Sprites', 'Dink/Props', 'Characters', 'Input'):
+            for name in ('Dink/_Generated/Sprites', 'Dink/_Generated/Shared', 'Dink/Props', 'Characters', 'Input'):
                 (project / 'Content' / name).mkdir(parents=True, exist_ok=True)
             uat = engine / 'Engine/Build/BatchFiles/RunUAT.sh'
             uat.parent.mkdir(parents=True)
@@ -78,7 +78,7 @@ class PackageCookDirs(unittest.TestCase):
 
     def test_default_cooks_dynamic_sprite_frames_alongside_existing_defaults(self):
         self.assertEqual(set(self.run_package()),
-                         {'Dink/_Generated/Sprites', 'Dink/Props', 'Characters', 'Input'})
+                         {'Dink/_Generated/Sprites', 'Dink/_Generated/Shared', 'Dink/Props', 'Characters', 'Input'})
 
     def test_explicit_override_replaces_defaults_without_appending_sprite_directory(self):
         self.assertEqual(self.run_package('/chosen/one+/chosen/two'), ['/chosen/one', '/chosen/two'])

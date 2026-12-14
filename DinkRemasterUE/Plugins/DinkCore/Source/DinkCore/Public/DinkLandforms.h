@@ -11,6 +11,7 @@ class UInstancedStaticMeshComponent;
 class UProceduralMeshComponent;
 struct FProcMeshTangent;
 class UPrimitiveComponent;
+class UStaticMeshComponent;
 
 /**
  * Landforms (owner direction of 15 Nov 2026: "real shape to the landscape"): a world heightfield made from the 1997 map by
@@ -98,6 +99,9 @@ namespace DinkLandforms
 	/** Drawn terrain only. Both detail levels use the near perimeter, with shared normals even at four-screen corners. */
 	DINKCORE_API void BuildSurface(const FDinkLandformsData& Data, const FDinkLandformsScreen& Screen, bool bNear,
 		TArray<FVector>& Vertices, TArray<FVector2D>& UVs, TArray<FVector>& Normals, TArray<FProcMeshTangent>& Tangents, TArray<int32>& Triangles);
+	/** Water uses the same bilinear screen coordinates as the ground and its shore mask. */
+	DINKCORE_API void CreateWaterSection(UProceduralMeshComponent& Mesh, int32 Section, const FDinkScreenCorners& Corners,
+		const FVector& Pivot, double HeightCm);
 	/** Catmull-Rom sample of a W x H grid at grid coordinates (GX, GY), clamped at the rim (exact at the vertices). */
 	DINKCORE_API float SampleGrid(const TArray<float>& Grid, int32 W, int32 H, double GX, double GY);
 	/**
@@ -157,6 +161,8 @@ public:
 	/** Builds the drawn ground of the screens around a world point at once (teleports, warps, loads). */
 	void EnsureAround(const FVector& WorldLocation);
 	const FDinkLandformsData& GetData() const { return Data; }
+	/** A field with authored collision whose drawn surface now uses the world meadow and shore masks. */
+	bool UsesFieldSurface(int32 Screen) const;
 	int32 NumBuilt() const { return Built.Num(); }
 
 	/** What the layer added to the height of a decor instance (LiftScreenDecor); 0 for an instance it has not lifted. */
@@ -178,6 +184,9 @@ private:
 		TWeakObjectPtr<AActor> Actor;
 		TWeakObjectPtr<UProceduralMeshComponent> Mesh;
 		TWeakObjectPtr<ADinkGreyboxScreen> Greybox;
+		// Only components hidden by this surface. The original field collision stays registered.
+		TArray<TWeakObjectPtr<UStaticMeshComponent>> FieldTiles;
+		TArray<TPair<TWeakObjectPtr<UStaticMeshComponent>, double>> WaterPlants;
 		int32 Step = 0;
 	};
 

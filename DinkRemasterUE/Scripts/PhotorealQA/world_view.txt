@@ -1,0 +1,80 @@
+wait 22
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.ScreenScripts 0
+dink.Wind 0
+t.MaxFPS 45
+dink.CameraDistance 400
+dink.Goto 471 152 162
+wait 1
+dink.View 33 -10
+wait 6
+dink.Player
+shot <PROJECT>/Saved/WorldView/stream.png
+wait 1
+dink.CalAnchor 0 0
+dink.CalCam -1160 -1380 1430 720 640 0 77 1
+wait 3
+shot <PROJECT>/Saved/WorldView/stream_above.png
+wait 1
+dink.CalCam off
+dink.Goto 471 455 303
+wait 1
+dink.View -142 -10
+wait 4
+dink.Player
+shot <PROJECT>/Saved/WorldView/bank.png
+wait 1
+dink.Goto 438 338 232
+wait 1
+dink.View 44 -12
+wait 5
+dink.Player
+shot <PROJECT>/Saved/WorldView/pond.png
+wait 1
+dink.CalAnchor 0 0
+dink.CalCam -460 -510 310 550 660 0 68 1
+wait 3
+shot <PROJECT>/Saved/WorldView/pond_above.png
+wait 1
+dink.CalCam off
+dink.Goto 439 300 385
+wait 1
+dink.View 25 -8
+wait 5
+dink.Player
+shot <PROJECT>/Saved/WorldView/yard.png
+wait 1
+dink.Goto 640 300 190
+wait 1
+dink.View 10 -9
+wait 5
+dink.Player
+shot <PROJECT>/Saved/WorldView/coast.png
+wait 1
+dink.Goto 312
+wait 1
+dink.View 120 -12
+wait 5
+dink.Player
+shot <PROJECT>/Saved/WorldView/forest.png
+wait 1
+dink.Goto 465 306 145
+wait 1
+dink.View 75 -12
+wait 5
+dink.Player
+shot <PROJECT>/Saved/WorldView/ford.png
+wait 1
+dink.Goto 471 152 162
+wait 1
+dink.View 33 -10
+wait 5
+dink.Player
+shot <PROJECT>/Saved/WorldView/stream_return.png
+wait 1
+quit

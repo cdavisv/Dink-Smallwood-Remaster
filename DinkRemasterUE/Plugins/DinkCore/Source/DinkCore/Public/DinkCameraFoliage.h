@@ -85,6 +85,14 @@ inline bool Blocks(const FCrown& Crown, const FVector& Eye, TArrayView<const FVe
     return false;
 }
 
+/** Even a branch tip can fill the near plane. Only test the full extent in the
+ * first metre in front of the lens, leaving trees beside the character visible. */
+inline bool ClipsLens(const FCrown& Crown, const FVector& Eye, const FVector& Forward, double Margin)
+{
+    const double Tips = Crown.Radius * (1. / RadiusShare - 1.);
+    return SegmentCrosses(Crown, Eye, Eye + Forward * 95., Tips + 12. + Margin);
+}
+
 /** Whether the crown can matter at all this frame (a cheap XY test before Blocks): within Reach of the eye-to-body segment. */
 inline bool Near(const FCrown& Crown, const FVector& Eye, const FVector& Body, double Reach)
 {

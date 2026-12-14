@@ -1,0 +1,150 @@
+wait 22
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.ScreenScripts 0
+dink.Wind 0
+t.MaxFPS 45
+dink.CameraDistance 400
+dink.GrassDensity 0
+dink.Goto 735
+wait 2
+dink.Player
+dink.CalAnchor -1115 3623
+dink.CalCam -135 -345 763 0 0 33 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/meadow.png
+wait 1
+dink.CalCam 135 345 763 0 0 33 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/meadow_far.png
+wait 1
+dink.CalCam off
+dink.Goto 713
+wait 2
+dink.Player
+dink.CalAnchor 3458 -1274
+dink.CalCam -305 -185 731 0 0 1 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/upland.png
+wait 1
+dink.CalCam 305 185 731 0 0 1 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/upland_far.png
+wait 1
+dink.CalCam off
+dink.Goto 533
+wait 2
+dink.Player
+dink.CalAnchor -1842 2298
+dink.CalCam -135 -345 730 0 0 0 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/trail.png
+wait 1
+dink.CalCam 135 345 730 0 0 0 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/trail_far.png
+wait 1
+dink.CalCam off
+dink.Goto 395
+wait 2
+dink.Player
+dink.CalAnchor -1536 1824
+dink.CalCam -135 -345 753 0 0 23 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/inlet.png
+wait 1
+dink.CalCam 135 345 753 0 0 23 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/inlet_far.png
+wait 1
+dink.CalCam off
+dink.Goto 417
+wait 2
+dink.Player
+dink.CalAnchor -2724 2300
+dink.CalCam -135 -345 726 0 0 -4 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/tideline.png
+wait 1
+dink.CalCam off
+dink.Goto 152
+wait 2
+dink.Player
+dink.CalAnchor -66 1825
+dink.CalCam -135 -345 956 0 0 226 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/snow.png
+wait 1
+dink.CalCam 135 345 956 0 0 226 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/snow_far.png
+wait 1
+dink.CalCam off
+dink.Goto 145
+wait 2
+dink.Player
+dink.CalAnchor 234 1799
+dink.CalCam -135 -345 912 0 0 182 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/masonry.png
+wait 1
+dink.CalAnchor -151 70
+dink.CalCam -135 -345 912 0 0 182 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/masonry_join.png
+wait 1
+dink.CalCam off
+dink.Goto 276
+wait 2
+dink.Player
+dink.CalAnchor 3131 678
+dink.CalCam -305 -185 762 0 0 32 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/rock.png
+wait 1
+dink.CalAnchor 3962 697
+dink.CalCam -305 -185 762 0 0 32 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/rock_join.png
+wait 1
+dink.CalCam off
+dink.Goto 250
+wait 2
+dink.Player
+dink.CalAnchor -275 2263
+dink.CalCam -135 -345 733 0 0 3 70
+wait 3
+shot <PROJECT>/Saved/Boundaries/pass.png
+wait 1
+dink.CalCam off
+dink.GrassDensity 1
+dink.Goto 471 152 162
+wait 1
+dink.View 33 -10
+wait 5
+shot <PROJECT>/Saved/Boundaries/stream.png
+wait 1
+dink.GrassDensity 0
+wait 2
+shot <PROJECT>/Saved/Boundaries/stream_bare.png
+wait 1
+dink.GrassDensity 1
+dink.Goto 312
+wait 1
+dink.View 15 -10
+wait 4
+dink.CalAnchor 0 0
+dink.CalCam 200 -275 232 -200 400 202 64
+wait 3
+shot <PROJECT>/Saved/Boundaries/understory.png
+wait 1
+dink.CalCam off
+dink.View 120 -12
+wait 4
+shot <PROJECT>/Saved/Boundaries/pines.png
+wait 1
+quit

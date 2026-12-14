@@ -228,7 +228,8 @@ void UDinkEnvironmentSubsystem::PreloadScatterMaterials()
 	if (bScatterPreloaded) return;
 	bScatterPreloaded = true;
 	DINK_PERF_SCOPE(Dink_Env_PreloadScatter);
-	for (const TArray<TObjectPtr<UStaticMesh>>* List : {&GrassMeshes, &GrassShortMeshes, &GrassDryMeshes, &GrassRankMeshes, &AccentMeshes})
+	for (const TArray<TObjectPtr<UStaticMesh>>* List : {&GrassMeshes, &GrassShortMeshes, &GrassDryMeshes, &GrassRankMeshes, &AccentMeshes, &ShoreMeshes,
+		&FernMeshes, &HerbMeshes, &MushroomMeshes, &LitterMeshes})
 		for (const UStaticMesh* Mesh : *List)
 		{
 			if (!Mesh) continue;

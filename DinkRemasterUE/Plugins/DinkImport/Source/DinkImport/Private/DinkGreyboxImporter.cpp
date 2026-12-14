@@ -1212,7 +1212,7 @@ FDinkGreyboxImportResult FDinkGreyboxImporter::Run(const FDinkGreyboxImportOptio
 		{
 			FDesiredActor Backdrop;
 			Backdrop.Key = TEXT("Env:Backdrop");
-			Backdrop.Hash = HashStrings({ActorGeneratorVersion, TEXT("backdrop/3")});
+			Backdrop.Hash = HashStrings({ActorGeneratorVersion, TEXT("backdrop/4")});
 			Backdrop.Folder = TEXT("Env");
 			// 1.5 m below the grid: under every authored pond bed, so it also closes the void beneath them.
 			Backdrop.Transform = FTransform(FVector(0, 0, -150));

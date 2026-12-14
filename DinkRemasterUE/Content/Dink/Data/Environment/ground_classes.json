@@ -1052,7 +1052,8 @@
 "layers": [
 "DungeonMasonry",
 "CliffRock",
-"ForestFloor"
+"ForestFloor",
+"MeadowTurf"
 ],
 "merged": {},
 "outline": "natural",
@@ -22981,7 +22982,8 @@
 "layers": [
 "MeadowTurf",
 "RockyGrass",
-"DrySand"
+"DrySand",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -24747,7 +24749,8 @@
 "layers": [
 "MeadowTurf",
 "EarthPath",
-"RockyGrass"
+"RockyGrass",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -25054,7 +25057,8 @@
 "layers": [
 "MeadowTurf",
 "RockyGrass",
-"CliffRock"
+"CliffRock",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -29165,7 +29169,8 @@
 "layers": [
 "MeadowTurf",
 "EarthPath",
-"RockyGrass"
+"RockyGrass",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -29590,7 +29595,8 @@
 "layers": [
 "MeadowTurf",
 "EarthPath",
-"RockyGrass"
+"RockyGrass",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -29619,7 +29625,8 @@
 "layers": [
 "MeadowTurf",
 "CliffRock",
-"RockyGrass"
+"RockyGrass",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",

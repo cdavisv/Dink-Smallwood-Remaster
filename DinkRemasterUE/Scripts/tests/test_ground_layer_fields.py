@@ -277,3 +277,147 @@ class ConnectivityTests(unittest.TestCase):
         for n in (245, 341):
             lab = G.components(winner(G.smooth_screen_layers(n, {n: raw}, {})) == 'EarthPath')
             self.assertEqual(len(np.unique(lab[lab >= 0])), 1, n)
+
+
+class SharedMaskTests(unittest.TestCase):
+    def test_different_channels_preserve_both_winners_and_all_shore_alpha(self):
+        names = {1: ['grass', 'earth'], 2: ['rock', 'grass', 'sand', 'earth']}
+        a = np.full((4, 4, 4), (255, 0, 0, 88), dtype=np.uint8)
+        b = np.full((4, 4, 4), (0, 0, 0, 172), dtype=np.uint8)
+        changes = G.share_mask_borders({1: a, 2: b}, names, {1: {(1, 0): 2}, 2: {}})
+        self.assertEqual(changes, 4)
+        self.assertTrue(np.all(a[:, -1, 0] > a[:, -1, 1]))
+        self.assertTrue(np.all(b[:, 0, 1] < 255 - b[:, 0, 1]))
+        self.assertTrue(np.all(np.abs(a[:, -1, 0].astype(int) - b[:, 0, 1]) <= 3))
+        self.assertTrue(np.all(a[:, :-1, 0] == 255))
+        self.assertTrue(np.all(a[:, :, 3] == 88) and np.all(b[:, :, 3] == 172))
+
+    def test_four_way_corner_is_order_independent(self):
+        neighbours = {1: {(1, 0): 2, (0, 1): 33}, 2: {(0, 1): 34}, 33: {(1, 0): 34}, 34: {}}
+        names = {n: ['soil', 'grass'] for n in neighbours}
+
+        def run(order):
+            masks = {n: np.full((3, 3, 4), (n * 5, 255 - n * 5, 0, 255), np.uint8) for n in order}
+            G.share_mask_borders(masks, names, neighbours)
+            return [int(masks[n][y, x, 0]) for n, y, x in [(1, 2, 2), (2, 2, 0), (33, 0, 2), (34, 0, 0)]]
+
+        result = run(neighbours)
+        self.assertEqual(result, run(reversed(neighbours)))
+        self.assertLessEqual(max(result) - min(result), 3)
+        self.assertLess(result[0], 128)
+        self.assertGreater(result[-1], 127)
+
+    def test_unrepresentable_layer_or_separated_screens_leave_mask_alone(self):
+        for edge, right in (({(1, 0): 2}, 'ice'), ({}, 'rock')):
+            a = np.full((4, 4, 4), (255, 0, 0, 0), dtype=np.uint8)
+            b = np.full((4, 4, 4), (0, 255, 0, 0), dtype=np.uint8)
+            self.assertEqual(G.share_mask_borders({1: a, 2: b}, {1: ['grass', 'rock'], 2: ['grass', right]},
+                                                  {1: edge, 2: {}}), 0)
+
+    def test_shore_can_use_a_free_channel_but_never_evict_a_layer(self):
+        for count in (1, 2, 3, 4):
+            names = {1: ['grass', 'sand'], 2: ['grass', 'path', 'rock', 'snow'][:count]}
+            a = np.full((4, 4, 4), (0, 255, 0, 0), np.uint8)
+            b = np.full((4, 4, 4), (255, 0, 0, 190), np.uint8)
+            original = b.copy()
+            changes = G.share_mask_borders({1: a, 2: b}, names, {1: {(0, 1): 2}, 2: {}}, bed='sand')
+            if count == 4:
+                self.assertEqual(changes, 0)
+                self.assertNotIn('sand', names[2])
+                np.testing.assert_array_equal(original, b)
+                continue
+            self.assertEqual(changes, 4)
+            self.assertEqual(names[2][count], 'sand')
+            self.assertTrue(np.all(a[-1, :, 1] == 129))
+            self.assertTrue(np.all(b[0, :, 0] == 129))
+            self.assertTrue(np.all(b[:, :, 3] == 190))
+            np.testing.assert_array_equal(original[1:], b[1:])
+            self.assertEqual(G.share_mask_borders({1: a, 2: b}, names, {1: {(0, 1): 2}, 2: {}}, bed='sand'), 0)
+
+    def test_forest_cover_uses_implicit_layer_and_excludes_water(self):
+        import base64
+        from export_import_bundle import ground_cover
+
+        def forest_floor_cover(pixels, names, water=None):
+            return ground_cover(pixels, names, 'ForestFloor', water, minimum=96)
+
+        pixels = np.full((4, 4, 4), (0, 0, 0, 137), np.uint8)
+        pixels[2:, :, :3] = (80, 100, 75)
+        water = np.zeros((4, 4), bool)
+        water[0, 2:] = True
+        order = ['rock', 'grass', 'path', 'ForestFloor']
+        self.assertEqual(list(base64.b64decode(forest_floor_cover(pixels, order, water))), [255, 128, 0, 0])
+        self.assertIsNone(forest_floor_cover(pixels, order, np.ones_like(water)))
+        pixels[:, :, 0] = 5
+        self.assertIsNone(forest_floor_cover(pixels, ['ForestFloor', 'grass']))
+
+    def test_shipped_woodland_matches_terrain_and_uses_installed_assets(self):
+        import base64
+        import json
+        content = PROJECT / 'Content'
+        env = content / 'Dink/Data/Environment'
+        cover = json.loads((env / 'layer_cover.json').read_text())
+        classes = json.loads((env / 'ground_classes.json').read_text())['screens']
+        self.assertIn('312', cover['woodland'])
+        self.assertNotIn('471', cover['woodland'])
+        for n, encoded in cover['woodland'].items():
+            self.assertIn('ForestFloor', classes[n]['layers'])
+            self.assertEqual(len(base64.b64decode(encoded, validate=True)), cover['w'] * cover['h'])
+        forest = json.loads((env / 'environment.json').read_text())['forest']
+        for role in ('ferns', 'mushrooms', 'litter', 'herbs'):
+            self.assertTrue(forest[role])
+            for path in forest[role]:
+                asset = path.split('.')[0].removeprefix('/Game/') + '.uasset'
+                self.assertTrue((content / asset).is_file(), path)
+
+    def test_full_palettes_feather_on_own_side_and_leave_interior_intact(self):
+        names = {1: ['path', 'cliff', 'forest', 'meadow'], 2: ['meadow', 'rocky', 'wet', 'cliff']}
+        masks = {1: np.full((24, 16, 4), (0, 0, 0, 99), np.uint8),
+                 2: np.full((24, 16, 4), (0, 255, 0, 197), np.uint8)}
+        masks[2][8, 1] = (0, 0, 255, 77)  # a stream bed crossing the blend
+        before = masks[2].copy()
+        neighbours = {1: {(1, 0): 2}, 2: {}}
+        changes = G.share_mask_borders(masks, names, neighbours, bed='wet', meadow='meadow')
+        self.assertEqual(changes, 24)
+        self.assertEqual(names[2], ['meadow', 'rocky', 'wet', 'cliff'])
+        self.assertTrue(np.all(masks[2][:, 0, 0] == 255))
+        self.assertTrue(np.all(masks[1][:, -1, :3] == 0))
+        self.assertGreater(len(np.unique(masks[2][1:-1, 1, 0])), 3)
+        np.testing.assert_array_equal(masks[2][8, 1:], before[8, 1:])
+        np.testing.assert_array_equal(masks[2][:, 4:], before[:, 4:])
+        np.testing.assert_array_equal(masks[2][:, :, 3], before[:, :, 3])
+        self.assertEqual(G.share_mask_borders(masks, names, neighbours, bed='wet', meadow='meadow'), 0)
+
+    def test_incompatible_corner_never_paints_a_new_road(self):
+        names = {1: ['stone', 'meadow', 'road', 'snow'], 2: ['forest', 'meadow', 'rock', 'road'],
+                 33: ['cliff', 'meadow', 'road', 'rock'], 34: ['wet', 'rock', 'road', 'meadow']}
+        neighbours = {1: {(1, 0): 2, (0, 1): 33}, 2: {(0, 1): 34}, 33: {(1, 0): 34}, 34: {}}
+        def run(order):
+            masks = {n: np.full((10, 12, 4), (255, 0, 0, n), np.uint8) for n in order}
+            G.share_mask_borders(masks, names, neighbours, meadow='meadow')
+            for n, y, x in [(1, -1, -1), (2, -1, 0), (33, 0, -1), (34, 0, 0)]:
+                pixel = masks[n][y, x]
+                self.assertEqual(int(pixel[3]), n)
+                self.assertEqual(int(pixel[1] if n != 34 else 255 - int(pixel[:3].sum())), 255)
+                rgb = masks[n][:, :, :3].astype(int)
+                weights = np.dstack((rgb, 255 - rgb.sum(axis=2)))
+                self.assertFalse(weights[:, :, names[n].index('road')].any())
+            return np.stack([masks[n] for n in sorted(masks)])
+        np.testing.assert_array_equal(run(names), run(reversed(names)))
+
+    def test_shore_distance_keeps_wet_dry_decisions_and_unpaired_edges(self):
+        names = {n: ['meadow'] for n in (1, 2, 33, 34)}
+        neighbours = {1: {(1, 0): 2, (0, 1): 33}, 2: {(0, 1): 34}, 33: {(1, 0): 34}, 34: {}}
+        masks = {n: np.full((4, 4, 4), (255, 0, 0, a), np.uint8)
+                 for n, a in zip(names, (0, 100, 171, 255))}
+        old = {n: m.copy() for n, m in masks.items()}
+        G.share_mask_borders(masks, names, neighbours, align_shore=True)
+        for n, m in masks.items():
+            np.testing.assert_array_equal(old[n][:, :, 3] >= 128, m[:, :, 3] >= 128)
+            np.testing.assert_array_equal(old[n][1:-1, 1:-1], m[1:-1, 1:-1])
+            np.testing.assert_array_equal(old[n][:, :, :3], m[:, :, :3])
+        self.assertEqual(masks[1][1, -1, 3], 50)
+        self.assertEqual(masks[2][1, 0, 3], 50)
+        self.assertEqual(masks[1][0, 0, 3], 0)
+        self.assertEqual([masks[n][y, x, 3] for n, y, x in [(1, -1, -1), (2, -1, 0), (33, 0, -1), (34, 0, 0)]],
+                         [127, 127, 128, 128])

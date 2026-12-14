@@ -1,5 +1,7 @@
 #include "DinkEnvironmentSubsystem.h"
 #include "DinkLandforms.h"
+#include "DinkHorizon.h"
+#include "DinkTerrainFit.h"
 #include "DinkPerfScope.h"
 #include "DinkScreenIndex.h"
 #if WITH_EDITOR
@@ -76,6 +78,8 @@ static TAutoConsoleVariable<int32> CVarDinkTownHouses(TEXT("dink.TownHouses"), 1
 	TEXT("1 = town screens show the assembled house kit of town_houses.json instead of their sprite cards (visual only; read when a screen comes into range)."));
 static TAutoConsoleVariable<float> CVarDinkSnowExposure(TEXT("dink.SnowExposure"), 1.f,
 	TEXT("Multiplier of the exposure compensation on screens of snow and ice (environment.json `snow_exposure`; 0 = off). The automatic exposure meters a white screen down to middle grey; the compensation keeps snow white."));
+static TAutoConsoleVariable<int32> CVarDinkWoodland(TEXT("dink.Woodland"), 1,
+	TEXT("Forest floor, pine shading and metering under the canopy. Set before world load."));
 static TAutoConsoleVariable<int32> CVarDinkForest(TEXT("dink.Forest"), 1,
 	TEXT("1 = trees stand on the unwalkable forest-canopy tiles (ground_classes.json `trees`; visual only; read when a screen comes into range)."));
 static TAutoConsoleVariable<int32> CVarDinkRelief(TEXT("dink.Relief"), 1,
@@ -88,6 +92,8 @@ static TAutoConsoleVariable<int32> CVarDinkStateSwaps(TEXT("dink.StateSwaps"), 1
 	TEXT("1 = swapped-in meshes follow their screen's &vision (the burnt cottage). Read-only on the game state."));
 static TAutoConsoleVariable<int32> CVarDinkGroundTint(TEXT("dink.GroundTint"), 1,
 	TEXT("1 = the meadow terrain layer is tinted toward the grass carpet's colour (environment.json grass.ground_tint; read once, a few seconds after the start)."));
+static TAutoConsoleVariable<int32> CVarDinkShoreDressing(TEXT("dink.ShoreDressing"), 1,
+	TEXT("Small stone and vegetation groups along the drawn waterline. Read at world start."));
 static TAutoConsoleVariable<int32> CVarDinkBackdrop(TEXT("dink.Backdrop"), 1,
 	TEXT("1 = the far terrain skirt and hill ring follow the camera."));
 
@@ -189,6 +195,8 @@ void UDinkEnvironmentSubsystem::LoadConfig()
 					bGroundTint = !GroundTint.Equals(FLinearColor::White);
 				}
 			LoadMeshes(*Grass, TEXT("accent_meshes"), AccentMeshes);
+			for (int32 Kind = 0; Kind < AccentMeshes.Num(); ++Kind)
+				if (AccentMeshes[Kind]->GetName().Contains(TEXT("Flowers"))) FlowerKinds.Add(Kind);
 		}
 	}
 	if (Root.IsValid())
@@ -377,19 +385,43 @@ void UDinkEnvironmentSubsystem::LoadConfig()
 	{
 		CoverW = Root->GetIntegerField(TEXT("w"));
 		CoverH = Root->GetIntegerField(TEXT("h"));
-		const TSharedPtr<FJsonObject>* Rows = nullptr;
-		if (CoverW > 0 && CoverH > 0 && Root->TryGetObjectField(TEXT("screens"), Rows) && Rows)
+		auto Decode = [&](const TCHAR* Key, TMap<int32, TArray<uint8>>& Out)
 		{
+			const TSharedPtr<FJsonObject>* Rows = nullptr;
+			if (CoverW <= 0 || CoverH <= 0 || !Root->TryGetObjectField(Key, Rows) || !Rows) return;
 			for (const auto& Pair : (*Rows)->Values)
 			{
 				TArray<uint8> Bytes;
 				if (FBase64::Decode(Pair.Value->AsString(), Bytes) && Bytes.Num() == CoverW * CoverH)
 				{
-					Cover.Add(FCString::Atoi(*FString(Pair.Key.ToView())), MoveTemp(Bytes));
+					Out.Add(FCString::Atoi(*FString(Pair.Key.ToView())), MoveTemp(Bytes));
 				}
+			}
+		};
+		Decode(TEXT("screens"), Cover);
+		if (CVarDinkWoodland.GetValueOnGameThread() && CVarDinkForest.GetValueOnGameThread())
+		{
+			Decode(TEXT("woodland"), WoodlandCover);
+			// A cell can straddle a screen edge. Include both sides even if its centre is in a meadow.
+			for (int32 I = 0; I < Screens.Num(); ++I)
+			{
+				if (!WoodlandCover.Contains(Screens[I].Number) || Screens[I].bIndoor) continue;
+				const FBox2D& Bounds = ScreenBounds[I];
+				for (int32 Y = FMath::FloorToInt32(Bounds.Min.Y / GrassCellCm); Y <= FMath::FloorToInt32(Bounds.Max.Y / GrassCellCm); ++Y)
+					for (int32 X = FMath::FloorToInt32(Bounds.Min.X / GrassCellCm); X <= FMath::FloorToInt32(Bounds.Max.X / GrassCellCm); ++X)
+						WoodlandCells.Add(FIntPoint(X, Y));
 			}
 		}
 	}
+	// Maps imported before the new shared kit still run with the original ground cover.
+	auto Plant = [](const TCHAR* Name)
+	{
+		const FString Package = FString(TEXT("/Game/Dink/_Generated/Shared/")) + Name;
+		return FPackageName::DoesPackageExist(Package) ? LoadObject<UStaticMesh>(nullptr, *(Package + TEXT(".") + Name)) : nullptr;
+	};
+	Cattails = Plant(TEXT("SM_DinkCattails"));
+	Lupines = Plant(TEXT("SM_DinkLupines"));
+	Bracken = Plant(TEXT("SM_DinkBracken"));
 	LoadTownHouses();
 	LoadForest();
 	UE_LOG(LogDink, Display, TEXT("DINK ENV: grass roles: %d short, %d dry, %d rank meshes; indoor: lit cards %s, flame %s, %d light props (%d meshes); %d state swaps; town houses on %d screens"),
@@ -412,6 +444,9 @@ void UDinkEnvironmentSubsystem::OnWorldBeginPlay(UWorld& World)
 		if (It->ActorHasTag(TEXT("DinkKey=Env:Backdrop")) || It->ActorHasTag(TEXT("DinkEnvBackdrop"))) Backdrops.Add(*It);
 	}
 	LoadConfig();
+	if (CVarDinkShoreDressing.GetValueOnGameThread()) LoadShoreDressing();
+	for (const auto& Backdrop : Backdrops)
+		if (Backdrop.IsValid()) DinkHorizon::AddRanges(*Backdrop.Get());
 	if (bSkyTint) SetSkyTint(SkyTint);
 	WindCollection = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/Dink/Photoreal/Vegetation/MPC_Dink_Environment.MPC_Dink_Environment"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	FActorSpawnParameters SP;
@@ -440,15 +475,15 @@ void UDinkEnvironmentSubsystem::OnWorldBeginPlay(UWorld& World)
 	S.LumenSkylightLeaking = 0.03f;
 	InteriorExposure->RegisterComponent();
 	// snow and ice: a screen of white ground is metered down to grey; this adds the compensation a photographer dials in
-	SnowExposure = NewObject<UPostProcessComponent>(Holder, TEXT("EnvSnowExposure"));
-	SnowExposure->SetupAttachment(Root);
-	SnowExposure->bUnbound = true;
-	SnowExposure->bEnabled = false;
-	SnowExposure->Priority = 15.f; // above the authored ArtExposure volumes (10), below the interior set (20)
-	SnowExposure->BlendWeight = 1.f;
-	SnowExposure->Settings.bOverride_AutoExposureBias = true;
-	SnowExposure->Settings.AutoExposureBias = 0.f;
-	SnowExposure->RegisterComponent();
+	OutdoorExposure = NewObject<UPostProcessComponent>(Holder, TEXT("EnvOutdoorExposure"));
+	OutdoorExposure->SetupAttachment(Root);
+	OutdoorExposure->bUnbound = true;
+	OutdoorExposure->bEnabled = false;
+	OutdoorExposure->Priority = 15.f; // above the authored ArtExposure volumes (10), below the interior set (20)
+	OutdoorExposure->BlendWeight = 1.f;
+	OutdoorExposure->Settings.bOverride_AutoExposureBias = true;
+	OutdoorExposure->Settings.AutoExposureBias = 0.f;
+	OutdoorExposure->RegisterComponent();
 	bActive = true;
 }
 
@@ -1336,6 +1371,16 @@ void UDinkEnvironmentSubsystem::LoadForest()
 	LoadMeshes(TEXT("meshes"), ForestMeshes);
 	LoadMeshes(TEXT("understory_meshes"), ForestUnderMeshes);
 	double Number = 0.0;
+	if (!WoodlandCover.IsEmpty())
+	{
+		LoadMeshes(TEXT("ferns"), FernMeshes);
+		LoadMeshes(TEXT("herbs"), HerbMeshes);
+		LoadMeshes(TEXT("mushrooms"), MushroomMeshes);
+		LoadMeshes(TEXT("litter"), LitterMeshes);
+		if ((*Forest)->TryGetNumberField(TEXT("floor_density_per_m2"), Number)) ForestFloorDensity = float(Number);
+		UE_LOG(LogDink, Display, TEXT("DINK ENV: woodland cover on %d screens, %d ferns, %d herbs, %d fungi, %d litter meshes"),
+			WoodlandCover.Num(), FernMeshes.Num(), HerbMeshes.Num(), MushroomMeshes.Num(), LitterMeshes.Num());
+	}
 	if ((*Forest)->TryGetNumberField(TEXT("interior_fill"), Number)) ForestInteriorFill = float(Number);
 	if ((*Forest)->TryGetNumberField(TEXT("scale_min"), Number)) ForestScaleMin = float(Number);
 	if ((*Forest)->TryGetNumberField(TEXT("scale_max"), Number)) ForestScaleMax = float(Number);
@@ -1508,6 +1553,37 @@ bool UDinkEnvironmentSubsystem::ReliefDiscBlocked(const FVector& Centre, double 
 	return true;
 }
 
+UMaterialInterface* UDinkEnvironmentSubsystem::CreateTileWater(int32 ScreenNumber)
+{
+	if (!WaterTileMaterial || !WaterTileRects.Contains(ScreenNumber)) return nullptr;
+	const FString MaskPath = FString::Printf(TEXT("/Game/Dink/_Generated/Screens/SCR_%03d/T_GroundMask_SCR_%03d.T_GroundMask_SCR_%03d"), ScreenNumber, ScreenNumber, ScreenNumber);
+	UTexture2D* Mask = FPackageName::DoesPackageExist(MaskPath.Left(MaskPath.Find(TEXT(".")))) ? LoadObject<UTexture2D>(nullptr, *MaskPath, nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
+	// The shoreline lives in the mask's alpha. A world generated before the water banks (or without a mask) has none:
+	// its mask alpha is opaque everywhere, which the texture build stores without an alpha channel (BC1), and the
+	// shore material would draw no water at all. Say so once per screen and lay the old rectangle sheets instead.
+	bool bShoreline = false;
+	if (Mask)
+	{
+#if WITH_EDITOR
+		UTexture* const Pending[] = {Mask};
+		FTextureCompilingManager::Get().FinishCompilation(Pending);    // PIE: the platform data may still be building
+#endif
+		bShoreline = Mask->HasAlphaChannel();
+	}
+	if (!bShoreline) return nullptr;
+	UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(WaterTileMaterial, this);
+	MID->SetTextureParameterValue(TEXT("ShoreMask"), Mask);
+	if (const TArray<float>* Sea = WaterTileSea.Find(ScreenNumber))
+	{
+		// toward the sea, as the importer sets a water fill (DinkGreyboxAssets.cpp): M_Env_WaterShore blends from
+		// silty pond water to the sea's blue-green body by these nine weights over the screen
+		static const TCHAR* const PatchNames[9] = {TEXT("SeaNW"), TEXT("SeaN"), TEXT("SeaNE"), TEXT("SeaW"), TEXT("SeaC"),
+			TEXT("SeaE"), TEXT("SeaSW"), TEXT("SeaS"), TEXT("SeaSE")};
+		for (int32 I = 0; I < 9 && I < Sea->Num(); ++I) MID->SetScalarParameterValue(PatchNames[I], (*Sea)[I]);
+	}
+	return MID;
+}
+
 void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScreenCorners& Corners)
 {
 	DINK_PERF_SCOPE(Dink_Env_ApplyRelief);
@@ -1547,6 +1623,25 @@ void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScree
 		// centimetres per map pixel on this screen (the settlement layout stretches screens: measure, do not assume)
 		const double CmPerPx = FVector::Dist2D(DinkLayout::MapPixelToUnreal(Corners, 250.0, 200.0), DinkLayout::MapPixelToUnreal(Corners, 350.0, 200.0)) / 100.0;
 		TMap<UStaticMesh*, UInstancedStaticMeshComponent*> ByMesh;
+		auto PlaceRock = [&](UStaticMesh* Mesh, const FVector2D& XY, double Radius, uint32 Seed, double HeightScale)
+		{
+			float Z = 0.f;
+			FVector Normal = FVector::UpVector;
+			DinkLandforms::GroundAt(GetWorld(), XY, Z, Normal);
+			UInstancedStaticMeshComponent*& Component = ByMesh.FindOrAdd(Mesh);
+			if (!Component)
+			{
+				Component = NewObject<UInstancedStaticMeshComponent>(Actor);
+				Quiet(Component);
+				Component->SetStaticMesh(Mesh);
+				Component->SetCullDistances(0, int32(ReliefCullCm));
+				Component->RegisterComponent();
+			}
+			const FTransform Fit = DinkTerrainFit::Rock(Mesh->GetBoundingBox(), FVector(XY, Z), Radius, Normal,
+				UE_TWO_PI * Unit(Hash3(Seed, 3u, 4u)), ReliefSink, HeightScale);
+			Component->AddInstance(Fit, /*bWorldSpace*/ true);
+		};
+
 		for (int32 I = 0; I < Rocks->Num(); ++I)
 		{
 			const FDinkReliefRock& Rock = (*Rocks)[I];
@@ -1562,20 +1657,24 @@ void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScree
 			const FVector Centre = DinkLayout::MapPixelToUnreal(Corners, Rock.Px.X, Rock.Px.Y);
 			while (Scale > 0.f && !ReliefDiscBlocked(Centre, Half * Scale)) Scale = Half * Scale > 60.0 ? Scale * 0.8f : 0.f;
 			if (Scale <= 0.f) { ++Dropped; continue; }
-			UInstancedStaticMeshComponent*& Component = ByMesh.FindOrAdd(Mesh);
-			if (!Component)
+			const double Radius = Half * Scale;
+			PlaceRock(Mesh, FVector2D(Centre), Radius, H, 1.);
+			// Weathered fragments gather on one side. Each fragment samples its own
+			// ground height and fits wholly inside the same verified blocked disc.
+			if (Radius >= 86. && Unit(Hash3(H, 42u, 6u)) < .78f)
 			{
-				Component = NewObject<UInstancedStaticMeshComponent>(Actor);
-				Quiet(Component);
-				Component->SetStaticMesh(Mesh);
-				Component->SetCullDistances(0, int32(ReliefCullCm));
-				Component->RegisterComponent();
+				const double Bearing = UE_TWO_PI * Unit(Hash3(H, 48u, 2u));
+				const int32 Count = 2 + int32(Hash3(H, 29u, 8u) % 3u);
+				for (int32 J = 0; J < Count; ++J)
+				{
+					const uint32 Seed = Hash3(H, uint32(J), 221u);
+					const double Angle = Bearing + .39 * J + .15 * Unit(Seed);
+					const double Size = Radius * (.13 + .14 * Unit(Hash3(Seed, 10u, 2u))) / (1. + .16 * J);
+					const FVector2D Offset = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * (Radius - Size);
+					PlaceRock(ReliefMeshes[Seed % uint32(ReliefMeshes.Num())], FVector2D(Centre) + Offset, Size, Seed,
+						.54 + .34 * Unit(Hash3(Seed, 16u, 12u)));
+				}
 			}
-			FVector At = DinkLayout::MapPixelToUnreal(Corners, Rock.Px.X, Rock.Px.Y);
-			At.Z += DinkLandforms::HeightCm(GetWorld(), FVector2D(At));
-			// the mesh's pivot may sit anywhere: stand its base on the ground, sunk a little so no edge floats
-			At.Z += -Box.Min.Z * Scale - ReliefSink * Box.GetSize().Z * Scale;
-			Component->AddInstance(FTransform(FRotator(0.0, Unit(Hash3(H, 3u, 4u)) * 360.f, 0.0), At, FVector(Scale)), /*bWorldSpace*/ true);
 			++Placed;
 		}
 	}
@@ -1585,24 +1684,11 @@ void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScree
 		// the drawn waterline, written by the world export from natural_shore): clear at the waterline, deeper and
 		// darker away from it, nothing on land. So the water ends on a shoreline, not on the tile rectangles.
 		UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
-		const FString MaskPath = FString::Printf(TEXT("/Game/Dink/_Generated/Screens/SCR_%03d/T_GroundMask_SCR_%03d.T_GroundMask_SCR_%03d"), ScreenNumber, ScreenNumber, ScreenNumber);
-		UTexture2D* Mask = FPackageName::DoesPackageExist(MaskPath.Left(MaskPath.Find(TEXT(".")))) ? LoadObject<UTexture2D>(nullptr, *MaskPath, nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
-		// The shoreline lives in the mask's alpha. A world generated before the water banks (or without a mask) has none:
-		// its mask alpha is opaque everywhere, which the texture build stores without an alpha channel (BC1), and the
-		// shore material would draw no water at all. Say so once per screen and lay the old rectangle sheets instead.
-		bool bShoreline = false;
-		if (Mask)
-		{
-#if WITH_EDITOR
-			UTexture* const Pending[] = {Mask};
-			FTextureCompilingManager::Get().FinishCompilation(Pending);    // PIE: the platform data may still be building
-#endif
-			bShoreline = Mask->HasAlphaChannel();
-		}
-		if (Plane && !bShoreline)
+		UMaterialInterface* Shore = CreateTileWater(ScreenNumber);
+		if (!Shore && Plane)
 		{
 			UE_LOG(LogDink, Warning, TEXT("DINK ENV: water tiles on screen %d: %s, so the shore water cannot be drawn; %s. Regenerate the world (Scripts/import_greybox.sh --region all)."),
-				ScreenNumber, Mask ? TEXT("its terrain mask has no shoreline alpha (generated before the water banks)") : TEXT("no terrain mask"),
+				ScreenNumber, TEXT("missing terrain mask or shoreline alpha"),
 				WaterTileFallbackMaterial ? TEXT("drawing the old rectangle sheets") : TEXT("no fallback material, drawing nothing"));
 			for (const FBox2D& R : *Water)
 			{
@@ -1621,28 +1707,18 @@ void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScree
 				++Sheets;
 			}
 		}
-		if (Plane && bShoreline)
+		if (Shore)
 		{
-			const FVector A = DinkLayout::MapPixelToUnreal(Corners, 0.0, 0.0), B = DinkLayout::MapPixelToUnreal(Corners, 600.0, 0.0);
-			const FVector C = DinkLayout::MapPixelToUnreal(Corners, 0.0, 400.0), D = DinkLayout::MapPixelToUnreal(Corners, 600.0, 400.0);
-			UStaticMeshComponent* Sheet = NewObject<UStaticMeshComponent>(Actor);
-			Quiet(Sheet);
-			Sheet->SetStaticMesh(Plane);
-			UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(WaterTileMaterial, Sheet);
-			MID->SetTextureParameterValue(TEXT("ShoreMask"), Mask);
-			if (const TArray<float>* Sea = WaterTileSea.Find(ScreenNumber))
-			{
-				// toward the sea, as the importer sets a water fill (DinkGreyboxAssets.cpp): M_Env_WaterShore blends from
-				// silty pond water to the sea's blue-green body by these nine weights over the screen
-				static const TCHAR* const PatchNames[9] = {TEXT("SeaNW"), TEXT("SeaN"), TEXT("SeaNE"), TEXT("SeaW"), TEXT("SeaC"),
-					TEXT("SeaE"), TEXT("SeaSW"), TEXT("SeaS"), TEXT("SeaSE")};
-				for (int32 I = 0; I < 9 && I < Sea->Num(); ++I) MID->SetScalarParameterValue(PatchNames[I], (*Sea)[I]);
-			}
-			Sheet->SetMaterial(0, MID);
+			// A rectangular plane cannot follow the sheared and tapered screens of the world layout.
+			UProceduralMeshComponent* Sheet = NewObject<UProceduralMeshComponent>(Actor);
+			Sheet->SetupAttachment(Root);
+			DinkLandforms::ConfigureGround(*Sheet);
+			Sheet->SetCanEverAffectNavigation(false);
 			Sheet->SetCastShadow(false);
-			const FVector Mid = (A + B + C + D) * 0.25 + FVector(0.0, 0.0, WaterTileHeightCm);
-			const FVector AxisX = (B - A), AxisY = (C - A);
-			Sheet->SetWorldTransform(FTransform(FRotationMatrix::MakeFromXY(AxisX, AxisY).Rotator(), Mid, FVector(AxisX.Size() / 100.0, AxisY.Size() / 100.0, 1.0)));
+			const FVector Pivot = DinkLayout::MapPixelToUnreal(Corners, 300, 200);
+			Sheet->SetWorldLocation(Pivot);
+			DinkLandforms::CreateWaterSection(*Sheet, 0, Corners, Pivot, WaterTileHeightCm);
+			Sheet->SetMaterial(0, Shore);
 			Sheet->RegisterComponent();
 			++Sheets;
 		}
@@ -1726,6 +1802,27 @@ void UDinkEnvironmentSubsystem::ApplyForest(int32 ScreenNumber, const FDinkScree
 			Component->SetGenerateOverlapEvents(false);
 			Component->SetCanEverAffectNavigation(false);
 			Component->SetCullDistances(0, int32(ForestCullCm));
+			// Shade the lower whorls more than the tips. One shared instance keeps the
+			// imported kit unchanged, including the dry needles of burnt trees.
+			if (CVarDinkWoodland.GetValueOnGameThread())
+			{
+				for (int32 Slot = 0; Slot < Component->GetNumMaterials(); ++Slot)
+				{
+					UMaterialInterface* Source = Component->GetMaterial(Slot);
+					if (!Source || Source->GetFName() != TEXT("MI_Veg_PineNeedles")) continue;
+					if (!PineNeedles)
+					{
+						PineNeedles = UMaterialInstanceDynamic::Create(Source, this);
+						PineNeedles->SetVectorParameterValue(TEXT("Tint"), FLinearColor(.41f, .56f, .43f));
+						PineNeedles->SetScalarParameterValue(TEXT("Specular"), .045f);
+						PineNeedles->SetScalarParameterValue(TEXT("Translucency"), .19f);
+						PineNeedles->SetScalarParameterValue(TEXT("RootShade"), .7f);
+						PineNeedles->SetScalarParameterValue(TEXT("DepthShade"), .78f);
+						PineNeedles->SetScalarParameterValue(TEXT("BackShade"), .86f);
+					}
+					Component->SetMaterial(Slot, PineNeedles);
+				}
+			}
 			// wind-swayed trees: cached rest-pose shadow pages (dink.Perf.StaticForestShadows; the trees still sway)
 			DinkPerf::CacheVegetationShadows(*Component, Mesh);
 			Component->RegisterComponent();
@@ -1752,7 +1849,11 @@ void UDinkEnvironmentSubsystem::ApplyForest(int32 ScreenNumber, const FDinkScree
 			// ferns and bushes at the feet of the edge trees, within the tree's own unwalkable 8 px
 			const float Angle = Unit(Hash3(H, 9u, 10u)) * 2.f * PI;
 			const float Reach = 25.f + 35.f * Unit(Hash3(H, 11u, 12u));
-			Place(ForestUnderMeshes[int32(Hash3(H, 13u, 14u) % uint32(ForestUnderMeshes.Num()))], At + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.f) * Reach,
+			// Each offset plant needs its own root height. Even half a metre from the
+			// trunk, reusing the trunk height left whole ferns suspended on downhill sides.
+			FVector RootAt = At + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.f) * Reach;
+			RootAt.Z = DinkLandforms::HeightCm(GetWorld(), FVector2D(RootAt)) - 2.;
+			Place(ForestUnderMeshes[int32(Hash3(H, 13u, 14u) % uint32(ForestUnderMeshes.Num()))], RootAt,
 				Unit(Hash3(H, 15u, 16u)) * 360.f, FMath::Lerp(0.8f, 1.25f, Unit(Hash3(H, 17u, 18u))));
 			++Under;
 		}
@@ -2011,13 +2112,20 @@ bool UDinkEnvironmentSubsystem::IsScreenDressed(int32 ScreenNumber) const
 	return DressedScreens.Contains(ScreenNumber);
 }
 
+bool UDinkEnvironmentSubsystem::UsesAuthoredGrass(int32 ScreenNumber) const
+{
+	if (!IsScreenDressed(ScreenNumber)) return false;
+	const auto* Land = GetWorld()->GetSubsystem<UDinkLandformsSubsystem>();
+	return !Land || !Land->UsesFieldSurface(ScreenNumber);
+}
+
 void UDinkEnvironmentSubsystem::ClearGrass()
 {
 	for (auto& Pair : GrassCells) for (UInstancedStaticMeshComponent* C : Pair.Value.Components) if (C) C->DestroyComponent();
 	GrassCells.Reset();
 }
 
-bool UDinkEnvironmentSubsystem::GroundAt(const FVector2D& WorldXY, uint32 Hash, float& OutZ) const
+bool UDinkEnvironmentSubsystem::GroundAt(const FVector2D& WorldXY, uint32 Hash, float& OutZ, bool bWoodland) const
 {
 	const TArray<int32>* NearScreens = DinkPerf::FixesEnabled() ? &ScreensNear(WorldXY) : nullptr;
 	for (int32 K = 0, N = NearScreens ? NearScreens->Num() : Screens.Num(); K < N; ++K)
@@ -2035,8 +2143,9 @@ bool UDinkEnvironmentSubsystem::GroundAt(const FVector2D& WorldXY, uint32 Hash, 
 			const FVector L = Block.WorldToLocal.TransformPosition(FVector(WorldXY, 0.0));
 			if (Block.LocalRect.IsInside(FVector2D(L))) return false;
 		}
-		if (IsScreenDressed(Screen.Number))
+		if (UsesAuthoredGrass(Screen.Number))
 		{
+			if (bWoodland) return false;
 			// Authored screen: the tile mask knows nothing of its paths, ponds and buildings. Grass grows only
 			// where a downward trace lands on a mesh that carries the meadow terrain material.
 			// authored paths, pens and pond rims lie on top of the meadow, often without collision: stay off their footprints
@@ -2058,19 +2167,21 @@ bool UDinkEnvironmentSubsystem::GroundAt(const FVector2D& WorldXY, uint32 Hash, 
 			LastCover = 1.f;
 			return true;
 		}
-		const TArray<uint8>* Mask = Cover.Find(Screen.Number);
+		const TArray<uint8>* Mask = (bWoodland ? WoodlandCover : Cover).Find(Screen.Number);
 		if (!Mask) return false;
 		// noisy edge: the threshold wanders per point, so the carpet ends in a ragged line, not on the mask grid
-		OutZ = DinkLandforms::HeightCm(GetWorld(), WorldXY);
 		LastCover = CoverAt(*Mask, MapX, MapY);
-		return LastCover > GrassMinCover + (Unit(Hash3(Hash, 77u, 5u)) - 0.5f) * 0.5f;
+		const float Jitter = Unit(Hash3(Hash, 77u, 5u)) - .5f;
+		if (LastCover <= (bWoodland ? .6f + Jitter * .4f : GrassMinCover + Jitter * .5f)) return false;
+		OutZ = DinkLandforms::HeightCm(GetWorld(), WorldXY);
+		return true;
 	}
 	return false;
 }
 
-float UDinkEnvironmentSubsystem::MaskCoverAt(const FVector2D& WorldXY) const
+float UDinkEnvironmentSubsystem::MaskCoverAt(const FVector2D& WorldXY, bool bWoodland) const
 {
-	// meadow cover of the tile mask under a point, 0..1; -1 where there is no mask (authored or indoor screens, off the grid)
+	// meadow or forest cover of the tile mask under a point, 0..1; -1 where there is no mask (authored or indoor screens, off the grid)
 	const TArray<int32>* NearScreens = DinkPerf::FixesEnabled() ? &ScreensNear(WorldXY) : nullptr;
 	for (int32 K = 0, N = NearScreens ? NearScreens->Num() : Screens.Num(); K < N; ++K)
 	{
@@ -2080,8 +2191,8 @@ float UDinkEnvironmentSubsystem::MaskCoverAt(const FVector2D& WorldXY) const
 		double MapX = 0.0, MapY = 0.0;
 		if (!DinkLayout::MetresToMapPixel(Screen.Corners, DinkLayout::UnrealToMetres(FVector(WorldXY, 0.0)), MapX, MapY)) continue;
 		if (MapX < 0.0 || MapX >= 600.0 || MapY < 0.0 || MapY >= 400.0) continue;
-		if (Screen.bIndoor || IsScreenDressed(Screen.Number)) return -1.f;
-		const TArray<uint8>* Mask = Cover.Find(Screen.Number);
+		if (Screen.bIndoor || UsesAuthoredGrass(Screen.Number)) return -1.f;
+		const TArray<uint8>* Mask = (bWoodland ? WoodlandCover : Cover).Find(Screen.Number);
 		if (!Mask) return -1.f;
 		return CoverAt(*Mask, MapX, MapY);
 	}
@@ -2392,6 +2503,7 @@ void UDinkEnvironmentSubsystem::GatherGrassSources()
 			const UMaterialInterface* Material = M->GetNumMaterials() > 0 ? M->GetMaterial(0) : nullptr;
 			const FString MaterialName = Material ? Material->GetName() : FString();
 			const FString Name = M->GetStaticMesh()->GetName();
+			if (!M->IsVisible() && Name.StartsWith(TEXT("SM_Fields_"))) continue;
 			const FBox Box = M->GetStaticMesh()->GetBoundingBox();
 			if (MaterialName.Contains(TEXT("Terrain_Earth")))
 			{
@@ -2423,6 +2535,41 @@ void UDinkEnvironmentSubsystem::GrassInfluence(const FVector2D& At, const TArray
 		const double Distance = FMath::Sqrt(DX * DX + DY * DY) / FMath::Max(double(S.WorldToLocal.GetScale3D().X), 1e-4);
 		const float F = FMath::Clamp(1.f - float(Distance) / FMath::Max(S.ReachCm, 1.f), 0.f, 1.f);
 		if (S.bWear) OutWear = FMath::Max(OutWear, F); else if (S.bShort) OutShort = FMath::Max(OutShort, F); else OutRank = FMath::Max(OutRank, F);
+	}
+}
+
+void UDinkEnvironmentSubsystem::LoadShoreDressing()
+{
+	// The exported points are in source pixels. Bin them once against this world's actual
+	// corners so a cell on a border sees points from both sides without drawing them twice.
+	const FString Path = FPaths::ProjectContentDir() / TEXT("Dink/Data/Environment/shore_dressing.json");
+	FString Text;
+	TSharedPtr<FJsonObject> Root;
+	const TSharedPtr<FJsonObject>* Rows = nullptr;
+	const TArray<TSharedPtr<FJsonValue>>* Meshes = nullptr;
+	FString Schema;
+	if (!FFileHelper::LoadFileToString(Text, *Path) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root)
+		|| !Root || !Root->TryGetStringField(TEXT("schema"), Schema) || Schema != TEXT("dink-shores/1")
+		|| !Root->TryGetArrayField(TEXT("meshes"), Meshes) || !Root->TryGetObjectField(TEXT("screens"), Rows)) return;
+	for (const auto& Asset : *Meshes)
+	{
+		// A partial content build may lack one mesh. Never shift the indices of the rest.
+		ShoreMeshes.Add(LoadObject<UStaticMesh>(nullptr, *Asset->AsString(), nullptr, LOAD_NoWarn | LOAD_Quiet));
+	}
+	for (const FScreenInfo& Screen : Screens)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* Points = nullptr;
+		if (Screen.bIndoor || !(*Rows)->TryGetArrayField(FString::FromInt(Screen.Number), Points)) continue;
+		for (const auto& Value : *Points)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Row = nullptr;
+			if (!Value->TryGetArray(Row) || Row->Num() != 3) continue;
+			const int32 X = int32((*Row)[0]->AsNumber()), Y = int32((*Row)[1]->AsNumber()), Kind = int32((*Row)[2]->AsNumber());
+			if (X < 0 || X >= 600 || Y < 0 || Y >= 400 || !ShoreMeshes.IsValidIndex(Kind) || !ShoreMeshes[Kind]) continue;
+			const FVector2D At(DinkLayout::MapPixelToUnreal(Screen.Corners, X, Y));
+			const FIntPoint Cell(FMath::FloorToInt32(At.X / GrassCellCm), FMath::FloorToInt32(At.Y / GrassCellCm));
+			ShorePoints.FindOrAdd(Cell).Add(FShorePoint{At, Screen.Number, Kind, Hash3(Screen.Number, X, Y)});
+		}
 	}
 }
 
@@ -2467,14 +2614,39 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 		auto Corner = [Seed](int32 A, int32 B) { return Unit(Hash3(uint32(A), uint32(B), Seed)); };
 		return FMath::Lerp(FMath::Lerp(Corner(IX, IY), Corner(IX + 1, IY), FX), FMath::Lerp(Corner(IX, IY + 1), Corner(IX + 1, IY + 1), FX), FY);
 	};
+	// Cache the tilt per square metre. Rotating a broad patch by a random
+	// lean alone left its uphill edge buried and the downhill roots in the air.
+	constexpr int32 SlopeGrid = 8;
+	FQuat Slopes[SlopeGrid * SlopeGrid];
+	bool Sampled[SlopeGrid * SlopeGrid] = {};
+	auto PatchSlope = [&](const FVector2D& At)
+	{
+		const double Step = GrassCellCm / SlopeGrid;
+		const FVector2D UV = (At - Origin) / Step;
+		const int32 X = FMath::Clamp(int32(UV.X), 0, SlopeGrid - 1);
+		const int32 Y = FMath::Clamp(int32(UV.Y), 0, SlopeGrid - 1);
+		const int32 Index = Y * SlopeGrid + X;
+		if (!Sampled[Index])
+		{
+			float Z = 0.f;
+			FVector Normal = FVector::UpVector;
+			DinkLandforms::GroundAt(GetWorld(), Origin + FVector2D(X + .5, Y + .5) * Step, Z, Normal);
+			Slopes[Index] = Normal.Z > .84 ? FQuat::FindBetweenNormals(FVector::UpVector, Normal) : FQuat::Identity;
+			Sampled[Index] = true;
+		}
+		return Slopes[Index];
+	};
 	const double Lean = GrassLeanDeg;
 	auto Place = [&](int32 MeshIndex, uint32 H, const FVector2D& At, float Z, float Footprint, float Height, double LeanDeg)
 	{
-		Instances[MeshIndex].Emplace(
-			FRotator((Unit(Hash3(H, 29u, 17u)) - 0.5) * 2.0 * LeanDeg, Unit(Hash3(H, 23u, 7u)) * 360.0, (Unit(Hash3(H, 31u, 19u)) - 0.5) * 2.0 * LeanDeg),
-			FVector(At, Z), FVector(Footprint, Footprint, Height));
+		const bool bCarpet = MeshIndex < FirstRank;
+		if (bCarpet) LeanDeg *= .22;
+		const FRotator Turn((Unit(Hash3(H, 29u, 17u)) - .5) * 2. * LeanDeg, Unit(Hash3(H, 23u, 7u)) * 360.,
+			(Unit(Hash3(H, 31u, 19u)) - .5) * 2. * LeanDeg);
+		Instances[MeshIndex].Emplace(bCarpet ? PatchSlope(At) * Turn.Quaternion() : Turn.Quaternion(),
+			FVector(At, Z - (bCarpet ? 1.3f * Footprint : 0.f)), FVector(Footprint, Footprint, Height));
 	};
-	auto Grid = [&](float PerM2, uint32 Salt, TFunctionRef<void(uint32, const FVector2D&, float)> Each)
+	auto Grid = [&](float PerM2, uint32 Salt, TFunctionRef<void(uint32, const FVector2D&, float)> Each, bool bWoodland = false)
 	{
 		if (PerM2 <= 0.f) return;
 		const float StepCm = 100.f / FMath::Sqrt(PerM2);
@@ -2484,10 +2656,10 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 		for (int32 Y = 0; Y < N; ++Y)
 			for (int32 X = 0; X < N; ++X)
 			{
-				const uint32 H = Hash3(uint32(Cell.X * 73856093) ^ Salt, uint32(Cell.Y * 19349663), uint32(Y * N + X));
+				const uint32 H = Hash3(uint32(Cell.X) * 73856093u ^ Salt, uint32(Cell.Y) * 19349663u, uint32(Y * N + X));
 				const FVector2D At = Origin + FVector2D((X + Unit(H)) * Step, (Y + Unit(Hash3(H, 3u, 9u))) * Step);
 				float Z = 0.f;
-				if (GroundAt(At, H, Z)) Each(H, At, Z);
+				if (GroundAt(At, H, Z, bWoodland)) Each(H, At, Z);
 			}
 	};
 	const float V = FMath::Clamp(GrassFieldVariation, 0.f, 1.f);
@@ -2528,10 +2700,25 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 		const bool bShort = Unit(Hash3(H, 47u, 3u)) < FMath::Max3(Worn, Grazed * 0.5f, Along);   // grazed stretches keep half their tall grass: mixed, not mown
 		const float Pick = Unit(Hash3(H, 37u, 21u));
 		float Footprint = FMath::Lerp(GrassScaleMin, GrassScaleMax, Unit(Hash3(H, 5u, 11u)));
-		if (bShort && !GrassShortMeshes.IsEmpty() && Wear > 0.3f)
+		// At a broken edge use individual tufts. Thin strips of the wide turf
+		// mesh otherwise form conspicuous straight rows on the exposed earth.
+		const float Fringe = FMath::Max(Worn, Clear * EdgeFeather);
+		if (Fringe > .08f && (bShort || Fringe > .46f || Unit(Hash3(H, 8u, 75u)) < Fringe))
 		{
-			// trodden: lower still toward the door
-			Place(FirstShort + int32(Hash3(H, 41u, 13u) % uint32(GrassShortMeshes.Num())), H, At, Z, Footprint * 1.2f, Footprint * FMath::Lerp(0.6f, 0.9f, Pick) * FMath::Max(Taper, 0.6f), Lean * 0.4);
+			// Mix single stems with compact clumps towards the field. Scale their
+			// width with their height, so no full-width strip projects over the rim.
+			if (!GrassRankMeshes.IsEmpty() && Unit(Hash3(H, 7u, 62u)) < Fringe)
+			{
+				const int32 Tuft = int32(Hash3(H, 32u, 99u) % uint32(GrassRankMeshes.Num()));
+				const double Ht = FMath::Max(1., GrassRankMeshes[Tuft]->GetBoundingBox().GetSize().Z);
+				const float Scale = FMath::Min(.8f, float((15. + 18. * Pick) / Ht)) * Taper;
+				Place(FirstRank + Tuft, H, At, Z - 1.f, Scale, Scale, Lean * .4);
+			}
+			else
+			{
+				const float Scale = FMath::Lerp(.31f, .54f, Pick) * Taper;
+				Place(int32(Hash3(H, 41u, 13u) % uint32(GrassMeshes.Num())), H, At, Z, Scale, Scale, Lean);
+			}
 			return;
 		}
 		if (bShort)
@@ -2574,6 +2761,17 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 			Place(FirstRank + int32(Hash3(H, 41u, 13u) % uint32(GrassRankMeshes.Num())), H, At, Z, Footprint, Footprint * FMath::Lerp(1.05f, 1.5f, Unit(Hash3(H, 37u, 21u))), Lean * 1.3);
 		});
 	}
+	// Share the existing instances (short grass, herbs) when habitats meet in one cell.
+	auto AddDetail = [&](UStaticMesh* Mesh, const FTransform& Transform)
+	{
+		int32 Index = Table.IndexOfByKey(Mesh);
+		if (Index == INDEX_NONE)
+		{
+			Index = Table.Add(Mesh);
+			Instances.AddDefaulted();
+		}
+		Instances[Index].Add(Transform);
+	};
 	// --- accents in drifts: each kind grows where its own slow noise is high, so clover, weeds and flowers stand in clusters
 	if (!AccentMeshes.IsEmpty())
 	{
@@ -2582,14 +2780,98 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 		{
 			const int32 Kind = int32(Hash3(H, 41u, 13u) % uint32(AccentMeshes.Num()));
 			const float Drift = 0.75f * Value(At, 620.0, 200u + uint32(Kind)) + 0.25f * Value(At, 170.0, 300u + uint32(Kind));
-			if (Drift < AccentCluster) return;
+			const bool bFlower = FlowerKinds.Contains(Kind);
+			if (Drift < AccentCluster - (bFlower ? .09f : 0.f)) return;
 			float Rank = 0.f, Wear = 0.f, Short = 0.f;
 			GrassInfluence(At, Near, Rank, Wear, Short);
 			if (Wear > 0.5f || Short > 0.5f) return;
 			if (!NearClears.IsEmpty() && GrassClearAt(At, NearClears) > 0.1f) return;
 			const float Scale = FMath::Lerp(0.8f, 1.2f, Unit(Hash3(H, 5u, 11u)));
-			Place(FirstAccent + Kind, H, At, Z, Scale, Scale * FMath::Lerp(0.9f, 1.15f, Unit(Hash3(H, 37u, 21u))), Lean);
+			if (bFlower && Lupines && LastCover > .72f && Wear < .15f && Short < .2f && Unit(Hash3(H, 11u, 68u)) < .58f)
+			{
+				const FRotator Turn(0., 360. * Unit(Hash3(H, 23u, 7u)), 0.);
+				AddDetail(Lupines, FTransform(Turn, FVector(At, Z - 1.), FVector(.92f * Scale)));
+				return;
+			}
+			const float Height = bFlower ? 1.22f : 1.f;
+			Place(FirstAccent + Kind, H, At, Z - 1.f, Scale, Height * Scale * FMath::Lerp(0.9f, 1.15f, Unit(Hash3(H, 37u, 21u))), Lean);
 		});
+	}
+	if (WoodlandCells.Contains(Cell))
+	{
+		// Wet hollows carry broad groups of ferns. Leave pockets of the needle bed
+		// exposed, with short herbs and fallen wood between the larger plants.
+		Grid(ForestFloorDensity * FMath::Min(Share, 1.f), 0xC011u, [&](uint32 H, const FVector2D& At, float Z)
+		{
+			const float Moisture = .65f * Value(At, 450., 717u) + .35f * Value(At, 125., 311u);
+			const float Lush = FMath::SmoothStep(.3f, .69f, Moisture);
+			if (Unit(Hash3(H, 18u, 12u)) > (.26f + .73f * Lush) * LastCover) return;
+			float Rank, Wear, Short;
+			GrassInfluence(At, Near, Rank, Wear, Short);
+			if (Wear > .12f || Short > .15f || GrassClearAt(At, NearClears) > .05f) return;
+			FVector Normal = FVector::UpVector;
+			DinkLandforms::GroundAt(GetWorld(), At, Z, Normal);
+			if (Normal.Z < .88) return;
+
+			const float Pick = Unit(Hash3(H, 13u, 7u));
+			const float Size = Unit(Hash3(H, 61u, 21u));
+			const FQuat Rotation = FQuat::FindBetweenNormals(FVector::UpVector, Normal)
+				* FQuat(FVector::UpVector, UE_TWO_PI * Unit(Hash3(H, 23u, 7u)));
+			auto Plant = [&](const TArray<TObjectPtr<UStaticMesh>>& Group, float Scale, float Sink)
+			{
+				if (Group.IsEmpty()) return;
+				UStaticMesh* Mesh = Group[Hash3(H, 41u, 13u) % uint32(Group.Num())];
+				AddDetail(Mesh, FTransform(Rotation, FVector(At, Z - Sink * Scale), FVector(Scale)));
+			};
+			if (Pick < .026f)
+				Plant(MushroomMeshes, .6f + .47f * Size, .9f);
+			else if (Pick < .12f)
+				Plant(LitterMeshes, .45f + .39f * Size, 1.9f);
+			else if (Bracken && Pick < .22f + .18f * Lush)
+			{
+				const float Span = .61f + .44f * Size + .24f * Lush;
+				const float Height = Span * (.65f + .46f * Unit(Hash3(H, 82u, 17u)));
+				AddDetail(Bracken, FTransform(Rotation, FVector(At, Z - 1.), FVector(Span, Span, Height)));
+			}
+			else if (Pick < .35f + .21f * Lush)
+				Plant(FernMeshes, .74f + .34f * Size + .28f * Lush, 1.3f);
+			else if (Pick < .7f)
+				Plant(HerbMeshes, .55f + .57f * Size, 1.4f);
+			else
+			{
+				// On broken ground a broad short-turf patch exposes its straight card edge.
+				// Use a single clump and limit its height even for a metre-high seed head.
+				if (GrassRankMeshes.IsEmpty()) return;
+				UStaticMesh* Tuft = GrassRankMeshes[Hash3(H, 41u, 13u) % uint32(GrassRankMeshes.Num())];
+				const double Height = FMath::Max(1., Tuft->GetBoundingBox().GetSize().Z);
+				const double Scale = FMath::Min(.94, (17. + 18. * Size) / Height);
+				AddDetail(Tuft, FTransform(Rotation, FVector(At, Z - 1.), FVector(Scale)));
+			}
+		}, /*bWoodland*/ true);
+	}
+	// Instanced with the meadow, reusing its culling, shadow budget and clearings. The
+	// stones sit flush with the bank. Stems stay upright on all but the steepest slopes.
+	if (const TArray<FShorePoint>* Points = ShorePoints.Find(Cell))
+	{
+		for (const FShorePoint& P : *Points)
+		{
+			if (UsesAuthoredGrass(P.Screen) || GrassClearAt(P.At, NearClears) > .05f) continue;
+			float Rank, Wear, Short;
+			GrassInfluence(P.At, Near, Rank, Wear, Short);
+			if (Wear > .15f || Short > .15f) continue;
+			FVector Normal = FVector::UpVector;
+			float Z = 0.f;
+			DinkLandforms::GroundAt(GetWorld(), P.At, Z, Normal);
+			if (Z < -1.f || Normal.Z < .88) continue;
+			const bool bPlant = P.Kind >= 3;
+			// Form stands in the green part of the bank, keeping bare sand for pebbles.
+			const bool bReeds = Cattails && (P.Kind == 3 || (P.Kind == 4 && Value(P.At, 580., 818u) > .46f));
+			const double Scale = bReeds ? .58 + .4 * Unit(P.Hash) : bPlant ? .68 + .5 * Unit(P.Hash) : 1.1 + 1.5 * Unit(P.Hash);
+			const FQuat Yaw(FVector::UpVector, UE_TWO_PI * Unit(Hash3(P.Hash, 57u, 3u)));
+			const FQuat Slope = bPlant ? FQuat::Identity : FQuat::FindBetweenNormals(FVector::UpVector, Normal);
+			const FVector Location(P.At, Z - (bPlant ? 2.5 : .65) * Scale);
+			AddDetail(bReeds ? Cattails : ShoreMeshes[P.Kind], FTransform(Slope * Yaw, Location, FVector(Scale)));
+		}
 	}
 	for (int32 Index = 0; Index < Instances.Num(); ++Index)
 	{
@@ -2743,14 +3025,24 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 		InteriorExposure->bEnabled = Current && Current->bIndoor && CVarDinkInteriorExposure.GetValueOnGameThread() != 0;
 	}
 	UpdateIndoor(Current, DeltaTime);
-	if (SnowExposure)
+	if (OutdoorExposure)
 	{
 		// eased, so walking from a meadow screen onto the snow does not pop
 		const float* Share = Current && !Current->bIndoor ? SnowShare.Find(Current->ScreenNumber) : nullptr;
-		const float Target = Share ? SnowBiasEV * FMath::Clamp(*Share / SnowFullShare, 0.f, 1.f) * CVarDinkSnowExposure.GetValueOnGameThread() : 0.f;
-		float& Bias = SnowExposure->Settings.AutoExposureBias;
+		float Target = Share ? SnowBiasEV * FMath::Clamp(*Share / SnowFullShare, 0.f, 1.f) * CVarDinkSnowExposure.GetValueOnGameThread() : 0.f;
+		// A frame filled with dark tree trunks otherwise meters the sunlit foliage almost white.
+		if (!Share && Current && !Current->bIndoor && !WoodlandCover.IsEmpty())
+		{
+			const float Canopy = MaskCoverAt(FVector2D(Camera), true);
+			Target = -.9f * FMath::SmoothStep(.2f, .95f, Canopy);
+		}
+		float& Bias = OutdoorExposure->Settings.AutoExposureBias;
 		Bias = FMath::FInterpConstantTo(Bias, Target, DeltaTime, 0.8f);
-		SnowExposure->bEnabled = !FMath::IsNearlyZero(Bias, 0.005f);
+		// Ease off the harsh contrast of shafts of sunlight along with the metering.
+		// Leave the snow and the interior overrides alone.
+		OutdoorExposure->Settings.bOverride_LocalExposureHighlightContrastScale = Bias < 0.f;
+		OutdoorExposure->Settings.LocalExposureHighlightContrastScale = FMath::Lerp(.9f, .56f, FMath::Clamp(-Bias / .9f, 0.f, 1.f));
+		OutdoorExposure->bEnabled = !FMath::IsNearlyZero(Bias, 0.005f);
 	}
 
 	// Authored screens hide their greybox ground: the carpet asks the meadow meshes there instead of the tile mask.
@@ -2777,7 +3069,7 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 				{
 					const UMaterialInterface* Material = M->GetNumMaterials() > 0 ? M->GetMaterial(0) : nullptr;
 					const FString Name = Material ? Material->GetName() : FString();
-					if (Name.Contains(TEXT("Terrain_Earth")) || Name.Contains(TEXT("M_Env_Water"))) BareGround.Add(M);
+					if (M->IsVisible() && (Name.Contains(TEXT("Terrain_Earth")) || Name.Contains(TEXT("M_Env_Water")))) BareGround.Add(M);
 				}
 			}
 			ClearGrass();

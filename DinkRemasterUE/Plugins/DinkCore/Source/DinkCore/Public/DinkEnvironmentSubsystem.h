@@ -98,6 +98,9 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	virtual TStatId GetStatId() const override;
 
+	/** Shore water for a screen without a water fill. Null for a missing or pre-shoreline mask. */
+	UMaterialInterface* CreateTileWater(int32 ScreenNumber);
+
 	/** Number of grass instances currently spawned (review/debug). */
 	int32 GetGrassInstanceCount() const;
 
@@ -116,11 +119,17 @@ private:
 	};
 
 	void LoadConfig();
+	void LoadShoreDressing();
+	struct FShorePoint { FVector2D At; int32 Screen, Kind; uint32 Hash; };
+	TMap<FIntPoint, TArray<FShorePoint>> ShorePoints;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMesh>> ShoreMeshes;
 	void UpdateGrass(const FVector& Camera, float Density);
 	void BuildGrassCell(const FIntPoint& Cell, float Density);
 	void ClearGrass();
 	bool IsScreenDressed(int32 ScreenNumber) const;
-	bool GroundAt(const FVector2D& WorldXY, uint32 Hash, float& OutZ) const;
+	bool UsesAuthoredGrass(int32 ScreenNumber) const;
+	bool GroundAt(const FVector2D& WorldXY, uint32 Hash, float& OutZ, bool bWoodland = false) const;
 	void ApplyNeighbourFamilies(const FVector& Around);
 	void GatherScreens(UWorld& World);
 	void LoadGroundColour();
@@ -139,9 +148,9 @@ private:
 	TObjectPtr<AActor> Holder;
 	UPROPERTY(Transient)
 	TObjectPtr<UPostProcessComponent> InteriorExposure;
-	/** Exposure compensation on outdoor screens of snow and ice (environment.json `snow_exposure`, dink.SnowExposure). Visual only. */
+	/** Exposure compensation for outdoor snow and shaded pine stands. Visual only. */
 	UPROPERTY(Transient)
-	TObjectPtr<UPostProcessComponent> SnowExposure;
+	TObjectPtr<UPostProcessComponent> OutdoorExposure;
 	TMap<int32, float> SnowShare;           // outdoor screen -> share of its 96 tiles that are snow or ice (ground_classes.json), from min_share up
 	float SnowBiasEV = 0.8f, SnowFullShare = 0.6f, SnowMinShare = 0.25f;
 	UPROPERTY(Transient)
@@ -164,6 +173,26 @@ private:
 	float GrassFarCm = 3800.f, GrassCellCm = 800.f, GrassShadowCm = 800.f;
 	int32 CoverW = 0, CoverH = 0;
 	TMap<int32, TArray<uint8>> Cover;
+	TMap<int32, TArray<uint8>> WoodlandCover;
+	TSet<FIntPoint> WoodlandCells;
+	float ForestFloorDensity = 0.f;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMesh>> FernMeshes;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMesh>> HerbMeshes;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMesh>> MushroomMeshes;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMesh>> LitterMeshes;
+	UPROPERTY(Transient)
+	TObjectPtr<class UMaterialInstanceDynamic> PineNeedles;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMesh> Cattails;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMesh> Lupines;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMesh> Bracken;
+	TSet<int32> FlowerKinds;
 	float LastGrassDensity = -1.f;
 	FIntPoint LastGrassCell = FIntPoint(MAX_int32, MAX_int32);
 	int32 LastFamilyScreen = -1;
@@ -278,7 +307,7 @@ private:
 	float RankEdgeShare = 0.35f;            // share of the taller rank growth kept along walls and fences (grass.rank_edge_share); trunks and pond rims keep all
 	float ShortReachCm = 150.f;             // short turf within this of walls, fences, paths and doors (grass.short_reach_cm)
 	void GatherGrassSources();
-	float MaskCoverAt(const FVector2D& WorldXY) const;
+	float MaskCoverAt(const FVector2D& WorldXY, bool bWoodland = false) const;
 	void GrassInfluence(const FVector2D& At, const TArray<int32>& Candidates, float& OutRank, float& OutWear, float& OutShort) const;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMesh>> GrassShortMeshes;
