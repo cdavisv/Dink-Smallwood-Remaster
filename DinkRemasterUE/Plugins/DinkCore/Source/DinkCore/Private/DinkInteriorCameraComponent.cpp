@@ -13,6 +13,8 @@
 #include "Greybox/DinkScreenVolume.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Camera/CameraActor.h"
+#include "Greybox/DinkGreyboxCharacter.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Engine/LocalPlayer.h"
@@ -799,13 +801,12 @@ bool UDinkInteriorCameraComponent::FoliageSupported(UStaticMeshComponent& Compon
     return true;
 }
 
-void UDinkInteriorCameraComponent::GatherFoliage()
+void UDinkInteriorCameraComponent::GatherFoliage(const FVector& Here)
 {
     FoliageCandidates.Reset();
     UWorld* World=GetWorld();
     if (!World || !GetOwner()) return;
     const double Start=FPlatformTime::Seconds();
-    const FVector Here=GetOwner()->GetActorLocation();
     constexpr double Range=3000.0;
     const FBox Around(Here-FVector(Range,Range,Range),Here+FVector(Range,Range,Range));
     for (TObjectIterator<UStaticMeshComponent> It; It; ++It)
@@ -944,7 +945,17 @@ void UDinkInteriorCameraComponent::UpdateFoliage(float DeltaTime)
         return;
     }
     const double Now=World->GetTimeSeconds();
-    const FVector Body=GetOwner()->GetActorLocation();
+    // The character is drawn above the collision plane on hills. A fixed camera can
+    // also be looking from a different stand of trees than the follow camera.
+    const auto* Hero=Cast<ADinkGreyboxCharacter>(GetOwner());
+    const FVector Body=Hero ? Hero->GetVisualBodyCentre() : GetOwner()->GetActorLocation();
+    const APlayerController* PC=World->GetFirstPlayerController();
+    const auto* Fixed=PC ? Cast<ACameraActor>(PC->GetViewTarget()) : nullptr;
+    const UCameraComponent* View=Fixed ? Fixed->GetCameraComponent() : Camera.Get();
+    const FVector Eye=View->GetComponentLocation();
+    const FVector Forward=View->GetForwardVector();
+    const bool bFrameBody=!GetOwner()->IsHidden();
+    const FVector Here=Fixed ? Eye : Body;
     constexpr double RefreshSeconds=5.0;
     if (CurrentScreen.Get()!=FoliageGatherScreen.Get())
     {
@@ -952,23 +963,24 @@ void UDinkInteriorCameraComponent::UpdateFoliage(float DeltaTime)
         FoliageGatherScreen=CurrentScreen;
         FoliageGatherTime=FMath::Min(FoliageGatherTime,Now-RefreshSeconds+.3);
     }
-    if (FoliageGatherTime<0 || Now-FoliageGatherTime>=RefreshSeconds || FVector::DistSquaredXY(Body,FoliageGatherOrigin)>FMath::Square(1000.))
+    if (FoliageGatherTime<0 || Now-FoliageGatherTime>=RefreshSeconds || FVector::DistSquaredXY(Here,FoliageGatherOrigin)>FMath::Square(1000.))
     {
-        GatherFoliage();
+        GatherFoliage(Here);
         FoliageGatherTime=Now;
-        FoliageGatherOrigin=Body;
+        FoliageGatherOrigin=Here;
     }
     const UCapsuleComponent* Capsule=GetOwner()->FindComponentByClass<UCapsuleComponent>();
     const double Half=Capsule ? Capsule->GetScaledCapsuleHalfHeight() : 90.0;
-    const FVector Eye=Camera->GetComponentLocation();
-    const FVector Side=FRotator(0.0,Camera->GetComponentRotation().Yaw,0.0).RotateVector(FVector(0,22,0));
+    const FVector Side=FRotator(0.0,View->GetComponentRotation().Yaw,0.0).RotateVector(FVector(0,22,0));
     const FVector Targets[]={Body+FVector(0,0,Half*.7),Body,Body-FVector(0,0,Half*.9),Body+Side,Body-Side};
     for (const FFoliageCandidate& Candidate : FoliageCandidates)
     {
         UStaticMeshComponent* Component=Candidate.Component.Get();
-        if (!Component || !DinkCameraFoliage::Near(Candidate.Crown,Eye,Body,Candidate.Crown.Radius+200.0)) continue;
+        if (!Component || !DinkCameraFoliage::Near(Candidate.Crown,Eye,bFrameBody ? Body : Eye,200.0+Candidate.Crown.Radius*(1./DinkCameraFoliage::RadiusShare-1.))) continue;
         int32 Found=FoliageFades.IndexOfByPredicate([&](const FDinkFoliageFade& F){ return F.Source==Component && F.Instance==Candidate.Instance; });
-        if (!DinkCameraFoliage::Blocks(Candidate.Crown,Eye,Targets,Found!=INDEX_NONE ? DinkCameraFoliage::HoldMarginCm : 0.0)) continue;
+        const double Margin=Found!=INDEX_NONE ? DinkCameraFoliage::HoldMarginCm : 0.;
+        if (!DinkCameraFoliage::ClipsLens(Candidate.Crown,Eye,Forward,Margin)
+            && !(bFrameBody && DinkCameraFoliage::Blocks(Candidate.Crown,Eye,Targets,Margin))) continue;
         if (Found==INDEX_NONE)
         {
             FDinkFoliageFade Entry;

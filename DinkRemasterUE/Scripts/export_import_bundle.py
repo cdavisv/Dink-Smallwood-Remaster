@@ -30,6 +30,7 @@ Stdlib + numpy + Pillow (both on the dev machine).
 from __future__ import annotations
 
 from remaster_paths import default_data_repo
+from shore_dressing import write_shores
 from sync_gameplay_data import release_picture_keys, saved_picture_keys
 
 import argparse
@@ -845,20 +846,34 @@ def terrain_mask(scr: dict, ground: "Image.Image", tile_classes: dict, cat: dict
     return [layers[n] for n in names], img, cover
 
 
+def ground_cover(pixels: np.ndarray, names: list, material: str, water=None, minimum=0):
+    """Both vegetation masks follow the final terrain blend and exclude drawn water."""
+    import base64
+    layer = names.index(material)
+    cover = pixels[:, :, layer] if layer < 3 else np.maximum(255 - pixels[:, :, :3].astype(int).sum(2), 0)
+    if water is not None:
+        cover = np.where(water, 0, cover)
+    h, w = cover.shape
+    cover = cover.reshape(h // COVER_DIV, COVER_DIV, w // COVER_DIV, COVER_DIV).mean(axis=(1, 3))
+    if cover.max() < minimum:  # slivers below the lowest planting threshold
+        return None
+    return base64.b64encode((cover + 0.5).astype(np.uint8).tobytes()).decode("ascii")
+
+
 def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks: dict, corners: dict, ground_classes: dict,
-                            layer_cover: dict, shore_water_cells: dict = None) -> dict:
+                            layer_cover: dict, shore_water_cells: dict = None, woodland_cover: dict = None) -> dict:
     """Replace the tile-shaped layer weights of every outdoor screen's terrain mask by natural outlines computed in
     world space with the screens round it (Scripts/ground_layer_fields.py: rounded, noise-bent within half a tile of
     the 1997 outline, feathered, continuous across screen borders), then write the masks. Indoor floors keep their
     tile weights. Every mask is written edge-aligned (texel 0 on the west edge, texel 95 on the east edge), as
-    M_Env_Terrain's clamped lookup shows on the border (ground_layer_fields.py). The alpha (shore distance) is left as terrain_mask made it.
+    M_Env_Terrain's clamped lookup shows on the border (ground_layer_fields.py). The shore distance is shared without changing the wet/dry sign.
     `ground_raw`: screen -> terrain_mask's raw_out plus `indoor`; `ground_masks`: screen -> (mask Image, layer rows,
     screens.json record), updated in place with the new layers and hash; `corners`: screen -> world corners;
     `ground_classes` (facts) and `layer_cover` are updated for the screens whose layers change.
     `shore_water_cells`: screen -> the drawn (natural_shore) water on the mask's texels; where a screen has some, the
     water bed follows the drawn waterline (wet_bed_follows_shore) and the grass cover keeps out of it. This is the one
     writer of the masks. -> counts."""
-    from ground_layer_fields import STRUCTURED_BEND, region_sources, connected_weights, connectivity_faults, edge_aligned_own, smooth_screen_layers
+    from ground_layer_fields import STRUCTURED_BEND, region_sources, connected_weights, connectivity_faults, edge_aligned_own, smooth_screen_layers, share_mask_borders
     layers = cat["resolved_layers"]
     grass = cat.get("grass_layer", "MeadowTurf")
     bed = cat.get("classes", {}).get("water", "WetSand")
@@ -871,6 +886,7 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
     stats = {"natural": 0, "indoor": 0, "bleed_folded": 0, "own_folded": 0, "split_before": 0, "merged_before": 0,
              "split": 0, "merged": 0, "final_split": 0, "final_merged": 0, "final_split_screens": [], "final_merged_screens": []}
     px = TERRAIN_MASK_W // 12
+    final_masks = {}
     for n, (img, _, rec) in sorted(ground_masks.items()):
         rgba = np.asarray(img).astype(np.float64) / 255.0
         raw = ground_raw[n]
@@ -930,19 +946,40 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
                 facts["outline"] = "natural"
             stats["bleed_folded"] += sum(1 for k in list(dropped) + list(merged) if k not in own)
             stats["own_folded"] += sum(1 for k in list(dropped) + list(merged) if k in own)
-            if grass in names:
-                water = shore_water_cells.get(n, raw.get("water"))
-                g = weights[grass] * (~water if water is not None else 1.0)
-                g = g.reshape(TERRAIN_MASK_H // COVER_DIV, COVER_DIV, TERRAIN_MASK_W // COVER_DIV, COVER_DIV).mean(axis=(1, 3))
-                import base64
-                layer_cover[str(n)] = base64.b64encode((np.clip(g, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8).tobytes()).decode("ascii")
-            else:
-                layer_cover.pop(str(n), None)
             stats["natural"] += 1
         water = shore_water_cells.get(n)
         if water is not None and water.any():
             rgba = wet_bed_follows_shore(rgba, [r["name"] for r in rec["ground_layers"]], bed)
-        mask = Image.fromarray((np.clip(rgba, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8), "RGBA")
+        final_masks[n] = (np.clip(rgba, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
+
+    # The local connectivity pass and wet bed can change a previously shared edge.
+    # Finish every screen before reconciling its rim, then hash exactly what we write.
+    outside = {n: a for n, a in final_masks.items() if n in outdoor}
+    names_by_screen = {n: [r["name"] for r in ground_masks[n][2]["ground_layers"]] for n in outside}
+    stats["shared_samples"] = share_mask_borders(outside, names_by_screen, {n: world_neighbours(n, corners) for n in outside},
+                                                 bed=bed, meadow=grass, align_shore=True)
+    for n, names in names_by_screen.items():
+        img, rows, rec = ground_masks[n]
+        if len(names) > len(rows):
+            rows = [layers[k] for k in names]
+            ground_masks[n] = (img, rows, rec)
+            rec["ground_layers"] = rows
+            if str(n) in ground_classes:
+                ground_classes[str(n)]["layers"] = names
+        # Sample after wet-bed placement and border blending so grass does not grow
+        # over the new sand or stop short of the meadow on the other side.
+        water = shore_water_cells.get(n, ground_raw[n].get("water"))
+        if grass in names:
+            layer_cover[str(n)] = ground_cover(outside[n], names, grass, water)
+        else:
+            layer_cover.pop(str(n), None)
+        if woodland_cover is not None and "ForestFloor" in names:
+            cover = ground_cover(outside[n], names, "ForestFloor", water, minimum=96)
+            if cover:
+                woodland_cover[str(n)] = cover
+    for n, pixels in final_masks.items():
+        rec = ground_masks[n][2]
+        mask = Image.fromarray(pixels)
         write_png_if_changed(out / "ground_mask" / f"{rec['id']}.png", mask)
         rec["ground_mask_hash"] = sha1_bytes(mask.tobytes() + json.dumps(rec["ground_layers"], sort_keys=True).encode())
     return stats
@@ -2064,8 +2101,9 @@ def main(argv=None) -> int:
                 s["water_sea_patch"] = ground_classes[str(s["screen"])]["water_sea_patch"]
         # natural land-layer outlines across screen borders (after the sea colour, which reads the 1997 layers);
         # presentation only (outside the screen hash, like the mask)
+        woodland_cover = {}
         natural = naturalise_ground_masks(out, terrain_cat, ground_raw, ground_masks, {s["screen"]: s["corners"] for s in screens_out},
-                                          ground_classes, layer_cover, shore_water_cells)
+                                          ground_classes, layer_cover, shore_water_cells, woodland_cover)
         print(f"terrain masks: {natural['natural']} outdoor screens with natural layer outlines, {natural['indoor']} kept tile-shaped "
               f"(indoor); folded for want of a mask channel: {natural['bleed_folded']} neighbour layers, {natural['own_folded']} own layers")
         print(f"terrain masks: 1997 layer regions split by the smoothing {natural['split_before']} -> {natural['split']}, joined "
@@ -2077,8 +2115,10 @@ def main(argv=None) -> int:
         # Runtime grass scatter hook (UDinkEnvironmentSubsystem): meadow coverage per screen (w x h, sampled bilinearly).
         cover_dir = here / "Content/Dink/Data/Environment"
         cover_dir.mkdir(parents=True, exist_ok=True)
+        write_shores(out, screens_out, ground_classes, cover_dir / "shore_dressing.json")
         cover_text = json.dumps({"schema": "dink-environment-layer-cover/1", "layer": terrain_cat.get("grass_layer", "MeadowTurf"),
-                                 "w": TERRAIN_MASK_W // COVER_DIV, "h": TERRAIN_MASK_H // COVER_DIV, "screens": layer_cover}, sort_keys=True)
+                                 "w": TERRAIN_MASK_W // COVER_DIV, "h": TERRAIN_MASK_H // COVER_DIV, "screens": layer_cover,
+                                 "woodland": woodland_cover}, sort_keys=True)
         cover_file = cover_dir / "layer_cover.json"
         if not cover_file.exists() or cover_file.read_text() != cover_text:
             cover_file.write_text(cover_text)

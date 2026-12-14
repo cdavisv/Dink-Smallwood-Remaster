@@ -56,6 +56,18 @@ bool FDinkCameraFoliageGeometryTest::RunTest(const FString&)
     TestTrue(TEXT("near test for the candidate filter"), Near(Crown, FVector(1000 - 600, 0, 180), Body, 200.0));
     TestFalse(TEXT("near test rejects far crowns"), Near(Crown, FVector(5000, 5000, 180), FVector(5400, 5000, 96), 200.0));
 
+    const FVector Lens(550, 0, 175);
+    TestTrue(TEXT("branch tips in front of lens"), ClipsLens(Crown, Lens, FVector::ForwardVector, 0.));
+    TestFalse(TEXT("tips behind the lens stay visible"), ClipsLens(Crown, Lens, -FVector::ForwardVector, 0.));
+    TestFalse(TEXT("distant treetop does not fade"), ClipsLens(Crown, FVector(0,0,175), FVector::ForwardVector, 0.));
+    TestFalse(TEXT("camera below the raised canopy"), ClipsLens(High, Lens, FVector::ForwardVector, 0.));
+    FCrown Slope=Crown;
+    Slope.Bottom=350.;
+    const FVector From(400,0,380);
+    TestFalse(TEXT("sightline to flat floor misses the crown"), Blocks(Slope, From, Targets, 0.));
+    const FVector Drawn[]={Body+FVector(0,0,300)};
+    TestTrue(TEXT("sightline to lifted body crosses the crown"), Blocks(Slope, From, Drawn, 0.));
+
     // The fade: out within a quarter second, held, back in within half a second; never past 0 or 1.
     float Opacity = 1.f;
     for (int32 I = 0; I < 15; ++I) Opacity = StepOpacity(Opacity, true, 1.f / 60.f);

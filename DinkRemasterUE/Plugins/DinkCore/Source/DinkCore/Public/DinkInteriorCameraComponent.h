@@ -154,7 +154,7 @@ private:
     bool CalculateFraming(float ShoulderY, const FMatrix& Projection, FVector2D& Shift) const;
     /** Fades the crowns between the camera and Dink (see DinkCameraFoliage.h); restores them when they are clear. */
     void UpdateFoliage(float DeltaTime);
-    void GatherFoliage();
+    void GatherFoliage(const FVector& Here);
     bool FoliageSupported(UStaticMeshComponent& Component);
     bool BeginFoliageFade(FDinkFoliageFade& Entry);
     void EndFoliageFade(FDinkFoliageFade& Entry);

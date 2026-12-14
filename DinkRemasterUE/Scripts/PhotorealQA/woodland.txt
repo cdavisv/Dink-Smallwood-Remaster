@@ -1,0 +1,114 @@
+wait 22
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.ScreenScripts 0
+dink.Wind 0
+t.MaxFPS 45
+dink.CameraDistance 400
+dink.Goto 312
+wait 1
+dink.View 120 -12
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/forest.png
+wait 1
+dink.Goto 312
+wait 1
+dink.View -60 -13
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/grove.png
+wait 1
+dink.Goto 311
+wait 1
+dink.View 158 -16
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/wood.png
+wait 1
+dink.Goto 240
+wait 1
+dink.View -48 -12
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/trail.png
+wait 1
+dink.Goto 333
+wait 1
+dink.View 40 -12
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/edge.png
+wait 1
+dink.Goto 560
+wait 1
+dink.View 15 -10
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/pine.png
+wait 1
+dink.Goto 439 300 385
+wait 1
+dink.View 25 -8
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/yard.png
+wait 1
+dink.CalAnchor 0 0
+dink.CalCam -320 -190 73 350 -120 44 57
+wait 3
+shot <PROJECT>/Saved/Woodland/blooms.png
+wait 1
+dink.CalCam off
+dink.Goto 471 455 303
+wait 1
+dink.View -142 -10
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/bank.png
+wait 1
+dink.Goto 438 323 226
+wait 1
+dink.View 44 -12
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/pond.png
+wait 1
+dink.CalAnchor 0 0
+dink.CalCam -225 -182 83 347 -105 49 56
+wait 3
+shot <PROJECT>/Saved/Woodland/cattails.png
+wait 1
+dink.CalCam off
+dink.Goto 471 152 162
+wait 1
+dink.View 33 -10
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/stream.png
+wait 1
+dink.CalAnchor 0 0
+dink.CalCam -350 -85 90 75 131 48 57
+wait 3
+shot <PROJECT>/Saved/Woodland/marsh.png
+wait 1
+dink.CalCam off
+dink.Goto 640 300 190
+wait 1
+dink.View 10 -9
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/coast.png
+wait 1
+dink.Goto 312
+wait 1
+dink.View 120 -12
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Woodland/return.png
+wait 1
+quit

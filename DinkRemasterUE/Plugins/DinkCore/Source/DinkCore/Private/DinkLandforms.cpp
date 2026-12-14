@@ -2,6 +2,10 @@
 
 #include "DinkLandforms.h"
 #include "DinkCollision.h"
+#include "DinkEnvironmentSubsystem.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Misc/App.h"
 #include "DinkCoreModule.h"
 #include "DinkPlayerBlockers.h"
 #include "Greybox/DinkPlaceholderActor.h"
@@ -34,6 +38,8 @@
 static TAutoConsoleVariable<int32> CVarDinkLandforms(TEXT("dink.Landforms"), 1,
 	TEXT("Landforms (world heightfield, Content/Dink/Data/Environment/landforms.json): 1 on, 0 off (flat 1997 ground sheets). ")
 	TEXT("Read at play start (or -DinkLandforms=0 on the command line); switching it during play is a review tool."));
+static TAutoConsoleVariable<int32> CVarDinkFieldSurface(TEXT("dink.FieldSurface"), 1,
+	TEXT("Use the shared terrain and shoreline on the Stonebrook stream and pond instead of the fitted tiles. Read on build."));
 static TAutoConsoleVariable<float> CVarDinkLandformsRadius(TEXT("dink.LandformsRadius"), 16000.f,
 	TEXT("Landforms: the ground of screens within this many cm of the camera is drawn (beyond it the flat sheet stays)."));
 
@@ -777,14 +783,86 @@ void DinkLandforms::BuildSurface(const FDinkLandformsData& Data, const FDinkLand
 	}
 }
 
+void DinkLandforms::CreateWaterSection(UProceduralMeshComponent& Mesh, int32 Section, const FDinkScreenCorners& Corners,
+	const FVector& Pivot, double HeightCm)
+{
+	// Two affine triangles interpolate the mask along the diagonal instead of following the bilinear
+	// map. Split the surface at half-tile intervals to keep shore and bed together on skewed screens.
+	constexpr int32 Step = 25, NX = 600 / Step + 1, NY = 400 / Step + 1;
+	TArray<FVector> Vertices, Normals;
+	TArray<FVector2D> UVs;
+	Vertices.Reserve(NX * NY);
+	UVs.Reserve(NX * NY);
+	Normals.Init(FVector::UpVector, NX * NY);
+	for (int32 Y = 0; Y <= 400; Y += Step)
+		for (int32 X = 0; X <= 600; X += Step)
+		{
+			Vertices.Add(DinkLayout::MapPixelToUnreal(Corners, X, Y, HeightCm / 100.) - Pivot);
+			UVs.Emplace(X / 600., Y / 400.);
+		}
+	TArray<int32> Indices;
+	GridTriangles(Vertices, NX, NY, Step, nullptr, Indices);
+	Mesh.CreateMeshSection_LinearColor(Section, Vertices, Indices, Normals, UVs, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+}
+
+bool UDinkLandformsSubsystem::UsesFieldSurface(int32 Screen) const
+{
+	const FBuilt* Record = Built.Find(Screen);
+	return Record && Record->Mesh.IsValid() && !Record->FieldTiles.IsEmpty();
+}
+
+namespace
+{
+	// The field kit was split into rigid six-metre pieces before the map was stretched. The
+	// visual replacement covers the same four corners as the neighbours. Retain the kit for
+	// floor traces, including when the ground streams out or the review switch turns off.
+	bool FindFieldTiles(UWorld& World, int32 Screen, TArray<TWeakObjectPtr<UStaticMeshComponent>>& Out,
+		TArray<TPair<TWeakObjectPtr<UStaticMeshComponent>, double>>& WaterPlants)
+	{
+		const FName Tag(*FString::Printf(TEXT("DinkArtScreen_%d"), Screen));
+		const FString Prefix = FString::Printf(TEXT("SM_Fields_%d_"), Screen);
+		bool bLand = false, bBank = false, bWater = false;
+		for (TActorIterator<AStaticMeshActor> It(&World); It; ++It)
+		{
+			if (!It->ActorHasTag(Tag) || !It->ActorHasTag(TEXT("DinkAuthoredArt"))) continue;
+			UStaticMeshComponent* Tile = It->GetStaticMeshComponent();
+			if (!Tile || !Tile->IsVisible() || !Tile->GetStaticMesh()) continue;
+			FString Name = Tile->GetStaticMesh()->GetName();
+			// S471_P05-P07 were rooted at the old water level. Move only their visible
+			// foliage, leaving any proxies in the same place as their authored components.
+			if (Screen == 471 && Name == TEXT("SM_Grass_Meadow_01") && Tile->GetComponentLocation().Z < -70.)
+			{
+				TInlineComponentArray<UStaticMeshComponent*> Parts(*It);
+				for (UStaticMeshComponent* Part : Parts)
+					if (Part->IsVisible() && !Part->bHiddenInGame && Part->GetCollisionEnabled() == ECollisionEnabled::NoCollision)
+						WaterPlants.Emplace(Part, Part->GetComponentLocation().Z);
+			}
+			if (!Name.RemoveFromStart(Prefix)) continue;
+			if (Name.StartsWith(TEXT("Land_"))) bLand = true;
+			else if (Name.StartsWith(TEXT("Bank_"))) bBank = true;
+			else if (Name.StartsWith(TEXT("Water_"))) bWater = true;
+			else continue;
+			Out.Add(Tile);
+		}
+		return bLand && bBank && bWater;
+	}
+}
+
 bool UDinkLandformsSubsystem::BuildScreen(int32 Screen, bool bNear)
 {
 	const FDinkLandformsScreen* S = Data.Screens.Find(Screen);
 	ADinkGreyboxScreen* Greybox = FindGreybox(Screen);
 	UWorld* World = GetWorld();
 	if (!S || !Greybox || !World || !Greybox->Visual || Skipped.Contains(Screen)) return false;
-	// a screen an authored art manifest dresses hides its greybox ground and keeps its own (and stays flat in the data)
-	if (Greybox->Visual->bHiddenInGame) { Skipped.Add(Screen); return false; }
+	FBuilt* Existing = Built.Find(Screen);
+	const int32 Step = bNear ? NearStepPx : FarStepPx;
+	if (Existing && Existing->Mesh.IsValid() && Existing->Step <= Step) return true;
+	const bool bField = Greybox->Visual->bHiddenInGame;
+	if (bField && ((Screen != 438 && Screen != 471) || !FApp::CanEverRender() || !CVarDinkFieldSurface.GetValueOnGameThread()))
+	{
+		Skipped.Add(Screen);
+		return false;
+	}
 	UStaticMeshComponent* Visual = Greybox->Visual;
 	const int32 GroundSlot = FMath::Max(0, Visual->GetMaterialIndex(TEXT("Ground")));
 	const int32 WaterSlot = Visual->GetMaterialIndex(TEXT("Water"));
@@ -799,9 +877,24 @@ bool UDinkLandformsSubsystem::BuildScreen(int32 Screen, bool bNear)
 		return false;
 	}
 
-	FBuilt* Existing = Built.Find(Screen);
-	const int32 Step = bNear ? NearStepPx : FarStepPx;
-	if (Existing && Existing->Mesh.IsValid() && Existing->Step <= Step) return true;
+	TArray<TWeakObjectPtr<UStaticMeshComponent>> FieldTiles;
+	TArray<TPair<TWeakObjectPtr<UStaticMeshComponent>, double>> WaterPlants;
+	if (bField)
+	{
+		// SCR_438 has a ring of low collision and no water fill. It uses the tile-water mask.
+		if (!Water)
+		{
+			if (Existing && Existing->Mesh.IsValid()) Water = Existing->Mesh->GetMaterial(1);
+			else if (auto* Env = World->GetSubsystem<UDinkEnvironmentSubsystem>()) Water = Env->CreateTileWater(Screen);
+		}
+		if (!IsShoreWater(Water) || !Ground || !Ground->GetMaterial() || Ground->GetMaterial()->GetName() != TEXT("M_Env_Terrain")
+			|| (!Existing && !FindFieldTiles(*World, Screen, FieldTiles, WaterPlants)))
+		{
+			UE_LOG(LogDink, Warning, TEXT("DINK LANDFORMS: keeping authored field %d (incomplete tiles or environment materials)"), Screen);
+			Skipped.Add(Screen);
+			return false;
+		}
+	}
 	const double T0 = FPlatformTime::Seconds();
 
 	AActor* Actor = Existing ? Existing->Actor.Get() : nullptr;
@@ -844,21 +937,7 @@ bool UDinkLandformsSubsystem::BuildScreen(int32 Screen, bool bNear)
 	Mesh->SetMaterial(0, Ground);
 	if (Water)
 	{
-		// the flat sheet's water: one quad at the importer's water height with the screen's shore material, which draws
-		// water only where the terrain mask's alpha says so; the bed under it is now real ground below the surface
-		TArray<FVector> WV;
-		TArray<FVector2D> WU;
-		const double Px[4][2] = {{0, 0}, {600, 0}, {600, 400}, {0, 400}};
-		for (int32 K = 0; K < 4; ++K)
-		{
-			WV.Add(DinkLayout::MapPixelToUnreal(S->Corners, Px[K][0], Px[K][1], WaterSurfaceCm / 100.0) - Pivot);
-			WU.Add(FVector2D(Px[K][0] / 600.0, Px[K][1] / 400.0));
-		}
-		TArray<int32> WT;
-		if (FVector::CrossProduct(WV[1] - WV[0], WV[3] - WV[0]).Z >= 0.0) WT = {0, 2, 1, 0, 3, 2};
-		else WT = {0, 1, 2, 0, 2, 3};
-		const TArray<FVector> WN = {FVector::UpVector, FVector::UpVector, FVector::UpVector, FVector::UpVector};
-		Mesh->CreateMeshSection_LinearColor(1, WV, WT, WN, WU, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+		DinkLandforms::CreateWaterSection(*Mesh, 1, S->Corners, Pivot, WaterSurfaceCm);
 		Mesh->SetMaterial(1, Water);
 	}
 	Visual->SetVisibility(false);
@@ -867,6 +946,20 @@ bool UDinkLandformsSubsystem::BuildScreen(int32 Screen, bool bNear)
 	Record.Mesh = Mesh;
 	Record.Greybox = Greybox;
 	Record.Step = Step;
+	if (!FieldTiles.IsEmpty())
+	{
+		Record.WaterPlants = MoveTemp(WaterPlants);
+		for (const auto& Plant : Record.WaterPlants)
+		{
+			if (!Plant.Key.IsValid()) continue;
+			Plant.Key->SetMobility(EComponentMobility::Movable);
+			Plant.Key->AddWorldOffset(FVector(0., 0., WaterSurfaceCm - 6. - Plant.Value));
+		}
+		Record.FieldTiles = MoveTemp(FieldTiles);
+		for (const auto& Tile : Record.FieldTiles)
+			if (Tile.IsValid()) Tile->SetVisibility(false);
+		UE_LOG(LogDink, Display, TEXT("DINK LANDFORMS: field %d replaces %d visible tiles, collision retained"), Screen, Record.FieldTiles.Num());
+	}
 	UE_LOG(LogDink, Verbose, TEXT("DINK LANDFORMS: screen %d ground %dx%d%s in %.1f ms"), Screen, 600 / Step + 1, 400 / Step + 1, bNear ? TEXT(" (near)") : TEXT(""),
 		(FPlatformTime::Seconds() - T0) * 1000.0);
 	return true;
@@ -877,6 +970,10 @@ void UDinkLandformsSubsystem::FreeScreen(int32 Screen)
 	FBuilt Record;
 	if (!Built.RemoveAndCopyValue(Screen, Record)) return;
 	if (AActor* A = Record.Actor.Get()) A->Destroy();
+	for (const auto& Plant : Record.WaterPlants)
+		if (Plant.Key.IsValid()) Plant.Key->AddWorldOffset(FVector(0., 0., Plant.Value - Plant.Key->GetComponentLocation().Z));
+	for (const auto& Tile : Record.FieldTiles)
+		if (Tile.IsValid()) Tile->SetVisibility(true);
 	if (ADinkGreyboxScreen* G = Record.Greybox.Get())
 	{
 		if (G->Visual) G->Visual->SetVisibility(true);

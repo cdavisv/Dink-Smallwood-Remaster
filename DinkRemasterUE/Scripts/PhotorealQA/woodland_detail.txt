@@ -1,0 +1,79 @@
+wait 22
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.ScreenScripts 0
+dink.Wind 0
+t.MaxFPS 45
+dink.Goto 312
+wait 2
+dink.CalAnchor 0 0
+dink.CalCam 200 -275 232 -200 400 202 64
+wait 4
+shot <PROJECT>/Saved/PlantDetails/bracken.png
+wait 1
+dink.CalCam -220 282 252 200 -375 216 68
+wait 4
+shot <PROJECT>/Saved/PlantDetails/grove.png
+wait 1
+dink.CalCam -110 52 290 230 425 738 78
+wait 4
+shot <PROJECT>/Saved/PlantDetails/canopy.png
+wait 1
+dink.CalCam off
+dink.Goto 439 300 385
+wait 2
+dink.CalAnchor 0 0
+dink.CalCam -397 -111 97 457 228 75 61
+wait 4
+shot <PROJECT>/Saved/PlantDetails/yard.png
+wait 1
+dink.CalCam -310 -112 105 345 100 55 55
+wait 4
+shot <PROJECT>/Saved/PlantDetails/hedge.png
+wait 1
+dink.CalCam off
+dink.Goto 438 323 226
+wait 2
+dink.CalAnchor 0 0
+dink.CalCam -257 -251 108 646 9 65 65
+wait 4
+shot <PROJECT>/Saved/PlantDetails/lakeside.png
+wait 1
+dink.CalCam -60 150 68 570 -141 42 48
+wait 4
+shot <PROJECT>/Saved/PlantDetails/rushes.png
+wait 1
+dink.CalCam off
+dink.Goto 471 455 303
+wait 2
+dink.CalAnchor 0 0
+dink.CalCam 288 240 106 -500 -463 70 63
+wait 4
+shot <PROJECT>/Saved/PlantDetails/stonebrook.png
+wait 1
+dink.CalCam 367 188 79 -324 -393 57 56
+wait 4
+shot <PROJECT>/Saved/PlantDetails/wildflowers.png
+wait 1
+dink.CalCam 219 162 122 -592 -171 94 53
+wait 4
+shot <PROJECT>/Saved/PlantDetails/river.png
+wait 1
+dink.CalCam off
+dink.Goto 471 152 162
+wait 2
+dink.CalAnchor 0 0
+dink.CalCam -385 44 88 344 537 46 58
+wait 4
+shot <PROJECT>/Saved/PlantDetails/lowbank.png
+wait 1
+dink.CalCam -256 -82 135 537 430 93 61
+wait 4
+shot <PROJECT>/Saved/PlantDetails/bridge.png
+wait 1
+dink.CalCam off
+quit

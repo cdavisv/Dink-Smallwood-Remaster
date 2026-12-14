@@ -850,3 +850,9 @@ See DinkRemasterUE/Docs/Verification/FireplaceSharedSource for this isolated art
 ## Fired-clay fireplace source successor
 
 Current isolated art/fireplace-fired-clay-source/e801base is recorded in DinkRemasterUE/Docs/Verification/FireplaceFiredClaySource. Brown fired-clay identity supersedes older white-stone appearance acceptance. Source-only local commit authorized; no UE/push before Root review. Preserve old ledger bytes/index history and e801 ordinary source packages.
+
+## Unreal world export and checks (13 December 2026)
+
+Before exporting the world, compare the SHA-1 of `tools/analyse/out/world_layout.json` and `regions.csv` with the inputs in a known matching `ImportData/bundle.json`. The ignored analysis cache can survive a scale change. With the enlarged layout in this revision, rebuilding with `cd tools/analyse && python3 -m analyse build --ir ../dinkex/out --out out` reproduced the inputs. A stale layout changed every screen corner even though the pixel collision file matched. The ground and shoreline checks are described in `DinkRemasterUE/AGENTS.md`. The `--check` switch on `Scripts/PhotorealQA/ground_mask_seams.py` reports and enforces both tolerances on the exported masks.
+
+The current world import also generates bracken, lupines and cattails in `_Generated/Shared`. Rebuild the editor and rerun the import to see them. The forest soil mask is generated alongside meadow cover. See `DinkRemasterUE/AGENTS.md` for source paths and the matched woodland review route.

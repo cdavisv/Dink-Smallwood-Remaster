@@ -179,6 +179,8 @@ public:
 	/** 0..1: how much of the body lean is being held back by a wall. */
 	UFUNCTION(BlueprintPure, Category="Dink|Physicality")
 	float GetWallLeanDamping() const { return WallLeanDamping; }
+	/** Centre of the drawn character, including terrain lift and wall clearance. The capsule stays flat. */
+	FVector GetVisualBodyCentre() const { return GetActorTransform().TransformPosition(AppliedBodyOffset); }
 	/** World position of the forward-most head point the clearance protects, as the mesh stands now. */
 	UFUNCTION(BlueprintPure, Category="Dink|Physicality")
 	FVector GetHeadReachPoint() const;

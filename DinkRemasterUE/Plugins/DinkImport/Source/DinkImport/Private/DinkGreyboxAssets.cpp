@@ -22,6 +22,7 @@
 #include "Materials/MaterialExpressionScalarParameter.h"
 #include "Materials/MaterialExpressionTextureSampleParameter2D.h"
 #include "Materials/MaterialExpressionVectorParameter.h"
+#include "Materials/MaterialExpressionVertexColor.h"
 #include "Materials/MaterialInstanceConstant.h"
 #include "MeshDescription.h"
 #include "Misc/FileHelper.h"
@@ -46,6 +47,7 @@ namespace DinkGreybox
 			MatSprite = 1,
 			MatFlat = 2,
 			MatWater = 3,
+			MatWildPlant = 4,
 		};
 
 		const TCHAR* SharedFolder = TEXT("/Game/Dink/_Generated/Shared");
@@ -178,7 +180,7 @@ namespace DinkGreybox
 			}
 
 			/** Shared-vertex grid (smooth normals): Points is row-major Rows x Cols; bWrap joins the last column to the first. */
-			void SmoothGrid(FName Slot, const TArray<FVector3f>& Points, int32 Rows, int32 Cols, bool bWrap)
+			void SmoothGrid(FName Slot, TConstArrayView<FVector3f> Points, int32 Rows, int32 Cols, bool bWrap)
 			{
 				const FPolygonGroupID G = Group(Slot);
 				TArray<FVertexID> V;
@@ -200,13 +202,17 @@ namespace DinkGreybox
 					{
 						FVertexInstanceID Q[4] = {Corner(R, C), Corner(R, C + 1), Corner(R + 1, C + 1), Corner(R + 1, C)};
 						const FVector3f P0 = Points[R * Cols + C], P1 = Points[R * Cols + (C + 1) % Cols], P3 = Points[(R + 1) * Cols + C];
-						if (FVector3f::CrossProduct(P1 - P0, P3 - P0).Z < 0.f) Swap(Q[1], Q[3]);
-						if (Points[R * Cols + C].Equals(Points[R * Cols + (C + 1) % Cols], 0.01f))
+						if (P0.Equals(P1, 0.01f))
 						{
-							Desc.CreateTriangle(G, {Q[0], Q[3], Q[2]}); // centre fan
+							// At radius zero P0 and P1 coincide. Their cross product cannot tell
+							// us the winding, so use the two distinct rays of the fan instead.
+							const FVector3f P2 = Points[(R + 1) * Cols + (C + 1) % Cols];
+							if (FVector3f::CrossProduct(P2 - P0, P3 - P0).Z > 0.f) Swap(Q[2], Q[3]);
+							Desc.CreateTriangle(G, {Q[0], Q[2], Q[3]});
 							Triangles += 1;
 							continue;
 						}
+						if (FVector3f::CrossProduct(P1 - P0, P3 - P0).Z < 0.f) Swap(Q[1], Q[3]);
 						Desc.CreateTriangle(G, {Q[0], Q[2], Q[1]});
 						Desc.CreateTriangle(G, {Q[0], Q[3], Q[2]});
 						Triangles += 2;
@@ -239,6 +245,8 @@ namespace DinkGreybox
 				}
 			}
 		};
+
+#include "DinkWildPlants.inl"
 
 		bool HasDebugBlockers(const FDinkBundleCollision* Collision)
 		{
@@ -523,6 +531,18 @@ namespace DinkGreybox
 			M->TwoSided = false;
 			break;
 		}
+		case MatWildPlant:
+		{
+			auto* Color = UMaterialEditingLibrary::CreateMaterialExpression(M, UMaterialExpressionVertexColor::StaticClass(), -400, 0);
+			UMaterialEditingLibrary::ConnectMaterialProperty(Color, TEXT(""), MP_BaseColor);
+			UMaterialEditingLibrary::ConnectMaterialProperty(NewConst(.78f, 200), TEXT(""), MP_Roughness);
+			UMaterialEditingLibrary::ConnectMaterialProperty(NewConst(.12f, 300), TEXT(""), MP_Specular);
+			M->BlendMode = BLEND_Opaque;
+			M->SetShadingModel(MSM_DefaultLit);
+			M->TwoSided = true;
+			M->SetUsageByFlag(MATUSAGE_InstancedStaticMeshes, true);
+			break;
+		}
 		case MatWater:
 		default:
 		{
@@ -583,7 +603,8 @@ namespace DinkGreybox
 			const TCHAR* Name;
 			int32 Kind;
 		};
-		const FBase Bases[] = {{TEXT("M_DinkGround"), MatGround}, {TEXT("M_DinkSprite"), MatSprite}, {TEXT("M_DinkFlat"), MatFlat}, {TEXT("M_DinkWater"), MatWater}};
+		const FBase Bases[] = {{TEXT("M_DinkGround"), MatGround}, {TEXT("M_DinkSprite"), MatSprite}, {TEXT("M_DinkFlat"), MatFlat}, {TEXT("M_DinkWater"), MatWater},
+			{TEXT("M_DinkWildPlant"), MatWildPlant}};
 		for (const FBase& B : Bases)
 		{
 			const FString Pkg = SharedPackage(B.Name);
@@ -647,13 +668,36 @@ namespace DinkGreybox
 			MarkBuilt(MI, Pkg, Hash, bExisted);
 		}
 
+		for (const TCHAR* Name : {TEXT("SM_DinkCattails"), TEXT("SM_DinkLupines"), TEXT("SM_DinkBracken")})
+		{
+			const FString Package = SharedPackage(Name);
+			const FString Hash = HashStrings({TEXT("wild-plant/3"), Name});
+			if (IsUpToDate(Package, Hash))
+			{
+				MarkUnchanged(Package, Hash);
+				continue;
+			}
+			UMaterialInterface* Material = Cast<UMaterialInterface>(LoadGenerated(SharedPackage(TEXT("M_DinkWildPlant"))));
+			if (!Material)
+			{
+				OutError = TEXT("Missing plant material");
+				return false;
+			}
+			FMeshWriter Writer;
+			FWildPlant(Writer, 8137).Grow(Name);
+			TMap<FName, UMaterialInterface*> Materials;
+			Materials.Add(TEXT("Plant"), Material);
+			bool bExisted = false;
+			MarkBuilt(CommitMesh(Package, Writer, Materials, false, bExisted), Package, Hash, bExisted);
+		}
+
 		// Far backdrop (photoreal pass): a ground skirt out to 4.1 km with two rings of low hills. Visual
 		// only; UDinkEnvironmentSubsystem keeps it centred on the camera so the grid never shows an edge.
 		{
 			const FString Pkg = SharedPackage(TEXT("SM_DinkBackdrop"));
 			const TCHAR* BackdropMaterial = TEXT("/Game/Dink/Materials/Environment/MI_Env_Terrain_Backdrop");
 			const bool bMaterial = FPackageName::DoesPackageExist(BackdropMaterial);
-			const FString Hash = HashStrings({TEXT("backdrop/3"), bMaterial ? TEXT("env") : TEXT("none")});
+			const FString Hash = HashStrings({TEXT("backdrop/4"), bMaterial ? TEXT("env") : TEXT("none"), bEnvWater ? TEXT("sea") : TEXT("land")});
 			if (IsUpToDate(Pkg, Hash))
 			{
 				MarkUnchanged(Pkg, Hash);
@@ -662,6 +706,9 @@ namespace DinkGreybox
 			{
 				const float RingsM[] = {0, 150, 350, 550, 700, 820, 940, 1060, 1200, 1380, 1600, 1900, 2300, 2800, 3400, 4100};
 				const int32 Rows = UE_ARRAY_COUNT(RingsM), Cols = 256;
+				// Outside the playable grid the sea continues to the foot of the hills.
+				// This is below the deepest sea bed, with no collision or shore mask.
+				constexpr int32 SeaRings = 2;
 				auto Fbm = [](float Theta, float Phase)
 				{
 					const int32 K[] = {3, 5, 8, 13, 21, 34};
@@ -684,11 +731,18 @@ namespace DinkGreybox
 						const float Near = FMath::Exp(-FMath::Square((Rm - 1060.f) / 330.f)) * 48.f * (0.25f + 0.75f * Fbm(Theta, 0.6f));
 						const float Far = FMath::SmoothStep(1700.f, 3000.f, Rm) * 210.f * (0.35f + 0.65f * Fbm(Theta + 0.4f, 2.1f))
 							+ FMath::SmoothStep(2300.f, 2900.f, Rm) * 7.f * FMath::Sin(Theta * 173.f) * FMath::Sin(Theta * 97.f + 1.f);
-						Points.Add(FVector3f(FMath::Cos(Theta) * Rm * 100.f, FMath::Sin(Theta) * Rm * 100.f, FMath::Max(Near + Far, 0.f) * 100.f));
+						Points.Add(FVector3f(FMath::Cos(Theta) * Rm * 100.f, FMath::Sin(Theta) * Rm * 100.f, R <= SeaRings ? 0.f : FMath::Max(Near + Far, 0.f) * 100.f));
 					}
 				FMeshWriter Writer;
-				Writer.SmoothGrid(TEXT("Backdrop"), Points, Rows, Cols, true);
 				TMap<FName, UMaterialInterface*> Mats;
+				const TConstArrayView<FVector3f> Grid(Points);
+				const int32 Coast = bEnvWater ? SeaRings : 0;
+				if (Coast)
+				{
+					Writer.SmoothGrid(TEXT("Sea"), Grid.Left((Coast + 1) * Cols), Coast + 1, Cols, true);
+					Mats.Add(TEXT("Sea"), LoadObject<UMaterialInterface>(nullptr, EnvWaterFlat));
+				}
+				Writer.SmoothGrid(TEXT("Backdrop"), Grid.RightChop(Coast * Cols), Rows - Coast, Cols, true);
 				Mats.Add(TEXT("Backdrop"), bMaterial ? LoadObject<UMaterialInterface>(nullptr, *(FString(BackdropMaterial) + TEXT(".MI_Env_Terrain_Backdrop"))) : nullptr);
 				bool bExisted = false;
 				MarkBuilt(CommitMesh(Pkg, Writer, Mats, false, bExisted), Pkg, Hash, bExisted);
@@ -819,7 +873,7 @@ namespace DinkGreybox
 		const FString MaskPkg = Folder / (TEXT("T_GroundMask_") + Sid);
 		if (Terrain)
 		{
-			const FString MaskHash = HashStrings({TEXT("ground-mask/2"), Screen.GroundMaskHash});
+			const FString MaskHash = HashStrings({Screen.bIndoor ? TEXT("ground-mask/2") : TEXT("ground-mask/3"), Screen.GroundMaskHash});
 			if (IsUpToDate(MaskPkg, MaskHash)) MarkUnchanged(MaskPkg, MaskHash);
 			else
 			{
@@ -828,6 +882,9 @@ namespace DinkGreybox
 				if (!T) return false;
 				T->PreEditChange(nullptr);
 				T->SRGB = false;
+				// The two sides of a join use different channel orders. Independent
+				// block compression can change equal edge samples (and the waterline).
+				T->CompressionNone = !Screen.bIndoor;
 				T->CompressionSettings = TC_Masks;
 				T->MipGenSettings = TMGS_NoMipmaps;
 				T->Filter = TF_Bilinear;
@@ -838,7 +895,7 @@ namespace DinkGreybox
 		FString LayerKey;
 		for (const FDinkBundleGroundLayer& L : Screen.GroundLayers)
 			LayerKey += FString::Printf(TEXT("%s:%.3f:%.3f:%.3f:%.3f:%.1f:%.1f;"), *L.Name, L.TileCm, L.NormalStrength, L.Backlight, L.Emissive, L.Structured, L.Drift);
-		const FString MiHash = Terrain ? HashStrings({TEXT("ground-mi-terrain/4"), MaskPkg, Screen.GroundMaskHash, LayerKey})
+		const FString MiHash = Terrain ? HashStrings({Screen.bIndoor ? TEXT("ground-mi-terrain/4") : TEXT("ground-mi-terrain/5"), MaskPkg, Screen.GroundMaskHash, LayerKey})
 			: HashStrings({TEXT("ground-mi"), TexPkg});
 		if (IsUpToDate(MiPkg, MiHash))
 		{
@@ -849,6 +906,12 @@ namespace DinkGreybox
 			bool bExisted = false;
 			UMaterialInstanceConstant* MI = BuildMaterialInstance(MiPkg, Terrain, bExisted);
 			MI->SetTextureParameterValueEditorOnly(FMaterialParameterInfo(TEXT("LayerMask")), Cast<UTexture>(LoadGenerated(MaskPkg)));
+			if (!Screen.bIndoor)
+			{
+				// Let the scanned heights break the outline without cutting a hard
+				// boundary through the middle of a two-texel transition.
+				MI->SetScalarParameterValueEditorOnly(FMaterialParameterInfo(TEXT("HeightBlendDepth")), .27f);
+			}
 			// the mask's RGB weigh layers A, B and C; a fourth layer D takes what they leave (M_Env_Terrain)
 			const TCHAR* Suffix[] = {TEXT("A"), TEXT("B"), TEXT("C"), TEXT("D")};
 			for (int32 I = 0; I < LayerTextures.Num() && I < 4; ++I)

@@ -8,6 +8,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Misc/App.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "ProceduralMeshComponent.h"
@@ -340,9 +341,7 @@ private:
 			Settle, Flat.Walk.Num(), *Runs[0].Walk[0].ToString(), *Hill.Walk[0].ToString(), *Flat.Walk[0].ToString()));
 		float MaxGround = 0.f;
 		for (const float G : Hill.Ground) MaxGround = FMath::Max(MaxGround, FMath::Abs(G));
-		// The editor's PIE frame step is not bit-deterministic (two FLAT runs from the same start already differ by float
-		// noise; the probe's fixed 60 Hz step is, and it is the bit-exact proof). So: the hill run may differ from the flat
-		// run by no more than two flat runs differ from each other, plus 1 mm; the capsule's height is the flat floor's.
+		// Allow only the settling noise measured by the two flat passes plus 1 mm.
 		auto MaxWalk = [](const DinkLandformsTest::FRun& A, const DinkLandformsTest::FRun& B)
 		{
 			double M = 0.0;
@@ -390,9 +389,20 @@ bool FDinkLandformsScriptedMoveTest::RunTest(const FString&)
 	// and frame count; only the drawn body rises.
 	const FString File = FPackageName::LongPackageNameToFilename(TEXT("/Game/Dink/_Generated/Maps/L_Greybox_Stonebrook"), FPackageName::GetMapPackageExtension());
 	if (!TestNotNull(TEXT("real map loads"), UEditorLoadingAndSavingUtils::LoadMap(File))) return false;
+	// Compare the same duration of input on every pass. At real-time editor speed a single
+	// slow frame can add centimetres to one walk even when the collision is identical.
+	const bool bWasFixed = FApp::UseFixedTimeStep();
+	const double PreviousDelta = FApp::GetFixedDeltaTime();
+	FApp::SetFixedDeltaTime(1.0 / 60.0);
+	FApp::SetUseFixedTimeStep(true);
 	AddCommand(new FStartPIECommand(false));
 	AddCommand(new FDinkLandformsMovePIE(this));
 	AddCommand(new FEndPlayMapCommand());
+	AddCommand(new FDelayedFunctionLatentCommand([bWasFixed, PreviousDelta]()
+	{
+		FApp::SetFixedDeltaTime(PreviousDelta);
+		FApp::SetUseFixedTimeStep(bWasFixed);
+	}, 0.f));
 	return true;
 }
 

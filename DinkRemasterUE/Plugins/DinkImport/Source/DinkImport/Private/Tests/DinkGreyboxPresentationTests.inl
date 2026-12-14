@@ -66,3 +66,75 @@ bool FDinkGreyboxPresentationSplitTest::RunTest(const FString&)
         TestFalse(TEXT("debug pruning cannot delete physical/normal assets"),ShouldPruneUnusedDebugMesh(TEXT("/Game/Dink/_Generated/Screens/SCR_003/SM_SCR_003_")+Suffix,&Empty));
     return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkBackdropFanTest, "Dink.Import.Greybox.BackdropFan",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FDinkBackdropFanTest::RunTest(const FString&)
+{
+    for (const float Sign : {1.f, -1.f})
+    {
+        // The centre row collapses to one point. The previous fan vanished from above
+        // on the whole inner 150 m of the backdrop, exposing the sky off SCR_640.
+        TArray<FVector3f> Points;
+        for (const float Radius : {0.f, 15000.f, 35000.f})
+            for (int32 K = 0; K < 16; ++K)
+            {
+                const float Angle = K * Sign * UE_TWO_PI / 16;
+                Points.Emplace(Radius * FMath::Cos(Angle), Radius * FMath::Sin(Angle), 0.f);
+            }
+        DinkGreybox::FMeshWriter Writer;
+        Writer.SmoothGrid(TEXT("Sea"), Points, 3, 16, true);
+        TestEqual(TEXT("one fan triangle and one quad per sector"), Writer.Triangles, 48);
+        for (const FTriangleID ID : Writer.Desc.Triangles().GetElementIDs())
+        {
+            const auto Vertices = Writer.Desc.GetTriangleVertices(ID);
+            const FVector3f A = Writer.Positions[Vertices[0]];
+            const FVector3f B = Writer.Positions[Vertices[1]];
+            const FVector3f C = Writer.Positions[Vertices[2]];
+            if (FVector3f::CrossProduct(B - A, C - A).Z >= 0.f)
+            {
+                AddError(TEXT("back-facing or collapsed ocean triangle"));
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkWildPlantsTest, "Dink.Import.Greybox.WildPlants",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FDinkWildPlantsTest::RunTest(const FString&)
+{
+    for (const FName Name : {FName(TEXT("SM_DinkCattails")), FName(TEXT("SM_DinkLupines")), FName(TEXT("SM_DinkBracken"))})
+    {
+        DinkGreybox::FMeshWriter Writer;
+        DinkGreybox::FWildPlant(Writer, 8137).Grow(Name);
+        FBox3f Bounds(ForceInit);
+        for (const FVertexID ID : Writer.Desc.Vertices().GetElementIDs())
+            Bounds += Writer.Positions[ID];
+        TestTrue(TEXT("plant rooted just below the ground"), Bounds.Min.Z < 0.f && Bounds.Min.Z >= -5.f);
+        TestTrue(TEXT("low foliage stays below eye height"), Bounds.Max.Z > 30.f && Bounds.Max.Z < 150.f);
+        TestTrue(TEXT("one material and bounded geometry"), Writer.GroupOrder.Num() == 1 && Writer.Triangles <= 1200);
+        const auto Colors = Writer.Attributes.GetVertexInstanceColors();
+        for (const FVertexInstanceID ID : Writer.Desc.VertexInstances().GetElementIDs())
+        {
+            const FVector4f Color = Colors[ID];
+            if (Color.ContainsNaN() || Color.X <= 0.f || Color.Y <= 0.f || Color.Z <= 0.f || Color.W != 1.f)
+            {
+                AddError(Name.ToString() + TEXT(" has missing or invalid vertex colour"));
+                return false;
+            }
+        }
+        for (const FTriangleID ID : Writer.Desc.Triangles().GetElementIDs())
+        {
+            const auto Vertices = Writer.Desc.GetTriangleVertices(ID);
+            const FVector3f A = Writer.Positions[Vertices[0]], B = Writer.Positions[Vertices[1]], C = Writer.Positions[Vertices[2]];
+            if (FVector3f::CrossProduct(B - A, C - A).IsNearlyZero() || A.ContainsNaN() || B.ContainsNaN() || C.ContainsNaN())
+            {
+                AddError(Name.ToString() + TEXT(" has a collapsed or invalid triangle"));
+                return false;
+            }
+        }
+    }
+    return true;
+}

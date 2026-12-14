@@ -27,7 +27,7 @@
       "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_02.SM_Veg_Flowers_02"
     ],
     "density_per_m2": 12.0,
-    "accent_density_per_m2": 0.3,
+    "accent_density_per_m2": 0.48,
     "min_cover": 0.5,
     "scale_min": 0.7,
     "scale_max": 1.0,
@@ -293,7 +293,7 @@
     }
   ],
   "forest": {
-    "note": "Trees on the unwalkable forest-canopy tiles (the 1997 tiles paint a closed pine forest there; the terrain layer under it is leaf litter). The world export lists the points per screen in ground_classes.json `trees` (map x, map y, 1 on the forest's edge), never on ground a player can reach. Visual only, no collision; dink.Forest 0 turns it off. meshes: one per point, by a stable hash; interior_fill: share of the points behind the edge rows that carry a tree (nobody at the play camera sees past the edge rows); understory_meshes: at the feet of the edge trees (understory_share of them).",
+    "note": "Trees on the unwalkable forest-canopy tiles (the 1997 tiles paint a closed pine forest there; the terrain layer under it is leaf litter). The world export lists the points per screen in ground_classes.json `trees` (map x, map y, 1 on the forest's edge), never on ground a player can reach. Visual only, no collision; dink.Forest 0 turns it off. meshes: one per point, by a stable hash; interior_fill: share of the points behind the edge rows that carry a tree (nobody at the play camera sees past the edge rows); understory_meshes: at the feet of the edge trees (understory_share of them). The woodland mask in layer_cover.json places low ferns, herbs, fungi and litter on forest soil. floor_density_per_m2 sets the candidate density before thinning.",
     "meshes": [
       "/Game/Dink/Photoreal/Vegetation/SM_Veg_Pine_Large_01.SM_Veg_Pine_Large_01",
       "/Game/Dink/Photoreal/Vegetation/SM_Veg_Pine_Medium_01.SM_Veg_Pine_Medium_01",
@@ -306,6 +306,23 @@
       "/Game/Dink/Photoreal/Vegetation/SM_Veg_Fern_02.SM_Veg_Fern_02",
       "/Game/Dink/Photoreal/Vegetation/SM_Veg_Bush_Small_01.SM_Veg_Bush_Small_01"
     ],
+    "ferns": [
+      "/Game/Dink/Photoreal/Vegetation/SM_Veg_Fern_01.SM_Veg_Fern_01",
+      "/Game/Dink/Photoreal/Vegetation/SM_Veg_Fern_02.SM_Veg_Fern_02"
+    ],
+    "herbs": [
+      "/Game/Dink/Photoreal/Vegetation/SM_Veg_Weed_Small_01.SM_Veg_Weed_Small_01",
+      "/Game/Dink/Photoreal/Vegetation/SM_Veg_Weed_Small_02.SM_Veg_Weed_Small_02"
+    ],
+    "mushrooms": [
+      "/Game/Dink/Photoreal/Vegetation/SM_Veg_Mushroom_01.SM_Veg_Mushroom_01",
+      "/Game/Dink/Photoreal/Vegetation/SM_Veg_Mushroom_02.SM_Veg_Mushroom_02"
+    ],
+    "litter": [
+      "/Game/Dink/Photoreal/Vegetation/SM_Veg_TwigCluster_01.SM_Veg_TwigCluster_01",
+      "/Game/Dink/Photoreal/Vegetation/SM_Veg_FallenBranch_Forked_01.SM_Veg_FallenBranch_Forked_01"
+    ],
+    "floor_density_per_m2": 1.75,
     "interior_fill": 0.55,
     "scale_min": 0.85,
     "scale_max": 1.2,

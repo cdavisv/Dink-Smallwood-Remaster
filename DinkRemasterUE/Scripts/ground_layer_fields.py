@@ -492,3 +492,141 @@ def edge_aligned_own(weights: dict) -> dict:
     """The same edge-aligned sampling for a screen that is not smoothed (indoor floors): its own cells, edges
     repeated, so every mask follows one convention."""
     return {k: edge_aligned(np.pad(np.asarray(v, dtype=np.float64), 1, mode="edge"), 1) for k, v in weights.items()}
+
+
+def _quantize(weights, budget=255):
+    """Largest remainder in material name order, including the implicit fourth layer."""
+    total = sum(weights.values())
+    target = {k: v * budget // total for k, v in weights.items()}
+    order = sorted(weights, key=lambda k: (-(weights[k] * budget % total), k))
+    for k in order[:budget - sum(target.values())]:
+        target[k] += 1
+    return target
+
+
+def share_mask_borders(masks: dict, layers: dict, neighbours: dict, *, bed=None, meadow=None, align_shore=False) -> int:
+    """Join coincident mask edges, including three- and four-way corners.
+
+    Representable pairs keep both winners within three counts. For incompatible palettes
+    the exporter supplies its meadow material. Carry the shared ground through the join
+    and fade out the missing material on its own side within half a tile. No layer is
+    evicted and the shore-distance channel is never used as a material weight.
+    """
+    ramps = {}
+
+    def read(n, y, x):
+        r, g, b = map(int, masks[n][y, x, :3])
+        return dict(zip(layers[n], (r, g, b, max(0, 255 - r - g - b))))
+
+    def write(n, y, x, target):
+        for i, k in enumerate(layers[n][:3]):
+            masks[n][y, x, i] = target.get(k, 0)
+
+    def transition(points, samples, winners, common):
+        # A wet/dry sand join stays sand. A cliff meets snow on exposed rock. If
+        # neither winner is shared, favour local natural ground over extending a road.
+        available = common.intersection(winners)
+        if not available:
+            available = common.intersection((meadow, "CliffRock", "ForestFloor", "DrySand", "RockyGrass"))
+        if not available:
+            return 0
+        weights = {k: sum(a[k] for a in samples) for k in available}
+        if not sum(weights.values()):
+            weights = {meadow if meadow in available else min(available): 1}
+        target = _quantize(weights)
+        for (n, y, x), winner in zip(points, winners):
+            write(n, y, x, target)
+            if winner in common:
+                continue
+            h, w = masks[n].shape[:2]
+            dy, dx = int(y == 0) - int(y == h - 1), int(x == 0) - int(x == w - 1)
+            if dx and dy:  # adjacent segments handle the interior at a corner
+                continue
+            ox, oy = screen_origin_px(n)
+            gx, gy = ox + x * SCREEN_W_PX / (w - 1), oy + y * SCREEN_H_PX / (h - 1)
+            noise = value_noise(np.float64(gx), np.float64(gy), 32., 97)
+            width = 2.65 + 1.3 * noise
+            for depth in range(1, math.ceil(width)):
+                row, col = y + dy * depth, x + dx * depth
+                if not (0 < row < h - 1 and 0 < col < w - 1):
+                    break
+                original = read(n, row, col)
+                if max(original, key=original.get) != winner:
+                    break  # respect a path or another terrain feature crossing the band
+                t = 1. - depth / width
+                amount = round(255 * t * t * (3. - 2. * t))
+                key = n, row, col
+                if amount > ramps.get(key, (0,))[0]:
+                    ramps[key] = amount, target
+        return 1
+
+    def match(points):
+        if align_shore:
+            # The local walkability pass can retract water on just one side. Share
+            # the distance used for foam and wetness, never the wet/dry decision.
+            shore = [int(masks[n][y, x, 3]) for n, y, x in points]
+            if max(shore) - min(shore) > 1:
+                crosses = min(shore) < 128 <= max(shore)
+                mean = (sum(shore) + len(shore) // 2) // len(shore)
+                for (n, y, x), value in zip(points, shore):
+                    masks[n][y, x, 3] = (127 if value < 128 else 128) if crosses else mean
+        samples = [read(*point) for point in points]
+        # Ignore quantisation noise. Most paired texels already agree exactly.
+        if all(a == samples[0] for a in samples[1:]):
+            return 0
+        keys = set.union(*(set(a) for a in samples))
+        if all(max(a.get(k, 0) for a in samples) - min(a.get(k, 0) for a in samples) <= 3 for k in keys):
+            return 0
+        common = set.intersection(*(set(a) for a in samples))
+        winners = [max(a, key=a.get) for a in samples]
+        missing = set(winners) - common
+        if missing:
+            # Where possible give the shared water bed or meadow a spare channel.
+            # Do this only for layers already present at this join.
+            for extra in (bed, meadow):
+                if extra not in missing or any(len(a) >= 4 and extra not in a for a in samples):
+                    continue
+                for (n, _, _), sample in zip(points, samples):
+                    if extra not in sample:
+                        layers[n].append(extra)
+                        sample[extra] = 0
+                common.add(extra)
+            if not common.issuperset(winners):
+                return transition(points, samples, winners, common) if meadow else 0
+        weights = {k: sum(a[k] for a in samples) for k in common}
+        peak = max(weights.values())
+        for k in winners:
+            weights[k] = peak
+        target = _quantize(weights, 252)
+        for (n, y, x), winner in zip(points, winners):
+            for i, k in enumerate(layers[n][:3]):
+                masks[n][y, x, i] = target.get(k, 0) + (3 if k == winner else 0)
+        return 1
+
+    changed = 0
+    corners = {}
+    for n in sorted(masks):
+        h, w = masks[n].shape[:2]
+        for east in (True, False):
+            other = neighbours[n].get((1, 0) if east else (0, 1))
+            if other not in masks:
+                continue
+            length = h if east else w
+            for i in range(length):
+                a, b = ((n, i, w - 1), (other, i, 0)) if east else ((n, h - 1, i), (other, 0, i))
+                if 0 < i < length - 1:
+                    changed += match((a, b))
+                else:
+                    # Join all two, three or four samples at this corner before touching any of them.
+                    group = corners.get(a, {a}) | corners.get(b, {b})
+                    for key in group:
+                        corners[key] = group
+    for key, group in corners.items():
+        if key == min(group):
+            changed += match(sorted(group))
+    # A texel near two edges is blended just once, from the original interior.
+    for point, (amount, target) in ramps.items():
+        original = read(*point)
+        mixed = {k: (255 - amount) * v + amount * target.get(k, 0) for k, v in original.items()}
+        write(*point, _quantize(mixed))
+    return changed
