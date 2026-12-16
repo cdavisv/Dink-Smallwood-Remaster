@@ -115,3 +115,50 @@ Two separate 22-second `dink.Motion.Trace` runs on screen 438 used starting conf
 The elbow value is negative when the elbow rises above the shoulder. The moving recovery keeps more of the run, with higher wrist speeds than the previous subdued swing. The same test route does not cover every obstacle, slope or item combination.
 
 Run `Scripts/test.sh 'Dink.Animation+Dink.Physics+Dink.Movement+Dink.Art.HeroBow+Dink.Art.HeroWeapon+Dink.Art.PlayerAction'` after building the editor and importing the game maps. The bearing test checks opposite arm and leg timing, shoulder clearance, jump height, wrist speed, walk and run catch timing, and the return to a free swing.
+
+## Stopping, changing direction and low camera angles
+
+The previous walk inherited the scripted run limit after an idle. On the first press the player could speed past a walk, then slow down without changing input. The new speed limit eases down from the speed Dink has reached. The walking and running poses and foot reach blend over time. The step clock still uses speed and the authored stride lengths. Using the previous pose’s shorter step to advance the clock added extra phase during a change up to a run.
+
+When Dink turns at speed his hips briefly trail his shoulders. The turn slows as he nears the new heading. Releasing the movement key lets his knees absorb the stop. If he stops as he lands, the stronger of braking and landing determines the knee bend. The rig test measured 3.29 cm of requested braking dip at 30, 60 and 120 Hz.
+
+A downward trace checks for a walkable surface under the capsule during a running jump. The pose starts to reach for the next footfall in the final 140 ms when the ground is close. The time remaining and current step phase select the contact pose. A long fall without a floor keeps the falling animation. This leaves jump height, gravity, collision and the scripted movement rate unchanged.
+
+### Low camera angles
+
+The spring arm can pass under the visible terrain where the ground mesh has no collision. The outdoor camera samples the height field along the centre and sides of the orbit path before the existing wall and doorway checks. It raises the view immediately for a bank and eases it back once clear. A separate indoor bound uses the room floor height. Input can still turn away from the limit without unwinding a large hidden pitch.
+
+Run `Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/low_orbit_and_stride.txt"` in a built project with the imported world. The script uses the mouse wheel to set the zoom limits and directional keys to drive Dink. It saves seven camera views and a 14-second motion trace in `Saved/LowOrbit`. Check the actual eye position and distance in the camera probe log. The control pitch records the requested angle.
+
+### Packaged comparison against 51b46a4d1
+
+Two Linux Development runs used the same input route with the starting build of the hero. The first walk peaked at 364 cm/s in the baseline and 170 cm/s after the fix. In both runs the subsequent sprint reached 694 cm/s. The motion traces have different frame counts, so the comparison uses the requested actions and camera positions. Individual strides in the images can be at different phases.
+
+| Camera case | Old eye Z | Revised eye Z | Old pivot distance | Revised pivot distance |
+| --- | ---: | ---: | ---: | ---: |
+| Level field, normal pitch | 98 cm | 98 cm | 400 cm | 400 cm |
+| Field, lowest view at far zoom | 12 cm | 58 cm | 100 cm | 650 cm |
+| Field, lowest view at near zoom | 12 cm | 59 cm | 100 cm | 180 cm |
+| Hill, screen 735 | −288 cm | 88 cm | 650 cm | 650 cm |
+| Cottage, screen 1 | 12 cm | 84 cm | 197 cm | 323 cm |
+| Forest, screen 312 | −267 cm | 208 cm | 650 cm | 650 cm |
+
+Eye Z is measured from map zero. The camera stayed above the visible ground in both of the previously failing outdoor views. These samples cover four screens. Foliage can still cross the view, particularly at low angles.
+
+All 62 checks in `Scripts/test.sh 'Dink.Animation+Dink.Physics+Dink.Movement+Dink.Art.HeroBow+Dink.Art.PlayerAction+Dink.Art.HeroWeapon+Dink.Art.Camera+Dink.Art.OutdoorCamera+Dink.Art.InteriorCamera'` passed without warnings.
+
+## Speech and listening
+
+The opening conversation uses the existing lines `s1-h1-m.main.008`, `.009` and `.010`. Their recordings last 2.24, 1.52 and 1.60 seconds. Dink's reply has two clear peaks with a pause between them. He turns his head toward a nearby speaker when standing still. His existing eyelid and physique controls remain independent of the mouth.
+
+The cue builder measures the speech spectrum at 40 Hz. The first channel controls jaw opening. The second moves between rounded and spread lips. This approximates articulation from the audio. It does not identify phonemes. Each recording starts its animation when its audio component starts. The same tracker handles skips, replacement lines and dialogue that outlasts its subtitle. Opening the inventory pauses the face along with the voice. Without an audio device the text clock supplies the preview time.
+
+Of the 2,088 published voice entries, 1,971 dialogue takes have motion curves. The other 117 are object and narration entries. Screen-positioned dialogue has no speaker body, so it cannot animate a face. Four scripted reactions have no recording and use a short breath if attached to a character.
+
+The imported meshes use `Speech_Open`, `Speech_Round` and `Speech_Wide`. The open pose uses the normals at the lip fold to distinguish overlapping upper and lower lips. Changes are confined to skin sections. Nineteen human meshes have speech poses. Milder and the soldier share a distant fourth detail level without enough vertices for a mouth. Their first three levels retain the poses. A fully helmeted knight can nod but has no exposed mouth.
+
+### Reproducing the check
+
+Run `Scripts/test.sh 'Dink.Animation+Dink.Audio+Dink.Narrative.Presentation+Dink.Art.PlayerAction+Dink.Art.HeroWeapon+Dink.Art.HeroBow'` after the editor build. The 42 checks passed with no warnings, including the per-mesh targets, sampled curves, silent pause, dialogue turnover and voice pause checks.
+
+Run `Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/speech.txt"` in the imported project for close-ups. Check `Saved/SpeechReview` and the `DINK SPEECH` entries in the capture log. The review camera and slow motion are confined to this script. The preview video pairs sampled Unreal frames with the corresponding game recordings and shortens the waits between lines.

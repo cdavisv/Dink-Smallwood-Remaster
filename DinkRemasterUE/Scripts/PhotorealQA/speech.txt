@@ -1,0 +1,53 @@
+dink.Speech.Trace 1
+t.MaxFPS 60
+dink.TimeDilation .25
+wait 1.2
+dink.CalAnchorNpc
+dink.CalCam 98 14 149 9 0 143 34 1
+wait 1.1
+shot <PROJECT>/Saved/SpeechReview/mother_01.png
+shot <PROJECT>/Saved/SpeechReview/mother_02.png
+shot <PROJECT>/Saved/SpeechReview/mother_03.png
+shot <PROJECT>/Saved/SpeechReview/mother_04.png
+shot <PROJECT>/Saved/SpeechReview/mother_05.png
+shot <PROJECT>/Saved/SpeechReview/mother_06.png
+shot <PROJECT>/Saved/SpeechReview/mother_07.png
+shot <PROJECT>/Saved/SpeechReview/mother_08.png
+shot <PROJECT>/Saved/SpeechReview/mother_09.png
+shot <PROJECT>/Saved/SpeechReview/mother_10.png
+shot <PROJECT>/Saved/SpeechReview/mother_11.png
+shot <PROJECT>/Saved/SpeechReview/mother_12.png
+shot <PROJECT>/Saved/SpeechReview/mother_13.png
+shot <PROJECT>/Saved/SpeechReview/mother_14.png
+shot <PROJECT>/Saved/SpeechReview/mother_15.png
+shot <PROJECT>/Saved/SpeechReview/mother_16.png
+shot <PROJECT>/Saved/SpeechReview/mother_17.png
+shot <PROJECT>/Saved/SpeechReview/mother_18.png
+shot <PROJECT>/Saved/SpeechReview/mother_19.png
+shot <PROJECT>/Saved/SpeechReview/mother_20.png
+shot <PROJECT>/Saved/SpeechReview/mother_21.png
+shot <PROJECT>/Saved/SpeechReview/mother_22.png
+dink.CalAnchor
+dink.CalCam -102 -20 159 -9 -3 154 34 1
+shot <PROJECT>/Saved/SpeechReview/reply_01.png
+shot <PROJECT>/Saved/SpeechReview/reply_02.png
+shot <PROJECT>/Saved/SpeechReview/reply_03.png
+shot <PROJECT>/Saved/SpeechReview/reply_04.png
+shot <PROJECT>/Saved/SpeechReview/reply_05.png
+shot <PROJECT>/Saved/SpeechReview/reply_06.png
+shot <PROJECT>/Saved/SpeechReview/reply_07.png
+shot <PROJECT>/Saved/SpeechReview/reply_08.png
+shot <PROJECT>/Saved/SpeechReview/reply_09.png
+shot <PROJECT>/Saved/SpeechReview/reply_10.png
+shot <PROJECT>/Saved/SpeechReview/reply_11.png
+shot <PROJECT>/Saved/SpeechReview/reply_12.png
+shot <PROJECT>/Saved/SpeechReview/reply_13.png
+shot <PROJECT>/Saved/SpeechReview/reply_14.png
+shot <PROJECT>/Saved/SpeechReview/reply_15.png
+shot <PROJECT>/Saved/SpeechReview/reply_16.png
+shot <PROJECT>/Saved/SpeechReview/reply_17.png
+shot <PROJECT>/Saved/SpeechReview/reply_18.png
+dink.TimeDilation 1
+dink.CalCam off
+wait 4
+quit

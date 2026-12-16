@@ -1,0 +1,106 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.ScreenScripts 0
+dink.Goto 438 300 200
+wait 2
+t.MaxFPS 60
+dink.HeroConfidence 0
+dink.CameraDistance 400
+dink.View -110 0
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/LowOrbit/level.png
+dink.CameraDistance 400
+dink.View -110 20
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/LowOrbit/low.png
+Input.+key MouseWheelAxis -1
+wait .42
+Input.-key MouseWheelAxis
+dink.CameraDistance 650
+dink.View -110 60
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/LowOrbit/under.png
+Input.+key MouseWheelAxis 1
+wait .42
+Input.-key MouseWheelAxis
+dink.CameraDistance 180
+dink.View -110 60
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/LowOrbit/close.png
+dink.Goto 735
+wait 1
+Input.+key MouseWheelAxis -1
+wait .42
+Input.-key MouseWheelAxis
+dink.CameraDistance 650
+dink.View 85 40
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/LowOrbit/hill.png
+dink.Goto 1
+wait 1
+dink.CameraDistance 320
+dink.View 140 45
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/LowOrbit/interior.png
+dink.Goto 312
+wait 1
+dink.CameraDistance 650
+dink.View 90 55
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/LowOrbit/forest.png
+dink.Goto 438 300 200
+wait 1
+Input.+key MouseWheelAxis 1
+wait .45
+Input.-key MouseWheelAxis
+Input.+key MouseWheelAxis -0.1
+wait 1
+Input.-key MouseWheelAxis
+dink.CameraDistance 340
+dink.View -90 -8
+wait 1.5
+dink.Motion.Trace 14 <PROJECT>/Saved/LowOrbit/gaits.csv 200
+wait .4
+dink.Hero.Gait 1
+Input.+key D 1
+wait 1.2
+dink.Hero.Gait 2
+wait 1.2
+dink.Hero.Gait 1
+wait .85
+dink.Hero.Gait 2
+wait 1
+Input.-key D
+wait 1
+Input.+key A 1
+wait 1.1
+Input.-key A
+Input.+key D 1
+wait .95
+Input.-key D
+Input.+key S 1
+wait .56
+Input.-key S
+wait .8
+Input.+key A 1
+wait .92
+dink.Hero.Mannerism jumpclean
+wait .75
+Input.-key A
+wait 1.2
+dink.Hero.Mannerism jumpclean
+wait 2.2
+dink.Hero.Gait 0
+quit

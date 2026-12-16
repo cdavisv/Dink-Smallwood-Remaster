@@ -61,6 +61,8 @@ public:
     void AddZoomInput(float Steps);
     float GetZoomOffset() const { return ZoomOffset; }
     float GetDesiredArmLength() const;
+    /** Highest upward look angle before the camera meets the rendered ground. */
+    double GetFloorPitchLimit() const { return FloorPitchLimit; }
     UPROPERTY(EditAnywhere, Category="Dink|Camera") float ZoomStep = 35.f;
     UPROPERTY(EditAnywhere, Category="Dink|Camera") float MinimumArmLength = 180.f;
     UPROPERTY(EditAnywhere, Category="Dink|Camera") float MaximumOutdoorArmLength = 650.f;
@@ -143,6 +145,7 @@ private:
     void RestoreCamera();
     void UpdateFraming(float DeltaTime);
     void UpdateOutdoorHeadroom();
+    double FloorPitchLimit = 90.;
     void UpdateInteriorClearance(float DeltaTime);
     void SetHeroHidden(bool bHidden);
     void ReleaseInteriorClearance();

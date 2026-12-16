@@ -1123,7 +1123,7 @@ def import_character(CHAR, HERO, folder):
             parent = hair_material(folder, 'M_' + mat_name[3:], tex, morph=has_shapes)
         else:
             parent = surface_material(folder, 'M_' + mat_name[3:], tex, skeletal=True, shading=kind, masked=masked, two_sided=masked,
-                                      profile=profile if kind == 'skin' else None, morph=has_shapes,
+                                      profile=profile if kind == 'skin' else None, morph=has_shapes or kind == 'skin',
                                       skirt=CHAR in SKIRTS and mat_name.endswith('_Outfit'))
         # NormalStrength 0.6 on skin (14 Nov 2026): at full strength the pore and crease relief, right in the Blender
         # renders, read as orange peel and goose flesh under the game's sun and window light
@@ -1211,6 +1211,8 @@ def import_character(CHAR, HERO, folder):
                 if shape not in got or len(got[shape]) != len(fbx) or min(got[shape]) <= 0:
                     raise RuntimeError(f'hero shape key {shape} did not import on every LOD: {got.get(shape)}')
             report['hero']['shape_keys'] = {shape: got[shape] for shape in wanted}
+        if CHAR != 'Knight' and not unreal.DinkCharacterArtLibrary.build_speech_shapes(mesh):
+            raise RuntimeError(f'Failed to build speech poses for {CHAR}')
         LIB.set_metadata_tag(mesh, 'DinkSource', key)
         report['hero']['bounds_size_cm'] = rig['bounds_size_cm']
     slots = list(mesh.get_editor_property('materials'))

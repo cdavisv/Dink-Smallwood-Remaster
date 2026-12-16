@@ -61,7 +61,7 @@ int32 FDinkAudioSelection::SpatialSpriteHandle(int32 Handle, bool bHasBoundActor
 const FDinkApprovedSound* FDinkAudioSelection::ResolveMusic(const FString& Raw) const { return Music.Find(Key(Raw)); }
 bool FDinkVoiceTable::Load(const FString& Filename)
 {
- Lines.Reset(); Volume = 1.f;
+ Lines.Reset(); UnvoicedDialogue.Reset(); Volume = 1.f;
  FString Text; TSharedPtr<FJsonObject> Root;
  if (!FFileHelper::LoadFileToString(Text, *Filename) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid()) return false;
  FString Schema; if (!Root->TryGetStringField(TEXT("schema"), Schema) || Schema != TEXT("dink-voice/1")) return false;
@@ -125,6 +125,7 @@ void UDinkAudioSubsystem::Initialize(FSubsystemCollectionBase& Collection)
  Selection.LoadMix(FPaths::ProjectContentDir() / TEXT("Dink/Data/Audio/mix.json"));
  if (Voices.Load(FPaths::ProjectContentDir() / TEXT("Dink/Data/Audio/voice.json"))) UE_LOG(LogDinkPlayback, Log, TEXT("Voice table: %d recorded lines, volume %.2f"), Voices.Lines.Num(), Voices.Volume);
  // Distance from Dink on the 1997 curve (FDinkAudioMix; the listener override is UDinkAudioLifeSubsystem's), made before any sound.
+ if (FApp::CanEverRender()) Voices.LoadSpeech(FPaths::ProjectContentDir() / TEXT("Dink/Data/Audio/speech.json"));
  EffectAttenuation = NewObject<USoundAttenuation>(this); FDinkAudioMix::Effect(EffectAttenuation->Attenuation);
  VoiceAttenuation = NewObject<USoundAttenuation>(this); FDinkAudioMix::Voice(VoiceAttenuation->Attenuation);
  PitchRandom.Initialize(int32(FPlatformTime::Cycles() & 0x7fffffff));
@@ -163,9 +164,11 @@ void UDinkAudioSubsystem::StopAll()
  Effects.Reset(); Ambient.Reset(); EffectSprites.Reset(); RepeatEffects.Reset(); OwnerlessRepeats.Reset();
  for (const auto& Pair : VoiceComponents) if (Pair.Value.IsValid()) Pair.Value->Stop();
  VoiceComponents.Reset(); VoiceTracker.Reset(); PendingVoices.Reset();
+ ResetSpeech();
 }
 void UDinkAudioSubsystem::StopVoice(int32 Text)
 {
+ SpeechStarts.Remove(Text);
  PendingVoices.RemoveAll([Text](const FDinkVoiceTracker::FVoice& P) { return P.Text == Text; });
  if (TWeakObjectPtr<UAudioComponent> Component; VoiceComponents.RemoveAndCopyValue(Text, Component) && Component.IsValid()) Component->FadeOut(.08f, 0.f);
 }
@@ -192,6 +195,12 @@ void UDinkAudioSubsystem::HookStory(UDinkStorySubsystem* Story)
 }
 void UDinkAudioSubsystem::HandleInventoryToggled(bool bOpen)
 {
+ if (bOpen != bVoicesPaused && GetWorld())
+ {
+  const double Now = GetWorld()->GetAudioTimeSeconds();
+  if (bOpen) SpeechPauseStart = Now;
+  else for (auto& Pair : SpeechStarts) Pair.Value += Now - SpeechPauseStart;
+ }
  bVoicesPaused = bOpen;
  for (const auto& Pair : VoiceComponents) if (Pair.Value.IsValid()) Pair.Value->SetPaused(bOpen);
 }
@@ -203,7 +212,7 @@ void UDinkAudioSubsystem::UpdateVoices(UDinkDirector* Director)
  HookStory(Story);
  for (auto It = VoiceComponents.CreateIterator(); It; ++It)
  {
-  if (!It.Value().IsValid() || !It.Value()->IsPlaying()) { VoiceTracker.Forget(It.Key()); It.RemoveCurrent(); }
+  if (!It.Value().IsValid() || !It.Value()->IsPlaying()) { SpeechStarts.Remove(It.Key()); VoiceTracker.Forget(It.Key()); It.RemoveCurrent(); }
  }
  const FDinkVoiceTracker::FChanges Changes = VoiceTracker.Update(Story->GetActiveTexts(), Story->GetNowMs(), Voices);
  for (const int32 Text : Changes.Stopped) StopVoice(Text);
@@ -245,6 +254,7 @@ void UDinkAudioSubsystem::SpawnVoice(const FDinkVoiceTracker::FVoice& V, USoundB
  if (!Component) { VoiceTracker.Forget(V.Text); return; }
  if (bVoicesPaused) Component->SetPaused(true);
  VoiceComponents.Add(V.Text, Component);
+ SpeechStarts.Add(V.Text, bVoicesPaused ? SpeechPauseStart : GetWorld()->GetAudioTimeSeconds());
  LastVoiceLine = V.LineId;
  UE_LOG(LogDinkPlayback, Log, TEXT("Playing voice %s speaker=%d text=%d %s"), *V.LineId, V.Owner, V.Text, Actor ? TEXT("positional") : TEXT("2d"));
 }
@@ -388,6 +398,7 @@ void UDinkAudioSubsystem::Tick(float DeltaTime)
  }
  if (CanPlay() && !bSuspended) UpdateVoices(Director);
  ApplyVoiceGains();
+ if (FApp::CanEverRender() && !bSuspended) UpdateSpeech(Director, DeltaTime);
  // Components destroyed elsewhere (level change, garbage collection) leave stale keys: prune them.
  for (auto It = RepeatEffects.CreateIterator(); It; ++It) if (!It.Key().ResolveObjectPtr()) It.RemoveCurrent();
  for (auto It = OwnerlessRepeats.CreateIterator(); It; ++It) if (!It.Key().ResolveObjectPtr()) It.RemoveCurrent();

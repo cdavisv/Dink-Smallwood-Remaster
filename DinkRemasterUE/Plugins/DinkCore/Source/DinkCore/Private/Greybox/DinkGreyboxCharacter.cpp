@@ -302,12 +302,27 @@ void ADinkGreyboxCharacter::UpdateGait(float DeltaSeconds)
 	Movement->MaxAcceleration = BaseAcceleration * Pace;
 	Movement->BrakingDecelerationWalking = BaseBraking * Pace;
 	// Without a person steering the speed is exactly what it always was; with one it eases.
-	Movement->MaxWalkSpeed = IsHumanSteering() || CVarHeroGait.GetValueOnGameThread() != 0
-		? FMath::FInterpConstantTo(Movement->MaxWalkSpeed, Target, DeltaSeconds, CVarHeroGaitChange.GetValueOnGameThread())
+	const bool Steering = IsHumanSteering();
+	const float Speed = Movement->Velocity.Size2D();
+	// After an idle the script speed is still set. Only ease down from speed Dink
+	// actually has, or the first walking step accelerates well past the walk.
+	const float From = FMath::Min(Movement->MaxWalkSpeed, FMath::Max(Target, Speed));
+	Movement->MaxWalkSpeed = Steering || CVarHeroGait.GetValueOnGameThread() != 0
+		? FMath::FInterpConstantTo(From, Target, DeltaSeconds, CVarHeroGaitChange.GetValueOnGameThread())
 		: Target;
-	// The original's Dink faces the key's direction on its frame; the pawn turns quickly under the player's keys, and at the
-	// old rate for everything else (the bot's routes and timings were measured with it).
-	Movement->RotationRate.Yaw = IsHumanSteering() ? FMath::Max(FedTurnRate, CVarHeroTurnRate.GetValueOnGameThread()) : FedTurnRate;
+
+	// Give the outside foot time to take the weight at speed. A reversal turns
+	// fastest as the old stride brakes, then eases onto the new heading. Combat
+	// still reads the intended facing immediately. Scripted travel keeps its rate.
+	Movement->RotationRate.Yaw = FedTurnRate;
+	if (Steering && bPlayerFacing)
+	{
+		const float Remaining = FMath::Abs(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw, PlayerFacing.Rotation().Yaw));
+		const float Run = FMath::SmoothStep(WalkSpeed, RunSpeed * Pace, Speed);
+		const float MaxYaw = FMath::Max(FedTurnRate, CVarHeroTurnRate.GetValueOnGameThread());
+		const float Turn = MaxYaw * FMath::Lerp(1.f, .56f, Run) * (Movement->IsFalling() ? .65f : 1.f);
+		Movement->RotationRate.Yaw = FMath::Min(Turn, FMath::Max(100.f, Remaining * 19.f));
+	}
 	// Something other than the player's keys moves him (the bot, a scripted move): the keys' direction is no longer his facing.
 	if (bPlayerFacing && !IsHumanSteering() && GetVelocity().Size2D() > 10.f) bPlayerFacing = false;
 }
@@ -550,7 +565,28 @@ void ADinkGreyboxCharacter::Tick(float DeltaSeconds)
 	{
 		Body->SetMotion(GetVelocity().Size2D(), !Grounded, HeroPhysicality.GetConfidence(),
 			HeroPhysicality.GetLean() * (1.f - .8f * WallLeanDamping));
-		if (!Grounded) Body->SetJumpVelocity(GetVelocity().Z, GetCharacterMovement()->JumpZVelocity);
+		if (!Grounded)
+		{
+			// Only prepare a contact pose when there is a walkable floor within
+			// the last fraction of a running jump. Never cycle on the way off a ledge.
+			const FVector Travel = GetVelocity();
+			float Touchdown = -1.f;
+			const UCharacterMovementComponent* Move = GetCharacterMovement();
+			if (Travel.Z < -75. && Travel.Size2D() > 100. && Body->GetActionName() == TEXT("Jump"))
+			{
+				const FVector Sole = Location - FVector(0, 0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+				FHitResult Floor;
+				const FCollisionQueryParams Params(SCENE_QUERY_STAT(DinkLanding), false, this);
+				if (GetWorld()->LineTraceSingleByChannel(Floor, Sole + FVector(0,0,4), Sole - FVector(0,0,45),
+					ECC_Pawn, Params) && Move->IsWalkable(Floor))
+				{
+					const double Drop = FMath::Max(0., Sole.Z - Floor.ImpactPoint.Z);
+					const double FinalSpeed = FMath::Sqrt(Travel.Z * Travel.Z + 2. * FMath::Abs(Move->GetGravityZ()) * Drop);
+					Touchdown = 2. * Drop / (FinalSpeed - Travel.Z);
+				}
+			}
+			Body->SetJumpVelocity(Travel.Z, Move->JumpZVelocity, Touchdown);
+		}
 		// With authored posture clips only the row's arm clearance is needed.
 		Body->SetMannerScale(1.f - .8f * WallLeanDamping);
 		if (UDinkArtSubsystem* Art = GetWorld()->GetSubsystem<UDinkArtSubsystem>())
@@ -730,6 +766,20 @@ void ADinkGreyboxCharacter::Look(const FInputActionValue& Value)
 {
 	const FVector2D Axis = Value.Get<FVector2D>();
 	AddControllerYawInput(Axis.X);
+	// Start a vertical look from the displayed limit. Otherwise a long drag under the
+	// ground leaves many degrees of invisible input to undo before the view responds.
+	if (Controller && !FMath::IsNearlyZero(Axis.Y) && !Controller->IsLookInputIgnored())
+	{
+		if (const auto* Camera = FindComponentByClass<UDinkInteriorCameraComponent>())
+		{
+			FRotator View = Controller->GetControlRotation().GetNormalized();
+			if (View.Pitch > Camera->GetFloorPitchLimit())
+			{
+				View.Pitch = Camera->GetFloorPitchLimit();
+				Controller->SetControlRotation(View);
+			}
+		}
+	}
 	AddControllerPitchInput(Axis.Y);
 }
 
