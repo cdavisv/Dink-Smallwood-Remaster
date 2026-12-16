@@ -1,5 +1,8 @@
 ## Scenery during travel (15 December 2026)
 
+- Keep the generated `Content/Dink/RuntimeHardnessV1` collision meshes with their matching world, including when restoring a local import. With December maps and November meshes, the package content check passed but Stonebrook screens 440 and 408 refused entry with `DinkHardnessFixedFloorFillV1 live oriented triangle mismatch expected=2 actual=2`. Check the scripted crossings after packaging. Preserve older files separately before regenerating.
+- The December 15 travel packages under `Saved/WarpDec15` predate the integration of speech animation. For a fresh build use `Scripts/build.sh` followed by `Scripts/package.sh "$PWD/Saved/IntegratedDec15"` and launch `Saved/IntegratedDec15/Linux/DinkRemaster.sh`. Check the opening conversation with `dink.Speech.Trace 1` and verify both SK_Mother_Photoreal and SK_Dink_Photoreal receive changing jaw and lip values.
+
 - Before launching with `-game`, check that `ImportData` and `Content/Dink/_Generated` match the current importer. `Scripts/build.sh` compiles code only. The November 12 world with December code let the player fall at startup. After refreshing the generated content, `Scripts/test.sh Dink.Movement.Goto` checked the capsule and mesh at the new-game position on SCR_001. The log reports both at 2.1 cm above the floor.
 
 See the [scripted walking measurements](Docs/Verification/Scenery_15Dec2026/README.md) for frame times, startup and memory costs, and the remaining collision work at village crossings.
