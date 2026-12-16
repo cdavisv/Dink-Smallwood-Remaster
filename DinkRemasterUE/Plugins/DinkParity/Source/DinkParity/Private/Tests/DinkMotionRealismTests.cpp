@@ -780,6 +780,54 @@ bool FDinkHeroBearingTest::RunTest(const FString&)
 			Rate, WalkDelay * 1000.f, RunDelay * 1000.f, Hop, Drop));
 		TestTrue(TEXT("hard contact absorbs more than a hop of equal duration"), Hop > 2.f && Hop < 2.5f && Drop > 7.f && Drop < 8.f);
 	}
+	// Put the same rig through a fast direction change, a hard stop and a
+	// running landing at different frame rates. No jump preparation over a void.
+	for (int32 Rate : {30, 60, 120})
+	{
+		const float Dt = 1.f / Rate;
+		Body->StopActions();
+		for (int32 K = 0; K < Rate; ++K) Step(Dt, 600.f, 1.f, false);
+		const float Run = Body->GetFrame().Manner.RunAlpha;
+		Step(Dt, 170.f, 1.f, false);
+		const float FirstWalk = Body->GetFrame().Manner.RunAlpha;
+		TestTrue(TEXT("a rapid downshift keeps part of the last stride"), FirstWalk > .4f && FirstWalk < Run);
+		for (int32 K = 0; K < Rate / 2; ++K) Step(Dt, 170.f, 1.f, false);
+		TestTrue(TEXT("a settled walk carries no run"), Body->GetFrame().Manner.RunAlpha < .001f);
+		for (int32 K = 0; K < Rate / 2; ++K) Step(Dt, 600.f, 1.f, false);
+		for (int32 K = 0; K < Rate / 6; ++K)
+		{
+			Mesh->AddWorldRotation(FRotator(0., 540. * Dt, 0.));
+			Step(Dt, 480.f, 1.f, false);
+		}
+		const auto& Turn = Body->GetFrame().Manner;
+		TestTrue(TEXT("the chest leads the hips through a corner"), Turn.Turn > 5.f && Turn.HipTrail > 5.f && Turn.HipTrail <= 13.f);
+		float Dip = 0.f;
+		for (int32 K = 0; K < Rate; ++K)
+		{
+			Step(Dt, 0.f, 1.f, false);
+			Dip = FMath::Max(Dip, Body->GetFrame().Legs.BrakeDip);
+		}
+		TestTrue(TEXT("knees cushion braking and settle"), Dip > 2.f && Dip <= 3.41f && Body->GetFrame().Legs.BrakeDip < .02f);
+		TestTrue(TEXT("standing unwinds the turn"), FMath::Abs(Body->GetFrame().Manner.Turn) < .01f && Body->GetFrame().Manner.HipTrail == 0.f);
+		Mesh->SetWorldRotation(FRotator::ZeroRotator);
+		for (int32 K = 0; K < Rate / 2; ++K) Step(Dt, 600.f, 1.f, false);
+		if (!TestTrue(TEXT("approaching a landing"), Body->PlayAction(TEXT("Jump"), true))) return false;
+		for (int32 K = 0; K <= Rate * 2 / 5; ++K)
+		{
+			const float LeftInAir = .4f - K * Dt;
+			Body->SetJumpVelocity(280.f - 1400.f * K * Dt, 280.f, LeftInAir < .15f ? FMath::Max(0.f, LeftInAir) : -1.f);
+			Step(Dt, 600.f, 1.f, true);
+		}
+		const float Ready = Body->GetFrame().Manner.MoveAlpha;
+		TestTrue(TEXT("the first stride is prepared at a known touchdown"), Ready > .30f && Ready < .5f);
+		Body->SetLandingImpact(.45f);
+		Body->PlayAction(TEXT("Land"), false);
+		Step(Dt, 600.f, 1.f, false);
+		const float First = Body->GetFrame().Manner.MoveAlpha;
+		TestTrue(TEXT("the run resumes progressively at contact"), First > Ready && First - Ready < .18f);
+		AddInfo(FString::Printf(TEXT("Transition %d Hz: first downshift %.3f, stop %.2f cm, touchdown %.3f to %.3f"), Rate, FirstWalk, Dip, Ready, First));
+	}
+	Body->StopActions();
 	// Jumping off an edge should settle back to the same fall loop as walking off it.
 	for (int32 K = 0; K < 12; ++K) Step(1.f / 60.f, 600.f, 1.f, true);
 	if (!TestEqual(TEXT("single fall at full confidence"), Body->GetFrame().Base.Num(), 1)) return false;

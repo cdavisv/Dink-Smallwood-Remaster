@@ -14,6 +14,18 @@
 - Building the editor and rerunning the world import creates three instanced meshes and their material under `_Generated/Shared`. The packaging script includes that directory for the string-loaded assets. Geometry lives in `DinkWildPlants.inl`. Bump the `wild-plant/3` asset hash in `DinkGreyboxAssets.cpp` when editing it. StaticMeshBuilder writes sRGB bytes that the material reads directly. Keep the linear albedo conversion in the mesh writer to avoid pale foliage.
 - Run `Scripts/test.sh 'Dink.Import.Greybox.WildPlants+Dink.Art.Landscape+Dink.Art.CameraFoliage+Dink.Movement.Landforms'` to check plant bounds, triangles, colour, camera and terrain. Use `Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/woodland.txt"` for a forest and village traversal with a return to SCR_312. The companion `woodland_detail.txt` uses low, fixed cameras to inspect roots, leaves and seed heads.
 
+## Dialogue animation (13 December 2026)
+
+- `UDinkAudioSubsystem::UpdateSpeech` uses the existing voice tracker and the time each recording started. The presentation uses story time when the audio device is off. Set `dink.Speech.Trace 1` to see which mesh receives each line. The opening scene alternates Mother, Dink, Mother.
+- After changing voice takes, run `python3 -I Scripts/build_speech_cues.py` with NumPy and libsndfile. Use `--check` to check the published curves against the supplied MP3s. Dialogue cues are under `Content/Dink/Data/Audio`, so the existing package step stages them.
+- The photoreal importer builds three speech targets on assembled faces. To refresh the existing cast, run `Scripts/build_speech_shapes.py` in Unreal Editor's Python commandlet. Skin materials require morph target usage in the cooked game. Leave the closed knight helmets rigid. See [speech checks](Docs/Verification/HeroMotion_13Dec2026/README.md#speech-and-listening).
+
+## Low camera angles and changes of pace (13 December 2026)
+
+- The spring arm sweeps collision. A drawn hillside can rise above that sweep. Check the height field along the boom before solving outdoor headroom, including the sides of the view. The nominal zoom must survive a collision or room cap.
+- Use `Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/low_orbit_and_stride.txt"` with the world imported. It drives camera input at both zoom limits, checks screens 438, 735, 1 and 312, and writes the motion trace to `Saved/LowOrbit/gaits.csv`. Read the eye position in `dink.CameraProbe`. The requested pitch can go beyond the displayed pitch.
+- For player transitions use Enhanced Input or `PlayerMoveInput`. The scripted `dink.WalkTo` route keeps its own yaw rate and pace. Run `Dink.Movement.PlayableControls`, `Dink.Animation.Hero.BearingAndRecovery`, `Dink.Animation.Legs.InEngine` and `Dink.Art.Camera.LowOrbit` when changing this path.
+
 ## Arm swing and landing contact (13 December 2026)
 
 - Test the imported hero with `Dink.Animation.Hero.BearingAndRecovery`. Measure arm swing against the opposite foot over complete strides. A wrist can stay on the right side while its elbow still rises above the shoulder. The test now measures both and checks wrist speed on takeoff.

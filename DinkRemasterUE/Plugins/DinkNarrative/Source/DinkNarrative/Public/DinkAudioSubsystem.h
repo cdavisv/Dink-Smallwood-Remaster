@@ -3,6 +3,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "DinkAudioSubsystem.generated.h"
 class UAudioComponent;
+class USkeletalMeshComponent;
 class USoundAttenuation;
 class USoundBase;
 class USoundConcurrency;
@@ -49,6 +50,9 @@ struct DINKNARRATIVE_API FDinkVoiceLine
 {
  FString Asset;
  float DurationS = 0.f;
+ /** Interleaved jaw and signed lip shape samples. Only a character's dialogue has these. */
+ TArray<uint8> Speech;
+ FVector2f MouthAt(float Seconds) const;
 };
 /** Ink line id (#id tag, "s1-h1-m.main.001") -> recording. */
 struct DINKNARRATIVE_API FDinkVoiceTable
@@ -56,6 +60,8 @@ struct DINKNARRATIVE_API FDinkVoiceTable
  TMap<FString, FDinkVoiceLine> Lines;
  float Volume = 1.f;
  bool Load(const FString& Filename);
+ int32 LoadSpeech(const FString& Filename);
+ TSet<FString> UnvoicedDialogue;
  const FDinkVoiceLine* Find(const FString& LineId) const { return Lines.Find(LineId); }
 };
 /**
@@ -178,6 +184,19 @@ private:
  bool CanPlay() const;
  void UpdateVoices(UDinkDirector* Director);
  void StopVoice(int32 Text);
+ void UpdateSpeech(UDinkDirector* Director, float DeltaTime);
+ void ResetSpeech();
+ TMap<int32, double> SpeechStarts;
+ double SpeechPauseStart = 0.;
+ struct FFace
+ {
+  FVector2f Mouth = FVector2f::ZeroVector;
+  float Nod = 0.f;
+  int32 Text = 0;
+ };
+ TMap<TWeakObjectPtr<USkeletalMeshComponent>, FFace> Faces;
+ TWeakObjectPtr<USkeletalMeshComponent> ConversationPartner;
+ float Attention = 0.f;
  /** UDinkStorySubsystem::OnLineSkipped: the player skipped a line; its recording stops in the same frame. */
  void HandleLineSkipped(int32 Text);
  /**

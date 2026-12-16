@@ -7,7 +7,7 @@ public class DinkImport : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "DinkCore" });
 		PrivateDependencyModuleNames.AddRange(new string[] {
-			"UnrealEd", "Json", "ImageWrapper", "MaterialEditor", "MeshDescription", "StaticMeshDescription",
+			"UnrealEd", "Json", "ImageWrapper", "MaterialEditor", "MeshDescription", "SkeletalMeshDescription", "StaticMeshDescription",
 			"AssetRegistry", "LevelEditor", "RenderCore", "ImageCore", "RHI", "PhysicsCore", "Chaos", "DinkNarrative"
 		});
 	}

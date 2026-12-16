@@ -7,6 +7,7 @@
 #include "DinkCameraRoom.h"
 #include "DinkLayout.h"
 #include "DinkCameraHeadroom.h"
+#include "DinkLandforms.h"
 #include "DinkCameraOcclusion.h"
 #include "Components/CapsuleComponent.h"
 #include "Greybox/DinkGreyboxSubsystem.h"
@@ -139,6 +140,7 @@ void UDinkInteriorCameraComponent::AddZoomInput(float Steps)
 void UDinkInteriorCameraComponent::RestoreCamera()
 {
     ReleaseInteriorClearance();
+    FloorPitchLimit=90.;
     OutdoorHeadroomLift=0.f; OutdoorPortalArmCap=0.f; bOutdoorPortalFramingFeasible=true; OutdoorPortalOwner.Reset(); OutdoorPortalMeshSHA.Reset(); UncappedOutdoorArm=OutdoorArm;
     FloorFramingShift=FVector::ZeroVector; bFloorFramingAvailable=false; bFloorFramingFeasible=true;
     if (Arm) { Arm->TargetArmLength=OutdoorArm; Arm->TargetOffset=OutdoorPivot; Arm->SocketOffset=OutdoorSocket; }
@@ -386,7 +388,8 @@ void UDinkInteriorCameraComponent::UpdateInteriorClearance(float DeltaTime)
         ReleaseInteriorClearance(); return;
     }
     const FRotator Control=Controller->GetControlRotation();
-    const double ControlPitch=FRotator::NormalizeAxis(Control.Pitch);
+    const double RequestedPitch=FRotator::NormalizeAxis(Control.Pitch);
+    const double ControlPitch=FMath::Min(RequestedPitch,FloorPitchLimit);
     const FVector Base=Arm->GetComponentLocation()+Arm->TargetOffset;
     const FCollisionShape Shape=FCollisionShape::MakeSphere(Arm->ProbeSize);
     FCollisionQueryParams Params(SCENE_QUERY_STAT(DinkInteriorClearance),false,GetOwner());
@@ -485,7 +488,7 @@ void UDinkInteriorCameraComponent::UpdateInteriorClearance(float DeltaTime)
     InteriorClearArm=float(Best);
     Arm->TargetOffset+=FVector(0,0,InteriorClearLift);
     InteriorClearAppliedOffset=Arm->TargetOffset;
-    if (InteriorClearPitch!=0.f)
+    if (InteriorClearPitch!=0.f || ControlPitch!=RequestedPitch)
     {
         Arm->bUsePawnControlRotation=false;
         Arm->SetWorldRotation(FRotator(ControlPitch+InteriorClearPitch,Control.Yaw,0.));
@@ -684,7 +687,7 @@ void UDinkInteriorCameraComponent::TickComponent(float DeltaTime, ELevelTick Tic
     const APawn* Pawn=Cast<APawn>(GetOwner());
     if (!Pawn || !Pawn->IsLocallyControlled() || Pawn->GetController()!=GetWorld()->GetFirstPlayerController())
     {
-        if (bInteriorMode || !Occluders.IsEmpty() || OutdoorHeadroomLift>0 || OutdoorPortalArmCap>0 || !bOutdoorPortalFramingFeasible) SelectScreen(nullptr);
+        if (bInteriorMode || !Arm->bUsePawnControlRotation || !Occluders.IsEmpty() || OutdoorHeadroomLift>0 || OutdoorPortalArmCap>0 || !bOutdoorPortalFramingFeasible) SelectScreen(nullptr);
         if (!FoliageFades.IsEmpty()) RestoreFoliage();
         return;
     }
@@ -696,8 +699,35 @@ void UDinkInteriorCameraComponent::TickComponent(float DeltaTime, ELevelTick Tic
     Arm->TargetArmLength = FMath::FInterpTo(PreviousNominal, GetDesiredArmLength(), DeltaTime, 10.f);
     UncappedOutdoorArm=Arm->TargetArmLength;
     InteriorRoomArmCap=0.f;
+    // Compute the view before both the exterior sweep and the interior wall solver.
+    // The pivot follows Dink's own elevation, but the far end can be on another hill.
+    const FRotator Control=Pawn->GetController()->GetControlRotation().GetNormalized();
+    const FVector Base=Arm->GetComponentLocation()+OutdoorPivot;
+    double Limit=90.;
+    if (bInteriorMode)
+    {
+        const double Floor=Screen ? RoomFloorHeights.FindRef(Screen->ScreenNumber) : 0.;
+        Limit=FMath::Min(12., FMath::RadiansToDegrees(FMath::Atan2(Base.Z+InteriorPivotOffset.Z-Floor-35., double(UncappedOutdoorArm))));
+    }
+    else if (Arm->SocketOffset.IsNearlyZero() && !Arm->bEnableCameraLag && !Arm->bEnableCameraRotationLag)
+    {
+        const UDinkLandformsSubsystem* Land=GetWorld()->GetSubsystem<UDinkLandformsSubsystem>();
+        const double Pad=FMath::Max(58., double(Arm->ProbeSize)*2.);
+        Limit=DinkCameraHeadroom::FloorPitchLimit(Base,Control.Yaw,UncappedOutdoorArm,Pad,
+            [Land](FVector2D XY) -> double { return Land ? FMath::Max(0.f, Land->HeightCmAt(XY)) : 0.; });
+    }
+    // Block immediately, but ease back as a ridge recedes. Moving the mouse away
+    // from the floor still acts on this frame. Warps do not inherit a previous slope.
+    FloorPitchLimit=(Limit<=FloorPitchLimit || CutFramesLeft>0) ? Limit :
+        FMath::Lerp(FloorPitchLimit,Limit,1.-FMath::Exp(-14.*DeltaTime));
+    if (!bInteriorMode) ReleaseInteriorClearance();
+    if (Control.Pitch>FloorPitchLimit)
+    {
+        Arm->bUsePawnControlRotation=false;
+        Arm->SetWorldRotation(FRotator(FloorPitchLimit,Control.Yaw,0.));
+    }
     if (bInteriorMode) { OutdoorHeadroomLift=0.f; UpdateRoom(); UpdateFraming(DeltaTime); UpdateInteriorClearance(DeltaTime); }
-    else { ReleaseInteriorClearance(); UpdateOutdoorHeadroom(); bInteriorRoomKnown=false; RoomPixels.Reset(); RoomScreen.Reset(); }
+    else { UpdateOutdoorHeadroom(); bInteriorRoomKnown=false; RoomPixels.Reset(); RoomScreen.Reset(); }
     UpdateFoliage(DeltaTime);
     if (Occluders.IsEmpty()) return;
     const FRotator Rotation=Arm->GetTargetRotation();

@@ -19,6 +19,9 @@ public:
 	/** JSON bone names, parents, local bind transforms, bounds and skeleton asset path. */
 	UFUNCTION(BlueprintCallable, Category = "Dink|Art")
 	static FString InspectRig(USkeletalMesh* Mesh);
+	/** Add speech poses to each imported face, retaining the existing rig and expression keys. */
+	UFUNCTION(BlueprintCallable, Category = "Dink|Art")
+	static bool BuildSpeechShapes(USkeletalMesh* Mesh);
 	/** Assigns only if all bone names, hierarchy and local bind transforms match. Never alters the reference. */
 	UFUNCTION(BlueprintCallable, Category = "Dink|Art")
 	static bool AssignMatchingSkeleton(USkeletalMesh* Mesh, USkeletalMesh* Reference);

@@ -129,6 +129,8 @@ bool UDinkBodyAnimInstance::Configure(const TMap<FName, FDinkBodyClip>& Library,
 	SetName = Set;
 	bLegsReady = false;
 	bSnapStand = true;
+	LastGait.Reset();
+	ApproachStride = BrakeLoad = HipTrail = 0.f;
 	Clips.Reset();
 	for (const auto& Pair : Library)
 		if (Pair.Value.IsValid() && (!Skeleton || Pair.Value.Sequence->GetSkeleton() == Skeleton)) Clips.Add(Pair.Key, Pair.Value);
@@ -235,12 +237,13 @@ void UDinkBodyAnimInstance::TriggerCatchStep()
 	CatchTime = 0.f;
 }
 
-void UDinkBodyAnimInstance::SetJumpVelocity(float VerticalCmS, float LaunchCmS)
+void UDinkBodyAnimInstance::SetJumpVelocity(float VerticalCmS, float LaunchCmS, float SecondsToFloor)
 {
 	if (ActionName != TEXT("Jump") || !Slots[0].bActive || !FMath::IsFinite(VerticalCmS) || !FMath::IsFinite(LaunchCmS) || LaunchCmS <= 0.f) return;
 	// A held jump can linger on the way up. Do not pedal the legs or replay the takeoff.
 	FSlot& Jump = Slots[0];
 	Jump.bJump = true;
+	Jump.SecondsToFloor = SecondsToFloor;
 	Jump.Flight = FMath::Max(Jump.Flight, FMath::Clamp(.5f - .5f * VerticalCmS / LaunchCmS, 0.f, 1.4f));
 }
 
@@ -266,6 +269,7 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	Frame.Base.Reset();
 	Frame.Actions.Reset();
 	Frame.Lean = Lean;
+	Frame.SpeechNod = SpeechNod;
 	Frame.Posture = Posture;
 	// The hand that holds a weapon closes round its grip (AN-05): the weight eases, the pose is the clip's held last frame.
 	for (int32 S = 0; S < 2; ++S)
@@ -307,7 +311,13 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	// The style's step length is a walk's: nothing holds a run's feet (no warp, no new pins there), so a shorter run stride
 	// would only skate; it fades out between 300 and 450 cm/s.
 	const float RunFade = 1.f - FMath::Clamp((Speed - 300.f) / 150.f, 0.f, 1.f);
+	// Ease the foot reach with the clips. A sudden slowdown against a wall
+	// otherwise shortens the extended leg by the full walk correction at once.
+	const bool EaseGait = bMannerisms && bLegs && !bSnapStand && IdleShown < .999f && LastGait.Num() == Gaits.Num();
+	const float Blend = EaseGait ? 1.f - FMath::Exp(-Dt / .058f) : 1.f;
 	const float StrideScale = FMath::Lerp(1.f, Style.Stride, MoveAlpha * RunFade);
+	const float ShownReach = FMath::Lerp(Frame.Legs.StrideScale, StrideScale, Blend);
+	const float Uneven = FMath::Lerp(Frame.Legs.Style.Uneven, Style.Uneven * RunFade, Blend);
 	TArray<float, TInlineAllocator<4>> Speeds, Strides, Weights;
 	for (const FDinkBodyClipPair& Gait : Gaits) { Speeds.Add(Gait.Speed()); Strides.Add(Gait.Stride(C) * StrideScale); }
 	float IdleWeight = 1.f;
@@ -322,15 +332,24 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		// the stride fades into the stance over StandBlendSeconds and the pinned feet settle with a step if needed.
 		float Sum = 0.f;
 		for (const float W : Weights) Sum += W;
-		if (Speed >= 1.f && Sum > 1.e-3f) { LastGait.Reset(); for (const float W : Weights) LastGait.Add(W / Sum); }
+		if (Speed >= 1.f && Sum > 1.e-3f)
+		{
+			// Keep the stride phase continuous across gait changes. Braking and
+			// reversals can otherwise remove a whole run pose in a few frames.
+			LastGait.SetNumZeroed(Weights.Num());
+			for (int32 i = 0; i < Weights.Num(); ++i)
+				LastGait[i] = FMath::Lerp(LastGait[i], Weights[i] / Sum, Blend);
+		}
 		// A freshly configured body (a spawn, a load) starts in the state it is in, not blending out of a stand.
 		IdleShown = bSnapStand ? IdleWeight : FMath::FInterpConstantTo(IdleShown, IdleWeight, Dt, 1.f / StandBlendSeconds);
 		bSnapStand = false;
 		if (LastGait.Num() == Weights.Num())
 			for (int32 i = 0; i < Weights.Num(); ++i) Weights[i] = LastGait[i] * (1.f - IdleShown);
 		IdleWeight = IdleShown;
-		// The cadence covers the speed with the stride that is shown (FDinkGaitBlend's slow-walk law).
-		if (Speed >= 1.f && Speeds.Num() > 0 && Speed <= Speeds[0])
+		// Keep the distance clock independent of the pose blend. Feeding the
+		// trailing walk stride into a new run adds extra phase on every upshift.
+		// Only the slowest gait shortens its cycle by the standing weight.
+		if (Speed >= 1.f && !Speeds.IsEmpty() && Speed <= Speeds[0])
 			CyclesPerSecond = FMath::Min(Speed / FMath::Max(FMath::Pow(1.f - IdleShown, FDinkGaitBlend::SlowStridePower) * Strides[0], 1.f), 2.4f);
 	}
 	else
@@ -353,8 +372,8 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	IdleTime += Dt;
 	Frame.Legs.Style = Style;
 	// Like the stride, the uneven pair of steps is a walk's: at a run's 3.5 m cycle it pushed a foot 6 cm past the leg's reach.
-	Frame.Legs.Style.Uneven *= RunFade;
-	Frame.Legs.StrideScale = StrideScale;
+	Frame.Legs.Style.Uneven = Uneven;
+	Frame.Legs.StrideScale = ShownReach;
 	Frame.Legs.StepCycleCm = BlendedStride;
 	const bool bFallReady = Fall.IsValid();
 	const float RiseRate = Slots[0].bJump ? 7.f : 9.f;
@@ -363,15 +382,26 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	// The falling loop already raises both arms and tucks the feet. Under a real jump
 	// use a relaxed base instead, so the jump supplies that motion only once. Retain
 	// extension through contact, releasing to free fall if he clears a ledge.
+	float ContactPhase = Phase;
 	if (bAirborne)
 	{
 		const FSlot& Hop = Slots[0].bJump ? Slots[0] : Slots[1];
 		const float Extend = FMath::Lerp(.82f, .96f, FMath::SmoothStep(.55f, .95f, Hop.Flight));
 		DescentReach = Hop.bJump ? Hop.Fade * Extend * (1.f - FMath::SmoothStep(1.f, 1.4f, Hop.Flight)) : 0.f;
+		// Sample the expected touchdown pose. As the clock advances, the
+		// time to contact shrinks, keeping the lead leg out in front.
+		ApproachStride = 0.f;
+		if (Hop.bJump && Hop.SecondsToFloor >= 0.f && Hop.SecondsToFloor < .14f)
+		{
+			ContactPhase += CyclesPerSecond * Hop.SecondsToFloor;
+			const float Reach = 1.f - FMath::SmoothStep(.01f, .14f, Hop.SecondsToFloor);
+			ApproachStride = .45f * FMath::SmoothStep(100.f, 550.f, Speed) * Reach * DescentReach;
+		}
 	}
-	else if (AirAlpha <= 0.f) DescentReach = 0.f;
-	const float Ground = 1.f - AirAlpha;
-	const float Reach = AirAlpha * DescentReach;
+	else if (AirAlpha <= 0.f) DescentReach = ApproachStride = 0.f;
+	const float Air = FMath::Lerp(AirAlpha, FMath::SmoothStep(0.f, 1.f, AirAlpha), .45f);
+	const float Ground = 1.f - Air + Air * ApproachStride;
+	const float Reach = Air * (DescentReach - ApproachStride);
 	auto Add = [this](const FDinkBodyClip& Clip, float Time, float Weight)
 	{
 		if (Weight > .0005f) Frame.Base.Add({Clip.Sequence, Time, Weight});
@@ -384,8 +414,8 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		if (!bSame) Add(Pair.Confident, bPhase ? Pair.Confident.TimeAtPhase(Cycle) : FMath::Fmod(Cycle, Pair.Confident.Duration), Weight * C);
 	};
 	AddPair(Idle, IdleTime, IdleWeight * Ground + Reach, false);
-	for (int32 i = 0; i < Gaits.Num(); ++i) AddPair(Gaits[i], Phase, Weights[i] * Ground, true);
-	if (bFallReady) AddPair(Fall, FallTime, AirAlpha - Reach, false);
+	for (int32 i = 0; i < Gaits.Num(); ++i) AddPair(Gaits[i], ContactPhase, Weights[i] * Ground, true);
+	if (bFallReady) AddPair(Fall, FallTime, Air * (1.f - DescentReach), false);
 
 	float ActionShare = 0.f, ArmShare = 0.f, PostureKeep = 1.f;
 	for (FSlot& S : Slots)
@@ -456,12 +486,12 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		M.RunArms = RunArms.Sequence;
 		M.Confidence = C;
 		M.PostureWeight = PostureKeep * MannerScale;
-		M.Phase = Phase;
+		M.Phase = ContactPhase;
 		// Use the pose actually being drawn, including the ease into and out of a stop.
 		M.MoveAlpha = (1.f - IdleWeight) * Ground;
 		M.RunAlpha = Weights.Num() > 1 ? Weights.Last() / FMath::Max(1.f - IdleWeight, .001f) : 0.f;
-		M.Free = (1.f - ActionShare) * (1.f - AirAlpha) * MannerScale;
-		M.FreeArms = (1.f - ArmShare) * (1.f - AirAlpha) * MannerScale;
+		M.Free = (1.f - ActionShare) * Ground * MannerScale;
+		M.FreeArms = (1.f - ArmShare) * Ground * MannerScale;
 		// Breath speeds up with exertion and settles slowly after running. Use elapsed time,
 		// independent of the foot cycle, so freezing the walk never freezes the upper body.
 		const float Demand = FMath::Clamp(Speed / 600.f, 0.f, 1.f);
@@ -495,19 +525,33 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	{
 		const float Facing = YawOf(Frame.Legs.ComponentToWorld.GetRotation().RotateVector(FVector::YAxisVector));
 		const float Change = FMath::FindDeltaAngleDegrees(LastFacing, Facing);
-		if (Frame.Legs.bTeleport || FMath::Abs(Change) > 75.f) TurnLead = 0.f;
+		if (Frame.Legs.bTeleport || FMath::Abs(Change) > 75.f) TurnLead = HipTrail = 0.f;
 		else if (Dt > SMALL_NUMBER)
 		{
 			const float Target = FMath::Clamp(Change * .055f / Dt, -14.f, 14.f);
-			TurnLead = FMath::Lerp(TurnLead, Target, 1.f - FMath::Exp(-Dt * 10.f));
+			TurnLead = FMath::Lerp(TurnLead, Target, 1.f - FMath::Exp(-Dt * 14.f));
+			const float Trail = FMath::Clamp(Change * .026f / Dt, -13.f, 13.f);
+			HipTrail = FMath::Lerp(HipTrail, Trail, 1.f - FMath::Exp(-Dt * 20.f));
 		}
 		LastFacing = Facing;
 		Frame.Manner.Turn = TurnLead;
+		Frame.Manner.HipTrail = HipTrail * Frame.Manner.MoveAlpha * Frame.Manner.Free;
 		// Hands trail the accelerating trunk and swing past the hips during braking.
 		// Reset on discontinuities rather than carrying a stop impulse across a warp.
-		if (Frame.Legs.bTeleport || bAirborne || ActionShare > .5f) TrailingSpeed = Speed;
+		if (Frame.Legs.bTeleport || bAirborne || ActionShare > .5f)
+		{
+			TrailingSpeed = Speed;
+			BrakeLoad = 0.f;
+		}
 		TrailingSpeed = FMath::Lerp(TrailingSpeed, Speed, 1.f - FMath::Exp(-Dt / .13f));
 		Frame.Manner.ArmLag = FMath::Clamp((TrailingSpeed - Speed) * .032f, -5.f, 8.f);
+		// Absorb the last step with the knees, then stand back up. A gradual
+		// change down to a walk produces much less load than a sudden stop.
+		const float Brake = FMath::SmoothStep(32.f, 245.f, TrailingSpeed - Speed);
+		const float Pivot = .55f * FMath::Abs(Frame.Manner.HipTrail) / 13.f;
+		const float Load = bAirborne || ActionShare > .5f ? 0.f : FMath::Max(Brake, Pivot) * Frame.Manner.Free;
+		BrakeLoad = FMath::Lerp(BrakeLoad, Load, 1.f - FMath::Exp(-Dt * (Load > BrakeLoad ? 28.f : 10.f)));
+		Frame.Legs.BrakeDip = 3.4f * BrakeLoad;
 	}
 	PublishFrame();
 }
@@ -539,6 +583,7 @@ void UDinkBodyAnimInstance::UpdateLegInput(float Dt)
 	USkeletalMeshComponent* Mesh = GetSkelMeshComponent();
 	UWorld* World = Mesh ? Mesh->GetWorld() : nullptr;
 	L.bEnabled = CVarDinkLegs.GetValueOnGameThread() != 0 && Mesh != nullptr && World != nullptr && Dt > 0.f;
+	L.BrakeDip = 0.f;
 	Frame.Look = FDinkLookInput();
 	if (!Mesh) return;
 	const FTransform C2W = Mesh->GetComponentTransform();
@@ -953,6 +998,12 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 		bPrevDesired = false;
 		PelvisOffset = PelvisVelocity = 0.f;
 	}
+	if (FMath::Abs(Frame.SpeechNod) > .01f && HeadBone != INDEX_NONE && NeckBone != INDEX_NONE)
+	{
+		const float Nod = FMath::DegreesToRadians(Frame.SpeechNod);
+		RotateInMeshSpace(Out, NeckBone, FQuat(FVector::XAxisVector, .36f * Nod));
+		RotateInMeshSpace(Out, HeadBone, FQuat(FVector::XAxisVector, .64f * Nod));
+	}
 	FDinkSecondaryMotion::ApplyToPose(GetSkelMeshComponent(), Out);
 	return true;
 }
@@ -970,7 +1021,10 @@ void FDinkBodyAnimProxy::BalanceHero(FCompactPose& Out)
 	const float Torso = M.Free * M.MoveAlpha * (1.f - FMath::Max(Frame.Grip[0].Weight, Frame.Grip[1].Weight));
 	const float Twist = -Torso * FMath::Lerp(3.6f, 1.8f, M.RunAlpha) * FMath::Sin(Cycle + .22f);
 	const FQuat CounterTurn(FVector::ZAxisVector, FMath::DegreesToRadians(Twist));
-	RotateInMeshSpace(Out, Spine3Bone, CounterTurn);
+	// Let the feet finish the old step while the shoulders lead the new one.
+	const FQuat Trail(FVector::ZAxisVector, FMath::DegreesToRadians(M.HipTrail));
+	RotateInMeshSpace(Out, PelvisBone, Trail.Inverse());
+	RotateInMeshSpace(Out, Spine3Bone, CounterTurn * Trail);
 	RotateInMeshSpace(Out, NeckBone, CounterTurn.Inverse());
 	// Distribute a change in heading between chest and neck. The total turn stays
 	// bounded by TurnLead, and an explicit look target retains control.
@@ -1195,7 +1249,7 @@ void FDinkBodyAnimProxy::ApplyLegs(FCompactPose& Out)
 	// The pelvis goes down for the lower foot's ground, for a target a straight leg could not reach, and for a landing.
 	// Both feet on visible ground above the capsule's floor (an NPC whose actor height is fixed): the body rises onto it.
 	const bool bBothGround = L.bGround[0] && L.bGround[1] && !L.bAirborne;
-	float Want = (bBothGround ? FMath::Min(Ground[0], Ground[1]) : FMath::Min(0.f, FMath::Min(Ground[0], Ground[1]))) - L.LandingDip / Scale;
+	float Want = (bBothGround ? FMath::Min(Ground[0], Ground[1]) : FMath::Min(0.f, FMath::Min(Ground[0], Ground[1]))) - FMath::Max(L.LandingDip, L.BrakeDip) / Scale;
 	for (int32 S = 0; S < 2; ++S)
 	{
 		// Usable reach: most of the chain, or what the clip itself already reaches (a straight stance leg is the clip's,

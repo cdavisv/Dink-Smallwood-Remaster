@@ -23,6 +23,38 @@
 #include "UnrealClient.h"
 #include <limits>
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCameraGroundTest,"Dink.Art.Camera.LowOrbit",DINK_TEST_FLAGS)
+bool FDinkCameraGroundTest::RunTest(const FString&)
+{
+    const FVector Pivot(0., 0., 98.);
+    // The ridge is halfway along the boom, off its axis. Checking only the
+    // centre of the eye at full zoom would miss both it and a shortened arm.
+    auto Ridge=[](FVector2D XY)
+    {
+        return 125. * FMath::Clamp(1. - FMath::Abs(XY.X + 200.) / 100., 0., 1.)
+            * FMath::Clamp((XY.Y - 4.) / 18., 0., 1.);
+    };
+    for (double Distance : {180., 400., 650.})
+    {
+        const double Limit=DinkCameraHeadroom::FloorPitchLimit(Pivot,0.,Distance,58.,[](FVector2D){return 0.;});
+        const FVector Eye=Pivot-FRotator(Limit,0.,0.).Vector()*Distance;
+        TestTrue(TEXT("a low view is available above flat ground"), Limit>0. && Limit<=15.001 && Eye.Z>=58.);
+        TestTrue(TEXT("ordinary downward look is untouched"), FMath::Min(-18.,Limit)==-18.);
+    }
+    const double Hill=DinkCameraHeadroom::FloorPitchLimit(Pivot,0.,650.,58.,Ridge);
+    TestTrue(TEXT("a bank at the edge of the view raises the orbit"),Hill < -15.);
+    const FVector Back=-FRotator(Hill,0.,0.).Vector();
+    for (int32 I=1; I<=650; ++I)
+    {
+        const FVector Eye=Pivot+Back*I;
+        if (!TestTrue(TEXT("the near plane stays over the bank along the full sweep"),
+            Eye.Z >= Ridge(FVector2D(Eye.X,22.))+45.)) return false;
+    }
+    const double Away=DinkCameraHeadroom::FloorPitchLimit(Pivot,180.,650.,58.,Ridge);
+    TestTrue(TEXT("rotating away restores the low view"),Away>0.);
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkOutdoorHeadroomMath,"Dink.Art.Camera.OutdoorHeadroomGeometry",DINK_TEST_FLAGS)
 bool FDinkOutdoorHeadroomMath::RunTest(const FString&)
 {

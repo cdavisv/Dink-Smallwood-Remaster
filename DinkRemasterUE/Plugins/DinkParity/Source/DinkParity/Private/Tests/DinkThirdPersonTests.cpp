@@ -394,6 +394,8 @@ public:
         {
             // A person at the controls walks by default.
             H->PlayerMoveInput(FVector2D(0,1));
+            Test->TestTrue(TEXT("the first walk never accelerates above the walk speed"),
+                Move->Velocity.Size2D()<=ADinkGreyboxCharacter::WalkSpeed+1);
             if (Since<1.2) return false;
             Test->TestTrue(TEXT("the player's own input counts as steering"),H->IsHumanSteering());
             Test->TestEqual(TEXT("a person's input walks by default"),Move->MaxWalkSpeed,ADinkGreyboxCharacter::WalkSpeed);

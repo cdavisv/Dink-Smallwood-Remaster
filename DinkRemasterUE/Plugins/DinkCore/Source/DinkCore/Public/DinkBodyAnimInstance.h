@@ -96,6 +96,8 @@ struct FDinkLegInput
 	FVector GroundNormal[2] = {FVector::UpVector, FVector::UpVector};
 	/** Extra pelvis drop (cm, world) of a landing. */
 	float LandingDip = 0.f;
+	/** Weight caught by the knees while braking or changing support in a turn. */
+	float BrakeDip = 0.f;
 	/** Stride factor of the style, as applied to the gait solver this frame (MoveAlpha already mixed in). */
 	float StrideScale = 1.f;
 	FDinkGaitStyle Style;
@@ -156,6 +158,8 @@ struct FDinkBodyMannerFrame
 	float Free = 0.f, Breath = 0.f, Shift = 0.f, Glance = 0.f, Turn = 0.f;
 	/** Fore/aft momentum of a free hand when the body changes pace, cm. */
 	float ArmLag = 0.f;
+	/** Hips briefly follow the old heading as the chest leads into a turn. */
+	float HipTrail = 0.f;
 	/** Free-arm swing returns before the spine finishes a balance gesture. */
 	float FreeArms = 0.f;
 	bool IsActive() const { return PostureTimid && PostureConfident; }
@@ -166,6 +170,7 @@ struct FDinkBodyFrame
 {
 	FDinkLegInput Legs;
 	FDinkLookInput Look;
+	float SpeechNod = 0.f;
 	TArray<FDinkBodyLayer, TInlineAllocator<12>> Base;
 	TArray<FDinkBodyActionFrame, TInlineAllocator<2>> Actions;
 	/** Upper-body lean in mesh space, degrees: X forward, Y to the character's left. */
@@ -316,6 +321,7 @@ public:
 	void SetGrip(FName HandBone) { GripHand = HandBone; }
 	FName GetGrip() const { return GripHand; }
 	/** Turns the head towards a world point (NPCs looking at Dink), Weight 0..1; limited to what a neck can turn. */
+	void SetSpeechNod(float Degrees) { SpeechNod = FMath::Clamp(Degrees, -4.f, 4.f); }
 	void SetLookAt(const FVector& WorldTarget, float Weight) { LookWorld = WorldTarget; LookWeight = FMath::Clamp(Weight, 0.f, 1.f); }
 	/** The leg layer's state on the last evaluated frame (game thread). */
 	const FDinkLegTelemetry& GetLegTelemetry() const { return LegTelemetry; }
@@ -331,7 +337,7 @@ public:
 	/** A toe catches: the step hangs and two quick ones follow (see FDinkMannerMaths::CatchCadence). */
 	void TriggerCatchStep();
 	/** Rise and descent of a real jump. Preview clips keep their own clock. */
-	void SetJumpVelocity(float VerticalCmS, float LaunchCmS);
+	void SetJumpVelocity(float VerticalCmS, float LaunchCmS, float SecondsToFloor = -1.f);
 	/** Contact strength from the movement component, consumed once on the landing frame. */
 	void SetLandingImpact(float Impact) { PendingImpact = FMath::Clamp(Impact, 0.f, 1.f); }
 	/** True when the hero's additive posture clips are loaded: the bone-level mannerism layer is on. */
@@ -357,7 +363,7 @@ private:
 		float Time = 0.f, BlendIn = .07f, BlendOut = .2f, Scale = 1.f, Fade = 1.f, FadeSeconds = .09f, RushRate = 1.f, PostureShare = 1.f;
 		bool bFullBody = false, bActive = false, bFading = false, bHold = false;
 		bool bJump = false, bBalance = false, bLand = false;
-		float Flight = 0.f;
+		float Flight = 0.f, SecondsToFloor = -1.f;
 	};
 	bool FindPair(const TMap<FName, FDinkBodyClip>& Library, FName Name, FDinkBodyClipPair& Out) const;
 	UPROPERTY(Transient) TMap<FName, FDinkBodyClip> Clips;
@@ -377,6 +383,7 @@ private:
 	bool bAirborne = false, bWasAirborne = false, bLegsReady = false;
 	FName SetName;
 	FVector LookWorld = FVector::ZeroVector;
+	float SpeechNod = 0.f;
 	float LookWeight = 0.f, AirTime = 0.f, LandTime = 10.f, LandAmplitude = 0.f;
 	FDinkFootSupport Support[2];
 	FVector LastComponentLocation = FVector::ZeroVector;
@@ -394,6 +401,7 @@ private:
 	void PublishFrame();
 	float CatchTime = 1.e9f, CatchScale = 1.f, MannerScale = 1.f;
 	float PendingImpact = -1.f, DescentReach = 0.f, TrailingSpeed = 0.f;
+	float ApproachStride = 0.f, BrakeLoad = 0.f, HipTrail = 0.f;
 	float BreathPhase = 0.f, Effort = 0.f, TurnLead = 0.f, LastFacing = 0.f;
 	UPROPERTY(Transient) FDinkBodyClip PostureTimid;
 	UPROPERTY(Transient) FDinkBodyClip PostureConfident;
