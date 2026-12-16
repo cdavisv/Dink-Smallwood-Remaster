@@ -1,5 +1,6 @@
 #include "DinkTestHelpers.h"
 #include "Hardness/DinkHardnessPrismComponent.h"
+#include "Hardness/DinkRuntimeHardnessWorldSubsystem.h"
 #include "Hardness/DinkFamilyCollisionFit.h"
 #include "AssetCompilingManager.h"
 #include "Chaos/TriangleMeshImplicitObject.h"
@@ -41,6 +42,14 @@ bool FDinkFamilyFitExactInertBody::RunTest(const FString& Parameters)
     TestFalse(TEXT("failed initial preparation refuses"),RefusedBody->PrepareCookedMeshGeometry(*Source,*Policy));
     TestFalse(TEXT("failed initial preparation cannot validate later"),RefusedBody->ValidateCookedMeshGeometry(*Source));
     Policy->SetGenerateOverlapEvents(false);
+#if WITH_DEV_AUTOMATION_TESTS
+    auto* Runtime = World->GetSubsystem<UDinkRuntimeHardnessWorldSubsystem>();
+    if (!TestNotNull(TEXT("test world has a collision provider"), Runtime)) return false;
+    Runtime->PrimeCookedCopies(*Source, 2);
+    if (!TestTrue(TEXT("two independent worker copies admitted"), Runtime->FinishCookedCopiesForTest(*Source))) return false;
+    auto* Other = NewObject<UDinkHardnessPrismComponent>(Host);
+    if (!TestTrue(TEXT("first prepared body"), Other->PrepareCookedMeshGeometry(*Source, *Policy))) return false;
+#endif
     auto* Body=NewObject<UDinkHardnessPrismComponent>(Host);
     Body->SetupAttachment(Root);
     const FVector Center=Mesh->GetBoundingBox().GetCenter();
@@ -52,7 +61,17 @@ bool FDinkFamilyFitExactInertBody::RunTest(const FString& Parameters)
     const auto OriginalPoint=MutableParticles.GetX(0);auto ShiftedPoint=OriginalPoint;ShiftedPoint[0]+=.25f;
     MutableParticles.SetX(0,ShiftedPoint);
     TestFalse(TEXT("post-prepare owned particle mutation refuses"),Body->ValidateCookedMeshGeometry(*Source));
+#if WITH_DEV_AUTOMATION_TESTS
+    TestTrue(TEXT("the other body owns an independent mesh"), Other->ValidateCookedMeshGeometry(*Source));
+    const UDinkHardnessPrismComponent::FCookedBody Pairs[] = {{Other, Source}, {Body, Source}};
+    TestFalse(TEXT("the second owned mesh cannot hide behind a shared source"),
+        UDinkHardnessPrismComponent::ValidateCookedBatch(Pairs));
+    TestTrue(TEXT("worker slots replenish"), Runtime->FinishCookedCopiesForTest(*Source));
+#endif
     MutableParticles.SetX(0,OriginalPoint);
+#if WITH_DEV_AUTOMATION_TESTS
+    TestTrue(TEXT("batch accepts the restored copy"), UDinkHardnessPrismComponent::ValidateCookedBatch(Pairs));
+#endif
     auto ChangeCycle=[&](const auto& Elements)
     {
         auto Original=Elements;auto Changed=Original;
@@ -67,6 +86,15 @@ bool FDinkFamilyFitExactInertBody::RunTest(const FString& Parameters)
     const bool BeforeCull=PreparedMesh.GetCullsBackFaceRaycast();PreparedMesh.SetCullsBackFaceRaycast(!BeforeCull);
     TestFalse(TEXT("wrong owned inert cull refuses"),Body->ValidateCookedMeshGeometry(*Source));PreparedMesh.SetCullsBackFaceRaycast(BeforeCull);
     TestTrue(TEXT("exact restored owned epoch remains valid"),Body->ValidateCookedMeshGeometry(*Source));
+    for (double Yaw : {0., 37.})
+    {
+        const FTransform Pose(FRotator(0., Yaw, 0.), FVector(250., -80., 12.));
+        FBox Expected(ForceInit);
+        for (const auto& Position : Before.Vertices) Expected += Pose.TransformPosition(FVector(Position));
+        const FBox Actual = Body->CalcBounds(Pose).GetBox();
+        TestTrue(TEXT("worker bounds match all referenced triangle vertices at each pose"),
+            Actual.Min.Equals(Expected.Min, .001) && Actual.Max.Equals(Expected.Max, .001));
+    }
     Host->AddInstanceComponent(Body);Body->RegisterComponent();
     if(!TestTrue(TEXT("registered inert profile preparation"),Body->FinalizeRegisteredPreparation(*Policy)))return false;
     TestTrue(TEXT("registered actual triangle body remains query+simulation inert"),Body->ValidateRegisteredInert());

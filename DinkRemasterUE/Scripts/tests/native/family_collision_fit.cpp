@@ -10,6 +10,22 @@ std::vector<Point> Barrel(Point At,double Yaw)
     for(int I=0;I<64;++I){const double A=I*6.283185307179586/64+Yaw;P.push_back({At.X+41.973323822*std::cos(A),At.Y+42.229946136*std::sin(A)});}
     return *ConvexHull(std::move(P));
 }
+// Compare the production row rejection against the original exhaustive scan,
+// including row-major order, empty footprints and centres exactly on the edge.
+void CompareEveryCell(const Map& M, const std::vector<Point>& Hull)
+{
+    const auto Cells = RasterizeCellCentres(M, Hull);
+    std::size_t N = 0;
+    for (int Y = 0; Y < 400; ++Y)
+        for (int X = 0; X < 600; ++X)
+            if (Inside(Hull, ToWorld(M, X + .5, Y + .5)))
+            {
+                assert(Cells && N < Cells->size());
+                assert((*Cells)[N].X == X && (*Cells)[N].Y == Y);
+                ++N;
+            }
+    assert(Cells ? Cells->size() == N : N == 0);
+}
 int main(int Argc,char** Argv)
 {
     const std::array<double,3> Lower{-42,-43,0},Upper{42,43,101};
@@ -45,6 +61,12 @@ int main(int Argc,char** Argv)
     const auto Ground209=ToWorld(Warped,396,306);const auto P209=Barrel(Ground209,134*3.141592653589793/180);
     auto W=RasterizeCellCentres(Warped,P209);assert(W&&W->size()>50&&W->size()<200);
     assert(MaximumCellRadiusCm(Warped)>4&&MaximumCellRadiusCm(Warped)<8);
+    const Map Pixel{{0,0},{600,0},{0,400},{600,400}};
+    CompareEveryCell(Pixel, {{.5,.5},{6.5,.5},{6.5,7.5},{.5,7.5}});
+    CompareEveryCell(Pixel, {{1.,.500000001},{3.,.500000001},{3.,2.},{1.,2.}});
+    for (const Map& M : {Square, Warped, Map{Warped.NE,Warped.SE,Warped.NW,Warped.SW}})
+        for (const Point P : {Point{0.,0.}, Point{300.,316.}, Point{600.,400.}, Point{-100.,5.}})
+            CompareEveryCell(M, Barrel(ToWorld(M, P.X, P.Y), .42));
     // Fitted visual/physical anchor is script ground, never whole card image
     // centre(−13pixels: original173 pivot41 vs56px image centre28).
     assert(std::abs(Ground.X-(ToWorld(Square,300,316).X-89.44))>89);

@@ -1,0 +1,47 @@
+# Four cold landings followed by border crossings. The last returns to an evicted area.
+# Check with python3 -I Scripts/perf/check_scenery.py --first-visit --path-ahead <output-dir>.
+# Allow the quarter-second logical screen refresh before issuing the walk.
+t.MaxFPS 60
+r.VSync 0
+dink.ScreenInfo 0
+wait 10
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+segment field
+goto 437 451 316
+dink.View 93 -13
+wait 0.32
+segment field_walk
+walk 451 490 6
+wait 0.45
+dink.Player
+segment woodland
+goto 312 301 60
+dink.View -90 -13
+wait 0.32
+segment woodland_walk
+walk 301 -80 6
+wait 0.45
+dink.Player
+segment village
+goto 439 540 158
+dink.View 0 -13
+wait 0.32
+segment village_walk
+walk 680 158 6
+wait 0.45
+dink.Player
+segment bank
+goto 469 451 73
+dink.View -87 -13
+wait 0.32
+segment bank_walk
+walk 451 -85 6
+wait 0.45
+dink.Player
+end
+quit

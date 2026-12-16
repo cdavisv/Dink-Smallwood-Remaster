@@ -84,6 +84,15 @@ struct DINKCORE_API FDinkLandformsData
 	int32 NumHoles() const;
 };
 
+/** Coarse world lookup shared by the live surface and read-only foliage samples. */
+struct DINKCORE_API FDinkLandformsIndex
+{
+	void Build(const FDinkLandformsData& Data);
+	int32 ScreenAt(const FDinkLandformsData& Data, const FVector2D& WorldXY, double& OutMapX, double& OutMapY) const;
+private:
+	TMap<FIntPoint, TArray<int32>> Cells;
+};
+
 namespace DinkLandforms
 {
 	/** "Dink/Data/Environment/landforms.json" under the project content directory. */
@@ -158,8 +167,10 @@ public:
 	bool HasDataAt(const FVector2D& WorldXY) const;
 	/** Ground height (cm) at a map pixel of a screen; 0 where there are no landforms. */
 	float HeightCmAtPixel(int32 Screen, double MapX, double MapY) const;
-	/** Builds the drawn ground of the screens around a world point at once (teleports, warps, loads). */
+	/** Builds the drawn ground around a warp, load or teleport if the map isn't resident yet. */
 	void EnsureAround(const FVector& WorldLocation);
+	/** Build the play map at its near resolution once, after authored art and ground materials are ready. */
+	void PreloadSurfaces();
 	const FDinkLandformsData& GetData() const { return Data; }
 	/** A field with authored collision whose drawn surface now uses the world meadow and shore masks. */
 	bool UsesFieldSurface(int32 Screen) const;
@@ -193,6 +204,7 @@ private:
 	void LoadData();
 	int32 ScreenAt(const FVector2D& WorldXY, double& OutMapX, double& OutMapY) const;
 	bool BuildScreen(int32 Screen, bool bNear);
+	void SyncGroundMaterials();
 	void FreeScreen(int32 Screen);
 	void SnapPlacedActors(bool bOn);
 	int32 LiftScreenDecor(ADinkGreyboxScreen& Screen);
@@ -201,9 +213,9 @@ private:
 	FDinkLandformsData Data;
 	bool bLoaded = false;
 	bool bActive = false;
+	bool bResident = false;
 	bool bSnapped = false;
-	/** Coarse 5000 cm cells -> screens whose bounds touch them. */
-	TMap<FIntPoint, TArray<int32>> Cells;
+	FDinkLandformsIndex SurfaceIndex;
 	TMap<int32, FBuilt> Built;
 	TMap<int32, TWeakObjectPtr<ADinkGreyboxScreen>> GreyboxByScreen;
 	/** Screens whose ground could not be replaced (no shore water material on the water slot): they keep the flat ground. */

@@ -69,6 +69,9 @@ bool FDinkCameraFoliageGeometryTest::RunTest(const FString&)
     TestTrue(TEXT("sightline to lifted body crosses the crown"), Blocks(Slope, From, Drawn, 0.));
 
     // The fade: out within a quarter second, held, back in within half a second; never past 0 or 1.
+    TestEqual(TEXT("a blocked landing starts clear"), StepOpacity(1.f, true, 0.f, true), FadedOpacity);
+    TestTrue(TEXT("a normal approach still fades"), StepOpacity(1.f, true, 1.f / 60.f) > .9f);
+    TestTrue(TEXT("a clear crown still recovers gradually after a cut"), StepOpacity(0.f, false, 1.f / 60.f, true) > 0.f);
     float Opacity = 1.f;
     for (int32 I = 0; I < 15; ++I) Opacity = StepOpacity(Opacity, true, 1.f / 60.f);
     TestEqual(TEXT("fades out in 0.25 s"), Opacity, FadedOpacity, 1.e-4f);

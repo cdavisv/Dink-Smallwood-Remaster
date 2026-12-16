@@ -131,7 +131,8 @@ bool FDinkLegacyCardVisibilityTest::RunTest(const FString&)
 	Greybox->RefreshCurrentScreen();
 	TestTrue(TEXT("newly authored card restores managed baseline"), Upgrade->Card->GetVisibleFlag());
 	Pawn->SetActorLocation(Two->MapPixelToWorld(300, 200));
-	Greybox->RefreshCurrentScreen();
+	// Exercise the normal 0.25 s movement path after the explicit warmup above.
+	Greybox->Tick(0.f);
 	TestFalse(TEXT("old screen card culled after actual screen transition"), Current->Card->GetVisibleFlag());
 	TestTrue(TEXT("new current-screen source cards appear"), Neighbor->Card->GetVisibleFlag());
 	TestTrue(TEXT("new current-screen original background appears"), Decor->GetVisibleFlag());
@@ -139,6 +140,9 @@ bool FDinkLegacyCardVisibilityTest::RunTest(const FString&)
 	TestTrue(TEXT("out-of-screen vision actor collision stays unchanged"), Vision->GetActorEnableCollision());
 	TestEqual(TEXT("presentation cannot advance respawn clock"), State->GetGameTimeMs(), int64(1234));
 	TestEqual(TEXT("presentation cannot invent exit timestamps"), State->GetScreenExitTimeMs(99), int64(1234));
+	Greybox->RefreshCurrentScreen();
+	TestFalse(TEXT("full refresh agrees on previous card"), Current->Card->GetVisibleFlag());
+	TestTrue(TEXT("full refresh agrees on new decor"), Decor->GetVisibleFlag());
 	Rule->SetWithCurrentPriority(0);
 	Greybox->RefreshCurrentScreen();
 	TestTrue(TEXT("disabled rule restores original neighboring card visibility"), Current->Card->GetVisibleFlag());

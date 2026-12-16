@@ -1,0 +1,49 @@
+# Two approaches to 469 on foot along its dry northern bank. Keep scripts on.
+# Walk south from 437, cross to 469, turn back, then approach it again.
+# Check with python3 -I Scripts/perf/check_scenery.py --dense --path-ahead <output-dir>.
+t.MaxFPS 60
+r.VSync 0
+dink.ScreenInfo 0
+wait 10
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+segment north
+goto 437 451 316
+dink.View 93 -13
+wait 2
+segment enter_walk
+walk 451 490 5
+wait 0.5
+dink.Player
+segment bank_walk
+walk 451 73 4
+wait 0.4
+dink.Player
+segment turn_walk
+dink.View -87 -13
+walk 451 -85 5
+wait 0.6
+dink.Player
+segment approach_walk
+walk 451 316 4
+wait 0.4
+dink.Player
+segment repeat_walk
+dink.View 93 -13
+walk 451 490 5
+wait 0.6
+dink.Player
+segment basement
+goto 229 300 200
+wait 1.5
+dink.Player
+segment back
+goto 469 510 302
+wait 1.5
+dink.Player
+end
+quit

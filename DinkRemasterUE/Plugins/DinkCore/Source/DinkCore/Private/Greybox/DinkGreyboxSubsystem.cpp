@@ -422,13 +422,6 @@ void UDinkGreyboxSubsystem::FaceNearbyCardsToCamera(UWorld& World)
 void UDinkGreyboxSubsystem::UpdateLegacyCardVisibility(int32 ActiveScreenNumber)
 {
 	DINK_PERF_SCOPE(Dink_Greybox_LegacyCards);
-	if (DinkPerf::FixesEnabled() && bTickRefresh && ActiveScreenNumber > 0 && ActiveScreenNumber == LastLegacyScreen && GetWorld()->GetTimeSeconds() < NextLegacyFullPass
-		&& CVarDinkLegacyCardsCurrentScreen.GetValueOnGameThread() != 0)
-	{
-		return;   // same screen: the cards' visibility is what the last pass left (authored tags settle at play start)
-	}
-	LastLegacyScreen = ActiveScreenNumber;
-	NextLegacyFullPass = GetWorld()->GetTimeSeconds() + 2.0;
 	// Keep this independent of actor-hidden/vision, component-hidden and collision state.
 	// Those layers belong to scripts and authored replacements and must never be restored by culling.
 	// The flicker light and smoke plume of a placed effect hang under its card (#166): they follow the card's flag, both ways
@@ -442,6 +435,7 @@ void UDinkGreyboxSubsystem::UpdateLegacyCardVisibility(int32 ActiveScreenNumber)
 				UDinkArtFamilySubsystem::FollowCardVisibility(Component);
 			}
 		LegacyCardVisibility.Reset();
+		LastLegacyScreen = INDEX_NONE;
 		return;
 	}
 	auto Apply=[&](UPrimitiveComponent* Component,int32 ScreenNumber,bool bAuthored)
@@ -461,20 +455,57 @@ void UDinkGreyboxSubsystem::UpdateLegacyCardVisibility(int32 ActiveScreenNumber)
 		const bool bVisible=*Original && ScreenNumber==ActiveScreenNumber;
 		if (Component->GetVisibleFlag()!=bVisible) Component->SetVisibility(bVisible);
 	};
-	for (TActorIterator<ADinkPlaceholderActor> It(GetWorld());It;++It)
+	static const FName AuthoredTag(TEXT("DinkAuthoredArt"));
+	auto ApplyCard = [&](ADinkPlaceholderActor* Actor)
 	{
-		Apply(It->Card,It->ScreenNumber,It->ActorHasTag(TEXT("DinkAuthoredArt")));
-		UDinkArtFamilySubsystem::FollowCardVisibility(It->Card);
-	}
-	for (TActorIterator<ADinkGreyboxScreen> It(GetWorld());It;++It)
+		Apply(Actor->Card, Actor->ScreenNumber, Actor->ActorHasTag(AuthoredTag));
+		UDinkArtFamilySubsystem::FollowCardVisibility(Actor->Card);
+	};
+	auto ApplyDecor = [&](ADinkGreyboxScreen* Screen)
 	{
-		// Use original instance origin metadata; do not touch arbitrary authored ISMs on this actor.
+		// Use original instance origin metadata. Authored instances on this actor stay visible.
+		if (!Screen->InstanceOrigins || Screen->InstanceOrigins->Origins.IsEmpty()) return;
 		TSet<FName> OriginalNames;
-		if (It->InstanceOrigins) for (const FDinkInstanceOrigin& Origin:It->InstanceOrigins->Origins) OriginalNames.Add(Origin.ComponentName);
-		TInlineComponentArray<UInstancedStaticMeshComponent*> Components(*It);
-		for (UInstancedStaticMeshComponent* Component:Components)
-			if (OriginalNames.Contains(Component->GetFName())) Apply(Component,It->ScreenNumber,It->ActorHasTag(TEXT("DinkAuthoredArt")));
+		for (const FDinkInstanceOrigin& Origin : Screen->InstanceOrigins->Origins) OriginalNames.Add(Origin.ComponentName);
+		TInlineComponentArray<UInstancedStaticMeshComponent*> Components(Screen);
+		for (UInstancedStaticMeshComponent* Component : Components)
+			if (OriginalNames.Contains(Component->GetFName())) Apply(Component, Screen->ScreenNumber, Screen->ActorHasTag(AuthoredTag));
+	};
+
+	const int32 Previous = LastLegacyScreen;
+	LastLegacyScreen = ActiveScreenNumber;
+	UDinkScreenIndexSubsystem* Index = DinkPerf::FixesEnabled() ? UDinkScreenIndexSubsystem::Get(GetWorld()) : nullptr;
+	if (Index)
+	{
+		// Resolve a lazy invalidation (spawn or level addition) before trusting the old visibility pass.
+		Index->AllPlaceholders();
+		if (bTickRefresh && Previous > 0 && LegacyIndexBuild == Index->GetBuildCount())
+		{
+			auto UpdateScreen = [&](int32 Number)
+			{
+				for (const auto& Weak : Index->PlaceholdersOn(Number))
+					if (auto* Actor = Weak.Get()) ApplyCard(Actor);
+				for (const auto& Weak : Index->GreyboxOn(Number))
+					if (auto* Screen = Weak.Get()) ApplyDecor(Screen);
+			};
+			// Only these two screens can change because of movement. Also recheck authored
+			// replacements over the same two seconds as before, without a whole-map spike.
+			if (Previous != ActiveScreenNumber) UpdateScreen(Previous);
+			UpdateScreen(ActiveScreenNumber);
+			constexpr int32 Slices = 8;
+			for (int32 I = LegacySlice; I < Screens.Num(); I += Slices)
+			{
+				const auto* Volume = Screens[I].Get();
+				if (Volume && Volume->ScreenNumber != Previous && Volume->ScreenNumber != ActiveScreenNumber)
+					UpdateScreen(Volume->ScreenNumber);
+			}
+			LegacySlice = (LegacySlice + 1) % Slices;
+			return;
+		}
 	}
+	LegacyIndexBuild = Index ? Index->GetBuildCount() : INDEX_NONE;
+	for (TActorIterator<ADinkPlaceholderActor> It(GetWorld()); It; ++It) ApplyCard(*It);
+	for (TActorIterator<ADinkGreyboxScreen> It(GetWorld()); It; ++It) ApplyDecor(*It);
 	for (auto It=LegacyCardVisibility.CreateIterator();It;++It) if (!It.Key().IsValid()) It.RemoveCurrent();
 }
 

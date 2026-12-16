@@ -16,8 +16,11 @@ class DINKNARRATIVE_API UDinkHardnessPrismComponent : public UShapeComponent
 public:
     UDinkHardnessPrismComponent(const FObjectInitializer& ObjectInitializer);
     bool PrepareGeometry(const TArray<TArray<FVector>>& LocalPrisms, const UPrimitiveComponent& PolicyReference);
-    bool PrepareCookedMeshGeometry(UBodySetup& Source,const UPrimitiveComponent& PolicyReference);
+    bool PrepareCookedMeshGeometry(UBodySetup& Source, const UPrimitiveComponent& PolicyReference,
+        const struct FDinkFamilyCollisionFitCandidate* Fit = nullptr);
     bool ValidateCookedMeshGeometry(const UBodySetup& Source) const;
+    using FCookedBody = TPair<const UDinkHardnessPrismComponent*, const UBodySetup*>;
+    static bool ValidateCookedBatch(TConstArrayView<FCookedBody> Bodies);
     bool FinalizeRegisteredPreparation(const UPrimitiveComponent& PolicyReference);
     bool ValidateRegisteredInert() const;
     UPROPERTY(VisibleInstanceOnly, Category="Dink|Hardness")
@@ -27,6 +30,10 @@ public:
     virtual FPrimitiveSceneProxy* CreateSceneProxy() override { return nullptr; }
     virtual FBoxSphereBounds CalcBounds(const FTransform& LocalToWorld) const override;
 private:
+    // The owner checks all configured meshes together before returning the set.
+    friend class FDinkRegisteredHardnessOwner;
+    bool ConfigureRegisteredInert(const UPrimitiveComponent& PolicyReference);
+    bool MatchesCookedSetup(const UBodySetup& Source) const;
     FBox LocalGeometryBounds = FBox(ForceInit);
     bool bDesiredNavigation = false;
     TWeakObjectPtr<UBodySetup> CookedSource;
@@ -38,5 +45,10 @@ private:
     const Chaos::FTriangleMeshImplicitObject* PreparedSourceImplicit=nullptr;
     const Chaos::FTriangleMeshImplicitObject* PreparedOwnedImplicit=nullptr;
     TWeakObjectPtr<UBodySetup> PreparedOwnedSetup;
-    std::optional<DinkCookedMeshIdentity::Admission> PreparedIdentity;
+    // Only particles referenced by the admitted triangles contribute to bounds.
+    TSharedPtr<const struct FDinkCookedBounds> CookedBounds;
+    FTransform FittedPose = FTransform::Identity;
+    FBox FittedBounds = FBox(ForceInit);
+    TSharedPtr<const DinkCookedMeshIdentity::Snapshot> SourceEpoch;
+    std::optional<DinkCookedMeshIdentity::Snapshot> OwnedEpoch;
 };

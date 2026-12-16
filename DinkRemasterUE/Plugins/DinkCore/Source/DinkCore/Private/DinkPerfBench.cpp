@@ -22,6 +22,7 @@
 #include "Components/PrimitiveComponent.h"
 #include "Engine/StaticMesh.h"
 #include "DinkCoreModule.h"
+#include "DinkEnvironmentSubsystem.h"
 #include "DinkLayout.h"
 #include "Greybox/DinkGreyboxSubsystem.h"
 #include "Greybox/DinkScreenVolume.h"
@@ -117,6 +118,8 @@ namespace
 	{
 		uint64 Frame = 0;
 		double Time = 0.0, FrameMs = 0.0, GameMs = 0.0, RenderMs = 0.0, RhiMs = 0.0, GpuMs = 0.0, GcMs = 0.0;
+		int32 GrassPending = 0, OuterDetails = 0, AheadDetails = 0, FarDetails = 0, BuiltInRange = 0, HorizonDetails = 0, ResidentBatches = 0, TrailDetails = 0, LongDetails = 0, DistantDetails = 0, PathDetails = 0;
+		uint32 PipelineCreates = 0, PipelineHitches = 0;
 		int32 Segment = -1, Draws = 0, Prims = 0, AsyncPackages = 0, SyncLoads = 0, Screen = -1, PsoPrecache = 0, ShaderJobs = 0, PendingInView = 0, LateInView = 0;
 		bool bScreenChanged = false;
 	};
@@ -162,6 +165,7 @@ namespace
 		double GcStart = 0.0, FrameGcMs = 0.0;
 		int32 FrameGcCount = 0;
 		int32 LastScreen = -1;
+		FPSORuntimeCreationStats LastPipelines;
 		uint64 LastFrame = 0;
 		double LastTime = 0.0;
 		TMap<const DinkPerf::FScopeStat*, uint64> LastCycles;
@@ -208,10 +212,32 @@ namespace
 		F.Segment = R.Segments.Num() - 1;
 		F.Screen = CurrentScreenNumber(World);
 		F.PendingInView = DinkPerf::GPendingInView;
+		if (const auto* Env = World ? World->GetSubsystem<UDinkEnvironmentSubsystem>() : nullptr)
+		{
+			F.GrassPending = Env->PendingGrassCells();
+			F.OuterDetails = Env->OuterDetailInstances();
+			F.AheadDetails = Env->AheadDetailInstances();
+			F.FarDetails = Env->FarDetailInstances();
+			F.BuiltInRange = Env->GrassBuiltInRange();
+			F.HorizonDetails = Env->HorizonDetailInstances();
+			F.TrailDetails = Env->TrailDetailInstances();
+			F.LongDetails = Env->LongDetailInstances();
+			F.DistantDetails = Env->DistantDetailInstances();
+			F.PathDetails = Env->PathDetailInstances();
+			F.ResidentBatches = Env->ResidentGrassBatches();
+		}
 		F.LateInView = DinkPerf::GLateInViewDressed;
 		DinkPerf::GLateInViewDressed = 0;
 		F.bScreenChanged = F.Screen != R.LastScreen;
 		F.PsoPrecache = int32(PipelineStateCache::NumActivePrecacheRequests());
+		// Runtime creations are separate from outstanding background requests.
+		// Observe the counters without resetting process-wide RHI statistics.
+		const FPSORuntimeCreationStats Pipelines = PipelineStateCache::GetPSORuntimeCreationStats();
+		auto Delta = [](uint32 NowCount, uint32 Last) { return NowCount >= Last ? NowCount - Last : NowCount; };
+		F.PipelineCreates = Delta(Pipelines.TotalPSOCreations, R.LastPipelines.TotalPSOCreations);
+		F.PipelineHitches = Delta(Pipelines.GraphicsPSOHitches, R.LastPipelines.GraphicsPSOHitches)
+			+ Delta(Pipelines.ComputePSOHitches, R.LastPipelines.ComputePSOHitches);
+		R.LastPipelines = Pipelines;
 		F.ShaderJobs = int32(FShaderPipelineCache::NumPrecompilesRemaining());
 #if WITH_EDITOR
 		if (GShaderCompilingManager) F.ShaderJobs += GShaderCompilingManager->GetNumRemainingJobs();
@@ -300,13 +326,13 @@ namespace
 			R.Segments.Last().MemEndMB = UsedMB();
 		}
 		// frames.csv
-		FString Csv = TEXT("frame,t,segment,frame_ms,game_ms,render_ms,rhi_ms,gpu_ms,draws,prims,async_pkgs,sync_loads,gc_ms,pso_precache,shader_jobs,screen,screen_changed,pending_in_view,late_in_view_dressed\n");
+		FString Csv = TEXT("frame,t,segment,frame_ms,game_ms,render_ms,rhi_ms,gpu_ms,draws,prims,async_pkgs,sync_loads,gc_ms,pso_precache,shader_jobs,screen,screen_changed,pending_in_view,late_in_view_dressed,grass_pending,outer_detail_instances,ahead_detail_instances,far_detail_instances,grass_built_in_range,horizon_detail_instances,resident_grass_batches,trail_detail_instances,long_detail_instances,distant_detail_instances,path_detail_instances,pso_creates,pso_hitches\n");
 		const double T0 = R.Frames.IsEmpty() ? 0.0 : R.Frames[0].Time;
 		for (const FFrame& F : R.Frames)
 		{
-			Csv += FString::Printf(TEXT("%llu,%.4f,%s,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%d,%d,%d,%.2f,%d,%d,%d,%d,%d,%d\n"), F.Frame, F.Time - T0,
+			Csv += FString::Printf(TEXT("%llu,%.4f,%s,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%d,%d,%d,%.2f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%u,%u\n"), F.Frame, F.Time - T0,
 				*R.Segments[F.Segment].Label, F.FrameMs, F.GameMs, F.RenderMs, F.RhiMs, F.GpuMs, F.Draws, F.Prims, F.AsyncPackages,
-				F.SyncLoads, F.GcMs, F.PsoPrecache, F.ShaderJobs, F.Screen, F.bScreenChanged ? 1 : 0, F.PendingInView, F.LateInView);
+				F.SyncLoads, F.GcMs, F.PsoPrecache, F.ShaderJobs, F.Screen, F.bScreenChanged ? 1 : 0, F.PendingInView, F.LateInView, F.GrassPending, F.OuterDetails, F.AheadDetails, F.FarDetails, F.BuiltInRange, F.HorizonDetails, F.ResidentBatches, F.TrailDetails, F.LongDetails, F.DistantDetails, F.PathDetails, F.PipelineCreates, F.PipelineHitches);
 		}
 		FFileHelper::SaveStringToFile(Csv, *(R.Prefix + TEXT("_frames.csv")));
 
@@ -328,7 +354,7 @@ namespace
 		{
 			const FSegment& S = R.Segments[Index];
 			TArray<double> Ms, Game, Render, Rhi, Gpu, Draws, Prims;
-			int32 Over33 = 0, Over50 = 0, Over100 = 0, SyncLoads = 0, PendingFrames = 0, LateDressed = 0;
+			int32 Over33 = 0, Over50 = 0, Over100 = 0, SyncLoads = 0, PendingFrames = 0, LateDressed = 0, GrassFrames = 0;
 			double GcMs = 0.0, MaxMs = 0.0;
 			for (const FFrame& F : R.Frames)
 			{
@@ -337,6 +363,7 @@ namespace
 				Draws.Add(F.Draws); Prims.Add(F.Prims);
 				Over33 += F.FrameMs > 33.4; Over50 += F.FrameMs > 50.0; Over100 += F.FrameMs > 100.0;
 				SyncLoads += F.SyncLoads; GcMs += F.GcMs; MaxMs = FMath::Max(MaxMs, F.FrameMs); PendingFrames += F.PendingInView > 0; LateDressed += F.LateInView;
+				GrassFrames += F.GrassPending > 0;
 			}
 			auto Mean = [](const TArray<double>& V) { double Sum = 0; for (double X : V) Sum += X; return V.IsEmpty() ? 0.0 : Sum / V.Num(); };
 			TSharedRef<FJsonObject> J = MakeShared<FJsonObject>();
@@ -366,6 +393,7 @@ namespace
 			J->SetNumberField(TEXT("sync_loads"), SyncLoads);
 			J->SetNumberField(TEXT("frames_undressed_in_view"), PendingFrames);
 			J->SetNumberField(TEXT("late_in_view_dressed"), LateDressed);
+			J->SetNumberField(TEXT("frames_grass_pending"), GrassFrames);
 			J->SetNumberField(TEXT("gc_count"), S.GcCount);
 			J->SetNumberField(TEXT("gc_ms"), GcMs);
 			TArray<TSharedPtr<FJsonValue>> Loads;
@@ -395,6 +423,9 @@ namespace
 			J->SetNumberField(TEXT("game_ms"), F.GameMs);
 			J->SetNumberField(TEXT("render_ms"), F.RenderMs);
 			J->SetNumberField(TEXT("gpu_ms"), F.GpuMs);
+			J->SetNumberField(TEXT("rhi_ms"), F.RhiMs);
+			J->SetNumberField(TEXT("pso_creates"), F.PipelineCreates);
+			J->SetNumberField(TEXT("pso_hitches"), F.PipelineHitches);
 			J->SetNumberField(TEXT("gc_ms"), F.GcMs);
 			J->SetNumberField(TEXT("screen"), F.Screen);
 			J->SetBoolField(TEXT("screen_changed"), F.bScreenChanged || (H.FrameIndex > 0 && R.Frames[H.FrameIndex - 1].bScreenChanged));
@@ -561,6 +592,7 @@ static FAutoConsoleCommandWithWorldAndArgs GDinkPerfRouteCommand(
 		R->LastTime = FPlatformTime::Seconds();
 		R->LastFrame = GFrameCounter;
 		R->LastScreen = CurrentScreenNumber(World);
+		R->LastPipelines = PipelineStateCache::GetPSORuntimeCreationStats();
 		for (const DinkPerf::FScopeStat* S = DinkPerf::FirstStat(); S; S = S->Next) { R->LastCycles.Add(S, S->Cycles); R->LastCalls.Add(S, S->Calls); }
 		TWeakPtr<FRoute> Weak = R;
 		R->SyncHandle = FCoreDelegates::OnSyncLoadPackage.AddLambda([Weak](const FString& Package)

@@ -105,7 +105,9 @@ struct DINKCORE_API FDinkFamilyCollisionFitCandidate
     bool BeforeActorCollision=true,BeforeActorHidden=false;
     bool BeforeFamilyHidden=false,BeforeCardHidden=true,BeforeCardVisible=true;
     uint8 BeforeMobility=0;
-    FDinkFamilyFittedGeometry Geometry;
+    // A descriptor is immutable once read. Each body still owns its own
+    // mutable Chaos shape and verifies both live ordered geometry epochs.
+    TSharedPtr<const FDinkFamilyFittedGeometry> Geometry;
     TArray<FVector2D> WorldFootprint; // CCW, ordered from lexicographically first point
     TArray<FIntPoint> LogicalCells; // map pixel centres, Y-major then X; no conservative dilation
     double MinWorldZ=0,MaxWorldZ=0,MaximumRasterBoundaryErrorCm=0;

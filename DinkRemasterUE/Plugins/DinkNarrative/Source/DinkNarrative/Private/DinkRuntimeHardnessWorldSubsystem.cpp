@@ -3,6 +3,11 @@
 #include "DinkPerfScope.h"
 #include "Hardness/DinkHardnessFoundationSource.h"
 #include "DinkArtSubsystem.h"
+#include "DinkArtFamilySubsystem.h"
+#include "Engine/StaticMesh.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/App.h"
+#include "Hardness/DinkRuntimeHardnessSource.h"
 #include "DinkGameplay.h"
 #include "Greybox/DinkPlaceholderActor.h"
 #include "Greybox/DinkScreenVolume.h"
@@ -27,12 +32,55 @@ void UDinkRuntimeHardnessWorldSubsystem::Initialize(FSubsystemCollectionBase& Co
     bHostIndexDirty=true;
     if(UWorld* World=GetWorld())
     {
+        // Broadcast after every world subsystem has applied its startup art.
+        World->OnWorldBeginPlay.AddUObject(this, &UDinkRuntimeHardnessWorldSubsystem::PreloadCollision);
         SpawnHandle=World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateWeakLambda(this,[this](AActor* Actor)
         { if(Actor&&Actor->IsA<ADinkGreyboxScreen>())bHostIndexDirty=true; }));
     }
     auto Dirty=[this](ULevel*,UWorld* InWorld){ if(InWorld==GetWorld())bHostIndexDirty=true; };
     LevelAddedHandle=FWorldDelegates::LevelAddedToWorld.AddWeakLambda(this,Dirty);
     LevelRemovedHandle=FWorldDelegates::LevelRemovedFromWorld.AddWeakLambda(this,Dirty);
+}
+
+void UDinkRuntimeHardnessWorldSubsystem::PreloadCollision()
+{
+    const auto* Preload = IConsoleManager::Get().FindConsoleVariable(TEXT("dink.PreloadScenery"));
+    if (!FApp::CanEverRender() || !DinkPerf::FixesEnabled() || !Preload || !Preload->GetInt()) return;
+    DINK_PERF_SCOPE(Dink_Hard_PreloadCollision);
+    RebuildHostIndex();
+    TSet<int32> Versioned;
+    bool bTablesPrimed = false;
+    for (const auto& Pair : HostIndex)
+    {
+        const auto* Host = Pair.Value.Get();
+        if (!Host || !Host->ActorHasTag(TEXT("DinkHardnessWorldV1")) || Versioned.Contains(Pair.Key)) continue;
+        Versioned.Add(Pair.Key);
+        FDinkRuntimeHardnessSource Layer;
+        FString Error;
+        // Script main may select a different vision during this very entry.
+        for (int32 Vision : {0, 1, 2})
+        {
+            const FString File = Vision == 0 ? FString::Printf(TEXT("Hardness/SCR_%03d_layers.json"), Pair.Key)
+                : FString::Printf(TEXT("Hardness/SCR_%03d_v%d_layers.json"), Pair.Key, Vision);
+            FDinkRuntimeHardnessSource::Load(FDinkGameplayData::GetDataPath(*File), Vision, Layer, Error);
+        }
+        // Touch the individual descriptors while loading. Only the first
+        // successful verification needs to warm the two shared CSV tables.
+        FDinkHardnessFoundationSource Foundation;
+        const FString Descriptor = FString::Printf(TEXT("Hardness/Foundations/SCR_%03d.json"), Pair.Key);
+        if (FDinkHardnessFoundationSource::Load(FDinkGameplayData::GetDataPath(*Descriptor), Pair.Key, Foundation, Error)
+            && !bTablesPrimed) bTablesPrimed = Foundation.VerifyGameplayInputs(Error);
+    }
+    // Preparation grants no capability. Entering a screen still validates its
+    // current sources, placement, pose and physics policy before registration.
+    const auto* Families = GetWorld()->GetSubsystem<UDinkArtFamilySubsystem>();
+    if (!Families || Versioned.IsEmpty()) return;
+    TMap<FString, int32> Demand;
+    for (const auto& Rule : Families->GetCollisionFitRules())
+        if (Versioned.Contains(Rule.Origin.Screen)) ++Demand.FindOrAdd(Rule.Mesh);
+    for (const auto& Pair : Demand)
+        if (auto* Mesh = FindObject<UStaticMesh>(nullptr, *Pair.Key))
+            if (auto* Setup = Mesh->GetBodySetup()) PrimeCookedCopies(*Setup, Pair.Value);
 }
 
 void UDinkRuntimeHardnessWorldSubsystem::RebuildHostIndex() const
@@ -90,8 +138,10 @@ TSharedPtr<DinkHardness::PhysicsOwner> UDinkRuntimeHardnessWorldSubsystem::Acqui
     if(!Host || !Volume || !Host->CollisionSolid || !Host->CollisionLow)return Fail(TEXT("versioned screen components missing"));
     auto Source=MakeShared<FDinkHardnessFoundationSource>();
     const FString File=FDinkGameplayData::GetDataPath(*FString::Printf(TEXT("Hardness/Foundations/SCR_%03d.json"),Screen));
-    if(!FDinkHardnessFoundationSource::Load(File,Screen,*Source,Error)||
-        !Source->VerifyGameplayInputs(Error)||!Source->VerifyInstances(*Volume,*Host,Error))return nullptr;
+    // Both Create and RearmForScreenBuild call ValidateFoundation, which
+    // verifies the current file bytes and live instances via the callback below.
+    // Re-entry must also match the original descriptor, host and volume.
+    if (!FDinkHardnessFoundationSource::Load(File, Screen, *Source, Error)) return nullptr;
     if(auto* Existing=Owners.Find(Screen))
     {
         const auto& Entry=**Existing;
@@ -126,6 +176,8 @@ void UDinkRuntimeHardnessWorldSubsystem::Deinitialize()
 {
     for(auto& Pair:Owners)if(Pair.Value && Pair.Value->Owner)Pair.Value->Owner->InvalidateForScreenRebuild();
     Owners.Reset();
+    CookedCopies.Reset();
+    if (UWorld* World = GetWorld()) World->OnWorldBeginPlay.RemoveAll(this);
     if(UWorld* World=GetWorld();World&&SpawnHandle.IsValid())World->RemoveOnActorSpawnedHandler(SpawnHandle);
     FWorldDelegates::LevelAddedToWorld.Remove(LevelAddedHandle);
     FWorldDelegates::LevelRemovedFromWorld.Remove(LevelRemovedHandle);

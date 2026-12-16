@@ -15,19 +15,26 @@ from collections import defaultdict
 
 
 def mean_columns(path):
-    rows = list(csv.reader(open(path, encoding="utf-8", errors="replace")))
+    with open(path, encoding="utf-8", errors="replace", newline="") as stream:
+        rows = list(csv.reader(stream))
     if len(rows) < 3:
         return {}, 0
     head = rows[0]
-    # UE CSV profiler: header row, one row per frame (first column = events, often empty), the header again and a
-    # metadata row at the end
-    data = [r for r in rows[1:] if len(r) == len(head) and r != head and not r[0].startswith("[")]
+    # Unreal appends columns when a stat first appears. The final header
+    # describes every column, while earlier frames omit the unused suffix.
+    if rows[-1] and rows[-1][0].startswith("["):
+        rows.pop()
+    if rows[-1][:len(head)] == head:
+        full_head = rows.pop()
+    else:
+        full_head = head
+    data = [r for r in rows[1:] if len(head) <= len(r) <= len(full_head)]
     out = {}
-    for i, name in enumerate(head):
+    for i, name in enumerate(full_head):
         vals = []
         for r in data:
             try:
-                vals.append(float(r[i]))
+                vals.append(float(r[i]) if i < len(r) else 0.0)
             except ValueError:
                 pass
         if vals:
@@ -50,7 +57,7 @@ def main():
         if "DINK PERF: exec csvprofile stop" in line and seg:
             labels.append(seg)
     files = sorted((os.path.join(a.csvdir, f) for f in os.listdir(a.csvdir) if f.endswith(".csv")), key=os.path.getmtime)[-len(labels):] if labels else []
-    md = ["| stop | level | frame ms | GPU total ms | top GPU passes (ms) |", "|---|---|---|---|---|"]
+    md = ["| stop | level | frames | frame ms | GPU total ms | top GPU passes (ms) |", "|---|---|---:|---:|---:|---|"]
     per_pass = defaultdict(dict)
     for label, path in zip(labels, files):
         cols, n = mean_columns(path)
@@ -58,7 +65,7 @@ def main():
         gpu = {k.split("/", 1)[1]: v for k, v in cols.items() if k.startswith("GPU/") and k not in ("GPU/Total", "GPU/Idle", "GPU/Unaccounted")}
         total = cols.get("GPUTime", cols.get("GPU/Total", sum(gpu.values())))
         top = sorted(gpu.items(), key=lambda kv: -kv[1])[: a.top]
-        md.append(f"| {stop} | {lap} | {cols.get('FrameTime', 0):.1f} | {total:.1f} | " + ", ".join(f"{k} {v:.2f}" for k, v in top) + " |")
+        md.append(f"| {stop} | {lap} | {n} | {cols.get('FrameTime', 0):.1f} | {total:.1f} | " + ", ".join(f"{k} {v:.2f}" for k, v in top) + " |")
         for k, v in gpu.items():
             per_pass[k][f"{stop}:{lap}"] = v
     text = "\n".join(md) + "\n"

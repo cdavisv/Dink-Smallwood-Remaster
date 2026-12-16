@@ -73,18 +73,20 @@ public:
     const TWeakObjectPtr<UDinkArtFamilySubsystem> Families;
     const void* const Implicit;
     FNativeFit(const FDinkFamilyCollisionFitCandidate& C,UDinkArtFamilySubsystem& F)
-        :Candidate(C),Families(&F),Implicit(C.Geometry.BodySetup->TriMeshGeometries[0].GetReference()){}
+        :Candidate(C),Families(&F),Implicit(C.Geometry->BodySetup->TriMeshGeometries[0].GetReference()){}
     const void* BackendTag() const noexcept override{return NativeFitTag();}
     bool Current() const noexcept override
     {return CurrentWithError(nullptr);}
     bool CurrentWithError(FString* OutError) const
     {
         auto Fail=[&](const TCHAR* Why){if(OutError)*OutError=Why;return false;};
-        if(!Families.IsValid() || !Candidate.Geometry.BodySetup.IsValid())return Fail(TEXT("expired family or body setup"));
-        const auto* B=Candidate.Geometry.BodySetup.Get();
+        if(!Families.IsValid() || !Candidate.Geometry || !Candidate.Geometry->BodySetup.IsValid())return Fail(TEXT("expired family or body setup"));
+        const auto* B=Candidate.Geometry->BodySetup.Get();
         if(B->TriMeshGeometries.Num()!=1 || B->TriMeshGeometries[0].GetReference()!=Implicit)return Fail(TEXT("cooked implicit identity changed"));
-        FString Error;auto C=Candidate;
-        if(Families->ValidateCollisionFit(C,C.Sprite,Error))return true;
+        FString Error;
+        if(Families->ValidateCollisionFit(Candidate,Candidate.Sprite,Error))return true;
+        // Only the alternate visual state requires a local copy of the cooked arrays.
+        auto C=Candidate;
         C.bVisualApplied=!C.bVisualApplied;
         const bool Valid=Families->ValidateCollisionFit(C,C.Sprite,Error);
         if(!Valid&&OutError)*OutError=Error;
@@ -108,16 +110,25 @@ struct FBodySet
     std::vector<DinkHardness::FittedOwner> Fits;
     bool FitsCurrent() const
     {
+        // No allocations in the scene write. Larger future sets use another batch.
+        UDinkHardnessPrismComponent::FCookedBody Batch[9];
+        int32 Count = 0;
         for(const auto& F:Fits)
         {
             if(!F.Geometry || F.Geometry->BackendTag()!=NativeFitTag() || !F.Geometry->Current())return false;
             const auto& G=static_cast<const FNativeFit&>(*F.Geometry);
             const auto* Found=Fitted.Find(F.InstanceId);auto* C=Found?Found->Get():nullptr;
             const auto* B=C?C->GetBodySetup():nullptr;
-            if(!C || !B || B->TriMeshGeometries.Num()!=1 || !C->ValidateCookedMeshGeometry(*G.Candidate.Geometry.BodySetup.Get()) ||
+            if(!C || !B || B->TriMeshGeometries.Num()!=1 ||
                !C->GetComponentTransform().Equals(G.Candidate.ProposedWorld,1.e-4))return false;
+            Batch[Count++] = {C, G.Candidate.Geometry->BodySetup.Get()};
+            if (Count == UE_ARRAY_COUNT(Batch))
+            {
+                if (!UDinkHardnessPrismComponent::ValidateCookedBatch(Batch)) return false;
+                Count = 0;
+            }
         }
-        return true;
+        return UDinkHardnessPrismComponent::ValidateCookedBatch(MakeArrayView(Batch, Count));
     }
 
     ~FBodySet()
@@ -206,8 +217,11 @@ struct FDinkRegisteredHardnessOwner::FImpl
         bool Commit(void* Context, PublishFn Publish) noexcept override
         {
             auto& I = *Owner->Impl;
+            // PrepareFitted verified the complete set before returning it. At
+            // commit, stream the live geometry inside the scene write below,
+            // directly before swapping flags. Never rely on an unlocked result.
             if (Committed || !IsInGameThread() || !I.Admitted || !I.FastValid() ||
-                !Old->StillRegistered() || !Next->StillRegistered() || !Next->FitsCurrent() || !Publish) return false;
+                !Old->StillRegistered() || !Next->StillRegistered() || !Publish) return false;
             FPhysScene* Scene = I.World->GetPhysicsScene();
             bool Published = false;
             const bool Acquired = FPhysicsCommand::ExecuteWrite(Scene, [&]() {
@@ -371,9 +385,11 @@ std::unique_ptr<DinkHardness::PreparedPhysics> FDinkRegisteredHardnessOwner::Pre
         C->SetupAttachment(Host->GetRootComponent());
         C->SetRelativeTransform(G.Candidate.ProposedWorld.GetRelativeTransform(I.HostTransform));
         const auto& Policy=*I.Definition.SolidPolicy.Get();
-        if(!C->PrepareCookedMeshGeometry(*G.Candidate.Geometry.BodySetup.Get(),Policy))return nullptr;
+        if(!C->PrepareCookedMeshGeometry(*G.Candidate.Geometry->BodySetup.Get(), Policy, &G.Candidate))return nullptr;
         Host->AddInstanceComponent(C);C->RegisterComponent();
-        if(!C->FinalizeRegisteredPreparation(Policy) || !I.Policies[0].Matches(*C,true))return nullptr;
+        // All fitted shapes remain inert until FitsCurrent verifies the full
+        // set below. The commit repeats that verification under the scene lock.
+        if(!C->ConfigureRegisteredInert(Policy) || !I.Policies[0].Matches(*C,true))return nullptr;
         bool Captured=false;auto* Body=C->GetBodyInstance();
         FPhysicsCommand::ExecuteRead(Body->GetPhysicsActorHandle(),[&](const FPhysicsActorHandle& Actor){
             TArray<FPhysicsShapeHandle> Shapes;FPhysicsInterface::GetAllShapes_AssumedLocked(Actor,Shapes);

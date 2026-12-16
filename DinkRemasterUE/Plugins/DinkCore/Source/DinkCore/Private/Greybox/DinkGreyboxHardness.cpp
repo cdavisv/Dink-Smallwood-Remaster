@@ -15,6 +15,8 @@
 #include "EngineUtils.h"
 #include "HAL/PlatformTime.h"
 #include "ProceduralMeshComponent.h"
+#include "PhysicsEngine/BodyInstance.h"
+#include "DinkPerfScope.h"
 
 namespace
 {
@@ -101,6 +103,20 @@ const TBitArray<>* UDinkGreyboxSubsystem::BakedMask(int32 ScreenNumber, bool bLo
 	// centre meets a prism's top exactly when the pixel is solid in the baked mesh (half a pixel from any prism edge).
 	const double Started = FPlatformTime::Seconds();
 	TBitArray<> Mask(false, MapW * MapH);
+	// A floor-only foundation cannot meet a vertical trace that stops one
+	// metre above it. Use the live physics bounds, including the body pose.
+	// Invalid bodies and bounds fall through to the original per-pixel proof.
+	const FBodyInstance* Body = Baked->GetBodyInstance();
+	if (DinkPerf::FixesEnabled() && Body && Body->IsValidBodyInstance())
+	{
+		const FBox Bounds = Body->GetBodyBounds();
+		if (Bounds.IsValid && Bounds.Max.Z < DinkLayout::CentimetresPerMetre - 1.)
+		{
+			DINK_PERF_SCOPE(Dink_Greybox_EmptyBakedMask);
+			return &Masks.Add(ScreenNumber, MoveTemp(Mask));
+		}
+	}
+	DINK_PERF_SCOPE(Dink_Greybox_TraceBakedMask);
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(DinkBakedSolidMask), /*bTraceComplex*/ true);
 	FHitResult Hit;
 	int32 Solid = 0;

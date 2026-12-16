@@ -1,0 +1,50 @@
+# Cross the bank after a cold arrival, a basement visit and a return from the stream.
+# Check with python3 -I Scripts/perf/check_scenery.py --teleport --path-ahead <output-dir>.
+# Include each teleport in the timings. Allow the quarter-second logical screen update before input.
+t.MaxFPS 60
+r.VSync 0
+dink.ScreenInfo 0
+wait 10
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+segment cold
+goto 437 451 316
+dink.View 93 -13
+wait 0.32
+segment cold_walk
+walk 451 490 6
+wait 0.4
+dink.Player
+segment room
+goto 229 300 200
+wait 1.25
+segment return
+goto 437 451 316
+dink.View 93 -13
+wait 0.32
+segment return_walk
+walk 451 490 6
+wait 0.4
+dink.Player
+segment stream
+goto 471 152 162
+dink.View 33 -10
+wait 1.5
+segment bank
+goto 469 451 73
+dink.View -87 -13
+wait 0.32
+segment back_walk
+walk 451 -85 6
+wait 0.4
+dink.Player
+segment stream_again
+goto 471 152 162
+dink.View 33 -10
+wait 1.5
+end
+quit

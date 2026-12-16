@@ -1,6 +1,7 @@
 #include "DinkGameplay.h"
 #include "DinkDirector.h"
 #include "DinkPerfScope.h"
+#include "DinkScreenIndex.h"
 #include "DinkFactSubsystem.h"
 #include "DinkStorySubsystem.h"
 #include "DinkWorldStateSubsystem.h"
@@ -143,10 +144,13 @@ bool UDinkGameplay::LoadPlayHardnessSource(int32 Screen,const FString& File,int3
     if(!FDinkRuntimeHardnessSource::Load(File,Vision,Out,Error))return false;
     const TSet<int32>* Open=PhysicalPlay.OpenTiles.Find(Screen);
     if(Open&&Out.TileBase.size()==600u*400u&&IsPhysicalPlayPartOn(EPhysicalPlayPart::Collision))
-        for(int32 I=0;I<600*400;++I)
+        for (int32 Tile : *Open)
         {
-            const uint8 Code=Out.TileBase[I];
-            if((Code==1||Code==2||Code==3)&&Open->Contains(((I/600)/50)*12+(I%600)/50))Out.TileBase[I]=0;
+            // Validated tile bases only contain 0..3. Clear exactly the same
+            // pixels without searching the open set for every nonzero byte.
+            if (Tile < 0 || Tile >= 12 * 8) continue;
+            const int32 Start = (Tile / 12) * 50 * 600 + (Tile % 12) * 50;
+            for (int32 Y = 0; Y < 50; ++Y) FMemory::Memzero(Out.TileBase.data() + Start + Y * 600, 50);
         }
     return true;
 }
@@ -204,9 +208,9 @@ void UDinkGameplay::ApplyOriginalHardnessVision(int32 Screen,int32 Vision,bool b
     if(!Story||!Story->GetWorld()||!UsesOriginalHardnessProjection(Screen)||IsHardnessLoading())return;
     if(!bBackgroundOnly)
         if(auto* Greybox=Story->GetWorld()->GetSubsystem<UDinkGreyboxSubsystem>())Greybox->SetScreenVision(Screen,Vision);
-    for(TActorIterator<ADinkPlaceholderActor> It(Story->GetWorld());It;++It)
+    for (ADinkPlaceholderActor* It : DinkScreenIndex::Placeholders(Story->GetWorld(), Screen))
     {
-        if(It->ScreenNumber!=Screen||It->ActorHasTag(TEXT("DinkRetainedLiveSprite")))continue;
+        if(It->ActorHasTag(TEXT("DinkRetainedLiveSprite")))continue;
         const auto* Placement=It->Origin?Data.FindPlacement(It->Origin->OriginId):nullptr;
         if(DinkHardness::ShouldApplyOriginalVision(bBackgroundOnly,Placement?EffectiveHardnessPlacementType(*Placement):-1))It->ApplyScreenVision(Vision);
     }
@@ -262,6 +266,31 @@ bool UDinkGameplay::PrepareOriginalHardnessPlacements(int32 Screen,FString& Erro
     TSharedPtr<FDinkHardnessFitSet> Fits=MakeShared<FDinkHardnessFitSet>();
     if(P.Fits)*Fits=*P.Fits;
     Fits->SuppressedCodes.clear();
+    // Resolve prebirth bindings once for this transaction. Keep ambiguous
+    // origins explicit and ignore retained copies, just like the live lookup.
+    TMap<FDinkOriginId, ADinkPlaceholderActor*> Prebirth;
+    const auto* Families = Story && Story->GetWorld() ? Story->GetWorld()->GetSubsystem<UDinkArtFamilySubsystem>() : nullptr;
+    if (DinkPerf::FixesEnabled() && Families)
+    {
+        for (const auto& Row : *Ordered)
+        {
+            const FDinkOriginId Id(Screen, Row.Owner);
+            if (Families->IsCollisionFitRequested(Id)) Prebirth.Add(Id, nullptr);
+        }
+        if (!Prebirth.IsEmpty())
+        {
+            DINK_PERF_SCOPE(Dink_Hard_IndexPrebirth);
+            for (TActorIterator<ADinkPlaceholderActor> It(Story->GetWorld()); It; ++It)
+            {
+                if (!It->Origin || It->Origin->OriginId.Screen != Screen || It->ActorHasTag(TEXT("DinkRetainedLiveSprite"))) continue;
+                if (auto** Slot = Prebirth.Find(It->Origin->OriginId))
+                {
+                    if (*Slot) return Fail(TEXT("ambiguous prebirth family source actor"));
+                    *Slot = *It;
+                }
+            }
+        }
+    }
     for(const auto& Row:*Ordered)
     {
         if(Row.Type==1 ? !ReserveOriginalEditorSlot(Row.Owner) : !P.Identity->Slots.Scratch())return Fail(TEXT("original sprite slots exhausted"));
@@ -270,6 +299,7 @@ bool UDinkGameplay::PrepareOriginalHardnessPlacements(int32 Screen,FString& Erro
         const int32 Hard=EffectiveHardnessFlag(*Placement);
         int32 Seq=0,Frame=0;EffectiveHardnessPicture(*Placement,Seq,Frame);
         FDinkSprite Initial;Initial.X=Placement->X;Initial.Y=Placement->Y;Initial.Screen=Screen;Initial.Origin=Placement->Origin;Initial.Script=Placement->Script;Initial.bActive=true;
+        Initial.Actor = Prebirth.FindRef(Initial.Origin);
         Initial.Props.Add(TEXT("pseq"),Seq);Initial.Props.Add(TEXT("pframe"),Frame);Initial.Props.Add(TEXT("hard"),Hard);
         int32 L=0,T=0,R=0,B=0;
         std::vector<DinkHardness::Stamp> Runs;bool Replaced=false;
@@ -671,8 +701,8 @@ bool UDinkGameplay::PublishHardnessFitVisuals(const TSharedPtr<FDinkHardnessFitS
         {
             if(!Game->IsHardnessLoading()){E=TEXT("fit publication gate released");return false;}
             for(const auto& A:Current->Candidates)
-                if(A.Actor==C.Actor&&A.Origin==C.Origin&&A.Geometry.BodySetupGuid==C.Geometry.BodySetupGuid&&
-                    A.Geometry.CookedGeometrySha1==C.Geometry.CookedGeometrySha1&&A.ProposedWorld.Equals(C.ProposedWorld,0)&&A.LogicalCells==C.LogicalCells)
+                if(A.Actor==C.Actor&&A.Origin==C.Origin&&A.Geometry&&C.Geometry&&A.Geometry->BodySetupGuid==C.Geometry->BodySetupGuid&&
+                    A.Geometry->CookedGeometrySha1==C.Geometry->CookedGeometrySha1&&A.ProposedWorld.Equals(C.ProposedWorld,0)&&A.LogicalCells==C.LogicalCells)
                     return true; // Current fitset was published only by successful same-owner scene transaction.
             E=TEXT("visual descriptor is not the committed logical/physical fitset");return false;
         }

@@ -1,5 +1,6 @@
 #include "DinkInteriorCameraComponent.h"
 #include "DinkPerfScope.h"
+#include "DinkEnvironmentSubsystem.h"
 #include "UObject/StrongObjectPtr.h"
 #include "DinkCoreModule.h"
 #include "DinkArtSubsystem.h"
@@ -43,6 +44,7 @@ namespace
 {
 const FName OpacityParameter(TEXT("DinkCameraOpacity"));
 const FName FoliageProxyTag(TEXT("DinkCameraFoliageProxy"));
+constexpr double FoliageRefreshSeconds=5.0;
 TAutoConsoleVariable<int32> CVarDinkCameraFoliageFade(TEXT("dink.CameraFoliageFade"), 1,
     TEXT("1: trees and tall bushes between the play camera and Dink fade (dithered, their shadows stay; DinkCameraFoliage.h). ")
     TEXT("0: off, the look before 15 Nov 2026 (the camera may stand in a pine crown). Presentation only."));
@@ -809,9 +811,30 @@ void UDinkInteriorCameraComponent::GatherFoliage(const FVector& Here)
     const double Start=FPlatformTime::Seconds();
     constexpr double Range=3000.0;
     const FBox Around(Here-FVector(Range,Range,Range),Here+FVector(Range,Range,Range));
-    for (TObjectIterator<UStaticMeshComponent> It; It; ++It)
+    DINK_PERF_SCOPE(Dink_Camera_NearbyCrowns);
+    const auto* Env=World->GetSubsystem<UDinkEnvironmentSubsystem>();
+    const bool bPreloaded=Env && Env->IsSceneryPreloaded() && DinkPerf::FixesEnabled();
+    const double Now=World->GetTimeSeconds();
+    // Once the map is dressed, shifting the camera only needs the tall
+    // candidates. Keep the periodic scan for new or replaced components.
+    if (!bPreloaded || Now>=NextTallMeshScan)
     {
-        UStaticMeshComponent* Component=*It;
+        DINK_PERF_SCOPE(Dink_Camera_TallMeshScan);
+        TallMeshes.Reset();
+        for (TObjectIterator<UStaticMeshComponent> It; It; ++It)
+        {
+            UStaticMeshComponent* MeshComponent=*It;
+            if (!IsValid(MeshComponent) || MeshComponent->GetWorld()!=World || MeshComponent->ComponentHasTag(FoliageProxyTag)) continue;
+            const UStaticMesh* Mesh=MeshComponent->GetStaticMesh();
+            if (!Mesh) continue;
+            const double MaxScale=MeshComponent->GetComponentScale().GetAbsMax()*(MeshComponent->IsA<UInstancedStaticMeshComponent>() ? 1.5 : 1.);
+            if (Mesh->GetBoundingBox().GetSize().Z*MaxScale>=DinkCameraFoliage::MinimumHeightCm) TallMeshes.Add(MeshComponent);
+        }
+        NextTallMeshScan=bPreloaded ? Now+FoliageRefreshSeconds : -1.;
+    }
+    for (const auto& Weak : TallMeshes)
+    {
+        UStaticMeshComponent* Component=Weak.Get();
         if (!IsValid(Component) || Component->GetWorld()!=World || !Component->IsRegistered() || !Component->IsVisible() ||
             Component->bHiddenInGame || Component->ComponentHasTag(FoliageProxyTag)) continue;
         UStaticMesh* Mesh=Component->GetStaticMesh();
@@ -952,18 +975,21 @@ void UDinkInteriorCameraComponent::UpdateFoliage(float DeltaTime)
     const APlayerController* PC=World->GetFirstPlayerController();
     const auto* Fixed=PC ? Cast<ACameraActor>(PC->GetViewTarget()) : nullptr;
     const UCameraComponent* View=Fixed ? Fixed->GetCameraComponent() : Camera.Get();
+    const bool bCut=!Fixed && PC && PC->GetViewTarget()==GetOwner() &&
+        PC->PlayerCameraManager && PC->PlayerCameraManager->bGameCameraCutThisFrame;
     const FVector Eye=View->GetComponentLocation();
     const FVector Forward=View->GetForwardVector();
     const bool bFrameBody=!GetOwner()->IsHidden();
     const FVector Here=Fixed ? Eye : Body;
-    constexpr double RefreshSeconds=5.0;
     if (CurrentScreen.Get()!=FoliageGatherScreen.Get())
     {
         // Family art dresses a screen as it activates: gather again a moment after Dink changes screen.
         FoliageGatherScreen=CurrentScreen;
-        FoliageGatherTime=FMath::Min(FoliageGatherTime,Now-RefreshSeconds+.3);
+        FoliageGatherTime=FMath::Min(FoliageGatherTime,Now-FoliageRefreshSeconds+.3);
     }
-    if (FoliageGatherTime<0 || Now-FoliageGatherTime>=RefreshSeconds || FVector::DistSquaredXY(Here,FoliageGatherOrigin)>FMath::Square(1000.))
+    // A move through the cached list should never postpone a full refresh.
+    if (FoliageGatherTime<0 || Now-FoliageGatherTime>=FoliageRefreshSeconds || (NextTallMeshScan>=0. && Now>=NextTallMeshScan) ||
+        FVector::DistSquaredXY(Here,FoliageGatherOrigin)>FMath::Square(1000.))
     {
         GatherFoliage(Here);
         FoliageGatherTime=Now;
@@ -1003,7 +1029,7 @@ void UDinkInteriorCameraComponent::UpdateFoliage(float DeltaTime)
         }
         const bool bInTheWay=Entry.bInTheWay || Now<Entry.HoldUntil;
         Entry.bInTheWay=false;
-        Entry.Opacity=DinkCameraFoliage::StepOpacity(Entry.Opacity,bInTheWay,DeltaTime);
+        Entry.Opacity=DinkCameraFoliage::StepOpacity(Entry.Opacity,bInTheWay,DeltaTime,bCut);
         for (UMaterialInstanceDynamic* MID : Entry.FadeMaterials) if (MID) MID->SetScalarParameterValue(OpacityParameter,Entry.Opacity);
         if (!bInTheWay && Entry.Opacity>=1.f)
         {

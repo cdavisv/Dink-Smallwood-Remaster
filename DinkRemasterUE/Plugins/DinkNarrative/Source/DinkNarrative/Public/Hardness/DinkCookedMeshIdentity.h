@@ -64,8 +64,43 @@ inline bool ValidIndices(const Snapshot& Value)
 }
 inline bool SameAssociations(const Snapshot& A, const Snapshot& B)
 {
-    return ValidIndices(A) && ValidIndices(B) && A.LargeIndices == B.LargeIndices &&
-        A.Particles == B.Particles && A.Faces.size() == B.Faces.size() && Associations(A) == Associations(B);
+    if (!ValidIndices(A) || !ValidIndices(B) || A.LargeIndices != B.LargeIndices ||
+        A.Particles != B.Particles || A.Faces.size() != B.Faces.size()) return false;
+    if (A.Faces == B.Faces) return true;
+
+    // Chaos may reorder faces on deep copy. Index them by their lowest particle
+    // number and consume one exact match per face, preserving duplicate counts.
+    const auto Bucket = [](const Face& F) { return std::min({F.Indices[0], F.Indices[1], F.Indices[2]}); };
+    const auto Matches = [](const Face& X, const Face& Y)
+    {
+        if (X.Material != Y.Material || X.ExternalFace != Y.ExternalFace) return false;
+        const auto& P = X.Indices;
+        const auto& Q = Y.Indices;
+        return P == Q || (P[0] == Q[1] && P[1] == Q[2] && P[2] == Q[0]) ||
+                         (P[0] == Q[2] && P[1] == Q[0] && P[2] == Q[1]);
+    };
+    const std::size_t End = A.Faces.size();
+    std::vector<std::size_t> Head(A.Particles.size(), End), Next(End);
+    for (std::size_t I = 0; I < End; ++I)
+    {
+        auto& First = Head[Bucket(A.Faces[I])];
+        Next[I] = First;
+        First = I;
+    }
+    for (const Face& F : B.Faces)
+    {
+        auto* Link = &Head[Bucket(F)];
+        unsigned Probes = 0;
+        while (*Link != End && !Matches(A.Faces[*Link], F))
+        {
+            // A fan with many faces at one vertex is cheaper to check by sorting.
+            if (++Probes == 32) return Associations(A) == Associations(B);
+            Link = &Next[*Link];
+        }
+        if (*Link == End) return false;
+        *Link = Next[*Link];
+    }
+    return true;
 }
 struct Admission
 {

@@ -1,0 +1,79 @@
+# Three pairs of scripted walks, then two trips between densely populated screens.
+# Keep scripts active. Each dense_469 segment prepares nine fitted bodies and dense_229 prepares eight.
+# Use the frame log and the Dink_Hard_PrepareCookedMesh and Dink_Hard_CopyOnEntry scopes.
+t.MaxFPS 60
+r.VSync 0
+dink.ScreenInfo 0
+wait 10
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+segment village1
+goto 439 540 158
+dink.View 0 -13
+wait 1
+segment village_walk1
+walk 680 158 5
+wait 1
+dink.Player
+segment east1
+goto 407 540 206
+dink.View 0 -13
+wait 1
+segment east_walk1
+walk 680 206 5
+wait 1
+dink.Player
+segment village2
+goto 439 540 158
+dink.View 0 -13
+wait 1
+segment village_walk2
+walk 680 158 5
+wait 1
+dink.Player
+segment east2
+goto 407 540 206
+dink.View 0 -13
+wait 1
+segment east_walk2
+walk 680 206 5
+wait 1
+dink.Player
+segment village3
+goto 439 540 158
+dink.View 0 -13
+wait 1
+segment village_walk3
+walk 680 158 5
+wait 1
+dink.Player
+segment east3
+goto 407 540 206
+dink.View 0 -13
+wait 1
+segment east_walk3
+walk 680 206 5
+wait 1
+dink.Player
+segment dense_469_round1
+goto 469 300 200
+wait 2
+dink.Player
+segment dense_229_round1
+goto 229 300 200
+wait 2
+dink.Player
+segment dense_469_round2
+goto 469 300 200
+wait 2
+dink.Player
+segment dense_229_round2
+goto 229 300 200
+wait 2
+dink.Player
+end
+quit

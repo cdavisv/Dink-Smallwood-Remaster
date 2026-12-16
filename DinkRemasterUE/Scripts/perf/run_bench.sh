@@ -17,7 +17,9 @@
 # Make the route with Scripts/perf/make_route.py (add --quit) and the tables with Scripts/perf/perf_report.py.
 set -uo pipefail
 MODE="$1"; BASE="$(cd "$2" && pwd)"; ROUTE="$(realpath "$3")"; OUT="$4"; shift 4
-mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
+# Refuse an unusable destination before touching game settings or starting a run.
+mkdir -p "$OUT" || exit 2
+OUT="$(cd "$OUT" && pwd)" || exit 2
 UE_ROOT="${UE_ROOT:-$HOME/UnrealEngine/UE_5.8.4}"
 RESX="${DINK_RESX:-1920}"; RESY="${DINK_RESY:-1080}"
 DPC=r.Vulkan.Submission.UseInterruptThread=0,r.Vulkan.Submission.UseSubmissionThread=0

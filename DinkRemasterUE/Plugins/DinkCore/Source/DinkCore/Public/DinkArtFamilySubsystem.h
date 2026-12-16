@@ -404,6 +404,8 @@ public:
 	const TArray<FDinkFamilyBinding>& GetBindings() const { return Bindings; }
     /** Typed producer for the single marked-world authority.
      * Absence of policy preserves PR40/41. */
+    /** Warm projections of dressed props. This does not admit a body or change a placement. */
+    void PreloadFitFootprints() const;
     bool PrepareCollisionFit(const FDinkOriginId& Origin,const FDinkFamilyFitSpriteState& Sprite,
         FDinkFamilyCollisionFitCandidate& Out,FString& Error) const;
     bool ValidateCollisionFit(const FDinkFamilyCollisionFitCandidate& Candidate,
@@ -463,6 +465,8 @@ private:
 	TSet<FString> MissingMeshes;
 	UPROPERTY(Transient)
 	TMap<FString, TObjectPtr<class UMaterialInterface>> Effects;
+	/** Keep the startup script's picture sequence resident until this world closes. */
+	TSharedPtr<struct FStreamableHandle> StartupPictures;
 	/** WarmEffects: a hidden card holding every effect material (its PSO requests), on a transient holder actor. */
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialBillboardComponent> WarmCard;

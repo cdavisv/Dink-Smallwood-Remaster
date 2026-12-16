@@ -3,6 +3,8 @@
 // Engine-independent transition core. Not wired into legacy-world collision yet;
 // see Docs/Verification/RuntimeHardness/MIGRATION.md for the admission contract.
 #include <algorithm>
+#include <array>
+#include <cstring>
 #include <cstdint>
 #include <optional>
 #include <utility>
@@ -79,32 +81,34 @@ public:
     std::vector<OwnedRect> CollisionRects() const
     {
         std::vector<OwnedRect> Result;
-        std::vector<std::size_t> Previous;
-        for (int Y = 0; Y < Height; ++Y)
+        // An exact run can only continue at the same X. Retain the last
+        // output index plus one for each column. A gap invalidates the old
+        // run by its exclusive bottom, without clearing a table for every row.
+        std::array<std::size_t, Width> Last{};
+        for (int Y = 0; Y < Height;)
         {
-            std::vector<std::size_t> ThisRow;
+            const auto* Row = Current.data() + Y * Width;
+            int End = Y + 1;
+            while (End < Height && std::memcmp(Row, Current.data() + End * Width, Width) == 0) ++End;
             for (int X = 0; X < Width;)
             {
                 const int Start = X;
-                const auto Code = Current[Y * Width + X++];
-                while (X < Width && Current[Y * Width + X] == Code) ++X;
+                const auto Code = Row[X++];
+                while (X < Width && Row[X] == Code) ++X;
                 if (!Code) continue;
-                auto Match = std::find_if(Previous.begin(), Previous.end(), [&](std::size_t I) {
-                    const auto& P = Result[I];
-                    return P.Code == Code && P.Bounds.Left == Start && P.Bounds.Right == X;
-                });
-                if (Match == Previous.end())
+                if (Last[Start])
                 {
-                    Result.push_back({{Start, Y, X, Y + 1}, Code});
-                    ThisRow.push_back(Result.size() - 1);
+                    auto& R = Result[Last[Start] - 1];
+                    if (R.Bounds.Bottom == Y && R.Bounds.Right == X && R.Code == Code)
+                    {
+                        R.Bounds.Bottom = End;
+                        continue;
+                    }
                 }
-                else
-                {
-                    Result[*Match].Bounds.Bottom = Y + 1;
-                    ThisRow.push_back(*Match);
-                }
+                Result.push_back({{Start, Y, X, End}, Code});
+                Last[Start] = Result.size();
             }
-            Previous = std::move(ThisRow);
+            Y = End;
         }
         return Result;
     }

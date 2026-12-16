@@ -1,5 +1,6 @@
 #include "DinkStorySubsystem.h"
 #include "DinkPerfScope.h"
+#include "DinkScreenIndex.h"
 #include "Components/PrimitiveComponent.h"
 #include "Hardness/DinkFamilyCollisionFit.h"
 #include "DinkDirector.h"
@@ -1544,7 +1545,11 @@ void UDinkStorySubsystem::EnterScreenPlacements(int32 Screen)
 	const int32 Vision = Facts.IsValid() ? Facts->GetFact(NAME_Vision) : 0;
 	UWorld* World = GetWorld();
 	TMap<int32, AActor*> Actors;
-	if (World)
+	if (auto* Index = DinkPerf::FixesEnabled() ? UDinkScreenIndexSubsystem::Get(World) : nullptr)
+	{
+		Index->CollectOrigins(Screen, Actors);
+	}
+	else if (World)
 	{
 		for (TActorIterator<AActor> It(World); It; ++It)
 		{

@@ -1,4 +1,5 @@
 #include "DinkTestHelpers.h"
+#include "Hardness/DinkFoundationLiveGeometry.h"
 #include "Hardness/DinkFamilyCollisionFit.h"
 #include "Hardness/DinkFamilyFitMath.h"
 #include "StaticMeshResources.h"
@@ -11,6 +12,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
+#include "HAL/IConsoleManager.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Components/SceneComponent.h"
@@ -135,6 +137,11 @@ bool FDinkFamilyFitGeometryTest::RunTest(const FString&)
     FDinkScreenCorners Corners;Corners.NW=FVector2D(0,0);Corners.NE=FVector2D(41.25,0);Corners.SW=FVector2D(0,27.5);Corners.SE=FVector2D(41.25,27.5);
     const FVector Ground=DinkLayout::MapPixelToUnreal(Corners,300,316);const FTransform Proposed(FRotator(0,32,0),Ground,FVector::OneVector);
     TArray<FVector2D> Polygon;TArray<FIntPoint> Cells;double Low=0,High=0,Boundary=0;
+    IConsoleVariable* Fixes = IConsoleManager::Get().FindConsoleVariable(TEXT("dink.Perf.Fixes"));
+    if (!TestNotNull(TEXT("performance switch"), Fixes)) return false;
+    const int32 Previous = Fixes->GetInt();
+    ON_SCOPE_EXIT { Fixes->SetWithCurrentPriority(Previous); };
+    Fixes->SetWithCurrentPriority(0);
     if(!TestTrue(TEXT("actual mesh projected through original screen"),DinkFamilyCollisionFit::BuildFootprint(G,Proposed,Corners,Polygon,Cells,Low,High,Boundary,Error)))return false;
     TestTrue(TEXT("fitted barrel logical area is smaller than original777pixels"),Cells.Num()>40&&Cells.Num()<250);
     double ExpectedLow=TNumericLimits<double>::Max(),ExpectedHigh=TNumericLimits<double>::Lowest();
@@ -142,6 +149,32 @@ bool FDinkFamilyFitGeometryTest::RunTest(const FString&)
     TestTrue(TEXT("reported height equals exact transformed cooked vertices"),FMath::IsNearlyEqual(Low,ExpectedLow,1.e-6)&&FMath::IsNearlyEqual(High,ExpectedHigh,1.e-6));
     TestTrue(TEXT("actual physical height remains about101cm, not300cm"),High-Low>100&&High-Low<102);
     TestTrue(TEXT("raster boundary quantization explicitly measured"),Boundary>4&&Boundary<5);
+
+    TArray<FVector2D> OtherPolygon;
+    TArray<FIntPoint> OtherCells;
+    double OtherLow=0, OtherHigh=0, OtherBoundary=0;
+    auto Project = [&](const FTransform& Pose, const FDinkScreenCorners& Map)
+    {
+        return DinkFamilyCollisionFit::BuildFootprint(G, Pose, Map, OtherPolygon, OtherCells,
+            OtherLow, OtherHigh, OtherBoundary, Error);
+    };
+    Fixes->SetWithCurrentPriority(1);
+    TestTrue(TEXT("unique vertices reproduce the full triangle projection"), Project(Proposed, Corners) &&
+        OtherPolygon == Polygon && OtherCells == Cells && OtherLow == Low && OtherHigh == High && OtherBoundary == Boundary);
+    OtherPolygon.Reset();
+    OtherCells.Reset();
+    TestTrue(TEXT("repeated footprint matches every output"), Project(Proposed, Corners) &&
+        OtherPolygon == Polygon && OtherCells == Cells && OtherLow == Low && OtherHigh == High && OtherBoundary == Boundary);
+    FTransform Moved = Proposed;
+    Moved.AddToTranslation(FVector(100., 0., 0.));
+    TestTrue(TEXT("changed pose rerasterizes"), Project(Moved, Corners) && OtherCells != Cells && OtherPolygon != Polygon);
+    FDinkScreenCorners Shifted = Corners;
+    Shifted.NW.X += 1.; Shifted.NE.X += 1.; Shifted.SW.X += 1.; Shifted.SE.X += 1.;
+    TestTrue(TEXT("changed corners rerasterize"), Project(Proposed, Shifted) && OtherCells != Cells && OtherPolygon == Polygon);
+    G.Vertices[0].Z += 200.f;
+    TestTrue(TEXT("vertex mutation with same digest changes projection"), Project(Proposed, Corners) && OtherHigh > High);
+    G.Triangles.Reset();
+    TestFalse(TEXT("invalid geometry still refused"), Project(Proposed, Corners));
     return true;
 }
 
@@ -228,5 +261,19 @@ bool FDinkLegacyPictureImportedSize::RunTest(const FString&)
     Pixels.SetNumZeroed(64*32*4);Texture->Source.Init(64,32,1,1,TSF_BGRA8,Pixels.GetData());
     TestFalse(TEXT("actual mismatched imported height refuses"),DinkFamilyCollisionFit::MatchesLegacyPictureImportedSize(P,*Texture,&Observed));
 #endif
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkFoundationKeysTest, "Dink.Art.Family.CollisionFitFoundationKeys", DINK_TEST_FLAGS)
+bool FDinkFoundationKeysTest::RunTest(const FString&)
+{
+    using DinkFoundationLiveGeometry::TriangleSignature;
+    const FVector3f A(-0.f, 1.f, 2.f), B(3.f, 4.f, 5.f), C(0.f, 1.f, -2.f);
+    const auto Key = TriangleSignature(A, B, C);
+    TestTrue(TEXT("cyclic rotation"), Key == TriangleSignature(B, C, A) && Key == TriangleSignature(C, A, B));
+    TestTrue(TEXT("zero sign"), Key == TriangleSignature(FVector3f(0.f, 1.f, 2.f), B, C));
+    TestTrue(TEXT("reversed winding is different"), Key != TriangleSignature(A, C, B));
+    TestTrue(TEXT("small change is different"), Key != TriangleSignature(FVector3f(0.f, 1.00000012f, 2.f), B, C));
+    TestTrue(TEXT("ties preserve rotation"), TriangleSignature(A, A, B) == TriangleSignature(A, B, A));
     return true;
 }

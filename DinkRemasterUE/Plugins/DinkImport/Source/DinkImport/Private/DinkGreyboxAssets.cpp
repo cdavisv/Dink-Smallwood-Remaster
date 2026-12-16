@@ -1392,7 +1392,7 @@ namespace DinkGreybox
             if(!Description) return false;
             const FStaticMeshConstAttributes Attributes(*Description);
             const auto Positions=Attributes.GetVertexPositions();
-            TArray<FString> Expected;
+            TArray<DinkFoundationLiveGeometry::FTriangleKey> Expected;
             for(const FTriangleID T:Description->Triangles().GetElementIDs())
             {
                 const auto VI=Description->GetTriangleVertexInstances(T);
@@ -1402,7 +1402,7 @@ namespace DinkGreybox
                     Positions[Description->GetVertexInstanceVertex(VI[0])],
                     Positions[Description->GetVertexInstanceVertex(VI[2])]));
             }
-            TArray<FString> Actual;
+            TArray<DinkFoundationLiveGeometry::FTriangleKey> Actual;
             FString ReadError;
             if (!DinkFoundationLiveGeometry::ReadTriangleSignatures(*C->GetBodyInstance(), nullptr, Actual, ReadError))
             {

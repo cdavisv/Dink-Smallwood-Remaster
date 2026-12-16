@@ -5,36 +5,35 @@
 #include "Chaos/TriangleMeshImplicitObject.h"
 #include "Physics/PhysicsInterfaceCore.h"
 #include "PhysicsEngine/BodyInstance.h"
+#include <bit>
 
 namespace DinkFoundationLiveGeometry
 {
-    FString TriangleSignature(const FVector3f& A, const FVector3f& B, const FVector3f& C)
+    FTriangleKey TriangleSignature(const FVector3f& A, const FVector3f& B, const FVector3f& C)
     {
+        // Avoid formatting every coordinate nine times under the scene lock.
+        // Compare all three rotations so ties on the first vertex are exact.
         const FVector3f Vertices[] = {A, B, C};
-        FString Best;
-        for (int32 Rotation = 0; Rotation < 3; ++Rotation)
+        FTriangleKey Key;
+        for (int32 I = 0; I < 9; ++I)
         {
-            FString Signature;
-            for (int32 Index = 0; Index < 3; ++Index)
-            {
-                const FVector3f& Position = Vertices[(Index + Rotation) % 3];
-                Signature += FString::Printf(TEXT("%.9g,%.9g,%.9g;"),
-                    Position.X == 0 ? 0.f : Position.X,
-                    Position.Y == 0 ? 0.f : Position.Y,
-                    Position.Z == 0 ? 0.f : Position.Z);
-            }
-            if (Rotation == 0 || Signature < Best)
-            {
-                Best = MoveTemp(Signature);
-            }
+            const float V = Vertices[I / 3][I % 3];
+            Key[I] = V == 0.f ? 0u : std::bit_cast<uint32>(V);
+        }
+        FTriangleKey Best = Key;
+        for (int32 Rotation : {3, 6})
+        {
+            FTriangleKey Rotated;
+            for (int32 I = 0; I < 9; ++I) Rotated[I] = Key[(I + Rotation) % 9];
+            if (Rotated < Best) Best = Rotated;
         }
         return Best;
     }
 
     bool ReadTriangleSignatures(const FBodyInstance& Body, const FTransform* ExpectedBodyPose,
-        TArray<FString>& Out, FString& Error)
+        TArray<FTriangleKey>& Out, FString& Error)
     {
-        TArray<FString> Triangles;
+        TArray<FTriangleKey> Triangles;
         bool bReadTriangles = false;
         Error.Reset();
         FPhysicsCommand::ExecuteRead(Body.GetPhysicsActorHandle(), [&](const FPhysicsActorHandle& Actor)
@@ -84,6 +83,7 @@ namespace DinkFoundationLiveGeometry
             const uint64 ParticleCount = TriangleMesh->Particles().Size();
             auto ReadIndices = [&](const auto& Indices)
             {
+                Triangles.Reserve(Indices.Num());
                 for (const auto& Index : Indices)
                 {
                     if (uint64(Index[0]) >= ParticleCount || uint64(Index[1]) >= ParticleCount ||

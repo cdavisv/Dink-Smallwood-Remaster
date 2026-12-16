@@ -24,6 +24,9 @@
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
+#include "Misc/PackageName.h"
 #include "Engine/CollisionProfile.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -140,6 +143,11 @@ FString UDinkArtFamilySubsystem::InitSequencePicture(int32 Sequence)
 
 namespace
 {
+	FString PictureMaterialPath(const FString& Key)
+	{
+		return FString::Printf(TEXT("/Game/Dink/_Generated/Sprites/MI_Sprite_%s.MI_Sprite_%s"), *Key, *Key);
+	}
+
 	/** The 1997 picture of a script sprite on a camera-facing card (SM_DinkCard: 1 m square, bottom-centre pivot, face +Y). */
 	bool ShowScriptPictureCard(AActor* Actor, int32 Sequence, int32 Frame, const FVector& Ground, float Size)
 	{
@@ -148,7 +156,7 @@ namespace
 		const FString Key = ScriptPictureKey(Sequence, Shown);
 		if (Sequence <= 0 || !UDinkArtFamilySubsystem::PictureInfoForKey(Key, Pic) || Pic.X <= 0 || Pic.Y <= 0) return false;
 		UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr,
-			*FString::Printf(TEXT("/Game/Dink/_Generated/Sprites/MI_Sprite_%s.MI_Sprite_%s"), *Key, *Key), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			*PictureMaterialPath(Key), nullptr, LOAD_NoWarn | LOAD_Quiet);
 		static TWeakObjectPtr<UStaticMesh> CardMesh;
 		if (!CardMesh.IsValid())
 			CardMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Dink/_Generated/Shared/SM_DinkCard.SM_DinkCard"), nullptr, LOAD_NoWarn | LOAD_Quiet);
@@ -796,6 +804,21 @@ void UDinkArtFamilySubsystem::OnWorldBeginPlay(UWorld& World)
 	bool bHasGreybox = false;
 	for (TActorIterator<ADinkGreyboxScreen> It(&World); It && !bHasGreybox; ++It) bHasGreybox = true;
 	if (!bHasGreybox) return;
+	// Ink conversion omits preload_seq hints. Warm the merchant (main.c) and
+	// the girl at Stonebrook's gate (s1-gate.c) before they appear during travel.
+	// Use the imported keys, including only materials present in this build.
+	if (DinkPerf::FixesEnabled())
+	{
+		TArray<FSoftObjectPath> Pictures;
+		for (const auto& Pair : DinkSpritePictureTable())
+		{
+			if (!Pair.Key.StartsWith(TEXT("373_")) && !Pair.Key.StartsWith(TEXT("331_"))) continue;
+			const FString Path = PictureMaterialPath(Pair.Key);
+			if (FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Path)))
+				Pictures.Emplace(Path);
+		}
+		if (!Pictures.IsEmpty()) StartupPictures = UAssetManager::GetStreamableManager().RequestAsyncLoad(Pictures);
+	}
 	Precedence = FDinkFamilyPrecedence::LoadDirectory(ArtDirectory(), FamiliesFile);
 	// Load every bound mesh once, now, so a screen change never waits on a package load.
 	for (const FDinkFamilyBinding& B : Bindings)
@@ -816,6 +839,21 @@ void UDinkArtFamilySubsystem::OnWorldBeginPlay(UWorld& World)
 		if (!B.StandsAs.IsEmpty()) LoadFamilyMesh(B.StandsAs, B.Family);
 		if (!B.SpanFill.IsEmpty()) LoadFamilyMesh(B.SpanFill, B.Family);
 	}
+	// Prime each distinct, already-loaded cooked mesh once. Admission on entry still
+	// verifies the live body identity, placement and policy, even if this read failed.
+	if (DinkPerf::FixesEnabled())
+	{
+		TSet<UStaticMesh*> Seen;
+		for (const auto& Rule : CollisionFitRules)
+		{
+			UStaticMesh* Mesh = Meshes.FindRef(Rule.Mesh);
+			if (!Mesh || Seen.Contains(Mesh)) continue;
+			Seen.Add(Mesh);
+			FDinkFamilyFittedGeometry Geometry;
+			FString Error;
+			DinkFamilyCollisionFit::ReadCookedGeometry(*Mesh, Geometry, Error);
+		}
+	}
 	bReady = true;
 	if (UDinkGreyboxSubsystem* Grey = World.GetSubsystem<UDinkGreyboxSubsystem>())
 	{
@@ -827,8 +865,43 @@ void UDinkArtFamilySubsystem::OnWorldBeginPlay(UWorld& World)
 		Bindings.Num(), Meshes.Num(), Precedence.Origins.Num(), Precedence.Screens.Num());
 }
 
+void UDinkArtFamilySubsystem::PreloadFitFootprints() const
+{
+	if (!bReady || !Greybox.IsValid() || bCollisionFitPolicyError) return;
+	DINK_PERF_SCOPE(Dink_Fit_PreloadFootprints);
+	FDinkFamilyFittedGeometry Geometry;
+	FString Error;
+	for (const auto& Rule : CollisionFitRules)
+	{
+		const auto* Actors = ActorsByScreen.Find(Rule.Origin.Screen);
+		const auto* Volume = Greybox->FindScreen(Rule.Origin.Screen);
+		if (!Actors || !Volume) continue;
+		for (const auto& Weak : *Actors)
+		{
+			const auto* Actor = Weak.Get();
+			if (!Actor || !Actor->Origin || Actor->Origin->OriginId != Rule.Origin) continue;
+			TInlineComponentArray<UStaticMeshComponent*> Components(Actor);
+			for (const auto* Component : Components)
+			{
+				UStaticMesh* Mesh = Component->GetStaticMesh();
+				if (!Mesh || !Component->ComponentHasTag(FamilyTag) || Mesh->GetPathName() != Rule.Mesh) continue;
+				if (Geometry.Mesh.Get() != Mesh && !DinkFamilyCollisionFit::ReadCookedGeometry(*Mesh, Geometry, Error)) continue;
+				const auto& B = Geometry.RenderBounds;
+				const FVector Anchor(B.GetCenter().X, B.GetCenter().Y, B.Min.Z);
+				const auto Rotation = Component->GetComponentQuat();
+				const FTransform Pose(Rotation, Actor->GetActorLocation() - Rotation.RotateVector(Anchor), FVector::OneVector);
+				TArray<FVector2D> Hull;
+				TArray<FIntPoint> Cells;
+				double Low, High, Boundary;
+				DinkFamilyCollisionFit::BuildFootprint(Geometry, Pose, Volume->Corners, Hull, Cells, Low, High, Boundary, Error);
+			}
+		}
+	}
+}
+
 void UDinkArtFamilySubsystem::Deinitialize()
 {
+	StartupPictures.Reset();
 	if (FamilyArtChangedHandle.IsValid()) CVarDinkFamilyArt.AsVariable()->OnChangedDelegate().Remove(FamilyArtChangedHandle);
 	FamilyArtChangedHandle.Reset();
 	if (UDinkGreyboxSubsystem* Grey = Greybox.Get()) Grey->OnScreenChanged.Remove(ScreenHandle);

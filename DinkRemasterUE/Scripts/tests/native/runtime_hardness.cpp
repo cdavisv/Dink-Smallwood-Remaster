@@ -46,6 +46,24 @@ int main()
             for (int X=R.Bounds.Left; X<R.Bounds.Right; ++X)
             { assert(!Raster[Y*600+X]); Raster[Y*600+X]=R.Code; }
     assert(Raster == Map.GetPixels());
+    // Alternating runs, gaps and repeated rows must expand to exactly
+    // the source pixels, with no overlaps and no joins across empty rows.
+    Layers::Pixels Dense(600*400,0);
+    for (int Y=0; Y<400; ++Y)
+        for (int X=0; X<600; ++X)
+            if (Y%19 != 0) Dense[Y*600+X] = static_cast<std::uint8_t>((X+(Y/4))%4);
+    auto Pattern = Layers::Create(Dense, {});
+    assert(Pattern);
+    Raster.assign(600*400,0);
+    for (const auto& R : Pattern->CollisionRects())
+    {
+        assert(R.Bounds.Top >= 0 && R.Bounds.Left >= 0 && R.Bounds.Bottom <= 400 && R.Bounds.Right <= 600);
+        assert(R.Bounds.Top < R.Bounds.Bottom && R.Bounds.Left < R.Bounds.Right);
+        for (int Y=R.Bounds.Top; Y<R.Bounds.Bottom; ++Y)
+            for (int X=R.Bounds.Left; X<R.Bounds.Right; ++X)
+            { assert(!Raster[Y*600+X]); Raster[Y*600+X]=R.Code; }
+    }
+    assert(Raster == Dense);
     // Clipping and strict refusal leave prior state intact.
     assert(Map.Redraw({-20,-20,2,2},{{{-30,-30,1,1},199}}));
     assert(Map.Get(0,0)==199 && Map.Get(-1,0)==0 && Map.Get(600,400)==0);

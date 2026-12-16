@@ -1,5 +1,6 @@
 #include "DinkWorldLifeSubsystem.h"
 #include "DinkLandforms.h"
+#include "DinkPerfScope.h"
 #include "DinkCoreModule.h"
 #include "DinkArtFamilySubsystem.h"
 #include "DinkEnvironmentSubsystem.h"
@@ -493,30 +494,51 @@ void UDinkWorldLifeSubsystem::UpdateWind(float DeltaTime, const ADinkScreenVolum
 	}
 }
 
+// A screen change can trigger all three searches. Use the live actor
+// iterator once and keep its order, including actors spawned by scripts.
+void UDinkWorldLifeSubsystem::RefreshNearby(int32 Screen, const APawn* Player)
+{
+	UWorld* World = GetWorld();
+	const double Now = World->GetTimeSeconds();
+	const bool bPush = Now >= NextPusherScan || Screen != PusherScreen;
+	const bool bChanged = Screen != ChimneyScreen && Now > 2.;
+	const bool bAmbient = Budget > 0.f && (bChanged || (NextChimneyScan > 0. && Now >= NextChimneyScan));
+	if (!bPush && !bAmbient) return;
+	DINK_PERF_SCOPE(Dink_World_RefreshNearby);
+	const double ScanStart = FPlatformTime::Seconds();
+	if (bPush)
+	{
+		NextPusherScan = Now + 3.;
+		PusherScreen = Screen;
+		PusherCandidates.Reset();
+		for (auto It = LastPos.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+		for (auto It = Motion.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
+	}
+	TArray<AActor*> Nearby;
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		AActor* Actor = *It;
+		const double DistanceSq = FVector::DistSquared2D(Actor->GetActorLocation(), Camera);
+		if (bAmbient && DistanceSq <= FMath::Square(9000.)) Nearby.Add(Actor);
+		if (bPush && DistanceSq <= FMath::Square(PushReachCm) && Actor != Player && !Actor->IsHidden()
+			&& (Actor->ActorHasTag(T_Creature) || Actor->ActorHasTag(T_Humanoid)))
+			PusherCandidates.Add(Actor);
+	}
+	if (!bAmbient) return;
+	// Check once more after late neighbour dressing.
+	ChimneyScreen = Screen;
+	NextChimneyScan = bChanged ? Now + 3. : 0.;
+	GatherChimneys(Nearby);
+	GatherPlacedFires(Nearby);
+	UE_LOG(LogDink, Display, TEXT("DINK WORLD: scan screen %d: %d chimneys, %d fires, %d rigid shadows in %.2f ms"), Screen, Chimneys.Num(), PlacedFires.Num(), RigidShadows.Num(),
+		(FPlatformTime::Seconds() - ScanStart) * 1000.);
+}
+
 void UDinkWorldLifeSubsystem::UpdatePushers(float DeltaTime)
 {
 	UWorld* World = GetWorld();
 	const APlayerController* PC = World->GetFirstPlayerController();
 	APawn* Player = PC ? PC->GetPawn() : nullptr;
-	const double Now = World->GetTimeSeconds();
-	const UDinkGreyboxSubsystem* Grey = World->GetSubsystem<UDinkGreyboxSubsystem>();
-	const ADinkScreenVolume* Screen = Grey ? Grey->GetCurrentScreen() : nullptr;
-	const int32 ScreenNumber = Screen ? Screen->ScreenNumber : -1;
-	if (Now >= NextPusherScan || ScreenNumber != PusherScreen)
-	{
-		NextPusherScan = Now + 3.0;
-		PusherScreen = ScreenNumber;
-		PusherCandidates.Reset();
-		for (TActorIterator<AActor> It(World); It; ++It)
-		{
-			AActor* A = *It;
-			if (!A || A == Player || A->IsHidden() || (!A->ActorHasTag(T_Creature) && !A->ActorHasTag(T_Humanoid))) continue;
-			if (FVector::DistSquared2D(A->GetActorLocation(), Camera) > FMath::Square(PushReachCm)) continue;
-			PusherCandidates.Add(A);
-		}
-		for (auto It = LastPos.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
-		for (auto It = Motion.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
-	}
 	TArray<FVector4f> Cands;
 	auto Note = [&](AActor* A, float Radius, float Standing)
 	{
@@ -549,15 +571,13 @@ void UDinkWorldLifeSubsystem::UpdatePushers(float DeltaTime)
 	}
 }
 
-void UDinkWorldLifeSubsystem::GatherChimneys()
+void UDinkWorldLifeSubsystem::GatherChimneys(TConstArrayView<AActor*> Nearby)
 {
 	Chimneys.Reset();
 	RigidShadows.RemoveAll([](const TWeakObjectPtr<UPrimitiveComponent>& W) { return !W.IsValid(); });
-	UWorld* World = GetWorld();
-	for (TActorIterator<AActor> It(World); It; ++It)
+	for (AActor* Actor : Nearby)
 	{
-		if (FVector::DistSquared2D(It->GetActorLocation(), Camera) > FMath::Square(9000.0)) continue;
-		TInlineComponentArray<UStaticMeshComponent*> Meshes(*It);
+		TInlineComponentArray<UStaticMeshComponent*> Meshes(Actor);
 		for (UStaticMeshComponent* M : Meshes)
 		{
 			const UStaticMesh* Mesh = M ? M->GetStaticMesh() : nullptr;
@@ -691,21 +711,19 @@ void UDinkWorldLifeSubsystem::RestoreFoliageShadows()
 	RigidShadows.Reset();
 }
 
-void UDinkWorldLifeSubsystem::GatherPlacedFires()
+void UDinkWorldLifeSubsystem::GatherPlacedFires(TConstArrayView<AActor*> Nearby)
 {
 	PlacedFires.Reset();
 	if (FireSeqs.IsEmpty() && FireClasses.IsEmpty()) return;
-	UWorld* World = GetWorld();
 	auto Fire = [&](int32 Seq, FName ClassId, FVector2f& Out) -> bool
 	{
 		if (const FVector2f* C = FireClasses.Find(ClassId)) { Out = *C; return true; }
 		if (const FVector2f* S = FireSeqs.Find(Seq)) { Out = *S; return true; }
 		return false;
 	};
-	for (TActorIterator<AActor> It(World); It; ++It)
+	for (AActor* A : Nearby)
 	{
-		AActor* A = *It;
-		if (!A || A->IsHidden() || FVector::DistSquared2D(A->GetActorLocation(), Camera) > FMath::Square(9000.0)) continue;
+		if (A->IsHidden()) continue;
 		if (DinkWorldLife::IsFamilyEffect(A)) continue;   // the family row draws this fire (and its light)
 		if (const UDinkOriginComponent* O = UDinkOriginComponent::FindOnActor(A))
 		{
@@ -784,31 +802,7 @@ void UDinkWorldLifeSubsystem::UpdateAmbient(float DeltaTime, const ADinkScreenVo
 		}
 	}
 
-	// chimney smoke on the screens in view
 	const double Now = World->GetTimeSeconds();
-	const int32 Screen = Current ? Current->ScreenNumber : -1;
-	// chimneys and placed fires: on a screen change and once more 3 s later (neighbour art dresses late); no periodic scans
-	if (Screen != ChimneyScreen && Now > 2.0)
-	{
-		ChimneyScreen = Screen;
-		NextChimneyScan = Now + 3.0;
-		const double ScanStart = FPlatformTime::Seconds();
-		GatherChimneys();
-		GatherPlacedFires();
-		// whole-world actor walk (no per-screen index on master yet): its cost is logged, it is the layer's entry hitch
-		UE_LOG(LogDink, Display, TEXT("DINK WORLD: scan screen %d: %d chimneys, %d fires, %d rigid shadows in %.2f ms"), Screen, Chimneys.Num(), PlacedFires.Num(), RigidShadows.Num(),
-			(FPlatformTime::Seconds() - ScanStart) * 1000.0);
-	}
-	else if (NextChimneyScan > 0.0 && Now >= NextChimneyScan)
-	{
-		NextChimneyScan = 0.0;
-		const double ScanStart = FPlatformTime::Seconds();
-		GatherChimneys();
-		GatherPlacedFires();
-		// whole-world actor walk (no per-screen index on master yet): its cost is logged, it is the layer's entry hitch
-		UE_LOG(LogDink, Display, TEXT("DINK WORLD: scan screen %d: %d chimneys, %d fires, %d rigid shadows in %.2f ms"), Screen, Chimneys.Num(), PlacedFires.Num(), RigidShadows.Num(),
-			(FPlatformTime::Seconds() - ScanStart) * 1000.0);
-	}
 	for (const FPlacedFire& F : PlacedFires)
 	{
 		const AActor* A = F.Actor.Get();
@@ -1032,6 +1026,7 @@ void UDinkWorldLifeSubsystem::Tick(float DeltaTime)
 	const UDinkGreyboxSubsystem* Grey = World->GetSubsystem<UDinkGreyboxSubsystem>();
 	const ADinkScreenVolume* Current = Grey ? Grey->GetCurrentScreen() : nullptr;
 	UpdateWind(DeltaTime, Current);
+	RefreshNearby(Current ? Current->ScreenNumber : -1, PC ? PC->GetPawn() : nullptr);
 	UpdatePushers(DeltaTime);
 	UpdateAmbient(DeltaTime, Current);
 	UpdateParticles(DeltaTime);

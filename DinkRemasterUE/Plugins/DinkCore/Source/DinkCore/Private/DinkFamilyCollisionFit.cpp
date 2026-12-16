@@ -222,7 +222,9 @@ bool DinkFamilyCollisionFit::ParsePolicy(const FString& Json,TArray<FDinkFamilyC
     Out=MoveTemp(Rules);Error.Reset();return true;
 }
 
-bool DinkFamilyCollisionFit::ReadCookedGeometry(UStaticMesh& Mesh,FDinkFamilyFittedGeometry& Out,FString& Error)
+// Share the immutable description of one cooked mesh across fitted placements.
+// Never share its mutable physics shape. A changed asset identity reads afresh.
+static bool ReadFitGeometry(UStaticMesh& Mesh, TSharedPtr<const FDinkFamilyFittedGeometry>& Out, FString& Error)
 {
     auto Fail=[&](const TCHAR* Why){Error=Why;return false;};
     UBodySetup* Body=Mesh.GetBodySetup();
@@ -235,14 +237,15 @@ bool DinkFamilyCollisionFit::ReadCookedGeometry(UStaticMesh& Mesh,FDinkFamilyFit
     if(Body->AggGeom.ConvexElems.Num()!=1)return Fail(TEXT("retained authored UCX provenance changed"));
     const auto& UCX=Body->AggGeom.ConvexElems[0];
     if(UCX.VertexData.Num()!=8||!UCX.GetTransform().Equals(FTransform::Identity,0))return Fail(TEXT("authored UCX transform/vertices changed"));
-    TSet<FString> Seen;
+    uint8 CornersSeen = 0;
     for(const FVector& V:UCX.VertexData)
     {
         if(V.ContainsNaN()||!FMath::IsNearlyEqual(FMath::Abs(V.X),37.5,.001)||!FMath::IsNearlyEqual(FMath::Abs(V.Y),37.5,.001)||
             !(FMath::IsNearlyZero(V.Z,.001)||FMath::IsNearlyEqual(V.Z,100.,.001)))return Fail(TEXT("authored UCX differs from75x75x100 provenance"));
-        Seen.Add(FString::Printf(TEXT("%d,%d,%d"),V.X>0,V.Y>0,V.Z>50));
+        const uint8 Corner = (V.X > 0 ? 1 : 0) | (V.Y > 0 ? 2 : 0) | (V.Z > 50 ? 4 : 0);
+        CornersSeen |= uint8(1u << Corner);
     }
-    if(Seen.Num()!=8)return Fail(TEXT("authored UCX duplicate corners"));
+    if(CornersSeen != 0xff)return Fail(TEXT("authored UCX duplicate corners"));
     DINK_PERF_SCOPE(Dink_Fit_ReadCookedGeometry);
     // perf-2 (30 Nov 2026, dink.Perf.Fixes): the read below walks and hashes every cooked triangle (16648 on the photoreal
     // barrel) and runs several times per fitted barrel on every screen entry (prepare, validate, each Current() check):
@@ -253,7 +256,7 @@ bool DinkFamilyCollisionFit::ReadCookedGeometry(UStaticMesh& Mesh,FDinkFamilyFit
     struct FCookedRead
     {
         TWeakObjectPtr<UStaticMesh> Mesh; TWeakObjectPtr<UBodySetup> Body; FGuid Guid; const void* Implicit=nullptr;
-        int32 Particles=0, Triangles=0; bool bDoubleSided=false; FDinkFamilyFittedGeometry Geometry;
+        int32 Particles=0, Triangles=0; bool bDoubleSided=false; TSharedPtr<const FDinkFamilyFittedGeometry> Geometry;
     };
     static TArray<FCookedRead> CookedReads;
     const auto& Implicit=*Body->TriMeshGeometries[0];
@@ -264,19 +267,10 @@ bool DinkFamilyCollisionFit::ReadCookedGeometry(UStaticMesh& Mesh,FDinkFamilyFit
                R.Particles==static_cast<int32>(Implicit.Particles().Size())&&R.Triangles==Implicit.Elements().GetNumTriangles()&&
                R.bDoubleSided==Body->bDoubleSidedGeometry)
             {
-                Out=R.Geometry;
-                Out.bSourceCullsBackFaceRaycast=Implicit.GetCullsBackFaceRaycast();   // the raw cache flag the engine writes at registration
-                Error.Reset();return true;
+                Out = R.Geometry;
+                Error.Reset();
+                return true;
             }
-    ON_SCOPE_EXIT
-    {
-        if(!bUseCache||!Error.IsEmpty()||Out.Mesh.Get()!=&Mesh||Out.CookedGeometrySha1.IsEmpty())return;
-        CookedReads.RemoveAll([](const FCookedRead& R){return !R.Mesh.IsValid()||!R.Body.IsValid();});
-        FCookedRead& R=CookedReads.AddDefaulted_GetRef();
-        R.Mesh=&Mesh;R.Body=Body;R.Guid=Body->BodySetupGuid;R.Implicit=&Implicit;
-        R.Particles=static_cast<int32>(Implicit.Particles().Size());R.Triangles=Implicit.Elements().GetNumTriangles();
-        R.bDoubleSided=Body->bDoubleSidedGeometry;R.Geometry=Out;
-    };
     FDinkFamilyFittedGeometry G;G.Mesh=&Mesh;G.BodySetup=Body;G.BodySetupGuid=Body->BodySetupGuid;
     G.bDoubleSided=Body->bDoubleSidedGeometry;G.RenderBounds=Bounds;G.AuthoredUCXVertices=UCX.VertexData;
     const auto& TriMesh=*Body->TriMeshGeometries[0];G.bSourceCullsBackFaceRaycast=TriMesh.GetCullsBackFaceRaycast();G.bCullsBackFaceRaycast=!Body->bDoubleSidedGeometry;FSHA1 Hash;
@@ -367,18 +361,93 @@ bool DinkFamilyCollisionFit::ReadCookedGeometry(UStaticMesh& Mesh,FDinkFamilyFit
     const auto CanonicalBytes = DinkCanonicalSurface::Bytes(Surface, G.bCullsBackFaceRaycast);
     FSHA1::HashBuffer(CanonicalBytes.data(), CanonicalBytes.size(), Digest);
     G.CanonicalSurfaceSha1 = BytesToHex(Digest, 20).ToLower();
-    Out=MoveTemp(G);Error.Reset();return true;
+    Out = MakeShared<FDinkFamilyFittedGeometry>(MoveTemp(G));
+    if (bUseCache)
+    {
+        CookedReads.RemoveAll([&](const FCookedRead& R)
+        {
+            return R.Mesh.Get() == &Mesh || !R.Mesh.IsValid() || !R.Body.IsValid();
+        });
+        FCookedRead& R = CookedReads.AddDefaulted_GetRef();
+        R.Mesh = &Mesh; R.Body = Body; R.Guid = Body->BodySetupGuid; R.Implicit = &Implicit;
+        R.Particles = int32(Implicit.Particles().Size()); R.Triangles = Implicit.Elements().GetNumTriangles();
+        R.bDoubleSided = Body->bDoubleSidedGeometry; R.Geometry = Out;
+    }
+    Error.Reset();
+    return true;
 }
 
-bool DinkFamilyCollisionFit::BuildFootprint(const FDinkFamilyFittedGeometry& G,const FTransform& Proposed,
+bool DinkFamilyCollisionFit::ReadCookedGeometry(UStaticMesh& Mesh, FDinkFamilyFittedGeometry& Out, FString& Error)
+{
+    TSharedPtr<const FDinkFamilyFittedGeometry> Geometry;
+    if (!ReadFitGeometry(Mesh, Geometry, Error)) return false;
+    // The public value API is editable. Never expose the cache to those writes.
+    Out = *Geometry;
+    Out.bSourceCullsBackFaceRaycast = Out.BodySetup->TriMeshGeometries[0]->GetCullsBackFaceRaycast();
+    return true;
+}
+
+static bool ProjectFootprint(const FDinkFamilyFittedGeometry& G,const FTransform& Proposed,
     const FDinkScreenCorners& Corners,TArray<FVector2D>& Polygon,TArray<FIntPoint>& Cells,
-    double& MinZ,double& MaxZ,double& BoundaryError,FString& Error)
+    double& MinZ,double& MaxZ,double& BoundaryError,FString& Error,
+    const TSharedPtr<const FDinkFamilyFittedGeometry>& Read)
 {
     auto Fail=[&](const TCHAR* Why){Error=Why;return false;};
-    if(G.SchemaVersion!=DescriptorSchemaVersion||Proposed.ContainsNaN()||!Proposed.GetScale3D().Equals(FVector::OneVector,0)||G.Vertices.IsEmpty()||G.Triangles.IsEmpty())
+    if(G.SchemaVersion!=DinkFamilyCollisionFit::DescriptorSchemaVersion||Proposed.ContainsNaN()||!Proposed.GetScale3D().Equals(FVector::OneVector,0)||G.Vertices.IsEmpty()||G.Triangles.IsEmpty())
         return Fail(TEXT("only finite real-size cooked geometry transforms supported"));
-    std::vector<DinkFamilyFit::Point> Points;double Low=MAX_dbl,High=-MAX_dbl;
-    for(const auto& V:G.Vertices){const FVector W=Proposed.TransformPosition(FVector(V));Points.push_back({W.X,W.Y});Low=FMath::Min(Low,W.Z);High=FMath::Max(High,W.Z);}
+    DINK_PERF_SCOPE(Dink_Fit_BuildFootprint);
+    // Each placement is independently checked by the visual and physics owners, often
+    // many times in one frame. Reuse only the pure projection, never an admission decision.
+    // Compare the actual vertices too: a candidate may have been edited without a new hash.
+    struct FFootprint
+    {
+        FDinkScreenCorners Corners;
+        FTransform Transform;
+        TArray<FVector2D> Polygon;
+        TArray<FIntPoint> Cells;
+        double Low, High, Boundary;
+    };
+    static TArray<FFootprint> Recent;
+    static TArray<FVector3f> SourceVertices, Unique;
+    static TWeakPtr<const FDinkFamilyFittedGeometry> LastRead;
+    const bool bCache = IsInGameThread() && DinkPerf::FixesEnabled();
+    if (bCache)
+    {
+        // Only this translation unit supplies Read, directly from ReadFitGeometry.
+        // Editable public values must compare every vertex, even with the same GUID.
+        const bool bSameRead = Read && LastRead.Pin() == Read;
+        if (!bSameRead && (SourceVertices.Num() != G.Vertices.Num() ||
+            FMemory::Memcmp(SourceVertices.GetData(), G.Vertices.GetData(), G.Vertices.Num() * sizeof(FVector3f)) != 0))
+        {
+            // The cooked descriptor expands every triangle. Equal positions contribute
+            // only once to the convex hull and height range, regardless of the pose.
+            Recent.Reset();
+            SourceVertices = G.Vertices;
+            TSet<FVector3f> Positions;
+            Positions.Reserve(G.Vertices.Num());
+            for (const FVector3f& V : G.Vertices) Positions.Add(V);
+            Unique = Positions.Array();
+        }
+        if (!bSameRead) LastRead = Read;
+        for (const FFootprint& Entry : Recent)
+        {
+            if (Entry.Transform.GetTranslation() != Proposed.GetTranslation() ||
+                Entry.Transform.GetRotation() != Proposed.GetRotation() ||
+                !(Entry.Corners == Corners)) continue;
+            Polygon = Entry.Polygon;
+            Cells = Entry.Cells;
+            MinZ = Entry.Low;
+            MaxZ = Entry.High;
+            BoundaryError = Entry.Boundary;
+            Error.Reset();
+            return true;
+        }
+    }
+    std::vector<DinkFamilyFit::Point> Points;
+    const auto& Vertices = bCache ? Unique : G.Vertices;
+    Points.reserve(Vertices.Num());
+    double Low=MAX_dbl,High=-MAX_dbl;
+    for(const auto& V:Vertices){const FVector W=Proposed.TransformPosition(FVector(V));Points.push_back({W.X,W.Y});Low=FMath::Min(Low,W.Z);High=FMath::Max(High,W.Z);}
     const auto Hull=DinkFamilyFit::ConvexHull(std::move(Points));
     auto C=[](FVector2D V){return DinkFamilyFit::Point{V.X*100,V.Y*100};};
     const DinkFamilyFit::Map Map{C(Corners.NW),C(Corners.NE),C(Corners.SW),C(Corners.SE)};
@@ -392,7 +461,22 @@ bool DinkFamilyCollisionFit::BuildFootprint(const FDinkFamilyFittedGeometry& G,c
     for(auto P:*Hull)NewPolygon.Add(FVector2D(P.X,P.Y));
     for(auto P:*Raster)NewCells.Add(FIntPoint(P.X,P.Y));
     Polygon=MoveTemp(NewPolygon);Cells=MoveTemp(NewCells);MinZ=Low;MaxZ=High;
-    BoundaryError=DinkFamilyFit::MaximumCellRadiusCm(Map);Error.Reset();return true;
+    BoundaryError=DinkFamilyFit::MaximumCellRadiusCm(Map);
+    if (bCache)
+    {
+        // Room for the 85 imported fits plus transient poses. Keep it bounded.
+        if (Recent.Num() >= 128) Recent.RemoveAt(0, 1, EAllowShrinking::No);
+        Recent.Add({Corners, Proposed, Polygon, Cells, MinZ, MaxZ, BoundaryError});
+    }
+    Error.Reset();
+    return true;
+}
+
+bool DinkFamilyCollisionFit::BuildFootprint(const FDinkFamilyFittedGeometry& G,const FTransform& Proposed,
+    const FDinkScreenCorners& Corners,TArray<FVector2D>& Polygon,TArray<FIntPoint>& Cells,
+    double& MinZ,double& MaxZ,double& BoundaryError,FString& Error)
+{
+    return ProjectFootprint(G, Proposed, Corners, Polygon, Cells, MinZ, MaxZ, BoundaryError, Error, nullptr);
 }
 
 namespace
@@ -531,16 +615,16 @@ bool UDinkArtFamilySubsystem::PrepareCollisionFitImpl(const FDinkOriginId& Id,co
     C.BeforeMaterials=Materials(*Family);C.BeforeCardMaterials=Materials(*Actor->Card);C.SourceHash=Source->Origin->SourceHash;C.ScriptName=Source->Origin->ScriptName;
     C.BeforeProfile=Family->GetCollisionProfileName();C.BeforeResponses=Family->GetCollisionResponseToChannels();C.BeforeCollision=Family->GetCollisionEnabled();
     C.BeforeObjectType=Family->GetCollisionObjectType();C.BeforeNavigation=Family->CanEverAffectNavigation();C.BeforeOverlaps=Family->GetGenerateOverlapEvents();C.BeforeVisible=Family->IsVisible();C.BeforeActorCollision=Actor->GetActorEnableCollision();C.BeforeActorHidden=Actor->IsHidden();C.BeforeMobility=uint8(Family->Mobility);
-    if(!DinkFamilyCollisionFit::ReadCookedGeometry(*Family->GetStaticMesh(),C.Geometry,Error))return false;
-    if(!PolicyGeometryMatches(*Rule,C.Geometry))return Fail(TEXT("actual cooked geometry does not match reviewed policy digest"));
+    if(!ReadFitGeometry(*Family->GetStaticMesh(),C.Geometry,Error))return false;
+    if(!PolicyGeometryMatches(*Rule,*C.Geometry))return Fail(TEXT("actual cooked geometry does not match reviewed policy digest"));
     const auto Rotation=Family->GetComponentQuat();
     if(!C.BeforeActor.GetScale3D().Equals(FVector::OneVector,0)||!C.BeforeFamily.GetScale3D().Equals(FVector::OneVector,0)||
         !FMath::IsNearlyZero(Rotation.Rotator().Pitch,.001)||!FMath::IsNearlyZero(Rotation.Rotator().Roll,.001))return Fail(TEXT("only upright unscaled barrel fit supported"));
-    const FBox& B=C.Geometry.RenderBounds;const FVector Anchor(B.GetCenter().X,B.GetCenter().Y,B.Min.Z);
+    const FBox& B=C.Geometry->RenderBounds;const FVector Anchor(B.GetCenter().X,B.GetCenter().Y,B.Min.Z);
     // Original173/1 pivot41,44 is at the main barrel ground point. The whole
     // card's centre28 includes transparent left image margin and is not this anchor.
     C.ProposedWorld=FTransform(Rotation,Actor->GetActorLocation()-Rotation.RotateVector(Anchor),FVector::OneVector);
-    if(!DinkFamilyCollisionFit::BuildFootprint(C.Geometry,C.ProposedWorld,C.Corners,C.WorldFootprint,C.LogicalCells,C.MinWorldZ,C.MaxWorldZ,C.MaximumRasterBoundaryErrorCm,Error))return false;
+    if(!ProjectFootprint(*C.Geometry,C.ProposedWorld,C.Corners,C.WorldFootprint,C.LogicalCells,C.MinWorldZ,C.MaxWorldZ,C.MaximumRasterBoundaryErrorCm,Error,C.Geometry))return false;
     Out=MoveTemp(C);Error.Reset();return true;
 }
 
@@ -551,12 +635,12 @@ bool UDinkArtFamilySubsystem::ValidateCollisionFit(const FDinkFamilyCollisionFit
     const auto* A=C.Actor.Get();const auto* Source=C.SourceActor.Get();const auto* F=C.FamilyComponent.Get();const auto* Card=C.Card.Get();
     if (!IsInGameThread()) return Fail(TEXT("fit validation requires the game thread"));
     const auto* Rule = FindRule(CollisionFitRules, C.Origin);
-    if(C.SchemaVersion!=DinkFamilyCollisionFit::DescriptorSchemaVersion||C.Geometry.SchemaVersion!=DinkFamilyCollisionFit::DescriptorSchemaVersion||bCollisionFitPolicyError||C.World.Get()!=GetWorld()||!A||!Source||!F||!Card||!SameSprite(C.Sprite,Current)||!Rule||!Eligible(Current,*Rule)||!SourceBinding(*A,*Source,*Rule)||
+    if(C.SchemaVersion!=DinkFamilyCollisionFit::DescriptorSchemaVersion||!C.Geometry||C.Geometry->SchemaVersion!=DinkFamilyCollisionFit::DescriptorSchemaVersion||bCollisionFitPolicyError||C.World.Get()!=GetWorld()||!A||!Source||!F||!Card||!SameSprite(C.Sprite,Current)||!Rule||!Eligible(Current,*Rule)||!SourceBinding(*A,*Source,*Rule)||
         A->GetWorld()!=GetWorld()||A->bHasImportedCardBaseline!=C.bImportedCardBaselinePresent||
         !A->ImportedCardRelativeTransform.Equals(C.ImportedCardBaseline,0)||
         !((A->GetActorEnableCollision()==C.BeforeActorCollision&&A->IsHidden()==C.BeforeActorHidden)||
           (C.Sprite.bPrebirth&&A->GetActorEnableCollision()&&!A->IsHidden()))||!A->GetActorTransform().Equals(C.BeforeActor,0)||Source->Origin->SourceHash!=C.SourceHash||Source->Origin->ScriptName!=C.ScriptName||
-        !F->GetStaticMesh()||F->GetOwner()!=A||uint8(F->Mobility)!=C.BeforeMobility||F->GetAttachParent()!=A->GetRootComponent()||F->GetStaticMesh()!=C.Geometry.Mesh.Get()||F->GetStaticMesh()->GetBodySetup()!=C.Geometry.BodySetup.Get()||
+        !F->GetStaticMesh()||F->GetOwner()!=A||uint8(F->Mobility)!=C.BeforeMobility||F->GetAttachParent()!=A->GetRootComponent()||F->GetStaticMesh()!=C.Geometry->Mesh.Get()||F->GetStaticMesh()->GetBodySetup()!=C.Geometry->BodySetup.Get()||
         !F->GetComponentTransform().Equals(C.bVisualApplied?C.ProposedWorld:C.BeforeFamily,C.bVisualApplied?1.e-4:0.)||!F->IsRegistered()||
         F->GetCollisionProfileName()!=C.BeforeProfile||F->GetCollisionEnabled()!=C.BeforeCollision||F->GetCollisionObjectType()!=C.BeforeObjectType||
         F->GetCollisionResponseToChannels()!=C.BeforeResponses||F->CanEverAffectNavigation()!=C.BeforeNavigation||F->GetGenerateOverlapEvents()!=C.BeforeOverlaps||F->IsVisible()!=(C.bVisualApplied?true:C.BeforeVisible)||F->bHiddenInGame!=(C.bVisualApplied?false:C.BeforeFamilyHidden)||
@@ -590,16 +674,22 @@ bool UDinkArtFamilySubsystem::ValidateCollisionFit(const FDinkFamilyCollisionFit
     TInlineComponentArray<UStaticMeshComponent*> Components(A);for(auto* X:Components)if(X->ComponentHasTag(FamilyTag))++FamilyComponents;
     for(TActorIterator<ADinkScreenVolume> It(GetWorld());It;++It)if(It->ScreenNumber==Current.CurrentScreen){++Volumes;if(!(It->Corners==C.Corners))return Fail(TEXT("screen corners changed"));}
     if(FamilyComponents!=1||Volumes!=1||Precedence.Screens.Contains(C.Origin.Screen)||Precedence.Origins.Contains(C.Origin.ToString()))return Fail(TEXT("fit ownership/precedence became ambiguous"));
-    FDinkFamilyFittedGeometry Actual;
-    if(!DinkFamilyCollisionFit::ReadCookedGeometry(*F->GetStaticMesh(),Actual,Error))return false;
-    if(Actual.BodySetupGuid!=C.Geometry.BodySetupGuid||Actual.CookedGeometrySha1!=C.Geometry.CookedGeometrySha1||
-        Actual.CanonicalSurfaceSha1!=C.Geometry.CanonicalSurfaceSha1||
-        Actual.Vertices!=C.Geometry.Vertices||Actual.Triangles!=C.Geometry.Triangles||Actual.MaterialIndices!=C.Geometry.MaterialIndices||Actual.bCullsBackFaceRaycast!=C.Geometry.bCullsBackFaceRaycast||Actual.AuthoredUCXVertices!=C.Geometry.AuthoredUCXVertices||
-        Actual.bDoubleSided!=C.Geometry.bDoubleSided||!Actual.RenderBounds.Equals(C.Geometry.RenderBounds,0))return Fail(TEXT("actual cooked geometry identity changed"));
+    TSharedPtr<const FDinkFamilyFittedGeometry> Live;
+    if (!ReadFitGeometry(*F->GetStaticMesh(), Live, Error)) return false;
+    const auto& Actual = *Live;
+    // Check the complete payload for independently read snapshots, including
+    // uncached runs. A shared const snapshot is already byte-identical to itself.
+    if (Live != C.Geometry && (Actual.BodySetupGuid != C.Geometry->BodySetupGuid ||
+        Actual.CookedGeometrySha1 != C.Geometry->CookedGeometrySha1 ||
+        Actual.CanonicalSurfaceSha1 != C.Geometry->CanonicalSurfaceSha1 ||
+        Actual.Vertices != C.Geometry->Vertices || Actual.Triangles != C.Geometry->Triangles ||
+        Actual.MaterialIndices != C.Geometry->MaterialIndices || Actual.bCullsBackFaceRaycast != C.Geometry->bCullsBackFaceRaycast ||
+        Actual.AuthoredUCXVertices != C.Geometry->AuthoredUCXVertices || Actual.bDoubleSided != C.Geometry->bDoubleSided ||
+        !Actual.RenderBounds.Equals(C.Geometry->RenderBounds, 0))) return Fail(TEXT("actual cooked geometry identity changed"));
     const FBox& B=Actual.RenderBounds;const FQuat Rotation=C.BeforeFamily.GetRotation();
     const FTransform Expected(Rotation,A->GetActorLocation()-Rotation.RotateVector(FVector(B.GetCenter().X,B.GetCenter().Y,B.Min.Z)),FVector::OneVector);
     TArray<FVector2D> Polygon;TArray<FIntPoint> Cells;double Low=0,High=0,Boundary=0;
-    if(!C.ProposedWorld.Equals(Expected,0)||!DinkFamilyCollisionFit::BuildFootprint(Actual,Expected,C.Corners,Polygon,Cells,Low,High,Boundary,Error)||
+    if(!C.ProposedWorld.Equals(Expected,0)||!ProjectFootprint(Actual,Expected,C.Corners,Polygon,Cells,Low,High,Boundary,Error,Live)||
         Polygon!=C.WorldFootprint||Cells!=C.LogicalCells||Low!=C.MinWorldZ||High!=C.MaxWorldZ||Boundary!=C.MaximumRasterBoundaryErrorCm)
         return Fail(TEXT("prepared transform/footprint/height payload changed"));
     if (Rule->Mesh != F->GetStaticMesh()->GetPathName() || !PolicyGeometryMatches(*Rule,Actual))return Fail(TEXT("explicit unique reviewed fit policy no longer present"));

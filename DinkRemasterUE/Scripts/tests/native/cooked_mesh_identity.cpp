@@ -21,6 +21,20 @@ int main()
     Changed=Source;Changed.LargeIndices=true;assert(!SameAssociations(Source,Changed));
     Changed=Source;Changed.Faces[0].Indices[0]=999;assert(!SameAssociations(Source,Changed));
     assert(!SameAssociations(Snapshot{},Snapshot{}));
+    // Same bucket, different duplicate multiplicity. One match cannot serve two faces.
+    Changed=Source;Changed.Faces[2]=Changed.Faces[1];
+    assert(!SameAssociations(Source,Changed));
+    Snapshot Fan=Source;
+    Fan.Faces.clear();
+    for (int I=0; I<80; ++I) Fan.Faces.push_back({{{0,1,2}},4,I});
+    auto Reverse=Fan;
+    std::reverse(Reverse.Faces.begin(),Reverse.Faces.end());
+    assert(SameAssociations(Fan,Reverse));
+    std::rotate(Reverse.Faces.begin(),Reverse.Faces.begin()+1,Reverse.Faces.end());
+    Reverse.Faces.back().Indices={1,2,0};
+    assert(SameAssociations(Fan,Reverse));
+    Reverse.Faces.back().ExternalFace=12;
+    assert(!SameAssociations(Fan,Reverse));
     const auto Admitted=Admit(Source,Reordered);assert(Admitted);assert(MatchesOrdered(Admitted,Source,Reordered));
     assert(!MatchesOrdered(Admitted,Source,Source)); // own reordering AFTER freeze refuses
     Changed=Source;Changed.Faces[0].Material++;

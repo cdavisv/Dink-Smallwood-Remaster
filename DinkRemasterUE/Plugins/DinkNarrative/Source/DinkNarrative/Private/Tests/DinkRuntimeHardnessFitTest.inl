@@ -401,7 +401,7 @@ bool FDinkHardnessFittedLifecycle::RunTest(const FString& Parameters)
     IntactState.DisplayedPicture=IntactState.SourcePicture;IntactState.AnimationSequence=0;IntactState.Brain=0;IntactState.NoHit=0;
     FDinkFamilyCollisionFitCandidate RestoreCandidate;
     const auto RetainedWitness=Actor->PublishedLegacyReleaseWitness;
-    if(!TestTrue(TEXT("successful publication retains lean nonrecursive picture witness"),RetainedWitness.IsValid()&&RetainedWitness->Geometry.Vertices.IsEmpty()&&RetainedWitness->LogicalCells.IsEmpty()&&!RetainedWitness->RestoreReleaseWitness))return false;
+    if(!TestTrue(TEXT("successful publication retains lean nonrecursive picture witness"),RetainedWitness.IsValid()&&!RetainedWitness->Geometry&&RetainedWitness->LogicalCells.IsEmpty()&&!RetainedWitness->RestoreReleaseWitness))return false;
     Actor->PublishedLegacyReleaseWitness.Reset();
     TestFalse(TEXT("intact restore cannot infer missing publication witness"),Families->PrepareCollisionFit(Id,IntactState,RestoreCandidate,Error));
     Actor->bHasPublishedLegacyPicture=false;

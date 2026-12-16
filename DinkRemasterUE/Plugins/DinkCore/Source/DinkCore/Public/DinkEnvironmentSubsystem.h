@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "DinkLayout.h"
+#include "DinkGrassWindow.h"
 #include "DinkEnvironmentSubsystem.generated.h"
 
 class ADinkScreenVolume;
@@ -12,13 +13,25 @@ class UPostProcessComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
 
-/** One 8 m world cell of the grass carpet: an instanced component per mesh that has instances there. */
+// Only for rigid accents which have no shader distance controls. The component
+// array below owns the instances. Restore from these transforms on every turn.
+struct FDinkRigidDetail
+{
+	int32 ComponentIndex = INDEX_NONE;
+	TArray<FTransform> Original;
+	TArray<float> AppliedScale;
+};
+
+/** One batch of up to four planting cells, with one component per mesh. */
 USTRUCT()
 struct FDinkGrassCell
 {
 	GENERATED_BODY()
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<class UInstancedStaticMeshComponent>> Components;
+	TArray<FDinkRigidDetail> RigidDetails;
+	int32 DetailInstances[4] = {};
+	double RetainUntil = 0.;
 	bool bCastsShadow = false;
 };
 
@@ -71,7 +84,7 @@ struct FDinkBurnable
  *    marks as meadow (on authored screens: where a downward trace lands on a meadow-material mesh),
  *    thinned out by the material towards the far distance. Meshes and densities come from
  *    Content/Dink/Data/Environment/environment.json; coverage from layer_cover.json.
- *  - Family art on the screens around the current one, so the view never shows sprite cards next door.
+ *  - Static scenery and family art across the loaded map (nearby screens only with dink.PreloadScenery=0).
  *  - Indoor set: while the player is on an indoor screen that no art manifest dresses, a hidden shadow-casting
  *    ceiling and wall shell over the whole interior (sun and sky stay out), black one-sided backdrop planes facing
  *    inward (no hills or neighbours in view; the camera looks through them from outside), warm shadowed lights at
@@ -96,6 +109,7 @@ public:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 	virtual void OnWorldBeginPlay(UWorld& World) override;
 	virtual void Tick(float DeltaTime) override;
+	virtual void Deinitialize() override;
 	virtual TStatId GetStatId() const override;
 
 	/** Shore water for a screen without a water fill. Null for a missing or pre-shoreline mask. */
@@ -103,6 +117,19 @@ public:
 
 	/** Number of grass instances currently spawned (review/debug). */
 	int32 GetGrassInstanceCount() const;
+	/** Draw-distance cells left after this frame's work, excluding indoor prefetch. */
+	int32 PendingGrassCells() const { return GrassPending; }
+	int32 OuterDetailInstances() const { return OuterDetails; }
+	int32 AheadDetailInstances() const { return AheadDetails; }
+	int32 FarDetailInstances() const { return FarDetails; }
+	int32 GrassBuiltInRange() const { return BuiltInRange; }
+	int32 HorizonDetailInstances() const { return HorizonDetails; }
+	int32 TrailDetailInstances() const { return TrailDetails; }
+	int32 LongDetailInstances() const { return LongDetails; }
+	int32 DistantDetailInstances() const { return DistantDetails; }
+	int32 PathDetailInstances() const { return PathDetails; }
+	int32 ResidentGrassBatches() const { return GrassCells.Num(); }
+	bool IsSceneryPreloaded() const { return bSceneryPreloaded; }
 
 	/** Mean terrain base colour (linear) under a world point, from ground_colour.json. False off the terrain grid, on indoor screens and when the process cannot render. */
 	bool GroundColourAt(const FVector2D& WorldXY, FLinearColor& Out);
@@ -112,6 +139,7 @@ private:
 	{
 		int32 Number = 0;
 		FDinkScreenCorners Corners;
+		FDinkGrassProjection GrassProjection;
 		FVector Centre = FVector::ZeroVector;
 		bool bIndoor = false;
 		bool bDungeon = false;
@@ -124,13 +152,21 @@ private:
 	TMap<FIntPoint, TArray<FShorePoint>> ShorePoints;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMesh>> ShoreMeshes;
-	void UpdateGrass(const FVector& Camera, float Density);
-	void BuildGrassCell(const FIntPoint& Cell, float Density);
+	void UpdateGrass(const FVector& Camera, FVector2D Forward, FVector2D Travel, float Density, bool bPreparingExit, bool bCrossing, bool bSuspend);
+	FDinkGrassReturn GrassReturn;
+	int32 HorizonDetails = 0, TrailDetails = 0, LongDetails = 0, DistantDetails = 0, PathDetails = 0;
+	int32 GrassPending = 0, OuterDetails = 0, AheadDetails = 0, FarDetails = 0, BuiltInRange = 0;
+	int32 LastGrassScreen = INDEX_NONE, LastGrassPhysical = INDEX_NONE;
+	friend struct FDinkGrassSampler;
+	friend struct FDinkGrassStream;
+	TSharedPtr<struct FDinkGrassStream> GrassStream;
+	void RegisterGrass(FIntPoint Origin, const struct FDinkGrassWork& Work, const FVector2D& Eye);
 	void ClearGrass();
 	bool IsScreenDressed(int32 ScreenNumber) const;
 	bool UsesAuthoredGrass(int32 ScreenNumber) const;
-	bool GroundAt(const FVector2D& WorldXY, uint32 Hash, float& OutZ, bool bWoodland = false) const;
+	bool TraceAuthoredGrass(const FVector2D& WorldXY, float& OutZ) const;
 	void ApplyNeighbourFamilies(const FVector& Around);
+	void PreloadScenery();
 	void GatherScreens(UWorld& World);
 	void LoadGroundColour();
 	void UpdateIndoor(const ADinkScreenVolume* Current, float DeltaTime);
@@ -140,6 +176,7 @@ private:
 	void UpdateBurnables();
 
 	bool bActive = false;
+	bool bSceneryPreloaded = false;
 	TArray<FScreenInfo> Screens;
 	TArray<FBox2D> ScreenBounds;
 	TArray<TWeakObjectPtr<AActor>> Backdrops;
@@ -158,9 +195,12 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMesh>> AccentMeshes;
 	UPROPERTY(Transient)
-	TMap<FString, TObjectPtr<class UMaterialInterface>> ScatterMaterials;
+	TMap<TObjectPtr<class UMaterialInterface>, TObjectPtr<UMaterialInterface>> ScatterMaterials;
+	UPROPERTY(Transient)
+	TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInterface>> DetailMaterials;
 	UPROPERTY(Transient)
 	TMap<FIntPoint, FDinkGrassCell> GrassCells;
+	TMap<int32, TArray<TWeakObjectPtr<class UDinkWarpComponent>>> OutdoorExits;
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialParameterCollection> WindCollection;
 	float LastWind = -1.f;
@@ -175,6 +215,9 @@ private:
 	TMap<int32, TArray<uint8>> Cover;
 	TMap<int32, TArray<uint8>> WoodlandCover;
 	TSet<FIntPoint> WoodlandCells;
+	FDinkGrassCoverIndex GrassCover;
+	void IndexGrassCover();
+	float DetailRangeCm() const { return GrassFarCm + (bSceneryPreloaded ? 2.f : 1.f) * GrassCellCm; }
 	float ForestFloorDensity = 0.f;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMesh>> FernMeshes;
@@ -194,7 +237,6 @@ private:
 	TObjectPtr<UStaticMesh> Bracken;
 	TSet<int32> FlowerKinds;
 	float LastGrassDensity = -1.f;
-	FIntPoint LastGrassCell = FIntPoint(MAX_int32, MAX_int32);
 	int32 LastFamilyScreen = -1;
 	TSet<int32> DressedScreens;
 	TArray<TWeakObjectPtr<class UStaticMeshComponent>> BareGround;
@@ -202,7 +244,6 @@ private:
 	float GrassLeanDeg = 0.f;
 	float GrassHeightMin = 1.f, GrassHeightMax = 1.f;
 	float GrassFieldVariation = 0.f;                    // 0..1: how far world noise and path wear vary the carpet's height and density
-	mutable float LastCover = 1.f;                      // meadow cover at the last GroundAt hit (1 away from paths)   // height scale of a carpet patch (absolute, not times the footprint scale)
 
 	// ground colour grid (ground_colour.json), loaded on first use
 	bool bGroundLoaded = false;
@@ -258,6 +299,8 @@ private:
 		FBox2D WorldBounds = FBox2D(ForceInit);
 	};
 	TArray<FGrassBlock> GrassBlocks;
+	// The source arrays retain their order. Rebuild the index whenever its array changes.
+	TMap<FIntPoint, TArray<int32>> BlocksByCell, SourcesByCell, ClearsByCell;
 	float GrassFieldScale = 1.f;            // height scale of the field patch (grass.field_scale): caps the general field's height
 	float GrassFieldFootprint = 1.f;        // footprint scale of the field patch (grass.field_footprint): wider than tall keeps the ground covered
 	float IndoorCeilingTileCm = 250.f;
@@ -290,7 +333,7 @@ private:
 		float ReachCm = 40.f;
 	};
 	TArray<FGrassClear> GrassClears;
-	TSet<uint64> GrassClearKeys;
+	TMap<uint64, FBox2D> GrassClearBounds;
 	float ClearMaxHeightCm = 110.f;         // grass.clear_max_height_cm: things taller than this stand in the grass (0 = no clearings)
 	float ClearMaxSpanCm = 320.f;           // grass.clear_max_span_cm: longer things (fence runs, walls) are not props
 	float ClearReachCm = 40.f;              // grass.clear_reach_cm: soft rim round the footprint of the lowest things
@@ -302,13 +345,11 @@ private:
 	FString GrassLayer = TEXT("MeadowTurf");
 	void TintMeadowGround();
 	void GatherGrassClears();
-	float GrassClearAt(const FVector2D& At, const TArray<int32>& Candidates) const;
 	float CoverAt(const TArray<uint8>& Mask, double MapX, double MapY) const;
 	float RankEdgeShare = 0.35f;            // share of the taller rank growth kept along walls and fences (grass.rank_edge_share); trunks and pond rims keep all
 	float ShortReachCm = 150.f;             // short turf within this of walls, fences, paths and doors (grass.short_reach_cm)
 	void GatherGrassSources();
 	float MaskCoverAt(const FVector2D& WorldXY, bool bWoodland = false) const;
-	void GrassInfluence(const FVector2D& At, const TArray<int32>& Candidates, float& OutRank, float& OutWear, float& OutShort) const;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMesh>> GrassShortMeshes;
 	UPROPERTY(Transient)
@@ -512,9 +553,26 @@ private:
 	// screen indices whose bounds overlap a 25 m world cell, ascending: point lookups (grass samples, ground colour) test
 	// these instead of all 644 screens, in the same order, so the first match is the same
 	const TArray<int32>& ScreensNear(const FVector2D& WorldXY) const;
+	static constexpr double ScreenGridCm = 2500.;
 	mutable TMap<FIntPoint, TArray<int32>> ScreenGrid;
 	mutable int32 ScreenGridCount = -1;
-	// grass: cells are built within a time budget per frame; the "_Scatter" twin materials are loaded before play
+	// Resolve each scatter material once, including meshes without an imported twin.
 	void PreloadScatterMaterials();
+	TMap<const UStaticMesh*, int32> TurfCullDistances;
+	void ApplyTravelGpuSettings();
+	void WarmOutdoorView(const FVector& Exit);
+	TWeakObjectPtr<class USceneCaptureComponent2D> StartupView;
+	FName TravelGpuTag;
+	void UpdateVegetationTextures();
+	struct FVegetationTexture
+	{
+		TWeakObjectPtr<class UTexture2D> Texture;
+		int64 Bytes;
+	};
+	TArray<FVegetationTexture> SharedTextures;
+	bool bIndexedTextures = false;
+	int32 LastTexturesReady = -1;
+	double NextTextureCheck = 0.;
+	UMaterialInterface* ScatterTwin(UMaterialInterface* Authored);
 	bool bScatterPreloaded = false;
 };

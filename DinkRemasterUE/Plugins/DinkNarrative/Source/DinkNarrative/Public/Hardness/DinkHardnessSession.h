@@ -1,5 +1,6 @@
 #pragma once
 #include "DinkHardnessLayers.h"
+#include <array>
 #include <memory>
 #include <type_traits>
 
@@ -76,38 +77,56 @@ inline std::optional<std::vector<OwnedRect>> FittedRasterRects(
     const std::vector<OwnedRect>& Rects,const std::vector<FittedOwner>& Fits,
     const std::vector<std::uint8_t>& Suppressed)
 {
-    std::vector<std::pair<std::uint8_t,std::vector<std::uint8_t>>> Masks;
-    for(const auto& F:Fits)
+    // A fitted prop covers only a small number of pixels. Retain its sorted
+    // indices instead of clearing a 600 x 400 mask per code on every entry.
+    std::array<std::vector<int>,99> ByCode;
+    for (const auto& F : Fits)
     {
-        if(F.Code<101 || F.Code>199 || F.Cells.empty())return std::nullopt;
-        auto Found=std::find_if(Masks.begin(),Masks.end(),[&](const auto& M){return M.first==F.Code;});
-        if(Found==Masks.end()){Masks.emplace_back(F.Code,std::vector<std::uint8_t>(240000,0));Found=Masks.end()-1;}
-        int Previous=-1;
-        for(int Cell:F.Cells)
+        if (F.Code < 101 || F.Code > 199 || F.Cells.empty()) return std::nullopt;
+        int Previous = -1;
+        for (int Cell : F.Cells)
         {
-            if(Cell<=Previous || Cell>=Layers::Width*Layers::Height)return std::nullopt;
-            // Different codes can overlap; retain a per-code mask below rather
-            // than claiming the top owner's byte tells us all contributors.
-            Previous=Cell;Found->second[Cell]=1;
+            if (Cell <= Previous || Cell >= Layers::Width * Layers::Height) return std::nullopt;
+            Previous = Cell;
+        }
+        auto& Pixels = ByCode[F.Code - 101];
+        const bool Merge = !Pixels.empty() && Pixels.back() >= F.Cells.front();
+        Pixels.insert(Pixels.end(), F.Cells.begin(), F.Cells.end());
+        if (Merge)
+        {
+            std::sort(Pixels.begin(), Pixels.end());
+            Pixels.erase(std::unique(Pixels.begin(), Pixels.end()), Pixels.end());
         }
     }
-    for(auto Code:Suppressed)if(Code<101 || Code>199)return std::nullopt;
+    for (auto Code : Suppressed) if (Code < 101 || Code > 199) return std::nullopt;
     std::vector<OwnedRect> Out;
-    for(const auto& R:Rects)
+    Out.reserve(Rects.size());
+    for (const auto& R : Rects)
     {
-        if(R.Bounds.Left<0 || R.Bounds.Top<0 || R.Bounds.Right>600 || R.Bounds.Bottom>400 ||
-           R.Bounds.Left>=R.Bounds.Right || R.Bounds.Top>=R.Bounds.Bottom)return std::nullopt;
-        if(std::find(Suppressed.begin(),Suppressed.end(),R.Code)!=Suppressed.end())continue;
-        const auto Found=std::find_if(Masks.begin(),Masks.end(),[&](const auto& M){return M.first==R.Code;});
-        if(Found==Masks.end()){Out.push_back(R);continue;}
-        const auto& Mask=Found->second;
-        for(int Y=R.Bounds.Top;Y<R.Bounds.Bottom;++Y)
-            for(int X=R.Bounds.Left;X<R.Bounds.Right;)
+        const auto& B = R.Bounds;
+        if (B.Left < 0 || B.Top < 0 || B.Right > Layers::Width || B.Bottom > Layers::Height ||
+            B.Left >= B.Right || B.Top >= B.Bottom) return std::nullopt;
+        if (std::find(Suppressed.begin(), Suppressed.end(), R.Code) != Suppressed.end()) continue;
+        if (R.Code < 101 || R.Code > 199 || ByCode[R.Code - 101].empty())
+        {
+            Out.push_back(R);
+            continue;
+        }
+        const auto& Pixels = ByCode[R.Code - 101];
+        auto It = std::lower_bound(Pixels.begin(), Pixels.end(), B.Top * Layers::Width + B.Left);
+        for (int Y = B.Top; Y < B.Bottom; ++Y)
+        {
+            const int Row = Y * Layers::Width;
+            int Begin = B.Left;
+            while (It != Pixels.end() && *It < Row + B.Left) ++It;
+            while (It != Pixels.end() && *It < Row + B.Right)
             {
-                if(Mask[Y*600+X]){++X;continue;}
-                const int Begin=X++;while(X<R.Bounds.Right && !Mask[Y*600+X])++X;
-                Out.push_back({{Begin,Y,X,Y+1},R.Code});
+                const int X = *It++ - Row;
+                if (Begin < X) Out.push_back({{Begin,Y,X,Y+1},R.Code});
+                Begin = X + 1;
             }
+            if (Begin < B.Right) Out.push_back({{Begin,Y,B.Right,Y+1},R.Code});
+        }
     }
     return Out;
 }

@@ -77,7 +77,7 @@ namespace
 	}
 
 	/** The benchmark route's screens (Scripts/perf/make_route.py STOPS) and one walked neighbour of each kind. */
-	const int32 GEntryScreens[] = { 438, 439, 312, 650, 530, 98, 579, 527 };
+	const int32 GEntryScreens[] = { 438, 439, 440, 408, 312, 650, 530, 98, 579, 527 };
 
 	class FDinkPerfScreenEntryCheck : public IAutomationLatentCommand
 	{
@@ -114,7 +114,14 @@ namespace
 			const int32 Target = GEntryScreens[Stop];
 			if (!bIssued)
 			{
-				if (!Grey->GotoScreen(Target, 300.f, 200.f)) Test->AddWarning(FString::Printf(TEXT("screen %d not in this world"), Target));
+				// Use the benchmark's dink.Goto placement. On raised floors (530 and 579)
+				// the flat-floor target overlaps geometry and silently skips the stop.
+				if (!Grey->GotoScreen(Target, 300.f, 200.f, false, /*bOntoDrawnGround*/ true))
+				{
+					Test->AddError(FString::Printf(TEXT("could not enter benchmark screen %d"), Target));
+					++Stop;
+					return false;
+				}
 				bIssued = true;
 				Frames = Waited = 0;
 				return false;
@@ -124,7 +131,7 @@ namespace
 			// stay 40 frames after the screen is entered: dressing, grass cells, corpses and swaps all run by then
 			if (Frames > 40 || ++Waited > 600)
 			{
-				if (Frames <= 40) Test->AddWarning(FString::Printf(TEXT("screen %d never became current"), Target));
+				if (Frames <= 40) Test->AddError(FString::Printf(TEXT("screen %d did not stay current for 40 frames"), Target));
 				++Stop;
 				bIssued = false;
 			}
@@ -227,6 +234,19 @@ namespace
 			Test->TestTrue(FString::Printf(TEXT("frames recorded (%d)"), Lines.Num() - 1), Lines.Num() > 2);
 			Test->TestTrue(TEXT("summary names the segment"), Json.Contains(TEXT("test:steady:start")));
 			Test->TestTrue(TEXT("summary has percentiles"), Json.Contains(TEXT("p99_ms")));
+			Test->TestTrue(TEXT("summary counts frames waiting for grass"), Json.Contains(TEXT("frames_grass_pending")));
+			Test->TestTrue(TEXT("CSV reports per-frame ground cover backlog and distant details"),
+				Lines.Num() && Lines[0].EndsWith(TEXT(",grass_pending,outer_detail_instances,ahead_detail_instances,far_detail_instances,grass_built_in_range,horizon_detail_instances,resident_grass_batches,trail_detail_instances,long_detail_instances,distant_detail_instances,path_detail_instances,pso_creates,pso_hitches")));
+			if (Lines.Num() > 1)
+			{
+				TArray<FString> Header, Frame;
+				Lines[0].ParseIntoArray(Header, TEXT(","), false);
+				for (int32 Index = 1; Index < Lines.Num(); ++Index)
+				{
+					Lines[Index].ParseIntoArray(Frame, TEXT(","), false);
+					Test->TestEqual(TEXT("frame and header have matching columns"), Frame.Num(), Header.Num());
+				}
+			}
 			return true;
 		}
 	private:

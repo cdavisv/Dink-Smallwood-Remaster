@@ -103,8 +103,11 @@ inline bool Near(const FCrown& Crown, const FVector& Eye, const FVector& Body, d
 }
 
 /** One frame of a crown's fade: towards FadedOpacity while it is in the way (or held), back to 1 otherwise. */
-inline float StepOpacity(float Opacity, bool bInTheWay, float DeltaSeconds)
+inline float StepOpacity(float Opacity, bool bInTheWay, float DeltaSeconds, bool bCameraCut = false)
 {
+    // On a cut there is no previous sightline to preserve. Do not spend
+    // the first quarter second of a teleport looking through a crown.
+    if (bCameraCut && bInTheWay) return FadedOpacity;
     const float Target = bInTheWay ? FadedOpacity : 1.f;
     const float Rate = bInTheWay ? FadeOutPerSecond : FadeInPerSecond;
     return FMath::FInterpConstantTo(Opacity, Target, FMath::Max(0.f, DeltaSeconds), Rate);

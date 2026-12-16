@@ -1,0 +1,52 @@
+# Stress the worker queue with twelve cuts, then invalidate the planting data.
+# Inspect the off and reset segments and the walk to 469. The cuts are shorter
+# than the logical screen refresh, so screen numbers during quick can lag.
+t.MaxFPS 60
+r.VSync 0
+dink.ScreenInfo 0
+wait 10
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+segment quick
+goto 437 451 316
+wait .025
+goto 312 301 60
+wait .025
+goto 439 540 158
+wait .025
+goto 469 451 73
+wait .025
+goto 437 451 316
+wait .025
+goto 312 301 60
+wait .025
+goto 439 540 158
+wait .025
+goto 469 451 73
+wait .025
+goto 437 451 316
+wait .025
+goto 312 301 60
+wait .025
+goto 439 540 158
+wait .025
+goto 469 451 73
+wait .025
+segment off
+dink.GrassDensity 0
+wait .5
+segment reset
+goto 437 451 316
+dink.View 93 -13
+dink.GrassDensity 1
+wait 2
+segment field_walk
+walk 451 490 6
+wait .5
+dink.Player
+end
+quit

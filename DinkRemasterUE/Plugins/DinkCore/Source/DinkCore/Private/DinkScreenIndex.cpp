@@ -1,4 +1,5 @@
 #include "DinkScreenIndex.h"
+#include "DinkOriginComponent.h"
 #include "DinkPerfScope.h"
 #include "Greybox/DinkPlaceholderActor.h"
 #include "Engine/World.h"
@@ -33,7 +34,28 @@ void UDinkScreenIndexSubsystem::OnActorSpawned(AActor* Actor)
 
 void UDinkScreenIndexSubsystem::OnLevelAdded(ULevel* Level, UWorld* World)
 {
-	if (World == GetWorld()) bBuilt = false;
+	if (World == GetWorld()) Invalidate();
+}
+
+void UDinkScreenIndexSubsystem::CollectOrigins(int32 Screen, TMap<int32, AActor*>& Actors)
+{
+	DINK_PERF_SCOPE(Dink_ScreenIndex_Origins);
+	if (!bOriginsBuilt)
+	{
+		// Include hand-built actors and preserve the last actor for duplicate
+		// script keys. Physics still performs its own duplicate rejection.
+		Origins.Reset();
+		for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+			if (auto* Origin = UDinkOriginComponent::FindOnActor(*It)) Origins.Add(Origin);
+		bOriginsBuilt = true;
+	}
+	for (const auto& Weak : Origins)
+	{
+		const auto* Origin = Weak.Get();
+		if (!Origin || Origin->OriginId.Screen != Screen) continue;
+		auto* Owner = Origin->GetOwner();
+		if (IsValid(Owner) && Owner->GetWorld() == GetWorld()) Actors.Add(Origin->OriginId.Placement, Owner);
+	}
 }
 
 void UDinkScreenIndexSubsystem::Build()

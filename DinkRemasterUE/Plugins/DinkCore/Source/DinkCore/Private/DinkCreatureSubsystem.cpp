@@ -2,6 +2,8 @@
 #include "DinkEnvironmentSubsystem.h"
 #include "DinkCreatureComponent.h"
 #include "DinkCreatureClassComponent.h"
+#include "DinkCreatureOneShots.h"
+#include "DinkPerfScope.h"
 #include "DinkArtFamilySubsystem.h"
 #include "DinkCoreModule.h"
 #include "DinkOriginComponent.h"
@@ -443,12 +445,19 @@ void UDinkCreatureSubsystem::BindClasses(UWorld& World, const FJsonObject& Manif
 	TArray<FString> Problems;
 	DinkCreatureClass::ParseBindings(Manifest, Parsed, &Problems);
 	for (const FString& Problem : Problems) UE_LOG(LogDink, Warning, TEXT("creatures.json %s"), *Problem);
+	const auto* Preload = IConsoleManager::Get().FindConsoleVariable(TEXT("dink.PreloadScenery"));
+	const bool bWarmIdle = FApp::CanEverRender() && DinkPerf::FixesEnabled() && Preload && Preload->GetInt();
 	for (const FDinkCreatureClassBinding& Binding : Parsed)
 	{
 		if (TSharedPtr<const FDinkCreatureLoadedClass> Loaded = LoadClass(Binding))
 		{
 			ClassBindings.Add(Binding);
 			LoadedClasses.Add(Loaded);
+			// Idle clips are chosen on a timer. Warm them alongside locomotion
+			// so a duck starting to peck cannot flush loading on a later walk.
+			if (bWarmIdle)
+				if (const auto* Shots = DinkCreatureOneShots::Find(Binding.ClassId))
+					for (const auto& Spec : Shots->Idle) DinkCreatureOneShots::Load(Spec);
 		}
 	}
 	if (ClassBindings.IsEmpty()) return;

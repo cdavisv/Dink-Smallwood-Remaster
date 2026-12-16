@@ -1,4 +1,7 @@
 #include "DinkEnvironmentSubsystem.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "DinkGrassWindow.h"
+#include "Tasks/Pipe.h"
 #include "DinkLandforms.h"
 #include "DinkHorizon.h"
 #include "DinkTerrainFit.h"
@@ -9,6 +12,8 @@
 #include "AssetCompilingManager.h"
 #endif
 #include "Misc/App.h"
+#include "RenderTimer.h"
+#include "DynamicRHI.h"
 #include "DinkCoreModule.h"
 #include "DinkCollision.h"
 #include "DinkPlayerBlockers.h"
@@ -37,13 +42,14 @@
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "ContentStreaming.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
-#include "Misc/App.h"
 #include "Misc/Base64.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -67,6 +73,12 @@ static TAutoConsoleVariable<int32> CVarDinkInteriorExposure(TEXT("dink.InteriorE
 	TEXT("1 = open the exposure and lift shadows on indoor screens (presentation only)."));
 static TAutoConsoleVariable<float> CVarDinkInteriorExposureBias(TEXT("dink.InteriorExposureBias"), -0.5f,
 	TEXT("Exposure compensation (EV) on indoor screens while dink.InteriorExposure is on."));
+static TAutoConsoleVariable<int32> CVarDinkPreloadScenery(TEXT("dink.PreloadScenery"), 1,
+	TEXT("Prepare static scenery and ground before play. Set to 0 at launch for lower-memory streaming."));
+static TAutoConsoleVariable<float> CVarDinkGrassBudgetMs(TEXT("dink.Perf.GrassBudgetMs"), 3.f,
+	TEXT("Target game-thread milliseconds for ground cover each frame. Always finish the foreground and at least one missing cell."));
+static TAutoConsoleVariable<float> CVarDinkGrassIdleBoostMs(TEXT("dink.Perf.GrassIdleBoostMs"), 1.f,
+	TEXT("Extra ground-cover milliseconds when stationary. Cold arrivals can use up to 3 ms, or 6 ms for finished batches on render-bound frames. Zero keeps the moving budget."));
 static TAutoConsoleVariable<float> CVarDinkWind(TEXT("dink.Wind"), 1.f,
 	TEXT("Foliage wind strength (0 = still). Drives the Wind scalar of MPC_Dink_Environment."));
 static TAutoConsoleVariable<int32> CVarDinkIndoorEnv(TEXT("dink.IndoorEnv"), 1,
@@ -92,7 +104,7 @@ static TAutoConsoleVariable<int32> CVarDinkIndoorLitCards(TEXT("dink.IndoorLitCa
 static TAutoConsoleVariable<int32> CVarDinkStateSwaps(TEXT("dink.StateSwaps"), 1,
 	TEXT("1 = swapped-in meshes follow their screen's &vision (the burnt cottage). Read-only on the game state."));
 static TAutoConsoleVariable<int32> CVarDinkGroundTint(TEXT("dink.GroundTint"), 1,
-	TEXT("1 = the meadow terrain layer is tinted toward the grass carpet's colour (environment.json grass.ground_tint; read once, a few seconds after the start)."));
+	TEXT("1 = the meadow terrain layer is tinted toward the grass carpet's colour (environment.json grass.ground_tint; read once at startup)."));
 static TAutoConsoleVariable<int32> CVarDinkShoreDressing(TEXT("dink.ShoreDressing"), 1,
 	TEXT("Small stone and vegetation groups along the drawn waterline. Read at world start."));
 static TAutoConsoleVariable<int32> CVarDinkBackdrop(TEXT("dink.Backdrop"), 1,
@@ -517,6 +529,7 @@ void UDinkEnvironmentSubsystem::GatherScreens(UWorld& World)
 		FScreenInfo Info;
 		Info.Number = It->ScreenNumber;
 		Info.Corners = It->Corners;
+		Info.GrassProjection.Init(Info.Corners);
 		Info.Centre = DinkLayout::MapPixelToUnreal(It->Corners, 300.0, 200.0);
 		Info.bIndoor = It->bIndoor;
 		Info.InteriorId = It->InteriorId;
@@ -1313,7 +1326,7 @@ void UDinkEnvironmentSubsystem::ApplyTownHouses(int32 ScreenNumber, const FDinkS
 		Block.LocalRect = Print.RectCm;
 		for (const double X : {Print.RectCm.Min.X, Print.RectCm.Max.X}) for (const double Y : {Print.RectCm.Min.Y, Print.RectCm.Max.Y})
 			Block.WorldBounds += FVector2D(LocalToWorld.TransformPosition(FVector(X, Y, 0.0)));
-		GrassBlocks.Add(Block);
+		FDinkGrassWindow::IndexBounds(BlocksByCell, GrassCellCm, Block.WorldBounds, GrassBlocks.Add(Block));
 	}
 	if (!Town->Footprints.IsEmpty()) bGrassSourcesStale = true;
 	// the sprite cards the modules stand for (cards only: hardness, warps and scripts are other components and stay)
@@ -1635,7 +1648,7 @@ void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScree
 				Component = NewObject<UInstancedStaticMeshComponent>(Actor);
 				Quiet(Component);
 				Component->SetStaticMesh(Mesh);
-				Component->SetCullDistances(0, int32(ReliefCullCm));
+				if (!bSceneryPreloaded) Component->SetCullDistances(0, int32(ReliefCullCm));
 				Component->RegisterComponent();
 			}
 			const FTransform Fit = DinkTerrainFit::Rock(Mesh->GetBoundingBox(), FVector(XY, Z), Radius, Normal,
@@ -1802,7 +1815,7 @@ void UDinkEnvironmentSubsystem::ApplyForest(int32 ScreenNumber, const FDinkScree
 			Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Component->SetGenerateOverlapEvents(false);
 			Component->SetCanEverAffectNavigation(false);
-			Component->SetCullDistances(0, int32(ForestCullCm));
+			if (!bSceneryPreloaded) Component->SetCullDistances(0, int32(ForestCullCm));
 			// Shade the lower whorls more than the tips. One shared instance keeps the
 			// imported kit unchanged, including the dry needles of burnt trees.
 			if (CVarDinkWoodland.GetValueOnGameThread())
@@ -2120,64 +2133,475 @@ bool UDinkEnvironmentSubsystem::UsesAuthoredGrass(int32 ScreenNumber) const
 	return !Land || !Land->UsesFieldSurface(ScreenNumber);
 }
 
+static float SampleDinkCover(const TArray<uint8>& Mask, double MapX, double MapY, int32 CoverW, int32 CoverH)
+{
+	// bilinear between the cell centres of the cover grid (clamped at the screen's rim): the carpet's edge follows the
+	// terrain mask's soft edge instead of stepping along grid cells (round 7: the steps read as a hard card line)
+	const double X = FMath::Clamp(MapX / 600.0 * CoverW - 0.5, 0.0, double(CoverW - 1));
+	const double Y = FMath::Clamp(MapY / 400.0 * CoverH - 0.5, 0.0, double(CoverH - 1));
+	const int32 X0 = FMath::FloorToInt32(X), Y0 = FMath::FloorToInt32(Y);
+	const int32 X1 = FMath::Min(X0 + 1, CoverW - 1), Y1 = FMath::Min(Y0 + 1, CoverH - 1);
+	const float FX = float(X - X0), FY = float(Y - Y0);
+	auto At = [&](int32 CX, int32 CY) { return Mask[CY * CoverW + CX] / 255.f; };
+	return FMath::Lerp(FMath::Lerp(At(X0, Y0), At(X1, Y0), FX), FMath::Lerp(At(X0, Y1), At(X1, Y1), FX), FY);
+}
+
+// Background tasks read only immutable numbers and arrays. Mesh IDs are
+// palette indices. All UObject lookups, scene queries and registrations
+// stay on the game thread, including hand-built surfaces without masks.
+struct FDinkGrassSampler
+{
+	using FGrassSource = UDinkEnvironmentSubsystem::FGrassSource;
+	using FGrassBlock = UDinkEnvironmentSubsystem::FGrassBlock;
+	using FGrassClear = UDinkEnvironmentSubsystem::FGrassClear;
+	using FScreenInfo = UDinkEnvironmentSubsystem::FScreenInfo;
+	using FShorePoint = UDinkEnvironmentSubsystem::FShorePoint;
+	float GrassDensityPerM2, AccentDensityPerM2, GrassMinCover, GrassScaleMin;
+	float GrassScaleMax, GrassCellCm, ForestFloorDensity, GrassLeanDeg;
+	float GrassHeightMin, GrassHeightMax, GrassFieldVariation, GrassFieldScale;
+	float GrassFieldFootprint, EdgeFeather, RankEdgeShare, RankDensityPerM2;
+	float DryShare, AccentCluster;
+	int32 CoverW, CoverH;
+	TMap<int32, TArray<uint8>> Cover, WoodlandCover;
+	TSet<FIntPoint> WoodlandCells;
+	FDinkGrassCoverIndex GrassCover;
+	TSet<int32> FlowerKinds;
+	TArray<FGrassBlock> GrassBlocks;
+	TArray<FGrassSource> GrassSources;
+	TArray<FScreenInfo> Screens;
+	TArray<FBox2D> ScreenBounds;
+	TMap<FIntPoint, TArray<int32>> BlocksByCell, SourcesByCell, ScreenGrid;
+	TMap<FIntPoint, TArray<FShorePoint>> ShorePoints;
+	bool bSceneryPreloaded;
+	FDinkLandformsData Terrain;
+	FDinkLandformsIndex TerrainIndex;
+	TSet<int32> Authored;
+	TSet<FIntPoint> TraceBatches;
+	TArray<int32> GrassMeshes, GrassShortMeshes, GrassDryMeshes, GrassRankMeshes, AccentMeshes;
+	TArray<int32> MushroomMeshes, LitterMeshes, FernMeshes, HerbMeshes, ShoreMeshes;
+	TArray<double> RankHeights;
+	int32 Lupines, Bracken, Cattails;
+	bool bActiveLand, bProbe;
+
+	FDinkGrassSampler(const UDinkEnvironmentSubsystem& Env, TArray<UStaticMesh*>& Palette)
+		: GrassDensityPerM2(Env.GrassDensityPerM2), AccentDensityPerM2(Env.AccentDensityPerM2),
+		  GrassMinCover(Env.GrassMinCover), GrassScaleMin(Env.GrassScaleMin),
+		  GrassScaleMax(Env.GrassScaleMax), GrassCellCm(Env.GrassCellCm),
+		  ForestFloorDensity(Env.ForestFloorDensity), GrassLeanDeg(Env.GrassLeanDeg),
+		  GrassHeightMin(Env.GrassHeightMin), GrassHeightMax(Env.GrassHeightMax),
+		  GrassFieldVariation(Env.GrassFieldVariation), GrassFieldScale(Env.GrassFieldScale),
+		  GrassFieldFootprint(Env.GrassFieldFootprint), EdgeFeather(Env.EdgeFeather),
+		  RankEdgeShare(Env.RankEdgeShare), RankDensityPerM2(Env.RankDensityPerM2),
+		  DryShare(Env.DryShare), AccentCluster(Env.AccentCluster),
+		  CoverW(Env.CoverW), CoverH(Env.CoverH),
+		  Cover(Env.Cover), WoodlandCover(Env.WoodlandCover),
+		  WoodlandCells(Env.WoodlandCells), GrassCover(Env.GrassCover),
+		  FlowerKinds(Env.FlowerKinds), GrassBlocks(Env.GrassBlocks),
+		  GrassSources(Env.GrassSources), Screens(Env.Screens),
+		  ScreenBounds(Env.ScreenBounds), BlocksByCell(Env.BlocksByCell),
+		  SourcesByCell(Env.SourcesByCell), ScreenGrid(Env.ScreenGrid),
+		  ShorePoints(Env.ShorePoints), bSceneryPreloaded(Env.bSceneryPreloaded)
+	{
+		Palette.Reset();
+		Palette.Add(nullptr);
+		auto IDs = [&](const TArray<TObjectPtr<UStaticMesh>>& Source, TArray<int32>& Out)
+		{
+			for (UStaticMesh* Mesh : Source) Out.Add(Palette.AddUnique(Mesh));
+		};
+		IDs(Env.GrassMeshes, GrassMeshes);
+		IDs(Env.GrassShortMeshes, GrassShortMeshes);
+		IDs(Env.GrassDryMeshes, GrassDryMeshes);
+		IDs(Env.GrassRankMeshes, GrassRankMeshes);
+		IDs(Env.AccentMeshes, AccentMeshes);
+		IDs(Env.MushroomMeshes, MushroomMeshes);
+		IDs(Env.LitterMeshes, LitterMeshes);
+		IDs(Env.FernMeshes, FernMeshes);
+		IDs(Env.HerbMeshes, HerbMeshes);
+		IDs(Env.ShoreMeshes, ShoreMeshes);
+		Lupines = Palette.AddUnique(Env.Lupines.Get());
+		Bracken = Palette.AddUnique(Env.Bracken.Get());
+		Cattails = Palette.AddUnique(Env.Cattails.Get());
+		for (UStaticMesh* M : Env.GrassRankMeshes) RankHeights.Add(FMath::Max(1., M->GetBoundingBox().GetSize().Z));
+		bProbe = !Env.IsScreenDressed(-1);
+		const auto* Land = Env.GetWorld()->GetSubsystem<UDinkLandformsSubsystem>();
+		bActiveLand = Land && Land->IsActive();
+		if (bActiveLand)
+		{
+			Terrain = Land->GetData();
+			TerrainIndex.Build(Terrain);
+		}
+		for (int32 I = 0; I < Screens.Num(); ++I)
+		{
+			const FScreenInfo& Screen = Screens[I];
+			if (Screen.bIndoor || !Env.UsesAuthoredGrass(Screen.Number)) continue;
+			Authored.Add(Screen.Number);
+			TSet<FIntPoint> Cells;
+			FDinkGrassCoverIndex::Include(Cells, GrassCellCm, ScreenBounds[I].ExpandBy(1.));
+			for (FIntPoint Cell : Cells) TraceBatches.Add(FDinkGrassBatch::Origin(Cell));
+		}
+	}
+
+	bool HasSource(FIntPoint Cell) const
+	{
+		return !bSceneryPreloaded || GrassCover.Meadow.Contains(Cell) || WoodlandCells.Contains(Cell) || ShorePoints.Contains(Cell);
+	}
+
+	float Height(const FVector2D& At, bool* bFound = nullptr) const
+	{
+		double X = 0., Y = 0.;
+		const int32 Number = TerrainIndex.ScreenAt(Terrain, At, X, Y);
+		if (bFound) *bFound = Number != 0;
+		return Number ? Terrain.HeightMAtPixel(Number, X, Y) * 100.f : 0.f;
+	}
+
+	void Surface(const FVector2D& At, float& Z, FVector& Normal) const
+	{
+		bool bFound;
+		const float H = Height(At, &bFound);
+		if (!bFound) return;
+		Z = H;
+		const FVector2D X(10., 0.), Y(0., 10.);
+		Normal = FVector(Height(At - X) - Height(At + X), Height(At - Y) - Height(At + Y), 20.).GetSafeNormal();
+	}
+
+	const TArray<int32>& ScreensNear(const FVector2D& At) const
+	{
+		static const TArray<int32> Empty;
+		constexpr double Step = UDinkEnvironmentSubsystem::ScreenGridCm;
+		const auto* Found = ScreenGrid.Find(FIntPoint(FMath::FloorToInt32(At.X / Step), FMath::FloorToInt32(At.Y / Step)));
+		return Found ? *Found : Empty;
+	}
+
+	bool GroundAt(const FVector2D& WorldXY, uint32 Hash, float& OutZ, float& LastCover, bool bWoodland,
+		TConstArrayView<int32> Blocks, const UDinkEnvironmentSubsystem* TraceOwner) const;
+	float MaskCoverAt(const FVector2D& At) const;
+	float GrassClearAt(const FVector2D& At, const TArray<FGrassClear>& Candidates) const;
+	void GrassInfluence(const FVector2D& At, const TArray<int32>& Candidates, float& Rank, float& Wear, float& Short) const;
+	void GatherGrassCell(FIntPoint Cell, float Density, TArray<int32>& Table, TArray<TArray<FTransform>>& Instances,
+		const TArray<FGrassClear>& NearClears, const UDinkEnvironmentSubsystem* TraceOwner) const;
+};
+
+struct FDinkGrassWork
+{
+	TArray<int32> Meshes;
+	TArray<TArray<FTransform>> Instances;
+	TArray<int32, TInlineAllocator<32>> Ends[4];
+	TArray<FDinkGrassSampler::FGrassClear> Clears[4];
+	int32 FirstAccent = 0;
+	TAtomic<bool> Cancelled{false};
+
+	void Sample(const FDinkGrassSampler& Source, FIntPoint Origin, float Density, const UDinkEnvironmentSubsystem* TraceOwner)
+	{
+		Meshes.Append(Source.GrassMeshes);
+		Meshes.Append(Source.GrassShortMeshes);
+		Meshes.Append(Source.GrassDryMeshes);
+		Meshes.Append(Source.GrassRankMeshes);
+		FirstAccent = Meshes.Num();
+		Meshes.Append(Source.AccentMeshes);
+		Instances.SetNum(Meshes.Num());
+		for (int32 N = 0; N < (Source.bSceneryPreloaded ? 4 : 1); ++N)
+		{
+			const FIntPoint Cell = FDinkGrassBatch::Child(Origin, N);
+			if (Cancelled.Load()) return;
+			if (Source.HasSource(Cell))
+				Source.GatherGrassCell(Cell, Density, Meshes, Instances, Clears[N], TraceOwner);
+			for (const auto& Group : Instances) Ends[N].Add(Group.Num());
+		}
+	}
+};
+
+// Jobs own their inputs and output. Neither a warp nor a clearing waits for a
+// worker. A removed job has no route back to registration, even at the same key.
+struct FDinkGrassStream
+{
+	struct FJob
+	{
+		TSharedPtr<FDinkGrassWork> Output;
+		UE::Tasks::FTask Task;
+	};
+	UE::Tasks::FPipe Lanes[3]{
+		UE::Tasks::FPipe(TEXT("Grass 1")), UE::Tasks::FPipe(TEXT("Grass 2")), UE::Tasks::FPipe(TEXT("Grass 3"))};
+	uint32 NextLane = 0;
+	static constexpr int32 Capacity = 24;
+	TMap<FIntPoint, FJob> Jobs;
+	TSet<FIntPoint> Pinned;
+	TArray<UStaticMesh*> Palette;
+	TSharedPtr<const FDinkGrassSampler> Source;
+
+	~FDinkGrassStream()
+	{
+		// Only world teardown drains the pipes before module unload.
+		Reset();
+		for (auto& Lane : Lanes) Lane.WaitUntilEmpty();
+	}
+
+	void Reset()
+	{
+		for (auto& Pair : Jobs) Pair.Value.Output->Cancelled.Store(true);
+		Jobs.Reset();
+		Pinned.Reset();
+		Source.Reset();
+	}
+
+	void Invalidate(const TArray<FBox2D>& Changed, double Size)
+	{
+		auto Dirty = [&](FIntPoint Origin)
+		{
+			const auto Area = FDinkGrassBatch::Bounds(Origin, Size, true);
+			return Changed.ContainsByPredicate([&](const FBox2D& Box) { return Box.Intersect(Area); });
+		};
+		for (auto It = Jobs.CreateIterator(); It; ++It)
+			if (Dirty(It.Key()))
+			{
+				It.Value().Output->Cancelled.Store(true);
+				It.RemoveCurrent();
+			}
+	}
+
+	TSharedRef<FDinkGrassWork> Capture(const UDinkEnvironmentSubsystem& Env, FIntPoint Origin) const
+	{
+		auto Work = MakeShared<FDinkGrassWork>();
+		for (int32 N = 0; N < (Source->bSceneryPreloaded ? 4 : 1); ++N)
+			if (const auto* Clears = Env.ClearsByCell.Find(FDinkGrassBatch::Child(Origin, N)))
+				for (int32 I : *Clears) Work->Clears[N].Add(Env.GrassClears[I]);
+		return Work;
+	}
+
+	FJob Launch(const UDinkEnvironmentSubsystem& Env, FIntPoint Origin, float Density, bool bVisible)
+	{
+		const auto Work = Capture(Env, Origin);
+		FJob Job;
+		Job.Output = Work;
+		Job.Task = Lanes[NextLane++ % UE_ARRAY_COUNT(Lanes)].Launch(UE_SOURCE_LOCATION,
+			[Input = Source, Work, Origin, Density]()
+			{
+				Work->Sample(*Input, Origin, Density, nullptr);
+			}, bVisible ? UE::Tasks::ETaskPriority::Normal : UE::Tasks::ETaskPriority::BackgroundNormal);
+		return Job;
+	}
+
+	void Initialize(UDinkEnvironmentSubsystem& Env, float Density, bool bStartup, const FVector2D& Eye)
+	{
+		Env.ScreensNear(FVector2D::ZeroVector); // finish the lazy screen index before copying
+		Source = MakeShared<FDinkGrassSampler>(Env, Palette);
+		if (!bStartup || Density > Env.GrassDensityPerM2 * 1.5f) return;
+		const double Start = FPlatformTime::Seconds();
+		// Overlap worker sampling with the unavoidable traces. Rank only
+		// this map's outdoor planting groups, independent of the route.
+		FDinkGrassWarmup Warmup;
+		if (const auto* Art = Env.GetWorld()->GetSubsystem<UDinkArtFamilySubsystem>())
+		{
+			TMap<int32, int32> Counts;
+			for (const auto& Rule : Art->GetCollisionFitRules()) ++Counts.FindOrAdd(Rule.Origin.Screen);
+			for (const auto& Screen : Env.Screens)
+				if (!Screen.bIndoor)
+					Warmup.AddScreen(FVector2D(Screen.Centre), Counts.FindRef(Screen.Number), Env.GrassCellCm, Env.DetailRangeCm());
+		}
+		const auto Busy = Warmup.Select(40, [&](FIntPoint Key)
+		{
+			if (Source->TraceBatches.Contains(Key)) return false;
+			for (int32 N = 0; N < 4; ++N)
+				if (Source->HasSource(FDinkGrassBatch::Child(Key, N))) return true;
+			return false;
+		});
+		TArray<FJob> StartupJobs;
+		for (FIntPoint Key : Busy) StartupJobs.Add(Launch(Env, Key, Density, false));
+
+		// Hand-built ground needs live traces. Register this small subset
+		// once, under normal distance culling, before the first outdoor cut.
+		for (FIntPoint Origin : Source->TraceBatches)
+		{
+			if (Pinned.Num() >= 48) break;
+			auto Work = Capture(Env, Origin);
+			Work->Sample(*Source, Origin, Density, &Env);
+			Env.RegisterGrass(Origin, *Work, Eye);
+			Pinned.Add(Origin);
+		}
+		const int32 Authored = Pinned.Num();
+		for (int32 I = 0; I < Busy.Num(); ++I)
+		{
+			auto& Job = StartupJobs[I];
+			if (!Job.Task.IsCompleted())
+			{
+				// Never wait for speculative work, even on the first frame.
+				Job.Output->Cancelled.Store(true);
+				continue;
+			}
+			Env.RegisterGrass(Busy[I], *Job.Output, Eye);
+			Pinned.Add(Busy[I]);
+		}
+		UE_LOG(LogDink, Display, TEXT("DINK ENV: registered %d authored and %d dense grass batches in %.1f ms"),
+			Authored, Pinned.Num() - Authored, (FPlatformTime::Seconds() - Start) * 1000.);
+	}
+
+	void Prepare(const UDinkEnvironmentSubsystem& Env, TConstArrayView<FIntPoint> Ordered, float Density, const FDinkGrassWindow& Window)
+	{
+		if (!Source->bSceneryPreloaded) return;
+		// The retention margin is for registered components only. An old
+		// heading must never occupy the last slot needed for a new request.
+		TArray<FIntPoint, TInlineAllocator<Capacity>> Wanted;
+		for (FIntPoint Origin : Ordered)
+		{
+			if (Source->TraceBatches.Contains(Origin)) continue;
+			Wanted.Add(Origin);
+			if (Wanted.Num() == Capacity) break;
+		}
+		for (auto It = Jobs.CreateIterator(); It; ++It)
+			if (!Wanted.Contains(It.Key()))
+			{
+				It.Value().Output->Cancelled.Store(true);
+				It.RemoveCurrent();
+			}
+		for (FIntPoint Origin : Wanted)
+		{
+			if (Jobs.Contains(Origin)) continue;
+			const bool bVisible = Window.InDrawRange(Origin) || Window.InDrawRange(FDinkGrassBatch::Child(Origin, 1))
+				|| Window.InDrawRange(FDinkGrassBatch::Child(Origin, 2)) || Window.InDrawRange(FDinkGrassBatch::Child(Origin, 3));
+			Jobs.Add(Origin, Launch(Env, Origin, Density, bVisible));
+		}
+	}
+
+	// On a long renderer-bound frame the normal 16 ms limit can strand
+	// completed groups for the entire arrival. Use measured spare time,
+	// leaving 4 ms before the renderer and never planning past 22 ms.
+	float ReadyAllowance(float Base, float Boost, float GameMs, float RenderMs) const
+	{
+		if (GameMs <= 0.f || RenderMs < 25.f || GameMs >= 22.f) return 0.f;
+		for (const auto& Pair : Jobs)
+			if (Pair.Value.Task.IsCompleted())
+			{
+				const float Cap = FMath::Min3(6.f, Base * 2.f, 6.f * FMath::Max(0.f, Boost));
+				return FMath::Clamp(FMath::Min(22.f, RenderMs - 4.f) - GameMs, 0.f, Cap);
+			}
+		return 0.f;
+	}
+
+	bool Available(FIntPoint Origin) const
+	{
+		if (!Source->bSceneryPreloaded || Source->TraceBatches.Contains(Origin)) return true;
+		const FJob* Job = Jobs.Find(Origin);
+		return Job && Job->Task.IsCompleted();
+	}
+
+	void Publish(UDinkEnvironmentSubsystem& Env, FIntPoint Origin, float Density, const FVector2D& Eye)
+	{
+		FJob Job;
+		if (Jobs.RemoveAndCopyValue(Origin, Job))
+		{
+			if (Job.Task.IsCompleted())
+			{
+				DINK_PERF_SCOPE(Dink_Env_PublishWorkerGrass);
+				Env.RegisterGrass(Origin, *Job.Output, Eye);
+				return;
+			}
+			Job.Output->Cancelled.Store(true);
+		}
+		// The foreground is mandatory on the first frame. If still busy,
+		// compute a private copy. Never block on a queued task.
+		DINK_PERF_SCOPE(Dink_Env_InlineGrass);
+		auto Work = Capture(Env, Origin);
+		Work->Sample(*Source, Origin, Density, &Env);
+		Env.RegisterGrass(Origin, *Work, Eye);
+	}
+};
+
+void UDinkEnvironmentSubsystem::Deinitialize()
+{
+	if (!TravelGpuTag.IsNone())
+		IConsoleManager::Get().UnsetAllConsoleVariablesWithTag(TravelGpuTag, ECVF_SetByScalability);
+	GrassStream.Reset();
+	Super::Deinitialize();
+}
+
 void UDinkEnvironmentSubsystem::ClearGrass()
 {
 	for (auto& Pair : GrassCells) for (UInstancedStaticMeshComponent* C : Pair.Value.Components) if (C) C->DestroyComponent();
 	GrassCells.Reset();
+	GrassReturn = {};
+	if (GrassStream) GrassStream->Reset();
 }
 
-bool UDinkEnvironmentSubsystem::GroundAt(const FVector2D& WorldXY, uint32 Hash, float& OutZ, bool bWoodland) const
+bool UDinkEnvironmentSubsystem::TraceAuthoredGrass(const FVector2D& WorldXY, float& OutZ) const
 {
-	const TArray<int32>* NearScreens = DinkPerf::FixesEnabled() ? &ScreensNear(WorldXY) : nullptr;
-	for (int32 K = 0, N = NearScreens ? NearScreens->Num() : Screens.Num(); K < N; ++K)
+	check(IsInGameThread());
+	// Authored screen: the tile mask knows nothing of its paths, ponds and buildings. Grass grows only
+	// where a downward trace lands on a mesh that carries the meadow terrain material.
+	// authored paths, pens and pond rims lie on top of the meadow, often without collision: stay off their footprints
+	for (const TWeakObjectPtr<UStaticMeshComponent>& Bare : BareGround)
 	{
-		const int32 Index = NearScreens ? (*NearScreens)[K] : K;
+		const UStaticMeshComponent* Component = Bare.Get();
+		if (!Component || !Component->GetStaticMesh()) continue;
+		const FVector Local = Component->GetComponentTransform().InverseTransformPosition(FVector(WorldXY, Component->GetComponentLocation().Z));
+		const FBox Box = Component->GetStaticMesh()->GetBoundingBox();
+		if (Local.X >= Box.Min.X && Local.X <= Box.Max.X && Local.Y >= Box.Min.Y && Local.Y <= Box.Max.Y) return false;
+	}
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(DinkGrass), /*bTraceComplex*/ true);
+	if (!GetWorld()->LineTraceSingleByChannel(Hit, FVector(WorldXY, 400.0), FVector(WorldXY, -200.0), ECC_Visibility, Params)) return false;
+	const UPrimitiveComponent* Component = Hit.GetComponent();
+	const UMaterialInterface* Material = Component ? Component->GetMaterial(0) : nullptr;
+	if (!Material || !Material->GetName().Contains(TEXT("MeadowTurf"))) return false;
+	OutZ = Hit.ImpactPoint.Z;
+	return true;
+}
+
+bool FDinkGrassSampler::GroundAt(const FVector2D& WorldXY, uint32 Hash, float& OutZ, float& LastCover, bool bWoodland,
+	TConstArrayView<int32> Blocks, const UDinkEnvironmentSubsystem* TraceOwner) const
+{
+	for (int32 Index : ScreensNear(WorldXY))
+	{
 		if (!ScreenBounds[Index].IsInside(WorldXY)) continue;
 		const FScreenInfo& Screen = Screens[Index];
 		double MapX = 0.0, MapY = 0.0;
-		if (!DinkLayout::MetresToMapPixel(Screen.Corners, DinkLayout::UnrealToMetres(FVector(WorldXY, 0.0)), MapX, MapY)) continue;
+		if (!(bSceneryPreloaded && Screen.GrassProjection.Sample(WorldXY, MapX, MapY)) &&
+			!DinkLayout::MetresToMapPixel(Screen.Corners, DinkLayout::UnrealToMetres(FVector(WorldXY, 0.0)), MapX, MapY)) continue;
 		if (MapX < 0.0 || MapX >= 600.0 || MapY < 0.0 || MapY >= 400.0) continue;
 		if (Screen.bIndoor) return false;
-		for (const FGrassBlock& Block : GrassBlocks)
+		for (int32 BlockIndex : Blocks)
 		{
+			const FGrassBlock& Block = GrassBlocks[BlockIndex];
 			if (!Block.WorldBounds.IsInside(WorldXY)) continue;
 			const FVector L = Block.WorldToLocal.TransformPosition(FVector(WorldXY, 0.0));
 			if (Block.LocalRect.IsInside(FVector2D(L))) return false;
 		}
-		if (UsesAuthoredGrass(Screen.Number))
+		if (Authored.Contains(Screen.Number))
 		{
-			if (bWoodland) return false;
-			// Authored screen: the tile mask knows nothing of its paths, ponds and buildings. Grass grows only
-			// where a downward trace lands on a mesh that carries the meadow terrain material.
-			// authored paths, pens and pond rims lie on top of the meadow, often without collision: stay off their footprints
-			for (const TWeakObjectPtr<UStaticMeshComponent>& Bare : BareGround)
-			{
-				const UStaticMeshComponent* Component = Bare.Get();
-				if (!Component || !Component->GetStaticMesh()) continue;
-				const FVector Local = Component->GetComponentTransform().InverseTransformPosition(FVector(WorldXY, Component->GetComponentLocation().Z));
-				const FBox Box = Component->GetStaticMesh()->GetBoundingBox();
-				if (Local.X >= Box.Min.X && Local.X <= Box.Max.X && Local.Y >= Box.Min.Y && Local.Y <= Box.Max.Y) return false;
-			}
-			FHitResult Hit;
-			FCollisionQueryParams Params(SCENE_QUERY_STAT(DinkGrass), /*bTraceComplex*/ true);
-			if (!GetWorld()->LineTraceSingleByChannel(Hit, FVector(WorldXY, 400.0), FVector(WorldXY, -200.0), ECC_Visibility, Params)) return false;
-			const UPrimitiveComponent* Component = Hit.GetComponent();
-			const UMaterialInterface* Material = Component ? Component->GetMaterial(0) : nullptr;
-			if (!Material || !Material->GetName().Contains(TEXT("MeadowTurf"))) return false;
-			OutZ = Hit.ImpactPoint.Z;
 			LastCover = 1.f;
-			return true;
+			return !bWoodland && TraceOwner && TraceOwner->TraceAuthoredGrass(WorldXY, OutZ);
 		}
 		const TArray<uint8>* Mask = (bWoodland ? WoodlandCover : Cover).Find(Screen.Number);
 		if (!Mask) return false;
 		// noisy edge: the threshold wanders per point, so the carpet ends in a ragged line, not on the mask grid
-		LastCover = CoverAt(*Mask, MapX, MapY);
+		LastCover = SampleDinkCover(*Mask, MapX, MapY, CoverW, CoverH);
 		const float Jitter = Unit(Hash3(Hash, 77u, 5u)) - .5f;
 		if (LastCover <= (bWoodland ? .6f + Jitter * .4f : GrassMinCover + Jitter * .5f)) return false;
-		OutZ = DinkLandforms::HeightCm(GetWorld(), WorldXY);
+		// The landform uses the same map. Reuse the pixel instead of doing
+		// another world lookup and inverse projection for each tuft. Leave
+		// screen boundaries and mismatched imports to the terrain resolver.
+		const auto* Surface = bSceneryPreloaded ? Terrain.Screens.Find(Screen.Number) : nullptr;
+		if (Surface && Surface->Corners == Screen.Corners && MapX > .01 && MapX < 599.99 && MapY > .01 && MapY < 399.99)
+			OutZ = Terrain.HeightMAtPixel(Screen.Number, MapX, MapY) * 100.f;
+		else OutZ = Height(WorldXY);
 		return true;
 	}
 	return false;
+}
+
+float FDinkGrassSampler::MaskCoverAt(const FVector2D& WorldXY) const
+{
+	for (int32 Index : ScreensNear(WorldXY))
+	{
+		if (!ScreenBounds[Index].IsInside(WorldXY)) continue;
+		const FScreenInfo& Screen = Screens[Index];
+		double MapX = 0.0, MapY = 0.0;
+		if (!(bSceneryPreloaded && Screen.GrassProjection.Sample(WorldXY, MapX, MapY)) &&
+			!DinkLayout::MetresToMapPixel(Screen.Corners, DinkLayout::UnrealToMetres(FVector(WorldXY, 0.0)), MapX, MapY)) continue;
+		if (MapX < 0.0 || MapX >= 600.0 || MapY < 0.0 || MapY >= 400.0) continue;
+		if (Screen.bIndoor || Authored.Contains(Screen.Number)) return -1.f;
+		const auto* Mask = Cover.Find(Screen.Number);
+		return Mask ? SampleDinkCover(*Mask, MapX, MapY, CoverW, CoverH) : -1.f;
+	}
+	return -1.f;
 }
 
 float UDinkEnvironmentSubsystem::MaskCoverAt(const FVector2D& WorldXY, bool bWoodland) const
@@ -2190,27 +2614,15 @@ float UDinkEnvironmentSubsystem::MaskCoverAt(const FVector2D& WorldXY, bool bWoo
 		if (!ScreenBounds[Index].IsInside(WorldXY)) continue;
 		const FScreenInfo& Screen = Screens[Index];
 		double MapX = 0.0, MapY = 0.0;
-		if (!DinkLayout::MetresToMapPixel(Screen.Corners, DinkLayout::UnrealToMetres(FVector(WorldXY, 0.0)), MapX, MapY)) continue;
+		if (!(bSceneryPreloaded && Screen.GrassProjection.Sample(WorldXY, MapX, MapY)) &&
+			!DinkLayout::MetresToMapPixel(Screen.Corners, DinkLayout::UnrealToMetres(FVector(WorldXY, 0.0)), MapX, MapY)) continue;
 		if (MapX < 0.0 || MapX >= 600.0 || MapY < 0.0 || MapY >= 400.0) continue;
 		if (Screen.bIndoor || UsesAuthoredGrass(Screen.Number)) return -1.f;
 		const TArray<uint8>* Mask = (bWoodland ? WoodlandCover : Cover).Find(Screen.Number);
 		if (!Mask) return -1.f;
-		return CoverAt(*Mask, MapX, MapY);
+		return SampleDinkCover(*Mask, MapX, MapY, CoverW, CoverH);
 	}
 	return -1.f;
-}
-
-float UDinkEnvironmentSubsystem::CoverAt(const TArray<uint8>& Mask, double MapX, double MapY) const
-{
-	// bilinear between the cell centres of the cover grid (clamped at the screen's rim): the carpet's edge follows the
-	// terrain mask's soft edge instead of stepping along grid cells (round 7: the steps read as a hard card line)
-	const double X = FMath::Clamp(MapX / 600.0 * CoverW - 0.5, 0.0, double(CoverW - 1));
-	const double Y = FMath::Clamp(MapY / 400.0 * CoverH - 0.5, 0.0, double(CoverH - 1));
-	const int32 X0 = FMath::FloorToInt32(X), Y0 = FMath::FloorToInt32(Y);
-	const int32 X1 = FMath::Min(X0 + 1, CoverW - 1), Y1 = FMath::Min(Y0 + 1, CoverH - 1);
-	const float FX = float(X - X0), FY = float(Y - Y0);
-	auto At = [&](int32 CX, int32 CY) { return Mask[CY * CoverW + CX] / 255.f; };
-	return FMath::Lerp(FMath::Lerp(At(X0, Y0), At(X1, Y0), FX), FMath::Lerp(At(X0, Y1), At(X1, Y1), FX), FY);
 }
 
 void UDinkEnvironmentSubsystem::TintMeadowGround()
@@ -2275,8 +2687,8 @@ void UDinkEnvironmentSubsystem::GatherGrassClears()
 	UWorld* World = GetWorld();
 	if (!World) return;
 	TArray<FGrassClear> Found;
-	TSet<uint64> Keys;
-	TArray<FBox2D> Fresh;
+	TMap<uint64, FBox2D> Bounds;
+	TArray<FBox2D> Changed;
 	auto Add = [&](const FTransform& LocalToWorld, const FBox& LocalBox, float ReachCm)
 	{
 		FGrassClear C;
@@ -2289,8 +2701,8 @@ void UDinkEnvironmentSubsystem::GatherGrassClears()
 		const FVector2D Mid = C.WorldBounds.GetCenter(), Size = C.WorldBounds.GetSize();
 		const uint64 Key = (uint64(Hash3(uint32(FMath::RoundToInt32(Mid.X)), uint32(FMath::RoundToInt32(Mid.Y)), 11u)) << 32)
 			| uint64(Hash3(uint32(FMath::RoundToInt32(Size.X)), uint32(FMath::RoundToInt32(Size.Y)), 13u));
-		Keys.Add(Key);
-		if (!GrassClearKeys.Contains(Key)) Fresh.Add(C.WorldBounds);
+		Bounds.Add(Key, C.WorldBounds);
+		if (!GrassClearBounds.Contains(Key)) Changed.Add(C.WorldBounds);
 		Found.Add(MoveTemp(C));
 	};
 	auto FromMesh = [&](const FTransform& LocalToWorld, const FBox& LocalBox)
@@ -2388,31 +2800,35 @@ void UDinkEnvironmentSubsystem::GatherGrassClears()
 			}
 		}
 	}
-	// cells that were built before a clearing arrived (a screen dressed while its neighbour is in view) grow again without it
-	if (!Fresh.IsEmpty())
+	// Both new and removed footprints matter when a player doubles back into a retained cell.
+	for (const auto& Old : GrassClearBounds)
+		if (!Bounds.Contains(Old.Key)) Changed.Add(Old.Value);
+	if (!Changed.IsEmpty())
 	{
+		if (GrassStream) GrassStream->Invalidate(Changed, GrassCellCm);
 		for (auto It = GrassCells.CreateIterator(); It; ++It)
 		{
-			const FVector2D Origin(It.Key().X * GrassCellCm, It.Key().Y * GrassCellCm);
-			const FBox2D CellBox(Origin, Origin + FVector2D(GrassCellCm));
-			if (!Fresh.ContainsByPredicate([&](const FBox2D& B) { return B.Intersect(CellBox); })) continue;
+			const FBox2D CellBox = FDinkGrassBatch::Bounds(It.Key(), GrassCellCm, bSceneryPreloaded);
+			if (!Changed.ContainsByPredicate([&](const FBox2D& B) { return B.Intersect(CellBox); })) continue;
 			for (UInstancedStaticMeshComponent* C : It.Value().Components) if (C) C->DestroyComponent();
 			It.RemoveCurrent();
 		}
 	}
 	const int32 Before = GrassClears.Num();
 	GrassClears = MoveTemp(Found);
-	GrassClearKeys = MoveTemp(Keys);
-	if (GrassClears.Num() != Before) UE_LOG(LogDink, Display, TEXT("DINK ENV: %d grass clearings (low props and decals), %d new"), GrassClears.Num(), Fresh.Num());
+	GrassClearBounds = MoveTemp(Bounds);
+	ClearsByCell.Reset();
+	for (int32 I = 0; I < GrassClears.Num(); ++I)
+		FDinkGrassWindow::IndexBounds(ClearsByCell, GrassCellCm, GrassClears[I].WorldBounds, I);
+	if (GrassClears.Num() != Before) UE_LOG(LogDink, Display, TEXT("DINK ENV: %d grass clearings (low props and decals), %d changed"), GrassClears.Num(), Changed.Num());
 }
 
-float UDinkEnvironmentSubsystem::GrassClearAt(const FVector2D& At, const TArray<int32>& Candidates) const
+float FDinkGrassSampler::GrassClearAt(const FVector2D& At, const TArray<FGrassClear>& Candidates) const
 {
 	// 1 over the footprint, falling to 0 across the rim
 	float Clear = 0.f;
-	for (const int32 Index : Candidates)
+	for (const FGrassClear& C : Candidates)
 	{
-		const FGrassClear& C = GrassClears[Index];
 		if (!C.WorldBounds.IsInside(At)) continue;
 		const FVector L = C.WorldToLocal.TransformPosition(FVector(At, 0.0));
 		const FVector Scale = C.WorldToLocal.GetScale3D().GetAbs();
@@ -2427,6 +2843,7 @@ void UDinkEnvironmentSubsystem::GatherGrassSources()
 {
 	DINK_PERF_SCOPE(Dink_Env_GatherGrassSources);
 	GrassSources.Reset();
+	SourcesByCell.Reset();
 	UWorld* World = GetWorld();
 	if (!World) return;
 	auto Add = [&](const FTransform& LocalToWorld, const FBox& LocalBox, bool bWear, float Reach, bool bShort = false)
@@ -2440,7 +2857,7 @@ void UDinkEnvironmentSubsystem::GatherGrassSources()
 		for (const double X : {LocalBox.Min.X, LocalBox.Max.X}) for (const double Y : {LocalBox.Min.Y, LocalBox.Max.Y})
 			S.WorldBounds += FVector2D(LocalToWorld.TransformPosition(FVector(X, Y, 0.0)));
 		S.WorldBounds = S.WorldBounds.ExpandBy(Reach);
-		GrassSources.Add(S);
+		FDinkGrassWindow::IndexBounds(SourcesByCell, GrassCellCm, S.WorldBounds, GrassSources.Add(S));
 	};
 	auto AroundPoint = [&](const FVector& At, double HalfX, double HalfY, bool bWear, float Reach, bool bShort = false)
 	{
@@ -2487,11 +2904,21 @@ void UDinkEnvironmentSubsystem::GatherGrassSources()
 			}
 		}
 	}
-	// doors: every warp trigger wears the turf in front of it
+	// While indoors the same cache can prepare the meadow outside the door. Look up the
+	// destination in this map so a partial import never prepares an absent screen.
+	OutdoorExits.Reset();
+	const auto* Grey = World->GetSubsystem<UDinkGreyboxSubsystem>();
 	for (TActorIterator<AActor> It(World); It; ++It)
 	{
-		if (const UDinkWarpComponent* Warp = It->FindComponentByClass<UDinkWarpComponent>())
+		if (UDinkWarpComponent* Warp = It->FindComponentByClass<UDinkWarpComponent>())
 		{
+			if (bSceneryPreloaded && Grey && Warp->bTriggerEnabled)
+			{
+				const auto* From = Grey->FindScreen(Warp->SourceScreen);
+				const auto* To = Grey->FindScreen(Warp->DestScreen);
+				if (From && From->bIndoor && To && !To->bIndoor)
+					OutdoorExits.FindOrAdd(Warp->SourceScreen).Add(Warp);
+			}
 			const FVector Extent = Warp->GetScaledBoxExtent();
 			AroundPoint(Warp->GetComponentLocation(), FMath::Max(Extent.X, 50.0), FMath::Max(Extent.Y, 50.0), true, WearReachCm);
 			AroundPoint(Warp->GetComponentLocation(), FMath::Max(Extent.X, 50.0), FMath::Max(Extent.Y, 50.0), false, WearReachCm + ShortReachCm, true);
@@ -2523,7 +2950,7 @@ void UDinkEnvironmentSubsystem::GatherGrassSources()
 	UE_LOG(LogDink, Display, TEXT("DINK ENV: %d grass sources (rank growth and wear)"), GrassSources.Num());
 }
 
-void UDinkEnvironmentSubsystem::GrassInfluence(const FVector2D& At, const TArray<int32>& Candidates, float& OutRank, float& OutWear, float& OutShort) const
+void FDinkGrassSampler::GrassInfluence(const FVector2D& At, const TArray<int32>& Candidates, float& OutRank, float& OutWear, float& OutShort) const
 {
 	OutRank = 0.f; OutWear = 0.f; OutShort = 0.f;
 	for (const int32 Index : Candidates)
@@ -2574,39 +3001,51 @@ void UDinkEnvironmentSubsystem::LoadShoreDressing()
 	}
 }
 
-void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Density)
+void UDinkEnvironmentSubsystem::IndexGrassCover()
 {
-	DINK_PERF_SCOPE(Dink_Env_BuildGrassCell);
-	FDinkGrassCell& Entry = GrassCells.Add(Cell);
-	if (!Holder || GrassMeshes.IsEmpty()) return;
+	GrassCover = {};
+	for (int32 I = 0; I < Screens.Num(); ++I)
+	{
+		const FScreenInfo& Screen = Screens[I];
+		if (Screen.bIndoor) continue;
+		if (UsesAuthoredGrass(Screen.Number))
+		{
+			// Authored ground is trace-driven. It may have no tile mask.
+			FDinkGrassCoverIndex::Include(GrassCover.Meadow, GrassCellCm, ScreenBounds[I].ExpandBy(1.));
+		}
+		else if (const auto* Mask = Cover.Find(Screen.Number))
+		{
+			GrassCover.AddMask(GrassCellCm, *Mask, CoverW, CoverH, GrassMinCover, [&](double X, double Y)
+			{
+				return FVector2D(DinkLayout::MapPixelToUnreal(Screen.Corners, X, Y));
+			});
+		}
+	}
+}
+
+// Sample every habitat in the original 8 m grid. Each planting cell keeps
+// its own jitter, footprint indices, clearance rules and slope samples.
+void FDinkGrassSampler::GatherGrassCell(FIntPoint Cell, float Density, TArray<int32>& Table, TArray<TArray<FTransform>>& Instances,
+	const TArray<FGrassClear>& NearClears, const UDinkEnvironmentSubsystem* TraceOwner) const
+{
+	float LastCover = 1.f;
 	const FVector2D Origin(Cell.X * GrassCellCm, Cell.Y * GrassCellCm);
-	// mesh table: field carpet | short turf | dry drifts | rank tufts | accents (weeds, flowers, clumps)
-	TArray<UStaticMesh*> Table;
-	for (UStaticMesh* M : GrassMeshes) Table.Add(M);
-	const int32 FirstShort = Table.Num();
-	for (UStaticMesh* M : GrassShortMeshes) Table.Add(M);
-	const int32 FirstDry = Table.Num();
-	for (UStaticMesh* M : GrassDryMeshes) Table.Add(M);
-	const int32 FirstRank = Table.Num();
-	for (UStaticMesh* M : GrassRankMeshes) Table.Add(M);
-	const int32 FirstAccent = Table.Num();
-	for (UStaticMesh* M : AccentMeshes) Table.Add(M);
-	TArray<TArray<FTransform>> Instances;
-	Instances.SetNum(Table.Num());
-	const FBox2D CellBox(Origin, Origin + FVector2D(GrassCellCm));
-	TArray<int32> Near;
-	bool bAnyRank = false;
-	for (int32 Index = 0; Index < GrassSources.Num(); ++Index)
+	const int32 FirstShort = GrassMeshes.Num();
+	const int32 FirstDry = FirstShort + GrassShortMeshes.Num();
+	const int32 FirstRank = FirstDry + GrassDryMeshes.Num();
+	const int32 FirstAccent = FirstRank + GrassRankMeshes.Num();
+	// Only consult overlapping footprints. A loaded world has thousands of these.
+	static const TArray<int32> Empty;
+	auto Candidates = [&](const TMap<FIntPoint, TArray<int32>>& Index) -> const TArray<int32>&
 	{
-		if (!GrassSources[Index].WorldBounds.Intersect(CellBox)) continue;
-		Near.Add(Index);
-		bAnyRank |= !GrassSources[Index].bWear;
-	}
-	TArray<int32> NearClears;
-	for (int32 Index = 0; Index < GrassClears.Num(); ++Index)
-	{
-		if (GrassClears[Index].WorldBounds.Intersect(CellBox)) NearClears.Add(Index);
-	}
+		const TArray<int32>* Found = Index.Find(Cell);
+		return Found ? *Found : Empty;
+	};
+	const TArray<int32>& NearBlocks = Candidates(BlocksByCell);
+	const TArray<int32>& Near = Candidates(SourcesByCell);
+	const bool bMeadow = !bSceneryPreloaded || GrassCover.Meadow.Contains(Cell);
+	const uint64 ProbeBits = bSceneryPreloaded ? GrassCover.Edge.FindRef(Cell) : MAX_uint64;
+	const bool bAnyRank = Near.ContainsByPredicate([this](int32 I) { return !GrassSources[I].bWear; });
 	auto Value = [](const FVector2D& P, double Cm, uint32 Seed)
 	{
 		const double X = P.X / Cm, Y = P.Y / Cm;
@@ -2631,7 +3070,7 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 		{
 			float Z = 0.f;
 			FVector Normal = FVector::UpVector;
-			DinkLandforms::GroundAt(GetWorld(), Origin + FVector2D(X + .5, Y + .5) * Step, Z, Normal);
+			Surface(Origin + FVector2D(X + .5, Y + .5) * Step, Z, Normal);
 			Slopes[Index] = Normal.Z > .84 ? FQuat::FindBetweenNormals(FVector::UpVector, Normal) : FQuat::Identity;
 			Sampled[Index] = true;
 		}
@@ -2649,7 +3088,7 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 	};
 	auto Grid = [&](float PerM2, uint32 Salt, TFunctionRef<void(uint32, const FVector2D&, float)> Each, bool bWoodland = false)
 	{
-		if (PerM2 <= 0.f) return;
+		if (PerM2 <= 0.f || (!bWoodland && !bMeadow)) return;
 		const float StepCm = 100.f / FMath::Sqrt(PerM2);
 		// Bounded: a large density (environment.json or dink.GrassDensity) is N x N blades per cell and would stall the frame.
 		const int32 N = FMath::Clamp(FMath::RoundToInt(GrassCellCm / StepCm), 1, 256);
@@ -2660,7 +3099,7 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 				const uint32 H = Hash3(uint32(Cell.X) * 73856093u ^ Salt, uint32(Cell.Y) * 19349663u, uint32(Y * N + X));
 				const FVector2D At = Origin + FVector2D((X + Unit(H)) * Step, (Y + Unit(Hash3(H, 3u, 9u))) * Step);
 				float Z = 0.f;
-				if (GroundAt(At, H, Z, bWoodland)) Each(H, At, Z);
+				if (GroundAt(At, H, Z, LastCover, bWoodland, NearBlocks, TraceOwner)) Each(H, At, Z);
 			}
 	};
 	const float V = FMath::Clamp(GrassFieldVariation, 0.f, 1.f);
@@ -2683,9 +3122,10 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 		const float EdgeWear = 1.f - FMath::SmoothStep(GrassMinCover, 0.98f, LastCover);     // the tile mask's path rims
 		// the carpet's own edge: where the meadow mask ends within 0.8 m, the grass steps down to short, thin turf before bare ground
 		float Brink = 0.f;
-		if (!IsScreenDressed(-1))
+		if (bProbe && ProbeBits && FDinkGrassCoverIndex::NeedsProbe(ProbeBits, At - Origin, GrassCellCm))
 		{
-			for (const FVector2D& Off : {FVector2D(80.0, 0.0), FVector2D(-80.0, 0.0), FVector2D(0.0, 80.0), FVector2D(0.0, -80.0), FVector2D(160.0, 0.0), FVector2D(-160.0, 0.0), FVector2D(0.0, 160.0), FVector2D(0.0, -160.0)})
+			constexpr double Far = FDinkGrassCoverIndex::ProbeCm;
+			for (const FVector2D& Off : {FVector2D(80.0, 0.0), FVector2D(-80.0, 0.0), FVector2D(0.0, 80.0), FVector2D(0.0, -80.0), FVector2D(Far, 0.), FVector2D(-Far, 0.), FVector2D(0., Far), FVector2D(0., -Far)})
 			{
 				const float C = MaskCoverAt(At + Off);
 				if (C >= 0.f && C < GrassMinCover) Brink += Off.SizeSquared() < 10000.0 ? 0.25f : 0.125f;
@@ -2711,7 +3151,7 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 			if (!GrassRankMeshes.IsEmpty() && Unit(Hash3(H, 7u, 62u)) < Fringe)
 			{
 				const int32 Tuft = int32(Hash3(H, 32u, 99u) % uint32(GrassRankMeshes.Num()));
-				const double Ht = FMath::Max(1., GrassRankMeshes[Tuft]->GetBoundingBox().GetSize().Z);
+				const double Ht = RankHeights[Tuft];
 				const float Scale = FMath::Min(.8f, float((15. + 18. * Pick) / Ht)) * Taper;
 				Place(FirstRank + Tuft, H, At, Z - 1.f, Scale, Scale, Lean * .4);
 			}
@@ -2763,7 +3203,7 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 		});
 	}
 	// Share the existing instances (short grass, herbs) when habitats meet in one cell.
-	auto AddDetail = [&](UStaticMesh* Mesh, const FTransform& Transform)
+	auto AddDetail = [&](int32 Mesh, const FTransform& Transform)
 	{
 		int32 Index = Table.IndexOfByKey(Mesh);
 		if (Index == INDEX_NONE)
@@ -2811,17 +3251,17 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 			GrassInfluence(At, Near, Rank, Wear, Short);
 			if (Wear > .12f || Short > .15f || GrassClearAt(At, NearClears) > .05f) return;
 			FVector Normal = FVector::UpVector;
-			DinkLandforms::GroundAt(GetWorld(), At, Z, Normal);
+			Surface(At, Z, Normal);
 			if (Normal.Z < .88) return;
 
 			const float Pick = Unit(Hash3(H, 13u, 7u));
 			const float Size = Unit(Hash3(H, 61u, 21u));
 			const FQuat Rotation = FQuat::FindBetweenNormals(FVector::UpVector, Normal)
 				* FQuat(FVector::UpVector, UE_TWO_PI * Unit(Hash3(H, 23u, 7u)));
-			auto Plant = [&](const TArray<TObjectPtr<UStaticMesh>>& Group, float Scale, float Sink)
+			auto Plant = [&](const TArray<int32>& Group, float Scale, float Sink)
 			{
 				if (Group.IsEmpty()) return;
-				UStaticMesh* Mesh = Group[Hash3(H, 41u, 13u) % uint32(Group.Num())];
+				const int32 Mesh = Group[Hash3(H, 41u, 13u) % uint32(Group.Num())];
 				AddDetail(Mesh, FTransform(Rotation, FVector(At, Z - Sink * Scale), FVector(Scale)));
 			};
 			if (Pick < .026f)
@@ -2843,10 +3283,10 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 				// On broken ground a broad short-turf patch exposes its straight card edge.
 				// Use a single clump and limit its height even for a metre-high seed head.
 				if (GrassRankMeshes.IsEmpty()) return;
-				UStaticMesh* Tuft = GrassRankMeshes[Hash3(H, 41u, 13u) % uint32(GrassRankMeshes.Num())];
-				const double Height = FMath::Max(1., Tuft->GetBoundingBox().GetSize().Z);
+				const int32 Index = int32(Hash3(H, 41u, 13u) % uint32(GrassRankMeshes.Num()));
+				const double Height = RankHeights[Index];
 				const double Scale = FMath::Min(.94, (17. + 18. * Size) / Height);
-				AddDetail(Tuft, FTransform(Rotation, FVector(At, Z - 1.), FVector(Scale)));
+				AddDetail(GrassRankMeshes[Index], FTransform(Rotation, FVector(At, Z - 1.), FVector(Scale)));
 			}
 		}, /*bWoodland*/ true);
 	}
@@ -2856,13 +3296,13 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 	{
 		for (const FShorePoint& P : *Points)
 		{
-			if (UsesAuthoredGrass(P.Screen) || GrassClearAt(P.At, NearClears) > .05f) continue;
+			if (Authored.Contains(P.Screen) || GrassClearAt(P.At, NearClears) > .05f) continue;
 			float Rank, Wear, Short;
 			GrassInfluence(P.At, Near, Rank, Wear, Short);
 			if (Wear > .15f || Short > .15f) continue;
 			FVector Normal = FVector::UpVector;
 			float Z = 0.f;
-			DinkLandforms::GroundAt(GetWorld(), P.At, Z, Normal);
+			Surface(P.At, Z, Normal);
 			if (Z < -1.f || Normal.Z < .88) continue;
 			const bool bPlant = P.Kind >= 3;
 			// Form stands in the green part of the bank, keeping bare sand for pebbles.
@@ -2874,88 +3314,324 @@ void UDinkEnvironmentSubsystem::BuildGrassCell(const FIntPoint& Cell, float Dens
 			AddDetail(bReeds ? Cattails : ShoreMeshes[P.Kind], FTransform(Slope * Yaw, Location, FVector(Scale)));
 		}
 	}
+}
+
+void UDinkEnvironmentSubsystem::RegisterGrass(FIntPoint Origin, const FDinkGrassWork& Work, const FVector2D& Eye)
+{
+	const auto& Table = Work.Meshes;
+	const auto& Instances = Work.Instances;
+	const auto& Ends = Work.Ends;
+	const int32 FirstAccent = Work.FirstAccent;
+	const int32 Count = bSceneryPreloaded ? 4 : 1;
+	FDinkGrassCell& Entry = GrassCells.Add(Origin);
+	// Avoid recreating the foreground proxies right after registration.
+	Entry.bCastsShadow = FDinkGrassBatch::CastsShadow(Origin, GrassCellCm, bSceneryPreloaded, Eye, GrassShadowCm);
+	DINK_PERF_SCOPE(Dink_Env_RegisterGrass);
 	for (int32 Index = 0; Index < Instances.Num(); ++Index)
 	{
 		if (Instances[Index].IsEmpty()) continue;
 		UInstancedStaticMeshComponent* Component = NewObject<UInstancedStaticMeshComponent>(Holder);
 		Component->SetupAttachment(Holder->GetRootComponent());
-		Component->SetStaticMesh(Table[Index]);
-		// each slot takes the "_Scatter" twin of its material when one is imported (ground-matched colour,
-		// distance thinning); a material without a twin is left as authored
+		Component->SetStaticMesh(GrassStream->Palette[Table[Index]]);
+		const bool bDetail = Index >= FirstAccent;
+		const bool bFade = bDetail && bSceneryPreloaded;
+		// A cell rebuilt after a reversal must pick the same per-instance
+		// thinning order. Unreal replaces a zero seed with a random one.
+		int32 Start = 0;
+		for (int32 N = 0; N < Count; ++N)
+		{
+			if (!Ends[N].IsValidIndex(Index) || Ends[N][Index] == Start) continue;
+			const FIntPoint Cell = FDinkGrassBatch::Child(Origin, N);
+			if (bSceneryPreloaded)
+			{
+				const int32 Seed = int32(Hash3(uint32(Cell.X), uint32(Cell.Y), uint32(Index)) & 0x7fffffffu) | 1;
+				if (Start == 0) Component->InstancingRandomSeed = Seed;
+				else
+				{
+					auto& Range = Component->AdditionalRandomSeeds.AddDefaulted_GetRef();
+					Range.StartInstanceIndex = Start;
+					Range.RandomSeed = Seed;
+				}
+			}
+			if (bDetail) Entry.DetailInstances[N] += Ends[N][Index] - Start;
+			Start = Ends[N][Index];
+		}
+		bool bShaderFade = bFade && Component->GetNumMaterials() > 0;
 		for (int32 Slot = 0; Slot < Component->GetNumMaterials(); ++Slot)
 		{
-			const UMaterialInterface* Authored = Component->GetMaterial(Slot);
-			if (!Authored) continue;
-			const FString Twin = Authored->GetOutermost()->GetName() + TEXT("_Scatter");
-			TObjectPtr<UMaterialInterface>& Cached = ScatterMaterials.FindOrAdd(Twin);
-			if (!Cached && FPackageName::DoesPackageExist(Twin))
-			{
-				Cached = LoadObject<UMaterialInterface>(nullptr, *(Twin + TEXT(".") + FPackageName::GetShortName(Twin)));
-			}
-			if (Cached) Component->SetMaterial(Slot, Cached);
+			auto* Authored = Component->GetMaterial(Slot);
+			auto* Twin = ScatterTwin(Authored);
+			auto* Material = Twin ? Twin : Authored;
+			if (Material != Authored) Component->SetMaterial(Slot, Material);
+			bShaderFade = bShaderFade && DetailMaterials.Contains(Material);
+		}
+		if (bShaderFade)
+		{
+			for (int32 Slot = 0; Slot < Component->GetNumMaterials(); ++Slot)
+				Component->SetMaterial(Slot, DetailMaterials.FindChecked(Component->GetMaterial(Slot)));
+		}
+		else if (bFade)
+		{
+			auto& Detail = Entry.RigidDetails.AddDefaulted_GetRef();
+			Detail.ComponentIndex = Entry.Components.Num();
+			Detail.Original = Instances[Index];
+			Detail.AppliedScale.Init(1.f, Detail.Original.Num());
 		}
 		Component->SetMobility(EComponentMobility::Movable);
 		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Component->SetGenerateOverlapEvents(false);
 		Component->SetCanEverAffectNavigation(false);
-		Component->SetCastShadow(false);
+		Component->SetCastShadow(Entry.bCastsShadow);
+		// As with the forest, wind alone need not redraw virtual shadow
+		// pages every frame. Rigid accents change transform during fading.
+		if (bSceneryPreloaded && (!bDetail || bShaderFade))
+			DinkPerf::CacheVegetationShadows(*Component, Component->GetStaticMesh());
 		Component->bCastContactShadow = false;
 		Component->bAffectDistanceFieldLighting = false;
 		Component->bAffectDynamicIndirectLighting = false;
-		Component->SetCullDistance(GrassFarCm + GrassCellCm);
+		// Cull individual accents past the fade. A single component-wide
+		// cutoff could discard an entire clump while its near edge is visible.
+		if (bFade)
+		{
+			FBox Pivots(ForceInit);
+			for (const auto& Pose : Instances[Index]) Pivots += Pose.GetTranslation();
+			// Skip whole distant batches on the CPU as well. Give a wide
+			// group room for its nearest plant to finish fading first.
+			Component->SetCullDistance(DetailRangeCm() + float(Pivots.GetExtent().Size()));
+			Component->SetCullDistances(0, FMath::RoundToInt(DetailRangeCm()));
+		}
+		else if (bSceneryPreloaded)
+		{
+			// Keep the component margin. Inside a batch skip only instances
+			// that every material has already shrunk to zero area.
+			Component->SetCullDistance(GrassFarCm + 1.5f * GrassCellCm);
+			const int32* Limit = TurfCullDistances.Find(Component->GetStaticMesh());
+			Component->SetCullDistances(0, Limit ? *Limit : FMath::RoundToInt(GrassFarCm + GrassCellCm));
+		}
+		else Component->SetCullDistance(GrassFarCm + GrassCellCm);
 		Component->NumCustomDataFloats = 0;
+		// The scatter holder is at the world origin. Skip a relative
+		// transform per tuft while the component transform is identity.
+		Component->AddInstances(Instances[Index], false, !Component->GetComponentTransform().Equals(FTransform::Identity, 0.), false);
 		Component->RegisterComponent();
-		Component->AddInstances(Instances[Index], false, true);
 		Entry.Components.Add(Component);
 	}
 }
 
-void UDinkEnvironmentSubsystem::UpdateGrass(const FVector& Camera, float Density)
+void UDinkEnvironmentSubsystem::UpdateGrass(const FVector& Camera, FVector2D Forward, FVector2D Travel, float Density, bool bPreparingExit, bool bCrossing, bool bSuspend)
 {
 	DINK_PERF_SCOPE(Dink_Env_UpdateGrass);
+	if (!Holder) return;
+	const auto* Land = GetWorld()->GetSubsystem<UDinkLandformsSubsystem>();
+	if (GrassStream && GrassStream->Source && GrassStream->Source->bActiveLand != bool(Land && Land->IsActive()))
+	{
+		if (bSceneryPreloaded) IndexGrassCover();
+		ClearGrass();
+	}
+	const int32 PreviousPending = GrassPending;
+	GrassPending = OuterDetails = AheadDetails = FarDetails = BuiltInRange = HorizonDetails = TrailDetails = LongDetails = DistantDetails = PathDetails = 0;
 	if (!FMath::IsNearlyEqual(Density, LastGrassDensity))
 	{
 		ClearGrass();
 		LastGrassDensity = Density;
 	}
-	if (Density <= 0.f || GrassMeshes.IsEmpty()) { ClearGrass(); return; }
-	const FIntPoint Centre(FMath::FloorToInt32(Camera.X / GrassCellCm), FMath::FloorToInt32(Camera.Y / GrassCellCm));
-	const int32 Radius = FMath::CeilToInt32(GrassFarCm / GrassCellCm);
-	// drop cells that left the range, then build missing ones nearest first, a few per frame
-	for (auto It = GrassCells.CreateIterator(); It; ++It)
+	// An interior without an outdoor exit has no field to build. Leave the
+	// already culled exterior intact, but honour density and invalidation.
+	if (Density <= 0.f || GrassMeshes.IsEmpty()) return;
+	const bool bStartup = !GrassStream && bSceneryPreloaded;
+	if (!GrassStream) GrassStream = MakeShared<FDinkGrassStream>();
+	if (!GrassStream->Source) GrassStream->Initialize(*this, Density, bStartup, FVector2D(Camera));
+	const double Now = FPlatformTime::Seconds();
+	const FVector2D Eye(Camera);
+	if (bSceneryPreloaded)
 	{
-		if (FMath::Abs(It.Key().X - Centre.X) <= Radius + 1 && FMath::Abs(It.Key().Y - Centre.Y) <= Radius + 1) continue;
+		if (!bSuspend) GrassReturn.Follow(Camera, GrassCellCm, Now);
+		if (const FVector* Recent = GrassReturn.WarmView(Now, bSuspend))
+			IStreamingManager::Get().AddViewLocation(*Recent);
+	}
+	if (bSuspend) return;
+
+	// Include shoreline and woodland meshes right up to the component cull distance.
+	const FDinkGrassWindow Window(FVector2D(Camera), GrassCellCm, DetailRangeCm(), Travel, bSceneryPreloaded && !bPreparingExit);
+	float Budget = FMath::Max(0.f, CVarDinkGrassBudgetMs.GetValueOnGameThread());
+	bool bVisibleOnly = bCrossing;
+	int32 VisibleLimit = 8;
+	int32 AdvanceCount = 1;
+	if (bSceneryPreloaded && !bPreparingExit && !bCrossing && !Travel.IsNearlyZero())
+	{
+		const double Frame = FApp::GetDeltaTime();
+		// This is the last completed GPU timing. Never wait on a query.
+		const float GpuMs = Frame >= .032 ? FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0)) : 0.f;
+		AdvanceCount = FDinkGrassWindow::AdvanceLimit(Frame, FPlatformTime::ToMilliseconds(GGameThreadTime),
+			FPlatformTime::ToMilliseconds(GRenderThreadTime), GpuMs);
+	}
+	if (bSceneryPreloaded && !bPreparingExit && !bCrossing && Travel.IsNearlyZero())
+	{
+		const float Boost = CVarDinkGrassIdleBoostMs.GetValueOnGameThread();
+		const double Frame = FApp::GetDeltaTime();
+		const float GameMs = FPlatformTime::ToMilliseconds(GGameThreadTime);
+		const float RenderMs = FPlatformTime::ToMilliseconds(GRenderThreadTime);
+		float Extra = FDinkGrassWindow::IdleAllowance(Budget, Boost, PreviousPending, Frame, GameMs, RenderMs);
+		if (PreviousPending > 0 && Frame >= .025)
+		{
+			const float Ready = GrassStream->ReadyAllowance(Budget, Boost, GameMs, RenderMs);
+			if (Ready > Extra)
+			{
+				DINK_PERF_SCOPE(Dink_Env_ReadyAllowance);
+				bVisibleOnly = true;
+				VisibleLimit = FDinkGrassWindow::ArrivalLimit(GrassCells.Num(), Frame, GameMs, RenderMs);
+				Extra = Ready;
+			}
+		}
+		Budget += Extra;
+	}
+	const double End = FPlatformTime::Seconds() + Budget * .001;
+	// Keep the last outdoor area as well as the current one. A rapid
+	// sequence of cuts still retires at least as many distant batches as
+	// can be added in a frame, without destroying the whole field at once.
+	int32 Retire = bSceneryPreloaded
+		? FDinkGrassWindow::RetireLimit(GrassCells.Num(), bCrossing || PreviousPending > 0) : 16;
+	int32 LocalRetire = bCrossing ? 0 : (bSceneryPreloaded ? 1 : 2);
+	for (auto It = GrassCells.CreateIterator(); It && Retire > 0; ++It)
+	{
+		if (GrassStream->Pinned.Contains(It.Key()) || Window.Keep(It.Key(), bSceneryPreloaded)) continue;
+		const FBox2D Box = FDinkGrassBatch::Bounds(It.Key(), GrassCellCm, bSceneryPreloaded);
+		if (GrassReturn.Contains(Box, DetailRangeCm() + 2. * GrassCellCm)) continue;
+		if (Box.ComputeSquaredDistanceToPoint(FVector2D(Camera)) < FMath::Square(DetailRangeCm() + 9.f * GrassCellCm))
+		{
+			if (It.Value().RetainUntil > Now || !LocalRetire) continue;
+			--LocalRetire;
+		}
 		for (UInstancedStaticMeshComponent* C : It.Value().Components) if (C) C->DestroyComponent();
 		It.RemoveCurrent();
+		--Retire;
 	}
-	int32 Budget = 6;
-	// dink.Perf.Fixes: also stop once ~2 ms went into cells this frame (at least one cell; never more than the six of before)
+
 	const bool bTimed = DinkPerf::FixesEnabled();
 	if (bTimed) PreloadScatterMaterials();
-	const double BudgetEnd = FPlatformTime::Seconds() + 0.002;
-	for (int32 Ring = 0; Ring <= Radius && Budget > 0; ++Ring)
-		for (int32 DY = -Ring; DY <= Ring && Budget > 0; ++DY)
-			for (int32 DX = -Ring; DX <= Ring && Budget > 0; ++DX)
-			{
-				if (FMath::Max(FMath::Abs(DX), FMath::Abs(DY)) != Ring) continue;
-				const FIntPoint Cell(Centre.X + DX, Centre.Y + DY);
-				const FVector2D Mid((Cell.X + 0.5f) * GrassCellCm, (Cell.Y + 0.5f) * GrassCellCm);
-				if (FVector2D::Distance(Mid, FVector2D(Camera)) > GrassFarCm + GrassCellCm * 0.75f || GrassCells.Contains(Cell)) continue;
-				BuildGrassCell(Cell, Density);
-				--Budget;
-				// the near rings (about 56 m around the camera) keep master's six cells a frame, so a screen just entered is not
-				// shown without its grass (the 19 Nov lap: SCR_438 bare for the first half second); the time cap thins only the far rings
-				if (bTimed && Ring >= 3 && FPlatformTime::Seconds() > BudgetEnd) Budget = 0;
-			}
+	auto Key = [&](FIntPoint Cell) { return bSceneryPreloaded ? FDinkGrassBatch::Origin(Cell) : Cell; };
+	const int32 Count = bSceneryPreloaded ? 4 : 1;
+	const int32 Pending = Window.Fill(Forward, bSceneryPreloaded && !bPreparingExit,
+		[&](FIntPoint Cell) { return GrassCells.Contains(Key(Cell)) || !GrassStream->Source->HasSource(Cell); },
+		[&](FIntPoint Cell)
+		{
+			const FIntPoint Origin = Key(Cell);
+			const bool bAdvance = bSceneryPreloaded && !bPreparingExit && !Travel.IsNearlyZero() && !Window.InDrawRange(Cell);
+			if (!bPreparingExit && !bAdvance)
+				for (int32 N = 0; N < Count; ++N)
+				{
+					const FIntPoint Child = FDinkGrassBatch::Child(Origin, N);
+					if (Window.InDrawRange(Child) && GrassStream->Source->HasSource(Child)) ++BuiltInRange;
+				}
+			GrassStream->Publish(*this, Origin, Density, Eye);
+		},
+		[&] { return bTimed && FPlatformTime::Seconds() >= End; }, bVisibleOnly, bSceneryPreloaded,
+		[&](TConstArrayView<FIntPoint> Ordered) { GrassStream->Prepare(*this, Ordered, Density, Window); },
+		[&](FIntPoint Origin) { return GrassStream->Available(Origin); }, AdvanceCount, VisibleLimit);
+	if (!bPreparingExit) GrassPending = Pending;
+	const FDinkDetailFade Fade(DetailRangeCm());
 	// only the cells around the camera cast shadows; no contact shadows anywhere (ambient occlusion grounds the rest)
 	for (auto& Pair : GrassCells)
 	{
-		const FVector2D Mid((Pair.Key.X + 0.5f) * GrassCellCm, (Pair.Key.Y + 0.5f) * GrassCellCm);
-		const bool bShadow = FVector2D::Distance(Mid, FVector2D(Camera)) < GrassShadowCm + GrassCellCm * 0.5f;
-		if (bShadow == Pair.Value.bCastsShadow) continue;
-		Pair.Value.bCastsShadow = bShadow;
-		for (UInstancedStaticMeshComponent* C : Pair.Value.Components) if (C) C->SetCastShadow(bShadow);
+		const FBox2D Bounds = FDinkGrassBatch::Bounds(Pair.Key, GrassCellCm, bSceneryPreloaded);
+		const double DistanceSq = Bounds.ComputeSquaredDistanceToPoint(FVector2D(Camera));
+		const bool bShadow = FDinkGrassBatch::CastsShadow(Pair.Key, GrassCellCm, bSceneryPreloaded, Eye, GrassShadowCm);
+		for (int32 N = 0; N < Count; ++N)
+		{
+			const FIntPoint Cell = FDinkGrassBatch::Child(Pair.Key, N);
+			const FVector2D Mid((Cell.X + .5) * GrassCellCm, (Cell.Y + .5) * GrassCellCm);
+			const double D = FVector2D::DistSquared(Mid, FVector2D(Camera));
+			const int32 Details = Pair.Value.DetailInstances[N];
+			if (D > FMath::Square(GrassFarCm + GrassCellCm) && D <= FMath::Square(DetailRangeCm()))
+				OuterDetails += Details;
+			if (Window.BeyondOldLead(Cell))
+			{
+				Pair.Value.RetainUntil = Now + .6;
+				AheadDetails += Details;
+				if (Window.BeyondFirstPatch(Cell))
+				{
+					FarDetails += Details;
+					if (Window.BeyondSecondPatch(Cell))
+					{
+						HorizonDetails += Details;
+						if (Window.BeyondThirdPatch(Cell))
+						{
+							TrailDetails += Details;
+							if (Window.BeyondFourthPatch(Cell))
+							{
+								LongDetails += Details;
+								if (Window.BeyondFifthPatch(Cell))
+								{
+									DistantDetails += Details;
+									if (Window.BeyondTwentyTwoSeconds(Cell)) PathDetails += Details;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		// Leave the culled departure field untouched. Toggling shadow
+		// flags rebuilds render proxies twice on a quick return. Recheck
+		// one cell before a returning batch could become visible.
+		if (bSceneryPreloaded && DistanceSq > FMath::Square(DetailRangeCm() + GrassCellCm) &&
+			GrassReturn.Contains(Bounds, DetailRangeCm() + 2. * GrassCellCm)) continue;
+		if (bShadow != Pair.Value.bCastsShadow)
+		{
+			Pair.Value.bCastsShadow = bShadow;
+			for (UInstancedStaticMeshComponent* C : Pair.Value.Components) if (C) C->SetCastShadow(bShadow);
+		}
+		// A parked field needs no instance uploads. The one-cell margin
+		// restores the fade before an approaching group can start drawing.
+		if (DistanceSq > FMath::Square(DetailRangeCm() + GrassCellCm)) continue;
+		// Rigid accents have no wind shader. Only update changed transforms
+		// around the fringe. UE tracks dirty instances without rebuilding the
+		// whole render proxy. Always scale the original, including on reversal.
+		for (auto& Detail : Pair.Value.RigidDetails)
+		{
+			auto* Component = Pair.Value.Components[Detail.ComponentIndex].Get();
+			if (!Component) continue;
+			for (int32 I = 0; I < Detail.Original.Num(); ++I)
+			{
+				const auto& Original = Detail.Original[I];
+				const float Scale = Fade.Scale(FVector::DistSquared(Original.GetTranslation(), Camera));
+				// Skip imperceptible changes at the fringe, but always restore
+				// full size and finish the final step before culling.
+				if (Scale == Detail.AppliedScale[I] || (Scale > .001f && Scale < 1.f &&
+					FMath::Abs(Scale - Detail.AppliedScale[I]) < .01f)) continue;
+				FTransform At = Original;
+				At.SetScale3D(Original.GetScale3D() * Scale);
+				if (Component->UpdateInstanceTransform(I, At, true, false, true)) Detail.AppliedScale[I] = Scale;
+			}
+		}
 	}
+}
+
+void UDinkEnvironmentSubsystem::PreloadScenery()
+{
+	// First rendered tick, after every subsystem has had OnWorldBeginPlay. The imported map is
+	// already resident. Use the same work as entering each screen, without triggering a visit.
+	const double Start = FPlatformTime::Seconds();
+	bSceneryPreloaded = true;
+	TintMeadowGround();
+	auto* Land = GetWorld()->GetSubsystem<UDinkLandformsSubsystem>();
+	auto* Grey = GetWorld()->GetSubsystem<UDinkGreyboxSubsystem>();
+	if (Land) Land->PreloadSurfaces();
+	for (const FScreenInfo& Screen : Screens)
+	{
+		// Authored fields retain flat collision below the landscape. Reading their low
+		// masks for the first time at a shoreline would trace 240,000 pixels mid-stride.
+		if (Grey && Land && Land->UsesFieldSurface(Screen.Number)) Grey->PreloadLowMask(Screen.Number);
+		FPendingNeighbour Here; // distance zero includes every layer, deadline zero finishes every placement
+		ApplyNeighbourScreen(Screen, Here, 0.0);
+	}
+	if (const auto* Families = GetWorld()->GetSubsystem<UDinkArtFamilySubsystem>()) Families->PreloadFitFootprints();
+	FindBurnables();
+	PreloadScatterMaterials();
+	ApplyTravelGpuSettings();
+	DinkPerf::GPendingInView = DinkPerf::GLateInViewDressed = 0;
+	UE_LOG(LogDink, Display, TEXT("DINK ENV: preloaded %d screens in %.0f ms (%d town, %d forest, %d relief)"),
+		Screens.Num(), (FPlatformTime::Seconds() - Start) * 1000., TownApplied.Num(), ForestApplied.Num(), ReliefApplied.Num());
 }
 
 void UDinkEnvironmentSubsystem::ApplyNeighbourFamilies(const FVector& Around)
@@ -2985,6 +3661,17 @@ void UDinkEnvironmentSubsystem::ApplyNeighbourFamilies(const FVector& Around)
 void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 {
 	DINK_PERF_SCOPE(Dink_Env_Tick);
+	Super::Tick(DeltaTime);
+	UWorld* World = GetWorld();
+	if (!bActive || !World) return;
+	if (auto* View = StartupView.Get())
+	{
+		View->DestroyComponent();
+		StartupView.Reset();
+	}
+	const bool bPreloading = !bSceneryPreloaded && LastFamilyScreen == -1 && DinkPerf::FixesEnabled() &&
+		CVarDinkPreloadScenery.GetValueOnGameThread() != 0;
+	if (bPreloading) PreloadScenery();
 #if WITH_EDITOR
 	// Editor game (A15): meshes and textures loaded at play start compile in the background, and the first frame that
 	// draws one waits for it ("Waiting on static mesh ... being ready", 104-200 ms at screen entry). Wait for all of
@@ -2996,9 +3683,7 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 		FAssetCompilingManager::Get().FinishAllCompilation();
 	}
 #endif
-	Super::Tick(DeltaTime);
-	UWorld* World = GetWorld();
-	if (!bActive || !World) return;
+	if (bSceneryPreloaded && FApp::GetCurrentTime() >= NextTextureCheck) UpdateVegetationTextures();
 	const APlayerController* PC = World->GetFirstPlayerController();
 	if (!PC || !PC->PlayerCameraManager) return;
 	const FVector Camera = PC->PlayerCameraManager->GetCameraLocation();
@@ -3021,24 +3706,43 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 
 	const UDinkGreyboxSubsystem* Grey = World->GetSubsystem<UDinkGreyboxSubsystem>();
 	const ADinkScreenVolume* Current = Grey ? Grey->GetCurrentScreen() : nullptr;
+	// The logical screen can lag a warp by a quarter second and the camera by a frame.
+	// Never evict a prepared exit to build the room we just left. Respect fixed review cameras.
+	const APawn* Pawn = PC->GetPawn();
+	const ADinkScreenVolume* Physical = Current;
+	FVector Focus = Camera;
+	if (bSceneryPreloaded && Pawn && PC->GetViewTarget() == Pawn && Grey)
+	{
+		const FVector Player = Pawn->GetActorLocation();
+		if (!Current || !Current->ContainsWorldLocation(Player)) Physical = Grey->FindScreenAt(Player);
+		if (FVector::DistSquared2D(Player, Camera) > FMath::Square(double(GrassCellCm))) Focus = Player;
+	}
+	// Release the indoor enclosure, fixed exposure and hidden sky before
+	// rendering the first exterior view. Entering rooms still waits for
+	// their normal screen activation, which supplies the lit sprite cards.
+	const ADinkScreenVolume* LightingScreen = Physical && !Physical->bIndoor ? Physical : Current;
 	if (InteriorExposure)
 	{
-		InteriorExposure->bEnabled = Current && Current->bIndoor && CVarDinkInteriorExposure.GetValueOnGameThread() != 0;
+		InteriorExposure->bEnabled = LightingScreen && LightingScreen->bIndoor && CVarDinkInteriorExposure.GetValueOnGameThread() != 0;
 	}
-	UpdateIndoor(Current, DeltaTime);
+	UpdateIndoor(LightingScreen, DeltaTime);
 	if (OutdoorExposure)
 	{
 		// eased, so walking from a meadow screen onto the snow does not pop
-		const float* Share = Current && !Current->bIndoor ? SnowShare.Find(Current->ScreenNumber) : nullptr;
+		const float* Share = LightingScreen && !LightingScreen->bIndoor ? SnowShare.Find(LightingScreen->ScreenNumber) : nullptr;
 		float Target = Share ? SnowBiasEV * FMath::Clamp(*Share / SnowFullShare, 0.f, 1.f) * CVarDinkSnowExposure.GetValueOnGameThread() : 0.f;
 		// A frame filled with dark tree trunks otherwise meters the sunlit foliage almost white.
-		if (!Share && Current && !Current->bIndoor && !WoodlandCover.IsEmpty())
+		if (!Share && LightingScreen && !LightingScreen->bIndoor && !WoodlandCover.IsEmpty())
 		{
-			const float Canopy = MaskCoverAt(FVector2D(Camera), true);
+			const float Canopy = MaskCoverAt(FVector2D(Focus), true);
 			Target = -.9f * FMath::SmoothStep(.2f, .95f, Canopy);
 		}
 		float& Bias = OutdoorExposure->Settings.AutoExposureBias;
-		Bias = FMath::FInterpConstantTo(Bias, Target, DeltaTime, 0.8f);
+		// An instantaneous jump between biomes should start with the
+		// destination bias. Keep the ordinary slow blend on foot.
+		const bool bOutdoorCut = bSceneryPreloaded && LightingScreen && !LightingScreen->bIndoor &&
+			Pawn && PC->GetViewTarget() == Pawn && PC->PlayerCameraManager->bGameCameraCutThisFrame;
+		Bias = bOutdoorCut ? Target : FMath::FInterpConstantTo(Bias, Target, DeltaTime, 0.8f);
 		// Ease off the harsh contrast of shafts of sunlight along with the metering.
 		// Leave the snow and the interior overrides alone.
 		OutdoorExposure->Settings.bOverride_LocalExposureHighlightContrastScale = Bias < 0.f;
@@ -3057,10 +3761,10 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 		{
 			if (It->Visual && It->Visual->bHiddenInGame) Dressed.Add(It->ScreenNumber);
 		}
-		if (Dressed.Num() != DressedScreens.Num())
+		if (Dressed.Num() != DressedScreens.Num() || !Dressed.Includes(DressedScreens))
 		{
 			DressedScreens = MoveTemp(Dressed);
-				bGrassSourcesStale = true;
+			bGrassSourcesStale = true;
 			BareGround.Reset();
 			for (TActorIterator<AActor> It(World); It; ++It)
 			{
@@ -3077,7 +3781,7 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 		}
 	}
 	const int32 ScreenNumber = Current ? Current->ScreenNumber : -1;
-	if (ScreenNumber != LastFamilyScreen && Current)
+	if (!bSceneryPreloaded && ScreenNumber != LastFamilyScreen && Current)
 	{
 		LastFamilyScreen = ScreenNumber;
 		if (DinkPerf::FixesEnabled()) QueueNeighbourScreens(DinkLayout::MapPixelToUnreal(Current->Corners, 300.0, 200.0), ScreenNumber);
@@ -3088,7 +3792,7 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 			if (!bGrassSourcesStale) GatherGrassClears();   // the screens dressed just now bring their low props
 		}
 	}
-	DrainNeighbourScreens();
+	if (!bSceneryPreloaded) DrainNeighbourScreens();
 	if (Now >= NextBurnCheck)
 	{
 		NextBurnCheck = Now + 0.1;
@@ -3100,11 +3804,12 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 		NextStateCheck = Now + 0.5;
 		UpdateStateSwaps();
 	}
-	if (bGrassSourcesStale && Now > 3.0)
+	if (bGrassSourcesStale && (bSceneryPreloaded || Now > 3.0))
 	{
 		// after the art layers have run (authored meshes, swaps): what the carpet grows along and wears around
 		bGrassSourcesStale = false;
 		TintMeadowGround();
+		if (bSceneryPreloaded) IndexGrassCover();
 		GatherGrassSources();
 		GatherGrassClears();
 		ClearGrass();
@@ -3115,6 +3820,46 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 		bClearsDirty = false;
 		GatherGrassClears();
 	}
-	const float Density = Current && Current->bIndoor ? 0.f : GrassDensityPerM2 * FMath::Max(CVarDinkGrassDensity.GetValueOnGameThread(), 0.f);
-	UpdateGrass(Camera, Density);
+	const bool bIndoor = Physical && Physical->bIndoor;
+	// Rooms may have several doors. Warm the nearest usable exit, including
+	// changes to a sprite warp's prop or destination since the map loaded.
+	const FVector* Exit = nullptr;
+	if (bIndoor && Grey)
+		if (const auto* Doors = OutdoorExits.Find(Physical->ScreenNumber))
+		{
+			const FVector From = Pawn ? Pawn->GetActorLocation() : Camera;
+			double Best = MAX_dbl;
+			for (const auto& Door : *Doors)
+			{
+				const auto* Warp = Door.Get();
+				if (!Warp || !Warp->bTriggerEnabled || !Grey->IsSpriteWarpOn(Warp->WarpId)) continue;
+				const double D = FVector::DistSquared2D(From, Warp->GetComponentLocation());
+				if (D >= Best) continue;
+				const auto* Destination = Grey->FindScreen(Warp->DestScreen);
+				if (!Destination || Destination->bIndoor) continue;
+				Best = D;
+				Exit = &Warp->DestLocation;
+			}
+		}
+	if (Exit) IStreamingManager::Get().AddViewLocation(*Exit);
+	else if (Focus != Camera) IStreamingManager::Get().AddViewLocation(Focus);
+	const float Density = !bSceneryPreloaded && bIndoor && !Exit ? 0.f : GrassDensityPerM2 * FMath::Max(CVarDinkGrassDensity.GetValueOnGameThread(), 0.f);
+	// Use actual world velocity, including backwards motion. Camera cuts and door
+	// destinations have no useful velocity and should warm in every direction.
+	const bool bFollowing = !Exit && Pawn && PC->GetViewTarget() == Pawn && Focus == Camera;
+	const FVector2D Travel = bFollowing ? FVector2D(Pawn->GetVelocity()) : FVector2D::ZeroVector;
+	// Request textures on the path before those cells reach the camera.
+	// Secondary views expire each frame. Turns and stops leave no stale requests.
+	if (bSceneryPreloaded && !bIndoor && Travel.SizeSquared() > 100.)
+		IStreamingManager::Get().AddViewLocation(Camera + FVector(FDinkGrassWindow::Lead(Travel, GrassCellCm), 0.));
+	const FVector2D Forward = Exit ? FVector2D::ZeroVector : FVector2D(PC->PlayerCameraManager->GetCameraRotation().Vector());
+	// Physical and scripted screen changes can land on different frames.
+	// Reserve both for gameplay, but never postpone a missing visible cell.
+	const int32 PhysicalScreen = Physical ? Physical->ScreenNumber : INDEX_NONE;
+	const bool bCrossing = bSceneryPreloaded && !bIndoor && Pawn && PC->GetViewTarget() == Pawn &&
+		(ScreenNumber != LastGrassScreen || PhysicalScreen != LastGrassPhysical);
+	LastGrassScreen = ScreenNumber;
+	LastGrassPhysical = PhysicalScreen;
+	UpdateGrass(Exit ? *Exit : Focus, Forward, Travel, Density, Exit != nullptr, bCrossing, bIndoor && !Exit);
+	if (bPreloading && Exit) WarmOutdoorView(*Exit);
 }

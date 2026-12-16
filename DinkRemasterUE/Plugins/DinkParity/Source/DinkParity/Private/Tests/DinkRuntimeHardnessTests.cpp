@@ -27,8 +27,21 @@ bool FDinkRuntimeHardnessSourceContract::RunTest(const FString& Parameters)
     TestTrue(TEXT("strict source accepts complete base and signed vision"), FDinkRuntimeHardnessSource::Load(File, -1, Source, Error));
     TestEqual(TEXT("all explicit tile bytes"), static_cast<int32>(Source.TileBase.size()), 240000);
     TestEqual(TEXT("exact owner preserved"), Source.InitialStamps.empty() ? 0 : static_cast<int32>(Source.InitialStamps[0].Code), 113);
+    if (Source.TileBase.empty()) return false;
+    Source.TileBase[0] = 3;
+    Source.EditorHard[99] = 0;
+    Source.InitialStamps.clear();
+    TestTrue(TEXT("repeated admission reloads pristine data"), FDinkRuntimeHardnessSource::Load(File, -1, Source, Error));
+    TestEqual(TEXT("tile patches are local to a caller"), int32(Source.TileBase[0]), 0);
+    TestEqual(TEXT("earlier consumer cannot erase a stamp"), int32(Source.InitialStamps.size()), 1);
     TestFalse(TEXT("consumer vision mismatch refuses"), FDinkRuntimeHardnessSource::Load(File, 0, Source, Error));
     TestEqual(TEXT("inactive raw editor flag retained"),Source.EditorHard[99],-7);
+    const FString Edited = Valid.Replace(TEXT("[[600,0]]"), TEXT("[[600,1]]"));
+    TestTrue(TEXT("same-size edit"), FFileHelper::SaveStringToFile(Edited, *File));
+    TestTrue(TEXT("changed contents read on same path"), FDinkRuntimeHardnessSource::Load(File, -1, Source, Error));
+    TestEqual(TEXT("new tile visible"), int32(Source.TileBase[0]), 1);
+    IFileManager::Get().Delete(*File);
+    TestFalse(TEXT("missing source cannot use a warm entry"), FDinkRuntimeHardnessSource::Load(File, -1, Source, Error));
     const TArray<TPair<FString,FString>> Faults = {
         {TEXT("\"editor_hard_flags\":"),TEXT("\"missing_editor_hard_flags\":")},
         {TEXT("-7]"),TEXT("true]")},

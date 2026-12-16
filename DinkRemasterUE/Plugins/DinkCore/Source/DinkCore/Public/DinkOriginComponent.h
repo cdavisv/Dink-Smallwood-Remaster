@@ -19,6 +19,8 @@ class DINKCORE_API UDinkOriginComponent : public UActorComponent
 
 public:
 	UDinkOriginComponent();
+	virtual void OnRegister() override;
+	virtual void OnUnregister() override;
 
 	/** Screen + placement index in the original map.dat. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dink|Origin")

@@ -24,12 +24,38 @@ bool Field(const TSharedPtr<FJsonObject>& O, const TCHAR* Name, int32& Out)
 bool FDinkRuntimeHardnessSource::Load(const FString& File, int32 ExpectedVision,
                                      FDinkRuntimeHardnessSource& Out, FString& Error)
 {
-    DINK_PERF_SCOPE(Dink_Hard_SourceParse);
     auto Fail = [&Error](const TCHAR* Why) { Error = Why; return false; };
     FString Text;
+    if (!FFileHelper::LoadFileToString(Text, *File))
+        return Fail(TEXT("runtime hardness sidecar missing or invalid; legacy world requires migration"));
+
+    // The same layer is admitted several times during a single transition. Always
+    // read it again, including on a warm hit. Gameplay can patch its own copy of
+    // TileBase for open terrain without affecting the next admission.
+    struct FLayer
+    {
+        FString Text;
+        int32 Vision;
+        FDinkRuntimeHardnessSource Source;
+    };
+    static TMap<FString, FLayer> Layers;
+    const bool bCache = IsInGameThread() && DinkPerf::FixesEnabled() && Text.Len() <= 128 * 1024;
+    if (bCache)
+    {
+        const FLayer* Previous = Layers.Find(File);
+        if (Previous && Previous->Vision == ExpectedVision && Previous->Text.Len() == Text.Len() &&
+            FMemory::Memcmp(*Previous->Text, *Text, Text.Len() * sizeof(TCHAR)) == 0)
+        {
+            DINK_PERF_SCOPE(Dink_Hard_ReuseLayer);
+            Out = Previous->Source;
+            Error.Reset();
+            return true;
+        }
+    }
+
+    DINK_PERF_SCOPE(Dink_Hard_SourceParse);
     TSharedPtr<FJsonObject> Object;
-    if (!FFileHelper::LoadFileToString(Text, *File) ||
-        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Object) || !Object.IsValid())
+    if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Object) || !Object.IsValid())
         return Fail(TEXT("runtime hardness sidecar missing or invalid; legacy world requires migration"));
     FString Schema;
     int32 Width = 0, Height = 0, Vision = 0;
@@ -88,6 +114,13 @@ bool FDinkRuntimeHardnessSource::Load(const FString& File, int32 ExpectedVision,
             return Fail(TEXT("stamp bounds invalid"));
         Owners.Add(Owner);
         Candidate.InitialStamps.push_back({{L, T, R, B}, static_cast<std::uint8_t>(Code)});
+    }
+    if (bCache)
+    {
+        // Bound retention across world changes and alternate visions. The full
+        // world currently has 38 versioned foundations, each with three visions.
+        if (Layers.Num() >= 128 && !Layers.Contains(File)) Layers.CreateIterator().RemoveCurrent();
+        Layers.Add(File, FLayer{MoveTemp(Text), ExpectedVision, Candidate});
     }
     Out = MoveTemp(Candidate); // only publish validated source; preserve Out on failure
     Error.Reset();

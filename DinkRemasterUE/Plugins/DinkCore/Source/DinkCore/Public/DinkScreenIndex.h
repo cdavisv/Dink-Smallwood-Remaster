@@ -13,6 +13,7 @@
 
 class ADinkPlaceholderActor;
 class ADinkGreyboxScreen;
+class UDinkOriginComponent;
 
 namespace DinkScreenIndex
 {
@@ -31,6 +32,11 @@ public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
 
+	/** Resolve script placements in actor iterator order. Origin IDs are read live
+	 * because retained actors can relinquish theirs during a transition. */
+	void CollectOrigins(int32 Screen, TMap<int32, AActor*>& Actors);
+	void InvalidateOrigins() { bOriginsBuilt = false; }
+
 	/** Placement actors of one original screen (valid pointers at the time of the build; callers check IsValid). */
 	const TArray<TWeakObjectPtr<ADinkPlaceholderActor>>& PlaceholdersOn(int32 ScreenNumber);
 	/** Greybox screen actors (ground, decor instances) of one original screen. */
@@ -39,7 +45,7 @@ public:
 	const TArray<TWeakObjectPtr<ADinkPlaceholderActor>>& AllPlaceholders();
 
 	/** Forget the index: the next query rebuilds it. */
-	void Invalidate() { bBuilt = false; }
+	void Invalidate() { bBuilt = false; InvalidateOrigins(); }
 	int32 GetBuildCount() const { return Builds; }
 
 	static UDinkScreenIndexSubsystem* Get(const UWorld* World);
@@ -52,6 +58,8 @@ private:
 	TMap<int32, TArray<TWeakObjectPtr<ADinkPlaceholderActor>>> PlaceholdersByScreen;
 	TMap<int32, TArray<TWeakObjectPtr<ADinkGreyboxScreen>>> GreyboxByScreen;
 	TArray<TWeakObjectPtr<ADinkPlaceholderActor>> Placeholders;
+	TArray<TWeakObjectPtr<UDinkOriginComponent>> Origins;
+	bool bOriginsBuilt = false;
 	bool bBuilt = false;
 	int32 Builds = 0;
 	FDelegateHandle SpawnHandle, LevelHandle;

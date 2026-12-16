@@ -165,6 +165,8 @@ private:
     UPROPERTY() TArray<FDinkFoliageFade> FoliageFades;
     struct FFoliageCandidate { TWeakObjectPtr<UStaticMeshComponent> Component; int32 Instance = INDEX_NONE; DinkCameraFoliage::FCrown Crown; };
     TArray<FFoliageCandidate> FoliageCandidates;
+    TArray<TWeakObjectPtr<UStaticMeshComponent>> TallMeshes;
+    double NextTallMeshScan = -1.;
     /** Base material path (lower case) -> its camera fade variant (camera_materials.json "foliage_variants"). */
     TMap<FString,FString> FoliageVariants;
     UPROPERTY() TMap<TObjectPtr<UMaterialInterface>,TObjectPtr<UMaterialInterface>> FoliageVariantByBase;

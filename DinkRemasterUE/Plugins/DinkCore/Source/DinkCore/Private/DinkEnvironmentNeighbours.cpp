@@ -17,13 +17,26 @@
 // player-only blockers and hidden cards are complete before gameplay reads them. Master also put the waterline blockers
 // (ApplyWaterBlockers, player only) on the screens around; the budgeted path had left them out: they are a step again.
 #include "DinkEnvironmentSubsystem.h"
+#include "DinkCoreModule.h"
 #include "DinkArtFamilySubsystem.h"
 #include "DinkPerfScope.h"
 #include "Greybox/DinkGreyboxSubsystem.h"
 #include "Greybox/DinkScreenVolume.h"
 #include "Engine/AssetManager.h"
 #include "Engine/StaticMesh.h"
+#include "StaticMeshResources.h"
+#include "Rendering/NaniteResources.h"
+#include "Rendering/NaniteStreamingManager.h"
+#include "EngineModule.h"
+#include "RendererInterface.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "UObject/UObjectIterator.h"
+#include "Engine/Texture2D.h"
+#include "ContentStreaming.h"
+#include "Misc/App.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/Package.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
@@ -198,7 +211,6 @@ void UDinkEnvironmentSubsystem::DrainNeighbourScreens()
 	}
 }
 
-namespace { constexpr double ScreenGridCm = 2500.0; }
 
 const TArray<int32>& UDinkEnvironmentSubsystem::ScreensNear(const FVector2D& WorldXY) const
 {
@@ -221,6 +233,18 @@ const TArray<int32>& UDinkEnvironmentSubsystem::ScreensNear(const FVector2D& Wor
 	return Found ? *Found : None;
 }
 
+UMaterialInterface* UDinkEnvironmentSubsystem::ScatterTwin(UMaterialInterface* Authored)
+{
+	if (!Authored) return nullptr;
+	if (const auto* Cached = ScatterMaterials.Find(Authored)) return Cached->Get();
+	const FString Twin = Authored->GetOutermost()->GetName() + TEXT("_Scatter");
+	// Most woodland plants and shore stones have no twin. Cache that result too.
+	UMaterialInterface* Material = FPackageName::DoesPackageExist(Twin)
+		? LoadObject<UMaterialInterface>(nullptr, *(Twin + TEXT(".") + FPackageName::GetShortName(Twin))) : nullptr;
+	ScatterMaterials.Add(Authored, Material);
+	return Material;
+}
+
 void UDinkEnvironmentSubsystem::PreloadScatterMaterials()
 {
 	// BuildGrassCell swaps each grass material for its "_Scatter" twin; loading the twin there stalled the first cell
@@ -228,19 +252,229 @@ void UDinkEnvironmentSubsystem::PreloadScatterMaterials()
 	if (bScatterPreloaded) return;
 	bScatterPreloaded = true;
 	DINK_PERF_SCOPE(Dink_Env_PreloadScatter);
-	for (const TArray<TObjectPtr<UStaticMesh>>* List : {&GrassMeshes, &GrassShortMeshes, &GrassDryMeshes, &GrassRankMeshes, &AccentMeshes, &ShoreMeshes,
-		&FernMeshes, &HerbMeshes, &MushroomMeshes, &LitterMeshes})
-		for (const UStaticMesh* Mesh : *List)
+	const FDinkDetailFade Fade(DetailRangeCm());
+	auto Preload = [this, Fade](const UStaticMesh* Mesh)
+	{
+		if (!Mesh) return;
+		for (const FStaticMaterial& Slot : Mesh->GetStaticMaterials())
 		{
-			if (!Mesh) continue;
-			for (const FStaticMaterial& Slot : Mesh->GetStaticMaterials())
+			auto* Material = ScatterTwin(Slot.MaterialInterface);
+			if (!Material) Material = Slot.MaterialInterface;
+			if (!bSceneryPreloaded || !Material || DetailMaterials.Contains(Material)) continue;
+			float Value;
+			if (!Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("ScatterFade")), Value) ||
+				!Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("FadeNearCm")), Value) ||
+				!Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("FadeFarCm")), Value)) continue;
+			// One shared variant per material. The meadow keeps its original thinning.
+			if (auto* Variant = UMaterialInstanceDynamic::Create(Material, this))
 			{
-				const UMaterialInterface* Authored = Slot.MaterialInterface;
-				if (!Authored) continue;
-				const FString Twin = Authored->GetOutermost()->GetName() + TEXT("_Scatter");
-				TObjectPtr<UMaterialInterface>& Cached = ScatterMaterials.FindOrAdd(Twin);
-				if (!Cached && FPackageName::DoesPackageExist(Twin))
-					Cached = LoadObject<UMaterialInterface>(nullptr, *(Twin + TEXT(".") + FPackageName::GetShortName(Twin)));
+				Variant->SetScalarParameterValue(TEXT("ScatterFade"), 1.f);
+				Variant->SetScalarParameterValue(TEXT("FadeNearCm"), Fade.ShaderStartCm());
+				Variant->SetScalarParameterValue(TEXT("FadeFarCm"), Fade.EndCm);
+				DetailMaterials.Add(Material, Variant);
 			}
 		}
+	};
+	for (const TArray<TObjectPtr<UStaticMesh>>* List : {&GrassMeshes, &GrassShortMeshes, &GrassDryMeshes, &GrassRankMeshes, &AccentMeshes, &ShoreMeshes,
+		&FernMeshes, &HerbMeshes, &MushroomMeshes, &LitterMeshes})
+		for (const UStaticMesh* Mesh : *List) Preload(Mesh);
+	Preload(Cattails);
+	Preload(Bracken);
+	Preload(Lupines);
+	if (bSceneryPreloaded)
+	{
+		const float Range = GrassFarCm + GrassCellCm;
+		for (const auto* List : {&GrassMeshes, &GrassShortMeshes, &GrassDryMeshes, &GrassRankMeshes})
+			for (const UStaticMesh* Mesh : *List)
+			{
+				if (!Mesh || TurfCullDistances.Contains(Mesh)) continue;
+				float Limit = 0.f;
+				for (const auto& Slot : Mesh->GetStaticMaterials())
+				{
+					auto* Mat = ScatterTwin(Slot.MaterialInterface);
+					if (!Mat) Mat = Slot.MaterialInterface;
+					float Strength, End;
+					if (!Mat || !Mat->GetScalarParameterValue(FMaterialParameterInfo(TEXT("ScatterFade")), Strength)
+						|| !Mat->GetScalarParameterValue(FMaterialParameterInfo(TEXT("FadeFarCm")), End))
+					{
+						Limit = Range;
+						break;
+					}
+					Limit = FMath::Max(Limit, FDinkDetailFade::TurfCullCm(Range, Strength, End));
+				}
+				if (Limit > 0.f && Limit < Range) TurfCullDistances.Add(Mesh, FMath::CeilToInt32(Limit));
+			}
+		UE_LOG(LogDink, Display, TEXT("DINK ENV: %d turf meshes can cull fully faded instances early"), TurfCullDistances.Num());
+	}
+	UE_LOG(LogTemp, Display, TEXT("DINK ENV: %d shared detail fades ending at %.0f cm"), DetailMaterials.Num(), Fade.EndCm);
+}
+
+static TAutoConsoleVariable<int32> CVarDinkVegetationTextureMB(TEXT("dink.Perf.VegetationTextureMB"), 64,
+	TEXT("Upper bound in MiB for shared vegetation textures on preloaded maps. Also limited to 1/16 of the texture pool. 0 leaves all mips to normal streaming."));
+
+void UDinkEnvironmentSubsystem::UpdateVegetationTextures()
+{
+	// Short leases expire by themselves when the world closes or the pool
+	// comes under pressure. Never block on a mip or change the pool size.
+	NextTextureCheck = FApp::GetCurrentTime() + 1.;
+	const int32 Limit = CVarDinkVegetationTextureMB.GetValueOnGameThread();
+	if (Limit <= 0 || !DinkPerf::FixesEnabled() || !IStreamingManager::Get().IsTextureStreamingEnabled()) return;
+	auto& Manager = IStreamingManager::Get().GetTextureStreamingManager();
+	const int64 Budget = FMath::Min<int64>(int64(Limit) * 1024 * 1024, Manager.GetPoolSize() / 16);
+	if (Budget <= 0 || Manager.GetMemoryOverBudget() > 0) return;
+	DINK_PERF_SCOPE(Dink_Env_VegetationTextures);
+	const bool bFirst = !bIndexedTextures;
+	if (bFirst)
+	{
+		// Bark, needles and ground cover share maps across several mesh
+		// variants. Count each texture only once per distinct mesh.
+		TMap<UTexture2D*, int32> Uses;
+		TSet<const UStaticMesh*> Seen;
+		for (const auto* List : {&ForestMeshes, &ForestUnderMeshes, &GrassMeshes, &GrassShortMeshes,
+			&GrassRankMeshes, &AccentMeshes, &FernMeshes, &HerbMeshes, &ShoreMeshes})
+			for (const UStaticMesh* Mesh : *List)
+			{
+				if (!Mesh || Seen.Contains(Mesh)) continue;
+				Seen.Add(Mesh);
+				TSet<UTexture2D*> Used;
+				for (const auto& Slot : Mesh->GetStaticMaterials())
+				{
+					if (!Slot.MaterialInterface) continue;
+					TArray<UTexture*> Maps;
+					Slot.MaterialInterface->GetUsedTextures(Maps);
+					for (UTexture* Map : Maps)
+						if (auto* Texture = Cast<UTexture2D>(Map); Texture && Texture->IsStreamable())
+							Used.Add(Texture);
+				}
+				for (UTexture2D* Texture : Used) ++Uses.FindOrAdd(Texture);
+			}
+		// Stable selection even when a small pool cannot fit every map.
+		Uses.KeySort([](const UTexture2D& A, const UTexture2D& B)
+		{
+			return A.GetFName().LexicalLess(B.GetFName());
+		});
+		Uses.ValueStableSort([](int32 A, int32 B) { return A > B; });
+		for (const auto& Pair : Uses)
+		{
+			if (Pair.Value < 2) break;
+			const int64 Bytes = Pair.Key->CalcTextureMemorySizeEnum(TMC_AllMips);
+			if (Bytes > 0) SharedTextures.Add({Pair.Key, Bytes});
+		}
+		bIndexedTextures = true;
+	}
+	int32 Count = 0, Ready = 0;
+	int64 Bytes = 0;
+	for (const auto& Entry : SharedTextures)
+	{
+		UTexture2D* Texture = Entry.Texture.Get();
+		if (!Texture || Bytes + Entry.Bytes > Budget) continue;
+		Bytes += Entry.Bytes;
+		++Count;
+		Ready += Texture->IsFullyStreamedIn();
+		if (!Texture->ShouldMipLevelsBeForcedResident()) Texture->SetForceMipLevelsToBeResident(5.f);
+	}
+	if (bFirst || Ready != LastTexturesReady)
+		UE_LOG(LogDink, Display, TEXT("DINK ENV: %d/%d shared vegetation textures ready (%.1f MiB)"), Ready, Count, Bytes / 1048576.);
+	LastTexturesReady = Ready;
+}
+
+static TAutoConsoleVariable<int32> CVarDinkTravelGPU(TEXT("dink.Perf.TravelGPU"), 1,
+	TEXT("Preloaded games only, at startup. Limit travel uploads, lighting work and unused geometry pool space. 0 keeps engine settings."));
+
+void UDinkEnvironmentSubsystem::ApplyTravelGpuSettings()
+{
+	// These are renderer globals. Do not change the editor, game settings,
+	// device profiles, project overrides or a user's explicit console values.
+	if (GIsEditor || CVarDinkTravelGPU.GetValueOnGameThread() == 0 || !TravelGpuTag.IsNone()) return;
+	TravelGpuTag = FName(TEXT("DinkTravelGPU"), GetUniqueID() + 1);
+	auto Default = [](const TCHAR* Name, float Expected) -> IConsoleVariable*
+	{
+		auto* Var = IConsoleManager::Get().FindConsoleVariable(Name);
+		return Var && (Var->GetFlags() & ECVF_SetByMask) <= ECVF_SetByScalability
+			&& Var->GetFloat() == Expected ? Var : nullptr;
+	};
+
+	// The streaming pool excludes the resident root pages. Count even
+	// those pages as streamable for a conservative upper bound. Leave
+	// at least half of the smaller pool free for later loads.
+	if (auto* Pool = Default(TEXT("r.Nanite.Streaming.StreamingPoolSize"), 512.f))
+	{
+		uint64 Bytes = 0;
+		TArray<const Nanite::FResources*> Streamable;
+		for (TObjectIterator<UStaticMesh> It; It; ++It)
+		{
+			if (It->HasAnyFlags(RF_NeedLoad | RF_NeedPostLoad)) continue;
+			const FStaticMeshRenderData* Data = It->GetRenderData();
+			if (!Data || !Data->NaniteResourcesPtr) continue;
+			const auto* Resource = Data->NaniteResourcesPtr.Get();
+			Bytes += uint64(Resource->PageStreamingStates.Num()) * NANITE_STREAMING_PAGE_GPU_SIZE;
+			if (Data->IsInitialized() && Resource->HasStreamingData()) Streamable.Add(Resource);
+		}
+		const int32 PoolMB = FDinkTravelGpuBudget::GeometryPoolMB(Bytes);
+		if (PoolMB < 512)
+		{
+			Pool->Set(PoolMB, ECVF_SetByScalability, TravelGpuTag);
+			// Queue once, in render command order with mesh initialization
+			// and release. No render fence or streaming flush on the pawn.
+			if (!Streamable.IsEmpty())
+			{
+				UE_LOG(LogDink, Display, TEXT("DINK ENV: requesting pages for %d loaded Nanite meshes"), Streamable.Num());
+				ENQUEUE_RENDER_COMMAND(DinkPreloadGeometry)(
+					[Resources = MoveTemp(Streamable)](FRHICommandListImmediate&)
+					{
+						if (Nanite::GStreamingManager.IsAsyncUpdateInProgress()) return;
+						for (const auto* Resource : Resources)
+							if (Resource->RuntimeResourceID != MAX_uint32)
+								GetRendererModule().PrefetchNaniteResource(Resource, 12);
+					});
+			}
+		}
+		UE_LOG(LogDink, Display, TEXT("DINK ENV: %.1f MiB of static mesh pages, %d MiB Nanite streaming pool"), Bytes / 1048576., PoolMB);
+	}
+
+	// Limit only the broad cloud shadow over the 60 km sun footprint.
+	// Keep the single-frame path. Temporal cloud shadows can access an
+	// uninitialized history target when the indoor sky is hidden.
+	auto* Clouds = Default(TEXT("r.VolumetricCloud.ShadowMap.MaxResolution"), 2048.f);
+	if (Clouds) Clouds->Set(384, ECVF_SetByScalability, TravelGpuTag);
+	// Bound new Lumen surface work on a camera cut, preserving card detail.
+	auto* Captures = Default(TEXT("r.LumenScene.SurfaceCache.CardCapturesPerFrame"), 300.f);
+	if (Captures) Captures->Set(160, ECVF_SetByScalability, TravelGpuTag);
+	// Higher resolution distance field bricks stream independently of
+	// texture mips. The always-resident base level is unaffected.
+	if (auto* Bricks = Default(TEXT("r.DistanceFields.TextureUploadLimitKBytes"), 8192.f))
+		Bricks->Set(2048, ECVF_SetByScalability, TravelGpuTag);
+	// Treat the upload settings as a pair. Preserve the smaller low-quality
+	// budget and any custom limits. The streamer prioritizes visible mips.
+	auto* Copies = Default(TEXT("r.Streaming.MaxNumTexturesToStreamPerFrame"), 0.f);
+	auto* Spread = Default(TEXT("r.Streaming.AmortizeCPUToGPUCopy"), 0.f);
+	if (Copies && Spread)
+	{
+		Copies->Set(6, ECVF_SetByScalability, TravelGpuTag);
+		Spread->Set(1, ECVF_SetByScalability, TravelGpuTag);
+	}
+	UE_LOG(LogDink, Display, TEXT("DINK ENV: travel GPU settings applied (clouds %d, Lumen %d, texture copies %d)"),
+		Clouds ? 1 : 0, Captures ? 1 : 0, Copies && Spread ? 1 : 0);
+}
+
+void UDinkEnvironmentSubsystem::WarmOutdoorView(const FVector& Exit)
+{
+	// The first room never draws the outdoor materials. Give the renderer
+	// one small view at the actual exit during startup, without moving the
+	// pawn, changing the main view or waiting for a GPU readback.
+	if (TravelGpuTag.IsNone() || !Holder || !GetWorld()->Scene || !FApp::CanEverRender()) return;
+	auto* View = NewObject<USceneCaptureComponent2D>(Holder, NAME_None, RF_Transient);
+	View->bCaptureEveryFrame = false;
+	View->bCaptureOnMovement = false;
+	View->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+	View->FOVAngle = 100.f;
+	View->SetWorldLocationAndRotation(Exit + FVector(0., 0., 350.), FRotator(-18., 90., 0.));
+	auto* Target = NewObject<UTextureRenderTarget2D>(View, NAME_None, RF_Transient);
+	Target->RenderTargetFormat = RTF_RGBA8;
+	Target->InitAutoFormat(384, 216);
+	View->TextureTarget = Target;
+	View->RegisterComponent();
+	View->CaptureSceneDeferred();
+	StartupView = View;
+	UE_LOG(LogDink, Display, TEXT("DINK ENV: queued one outdoor view at the starting door"));
 }

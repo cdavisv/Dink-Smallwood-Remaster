@@ -3,6 +3,7 @@
 #include <array>
 #include <cmath>
 #include <optional>
+#include <limits>
 #include <vector>
 
 namespace DinkFamilyFit
@@ -70,8 +71,32 @@ inline std::optional<std::vector<Cell>> RasterizeCellCentres(const Map& M,const 
     std::vector<Cell> Cells;
     // Exact explicit convention: sample pixel centres in world space. This is
     // logical raster approximation, NEVER a replacement for actual mesh physics.
-    for(int Y=0;Y<400;++Y)for(int X=0;X<600;++X)
-        if(Inside(Hull,ToWorld(M,X+.5,Y+.5)))Cells.push_back({X,Y});
+    // At fixed Y the bilinear map is a line. If both ends lie strictly outside
+    // the same hull edge, every centre on that row fails the same half-plane test.
+    // Keep ambiguous rows, with headroom for roundoff at distant world origins.
+    double Span = 1.;
+    for (Point P : {M.NW, M.NE, M.SW, M.SE})
+        Span = std::max({Span, std::abs(P.X), std::abs(P.Y)});
+    for (Point P : Hull)
+        Span = std::max({Span, std::abs(P.X), std::abs(P.Y)});
+    const double Margin = 1.e-7 + 128. * std::numeric_limits<double>::epsilon() * Span * Span;
+    for (int Y = 0; Y < 400; ++Y)
+    {
+        const Point Left = ToWorld(M, .5, Y + .5), Right = ToWorld(M, 599.5, Y + .5);
+        bool Outside = false;
+        for (unsigned I = 0; I < Hull.size(); ++I)
+        {
+            const Point A = Hull[I], B = Hull[(I + 1) % Hull.size()];
+            if (Cross(A, B, Left) < -Margin && Cross(A, B, Right) < -Margin)
+            {
+                Outside = true;
+                break;
+            }
+        }
+        if (Outside) continue;
+        for (int X = 0; X < 600; ++X)
+            if (Inside(Hull, ToWorld(M, X + .5, Y + .5))) Cells.push_back({X, Y});
+    }
     if(Cells.empty())return std::nullopt;
     return Cells;
 }

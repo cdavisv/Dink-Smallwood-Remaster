@@ -184,8 +184,9 @@ private:
 	void UpdateParticles(float DeltaTime);
 	void PushPool(UInstancedStaticMeshComponent* Pool, const TArray<FTransform>& T, const TArray<float>& D, bool& bParked);
 	void UpdateLights(float DeltaTime);
-	void GatherChimneys();
-	void GatherPlacedFires();
+	void RefreshNearby(int32 Screen, const class APawn* Player);
+	void GatherChimneys(TConstArrayView<AActor*> Nearby);
+	void GatherPlacedFires(TConstArrayView<AActor*> Nearby);
 	struct FPlacedFire { uint64 Key = 0; FVector Base = FVector::ZeroVector; float Height = 100.f; float Scale = 1.f; TWeakObjectPtr<AActor> Actor; };
 	TArray<FPlacedFire> PlacedFires;
 	TMap<int32, FVector2f> FireSeqs;          // sequence -> (height cm, scale)

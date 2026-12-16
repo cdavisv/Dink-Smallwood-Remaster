@@ -61,6 +61,27 @@ int main(){
  assert(Runtime->Get(30,10)==113&&Contains(Physics.Raster,30,10,113)); // preserve unrelated stale owner
  assert(Runtime->RedrawFitted({},BS,Physics,{B},{113}));
  assert(Runtime->Get(20,10)==113&&Physics.Shapes==0&&!Contains(Physics.Raster,30,10,113));
+ // Mixed codes and overlapping fits for the same code. Reverse the
+ // cell ranges and leave residual pixels on both sides and in the next row.
+ FittedOwner C{113,125,GeometryA,{9*600+10,10*600+11,10*600+15,11*600+22}};
+ FittedOwner D{199,126,GeometryB,{10*600+14,11*600+11}};
+ const std::vector<OwnedRect> Input{{{8,9,22,12},113},{{8,9,22,12},199},{{3,12,9,14},2}};
+ const std::vector<FittedOwner> Contributors{B,C,A,D};
+ auto Reduced=FittedRasterRects(Input,Contributors,{});
+ assert(Reduced);
+ for (const auto& R : Input)
+     for(int Y=R.Bounds.Top;Y<R.Bounds.Bottom;++Y)
+         for(int X=R.Bounds.Left;X<R.Bounds.Right;++X)
+         {
+             bool Expected=true;
+             for(const auto& F:Contributors)
+                 if(F.Code==R.Code && std::binary_search(F.Cells.begin(),F.Cells.end(),Y*600+X)) Expected=false;
+             assert(Contains(*Reduced,X,Y,R.Code)==Expected);
+         }
+ auto Bad=C; Bad.Cells={-1}; assert(!FittedRasterRects(Input,{Bad},{}));
+ Bad.Cells={240000}; assert(!FittedRasterRects(Input,{Bad},{}));
+ Bad.Cells={5,4}; assert(!FittedRasterRects(Input,{Bad},{}));
+ assert(!FittedRasterRects(Input,Contributors,{200}));
  auto Invalid=B;Invalid.Cells.push_back(Invalid.Cells.front());
  assert(!Runtime->RedrawFitted({},BS,Physics,{Invalid},{}));
  Before=Runtime->Pixels();assert(!Runtime->RedrawFitted({240000},BS,Physics,{B},{}));assert(Runtime->Pixels()==Before);

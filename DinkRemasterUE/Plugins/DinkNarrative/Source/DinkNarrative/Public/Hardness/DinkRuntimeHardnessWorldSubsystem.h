@@ -14,11 +14,19 @@ public:
     bool RequiresScreenCapability(int32 Screen) const;
     bool IsAuthoredCollisionScreen(int32 Screen) const;
     TSharedPtr<DinkHardness::PhysicsOwner> AcquireOrRearm(int32 Screen, int32 Vision, FString& Error);
+    /** Prime independent, single-use implicit meshes from an already cooked fit asset. */
+    void PrimeCookedCopies(class UBodySetup& Source, int32 Count);
+#if WITH_DEV_AUTOMATION_TESTS
+    bool FinishCookedCopiesForTest(UBodySetup& Source);
+#endif
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
     virtual void Deinitialize() override;
 protected:
     virtual bool DoesSupportWorldType(EWorldType::Type WorldType) const override;
 private:
+    friend class UDinkHardnessPrismComponent;
+    void PreloadCollision();
+    TMap<TWeakObjectPtr<UBodySetup>, TSharedPtr<struct FDinkCookedCopyPool>> CookedCopies;
     struct FEntry;
     TMap<int32,TSharedPtr<FEntry>> Owners;
     /** Screen hosts by screen number. GetHard asks RequiresScreenCapability for every pixel it reads, so the hosts are

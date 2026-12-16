@@ -41,7 +41,7 @@ static TAutoConsoleVariable<int32> CVarDinkLandforms(TEXT("dink.Landforms"), 1,
 static TAutoConsoleVariable<int32> CVarDinkFieldSurface(TEXT("dink.FieldSurface"), 1,
 	TEXT("Use the shared terrain and shoreline on the Stonebrook stream and pond instead of the fitted tiles. Read on build."));
 static TAutoConsoleVariable<float> CVarDinkLandformsRadius(TEXT("dink.LandformsRadius"), 16000.f,
-	TEXT("Landforms: the ground of screens within this many cm of the camera is drawn (beyond it the flat sheet stays)."));
+	TEXT("Ground draw radius in cm when dink.PreloadScenery=0."));
 
 const FName DinkLandforms::Tag(TEXT("DinkLandforms"));
 const FName DinkLandforms::LiftedTag(TEXT("DinkLandformsLifted"));
@@ -475,6 +475,19 @@ void UDinkLandformsSubsystem::LoadData()
 			UE_LOG(LogDink, Display, TEXT("DINK LANDFORMS: %d openings in the ground (%d rows on screens without landforms skipped)"), Data.NumHoles(), SkippedRows);
 		}
 	}
+	SurfaceIndex.Build(Data);
+	bLoaded = true;
+	bActive = true;
+	UE_LOG(LogDink, Display, TEXT("DINK LANDFORMS: %d screens with height (%d x %d grid at %d px)"), Data.Screens.Num(), Data.GridW, Data.GridH, Data.GridPx);
+}
+
+int32 UDinkLandformsSubsystem::ScreenAt(const FVector2D& WorldXY, double& OutMapX, double& OutMapY) const
+{
+	return SurfaceIndex.ScreenAt(Data, WorldXY, OutMapX, OutMapY);
+}
+
+void FDinkLandformsIndex::Build(const FDinkLandformsData& Data)
+{
 	Cells.Reset();
 	for (const TPair<int32, FDinkLandformsScreen>& Pair : Data.Screens)
 	{
@@ -483,12 +496,9 @@ void UDinkLandformsSubsystem::LoadData()
 			for (int32 Y = FMath::FloorToInt32(B.Min.Y / CellCm); Y <= FMath::FloorToInt32(B.Max.Y / CellCm); ++Y)
 				Cells.FindOrAdd(FIntPoint(X, Y)).Add(Pair.Key);
 	}
-	bLoaded = true;
-	bActive = true;
-	UE_LOG(LogDink, Display, TEXT("DINK LANDFORMS: %d screens with height (%d x %d grid at %d px)"), Data.Screens.Num(), Data.GridW, Data.GridH, Data.GridPx);
 }
 
-int32 UDinkLandformsSubsystem::ScreenAt(const FVector2D& WorldXY, double& OutMapX, double& OutMapY) const
+int32 FDinkLandformsIndex::ScreenAt(const FDinkLandformsData& Data, const FVector2D& WorldXY, double& OutMapX, double& OutMapY) const
 {
 	const TArray<int32>* Candidates = Cells.Find(FIntPoint(FMath::FloorToInt32(WorldXY.X / CellCm), FMath::FloorToInt32(WorldXY.Y / CellCm)));
 	if (!Candidates) return 0;
@@ -525,14 +535,7 @@ void UDinkLandformsSubsystem::SetDataForTest(FDinkLandformsData&& InData, bool b
 {
 	if (bActive) SetActive(false);
 	Data = MoveTemp(InData);
-	Cells.Reset();
-	for (const TPair<int32, FDinkLandformsScreen>& Pair : Data.Screens)
-	{
-		const FBox2D& B = Pair.Value.BoundsCm;
-		for (int32 X = FMath::FloorToInt32(B.Min.X / CellCm); X <= FMath::FloorToInt32(B.Max.X / CellCm); ++X)
-			for (int32 Y = FMath::FloorToInt32(B.Min.Y / CellCm); Y <= FMath::FloorToInt32(B.Max.Y / CellCm); ++Y)
-				Cells.FindOrAdd(FIntPoint(X, Y)).Add(Pair.Key);
-	}
+	SurfaceIndex.Build(Data);
 	bLoaded = Data.Screens.Num() > 0;
 	if (bActivate && bLoaded) SetActive(true);
 }
@@ -980,9 +983,20 @@ void UDinkLandformsSubsystem::FreeScreen(int32 Screen)
 	}
 }
 
-void UDinkLandformsSubsystem::EnsureAround(const FVector& WorldLocation)
+void UDinkLandformsSubsystem::PreloadSurfaces()
 {
 	if (!bActive) return;
+	// Only the current map's greyboxes. The atlas also covers screens outside a regional import.
+	for (const auto& Pair : GreyboxByScreen)
+		if (Data.Screens.Contains(Pair.Key)) BuildScreen(Pair.Key, true);
+	SyncGroundMaterials();
+	bResident = true;
+	UE_LOG(LogDink, Display, TEXT("DINK LANDFORMS: %d resident ground meshes, %d kept original surfaces"), Built.Num(), Skipped.Num());
+}
+
+void UDinkLandformsSubsystem::EnsureAround(const FVector& WorldLocation)
+{
+	if (!bActive || bResident) return;
 	double X = 0.0, Y = 0.0;
 	const FVector2D At(WorldLocation);
 	// the screen under the point and its eight neighbours (in world space: probe a ring a little wider than a screen)
@@ -1014,6 +1028,7 @@ void UDinkLandformsSubsystem::SetActive(bool bOn)
 	{
 		bActive = true;
 		SnapPlacedActors(true);
+		if (bResident) PreloadSurfaces();
 	}
 	UE_LOG(LogDink, Display, TEXT("DINK LANDFORMS: %s"), bActive ? TEXT("on") : TEXT("off"));
 }
@@ -1024,7 +1039,7 @@ void UDinkLandformsSubsystem::Tick(float DeltaTime)
 	if (!World || !bLoaded) return;
 	const bool bWant = CVarDinkLandforms.GetValueOnGameThread() != 0;
 	if (bWant != bActive) SetActive(bWant);
-	if (!bActive) return;
+	if (!bActive || bResident) return;
 	APlayerController* PC = World->GetFirstPlayerController();
 	APawn* Pawn = PC ? PC->GetPawn() : nullptr;
 	FVector Camera = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
@@ -1045,15 +1060,7 @@ void UDinkLandformsSubsystem::Tick(float DeltaTime)
 	}
 	Want.Sort([](const TPair<double, int32>& A, const TPair<double, int32>& B) { return A.Key < B.Key; });
 	for (int32 K = 0; K < Want.Num() && K < 3; ++K) BuildScreen(Want[K].Value, false);
-	// the ground keeps the flat sheet's current materials (the environment tints the meadow once per world, maybe after we built)
-	for (const TPair<int32, FBuilt>& Pair : Built)
-	{
-		UProceduralMeshComponent* Mesh = Pair.Value.Mesh.Get();
-		const ADinkGreyboxScreen* G = Pair.Value.Greybox.Get();
-		if (!Mesh || !G || !G->Visual) continue;
-		UMaterialInterface* Ground = G->Visual->GetMaterial(FMath::Max(0, G->Visual->GetMaterialIndex(TEXT("Ground"))));
-		if (Ground && Mesh->GetMaterial(0) != Ground) Mesh->SetMaterial(0, Ground);
-	}
+	SyncGroundMaterials();
 	// free what is far behind
 	TArray<int32> Far;
 	for (const TPair<int32, FBuilt>& Pair : Built)
@@ -1064,6 +1071,19 @@ void UDinkLandformsSubsystem::Tick(float DeltaTime)
 			Far.Add(Pair.Key);
 	}
 	for (const int32 S : Far) FreeScreen(S);
+}
+
+void UDinkLandformsSubsystem::SyncGroundMaterials()
+{
+	// A warp can have built the starting screen before the meadow tint was applied.
+	for (const TPair<int32, FBuilt>& Pair : Built)
+	{
+		UProceduralMeshComponent* Mesh = Pair.Value.Mesh.Get();
+		const ADinkGreyboxScreen* G = Pair.Value.Greybox.Get();
+		if (!Mesh || !G || !G->Visual) continue;
+		UMaterialInterface* Ground = G->Visual->GetMaterial(FMath::Max(0, G->Visual->GetMaterialIndex(TEXT("Ground"))));
+		if (Ground && Mesh->GetMaterial(0) != Ground) Mesh->SetMaterial(0, Ground);
+	}
 }
 
 FString UDinkLandformsSubsystem::Audit(int32 MaxRows) const

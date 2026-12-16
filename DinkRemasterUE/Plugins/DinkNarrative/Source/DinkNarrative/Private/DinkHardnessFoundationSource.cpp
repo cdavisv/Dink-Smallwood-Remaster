@@ -74,9 +74,28 @@ bool FDinkHardnessFoundationSource::Load(const FString& File,int32 ExpectedScree
 bool FDinkHardnessFoundationSource::VerifyGameplayInputs(FString& Error) const
 {
     DINK_PERF_SCOPE(Dink_Hard_VerifyInputs);
-    for(const auto& Pair:GameplaySha1) {TArray<uint8> B;
-        if(!FFileHelper::LoadFileToArray(B,*FDinkGameplayData::GetDataPath(*Pair.Key))||Hash(B)!=Pair.Value)
-        {Error=TEXT("foundation and gameplay source snapshot differ: ")+Pair.Key;return false;}}
+    // Every foundation binds the same large tables. Compare all current bytes
+    // against a previously verified digest, never a timestamp or a path alone.
+    struct FVerifiedTable { TArray<uint8> Bytes; FString Digest; };
+    static FVerifiedTable Frames, Placements;
+    for (const auto& Pair : GameplaySha1)
+    {
+        TArray<uint8> Bytes;
+        const bool bRead = FFileHelper::LoadFileToArray(Bytes, *FDinkGameplayData::GetDataPath(*Pair.Key));
+        FVerifiedTable* Table = nullptr;
+        if (bRead && Bytes.Num() <= 1024 * 1024 && IsInGameThread() && DinkPerf::FixesEnabled())
+        {
+            if (Pair.Key == TEXT("frames.csv")) Table = &Frames;
+            if (Pair.Key == TEXT("placements.csv")) Table = &Placements;
+        }
+        if (Table && Table->Digest == Pair.Value && Table->Bytes == Bytes) continue;
+        if (!bRead || Hash(Bytes) != Pair.Value)
+        {
+            Error = TEXT("foundation and gameplay source snapshot differ: ") + Pair.Key;
+            return false;
+        }
+        if (Table) *Table = {MoveTemp(Bytes), Pair.Value};
+    }
     Error.Reset();return true;
 }
 
@@ -97,7 +116,7 @@ bool FDinkHardnessFoundationSource::VerifyInstances(ADinkScreenVolume& Volume,AD
         if(!C->GetStaticMesh()||C->GetStaticMesh()->GetPathName()!=MeshPath||!C->GetStaticMesh()->GetBodySetup()||
             C->GetStaticMesh()->GetBodySetup()->CollisionTraceFlag!=CTF_UseComplexAsSimple||C->GetStaticMesh()->GetBodySetup()->bDoubleSidedGeometry||!C->IsRegistered()||!C->IsPhysicsStateCreated()||
             !C->GetComponentTransform().Equals(FTransform(Pivot),0)||!C->GetBodyInstance()||!C->GetBodyInstance()->IsValidBodyInstance()||C->GetBodyInstance()->bSimulatePhysics)return false;
-        TArray<FString> Expected;
+        TArray<DinkFoundationLiveGeometry::FTriangleKey> Expected;
         if(Floor){FVector3f P[4]={At(0,0,0),At(600,0,0),At(600,400,0),At(0,400,0)};
             if(FVector3f::CrossProduct(P[1]-P[0],P[3]-P[0]).Z<0)Swap(P[1],P[3]);
             Expected.Add(DinkFoundationLiveGeometry::TriangleSignature(P[2],P[0],P[1]));Expected.Add(DinkFoundationLiveGeometry::TriangleSignature(P[3],P[0],P[2]));}
@@ -105,7 +124,7 @@ bool FDinkHardnessFoundationSource::VerifyInstances(ADinkScreenVolume& Volume,AD
             for(int32 I=0;I<4;++I){P[I]={B[I].X,B[I].Y,B[I].Z};P[I+4]={B[I].X,B[I].Y,B[I].Z+HeightCm};}
             const auto Shell=DinkHardness::OpenPrismShell(P);if(!Shell)return false;
             for(const auto& T:*Shell)Expected.Add(DinkFoundationLiveGeometry::TriangleSignature(FVector3f(T[0].X,T[0].Y,T[0].Z),FVector3f(T[1].X,T[1].Y,T[1].Z),FVector3f(T[2].X,T[2].Y,T[2].Z)));}
-        TArray<FString> Actual;
+        TArray<DinkFoundationLiveGeometry::FTriangleKey> Actual;
         FString ReadError;
         const FTransform& ExpectedBodyPose = C->GetComponentTransform();
         if (!DinkFoundationLiveGeometry::ReadTriangleSignatures(*C->GetBodyInstance(), &ExpectedBodyPose, Actual, ReadError))

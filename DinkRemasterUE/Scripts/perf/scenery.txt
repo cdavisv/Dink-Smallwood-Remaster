@@ -1,0 +1,57 @@
+# Run with Scripts/perf/run_bench.sh on a full world. No screenshots in timed segments.
+# Check the result with python3 -I Scripts/perf/check_scenery.py --path-ahead <output-dir>.
+# Keep scripts enabled to exercise the real screen-entry and collision costs.
+# Walk through the house door, then cross two Stonebrook edges and the north forest edge.
+t.MaxFPS 60
+r.VSync 0
+dink.ScreenInfo 0
+wait 10
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+segment house
+goto 1 312 316
+dink.View 90 -15
+wait 3
+segment exit
+walk 312 455 5
+wait 1
+dink.Player
+segment village
+goto 439 540 158
+dink.View 0 -13
+wait 1
+segment village_walk
+walk 680 158 5
+wait 1
+dink.Player
+segment east
+goto 407 540 206
+dink.View 0 -13
+wait 1
+segment east_walk
+walk 680 206 5
+wait 1
+dink.Player
+segment forest
+goto 312 301 60
+dink.View -90 -13
+wait 1
+segment forest_walk
+walk 301 -80 5
+wait 1
+dink.Player
+segment stream
+goto 471 152 162
+dink.View 33 -10
+# Stay through the 4 to 10 second idle timer to expose late creature animation loads.
+wait 11
+segment return
+goto 439 540 158
+dink.View 0 -13
+wait 2
+end
+quit

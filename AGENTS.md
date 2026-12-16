@@ -6,6 +6,10 @@ Project operating instructions for AI assistants working in this repository.
 
 The owner chose this GitHub repository for the Unreal remaster on7Nov2026. `DinkRemasterUE/` contains the UE5.8.4 project, source art/audio and imported assets in Git LFS; read its AGENTS.md before changes. The original engine remains at the repository root and is not replaced. Unreal extraction defaults discover this parent repo; standalone sibling layouts also work. Never commit Engine, generated worlds, builds, caches or local credentials.
 
+## Unreal movement and scenery (15 December 2026)
+
+Run the four packaged routes from the Unreal project. Use `python3 -I Scripts/perf/check_scenery.py --path-ahead <output-dir>` for the house, village and forest. Add `--dense` for repeated nine-prop riverbank crossings, `--first-visit` for cuts into uncached areas followed immediately by walking, or `--teleport` for quick returns. Keep scripts enabled. The tests check that details load beyond the previous 182 m prediction, that the draw radius fills before walking and that crossings avoid synchronous package loads. The maximum request extends to 214 m at speed. Include the optional `--max-frame-ms 50` to enforce a per-frame ceiling on a controlled run. A missed ceiling must be reported separately from readiness. For GPU pass averages use the final Unreal CSV header and include earlier data rows with fewer columns. Record GPU percentiles separately from frame times and check the sky on the first outdoor frame after a room. Include cold landings when reporting frame times and use `DINK_CPUS=0-3` for the four-core comparison. See the [travel measurements](DinkRemasterUE/Docs/Verification/Scenery_15Dec2026/README.md) and `DinkRemasterUE/AGENTS.md` for the preload settings, test filters and screen numbers.
+
 ## Hero motion (13 December 2026)
 
 The [hero motion review](DinkRemasterUE/Docs/Verification/HeroMotion_13Dec2026/README.md) covers the level-one pose, wrist clearance, jump timing, landing choices and the new blink. Run `Scripts/test.sh Dink.Animation.Hero.BearingAndRecovery` after rebuilding the editor and importing Dink.
