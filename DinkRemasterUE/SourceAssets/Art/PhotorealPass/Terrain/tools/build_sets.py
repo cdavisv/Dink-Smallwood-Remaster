@@ -167,8 +167,26 @@ if __name__ == '__main__':
     import build_sets2  # noqa: more recipes register themselves
     import build_sets3  # noqa: round 2, replaces earlier recipes of the same name
     import build_sets4  # noqa: lake ice (30 Nov 2026)
-    want = sys.argv[1:] or list(R)
+    partial = '--refresh' in sys.argv
+    want = [a for a in sys.argv[1:] if a != '--refresh'] or list(R)
     for w in want:
         print('==', w)
         R[w]()
-    write_manifest()
+    if partial:
+        path = os.path.join(TERRAIN,'manifest.json')
+        with open(path) as f:
+            existing = json.load(f)
+        for i,row in enumerate(existing['sets']):
+            if row['name'] in want:
+                with open(os.path.join(TERRAIN,row['name'],'set.json')) as f:
+                    existing['sets'][i] = json.load(f)
+        known = {row['name'] for row in existing['sets']}
+        for name in want:
+            if name not in known:
+                with open(os.path.join(TERRAIN,name,'set.json')) as f:
+                    existing['sets'].append(json.load(f))
+                known.add(name)
+        with open(path,'w') as f:
+            json.dump(existing,f,indent=1)
+    else:
+        write_manifest()

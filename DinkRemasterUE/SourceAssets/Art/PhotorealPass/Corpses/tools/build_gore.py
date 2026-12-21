@@ -729,7 +729,7 @@ def boundary_centre(ob):
     return np.array(pts).mean(0) if pts else None
 
 
-def person2(name, prev=False):
+def person2(name, prev=False, refit=None):
     v = PEOPLE[name]; asset = 'SM_%s_PR' % name; outdir = os.path.join(CORP, name); foot_m = FOOT[name]
     arm, d = open_src(v['rig'][:2], v['rig'][2] + '.blend'); relink([d] + [os.path.join(L.PP, 'Characters', b, 'Textures') for b in CHAR_TEX]); src = bpy.data.objects[v['rig'][2] + '_LOD0']
     if v.get('drop_tool'):                           # a long tool skinned to a hand (the peasant's scythe) would stand in the air: his sickle is laid beside him instead
@@ -872,6 +872,11 @@ def person2(name, prev=False):
         for o in lo_x:
             o.hide_render = True
         preview(hi, name, [dict(az=0, el=52, fill=1.0, lens=60), dict(az=-35, el=24, fill=1.6, lens=70), dict(az=150, el=30, fill=1.6, lens=70)]); return
+    if refit:
+        source = L.dup(body,asset+'_source')
+        source.hide_render = False
+        parts_lo = [source]+[L.dup(part,part.name+'_copy') for part in parts]+lo_x
+        return refit(name,L.join(parts_lo,asset+'_source'),hi)
     lo_parts = [L.dup(p_, p_.name + '_lo') for p_ in parts]; lo = body_lo(body, lo_parts + lo_x, asset + '_lo', big=('Hair', 'Eyes'))
     allp = np.vstack([L.co(body)] + [L.co(p_) for p_ in parts]); xp = np.vstack([L.co(p_)[::7, :2] for p_ in parts] + ([extra_pts] if extra_pts is not None else [])) if (parts or extra_pts is not None) else None
     sheet, size = person_pool(allp, c, v['seed'], pool=1.0, extra_pts=xp, fit_m=foot_m, sprite=v.get('spr'), colours=v.get('pool_rgb'), under=v.get('pool_under', False), stamp_fill=v.get('pool_fill', 0)); cfiles = write_sheet(sheet, outdir, name + '_Pool'); card = sheet_card(name + '_Pool', size, cfiles)

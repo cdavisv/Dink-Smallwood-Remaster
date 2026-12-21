@@ -3,64 +3,44 @@
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 5,
+  "errors": 1,
   "warnings": 23
  },
  "findings": [
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 34987 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 34905 triangles, target for character_humanoid is 20000 (hard max 35000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12435 non-manifold edges (12412 open boundary, 23 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
-  ],
-  [
-   "error",
-   "NORMALS_INCONSISTENT",
-   "5 edges join faces with opposite winding (flipped faces)"
+   "12393 non-manifold edges (12393 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12200 non-manifold edges (12177 open boundary, 23 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
-  ],
-  [
-   "error",
-   "NORMALS_INCONSISTENT",
-   "5 edges join faces with opposite winding (flipped faces)"
+   "12084 non-manifold edges (12084 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "10004 non-manifold edges (9981 open boundary, 23 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
-  ],
-  [
-   "error",
-   "NORMALS_INCONSISTENT",
-   "5 edges join faces with opposite winding (flipped faces)"
+   "6510 non-manifold edges (6510 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "5323 non-manifold edges (5300 open boundary, 23 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
-  ],
-  [
-   "error",
-   "NORMALS_INCONSISTENT",
-   "5 edges join faces with opposite winding (flipped faces)"
+   "3244 non-manifold edges (3244 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (4.1 % of UV area, 5640 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (4.0 % of UV area, 5584 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "2903 triangles are collapsed in UV space"
+   "1821 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -156,47 +136,47 @@
  "normals": [
   {
    "mesh": "SK_Milder_Photoreal_LOD0",
-   "flat_faces_for_cancelled_normals": 6
+   "flat_faces_for_cancelled_normals": 0
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD1",
-   "flat_faces_for_cancelled_normals": 18
+   "flat_faces_for_cancelled_normals": 0
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 18
+   "flat_faces_for_cancelled_normals": 9
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 20
+   "flat_faces_for_cancelled_normals": 9
   }
  ],
  "lods": [
   {
    "mesh": "SK_Milder_Photoreal_LOD0",
-   "triangles": 34987,
-   "vertices": 25091,
+   "triangles": 34905,
+   "vertices": 25081,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD1",
-   "triangles": 19242,
-   "vertices": 17103,
+   "triangles": 19642,
+   "vertices": 17297,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD2",
-   "triangles": 10926,
-   "vertices": 11667,
+   "triangles": 11484,
+   "vertices": 9593,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD3",
-   "triangles": 5699,
-   "vertices": 6089,
+   "triangles": 8446,
+   "vertices": 6045,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -295,7 +275,7 @@
  "bone_count": 89,
  "dimensions_m": [
   1.1510167121887207,
-  0.5182482004165649,
+  0.5159661769866943,
   1.8523708581924438
  ],
  "materials": [
@@ -307,10 +287,10 @@
  ],
  "uv_per_slot": {
   "MI_Milder_PR_Skin": {
-   "uv_area": 0.3866,
-   "texels_used_1k": 356359,
-   "texels_overlapping_1k": 1809,
-   "overlap_fraction": 0.0051,
+   "uv_area": 0.3847,
+   "texels_used_1k": 356356,
+   "texels_overlapping_1k": 0,
+   "overlap_fraction": 0.0,
    "outside_0_1": 0
   },
   "MI_Milder_PR_Eyes": {
@@ -328,17 +308,17 @@
    "outside_0_1": 0
   },
   "MI_Milder_PR_Outfit": {
-   "uv_area": 0.3548,
-   "texels_used_1k": 324335,
-   "texels_overlapping_1k": 2575,
-   "overlap_fraction": 0.0079,
+   "uv_area": 0.2406,
+   "texels_used_1k": 222678,
+   "texels_overlapping_1k": 0,
+   "overlap_fraction": 0.0,
    "outside_0_1": 0
   },
   "MI_Milder_PR_Gear": {
-   "uv_area": 0.8224,
-   "texels_used_1k": 759658,
-   "texels_overlapping_1k": 1801,
-   "overlap_fraction": 0.0024,
+   "uv_area": 0.7894,
+   "texels_used_1k": 727351,
+   "texels_overlapping_1k": 1798,
+   "overlap_fraction": 0.0025,
    "outside_0_1": 0
   }
  }

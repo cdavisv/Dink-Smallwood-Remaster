@@ -170,29 +170,20 @@
   "as SM_Veg_HangingVines_01"
  ],
  "_meadow": [
-  "alpha cards carrying modelled blades (rendered atlas), not blade geometry: under about 1 m, blades in one card are coplanar and a card's bend line can show as a node across all its blades",
-  "blades are modelled (creased strips, vertex-colour gradient), not scanned; no clover, flowers or other herbs in the atlas",
-  "card normals point up so a carpet lights evenly: no per-blade specular glint",
-  "thin blades (2-6 mm = 2.5-8 texels) depend on alpha-coverage-preserving mips; untested in Unreal",
-  "new material MI_Veg_MeadowGrass has to be created engine-side; wind colours untested in Unreal"
+  "Blades share a bend within each masked strip, visible at extreme close range.",
+  "Upward normals soften individual highlights. Fine blade coverage at distance depends on the atlas alpha mips."
  ],
- "SM_Veg_GrassPatch_Tall_01": [
-  "bounds are about 1.2-1.4 m because leaning cards overhang the 0.64 m root square"
- ],
- "SM_Veg_GrassPatch_Tall_02": [
-  "as Tall_01; shorter, more drooping"
- ],
- "SM_Veg_GrassPatch_Tall_03": [
-  "as Tall_01; more flowering stems"
- ],
+ "SM_Veg_GrassPatch_Tall_01": [],
+ "SM_Veg_GrassPatch_Tall_02": [],
+ "SM_Veg_GrassPatch_Tall_03": [],
  "SM_Veg_GrassPatch_Dry_01": [
-  "as Tall_01; dry tiles still contain about 10 % green blades",
+  "Some green blades remain among the straw.",
   "kinked dead blades are angular at the break"
  ],
  "SM_Veg_GrassPatch_Short_01": [
-  "single-quad cards 8-14 cm tall: from straight above the turf is mostly the terrain texture showing through"
+  "Grazed turf lets the ground texture show through at steep camera angles."
  ],
  "SM_Veg_GrassPatch_Short_02": [
-  "as Short_01, with dry blades"
+  "Grazed turf includes dry blades and shows the ground texture at steep angles."
  ]
 }

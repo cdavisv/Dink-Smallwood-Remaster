@@ -1,0 +1,275 @@
+{
+ "schema": "dink-structures/1",
+ "modules": [
+  {
+   "name": "SM_WindemereBridge_Span_PR",
+   "fbx": "SM_WindemereBridge_Span_PR.fbx",
+   "source_blend": "Bridge.blend",
+   "materials": [
+    "MI_Struct_OakWeathered",
+    "MI_Struct_OakDark",
+    "MI_Struct_Rope"
+   ],
+   "dimensions_m": [
+    11.9112,
+    6.1947,
+    3.29
+   ],
+   "families": [
+    "bridge_wood_deck"
+   ],
+   "deck_cm": [
+    1190.0,
+    303.0,
+    2.0,
+    50.0,
+    600.0
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Centre of shore edge, pointing out over the river along X.",
+   "class": "kit_piece",
+   "lod0_triangles": 9512,
+   "lod1_triangles": 3344,
+   "lod2_triangles": 1896
+  },
+  {
+   "name": "SM_WindemereBridge_North_PR",
+   "fbx": "SM_WindemereBridge_North_PR.fbx",
+   "source_blend": "Bridge.blend",
+   "materials": [
+    "MI_Struct_OakWeathered",
+    "MI_Struct_OakDark",
+    "MI_Struct_Rope",
+    "MI_Charred_Shoring"
+   ],
+   "dimensions_m": [
+    7.6792,
+    6.1947,
+    3.1697
+   ],
+   "families": [
+    "bridge_wood_deck"
+   ],
+   "deck_cm": [
+    698.0,
+    303.0,
+    2.0,
+    50.0,
+    600.0
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Centre of shore edge, pointing out over the river along X.",
+   "class": "kit_piece",
+   "lod0_triangles": 6296,
+   "lod1_triangles": 2356,
+   "lod2_triangles": 1340
+  },
+  {
+   "name": "SM_WindemereBridge_South_PR",
+   "fbx": "SM_WindemereBridge_South_PR.fbx",
+   "source_blend": "Bridge.blend",
+   "materials": [
+    "MI_Struct_OakWeathered",
+    "MI_Struct_OakDark",
+    "MI_Struct_Rope",
+    "MI_Charred_Shoring"
+   ],
+   "dimensions_m": [
+    11.5933,
+    6.1947,
+    3.29
+   ],
+   "families": [
+    "bridge_wood_deck"
+   ],
+   "deck_cm": [
+    1088.0,
+    303.0,
+    2.0,
+    50.0,
+    600.0
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Centre of shore edge, pointing out over the river along X.",
+   "class": "kit_piece",
+   "lod0_triangles": 9384,
+   "lod1_triangles": 3420,
+   "lod2_triangles": 1908
+  }
+ ],
+ "source_blend": "Bridge.blend",
+ "source": "Installed Structures/Misc and SecretPassage materials. See their manifests for source attribution.",
+ "lod_note": "Individual oak planks, piles, bracing, lashings and ropes on a 6 m wide by 7 to 12 m long bridge section.",
+ "integration": {
+  "materials": {
+   "MI_Struct_OakWeathered": {
+    "dirt": [
+     0.22,
+     0.16,
+     0.11
+    ],
+    "dirt_amount": 0.85,
+    "dirt_mode": "multiply",
+    "moss": [
+     0.045,
+     0.058,
+     0.02
+    ],
+    "moss_roughness": 0.95,
+    "pale": [
+     0.46,
+     0.45,
+     0.42
+    ],
+    "pale_amount": 0.55,
+    "macro": 0.22,
+    "tint": [
+     0.8,
+     0.62,
+     0.47
+    ],
+    "alpha_switch": true,
+    "alpha_lead": true,
+    "alpha_soot": false,
+    "glass_tint": [
+     0.035,
+     0.05,
+     0.065
+    ],
+    "tile_size_m": 2.0,
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/OakWeathered/T_Terrain_OakWeathered_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/OakWeathered/T_Terrain_OakWeathered_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/OakWeathered/T_Terrain_OakWeathered_ORM.png",
+     "H": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/OakWeathered/T_Terrain_OakWeathered_H.png",
+     "Macro": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/OakWeathered/T_Terrain_OakWeathered_Macro.png"
+    },
+    "third_party": [
+     "old_planks_02"
+    ],
+    "texture_set": "OakWeathered"
+   },
+   "MI_Struct_OakDark": {
+    "dirt": [
+     0.2,
+     0.14,
+     0.1
+    ],
+    "dirt_amount": 0.85,
+    "dirt_mode": "multiply",
+    "moss": [
+     0.045,
+     0.058,
+     0.02
+    ],
+    "moss_roughness": 0.95,
+    "pale": [
+     0.5,
+     0.47,
+     0.42
+    ],
+    "pale_amount": 0.5,
+    "macro": 0.22,
+    "tint": [
+     0.6,
+     0.36,
+     0.23
+    ],
+    "alpha_switch": true,
+    "alpha_lead": true,
+    "alpha_soot": false,
+    "glass_tint": [
+     0.035,
+     0.05,
+     0.065
+    ],
+    "tile_size_m": 2.0,
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/OakWeathered/T_Terrain_OakWeathered_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/OakWeathered/T_Terrain_OakWeathered_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/OakWeathered/T_Terrain_OakWeathered_ORM.png",
+     "H": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/OakWeathered/T_Terrain_OakWeathered_H.png",
+     "Macro": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/OakWeathered/T_Terrain_OakWeathered_Macro.png"
+    },
+    "third_party": [
+     "old_planks_02"
+    ],
+    "texture_set": "OakWeathered"
+   },
+   "MI_Struct_Rope": {
+    "dirt": [
+     0.5,
+     0.45,
+     0.38
+    ],
+    "dirt_amount": 0.85,
+    "dirt_mode": "multiply",
+    "moss": [
+     0.045,
+     0.058,
+     0.02
+    ],
+    "moss_roughness": 0.95,
+    "pale": [
+     0.7,
+     0.62,
+     0.45
+    ],
+    "pale_amount": 0.4,
+    "macro": 0.22,
+    "tint": [
+     0.9,
+     0.85,
+     0.8
+    ],
+    "alpha_switch": false,
+    "alpha_lead": false,
+    "alpha_soot": false,
+    "tile_size_m": 1.08,
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_ORM.png",
+     "H": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_H.png",
+     "Macro": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_Macro.png"
+    },
+    "third_party": [
+     "thatch_roof_angled"
+    ],
+    "texture_set": "Thatch"
+   },
+   "MI_Charred_Shoring": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_Macro"
+    },
+    "tint": [
+     0.81,
+     0.56,
+     0.36
+    ],
+    "macro": 0.25,
+    "dirt_amount": 1,
+    "dirt": [
+     0.032,
+     0.035,
+     0.044
+    ],
+    "pale": [
+     0.45,
+     0.25,
+     0.105
+    ],
+    "pale_amount": 0.54,
+    "alpha_switch": true,
+    "alpha_lead": false
+   }
+  }
+ }
+}

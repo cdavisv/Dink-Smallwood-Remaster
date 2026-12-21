@@ -1,0 +1,15 @@
+{
+  "assets": {
+    "SM_FeedScatter_Wheat_01": {
+      "content_path": "/Game/Dink/Kits/PigPen/SM_FeedScatter_Wheat_01",
+      "families": [
+        "seed_scatter"
+      ],
+      "example_origins": [
+        "S407_P37",
+        "S407_P59"
+      ],
+      "note": "Feed scattered while the pigs eat."
+    }
+  }
+}

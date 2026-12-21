@@ -875,7 +875,7 @@ def sb_modules(rows):
         fit={'pivot': 'ground centre of the shaft (the mesh goes 3.7 m below it)', 'size': '2.6 x 1.7 x 3.0 m above ground; the sprite card (107 x 136 px) is 2.7 x 3.4 m at 0.025 m/px', 'shaft': 'REAL shaft: lining to -3.7 m with dark water at -3.45 m. The ground under the well needs a hole of 0.52 m radius (ground-chunk cut or landscape visibility mask); where that cannot be done, add SM_Well_ShaftCap_PR at the same pivot, which closes the shaft with an unlit black disc at ground level'})
     m = mk('SM_Well_ShaftCap_PR', 1.1, 0.05, 'prop', ('fieldstone', 'oak', 'rope'), 'well'); m.well = (0.52, 0.86, 0.9, 0.3, -0.69)
     m.tube([[0, 0, 0.0], [0, 0, 0.03]], 0.53, SO, sides=20, tag=TAG_GLASS + 30, smooth=False); m.ucx = [([-0.5, -0.5, 0], [0.5, 0.5, 0.03])]
-    rec(m, [], 'none', 'fallback for SM_Well_Stone_PR where the ground cannot be cut: an unlit black disc, 1.06 m across, at ground level inside the well wall')
+    rec(m, ['well_stone', 'cave_hole_warp'], 'none', 'fallback for SM_Well_Stone_PR where the ground cannot be cut: an unlit black disc, 1.06 m across, at ground level inside the well wall')
     return out
 
 

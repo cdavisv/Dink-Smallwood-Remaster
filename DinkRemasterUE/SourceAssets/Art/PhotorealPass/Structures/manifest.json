@@ -685,7 +685,7 @@
      },
      "MI_Boulder_Field_A_PR": {
       "baked": true,
-      "texture_px": 2048,
+      "texture_px": 1024,
       "files": {
        "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Stonebrook/Textures/T_Boulder_Field_A_PR_BC.png",
        "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Stonebrook/Textures/T_Boulder_Field_A_PR_N.png",
@@ -1522,7 +1522,10 @@
      ],
      "open_edges": 0,
      "collision_hulls": 1,
-     "families": [],
+     "families": [
+      "well_stone",
+      "cave_hole_warp"
+     ],
      "supersedes": "none",
      "dresses": "fallback for SM_Well_Stone_PR where the ground cannot be cut: an unlit black disc, 1.06 m across, at ground level inside the well wall",
      "status": "utility piece",
@@ -1562,10 +1565,10 @@
       "N": "Textures/T_Boulder_Field_A_PR_N.png",
       "ORM": "Textures/T_Boulder_Field_A_PR_ORM.png"
      },
-     "texture_px": 2048,
-     "status": "rebuilt in round 3 as a unique bake; two review rounds",
-     "material_exception": "kit material on shared tiling scan sets with a vertex-colour weathering layer (dirt, moss, bleach, iron/glass switch) that the library materials do not have; not a private bake. Add MI_Town_* / MI_Struct_* to ART_STANDARD.md section 2 when they are imported.",
-     "known_weaknesses": "Unique bake from a 20k-triangle fractured source: bedding ledges are too regular (reads as a stack of beds on every side), split faces are soft-edged after decimation, lichen rosettes are small and sparse from the game camera, the soil skirt is a baked tint (no modelled soil or grass). 1.90 x 1.40 x 1.15 m: about 10 % smaller in plan than the old SM_Boulder_Fieldstone_01 (2.12 x 1.69 x 1.19 m)."
+     "texture_px": 1024,
+     "status": "Weathered rock with broken moss cover and lichen, rebaked on the existing unwrap at the family texture cap.",
+     "material_exception": "The individual normal map records fractures projected from the high-resolution stone. Its matching colour and roughness follow the same UV islands, the direction of rain, sheltered moss and the soil line.",
+     "known_weaknesses": "The silhouette retains the original regular bedding ledges and its baked soil skirt."
     },
     {
      "name": "SM_Boulder_Field_B_PR",
@@ -1607,6 +1610,9 @@
     },
     {
      "name": "SM_Boulder_Field_C_PR",
+     "families": [
+      "cave_hole_warp"
+     ],
      "class": "prop",
      "fbx": "SM_Boulder_Field_C_PR.fbx",
      "materials": [
@@ -4359,7 +4365,7 @@
    },
    "MI_Boulder_Field_A_PR": {
     "baked": true,
-    "texture_px": 2048,
+    "texture_px": 1024,
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Stonebrook/Textures/T_Boulder_Field_A_PR_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Stonebrook/Textures/T_Boulder_Field_A_PR_N.png",

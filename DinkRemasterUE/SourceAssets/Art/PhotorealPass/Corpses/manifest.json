@@ -2,7 +2,7 @@
  "schema": "dink-props/1",
  "root": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses",
  "generated_by": "Corpses/tools/make_kit_manifest.py (do not edit by hand)",
- "summary": "15 static meshes of remains, thrown blood and burn holes. Each FBX holds one object named after the asset (LOD0 only, no collision): a body atlas (opaque, or cut-out where it carries hair) and, on a second slot, the alpha-tested ground card with the pool.",
+ "summary": "15 static meshes of remains, thrown blood and burn holes. The FBX files contain render geometry without collision. Posed bodies use a body atlas and a separate ground sheet at each authored level of detail.",
  "assets": [
   {
    "name": "SM_Burn_Hole_A_PR",
@@ -91,7 +91,7 @@
    "dimensions_m": [
     2.2,
     2.2,
-    0.304
+    0.297
    ],
    "collision_hulls": 0,
    "families": [
@@ -131,7 +131,7 @@
    "dimensions_m": [
     2.3,
     2.3,
-    0.227
+    0.209
    ],
    "collision_hulls": 0,
    "families": [
@@ -151,7 +151,7 @@
    "dimensions_m": [
     2.6,
     2.6,
-    0.385
+    0.378
    ],
    "collision_hulls": 0,
    "families": [
@@ -171,7 +171,7 @@
    "dimensions_m": [
     2.6,
     2.6,
-    0.388
+    0.371
    ],
    "collision_hulls": 0,
    "families": [
@@ -211,7 +211,7 @@
    "dimensions_m": [
     2.4,
     2.4,
-    0.256
+    0.236
    ],
    "collision_hulls": 0,
    "families": [
@@ -230,7 +230,7 @@
    "dimensions_m": [
     3.6,
     3.6,
-    0.489
+    0.482
    ],
    "collision_hulls": 0,
    "families": [
@@ -250,7 +250,7 @@
    "dimensions_m": [
     2.6,
     2.6,
-    0.467
+    0.448
    ],
    "collision_hulls": 0,
    "families": [
@@ -270,7 +270,7 @@
    "dimensions_m": [
     5.2,
     5.2,
-    0.578
+    0.506
    ],
    "collision_hulls": 0,
    "families": [
@@ -534,7 +534,7 @@
    },
    "MI_Dink_Dead_Pool": {
     "baked": true,
-    "kind": "masked",
+    "kind": "soak",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Dink_Dead/T_Dink_Dead_Pool_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Dink_Dead/T_Dink_Dead_Pool_N.png",

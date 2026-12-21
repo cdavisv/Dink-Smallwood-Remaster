@@ -7,8 +7,8 @@
  ],
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Props/_build/bake/SM_Chair_Oak_PR.blend",
  "lod0_triangles": 328,
- "lod1_triangles": 188,
- "lod2_triangles": 80,
+ "lod1_triangles": 248,
+ "lod2_triangles": 208,
  "dimensions_m": [
   0.515,
   0.548,

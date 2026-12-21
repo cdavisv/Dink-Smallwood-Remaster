@@ -12,14 +12,14 @@
  "bounds_min_m": [
   -1.2,
   -1.2,
-  -0.0177
+  -0.01769
  ],
  "bounds_max_m": [
   1.2,
   1.2,
-  0.2504
+  0.25042
  ],
- "lod0_triangles": 51089,
+ "lod0_triangles": 19500,
  "textures": [
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Mother/T_Corpse_Mother_PR_BC.png",
@@ -102,7 +102,7 @@
  ],
  "collision_hulls": 0,
  "material_exception": "unique BC/N/ORM bakes private to this asset (not a row of ART_STANDARD.md section 2): remains are one-off set pieces",
- "pivot": "bbox centre in X/Y, lowest point at z = 0; in Blender +X is screen right and +Y screen up (north) for a yaw_from_sprite row",
+ "pivot": "Original Stonebrook replacement pivot with the underside of the dress below local zero.",
  "families": [
   "corpse_mom",
   "355 people/mom/death-"
@@ -112,7 +112,7 @@
   "MakeHuman CC0 base mesh, skin, eyes and hair (Art/Characters/ThirdParty/MakeHuman), through the source character",
   "park_dirt (render ground)"
  ],
- "known_weaknesses": "The body is the rigged mother of PhotorealPass/Unclaimed posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. Scaled by 0.89 to keep body and pool inside the 1.70 m footprint of the 1997 picture. The pool, the drops and the soaked fringe are a flat alpha-tested card 6 mm above the ground. Static.",
+ "known_weaknesses": "The body is the rigged mother of PhotorealPass/Unclaimed posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. The pool and drops share a flat cutout at local Z = 4 mm. Ground contact depends on the underlying surface. Static.",
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
@@ -134,5 +134,30 @@
  "pool_area_m2": 1.79,
  "sprite_red_area_m2": 0.69,
  "gore_in_mesh": "opened body with flesh rims, ribs and entrails as the picture shows, severed parts with stumps, blood round the wounds; pool card with drops and a soaked fringe (no companion decal)",
- "pool_card_m": 2.4
+ "pool_card_m": 2.4,
+ "lods": [
+  {
+   "lod": 0,
+   "triangles": 19500,
+   "flat_faces_for_cancelled_normals": 5,
+   "tangent_repairs": 14,
+   "body_bounds_change_cm": 0.0
+  },
+  {
+   "lod": 1,
+   "triangles": 9950,
+   "flat_faces_for_cancelled_normals": 4,
+   "tangent_repairs": 4,
+   "body_bounds_change_cm": 0.0
+  },
+  {
+   "lod": 2,
+   "triangles": 5400,
+   "flat_faces_for_cancelled_normals": 6,
+   "tangent_repairs": 2,
+   "body_bounds_change_cm": 0.0
+  }
+ ],
+ "source_triangles": 51089,
+ "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Mother"
 }

@@ -1,0 +1,234 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 1
+dink.Goto 418 201 296
+dink.View -90 -14
+wait 2.8
+dink.Player
+shot <PROJECT>/Saved/Joppa/shop.png
+dink.WalkTo 201 236 5
+wait 6
+dink.Player
+shot <PROJECT>/Saved/Joppa/shopInside.png
+dink.WalkTo 300 370 6
+wait 7
+dink.Player
+shot <PROJECT>/Saved/Joppa/shopReturn.png
+dink.Goto 451 250 164
+dink.View 90 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/gate.jsonl
+shot <PROJECT>/Saved/Joppa/gate.png
+dink.CalAnchor
+dink.CalCam 460 526 156 449 800 154 68
+wait 1.6
+shot <PROJECT>/Saved/Joppa/standard.png
+dink.CalCam -665 601 178 -405 820 145 80
+wait 1.6
+shot <PROJECT>/Saved/Joppa/bracket.png
+dink.CalCam 300 559 197 495 802 11 73
+wait 1.5
+shot <PROJECT>/Saved/Joppa/grate.png
+dink.CalCam off
+dink.WalkTo 250 360 7
+wait 7.35
+dink.Player
+shot <PROJECT>/Saved/Joppa/gateOut.png
+dink.Goto 451 250 371
+dink.View -90 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/inside.jsonl
+shot <PROJECT>/Saved/Joppa/inside.png
+dink.WalkTo 250 145 7
+wait 7.35
+dink.Player
+shot <PROJECT>/Saved/Joppa/insideOut.png
+dink.Goto 451 308 335
+dink.View -155 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/arch.jsonl
+shot <PROJECT>/Saved/Joppa/arch.png
+dink.Goto 417 312 331
+dink.View 90 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/alley.jsonl
+shot <PROJECT>/Saved/Joppa/alley.png
+dink.WalkTo 312 444 7
+wait 7.35
+dink.Player
+shot <PROJECT>/Saved/Joppa/alleyOut.png
+dink.Goto 449 312 73
+dink.View -90 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/return.jsonl
+shot <PROJECT>/Saved/Joppa/return.png
+dink.WalkTo 312 -40 7
+wait 7.35
+dink.Player
+shot <PROJECT>/Saved/Joppa/returnOut.png
+dink.Goto 385 354 129
+dink.View -90 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/cove.jsonl
+shot <PROJECT>/Saved/Joppa/cove.png
+dink.Goto 385 192 152
+dink.View -130 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/west.jsonl
+shot <PROJECT>/Saved/Joppa/west.png
+dink.Goto 385 92 142
+dink.View -54 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/bend.jsonl
+shot <PROJECT>/Saved/Joppa/bend.png
+dink.Goto 386 357 133
+dink.View -90 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/north.jsonl
+shot <PROJECT>/Saved/Joppa/north.png
+dink.CalAnchor
+dink.CalCam -476 -94 115 -1266 -220 53 78
+wait 1.5
+shot <PROJECT>/Saved/Joppa/gutter.png
+dink.CalCam off
+dink.Goto 388 315 156
+dink.View -58 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/turn.jsonl
+shot <PROJECT>/Saved/Joppa/turn.png
+dink.Goto 449 384 160
+dink.View 121 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/sw.jsonl
+shot <PROJECT>/Saved/Joppa/sw.png
+dink.Goto 452 302 168
+dink.View 67 -9
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/se.jsonl
+shot <PROJECT>/Saved/Joppa/se.png
+dink.Goto 385 300 180
+dink.View -93 -12
+wait 1.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/t385.jsonl
+dink.CalAnchor
+dink.CalCam 0 210 4230 0 230 0 94
+wait 1.3
+shot <PROJECT>/Saved/Joppa/t385.png
+dink.CalCam off
+dink.Goto 386 300 180
+dink.View -93 -12
+wait 1.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/t386.jsonl
+dink.CalAnchor
+dink.CalCam 0 210 4230 0 230 0 94
+wait 1.3
+shot <PROJECT>/Saved/Joppa/t386.png
+dink.CalCam off
+dink.Goto 387 300 180
+dink.View -93 -12
+wait 1.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/t387.jsonl
+dink.CalAnchor
+dink.CalCam 0 210 4230 0 230 0 94
+wait 1.3
+shot <PROJECT>/Saved/Joppa/t387.png
+dink.CalCam off
+dink.Goto 388 300 180
+dink.View -93 -12
+wait 1.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/t388.jsonl
+dink.CalAnchor
+dink.CalCam 0 210 4230 0 230 0 94
+wait 1.3
+shot <PROJECT>/Saved/Joppa/t388.png
+dink.CalCam off
+dink.Goto 417 300 180
+dink.View -93 -12
+wait 1.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/t417.jsonl
+dink.CalAnchor
+dink.CalCam 0 210 4230 0 230 0 94
+wait 1.3
+shot <PROJECT>/Saved/Joppa/t417.png
+dink.CalCam off
+dink.Goto 420 300 180
+dink.View -93 -12
+wait 1.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/t420.jsonl
+dink.CalAnchor
+dink.CalCam 0 210 4230 0 230 0 94
+wait 1.3
+shot <PROJECT>/Saved/Joppa/t420.png
+dink.CalCam off
+dink.Goto 449 300 180
+dink.View -93 -12
+wait 1.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/t449.jsonl
+dink.CalAnchor
+dink.CalCam 0 210 4230 0 230 0 94
+wait 1.3
+shot <PROJECT>/Saved/Joppa/t449.png
+dink.CalCam off
+dink.Goto 450 300 180
+dink.View -93 -12
+wait 1.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/t450.jsonl
+dink.CalAnchor
+dink.CalCam 0 210 4230 0 230 0 94
+wait 1.3
+shot <PROJECT>/Saved/Joppa/t450.png
+dink.CalCam off
+dink.Goto 451 300 180
+dink.View -93 -12
+wait 1.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/t451.jsonl
+dink.CalAnchor
+dink.CalCam 0 210 4230 0 230 0 94
+wait 1.3
+shot <PROJECT>/Saved/Joppa/t451.png
+dink.CalCam off
+dink.Goto 452 300 180
+dink.View -93 -12
+wait 1.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Joppa/t452.jsonl
+dink.CalAnchor
+dink.CalCam 0 210 4230 0 230 0 94
+wait 1.3
+shot <PROJECT>/Saved/Joppa/t452.png
+dink.CalCam off
+dink.WalkAudit 385 388 <PROJECT>/Saved/Joppa/north_wall
+wait 9
+dink.WalkAudit 417 420 <PROJECT>/Saved/Joppa/centre
+wait 9
+dink.WalkAudit 449 452 <PROJECT>/Saved/Joppa/south quit

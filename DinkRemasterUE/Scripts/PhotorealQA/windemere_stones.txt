@@ -1,0 +1,178 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact life 999
+dink.Fact lifemax 999
+dink.ScreenScripts 1
+dink.Fact s4-duck 0
+dink.WalkAudit 536 536 <PROJECT>/Saved/StoneGate/gate_audit
+wait 3
+dink.Goto 536 381 133
+dink.View -90 -9
+wait 3
+dink.Player
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/StoneGate/gate.jsonl
+shot <PROJECT>/Saved/StoneGate/gate.png
+dink.CalAnchor
+dink.CalCam 465 -128 442 0 -925 118 64
+wait 1.2
+shot <PROJECT>/Saved/StoneGate/gate_top.png
+dink.CalCam off
+dink.WalkTo 381 49 4.4
+wait 4.8
+dink.Player
+shot <PROJECT>/Saved/StoneGate/closed_walk.png
+dink.Goto 536 386 86
+wait 1
+dink.Player
+dink.Run dam-bom main
+wait 0.3
+dink.WalkTo 386 139 2.4
+wait 2
+shot <PROJECT>/Saved/StoneGate/gate_fuse.png
+wait 2.6
+dink.Player
+dink.Fact s4-duck
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/StoneGate/open.jsonl
+shot <PROJECT>/Saved/StoneGate/open.png
+dink.CalAnchor
+dink.CalCam 442 -175 402 -60 -991 101 64
+wait 1.2
+shot <PROJECT>/Saved/StoneGate/opened.png
+dink.SceneAudit <PROJECT>/Saved/StoneGate/opened.jsonl
+dink.CalCam off
+dink.WalkTo 381 44 4.8
+wait 5.2
+dink.Player
+shot <PROJECT>/Saved/StoneGate/open_walk.png
+dink.Goto 535 80 278
+dink.View 90 -12
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/StoneGate/slab.jsonl
+shot <PROJECT>/Saved/StoneGate/slab.png
+dink.CalAnchor
+dink.CalCam -320 534 306 0 908 69 65
+wait 1.2
+shot <PROJECT>/Saved/StoneGate/slab_near.png
+dink.SceneAudit <PROJECT>/Saved/StoneGate/slab_near.jsonl
+dink.CalCam off
+dink.Goto 535 86 389
+dink.View -90 -9
+wait 1
+dink.Player
+dink.CalAnchor
+dink.CalCam -398 216 216 0 -247 67 69 1
+wait 1
+shot <PROJECT>/Saved/StoneGate/foot.png
+dink.Run dam-bom main
+wait 0.3
+dink.WalkTo 21 389 3.1
+wait 2.1
+shot <PROJECT>/Saved/StoneGate/fuse.png
+wait 2.7
+dink.Player
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/StoneGate/heart.jsonl
+shot <PROJECT>/Saved/StoneGate/heart.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam 462 81 188 736 -193 45 55
+wait 1.2
+shot <PROJECT>/Saved/StoneGate/gold.png
+dink.SceneAudit <PROJECT>/Saved/StoneGate/gold.jsonl
+dink.CalCam off
+dink.View -12 -15
+wait 1
+shot <PROJECT>/Saved/StoneGate/footwalk.png
+dink.WalkTo 86 371 4.8
+wait 5.4
+dink.Player
+dink.Fact lifemax
+dink.Sprites
+dink.Fact strength 8
+dink.Fact rock_placement 0
+dink.Goto 601 253 235
+dink.View 0 -12
+wait 3
+dink.Player
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/StoneGate/marsh.jsonl
+shot <PROJECT>/Saved/StoneGate/marsh.png
+dink.CalAnchor
+dink.CalCam 580 256 830 580 -120 0 70
+wait 1.5
+shot <PROJECT>/Saved/StoneGate/marsh_top.png
+dink.CalCam off
+dink.Fact strength 3
+dink.WalkTo 302 235 2.2
+wait 4
+dink.Skip
+wait 1
+dink.Sprites
+dink.Fact rock_placement
+dink.SceneAudit <PROJECT>/Saved/StoneGate/heavy.jsonl
+dink.Fact strength 8
+dink.WalkTo 302 235 2.2
+wait 7.5
+dink.Sprites
+dink.Player
+dink.Fact rock_placement
+dink.SceneAudit <PROJECT>/Saved/StoneGate/push.jsonl
+shot <PROJECT>/Saved/StoneGate/push.png
+dink.CalCam 580 256 830 580 -120 0 70
+wait 1.5
+shot <PROJECT>/Saved/StoneGate/push_top.png
+dink.CalCam off
+dink.Goto 536 381 133
+dink.View -90 -9
+wait 2.5
+dink.Sprites
+wait 1.2
+shot <PROJECT>/Saved/StoneGate/revisit.png
+dink.SceneAudit <PROJECT>/Saved/StoneGate/revisit.jsonl
+dink.Goto 535 80 278
+dink.View 90 -12
+wait 2.5
+dink.Sprites
+wait 1.2
+shot <PROJECT>/Saved/StoneGate/gone.png
+dink.SceneAudit <PROJECT>/Saved/StoneGate/gone.jsonl
+dink.Fact s4-duck 2
+dink.Goto 536 381 133
+dink.View -90 -9
+wait 2.5
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/StoneGate/monument.jsonl
+shot <PROJECT>/Saved/StoneGate/monument.png
+dink.Goto 601 396 227
+dink.View 180 -12
+wait 2
+dink.Player
+dink.Sprites
+wait 1.2
+shot <PROJECT>/Saved/StoneGate/saved.png
+dink.SceneAudit <PROJECT>/Saved/StoneGate/saved.jsonl
+dink.WalkTo 343 227 2.4
+wait 7.8
+dink.Player
+dink.Sprites
+dink.Fact rock_placement
+wait 1.2
+shot <PROJECT>/Saved/StoneGate/back.png
+dink.SceneAudit <PROJECT>/Saved/StoneGate/back.jsonl
+dink.Goto 535 80 278
+wait 2
+dink.Goto 601 253 235
+wait 2.5
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/StoneGate/reset.jsonl
+quit

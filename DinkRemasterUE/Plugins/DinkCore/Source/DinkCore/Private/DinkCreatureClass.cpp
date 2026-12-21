@@ -260,7 +260,22 @@ namespace
 				B.Roles.Add(MoveTemp(Role));
 			}
 		}
-		if (!bLocomotion)
+		if (Row->HasField(TEXT("breach")))
+		{
+			const TSharedPtr<FJsonObject>* Arc = nullptr;
+			if (Row->TryGetObjectField(TEXT("breach"), Arc) && Arc && Arc->IsValid())
+			{
+				B.BreachDurationS = ClassNumber(**Arc, TEXT("duration_s"), 0.);
+				B.LandingOffsetPx = FVector2D(ClassNumber(**Arc, TEXT("dx_px"), 0.), ClassNumber(**Arc, TEXT("dy_px"), 0.));
+			}
+			if (bLocomotion || B.Roles.Num() != 1 || B.Roles[0].bLoop || B.RoleBySequence.Num() != 1 ||
+				B.BreachDurationS <= .05 || B.BreachDurationS > 3. || B.LandingOffsetPx.IsNearlyZero())
+			{
+				Problem(FString::Printf(TEXT("classes: %s breach needs one non-looping clip, duration and landing offset"), *ClassId));
+				bValid = false;
+			}
+		}
+		else if (!bLocomotion)
 		{
 			Problem(FString::Printf(TEXT("classes: %s has no locomotion role"), *ClassId));
 			bValid = false;

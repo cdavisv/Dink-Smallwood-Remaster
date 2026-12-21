@@ -131,8 +131,103 @@ def finish_procedural(mat, nb, base, rough, metal, height, bump_strength=1.0, bu
     return mat
 
 
+def crosscut(nb, g, logr, r, angle, rn, endness, block):
+    """Split billets and elm end grain. Use each log's radius as a stable variation seed."""
+    def mul(a, b):
+        return nb.math('MULTIPLY', a, b)
+
+    def add(a, b):
+        return nb.math('ADD', a, b)
+
+    def noise(vec, scale):
+        return nb.noise(vec, scale, detail=3, rough=.57).outputs[0]
+
+    seed = nb.math('FRACT', mul(logr, 219.3))
+    coord = nb.vmath('ADD', g, nb.comb(seed, seed, 0))
+    wave = noise(nb.scale_vec(coord, 16, 16, 1.5), 1.0)
+    grit = noise(coord, 203)
+    fibres = noise(nb.scale_vec(coord, 135, 135, 7), 1.0)
+    # Slow changes of ring spacing and a narrower latewood band. Keep the
+    # smallest rings large enough to survive the mip used from the path.
+    if block:
+        phase = add(mul(r, nb.fmix(seed, 71, 99)), mul(wave, .66))
+    else:
+        # Billets split off-centre. Bend the rings around the offset
+        # heartwood, separate from the true radius used for the bark.
+        xy = nb.sep(g).outputs
+        wander = noise(nb.comb(seed, r, 0), 12)
+        x = add(xy[0], mul(logr, nb.fmix(seed, -.13, .11)))
+        y = add(xy[1], mul(logr, nb.fmix(wander, -.16, .19)))
+        radius = nb.vmath('LENGTH', nb.comb(mul(x, 1.08), y, 0))
+        phase = add(mul(radius, nb.fmix(seed, 86, 143)), add(mul(wave, 1.05), mul(wander, .65)))
+    band = nb.maprange(nb.math('COSINE', mul(phase, math.tau)), -.4, .98)
+    sap = nb.maprange(add(rn, mul(wave, .13)), .75, .89)
+    if block:
+        wood = nb.mix(sap, (.102, .054, .029), (.163, .104, .055))
+    else:
+        wood = nb.mix(seed, (.105, .052, .028), (.282, .191, .10))
+        wood = nb.mix(mul(sap, .46), wood, (.343, .244, .138))
+    wood = nb.mix(mul(band, .53 if block else .42), wood, (.022, .011, .006))
+    wood = nb.mix(nb.maprange(wave, .32, .66, 0, .33), wood, (.055, .039, .027))
+    texture = nb.fmix(endness, fibres, grit)
+    wood = nb.mix(nb.maprange(texture, .37, .66, 0, .39), wood, (.018, .012, .008))
+
+    # Taper the drying splits towards the pith and vary their lengths.
+    direction = add(mul(angle, 3.0), add(mul(seed, 4.6), mul(wave, .22)))
+    gap = nb.math('ABSOLUTE', nb.math('SINE', direction))
+    depth = noise(nb.comb(nb.math('COSINE', angle), nb.math('SINE', angle), seed), 2.2)
+    run = nb.maprange(add(rn, mul(depth, 2.1)), 1.49, 1.92)
+    checks = mul(endness, mul(run, nb.maprange(gap, .074 if block else .125, .009)))
+    height = add(mul(texture, .55), mul(band, -.33))
+    if block:
+        # The central blows follow the embedded blade. Shorter cuts at an
+        # angle cross the first set, with bruising along the lips.
+        strikes = 0.0
+        for i, a in enumerate((.02, .31, -.16, 1.22, -.54)):
+            xy = nb.vmath('DOT_PRODUCT', g, (-math.sin(a), math.cos(a), 0))
+            off = nb.vmath('ADD', g, (i * 1.63, 3.83, 0))
+            mask = mul(nb.maprange(noise(off, 9), .41, .62), nb.maprange(rn, .93, .27))
+            cut = add(mul(xy, 44 + 8 * i), add(i * .74, mul(grit, .13)))
+            line = nb.maprange(nb.math('ABSOLUTE', nb.math('SINE', cut)), .29, .025)
+            strikes = nb.math('MAXIMUM', strikes, mul(mask, line))
+        marks = mul(nb.attr('chop').outputs[0], strikes)
+        wood = nb.mix(mul(marks, .91), wood, (.012, .006, .003))
+        height = add(height, mul(marks, -2.1))
+    wood = nb.mix(mul(checks, .96), wood, (.004, .003, .002))
+    return wood, add(height, mul(checks, -2.9)), seed
+
+
+CUT_TOOLS = ("SM_ChoppingBlock_Axe_01", "SM_Axe_Felling_01", "SM_Hatchet_01",
+             "SM_Tongs_Iron_01", "SM_Woodpile_Split_01")
+
+
+PLANK_PROPS = ('SM_Wheelbarrow_Oak_01', 'SM_WaterTrough_Oak_01')
+
+
+def plank_materials(trough):
+    return {
+        'oak': yard_oak('SRC_S440_TroughOak' if trough else 'SRC_S440_CartOak', trough),
+        'iron': iron_material('SRC_S440_Straps', base=(.11, .115, .118), rust_amount=.91),
+        'water': trough_water('SRC_S440_Water'),
+    }
+
+
+def yard_materials():
+    return {
+        'elm': wood_material('SRC_S440_Elm', (.13, .08, .04), (.05, .03, .01),
+                             rough=.79, cut='block', bark_dark=(.024, .016, .012), bark_light=(.093, .068, .043)),
+        'firewood': wood_material('SRC_S440_Firewood', (.40, .27, .16), (.22, .14, .08),
+                                  rough=.82, cut='logs', bark_dark=(.085, .065, .042), bark_light=(.39, .31, .22)),
+        'ash': wood_material('SRC_S440_Haft', (.158, .075, .027), (.051, .024, .011),
+                             rings_per_m=171, rough=.61, fibre=.48),
+        'oak': wood_material('SRC_S440_Wedge', (.20, .16, .115), (.10, .075, .05),
+                             rings_per_m=200, rough=.74, weather=.75),
+        'iron': iron_material('SRC_S440_Blades', worn=True),
+    }
+
+
 def wood_material(name, early, late, rings_per_m=180, late_lo=.55, late_hi=.92, rough=.62, weather=0.0,
-                  bark_dark=(.06, .05, .04), bark_light=(.20, .18, .15), fibre=.12):
+                  bark_dark=(.06, .05, .04), bark_light=(.20, .18, .15), fibre=.12, cut=None):
     mat = bpy.data.materials.new(name); mat.use_nodes = True; nb = NB(mat)
     g = nb.attr('grain').outputs['Vector']
     pol = nb.attr('polish').outputs[0]; bark_f = nb.attr('bark').outputs[0]; logr = nb.attr('logr').outputs[0]
@@ -158,36 +253,39 @@ def wood_material(name, early, late, rings_per_m=180, late_lo=.55, late_hi=.92, 
     angle = nb.math('ARCTAN2', gs.outputs[1], gs.outputs[0])
     has_log = nb.math('GREATER_THAN', logr, .001)
     rn = nb.math('DIVIDE', r, nb.math('MAXIMUM', logr, .05))                 # 0 pith .. 1 bark
-    cn = nb.noise(nb.comb(nb.math('MULTIPLY', angle, 1.3), nb.math('MULTIPLY', r, 4.0), 7.0), 1.0, detail=3)
-    crack_line = nb.math('ABSOLUTE', nb.math('SINE', nb.math('ADD', nb.math('MULTIPLY', angle, 3.5), nb.math('MULTIPLY', cn.outputs[0], 2.6))))
-    crack_w = nb.math('ADD', .008, nb.math('MULTIPLY', rn, .05))
-    keep = nb.maprange(nb.noise(nb.comb(nb.math('MULTIPLY', angle, 2.0), 3.0, 1.0), 1.0, detail=1).outputs[0], .45, .55)
-    checks = nb.math('MULTIPLY', nb.math('MULTIPLY', nb.math('LESS_THAN', crack_line, crack_w), keep),
-                     nb.math('MULTIPLY', endness, nb.maprange(rn, .15, .45)))
-    sap = nb.math('MULTIPLY', nb.maprange(rn, .62, .78), has_log)
-    col = nb.mix(nb.math('MULTIPLY', endness, .30), col, (0, 0, 0))
-    col = nb.mix(nb.math('MULTIPLY', nb.math('MULTIPLY', endness, nb.math('SUBTRACT', 1.0, sap)), nb.math('MULTIPLY', has_log, .25)), col, (.05, .03, .015))
-    col = nb.mix(nb.math('MULTIPLY', nb.math('MULTIPLY', endness, sap), .35), col, (.55, .45, .32))
-    col = nb.mix(nb.math('MULTIPLY', checks, .9), col, (.008, .006, .005))
-    chop = nb.attr('chop').outputs[0]
-    cuts = None
-    for k, (ang, sc) in enumerate(((.35, 9.0), (1.45, 11.0), (2.5, 7.5), (3.6, 13.0))):
-        rot = nb.node('ShaderNodeVectorRotate', _rotation_type='Z_AXIS'); nb.set(rot.inputs['Vector'], g); rot.inputs['Angle'].default_value = ang
-        wv = nb.node('ShaderNodeTexWave', _wave_type='BANDS', _bands_direction='X', _wave_profile='SAW')
-        nb.set(wv.inputs['Vector'], rot.outputs[0]); wv.inputs['Scale'].default_value = sc; wv.inputs['Distortion'].default_value = 1.5
-        wv.inputs['Detail'].default_value = 1.0
-        line = nb.maprange(wv.outputs[1], .93, .99)
-        mask = nb.maprange(nb.noise(nb.vmath('ADD', g, (k * 3.1, k * 1.7, 0)), 7.0, detail=2).outputs[0], .55, .62)
-        c = nb.math('MULTIPLY', line, mask)
-        cuts = c if cuts is None else nb.math('MAXIMUM', cuts, c)
-    cuts = nb.math('MULTIPLY', cuts, chop)
-    worn = nb.math('MULTIPLY', chop, .35)
-    col = nb.mix(worn, col, (.32, .25, .17))
-    col = nb.mix(nb.math('MULTIPLY', cuts, .7), col, (.05, .035, .02))
-    if weather:
-        wn = nb.noise(nb.scale_vec(g, 1.5, 1.5, .4), 1.0, detail=4)
-        wf = nb.math('MULTIPLY', nb.maprange(wn.outputs[0], .3, .7), weather)
-        col = nb.mix(wf, col, (.13, .12, .105))
+    if cut:
+        col, cut_height, seed = crosscut(nb, g, logr, r, angle, rn, endness, cut == 'block')
+    else:
+        cn = nb.noise(nb.comb(nb.math('MULTIPLY', angle, 1.3), nb.math('MULTIPLY', r, 4.0), 7.0), 1.0, detail=3)
+        crack_line = nb.math('ABSOLUTE', nb.math('SINE', nb.math('ADD', nb.math('MULTIPLY', angle, 3.5), nb.math('MULTIPLY', cn.outputs[0], 2.6))))
+        crack_w = nb.math('ADD', .008, nb.math('MULTIPLY', rn, .05))
+        keep = nb.maprange(nb.noise(nb.comb(nb.math('MULTIPLY', angle, 2.0), 3.0, 1.0), 1.0, detail=1).outputs[0], .45, .55)
+        checks = nb.math('MULTIPLY', nb.math('MULTIPLY', nb.math('LESS_THAN', crack_line, crack_w), keep),
+                         nb.math('MULTIPLY', endness, nb.maprange(rn, .15, .45)))
+        sap = nb.math('MULTIPLY', nb.maprange(rn, .62, .78), has_log)
+        col = nb.mix(nb.math('MULTIPLY', endness, .30), col, (0, 0, 0))
+        col = nb.mix(nb.math('MULTIPLY', nb.math('MULTIPLY', endness, nb.math('SUBTRACT', 1.0, sap)), nb.math('MULTIPLY', has_log, .25)), col, (.05, .03, .015))
+        col = nb.mix(nb.math('MULTIPLY', nb.math('MULTIPLY', endness, sap), .35), col, (.55, .45, .32))
+        col = nb.mix(nb.math('MULTIPLY', checks, .9), col, (.008, .006, .005))
+        chop = nb.attr('chop').outputs[0]
+        cuts = None
+        for k, (ang, sc) in enumerate(((.35, 9.0), (1.45, 11.0), (2.5, 7.5), (3.6, 13.0))):
+            rot = nb.node('ShaderNodeVectorRotate', _rotation_type='Z_AXIS'); nb.set(rot.inputs['Vector'], g); rot.inputs['Angle'].default_value = ang
+            wv = nb.node('ShaderNodeTexWave', _wave_type='BANDS', _bands_direction='X', _wave_profile='SAW')
+            nb.set(wv.inputs['Vector'], rot.outputs[0]); wv.inputs['Scale'].default_value = sc; wv.inputs['Distortion'].default_value = 1.5
+            wv.inputs['Detail'].default_value = 1.0
+            line = nb.maprange(wv.outputs[1], .93, .99)
+            mask = nb.maprange(nb.noise(nb.vmath('ADD', g, (k * 3.1, k * 1.7, 0)), 7.0, detail=2).outputs[0], .55, .62)
+            c = nb.math('MULTIPLY', line, mask)
+            cuts = c if cuts is None else nb.math('MAXIMUM', cuts, c)
+        cuts = nb.math('MULTIPLY', cuts, chop)
+        worn = nb.math('MULTIPLY', chop, .35)
+        col = nb.mix(worn, col, (.32, .25, .17))
+        col = nb.mix(nb.math('MULTIPLY', cuts, .7), col, (.05, .035, .02))
+        if weather:
+            wn = nb.noise(nb.scale_vec(g, 1.5, 1.5, .4), 1.0, detail=4)
+            wf = nb.math('MULTIPLY', nb.maprange(wn.outputs[0], .3, .7), weather)
+            col = nb.mix(wf, col, (.13, .12, .105))
     # ---- bark: irregular plates split by deep furrows, moss in the crevices, crustose lichen on plates
     bw = nb.noise(nb.scale_vec(g, 9, 9, 2), 1.0, detail=4, rough=.6)
     gb = nb.vmath('ADD', g, nb.vmath('MULTIPLY', nb.vmath('SUBTRACT', bw.outputs['Color'], (.5, .5, .5)), (.03, .03, .09)))
@@ -216,6 +314,17 @@ def wood_material(name, early, late, rings_per_m=180, late_lo=.55, late_hi=.92, 
     bark_col = nb.mix(orange, bark_col, (.30, .17, .04))
     ring_edge = nb.math('MULTIPLY', has_log, nb.math('GREATER_THAN', r, nb.math('SUBTRACT', logr, .012)))
     barkm = nb.math('MAXIMUM', bark_f, ring_edge)
+    if cut:
+        # Ends of different billets meet the bark at different radii.
+        edge_r = nb.math('ADD', rn, nb.math('MULTIPLY', r2, .055))
+        rim = nb.maprange(edge_r, .934, .984) if cut == 'block' else nb.maprange(edge_r, .855, .922)
+        barkm = nb.math('MAXIMUM', bark_f, rim)
+        if cut == 'logs':
+            bark_col = nb.mix(nb.maprange(seed, .1, .9, .05, .56), bark_col, (.042, .025, .017))
+            bark_col = nb.mix(nb.math('MULTIPLY', endness, .72), bark_col, (.036, .022, .013))
+        else:
+            foot = nb.maprange(nb.sep(g).outputs[2], .18, .0, .0, .70)
+            bark_col = nb.mix(foot, bark_col, (.019, .022, .012))
     col = nb.mix(barkm, col, bark_col)
     # hand polish (oiled, darker, glossy) on handles
     col = nb.mix(nb.math('MULTIPLY', pol, .45), col, nb.mix(.5, col, (.12, .07, .035), 'MULTIPLY'))
@@ -226,15 +335,18 @@ def wood_material(name, early, late, rings_per_m=180, late_lo=.55, late_hi=.92, 
     rgh = nb.fmix(barkm, rgh, nb.math('ADD', .86, nb.math('MULTIPLY', mossm, .1)))
     rgh = nb.fmix(pol, rgh, .30)
     metal = nb.math('MULTIPLY', r, 0.0)
-    h = nb.math('ADD', nb.math('MULTIPLY', late_b, -.25), nb.math('MULTIPLY', fib.outputs[0], .25))
-    h = nb.math('ADD', h, nb.math('MULTIPLY', checks, -2.5))
-    h = nb.math('ADD', h, nb.math('MULTIPLY', cuts, -2.0))
+    if cut:
+        h = cut_height
+    else:
+        h = nb.math('ADD', nb.math('MULTIPLY', late_b, -.25), nb.math('MULTIPLY', fib.outputs[0], .25))
+        h = nb.math('ADD', h, nb.math('MULTIPLY', checks, -2.5))
+        h = nb.math('ADD', h, nb.math('MULTIPLY', cuts, -2.0))
     hb = nb.math('ADD', nb.math('MULTIPLY', nb.math('SUBTRACT', 1.0, furrow), 5.0), nb.math('MULTIPLY', fibre_b.outputs[0], .8))
     h = nb.math('ADD', nb.math('MULTIPLY', h, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', pol, .8))), nb.math('MULTIPLY', hb, barkm))
     return finish_procedural(mat, nb, col, rgh, metal, h, bump_strength=1.0, bump_dist=.0012)
 
 
-def iron_material(name, base=(.085, .082, .078), rust_amount=.72, polish_col=(.30, .295, .285)):
+def iron_material(name, base=(.085, .082, .078), rust_amount=.72, polish_col=(.30, .295, .285), worn=False):
     mat = bpy.data.materials.new(name); mat.use_nodes = True; nb = NB(mat)
     pos = nb.node('ShaderNodeTexCoord').outputs['Object']
     g = nb.attr('grain').outputs['Vector']
@@ -260,7 +372,70 @@ def iron_material(name, base=(.085, .082, .078), rust_amount=.72, polish_col=(.3
     metal = nb.fmix(rust, 1.0, 0.0)
     h = nb.math('ADD', nb.math('MULTIPLY', ham.outputs['Distance'], .6), nb.math('MULTIPLY', nb.math('MULTIPLY', rust, rf.outputs[0]), 1.4))
     h = nb.math('ADD', h, nb.math('MULTIPLY', nb.math('MULTIPLY', scratch.outputs[0], edge_attr), .3))
+    if worn:
+        # Blackened cheeks, patchy oxide and a fresh ground bevel. Raise
+        # the grind above the line where the bit disappears into the elm.
+        blade = nb.maprange(nb.sep(g).outputs[1], -.078, -.116)
+        sheen = nb.math('MAXIMUM', blade, nb.maprange(edges, .14, .49))
+        scale = nb.noise(p, 32, detail=5, rough=.63).outputs[0]
+        pits = nb.maprange(nb.math('ADD', scale, nb.math('MULTIPLY', rf.outputs[0], .4)), .76, .91)
+        steel = nb.mix(nb.maprange(scale, .32, .68), (.041, .051, .060), (.172, .182, .187))
+        steel = nb.mix(pits, steel, (.125, .048, .016))
+        grind = nb.mix(scratch.outputs[0], (.18, .193, .20), (.47, .47, .46))
+        col = nb.mix(sheen, steel, grind)
+        rgh = nb.fmix(sheen, nb.fmix(pits, .56, .83), nb.fmix(scratch.outputs[0], .21, .42))
+        metal = nb.fmix(sheen, nb.fmix(pits, .83, .03), .97)
+        h = nb.math('ADD', h, nb.math('MULTIPLY', pits, -.41))
     return finish_procedural(mat, nb, col, rgh, metal, h, bump_dist=.0006)
+
+
+def compressed_straw(name):
+    """Stalks run along the bale. Cluster them into warped flakes with dark gaps at the ties."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nb = NB(mat)
+    p = nb.node('ShaderNodeTexCoord').outputs['Object']
+    _, y, z = nb.sep(p).outputs
+    add = lambda a,b: nb.math('ADD',a,b)
+    mul = lambda a,b: nb.math('MULTIPLY',a,b)
+    # Bent strands of different lengths. The two directions cross in
+    # patches where one handful of straw overlaps another.
+    warp = nb.noise(nb.scale_vec(p, 11, 8, 9), 1., detail=2).outputs['Color']
+    q = nb.vmath('ADD',p,nb.scale_vec(nb.vmath('SUBTRACT',warp,(.5,.5,.5)),.038,.022,.027))
+    u, v, w = nb.sep(q).outputs
+    crossed = nb.comb(u, add(v,mul(u,.39)), add(w,mul(u,-.33)))
+    def stems(point, length, width):
+        cell = nb.voronoi(nb.scale_vec(point,1./length,1./width,1./width),1.)
+        shade = nb.sep(cell.outputs['Color']).outputs[0]
+        hollow = nb.maprange(cell.outputs['Distance'],.42,.82)
+        return shade, hollow
+
+    a, edge_a = stems(q,.078,.0034)
+    b, edge_b = stems(crossed,.049,.0031)
+    crossing = nb.maprange(nb.noise(q,24.,detail=2).outputs[0],.37,.62)
+    shade = nb.fmix(crossing,a,b)
+    crevice = nb.fmix(crossing,edge_a,edge_b)
+    # A second veil of fine, oblique fibres breaks up the dense ends.
+    loose = nb.comb(u, add(v,mul(u,-.24)), add(w,mul(u,.42)))
+    fuzz = nb.noise(nb.scale_vec(loose,38.,370.,370.),1.,detail=2).outputs[0]
+    fibre = nb.noise(nb.scale_vec(q,25.,430.,430.),1.,detail=1).outputs[0]
+    flake = nb.noise(nb.scale_vec(q,16.,4.,4.),1.,detail=2).outputs[0]
+    # Ten pressure ridges and twin binding grooves. Offset the flake
+    # break at neighbouring stems to avoid ruler-straight lines.
+    ridge = nb.math('COSINE',mul(u,2*math.pi/.092))
+    groove = nb.maprange(ridge,.84,1.)
+    band = nb.math('ABSOLUTE',add(nb.math('ABSOLUTE',y),-.12))
+    tie = nb.maprange(band,.025,.005)
+    stack = nb.maprange(z,.008,.27,.65,1.)
+    light = add(add(mul(shade,.37),mul(fibre,.42)),add(mul(flake,.30),mul(fuzz,.32)))
+    straw = nb.mix(nb.maprange(light,.37,.99),(.052,.021,.005),(.394,.218,.043))
+    dark = add(mul(tie,.64),add(mul(groove,.19),mul(crevice,.50)))
+    wash = nb.mix(nb.maprange(fuzz,.54,.78),straw,(.53,.36,.135))
+    tint = nb.mix(dark,wash,(.042,.018,.005))
+    col = nb.mix(mul(stack,nb.ao(.035)),(.023,.01,.003),tint)
+    height = add(add(mul(shade,.24),mul(fibre,.27)),add(mul(fuzz,.36),mul(dark,-.48)))
+    rough = nb.maprange(light,.3,.98,.95,.74)
+    return finish_procedural(mat,nb,col,rough,mul(shade,0.),height,bump_dist=.0024)
 
 
 def straw_material(name, base=(.42, .32, .13), dark=(.10, .075, .035), green=.0, rough=.82):
@@ -289,19 +464,87 @@ def straw_material(name, base=(.42, .32, .13), dark=(.10, .075, .035), green=.0,
     return finish_procedural(mat, nb, col, rgh, metal, h, bump_dist=.003)
 
 
-def water_material(name):
-    mat = bpy.data.materials.new(name); mat.use_nodes = True; nb = NB(mat)
-    pos = nb.node('ShaderNodeTexCoord').outputs['Object']
-    rip = nb.noise(nb.scale_vec(pos, 6, 9, 1), 1.0, detail=6, rough=.55)
-    rip2 = nb.noise(nb.scale_vec(pos, 40, 40, 1), 1.0, detail=2)
-    muck = nb.maprange(nb.noise(pos, 3.0, detail=5).outputs[0], .55, .8)
-    col = nb.mix(muck, (.010, .016, .012), (.05, .045, .025))
-    pollen = nb.maprange(nb.noise(pos, 70.0, detail=1).outputs[0], .72, .76)
-    col = nb.mix(nb.math('MULTIPLY', pollen, nb.math('MULTIPLY', muck, .9)), col, (.25, .23, .12))
-    rgh = nb.fmix(nb.math('MAXIMUM', muck, pollen), .035, .45)
-    metal = nb.math('MULTIPLY', muck, 0.0)
-    h = nb.math('ADD', rip.outputs[0], nb.math('MULTIPLY', rip2.outputs[0], .25))
-    return finish_procedural(mat, nb, col, rgh, metal, h, bump_dist=.0015)
+def yard_oak(name, trough):
+    """Grain stays in the board's frame, dirt and water marks follow its position."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nb = NB(mat)
+    g = nb.attr('grain').outputs['Vector']
+    p = nb.node('ShaderNodeTexCoord').outputs['Object']
+    x, y, z = nb.sep(p).outputs
+    polished = nb.attr('polish').outputs['Fac']
+
+    def mul(a, b):
+        return nb.math('MULTIPLY', a, b)
+
+    def add(a, b):
+        return nb.math('ADD', a, b)
+
+    def texture(a, b):
+        return nb.noise(nb.scale_vec(g, a, a, b), 1, detail=3, rough=.59).outputs[0]
+
+    fibres = texture(148, 6)
+    figure = texture(29, 1.8)
+    split = texture(91, 3.6)
+    grain = nb.maprange(fibres, .38, .65)
+    weather = nb.maprange(texture(9, 1.4), .36, .7)
+    pores = nb.maprange(split, .62, .76)
+    stain = nb.noise(p, 6.5, detail=5, rough=.62).outputs[0]
+    fleck = nb.noise(p, 110, detail=2).outputs[0]
+    edge = nb.maprange(nb.ao(.009, inside=True), .91, .49)
+    ox = nb.maprange(nb.ao(.046), .92, .40)
+    # Sun picks out the splintered edges, dark soil settles under the iron.
+    tone = nb.maprange(figure, .28, .7)
+    if trough:
+        wood = nb.mix(tone, (.038, .021, .012), (.136, .076, .032))
+        grey = (.092, .079, .061)
+    else:
+        wood = nb.mix(tone, (.068, .032, .014), (.201, .109, .046))
+        grey = (.125, .108, .082)
+    wood = nb.mix(mul(weather, .67), wood, grey)
+    wood = nb.mix(mul(grain, .45), wood, (.022, .014, .009))
+    wood = nb.mix(mul(edge, .58), wood, (.235, .158, .084))
+    wood = nb.mix(mul(pores, .84), wood, (.012, .008, .006))
+    wood = nb.mix(mul(polished, .73), wood, (.066, .027, .010))
+
+    dirty = nb.maprange(add(z, mul(stain, .26)), .34, .13)
+    wood = nb.mix(mul(dirty, .84), wood, (.022, .017, .012))
+    wet = 0.
+    if trough:
+        # Splash line above the water, drips on the outside of the planks.
+        drips = nb.noise(nb.scale_vec(p, 39, 39, 5), 1., detail=4).outputs[0]
+        tide = nb.maprange(add(z, mul(fleck, .015)), .449, .411)
+        rim = nb.maprange(nb.math('ABSOLUTE', y), .239, .218)
+        wet = mul(tide, nb.math('MAXIMUM', rim, nb.maprange(drips, .5, .72, 0, .7)))
+        wood = nb.mix(mul(wet, .68), wood, (.019, .015, .009))
+        moss = mul(nb.math('MAXIMUM', wet, dirty), nb.maprange(add(stain, mul(fleck, .36)), .64, .89))
+        wood = nb.mix(mul(moss, .78), wood, (.043, .048, .013))
+    wood = nb.mix(mul(ox, .55), wood, (.009, .007, .004))
+    rough = nb.fmix(nb.math('MAXIMUM', polished, wet), nb.fmix(fleck, .69, .9), .39)
+    relief = add(add(mul(figure, .91), mul(fibres, .52)), mul(pores, -.56))
+    return finish_procedural(mat, nb, wood, rough, mul(z, 0.), relief, bump_dist=.0014)
+
+
+def trough_water(name):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nb = NB(mat)
+    p = nb.node('ShaderNodeTexCoord').outputs['Object']
+    x, y, _ = nb.sep(p).outputs
+    side = nb.maprange(nb.math('ABSOLUTE', y), .159, .224)
+    end = nb.maprange(nb.math('ABSOLUTE', x), .594, .694)
+    edge = nb.math('MAXIMUM', side, end)
+    wave = nb.noise(nb.scale_vec(p, 6., 18., 1.), 1.0, detail=2, rough=.42).outputs[0]
+    fine = nb.noise(nb.scale_vec(p, 17., 41., 1.), 1.0, detail=1).outputs[0]
+    silt = nb.noise(p, 4.7, detail=4).outputs[0]
+    skin = nb.maprange(nb.noise(p, 70., detail=1).outputs[0], .65, .77)
+    pollen = nb.math('MULTIPLY', skin, edge)
+    base = nb.mix(silt, (.004, .011, .012), (.025, .048, .039))
+    base = nb.mix(edge, base, (.017, .022, .009))
+    base = nb.mix(pollen, base, (.108, .087, .033))
+    rough = nb.fmix(pollen, nb.fmix(edge, .065, .18), .65)
+    ripple = nb.math('ADD', wave, nb.math('MULTIPLY', .23, fine))
+    return finish_procedural(mat, nb, base, rough, nb.math('MULTIPLY', x, 0.), ripple, bump_dist=.0045)
 
 
 # --------------------------------------------------------------------------- baking

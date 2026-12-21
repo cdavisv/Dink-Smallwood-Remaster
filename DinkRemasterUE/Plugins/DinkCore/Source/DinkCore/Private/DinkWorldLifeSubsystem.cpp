@@ -420,11 +420,11 @@ int32 UDinkWorldLifeSubsystem::GetLiveLights() const
 	return N;
 }
 
-float UDinkWorldLifeSubsystem::GroundZ(const FVector& At, float Fallback) const
+float UDinkWorldLifeSubsystem::GroundZ(const FVector& At, float Fallback, const AActor* Source) const
 {
 	UWorld* World = GetWorld();
 	if (!World || !Finite(At)) return Fallback;
-	FCollisionQueryParams Q(SCENE_QUERY_STAT(DinkWorldLifeGround), false);
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(DinkWorldLifeGround), false, Source);
 	if (Holder) Q.AddIgnoredActor(Holder);
 	if (const APlayerController* PC = World->GetFirstPlayerController(); PC && PC->GetPawn()) Q.AddIgnoredActor(PC->GetPawn());
 	// the hidden 1997 hardness prisms and player blockers block Visibility too: the first visible surface is the ground
@@ -902,7 +902,9 @@ void UDinkWorldLifeSubsystem::UpdateParticles(float DeltaTime)
 			Rot = FQuat::Identity;
 			break;
 		case EDinkLifeParticle::Debris:
-			Rot = FQuat(FVector(P.Seed, 1.f - P.Seed, 0.4f).GetSafeNormal(), P.bSettled ? P.Seed * 6.f : (P.Age * 9.f + P.Seed * 6.f));
+			// A landed chip lies flat, with just the yaw varying between pieces.
+			Rot = P.bSettled ? FQuat(FVector::UpVector, P.Seed * 2.f * PI)
+				: FQuat(FVector(P.Seed, 1.f - P.Seed, 0.4f).GetSafeNormal(), P.Age * 9.f + P.Seed * 6.f);
 			Scale = FVector(Size / 100.f, Size / 100.f * (0.35f + 0.4f * P.Seed), 1.f);
 			break;
 		case EDinkLifeParticle::Spark:

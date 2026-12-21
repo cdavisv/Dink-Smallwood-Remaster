@@ -1,0 +1,156 @@
+wait 17
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.ScreenScripts 0
+dink.Wind 0
+dink.Vision 410 1
+dink.Goto 4 349 275
+dink.View -90 -9
+wait 2
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Villagers/maiden.jsonl
+dink.CalAnchorOrigin S004_P16
+dink.CalCam -16 167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maiden-s.png
+dink.CalAnchorOrigin S004_P16
+dink.CalCam -155 -32 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maiden-w.png
+dink.CalAnchorOrigin S004_P16
+dink.CalCam 18 -167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maiden-n.png
+dink.CalAnchorOrigin S004_P16
+dink.CalCam 156 30 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maiden-e.png
+dink.CalAnchorOrigin S004_P16
+dink.CalCam 51 -111 109 0 0 96 41
+wait .8
+shot <PROJECT>/Saved/Villagers/maiden-near.png
+dink.CalAnchorOrigin S004_P16
+dink.CalCam -39 105 109 0 0 96 41
+wait .8
+shot <PROJECT>/Saved/Villagers/maiden-front.png
+dink.TimeDilation 1
+dink.CalAnchorOrigin S004_P16
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maiden-move0.png
+dink.CalAnchorOrigin S004_P16
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maiden-move1.png
+dink.CalAnchorOrigin S004_P16
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maiden-move2.png
+dink.CalAnchorOrigin S004_P16
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maiden-move3.png
+dink.CalCam off
+dink.Goto 410 364 310
+dink.View -90 -9
+wait 2
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Villagers/maidenbrown.jsonl
+dink.CalAnchorOrigin S410_P06
+dink.CalCam -16 167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maidenbrown-s.png
+dink.CalAnchorOrigin S410_P06
+dink.CalCam -155 -32 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maidenbrown-w.png
+dink.CalAnchorOrigin S410_P06
+dink.CalCam 18 -167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maidenbrown-n.png
+dink.CalAnchorOrigin S410_P06
+dink.CalCam 156 30 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maidenbrown-e.png
+dink.CalAnchorOrigin S410_P06
+dink.CalCam 51 -111 109 0 0 96 41
+wait .8
+shot <PROJECT>/Saved/Villagers/maidenbrown-near.png
+dink.CalAnchorOrigin S410_P06
+dink.CalCam -39 105 109 0 0 96 41
+wait .8
+shot <PROJECT>/Saved/Villagers/maidenbrown-front.png
+dink.TimeDilation 1
+dink.CalAnchorOrigin S410_P06
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maidenbrown-move0.png
+dink.CalAnchorOrigin S410_P06
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maidenbrown-move1.png
+dink.CalAnchorOrigin S410_P06
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maidenbrown-move2.png
+dink.CalAnchorOrigin S410_P06
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maidenbrown-move3.png
+dink.CalCam off
+dink.Goto 122 194 333
+dink.View -90 -9
+wait 2
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Villagers/maidenred.jsonl
+dink.CalAnchorOrigin S122_P09
+dink.CalCam -16 167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maidenred-s.png
+dink.CalAnchorOrigin S122_P09
+dink.CalCam -155 -32 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maidenred-w.png
+dink.CalAnchorOrigin S122_P09
+dink.CalCam 18 -167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maidenred-n.png
+dink.CalAnchorOrigin S122_P09
+dink.CalCam 156 30 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Villagers/maidenred-e.png
+dink.CalAnchorOrigin S122_P09
+dink.CalCam 51 -111 109 0 0 96 41
+wait .8
+shot <PROJECT>/Saved/Villagers/maidenred-near.png
+dink.CalAnchorOrigin S122_P09
+dink.CalCam -39 105 109 0 0 96 41
+wait .8
+shot <PROJECT>/Saved/Villagers/maidenred-front.png
+dink.TimeDilation 1
+dink.CalAnchorOrigin S122_P09
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maidenred-move0.png
+dink.CalAnchorOrigin S122_P09
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maidenred-move1.png
+dink.CalAnchorOrigin S122_P09
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maidenred-move2.png
+dink.CalAnchorOrigin S122_P09
+dink.CalCam 57 -205 127 0 0 102 51
+wait .68
+shot <PROJECT>/Saved/Villagers/maidenred-move3.png
+dink.CalCam off
+quit

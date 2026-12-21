@@ -630,3 +630,49 @@ def share_mask_borders(masks: dict, layers: dict, neighbours: dict, *, bed=None,
         mixed = {k: (255 - amount) * v + amount * target.get(k, 0) for k, v in original.items()}
         write(*point, _quantize(mixed))
     return changed
+
+
+def settle_scree(weights: dict, n: int, corners: dict, modules: list, shore=None):
+    """Blend loose stone into its surroundings between the solid outcrops, before connectivity repair."""
+    scree = weights.get('GraniteScree')
+    if scree is None or not modules:
+        return
+    base = next((k for k in ('Snow','RockyGrass','ScorchedSoil','MeadowTurf') if k in weights),None)
+    if base is None:
+        return
+    # Evaluate world distances on the same bilinear sheet as the runtime instances.
+    nw,ne,sw,se = (np.asarray(corners[k]) for k in ('nw','ne','sw','se'))
+
+    def world(u,v):
+        return (1-v)*((1-u)*nw+u*ne)+v*((1-u)*sw+u*se)
+
+    y,x = np.mgrid[0:scree.shape[0],0:scree.shape[1]]
+    u,v = x/(scree.shape[1]-1),y/(scree.shape[0]-1)
+    xy = world(u[...,None],v[...,None])
+    dist = np.full_like(scree,np.inf,dtype=float)
+    for module in modules:
+        px,py = module['px']
+        dx,dy = np.moveaxis(xy-world(px/600,py/400),-1,0)
+        angle = math.radians(module['yaw'])
+        c,s = math.cos(angle),math.sin(angle)
+        # The kit has 6 m shoulders and 4 to 4.9 m depth. Approximate each
+        # footprint with an oriented ellipse and keep gravel around the base.
+        a,b,_ = module['scale']
+        d = np.hypot((dx*c+dy*s)/(3*a), (dy*c-dx*s)/(2.2*b))
+        dist = np.minimum(dist,(d-1)*2.2*b)
+    ox,oy = screen_origin_px(n)
+    gx,gy = ox+600*u,oy+400*v
+    drift = value_noise(gx,gy,28,713)+.55*value_noise(gx,gy,12,715)
+    clear = np.clip((dist+.3+.75*drift)/1.75,0,1)
+    clear = clear*clear*(3-2*clear)
+    # Preserve the channel sum and all other layers, in particular water and ice.
+    change = scree*clear*np.clip((.71 if base=='Snow' else .49)+.17*drift,0,.9)
+    # Stop at the dry edge of the shore scatter band. A bank becoming grass
+    # even at a single point changes the seed order of the whole bank.
+    if shore is not None:
+        change *= np.clip((shore-212/255.)*7.,0.,1.)
+    if base=='MeadowTurf':
+        # Without a rocky grass channel, preserve the distinct meadow regions.
+        change = np.minimum(change,np.maximum(0.,(scree-weights[base]-.04)*.5))
+    weights['GraniteScree'] = scree-change
+    weights[base] = weights[base]+change

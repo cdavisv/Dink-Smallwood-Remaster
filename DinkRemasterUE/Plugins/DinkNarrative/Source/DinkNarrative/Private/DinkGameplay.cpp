@@ -4,6 +4,7 @@
 #include "DinkCombat.h"
 #include "DinkDirector.h"
 #include "DinkArtSubsystem.h"
+#include "DinkEnvMeshSwap.h"
 #include "DinkFactSubsystem.h"
 #include "DinkWorldStateSubsystem.h"
 #include "Greybox/DinkGreyboxSubsystem.h"
@@ -2644,30 +2645,22 @@ bool UDinkGameplay::BuildLoadedCodes(int32 Screen, TArray<uint8>& OutCodes, int3
 	return bLoaded;
 }
 
-bool UDinkGameplay::BuildBakedCodes(int32 Screen, TArray<uint8>& OutCodes) const
-{
-	OutCodes.Reset();
-	const UDinkFactSubsystem* Facts = Story ? Story->GetFacts() : nullptr;
-	const FDinkHardnessMap* Loaded = Data.GetHardness(Screen, Facts ? Facts->GetFact(TEXT("vision")) : 0);
-	if (!Loaded || Loaded->Codes.Num() != FDinkHardnessMap::Width * FDinkHardnessMap::Height)
-	{
-		OutCodes.SetNumZeroed(FDinkHardnessMap::Width * FDinkHardnessMap::Height);
-		return false;
-	}
-	OutCodes = Loaded->Codes;
-	return true;
-}
-
 void UDinkGameplay::ApplyLoadedPlayChanges(int32 Screen)
 {
 	if (Screen <= 0 || RequiresOriginalHardnessScreen(Screen) || LiveHardness.Contains(Screen))
 	{
 		return;
 	}
-	TArray<uint8> Baked, Loaded;
+	TArray<uint8> Loaded;
 	int32 Vision = 0;
-	if (!BuildBakedCodes(Screen, Baked) || !BuildLoadedCodes(Screen, Loaded, Vision) || Baked == Loaded)
+	if (!BuildLoadedCodes(Screen, Loaded, Vision)) return;
+	const FDinkHardnessMap* Selected = Data.GetHardness(Screen, Vision);
+	if (!Selected || Selected->Codes.Num() != Loaded.Num()) return;
+	if (Selected->Codes == Loaded)
 	{
+		// A base script can switch the visible placements without a redraw or a save override.
+		// This changes the pawn's collision only. The simulation still reads the selected map.
+		if (Vision != 0) SyncGreyboxHardness(Screen);
 		return;
 	}
 	FLiveHardness& Live = LiveHardness.Add(Screen);
@@ -2675,7 +2668,6 @@ void UDinkGameplay::ApplyLoadedPlayChanges(int32 Screen)
 	Live.Map->Screen = Screen;
 	Live.Map->Vision = Vision;
 	Live.Map->Codes = MoveTemp(Loaded);
-	Live.Base = MoveTemp(Baked);
 	Note(FString::Printf(TEXT("play changes stamped on SCR_%03d"), Screen));
 	SyncGreyboxHardness(Screen);
 }
@@ -2690,9 +2682,6 @@ FDinkHardnessMap& UDinkGameplay::EnsureLiveHardness(int32 Screen)
 	Live.Map = MakeShared<FDinkHardnessMap>();
 	Live.Map->Screen = Screen;
 	BuildLoadedCodes(Screen, Live.Map->Codes, Live.Map->Vision);
-	// The greybox's collision is the importer's bake of map.dat's map: the first draw's changes are measured against that, so a placement removed
-	// before this visit (its box baked solid) comes out of the collision too.
-	BuildBakedCodes(Screen, Live.Base);
 	return *Live.Map;
 }
 
@@ -2772,6 +2761,7 @@ void UDinkGameplay::PresentPlacementPictures(int32 Screen) const
 				bSaved = false;
 			}
 		}
+		DinkEnvMeshSwap::ShowBarrelPicture(*Actor, Seq, Frame);
 		PresentPlacementPicture(*Actor, Seq, Frame, bSaved);
 		// place_sprites_game draws a type 3/5 placement into the background (D:6036-6054): it is seen whatever its sprite did on an
 		// earlier visit (a smashed barrel's sprite was killed, which hid its actor). Live ones (2/4) are shown by EnterScreenPlacements.
@@ -2874,6 +2864,7 @@ void UDinkGameplay::PresentAnimatedPlacement(const FDinkSprite& Sprite) const
 	UDinkArtFamilySubsystem* Family = World ? World->GetSubsystem<UDinkArtFamilySubsystem>() : nullptr;
 	if (Family && Actor->Origin)
 	{
+		DinkEnvMeshSwap::ShowBarrelPicture(*Actor, Sprite.GetProp(P_PSeq), Sprite.GetProp(P_PFrame));
 		Family->FollowPlacementPicture(*Actor, Sprite.GetProp(P_PSeq), Sprite.GetProp(P_PFrame));
 	}
 }
@@ -3075,19 +3066,16 @@ void UDinkGameplay::SyncGreyboxHardness(int32 Screen)
 	{
 		return;
 	}
-	// The greybox's solid collision was baked from the loaded map: pass on only what the draws changed and what sp_prop made walk-through
-	// (1 now solid, 2 no longer solid).
+	// The importer builds CollisionSolid from vision zero. Always measure against that
+	// mesh, even after a redraw. Comparing vision 1 with itself left Windemere's closed
+	// duck pen walkable, although the script and the art both showed the cracked rock.
+	const FDinkHardnessMap* Baked = Data.GetHardness(Screen, 0);
+	if (!Baked) return;
+	const TArray<uint8>& Base = Baked->Codes;
 	const FLiveHardness* Live = LiveHardness.Find(Screen);
-	TArray<uint8> Loaded, Baked;
-	if (!Live)
-	{
-		int32 Vision = 0;
-		if (!BuildLoadedCodes(Screen, Loaded, Vision) || !BuildBakedCodes(Screen, Baked))
-		{
-			return;
-		}
-	}
-	const TArray<uint8>& Base = Live ? Live->Base : Baked;
+	TArray<uint8> Loaded;
+	int32 Vision = 0;
+	if (!Live && !BuildLoadedCodes(Screen, Loaded, Vision)) return;
 	const TArray<uint8>& Now = Live ? Live->Map->Codes : Loaded;
 	if (Base.Num() != Now.Num())
 	{

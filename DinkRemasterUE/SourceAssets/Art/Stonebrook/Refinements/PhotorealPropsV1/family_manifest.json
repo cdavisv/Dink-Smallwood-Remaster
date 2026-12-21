@@ -1,0 +1,30 @@
+{
+  "assets": {
+    "SM_Bed_Oak_01": {
+      "content_path": "/Game/Dink/Props/Stonebrook/PhotorealPropsV1/SM_Bed_Oak_01",
+      "families": [
+        "bed"
+      ],
+      "example_origins": [
+        "S001_P23",
+        "S001_P24"
+      ]
+    },
+    "SM_Table_Oak_01": {
+      "content_path": "/Game/Dink/Props/Stonebrook/PhotorealPropsV1/SM_Table_Oak_01",
+      "families": [
+        "table_round"
+      ],
+      "example_origins": [
+        "S001_P22"
+      ]
+    },
+    "SM_Chair_Oak_01": {
+      "content_path": "/Game/Dink/Props/Stonebrook/PhotorealPropsV1/SM_Chair_Oak_01",
+      "families": [
+        "chair"
+      ],
+      "note": "The two chairs around the table in room 1 are additional scenery."
+    }
+  }
+}

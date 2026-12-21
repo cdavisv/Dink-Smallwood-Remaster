@@ -1,0 +1,86 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 134 113 250
+dink.View 177 -9
+wait 2
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Glade/ridge.png
+dink.SceneAudit <PROJECT>/Saved/Glade/ridge.jsonl
+dink.CalAnchor
+dink.CalCam 935 16 1920 935 6 15 83
+wait 2
+shot <PROJECT>/Saved/Glade/plan.png
+dink.CalCam -385 275 284 -315 -66 22 83
+wait 2
+shot <PROJECT>/Saved/Glade/detail.png
+dink.CalCam off
+dink.Goto 134 318 127
+dink.View 153 -14
+wait 2
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Glade/glade.png
+dink.View 28 -15
+wait 2
+dink.CameraProbe
+shot <PROJECT>/Saved/Glade/trunks.png
+dink.Fact life 999
+dink.Goto 134 192 270
+dink.View -162 -12
+wait 2
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Glade/west.png
+dink.CalAnchor
+dink.CalCam -355 -177 231 -768 -91 52 78
+wait 1.6
+shot <PROJECT>/Saved/Glade/ledge.png
+dink.CalCam -56 1 1267 -152 0 0 91
+wait 1.5
+shot <PROJECT>/Saved/Glade/trail.png
+dink.CalCam off
+dink.Goto 134 90 233
+dink.View -8 -9
+wait 2
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Glade/lane.png
+dink.WalkTo 25 233 3
+wait 3.4
+dink.Player
+dink.WalkTo 182 233 3
+wait 3.4
+dink.Player
+dink.Goto 134 327 298
+dink.View 108 -9
+wait 2.1
+dink.CameraProbe
+shot <PROJECT>/Saved/Glade/south.png
+dink.Goto 226 300 280
+dink.View -90 -9
+wait 2.4
+shot <PROJECT>/Saved/Glade/room.png
+dink.SceneAudit <PROJECT>/Saved/Glade/room.jsonl
+dink.Goto 134 318 127
+dink.View 153 -14
+wait 2.1
+shot <PROJECT>/Saved/Glade/return.png
+dink.SceneAudit <PROJECT>/Saved/Glade/return.jsonl
+dink.Goto 505 465 199
+dink.View 155 -15
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Glade/street.png
+dink.SceneAudit <PROJECT>/Saved/Glade/street.jsonl
+quit

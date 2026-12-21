@@ -3,6 +3,7 @@
  "class": "prop",
  "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/FableF/chest_states/Chest_Small_Lid074/SM_Chest_Small_Lid074_PR.fbx",
  "material_name": "MI_Chest_Small_Open",
+ "material_exception": "All five opening poses retain the UVs, iron bands, normals and ORM of the Props chest. The open colour map shades only the cavity and the inside of its hinged lid. A tiling surface would also cover the hardware.",
  "textures": [
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/FableF/chest_states/T_Chest_Open_PR_BC.png",

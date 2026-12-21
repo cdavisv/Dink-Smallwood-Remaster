@@ -1,0 +1,119 @@
+{
+ "schema": "dink-structures/1",
+ "source_blend": "SecretPassage.blend",
+ "modules": [
+  {
+   "name": "SM_SecretPassage_PR",
+   "fbx": "SM_SecretPassage_PR.fbx",
+   "source_blend": "SecretPassage.blend",
+   "materials": [
+    "MI_Charred_Shoring",
+    "MI_Ash_Bank",
+    "MI_Shaft_Shadow",
+    "M_Passage_Descent"
+   ],
+   "families": [
+    "tree_pine_large",
+    "cave_hole_warp"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    6.0267,
+    4.3345,
+    1.5486
+   ],
+   "pivot": "Centre of 89/10 touch box at ground level.",
+   "class": "kit_floor",
+   "lod0_triangles": 3772,
+   "lod1_triangles": 2516,
+   "lod2_triangles": 1376
+  }
+ ],
+ "source": "Structures/Sets/OakWeathered and Structures/Sets/FieldBoulder. See their set.json files.",
+ "integration": {
+  "surface_parent": "/Game/Dink/Photoreal/Structures/M_Town_Surface",
+  "materials": {
+   "MI_Charred_Shoring": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_Macro"
+    },
+    "tint": [
+     0.81,
+     0.56,
+     0.36
+    ],
+    "macro": 0.25,
+    "dirt_amount": 1,
+    "dirt": [
+     0.032,
+     0.035,
+     0.044
+    ],
+    "pale": [
+     0.45,
+     0.25,
+     0.105
+    ],
+    "pale_amount": 0.54,
+    "alpha_switch": true,
+    "alpha_lead": false
+   },
+   "MI_Ash_Bank": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     0.57,
+     0.43,
+     0.35
+    ],
+    "macro": 0.25,
+    "dirt_amount": 1,
+    "dirt": [
+     0.105,
+     0.113,
+     0.14
+    ]
+   },
+   "MI_Shaft_Shadow": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     0.005,
+     0.004,
+     0.003
+    ],
+    "macro": 0.25
+   },
+   "M_Passage_Descent": {
+    "procedural": "stairwell",
+    "size_m": [
+     1.32,
+     1.24
+    ],
+    "rise_m": 0.171,
+    "going_m": 0.354,
+    "wood": [
+     0.13,
+     0.067,
+     0.038
+    ],
+    "glow": 0.68
+   }
+  }
+ }
+}

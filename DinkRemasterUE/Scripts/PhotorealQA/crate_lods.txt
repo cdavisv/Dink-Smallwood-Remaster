@@ -1,0 +1,52 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Wind 0
+t.MaxFPS 45
+dink.Fact life 999
+dink.Fact lifemax 999
+dink.Fact mayor 0
+dink.ScreenScripts 1
+dink.Goto 538 239 386
+wait 3
+dink.CalAnchor
+dink.CalCam -1235 -871 188 -873 -1177 48 66
+r.ForceLOD -1
+wait 1.8
+shot <PROJECT>/Saved/CrateReview/large_auto.png
+r.ForceLOD 0
+wait 1.8
+shot <PROJECT>/Saved/CrateReview/large_0.png
+r.ForceLOD 1
+wait 1.8
+shot <PROJECT>/Saved/CrateReview/large_1.png
+r.ForceLOD 2
+wait 1.8
+shot <PROJECT>/Saved/CrateReview/large_2.png
+r.ForceLOD -1
+dink.CalCam off
+wait 0.5
+dink.Goto 499 125 310
+wait 3
+dink.CalAnchor
+dink.CalCam 310 350 136 547 119 26 50
+r.ForceLOD -1
+wait 1.8
+shot <PROJECT>/Saved/CrateReview/small_auto.png
+r.ForceLOD 0
+wait 1.8
+shot <PROJECT>/Saved/CrateReview/small_0.png
+r.ForceLOD 1
+wait 1.8
+shot <PROJECT>/Saved/CrateReview/small_1.png
+r.ForceLOD 2
+wait 1.8
+shot <PROJECT>/Saved/CrateReview/small_2.png
+r.ForceLOD -1
+dink.CalCam off
+wait 0.5
+quit

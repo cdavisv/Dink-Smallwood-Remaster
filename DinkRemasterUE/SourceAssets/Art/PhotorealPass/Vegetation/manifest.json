@@ -4714,15 +4714,15 @@
     },
     {
      "lod": 1,
-     "triangles": 3856,
-     "vertices": 2066,
+     "triangles": 6292,
+     "vertices": 3791,
      "fbx": "Export/SM_Veg_ThornBush_01_LOD1.fbx",
      "issues": []
     },
     {
      "lod": 2,
-     "triangles": 597,
-     "vertices": 356,
+     "triangles": 1491,
+     "vertices": 823,
      "fbx": "Export/SM_Veg_ThornBush_01_LOD2.fbx",
      "issues": []
     }
@@ -4804,15 +4804,15 @@
     },
     {
      "lod": 1,
-     "triangles": 1040,
-     "vertices": 562,
+     "triangles": 1812,
+     "vertices": 1083,
      "fbx": "Export/SM_Veg_ThornBush_02_LOD1.fbx",
      "issues": []
     },
     {
      "lod": 2,
-     "triangles": 153,
-     "vertices": 94,
+     "triangles": 708,
+     "vertices": 389,
      "fbx": "Export/SM_Veg_ThornBush_02_LOD2.fbx",
      "issues": []
     }
@@ -5325,23 +5325,23 @@
    "name": "SM_Veg_GrassPatch_Tall_01",
    "class": "foliage",
    "dimensions_m": [
-    1.175,
-    1.255,
-    0.624
+    0.893,
+    0.909,
+    0.615
    ],
-   "lod0_triangles": 324,
+   "lod0_triangles": 68,
    "lods": [
     {
      "lod": 0,
-     "triangles": 324,
-     "vertices": 494,
+     "triangles": 68,
+     "vertices": 104,
      "fbx": "Export/SM_Veg_GrassPatch_Tall_01_LOD0.fbx",
      "issues": []
     },
     {
      "lod": 1,
-     "triangles": 166,
-     "vertices": 254,
+     "triangles": 16,
+     "vertices": 32,
      "fbx": "Export/SM_Veg_GrassPatch_Tall_01_LOD1.fbx",
      "issues": []
     },
@@ -5404,37 +5404,33 @@
    ],
    "third_party": [],
    "material_exception": "new foliage library materials MI_Veg_* (per-species bark bands and rendered leaf/needle atlases); the shared library had only MI_Stonebrook_OakLeaf / Oak timber, which is what made every tree read as the same stylised oak",
-   "usage": "engine grass carpet only: bound to NO sprite family. Instance it on grass terrain with random yaw and uniform scale 0.8-1.25 at about 0.5 m spacing with 0.2 m jitter (roots fill a 0.6-0.68 m square, the leaning tips overhang to about 1.2-1.4 m, so neighbours interlock); no collision; LOD2 is two crossed quads for the far field",
+   "usage": "Terrain grass with random yaw and scale. No collision or sprite replacement. The 16 near tufts thin to eight, then four with the same roots and wind phases.",
    "known_weaknesses": [
-    "bounds are about 1.2-1.4 m because leaning cards overhang the 0.64 m root square",
-    "alpha cards carrying modelled blades (rendered atlas), not blade geometry: under about 1 m, blades in one card are coplanar and a card's bend line can show as a node across all its blades",
-    "blades are modelled (creased strips, vertex-colour gradient), not scanned; no clover, flowers or other herbs in the atlas",
-    "card normals point up so a carpet lights evenly: no per-blade specular glint",
-    "thin blades (2-6 mm = 2.5-8 texels) depend on alpha-coverage-preserving mips; untested in Unreal",
-    "new material MI_Veg_MeadowGrass has to be created engine-side; wind colours untested in Unreal"
+    "Blades share a bend within each masked strip, visible at extreme close range.",
+    "Upward normals soften individual highlights. Fine blade coverage at distance depends on the atlas alpha mips."
    ]
   },
   {
    "name": "SM_Veg_GrassPatch_Tall_02",
    "class": "foliage",
    "dimensions_m": [
-    1.354,
-    1.361,
+    0.74,
+    1.06,
     0.649
    ],
-   "lod0_triangles": 306,
+   "lod0_triangles": 68,
    "lods": [
     {
      "lod": 0,
-     "triangles": 306,
-     "vertices": 468,
+     "triangles": 68,
+     "vertices": 104,
      "fbx": "Export/SM_Veg_GrassPatch_Tall_02_LOD0.fbx",
      "issues": []
     },
     {
      "lod": 1,
-     "triangles": 168,
-     "vertices": 258,
+     "triangles": 16,
+     "vertices": 32,
      "fbx": "Export/SM_Veg_GrassPatch_Tall_02_LOD1.fbx",
      "issues": []
     },
@@ -5497,37 +5493,33 @@
    ],
    "third_party": [],
    "material_exception": "new foliage library materials MI_Veg_* (per-species bark bands and rendered leaf/needle atlases); the shared library had only MI_Stonebrook_OakLeaf / Oak timber, which is what made every tree read as the same stylised oak",
-   "usage": "engine grass carpet only: bound to NO sprite family. Instance it on grass terrain with random yaw and uniform scale 0.8-1.25 at about 0.5 m spacing with 0.2 m jitter (roots fill a 0.6-0.68 m square, the leaning tips overhang to about 1.2-1.4 m, so neighbours interlock); no collision; LOD2 is two crossed quads for the far field",
+   "usage": "Terrain grass with random yaw and scale. No collision or sprite replacement. The 16 near tufts thin to eight, then four with the same roots and wind phases.",
    "known_weaknesses": [
-    "as Tall_01; shorter, more drooping",
-    "alpha cards carrying modelled blades (rendered atlas), not blade geometry: under about 1 m, blades in one card are coplanar and a card's bend line can show as a node across all its blades",
-    "blades are modelled (creased strips, vertex-colour gradient), not scanned; no clover, flowers or other herbs in the atlas",
-    "card normals point up so a carpet lights evenly: no per-blade specular glint",
-    "thin blades (2-6 mm = 2.5-8 texels) depend on alpha-coverage-preserving mips; untested in Unreal",
-    "new material MI_Veg_MeadowGrass has to be created engine-side; wind colours untested in Unreal"
+    "Blades share a bend within each masked strip, visible at extreme close range.",
+    "Upward normals soften individual highlights. Fine blade coverage at distance depends on the atlas alpha mips."
    ]
   },
   {
    "name": "SM_Veg_GrassPatch_Tall_03",
    "class": "foliage",
    "dimensions_m": [
-    1.113,
-    1.33,
-    0.63
+    0.877,
+    0.674,
+    0.643
    ],
-   "lod0_triangles": 298,
+   "lod0_triangles": 68,
    "lods": [
     {
      "lod": 0,
-     "triangles": 298,
-     "vertices": 454,
+     "triangles": 68,
+     "vertices": 104,
      "fbx": "Export/SM_Veg_GrassPatch_Tall_03_LOD0.fbx",
      "issues": []
     },
     {
      "lod": 1,
-     "triangles": 144,
-     "vertices": 224,
+     "triangles": 16,
+     "vertices": 32,
      "fbx": "Export/SM_Veg_GrassPatch_Tall_03_LOD1.fbx",
      "issues": []
     },
@@ -5590,37 +5582,33 @@
    ],
    "third_party": [],
    "material_exception": "new foliage library materials MI_Veg_* (per-species bark bands and rendered leaf/needle atlases); the shared library had only MI_Stonebrook_OakLeaf / Oak timber, which is what made every tree read as the same stylised oak",
-   "usage": "engine grass carpet only: bound to NO sprite family. Instance it on grass terrain with random yaw and uniform scale 0.8-1.25 at about 0.5 m spacing with 0.2 m jitter (roots fill a 0.6-0.68 m square, the leaning tips overhang to about 1.2-1.4 m, so neighbours interlock); no collision; LOD2 is two crossed quads for the far field",
+   "usage": "Terrain grass with random yaw and scale. No collision or sprite replacement. The 16 near tufts thin to eight, then four with the same roots and wind phases.",
    "known_weaknesses": [
-    "as Tall_01; more flowering stems",
-    "alpha cards carrying modelled blades (rendered atlas), not blade geometry: under about 1 m, blades in one card are coplanar and a card's bend line can show as a node across all its blades",
-    "blades are modelled (creased strips, vertex-colour gradient), not scanned; no clover, flowers or other herbs in the atlas",
-    "card normals point up so a carpet lights evenly: no per-blade specular glint",
-    "thin blades (2-6 mm = 2.5-8 texels) depend on alpha-coverage-preserving mips; untested in Unreal",
-    "new material MI_Veg_MeadowGrass has to be created engine-side; wind colours untested in Unreal"
+    "Blades share a bend within each masked strip, visible at extreme close range.",
+    "Upward normals soften individual highlights. Fine blade coverage at distance depends on the atlas alpha mips."
    ]
   },
   {
    "name": "SM_Veg_GrassPatch_Dry_01",
    "class": "foliage",
    "dimensions_m": [
-    1.492,
-    1.291,
-    0.66
+    0.983,
+    0.897,
+    0.619
    ],
-   "lod0_triangles": 312,
+   "lod0_triangles": 68,
    "lods": [
     {
      "lod": 0,
-     "triangles": 312,
-     "vertices": 480,
+     "triangles": 68,
+     "vertices": 104,
      "fbx": "Export/SM_Veg_GrassPatch_Dry_01_LOD0.fbx",
      "issues": []
     },
     {
      "lod": 1,
-     "triangles": 152,
-     "vertices": 240,
+     "triangles": 16,
+     "vertices": 32,
      "fbx": "Export/SM_Veg_GrassPatch_Dry_01_LOD1.fbx",
      "issues": []
     },
@@ -5673,7 +5661,9 @@
      "role": "SSS"
     }
    ],
-   "families": [],
+   "families": [
+    "grass"
+   ],
    "supersedes": null,
    "source_blend": "Blend/VEG_meadow.blend",
    "generator": "src/veg_meadow.py",
@@ -5683,38 +5673,35 @@
    ],
    "third_party": [],
    "material_exception": "new foliage library materials MI_Veg_* (per-species bark bands and rendered leaf/needle atlases); the shared library had only MI_Stonebrook_OakLeaf / Oak timber, which is what made every tree read as the same stylised oak",
-   "usage": "engine grass carpet only: bound to NO sprite family. Instance it on grass terrain with random yaw and uniform scale 0.8-1.25 at about 0.5 m spacing with 0.2 m jitter (roots fill a 0.6-0.68 m square, the leaning tips overhang to about 1.2-1.4 m, so neighbours interlock); no collision; LOD2 is two crossed quads for the far field; straw-coloured, for dry / late-summer or scorched ground",
+   "usage": "Grass terrain on Hellfire screens 85 and 86 and outdoor ground cover. No collision or sprite replacement. Straw-coloured, for dry / late-summer or scorched ground",
    "known_weaknesses": [
-    "as Tall_01; dry tiles still contain about 10 % green blades",
+    "Some green blades remain among the straw.",
     "kinked dead blades are angular at the break",
-    "alpha cards carrying modelled blades (rendered atlas), not blade geometry: under about 1 m, blades in one card are coplanar and a card's bend line can show as a node across all its blades",
-    "blades are modelled (creased strips, vertex-colour gradient), not scanned; no clover, flowers or other herbs in the atlas",
-    "card normals point up so a carpet lights evenly: no per-blade specular glint",
-    "thin blades (2-6 mm = 2.5-8 texels) depend on alpha-coverage-preserving mips; untested in Unreal",
-    "new material MI_Veg_MeadowGrass has to be created engine-side; wind colours untested in Unreal"
+    "Blades share a bend within each masked strip, visible at extreme close range.",
+    "Upward normals soften individual highlights. Fine blade coverage at distance depends on the atlas alpha mips."
    ]
   },
   {
    "name": "SM_Veg_GrassPatch_Short_01",
    "class": "foliage",
    "dimensions_m": [
-    1.079,
-    1.085,
-    0.208
+    0.853,
+    0.847,
+    0.185
    ],
-   "lod0_triangles": 256,
+   "lod0_triangles": 36,
    "lods": [
     {
      "lod": 0,
-     "triangles": 256,
-     "vertices": 512,
+     "triangles": 36,
+     "vertices": 72,
      "fbx": "Export/SM_Veg_GrassPatch_Short_01_LOD0.fbx",
      "issues": []
     },
     {
      "lod": 1,
-     "triangles": 134,
-     "vertices": 268,
+     "triangles": 16,
+     "vertices": 32,
      "fbx": "Export/SM_Veg_GrassPatch_Short_01_LOD1.fbx",
      "issues": []
     },
@@ -5767,7 +5754,9 @@
      "role": "SSS"
     }
    ],
-   "families": [],
+   "families": [
+    "grass"
+   ],
    "supersedes": null,
    "source_blend": "Blend/VEG_meadow.blend",
    "generator": "src/veg_meadow.py",
@@ -5777,37 +5766,34 @@
    ],
    "third_party": [],
    "material_exception": "new foliage library materials MI_Veg_* (per-species bark bands and rendered leaf/needle atlases); the shared library had only MI_Stonebrook_OakLeaf / Oak timber, which is what made every tree read as the same stylised oak",
-   "usage": "engine grass carpet only: bound to NO sprite family. Instance it on grass terrain with random yaw and uniform scale 0.8-1.25 at about 0.5 m spacing with 0.2 m jitter (roots fill a 0.6-0.68 m square, the leaning tips overhang to about 1.2-1.4 m, so neighbours interlock); no collision; LOD2 is two crossed quads for the far field; grazed turf 6-12 cm for yards, path edges and pasture",
+   "usage": "Grass terrain on Hellfire screens 85 and 86 and outdoor ground cover. No collision or sprite replacement. Grazed turf 6-12 cm for yards, path edges and pasture",
    "known_weaknesses": [
-    "single-quad cards 8-14 cm tall: from straight above the turf is mostly the terrain texture showing through",
-    "alpha cards carrying modelled blades (rendered atlas), not blade geometry: under about 1 m, blades in one card are coplanar and a card's bend line can show as a node across all its blades",
-    "blades are modelled (creased strips, vertex-colour gradient), not scanned; no clover, flowers or other herbs in the atlas",
-    "card normals point up so a carpet lights evenly: no per-blade specular glint",
-    "thin blades (2-6 mm = 2.5-8 texels) depend on alpha-coverage-preserving mips; untested in Unreal",
-    "new material MI_Veg_MeadowGrass has to be created engine-side; wind colours untested in Unreal"
+    "Grazed turf lets the ground texture show through at steep camera angles.",
+    "Blades share a bend within each masked strip, visible at extreme close range.",
+    "Upward normals soften individual highlights. Fine blade coverage at distance depends on the atlas alpha mips."
    ]
   },
   {
    "name": "SM_Veg_GrassPatch_Short_02",
    "class": "foliage",
    "dimensions_m": [
-    1.099,
-    1.08,
-    0.202
+    0.636,
+    0.797,
+    0.181
    ],
-   "lod0_triangles": 240,
+   "lod0_triangles": 36,
    "lods": [
     {
      "lod": 0,
-     "triangles": 240,
-     "vertices": 480,
+     "triangles": 36,
+     "vertices": 72,
      "fbx": "Export/SM_Veg_GrassPatch_Short_02_LOD0.fbx",
      "issues": []
     },
     {
      "lod": 1,
-     "triangles": 128,
-     "vertices": 256,
+     "triangles": 16,
+     "vertices": 32,
      "fbx": "Export/SM_Veg_GrassPatch_Short_02_LOD1.fbx",
      "issues": []
     },
@@ -5860,7 +5846,9 @@
      "role": "SSS"
     }
    ],
-   "families": [],
+   "families": [
+    "grass"
+   ],
    "supersedes": null,
    "source_blend": "Blend/VEG_meadow.blend",
    "generator": "src/veg_meadow.py",
@@ -5870,14 +5858,11 @@
    ],
    "third_party": [],
    "material_exception": "new foliage library materials MI_Veg_* (per-species bark bands and rendered leaf/needle atlases); the shared library had only MI_Stonebrook_OakLeaf / Oak timber, which is what made every tree read as the same stylised oak",
-   "usage": "engine grass carpet only: bound to NO sprite family. Instance it on grass terrain with random yaw and uniform scale 0.8-1.25 at about 0.5 m spacing with 0.2 m jitter (roots fill a 0.6-0.68 m square, the leaning tips overhang to about 1.2-1.4 m, so neighbours interlock); no collision; LOD2 is two crossed quads for the far field; grazed turf 6-12 cm, with some dry blades",
+   "usage": "Grass terrain on Hellfire screens 85 and 86 and outdoor ground cover. No collision or sprite replacement. Grazed turf 6-12 cm, with some dry blades",
    "known_weaknesses": [
-    "as Short_01, with dry blades",
-    "alpha cards carrying modelled blades (rendered atlas), not blade geometry: under about 1 m, blades in one card are coplanar and a card's bend line can show as a node across all its blades",
-    "blades are modelled (creased strips, vertex-colour gradient), not scanned; no clover, flowers or other herbs in the atlas",
-    "card normals point up so a carpet lights evenly: no per-blade specular glint",
-    "thin blades (2-6 mm = 2.5-8 texels) depend on alpha-coverage-preserving mips; untested in Unreal",
-    "new material MI_Veg_MeadowGrass has to be created engine-side; wind colours untested in Unreal"
+    "Grazed turf includes dry blades and shows the ground texture at steep angles.",
+    "Blades share a bend within each masked strip, visible at extreme close range.",
+    "Upward normals soften individual highlights. Fine blade coverage at distance depends on the atlas alpha mips."
    ]
   }
  ]

@@ -1,0 +1,67 @@
+{
+ "schema": "dink-structures/1",
+ "modules": [
+  {
+   "name": "SM_Lava_Flow_85",
+   "fbx": "SM_Lava_Flow_85.fbx",
+   "source_blend": "Lava.blend",
+   "materials": [
+    "M_Hellfire_Flow"
+   ],
+   "dimensions_m": [
+    40.5,
+    27.0,
+    0.43037
+   ],
+   "families": [
+    "lava"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 16464,
+   "lod1_triangles": 10032,
+   "lod2_triangles": 5744,
+   "pivot": "Screen centre on the original floor.",
+   "class": "prop_large"
+  },
+  {
+   "name": "SM_Lava_Flow_86",
+   "fbx": "SM_Lava_Flow_86.fbx",
+   "source_blend": "Lava.blend",
+   "materials": [
+    "M_Hellfire_Flow"
+   ],
+   "dimensions_m": [
+    40.5,
+    27.0,
+    0.42504
+   ],
+   "families": [
+    "lava"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 16464,
+   "lod1_triangles": 10032,
+   "lod2_triangles": 5744,
+   "pivot": "Screen centre on the original floor.",
+   "class": "prop_large"
+  }
+ ],
+ "source_blend": "Lava.blend",
+ "source": "Original geometry and material using the shared Terrain/LavaCrust set. See its set.json for credits.",
+ "integration": {
+  "materials": {
+   "M_Hellfire_Flow": {
+    "procedural": "lava",
+    "files": {
+     "BC": "/Game/Dink/Textures/Environment/T_Env_LavaCrust_BC",
+     "N": "/Game/Dink/Textures/Environment/T_Env_LavaCrust_N",
+     "ORM": "/Game/Dink/Textures/Environment/T_Env_LavaCrust_ORM",
+     "Macro": "/Game/Dink/Textures/Environment/T_Env_LavaCrust_Macro",
+     "E": "/Game/Dink/Textures/Environment/T_Env_LavaCrust_E"
+    }
+   }
+  }
+ }
+}

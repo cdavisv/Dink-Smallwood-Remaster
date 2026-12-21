@@ -167,8 +167,9 @@ COVER_DIV = 2   # the grass cover grid is the mask at half resolution (48 x 32 p
 # (the look is close; the audit lists it as merged) or, failing that, into the nearest other layer (listed as dropped).
 TERRAIN_MAX_LAYERS = 4
 TERRAIN_FAMILIES = (("MeadowTurf", "RockyGrass", "WildGrass"), ("Snow", "SnowTrampled"), ("EarthPath", "TransitionDirt"),
-                    ("DrySand", "WetSand"), ("CliffRock", "CaveRock"), ("CobbleStreet", "DungeonFlagstone"))
+                    ("DrySand", "WetSand"), ("CliffRock", "CaveRock", "GraniteScree"), ("CobbleStreet", "DungeonFlagstone"))
 TERRAIN_NEAREST = {
+    "GraniteScree": ("RockyGrass", "ScorchedSoil", "Snow", "MeadowTurf"),
     "CliffRock": ("RockyGrass", "ScorchedSoil", "EarthPath"), "CaveRock": ("CaveFloor", "ScorchedSoil"), "CaveFloor": ("CaveRock",),
     "EarthPath": ("DrySand", "ForestFloor", "ScorchedSoil"), "TransitionDirt": ("DrySand", "ForestFloor"),
     "ForestFloor": ("EarthPath", "MeadowTurf"), "DrySand": ("ShingleBeach", "EarthPath"), "WetSand": ("PondMud", "ShingleBeach", "EarthPath"),
@@ -176,6 +177,18 @@ TERRAIN_NEAREST = {
     "DungeonMasonry": ("CobbleStreet", "DungeonFlagstone"), "CobbleStreet": ("DungeonMasonry", "EarthPath"),
     "Snow": ("CliffRock",), "SnowTrampled": ("CliffRock",), "ScorchedSoil": ("CaveRock", "CliffRock"), "LavaCrust": ("ScorchedSoil", "CaveRock"),
 }
+
+
+def pack_woodland_path(weights: dict) -> dict:
+    """184 has five surfaces. The path and rocky grass never meet. The
+    north section uses EarthPath in the southern RockyGrass slot."""
+    packed = dict(weights)
+    dirt = packed.pop("EarthPath")
+    cut = round((len(dirt) - 1) * 160 / 400)
+    if dirt[cut - 2:].max() > .01 or packed["RockyGrass"][:cut + 3].max() > .01:
+        raise ValueError("The path on 184 needs a new boundary clear of rocky grass")
+    packed["RockyGrass"] = packed["RockyGrass"] + dirt
+    return packed
 
 
 def fold_terrain_layers(weights: dict, limit: int = TERRAIN_MAX_LAYERS, keep: dict | None = None):
@@ -198,6 +211,16 @@ def fold_terrain_layers(weights: dict, limit: int = TERRAIN_MAX_LAYERS, keep: di
             relatives = [k for k in family if k in weights and k != name]
             if relatives:
                 victim, target = name, max(relatives, key=size)
+                # A granite patch can straddle a rim. Folding one half into
+                # sandstone leaves a straight colour change through the stones.
+                # On grassland, use the granite for short rocky banks too.
+                # Under a large cliff retain both rocks by combining the grasses.
+                if (victim == "GraniteScree" and target == "CliffRock" and target in candidates
+                        and "MeadowTurf" in weights and (keep is None or low == 3)):
+                    if weights[target].mean() < .12:
+                        victim, target = target, victim
+                    elif "RockyGrass" in candidates:
+                        victim, target = "RockyGrass", "MeadowTurf"
                 merged[victim] = target
                 break
         if victim is None:
@@ -539,16 +562,92 @@ def shore_distance_cm(n: int, base: dict, neighbours: dict) -> np.ndarray:
     return sd[m:m + SHAPE_H, m:m + SHAPE_W]
 
 
-def natural_shore(n: int, base: dict, neighbours: dict, take_back=None):
+def painted_sheet(ground: Image.Image, tiles: np.ndarray) -> np.ndarray:
+    """Trace the original blue bank inside the water tiles, including the painted spill onto adjacent tiles."""
+    r, g, b = np.moveaxis(np.asarray(ground.convert("RGB"), dtype=np.int16), 2, 0)
+    blue = (b > g + 9) & (b > r + 13)
+    # Restrict colour selection to the vicinity of the actual pond or beach.
+    near = np.asarray(Image.fromarray(tiles.astype(np.uint8)).filter(ImageFilter.MaxFilter(25)))
+    return shape_cells(blue & (near > 0))
+
+
+def fit_sheet(n: int, shaped: np.ndarray, painted: np.ndarray, neighbours: dict) -> np.ndarray:
+    """Round shallow, walkable water. Never applied to a filled screen or to the collision raster."""
+    m = SHAPE_MARGIN
+    h, w = painted.shape
+    # Broader bends on rivers and marshes. The cove on 385 is only half a tile
+    # deep, with a town wall just behind the beach.
+    sigma = 10. if n == 385 else 20.
+    blurred = gaussian_blur(painted.astype(float), sigma / SHAPE_CELL_PX)
+    curl = map_noise(n, h, w, 0, SHAPE_CELL_PX, 95.)
+    ripple = map_noise(n, h, w, 0, SHAPE_CELL_PX, 43.)
+    candidate = blurred - .405 + .25 * curl + .092 * ripple
+    y, x = np.indices((h, w))
+    if n == 385:
+        # The seaward face of the north wall starts at map y 84. Taper
+        # the inlet into sand before it reaches the foundation.
+        pier = np.clip((x * SHAPE_CELL_PX - 300.) / 40., 0., 1.)
+        candidate -= pier * np.maximum(0., (y + .5) * SHAPE_CELL_PX - 68.) * .045
+    # Distance to the adjoining sheet, in map pixels. Ease back into its
+    # outline over the last few metres. Keep the shared samples exact.
+    gap = np.full((h, w), 1e4)
+    for side, distance in [((-1, 0), x), ((1, 0), w-1-x), ((0, -1), y), ((0, 1), h-1-y)]:
+        if side in neighbours:
+            gap = np.minimum(gap, distance * SHAPE_CELL_PX)
+    blend = np.clip((gap - 6.) / 55., 0., 1.)
+    old = shaped[m:m+h, m:m+w]
+    field = np.clip(-signed_distance_cells(old, SHAPE_CELL_PX) / 45., -.5, .5)
+    fitted = (1.-blend)*field + blend*candidate > 0.
+    # Adjacent filled screens have wider channels. Match their banks with a
+    # gradual bend instead of carrying a nearly vertical step over the seam.
+    px = (x+.5) * SHAPE_CELL_PX
+    py = (y+.5) * SHAPE_CELL_PX
+    if n == 465:
+        u = np.clip((px - 6.) / 176., 0., 1.)
+        u = u*u*(3.-2.*u)
+        top = 150.*(1.-u) + (195. - 4.*curl)*u
+        foot = 331.*(1.-u) + (300. + 5.*curl)*u
+        fitted = np.where(px < 185., (py >= top) & (py <= foot), fitted)
+        # The eastern arm curves round the corner of the last house.
+        dy = np.clip((py - 213.) / 174., 0., 1.)
+        head = 150. + 55. * (1.-np.cos(np.pi * np.clip((600.-px)/46., 0., 1.))) * .5
+        inside = 548. + (1.-(1.-dy)**3)*41. + 2.5*curl
+        fitted = np.where(px > 535., (py >= head) & (px >= inside), fitted)
+    elif n == 633:
+        # The bank runs from (412,400) to (600,300) in the enlarged layout.
+        # Carry its tangent through the marsh and into the two neighbouring bays.
+        u = np.clip((px-412.)/188., 0., 1.)
+        bank = 400. - 81.*np.sqrt(u) - 19.*u*u + 10.*np.sin(2.*np.pi*u)**2 * curl
+        bank += 11.*np.sin(2.*np.pi*u-.4)*np.sin(np.pi*u)
+        fitted = (px >= 412.) & (py >= bank)
+    result = shaped.copy()
+    result[m:m+h, m:m+w] = fitted
+    for side, target, edge in [((-1, 0), np.s_[:, :m], np.s_[:, m:m+1]),
+                               ((1, 0), np.s_[:, -m:], np.s_[:, -m-1:-m]),
+                               ((0, -1), np.s_[:m, :], np.s_[m:m+1, :]),
+                               ((0, 1), np.s_[-m:, :], np.s_[-m-1:-m, :])]:
+        if side not in neighbours:
+            result[target] = result[edge]
+    return result
+
+
+def natural_shore(n: int, base: dict, neighbours: dict, take_back=None, painted=None):
     """-> (terrain mask alpha 64 x 96 as shore_alpha, the screen's shaped water SHAPE_H x SHAPE_W) for screen n.
     `base`: screen -> shape_cells of its 1997 water outline; `neighbours`: world_neighbours of n; `take_back`: screen
     cells where the drawn water goes back to the 1997 line (water_band_blockers could not block it)."""
     m = SHAPE_MARGIN
     shaped = shaped_water_window(n, base, neighbours)
+    if painted is not None:
+        shaped = fit_sheet(n, shaped, painted, neighbours)
     if take_back is not None:
         shaped[m:m + SHAPE_H, m:m + SHAPE_W] &= ~(take_back & ~base[n])
     if not shaped.any():
         return np.ones((TERRAIN_MASK_H, TERRAIN_MASK_W)), np.zeros((SHAPE_H, SHAPE_W), bool)
+    return shore_alpha_window(shaped), shaped[m:m + SHAPE_H, m:m + SHAPE_W]
+
+
+def shore_alpha_window(shaped):
+    m = SHAPE_MARGIN
     sd = signed_distance_cells(shaped, SHAPE_CELL_PX * 4.38)          # cm
     # texel i of the mask holds the distance at x = i / 95 of the screen width (edge to edge, as shore_alpha)
     cx = np.arange(TERRAIN_MASK_W) * (SHAPE_W / (TERRAIN_MASK_W - 1.0)) - 0.5 + m
@@ -558,7 +657,7 @@ def natural_shore(n: int, base: dict, neighbours: dict, take_back=None):
     top = sd[y0][:, x0] * (1 - fx) + sd[y0][:, x0 + 1] * fx
     bottom = sd[y0 + 1][:, x0] * (1 - fx) + sd[y0 + 1][:, x0 + 1] * fx
     d = top * (1 - fy)[:, None] + bottom * fy[:, None]
-    return np.clip(0.5 + d / SHORE_RANGE_CM, 0.0, 1.0), shaped[m:m + SHAPE_H, m:m + SHAPE_W]
+    return np.clip(0.5 + d / SHORE_RANGE_CM, 0.0, 1.0)
 
 
 def water_draw_rects(shaped: np.ndarray, pad_cells: int = 3):
@@ -744,6 +843,10 @@ def terrain_mask(scr: dict, ground: "Image.Image", tile_classes: dict, cat: dict
     class_map = dict(cat["classes"])
     if indoor:
         class_map.update(cat.get("classes_indoor", {}))
+    elif "chasm" in class_map and any((tile_classes.get(t["num"]) or {}).get("terrain") == "chasm" for t in scr["tiles"]):
+        # Black tiles inside the Darklands drop share its rock lip. The other
+        # outdoor void is a forest clearing surrounded by the mainland woods.
+        class_map["void"] = class_map["chasm"]
     class_layer = {c: l for c, l in class_map.items() if l in layers}
     secondary = {c: v for c, v in cat.get("class_secondary", {}).items() if v[0] in layers}
     px = TERRAIN_MASK_W // 12
@@ -860,8 +963,38 @@ def ground_cover(pixels: np.ndarray, names: list, material: str, water=None, min
     return base64.b64encode((cover + 0.5).astype(np.uint8).tobytes()).decode("ascii")
 
 
+def windemere_channel(alpha: np.ndarray) -> np.ndarray:
+    """Join the two banks of water under the story bridge on screen 533."""
+    y, x = np.mgrid[0:400:complex(alpha.shape[0]), 0:600:complex(alpha.shape[1])]
+    centre = 188 + 4 * np.sin((x-153) * .056)
+    bank = np.clip((abs(y-centre) - 33.) / 30., 0., 1.)
+    blend = np.clip((104. - abs(x-250.)) / 41., 0., 1.)
+    return np.minimum(alpha, 1. - blend * (1. - bank))
+
+
+def koka_tidepool(alpha: np.ndarray) -> np.ndarray:
+    """Distance to the shallow channel beneath the fish in the Koka causeway.
+
+    The water layer already covers the ford. Its broad sand mask erases
+    both the takeoff at (211,372) and the splash at (181,373). Follow the
+    existing wading bed. Leave the edges and player blockers untouched.
+    """
+    y, x = np.mgrid[0:400:complex(alpha.shape[0]), 0:600:complex(alpha.shape[1])]
+    centre = 367 + 4 * np.sin((x-165)*.046)
+    radius = 19 + 3 * np.sin((x-127)*.085)
+    side = np.maximum(np.maximum(168-x, x-221), 0)
+    distance = np.hypot(side, (y-centre)*1.16) - radius
+    water = np.clip(.5 + distance/49., .09, 1.)
+    # Preserve the last row for the matching south screen. The channel
+    # shallows into a sandbar before the seam.
+    weight = np.clip((397-y)/10., 0., 1.) * np.clip((y-322)/12., 0., 1.)
+    weight *= np.clip((250-x)/20., 0., 1.)
+    return np.minimum(alpha, 1. - weight * (1. - water))
+
+
 def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks: dict, corners: dict, ground_classes: dict,
-                            layer_cover: dict, shore_water_cells: dict = None, woodland_cover: dict = None) -> dict:
+                            layer_cover: dict, shore_water_cells: dict = None, woodland_cover: dict = None,
+                            outcrops: dict | None = None) -> dict:
     """Replace the tile-shaped layer weights of every outdoor screen's terrain mask by natural outlines computed in
     world space with the screens round it (Scripts/ground_layer_fields.py: rounded, noise-bent within half a tile of
     the 1997 outline, feathered, continuous across screen borders), then write the masks. Indoor floors keep their
@@ -873,7 +1006,7 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
     `shore_water_cells`: screen -> the drawn (natural_shore) water on the mask's texels; where a screen has some, the
     water bed follows the drawn waterline (wet_bed_follows_shore) and the grass cover keeps out of it. This is the one
     writer of the masks. -> counts."""
-    from ground_layer_fields import STRUCTURED_BEND, region_sources, connected_weights, connectivity_faults, edge_aligned_own, smooth_screen_layers, share_mask_borders
+    from ground_layer_fields import settle_scree, STRUCTURED_BEND, region_sources, connected_weights, connectivity_faults, edge_aligned_own, smooth_screen_layers, share_mask_borders
     layers = cat["resolved_layers"]
     grass = cat.get("grass_layer", "MeadowTurf")
     bed = cat.get("classes", {}).get("water", "WetSand")
@@ -899,6 +1032,11 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
             smooth = smooth_screen_layers(n, {m: ground_raw[m]["weights"] for m in [n] + list(neighbours.values())}, neighbours, bend, vary=vary,
                                           report=stats, fixed={cat.get("classes", {}).get("water", "WetSand")})
             own = raw["weights"]
+            if n == 184:
+                # DinkLandforms::SplitBank changes the textures above y=160.
+                # Keep the four original tile layers and the transition path.
+                path_tiles = round(float(own["EarthPath"].sum()) / (px * px), 2)
+                smooth, own = pack_woodland_path(smooth), pack_woodland_path(own)
             rim = {k: float(v[0].sum() + v[-1].sum() + v[:, 0].sum() + v[:, -1].sum()) for k, v in smooth.items()}
             # the screen's own layers keep their channels (the smallest own layer folds only when the own layers alone
             # are more than four); a neighbour's sliver folds first, one that reaches the rim last of them
@@ -907,6 +1045,8 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
             tile_layers = {f0.get("layer_of", {}).get(c) for c, k in (f0.get("classes") or {}).items() if k} | set(f0.get("surroundings") or {})
             keep = {k: 3 if k in tile_layers else 2 if k in own and float(own[k].sum()) > 0.0 else (1 if rim[k] > 0.5 else 0) for k in smooth}
             weights, merged, dropped = fold_terrain_layers(smooth, keep=keep)
+            if outcrops and n in outcrops:
+                settle_scree(weights, n, corners[n], outcrops[n], rgba[:, :, 3])
             # the written winners keep every 1997 region of the screen in one piece and apart (after blur, feather, fold)
             weights = connected_weights(weights, own, report=stats.setdefault("final_fix", {}))
             names = sorted(weights, key=lambda k: (-weights[k].sum(), k))
@@ -933,6 +1073,8 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
             facts = ground_classes.get(str(n))
             if facts is not None:
                 facts["layers"] = list(names)
+                if n == 184:
+                    facts["regional_layers"] = {"EarthPath": {"channel": "RockyGrass", "north_of": 160, "tiles": path_tiles}}
                 # a layer the screen's own tiles do not have (it only reaches in from a neighbour's outline) is not
                 # counted as merged or dropped; it is listed apart
                 facts["merged"] = {k: {"tiles": tiles_of(k), "drawn_as": merged[k]} for k in sorted(merged) if k in own}
@@ -979,6 +1121,10 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
                 woodland_cover[str(n)] = cover
     for n, pixels in final_masks.items():
         rec = ground_masks[n][2]
+        channel = {533: windemere_channel, 727: koka_tidepool}.get(n)
+        if channel:
+            pixels = pixels.copy()
+            pixels[:, :, 3] = np.rint(255 * channel(pixels[:, :, 3] / 255.)).astype(np.uint8)
         mask = Image.fromarray(pixels)
         write_png_if_changed(out / "ground_mask" / f"{rec['id']}.png", mask)
         rec["ground_mask_hash"] = sha1_bytes(mask.tobytes() + json.dumps(rec["ground_layers"], sort_keys=True).encode())
@@ -1151,7 +1297,24 @@ def water_sea_weights(water: dict) -> dict:
     return weight
 
 
-def mark_sea_water(ground_classes: dict, kinds: dict, fills: dict) -> dict:
+def open_coast(screens):
+    """Water drawn to the outside of the mainland flows into the surrounding sea, even without beach tiles."""
+    sheet = {s['screen'] for s in screens if s['sheet']=='mainland'}
+    outlets = set()
+    for s in screens:
+        n = s['screen']
+        if n not in sheet:
+            continue
+        neighbours = set(map_neighbours(n)) & sheet
+        for x,y,u,v in s.get('water_draw',[]):
+            if ((x==0 and n-1 not in neighbours) or (u==600 and n+1 not in neighbours)
+                    or (y==0 and n-32 not in neighbours) or (v==400 and n+32 not in neighbours)):
+                outlets.add(n)
+                break
+    return outlets
+
+
+def mark_sea_water(ground_classes: dict, kinds: dict, fills: dict, outlets=()) -> dict:
     """`water_sea` (0..1, `water_sea_weights`) on every screen whose tiles hold water; returns screen -> weight.
     `kinds`: screen -> kind; `fills`: screen -> fill_water rects. The importer colours a water fill with it and the
     runtime colours a water sheet (`water_tiles`) with it."""
@@ -1161,8 +1324,14 @@ def mark_sea_water(ground_classes: dict, kinds: dict, fills: dict) -> dict:
             n = int(number)
             water[n] = {"kind": kinds.get(n, ""), "layers": row.get("layers") or [], "tiles": row["classes"]["water"],
                         "fill": fills.get(n) or [], "sheet": bool(row.get("water_tiles"))}
+    links = water_links(water)
     weights = water_sea_weights(water)
-    patches = water_sea_patches(weights, water_links(water))
+    # Only the isolated inlets lack a neighbour to carry sea colour.
+    # Keep the existing upstream gradient of every connected river.
+    for n in outlets:
+        if n in weights and not links[n]:
+            weights[n] = 1.
+    patches = water_sea_patches(weights, links)
     for n, weight in weights.items():
         ground_classes[str(n)]["water_sea"] = weight
         ground_classes[str(n)]["water_sea_patch"] = patches[n]
@@ -1507,6 +1676,7 @@ def main(argv=None) -> int:
     ground_classes = {}
     shape_base = {}       # screen -> shape_cells of its 1997 water outline (every screen: each sees its neighbours')
     shore_walk = {}       # screen with a water fill -> (1997 walkable ground without it, cm per map px, points to keep reaching)
+    sheets = {}           # original shore artwork on screens without water fill
     ground_raw = {}       # screen -> the 1997 tile weights of its terrain mask (terrain_mask raw_out), for naturalise_ground_masks
     ground_masks = {}     # screen -> (terrain mask, its layers, screens.json record): alpha after the loop, written by naturalise_ground_masks
     (out / "sprites").mkdir(exist_ok=True)
@@ -1670,6 +1840,8 @@ def main(argv=None) -> int:
             raw = {}
             ground_layers, ground_mask, cover = terrain_mask(scr, ground, tile_classes, terrain_cat, terrain_means, fill_water, bool(scr["indoor"]),
                                                              facts=ground_classes[str(n)], shore_water=shore_water, raw_out=raw)
+            if shore_water is not None and shore_water.any():
+                sheets[n] = painted_sheet(ground, shore_water)
             shape_base[n] = shape_cells(fill_water if fill_water.any() else shore_water)
             ground_raw[n] = dict(raw, indoor=bool(scr["indoor"]))
             if ground_mask is not None:
@@ -1871,6 +2043,7 @@ def main(argv=None) -> int:
     # shaped water (`water_draw`), and grass keeps out of it. Presentation only (outside the screen hash, like the mask).
     world_corners = {s["screen"]: s["corners"] for s in screens_out}
     water_band_report = []
+    outlines = {}
     shore_water_cells = {}    # screen -> the shaped water on the mask's 64 x 96 texels (grass cover, wet bed)
     for n, (ground_mask, ground_layers, screen_rec) in sorted(ground_masks.items()):
         near = world_neighbours(n, world_corners)
@@ -1888,14 +2061,33 @@ def main(argv=None) -> int:
             if back.any():
                 take_back = np.asarray(Image.fromarray(back.astype(np.uint8) * 255).resize((SHAPE_W, SHAPE_H), Image.BOX)) >= 128
                 water_band_report.append((n, int(band.sum()), int(back.sum())))
-        alpha, shaped = natural_shore(n, shape_base, near, take_back)
+        alpha, shaped = natural_shore(n, shape_base, near, take_back, sheets.get(n))
         if collision_out.get(screen_rec["id"], {}).get("fill_water"):
             screen_rec["water_draw"] = water_draw_rects(shaped)
         # the mask keeps its layers here and takes the shore distance; naturalise_ground_masks writes it (one writer)
         rgba = np.asarray(ground_mask).copy()
         rgba[:, :, 3] = (alpha * 255.0 + 0.5).astype(np.uint8)
         ground_masks[n] = (Image.fromarray(rgba, "RGBA"), ground_layers, screen_rec)   # RGB natural outlines, wet bed and write: naturalise_ground_masks
+        outlines[n] = shaped.copy()
         shore_water_cells[n] = shaped.reshape(TERRAIN_MASK_H, 2, TERRAIN_MASK_W, 2).mean(axis=(1, 3)) > 0.5
+    # A filled neighbour originally sees the unfitted outline across the
+    # edge. Measure both shallows against the final banks to avoid a thin
+    # sand spur pointing into the channel. Keep all other shores untouched.
+    for n, (ground_mask, layers, record) in ground_masks.items():
+        near = world_neighbours(n, world_corners)
+        if n not in sheets and not sheets.keys() & near.values():
+            continue
+        alpha = shore_alpha_window(neighbour_window(n, outlines, near, SHAPE_MARGIN))
+        y, x = np.indices(alpha.shape)
+        patch = np.full(alpha.shape, n in sheets)
+        for (dc, dr), other in near.items():
+            if other in sheets:
+                dx = x if dc < 0 else TERRAIN_MASK_W-1-x if dc > 0 else 0
+                dy = y if dr < 0 else TERRAIN_MASK_H-1-y if dr > 0 else 0
+                patch |= np.maximum(dx, dy) <= 9
+        rgba = np.asarray(ground_mask).copy()
+        rgba[patch, 3] = (alpha[patch] * 255. + .5).astype(np.uint8)
+        ground_masks[n] = (Image.fromarray(rgba, "RGBA"), layers, record)
     blocked = {n: len(r["water_block"]) for n, r in ((int(k), v) for k, v in ground_classes.items()) if r.get("water_block")}
     print(f"  water shapes: player-only blockers along the drawn waterline on {len(blocked)} screens ({sum(blocked.values())} rects); "
           f"drawn water taken back to the 1997 line on {len(water_band_report)} screens: "
@@ -2094,7 +2286,8 @@ def main(argv=None) -> int:
     if terrain_cat is not None:
         # the colour of each screen's water, sea to pond (visual only; the importer reads `water_sea` for water fills)
         sea = mark_sea_water(ground_classes, {s["screen"]: s["kind"] for s in screens_out},
-                             {s["screen"]: collision_out.get(s["id"], {}).get("fill_water") or [] for s in screens_out})
+                             {s["screen"]: collision_out.get(s["id"], {}).get("fill_water") or [] for s in screens_out},
+                             open_coast(screens_out))
         for s in screens_out:
             if s["screen"] in sea and (collision_out.get(s["id"], {}).get("fill_water")):
                 s["water_sea"] = sea[s["screen"]]
@@ -2102,8 +2295,12 @@ def main(argv=None) -> int:
         # natural land-layer outlines across screen borders (after the sea colour, which reads the 1997 layers);
         # presentation only (outside the screen hash, like the mask)
         woodland_cover = {}
+        structures = here / "Content/Dink/Data/Art/structure_sets.json"
+        sets = json.loads(structures.read_text())["screens"] if structures.exists() else {}
+        outcrops = {int(k): group["modules"] for k, row in sets.items()
+                    for group in row["houses"] if group["kind"] == "outcrops"}
         natural = naturalise_ground_masks(out, terrain_cat, ground_raw, ground_masks, {s["screen"]: s["corners"] for s in screens_out},
-                                          ground_classes, layer_cover, shore_water_cells, woodland_cover)
+                                          ground_classes, layer_cover, shore_water_cells, woodland_cover, outcrops)
         print(f"terrain masks: {natural['natural']} outdoor screens with natural layer outlines, {natural['indoor']} kept tile-shaped "
               f"(indoor); folded for want of a mask channel: {natural['bleed_folded']} neighbour layers, {natural['own_folded']} own layers")
         print(f"terrain masks: 1997 layer regions split by the smoothing {natural['split_before']} -> {natural['split']}, joined "

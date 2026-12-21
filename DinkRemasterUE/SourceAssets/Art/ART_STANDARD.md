@@ -23,6 +23,7 @@ Static meshes (props, kit modules, foliage, buildings, doors, weapons) use mater
 
 | Material | Use | Defined in |
 |---|---|---|
+| `MI_S440_HandTools` | Reusable ash grain, leather binding, forged iron, rivets and honed bevels for the felling axe, hatchet and tongs. 512 px BC/N/ORM trim sheet. | `Stonebrook440/art_manifest.json` and `Stonebrook440/tool_surfaces.py` |
 | `MI_Stonebrook_Oak` | oak timber: planks, beams, furniture, staves, fence rails, bark | `Stonebrook/art_manifest.json` |
 | `MI_Stonebrook_Limewash` | limewashed plaster and timber walls | `Stonebrook/art_manifest.json` |
 | `MI_Stonebrook_Fieldstone` | fieldstone masonry, hearths, boulders | `Stonebrook/art_manifest.json` |
@@ -34,6 +35,11 @@ Static meshes (props, kit modules, foliage, buildings, doors, weapons) use mater
 | `MI_Stonebrook_OakLeaf` | leaf cards, grass blades | `StonebrookExterior/exterior_manifest.json` |
 | `MI_Stonebrook_Meadow` | meadow ground (tiling) | `StonebrookExterior/exterior_manifest.json` |
 | `MI_Stonebrook_Earth` | earth paths (tiling) | `StonebrookExterior/exterior_manifest.json` |
+| `MI_Fields_StreamWater` | opaque flowing water on the field kit, 256 px BC/N/ORM | `StonebrookFields/art_manifest.json` |
+| `MI_Shared_Ground_Meadow` | tiling meadow for distant terrain, 1.25 m repeat | [Vista ground](Stonebrook/Refinements/SharedStonebrookVistaV1/SharedGroundV1/native_contract_v2.json) |
+| `MI_Shared_Ground_WetBank` | tiling shoreline soil, 2 m repeat | [Vista ground](Stonebrook/Refinements/SharedStonebrookVistaV1/SharedGroundV1/native_contract_v2.json) |
+| `MI_Shared_Ground_Water` | still opaque water for distant terrain, 2 m repeat | [Vista ground](Stonebrook/Refinements/SharedStonebrookVistaV1/SharedGroundV1/native_contract_v2.json) |
+| `MI_Shared_Ground_ReedLeaf` | two-sided opaque blades using the shared willow leaf textures | [Vista ground](Stonebrook/Refinements/SharedStonebrookVistaV1/SharedGroundV1/native_contract_v2.json) |
 | `MI_Shared_OakLonggrain2m` | reusable oak timber, planks and boards | `SharedMaterials/manifest.json` |
 | `MI_Shared_OakEndgrain2m` | reusable oak cut ends and pegs | `SharedMaterials/manifest.json` |
 | `MI_Shared_LimePlaster2m` | reusable lime plaster infill | `SharedMaterials/manifest.json` |
@@ -54,6 +60,39 @@ Static meshes (props, kit modules, foliage, buildings, doors, weapons) use mater
 | `MI_Veg_GroundCover` | photoreal pass vegetation: grass, weeds, flowers, mushrooms atlas (masked, two-sided foliage, _SSS) | `PhotorealPass/Vegetation/manifest.json` |
 | `MI_Veg_Deadwood` | photoreal pass vegetation: stumps, logs, branches: weathered bark and wood | `PhotorealPass/Vegetation/manifest.json` |
 | `MI_Veg_DeadwoodEnd` | photoreal pass vegetation: sawn and broken wood ends | `PhotorealPass/Vegetation/manifest.json` |
+| `MI_Linen_Madder` | madder red cloth with saffron trim for standards and hangings on the shared Linen tiles | `PhotorealPass/Standards/manifest.json` |
+| `MI_ShopSign_Oak` | brackets, ironwork and trim on the shared OakWeathered tiles | `PhotorealPass/ShopSigns/manifest.json` |
+| `MI_ShopSign_Healer` | red healer cross on the shared OakWeathered tiles | `PhotorealPass/ShopSigns/manifest.json` |
+| `MI_ShopSign_Trade` | ochre trade badge on the shared OakWeathered tiles | `PhotorealPass/ShopSigns/manifest.json` |
+| `MI_ShopSign_Fish` | blue fish relief on the shared OakWeathered tiles | `PhotorealPass/ShopSigns/manifest.json` |
+| `MI_ShopSign_Ale` | amber tankard relief on the shared OakWeathered tiles | `PhotorealPass/ShopSigns/manifest.json` |
+| `MI_Struct_OakDark` | dark joists, piles and rail posts in the shared OakWeathered set | `PhotorealPass/Structures/Misc/manifest.json` |
+| `MI_Struct_OakWeathered` | exposed planks and braces in the shared OakWeathered set | `PhotorealPass/Structures/Misc/manifest.json` |
+| `MI_Struct_Rope` | wound rope and lashings using the shared Thatch set | `PhotorealPass/Structures/Misc/manifest.json` |
+| `MI_Charred_Shoring` | burnt posts, passage lining and iron pins, shared OakWeathered set | `PhotorealPass/SecretPassage/manifest.json` |
+| `MI_Ash_Bank` | scorched soil and broken stones, shared FieldBoulder set | `PhotorealPass/SecretPassage/manifest.json` |
+| `M_Passage_Descent` | continuation of timber stairs below an uncut ground surface, shared procedural stairwell | `PhotorealPass/SecretPassage/manifest.json` |
+| `MI_Shaft_Shadow` | deep shadow in timber shafts, shared FieldBoulder set | `PhotorealPass/SecretPassage/manifest.json` |
+| `MI_Briar_Bark` | fluted dark canes using the shared OakWeathered texture set | `PhotorealPass/Briar/manifest.json` |
+| `MI_Briar_Thorn` | young spurs with a worn tip using the same OakWeathered set | `PhotorealPass/Briar/manifest.json` |
+| `MI_Fissure_Oak` | split floorboards and splinters using the shared OakWeathered set | `PhotorealPass/Fissures/manifest.json` |
+| `MI_Fissure_Shale` | eroded earth and exposed stone using the shared FieldBoulder set | `PhotorealPass/Fissures/manifest.json` |
+| `M_Fissure_Depth` | view-dependent depth between two ragged edges using the cross section UVs | `PhotorealPass/Fissures/manifest.json` |
+| `MI_Sinkhole_Shale` | fractured lips around ground openings, shared 2 m FieldBoulder set | `PhotorealPass/Sinkhole/manifest.json` |
+| `M_Sinkhole_Depth` | rock walls below openings with a view-dependent depth effect, procedural without a texture | `PhotorealPass/Sinkhole/manifest.json` |
+| `MI_Outcrop_Granite` | cool fractured granite using the shared FieldBoulder set | `PhotorealPass/Outcrops/manifest.json` |
+| `MI_Outcrop_Lichen` | weathered rock with green-grey lichen on lower faces, shared FieldBoulder set | `PhotorealPass/Outcrops/manifest.json` |
+| `MI_Escarpment_Sandstone` | weathered gravel-edge ledges with darker beds and pale lips, shared FieldBoulder textures | `PhotorealPass/Escarpment/manifest.json` |
+| `MI_Windemere_Ochre` | iron-stained rock and dark fracture faces, shared FieldBoulder textures | `PhotorealPass/Windemere/manifest.json` |
+| `MI_Windemere_Granite` | grey marsh granite with a moss band, shared FieldBoulder textures | `PhotorealPass/Windemere/manifest.json` |
+| `MI_Windemere_Siltstone` | bedded slab with pale veins, shared FieldBoulder textures | `PhotorealPass/Windemere/manifest.json` |
+| `MI_Fish_PR` | wet silver flanks and fins, shared by the jumping and resting trout | `PhotorealPass/Unclaimed/fish/Fish/manifest.json` |
+| `MI_Fish_Gold_PR` | Koka beach trout with a gold tint on the same texture set | `PhotorealPass/Unclaimed/fish/Fish/Export/manifest.json` |
+| `M_TroutFoam_PR` | wet ripple crests and beads using vertex colour | `PhotorealPass/Unclaimed/fish/Fish/Export/manifest.json` |
+| `M_Hellfire_Flow` | lava beds with moving hot seams under the shared LavaCrust texture set | `PhotorealPass/Lava/manifest.json` |
+| `MI_Hellfire_Basalt` | jointed lava columns, broken slopes and basalt walls using the shared 2 m FieldBoulder set | `PhotorealPass/Basalt/manifest.json` |
+| `MI_Struct_CastleAshlar` | castle walls, towers, gatehouse, stone bridge and dressed abbey arch | `PhotorealPass/Structures/Sets/CastleAshlar/set.json` |
+| `MI_Cave_Shale` | cave rock faces, shared 2 m FieldBoulder tiles with weathering from vertex colours | `PhotorealPass/Caverns/manifest.json` |
 | `MI_Scatter_BeachPebbles` | photoreal pass beach pebble clusters | `PhotorealPass/Terrain/manifest.json` |
 | `MI_Scatter_Pebbles` | photoreal pass pebble clusters | `PhotorealPass/Terrain/manifest.json` |
 | `MI_Wall_DungeonMasonry` | photoreal pass dungeon wall modules (masonry, damp blend by vertex colour) | `PhotorealPass/WallKits/manifest.json` |
@@ -78,6 +117,8 @@ Static meshes (props, kit modules, foliage, buildings, doors, weapons) use mater
 | `MI_Shared_FiredClay2m` | reusable joint-free fired clay with generic soot coverage | `SharedMaterials/manifest.json` |
 | `MI_Shared_FiredClayMasonry2m` | reusable coursed fired-clay masonry with generic soot coverage | `SharedMaterials/manifest.json` |
 
+
+The [vista ground texture sets](Stonebrook/Refinements/SharedStonebrookVistaV1/SharedGroundV1/Textures) use `T_Shared_Ground_{Meadow,WetBank,Water}` at 2048 px and `T_Shared_Willow_Leaf` at 1024 px. Each has BC, N and ORM maps. The source normals include bump strength. Flip green on import and use strength 1. The [source handoff](Stonebrook/Refinements/SharedStonebrookVistaV1/SharedGroundV1/HANDOFF.md) records the outstanding native material comparisons.
 
 The architectural roles use `ArchitecturalSurfaces2mV1`; the three direct mineral/masonry roles `LimeMortar2m`, `Soot2m` and `FieldstoneCoursed2m` use `MineralMasonry2mV1`. The fired-clay roles use `FiredClay2mV1`; their standard vertex-color alpha controls soot coverage while surface opacity remains1. Multi-variant parents use explicit ordinary UV/color selectors declared in the library; no house-position lookup or prop UV atlas is permitted. Source registration grants no native or final appearance approval.
 

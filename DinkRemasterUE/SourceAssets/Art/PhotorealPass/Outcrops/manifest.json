@@ -1,0 +1,220 @@
+{
+ "schema": "dink-structures/1",
+ "modules": [
+  {
+   "name": "SM_Outcrop_Tor_PR",
+   "fbx": "SM_Outcrop_Tor_PR.fbx",
+   "source_blend": "Outcrops.blend",
+   "class": "kit_piece",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "camera_hull": true,
+   "dimensions_m": [
+    6.0,
+    4.8,
+    7.6669
+   ],
+   "pivot": "Centre of footprint on landform. Only the camera queries the hull made during import.",
+   "lod0_triangles": 2592,
+   "lod1_triangles": 1248,
+   "lod2_triangles": 480
+  },
+  {
+   "name": "SM_Outcrop_Spur_PR",
+   "fbx": "SM_Outcrop_Spur_PR.fbx",
+   "source_blend": "Outcrops.blend",
+   "class": "kit_piece",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "camera_hull": true,
+   "dimensions_m": [
+    6.0,
+    4.4,
+    7.3826
+   ],
+   "pivot": "Centre of footprint on landform. Only the camera queries the hull made during import.",
+   "lod0_triangles": 1728,
+   "lod1_triangles": 832,
+   "lod2_triangles": 320
+  },
+  {
+   "name": "SM_Outcrop_Crown_PR",
+   "fbx": "SM_Outcrop_Crown_PR.fbx",
+   "source_blend": "Outcrops.blend",
+   "class": "kit_piece",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "camera_hull": true,
+   "dimensions_m": [
+    6.0,
+    4.9,
+    6.6275
+   ],
+   "pivot": "Centre of footprint on landform. Only the camera queries the hull made during import.",
+   "lod0_triangles": 2592,
+   "lod1_triangles": 1248,
+   "lod2_triangles": 480
+  },
+  {
+   "name": "SM_Outcrop_Shelf_PR",
+   "fbx": "SM_Outcrop_Shelf_PR.fbx",
+   "source_blend": "Outcrops.blend",
+   "class": "kit_piece",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "camera_hull": true,
+   "dimensions_m": [
+    6.0,
+    4.7,
+    5.0819
+   ],
+   "pivot": "Centre of footprint on landform. Only the camera queries the hull made during import.",
+   "lod0_triangles": 1728,
+   "lod1_triangles": 832,
+   "lod2_triangles": 320
+  },
+  {
+   "name": "SM_Outcrop_Heel_PR",
+   "fbx": "SM_Outcrop_Heel_PR.fbx",
+   "source_blend": "Outcrops.blend",
+   "class": "kit_piece",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "camera_hull": true,
+   "dimensions_m": [
+    6.0,
+    4.0,
+    5.6962
+   ],
+   "pivot": "Centre of footprint on landform. Only the camera queries the hull made during import.",
+   "lod0_triangles": 1728,
+   "lod1_triangles": 832,
+   "lod2_triangles": 320
+  },
+  {
+   "name": "SM_Outcrop_Rubble_PR",
+   "fbx": "SM_Outcrop_Rubble_PR.fbx",
+   "source_blend": "Outcrops.blend",
+   "class": "kit_piece",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "camera_hull": true,
+   "dimensions_m": [
+    6.0,
+    4.0,
+    4.6793
+   ],
+   "pivot": "Centre of footprint on landform. Only the camera queries the hull made during import.",
+   "lod0_triangles": 2592,
+   "lod1_triangles": 1248,
+   "lod2_triangles": 480
+  }
+ ],
+ "integration": {
+  "surface_parent": "/Game/Dink/Photoreal/Structures/M_Town_Surface",
+  "materials": {
+   "MI_Outcrop_Granite": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     0.55,
+     0.57,
+     0.575
+    ],
+    "dirt": [
+     0.047,
+     0.042,
+     0.037
+    ],
+    "dirt_amount": 0.98,
+    "macro": 0.44,
+    "moss": [
+     0.064,
+     0.079,
+     0.038
+    ],
+    "pale": [
+     0.59,
+     0.565,
+     0.51
+    ],
+    "pale_amount": 0.58
+   },
+   "MI_Outcrop_Lichen": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     0.68,
+     0.647,
+     0.566
+    ],
+    "dirt": [
+     0.047,
+     0.042,
+     0.037
+    ],
+    "dirt_amount": 0.98,
+    "macro": 0.44,
+    "moss": [
+     0.116,
+     0.128,
+     0.047
+    ],
+    "pale": [
+     0.59,
+     0.565,
+     0.51
+    ],
+    "pale_amount": 0.58
+   }
+  }
+ },
+ "source_blend": "Outcrops.blend",
+ "source": "Shared FieldBoulder set. See Structures/Sets/FieldBoulder/set.json for attribution."
+}

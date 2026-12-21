@@ -71,6 +71,25 @@ bool FDinkArtContextMeshSwapTest::RunTest(const FString&)
 	WorldContext.SetCurrentWorld(World);
 	ON_SCOPE_EXIT { GEngine->DestroyWorldContext(World); World->DestroyWorld(false); };
 
+	// This west gate run is shorter than the other rails on the pen.
+	AActor* Pen = World->SpawnActor<AActor>();
+	Pen->Tags.Add(TEXT("DinkArtScreen_407"));
+	UStaticMeshComponent* Rail = NewObject<UStaticMeshComponent>(Pen);
+	Pen->SetRootComponent(Rail);
+	Rail->SetStaticMesh(Meshes.FindRef(Fence));
+	Rail->SetRelativeScale3D(FVector(.75213186, 1., 1.));
+	Rail->RegisterComponent();
+	const auto OriginalCollision = Rail->GetCollisionEnabled();
+	DinkEnvMeshSwap::FOptions Options;
+	Options.bIgnoreRenderCheck = true;
+	TestEqual(TEXT("authored rail dressed"), DinkEnvMeshSwap::Apply(Rail, Options), 1);
+	TestEqual(TEXT("pen collision retained"), Rail->GetCollisionEnabled(), OriginalCollision);
+	TestTrue(TEXT("original rail retains its scale"), FMath::IsNearlyEqual(Rail->GetComponentScale().X, .75213186, 1e-5));
+	auto* Visual = Cast<UStaticMeshComponent>(Rail->GetChildComponent(0));
+	if (!TestNotNull(TEXT("post assembly present"), Visual)) return false;
+	TestTrue(TEXT("outer posts meet at the actual pitch"), FMath::IsNearlyEqual(400. * Visual->GetComponentScale().X, 314.39, .02));
+	TestEqual(TEXT("post assembly is visual only"), Visual->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+
 	// without the test override a headless process keeps the manifest as written
 	ADinkArtContextActor* AsWritten = ADinkArtContextActor::CreateFromManifest(*World, SwapContextSpec(Rows), Meshes, 1);
 	if (!TestNotNull(TEXT("context builds"), AsWritten)) return false;

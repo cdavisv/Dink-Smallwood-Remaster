@@ -144,8 +144,8 @@ public:
 	int32 GetPlacedFireCount() const { return PlacedFires.Num(); }
 	/** Sequences world_life.json `fire.sequences` lists as fire, with their flame height in cm and scale. */
 	bool FireOfSequence(int32 Seq, float& OutHeightCm, float& OutScale) const;
-	/** Ground Z under a point (first blocking hit of a downward trace), else Fallback. */
-	float GroundZ(const FVector& At, float Fallback) const;
+	/** Ground under a point. Skip the source when a prop breaks above its own collision. */
+	float GroundZ(const FVector& At, float Fallback, const AActor* Source = nullptr) const;
 	/** Camera location of the first player (zero if none). */
 	FVector GetCamera() const { return Camera; }
 	/** Particle budget multiplier now (dink.World.Particles x sg.EffectsQuality). 0 = none. */

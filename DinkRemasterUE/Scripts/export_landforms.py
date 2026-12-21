@@ -2,7 +2,7 @@
 """World heightfield ("landforms") from the 1997 map: real shape under the flat ground sheets.
 
     python3 Scripts/export_landforms.py [--data <data repo>] [--bundle ImportData] [--out Content/Dink/Data/Environment]
-                                        [--screens all|N,N-M,...] [--preview <dir>] [--check]
+                                        [--screens all|N,N-M,...] [--preview <dir>] [--check] [--preserve-outside-escarpment <dir>]
 
 Owner direction of 15 Nov 2026 ("real shape to the landscape, reshape terrain since we can, photoreal, not blocky").
 The SIMULATION stays the 1997 hardness: this is presentation only (coordinator decision of 16 Nov 2026: a VISUAL height
@@ -13,6 +13,8 @@ floor and only his drawn body stands on this ground). Rules, in order of precede
     of the things that stand on it) is LAND: 0 .. about 0.5 m of gentle, low-frequency undulation, never below 0
     (only the player's drawn body wades), worn a few centimetres where the tiles are paths, and sloping to 0 at the
     water's edge (banks). Its slope stays gentle (his drawn feet follow it).
+  * The main escarpment on sheets 6 and 7 includes long stretches of walkable ground. Give it a continuous
+    ridge with a grade limit, easing to the old surface at both lips, water, passes and placed structures.
   * Water (water tiles nobody reaches, the collision's water fill) is a BED below the 3 cm water surface, deepening
     away from the shore. The shoreline used for banks and beds is the DRAWN waterline of the natural shorelines (PR #150:
     the alpha of the export's ground masks is the signed distance from it, +-2 m), so the bank meets the drawn water
@@ -51,6 +53,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rock_beds import rock_beds  # noqa: E402
 from remaster_paths import default_data_repo  # noqa: E402
 from export_import_bundle import label_components, read_index_png  # noqa: E402
 
@@ -363,6 +366,7 @@ def build(data: Path, bundle: Path, project: Path, only=None, log=print):
     valid = np.zeros((H, W), bool)          # an outdoor screen with height here
     mpp = np.full((H, W), 0.069, np.float32)  # metres per map pixel of the cell's screen
     sea = np.zeros((H, W), np.float32)
+    escarpment = np.zeros((H, W), bool)
     flat_src = np.zeros((H, W), bool)
     frac = {k: np.zeros((H, W), np.float32) for k in ("reach", "obj", "water", "water_reached", "rock_cliff_face", "rock_rock_mass",
                                                        "rock_cave_wall", "canopy", "chasm", "hill", "path", "facade")}
@@ -388,6 +392,9 @@ def build(data: Path, bundle: Path, project: Path, only=None, log=print):
         terr[:] = ""
         for t in scr["tiles"]:
             terr[t["row"], t["col"]] = (tile_classes.get(t["num"]) or {}).get("terrain", "")
+            if t["num"]//128 in (5,6) and terr[t["row"], t["col"]] == "cliff_face":
+                y0, x0 = ys.start + t["row"]*50//cpx, xs.start + t["col"]*50//cpx
+                escarpment[y0:y0+50//cpx,x0:x0+50//cpx] = True
         tpix = np.repeat(np.repeat(terr, 50, axis=0), 50, axis=1)
         reached, unmatched = reached_mask(s["id"], hard, connectivity.get(s["id"], []))
         stats["unmatched_components"] += unmatched
@@ -507,6 +514,7 @@ def build(data: Path, bundle: Path, project: Path, only=None, log=print):
     pads = building_pads(project, screens, H, W, cpx)
     used = 0
     for m in pads:
+        escarpment[m] = False
         dry = m & ~drawn_water & ~(frac["water_reached"] >= 0.5)
         wet = dry.sum() < 0.7 * m.sum()
         # a bridge or a jetty over water: its walkable deck at 0 (the bridge mesh's level), the water keeps its bed
@@ -535,8 +543,63 @@ def build(data: Path, bundle: Path, project: Path, only=None, log=print):
     h = np.where(walk, np.clip(h, floor, np.maximum(land_cap, floor)), h)
     h = np.where(walk & wade_water, np.minimum(h, floor), h)
     h = np.where(valid, h, 0.0).astype(np.float32)
-    return {"h": h, "valid": valid, "walk": walk, "water": water_any | drawn_water, "drawn_water": drawn_water, "s_m": s_m, "mpp": mpp, "flat_of": flat_of, "screens": screens,
+    escarpment &= valid & ~flat & ~water_any & ~drawn_water & ~wade_water & (h >= 0)
+    # Leave the fitted rim of a shaft, an entrance or the moving boulder on the original bed.
+    placements = json.loads((bundle/"placements.json").read_text())["placements"]
+    for p in placements:
+        if not p["is_warp"] and p["class_id"] != "ground_hole_dark" and p["script"] != "s1-roc":
+            continue
+        s = by_num[p["screen"]]
+        i = (s["col"]*SW + p["map_x"])//cpx
+        j = (s["row"]*SH + p["map_y"])//cpx
+        escarpment[max(0,j-11):j+12, max(0,i-11):i+12] = False
+    lift = np.zeros_like(h)
+    yy,xx = np.nonzero(escarpment)
+    if len(yy):
+        x0,y0 = max(0,xx.min()-2), max(0,yy.min()-2)
+        window = np.s_[y0:yy.max()+3, x0:xx.max()+3]
+        old = h[window].copy()
+        h[window] = escarpment_height(old, escarpment[window], mpc[window], (x0,y0))
+        lift[window] = h[window]-old
+        stats["escarpment_cells"] = int(np.count_nonzero(h[window]>old))
+    return {"h": h, "bundle": bundle, "placements": placements, "escarpment_lift": lift, "valid": valid, "walk": walk, "water": water_any | drawn_water, "drawn_water": drawn_water, "s_m": s_m, "mpp": mpp, "flat_of": flat_of, "screens": screens,
             "by_num": by_num, "W": W, "H": H, "stats": stats, "rise": rise, "frac": frac}
+
+
+def escarpment_height(base, mask, metres, origin=(0,0)):
+    """Lift the walkable core without moving the valley floor or cutting off the route across screen rims.
+
+    Propagate a grade limit in *metres*, including diagonals. Work on the combined region so the shaping runs
+    across map seams and winds down naturally around openings. Never lower existing peaks or alter the water.
+    """
+    if not mask.any():
+        return base
+    y,x = np.indices(mask.shape, dtype=np.float32)
+    x += origin[0]
+    y += origin[1]
+    crest = (3.63 + 1.06*np.sin(x*.058+y*.044) + .52*np.sin(y*.067-x*.109)
+             + .29*np.sin(x*.196+np.sin(y*.143)*1.4) + .16*np.cos(y*.284+x*.109))
+    # Leave one cell of the original surface at the outer boundary so that the
+    # bilinear vertex sampler never writes through to a different biome or settlement.
+    active = mask.copy()
+    active[1:-1,1:-1] &= mask[2:,1:-1] & mask[:-2,1:-1] & mask[1:-1,2:] & mask[1:-1,:-2]
+    top = np.where(active, np.maximum(crest,base), base)
+    # Softer seams wash back further than neighbouring resistant rock.
+    metres = metres*(.92+.08*np.sin(.094*x+.6*np.sin(y*.11)))
+    # No step over 0.285 m per metre of travel. The eight directions bound the intermediate grades too.
+    for _ in range(96):
+        prev = top
+        top = prev.copy()
+        for dy,dx in ((0,1),(1,0),(1,1),(1,-1)):
+            a = (slice(dy,None),slice(max(dx,0),min(dx,0) or None))
+            b = (slice(None,-dy or None),slice(max(-dx,0),-max(dx,0) or None))
+            limit = (0.285*math.hypot(dx,dy))*np.minimum(metres[a],metres[b])
+            np.minimum(top[a], prev[b]+limit, out=top[a])
+            np.minimum(top[b], prev[a]+limit, out=top[b])
+        np.maximum(top,base,out=top)
+        if np.array_equal(prev,top):
+            break
+    return top
 
 
 def vertex_grid(h: np.ndarray, col: int, row: int) -> np.ndarray:
@@ -614,9 +677,282 @@ def checks(res, grids: dict) -> dict:
     return out
 
 
-def write(res, out_dir: Path, only=None, log=print):
+def windemere_bed(grid):
+    """Submerge the dry ridges beneath the missing deck. Keep gameplay on the flat bridge."""
+    y, x = np.indices(grid.shape) * GRID_PX
+    centre = 188 + 4 * np.sin((x-153) * .056)
+    depth = np.clip((59. - abs(y-centre)) / 26., 0., 1.)
+    depth *= np.clip((93. - abs(x-250.)) / 41., 0., 1.)
+    return np.minimum(grid, -.34 * depth, where=depth > 0., out=grid.copy())
+
+
+def koka_bed(grid):
+    """Bring the hard western lip down to the ford where fish1 lands its splash.
+
+    Stay within the existing wading depth. End a full row short of the seam.
+    """
+    y, x = np.indices(grid.shape) * GRID_PX
+    radius = np.hypot((x - 184.) / 34., (y - 370.) / 28.)
+    t = np.clip((1 - radius) * 1.8, 0., 1.)
+    bed = -.165 + .065 * radius
+    return grid + np.minimum(bed - grid, 0.) * (t*t*(3 - 2*t))
+
+
+def grade_escarpment(grids, screens, floors):
+    """Constrain the actual quantised surface along the four pairs of neighbouring vertices.
+
+    The world layout stretches and shears the map. Each screen contributes its own metre distances.
+    Two sides of a rim address one height, so the tighter limit wins. Only new rises can be lowered.
+    """
+    if not floors:
+        return
+    shape = ROWS*(GH-1)+1, COLS*(GW-1)+1
+    ceiling = np.zeros(shape, np.int32)
+    ground = np.zeros_like(ceiling)
+    edges = []
+    u,v = np.meshgrid(np.linspace(0,1,GW),np.linspace(0,1,GH))
+    u,v = u[...,None],v[...,None]
+    windows = {}
+    for n,base in floors.items():
+        s = screens[n]
+        x,y = s["col"]*(GW-1),s["row"]*(GH-1)
+        cut = windows[n] = np.s_[y:y+GH,x:x+GW]
+        ceiling[cut] = np.rint(grids[n]*1000)
+        ground[cut] = np.rint(base*1000)
+        nw,ne,sw,se = [np.asarray(s["corners"][k]) for k in ("nw","ne","sw","se")]
+        xy = (1-v)*((1-u)*nw+u*ne)+v*((1-u)*sw+u*se)
+        ids = (y+np.arange(GH)[:,None])*shape[1]+x+np.arange(GW)
+        for dy,dx in ((0,1),(1,0),(1,1),(1,-1)):
+            a = (slice(dy,None),slice(max(dx,0),min(dx,0) or None))
+            b = (slice(None,-dy or None),slice(max(-dx,0),-max(dx,0) or None))
+            mm = np.floor(np.linalg.norm(xy[a]-xy[b],axis=2)*300.).astype(np.int32)
+            edges.append((ids[a].ravel(),ids[b].ravel(),mm.ravel()))
+    i,j,limit = (np.concatenate(items) for items in zip(*edges))
+    height = ceiling.ravel()
+    for _ in range(GW+GH):
+        previous = height.copy()
+        np.minimum.at(height,i,previous[j]+limit)
+        np.minimum.at(height,j,previous[i]+limit)
+        np.maximum(height,ground.ravel(),out=height)
+        if np.array_equal(height,previous):
+            break
+    else:
+        raise ValueError("Escarpment grade did not settle")
+    for n,cut in windows.items():
+        grids[n] = ceiling[cut]*.001
+
+
+# Half-width of the supplied pool mesh and the surveyed dry contact elevation in metres.
+# On 58 the old isolated peak lifted the entire body above the neighbouring ground.
+POOL_BEDS = {
+    'S058_P06': (2.60,.342), 'S091_P21': (1.15,.365), 'S092_P01': (1.30,.205),
+    'S094_P01': (1.30,.332), 'S157_P04': (1.40,.212), 'S158_P07': (1.55,.210),
+    'S222_P04': (1.10,.320), 'S222_P05': (1.80,.372), 'S238_P12': (1.55,1.039),
+}
+
+
+def pool_beds(grids, screens, placements):
+    """Seat a placed, level blood sheet. Keep every shared rim and wet bed fixed."""
+    y,x = np.mgrid[0:1:complex(GH),0:1:complex(GW)]
+    u,v = x[...,None],y[...,None]
+    for p in placements:
+        n = p['screen']
+        if p['id'] not in POOL_BEDS or n not in grids:
+            continue
+        half,z = POOL_BEDS[p['id']]
+        s = screens[n]
+        nw,ne,sw,se = (np.array(s['corners'][k]) for k in ('nw','ne','sw','se'))
+        xy = (1-v)*((1-u)*nw+u*ne)+v*((1-u)*sw+u*se)
+        # Cover every cell under the square, including its anchor at the map
+        # hotspot and the horizontal shift from that point to the sprite centre.
+        centre = np.array(p['world']) + [p['card']['offset_x_m'],0.]
+        dx,dy = np.moveaxis(np.abs(xy-centre),-1,0)
+        step = max(np.max(np.abs(np.diff(xy,axis=axis)).sum(axis=2)) for axis in (0,1))
+        gap = np.hypot(np.maximum(0.,dx-half-step),np.maximum(0.,dy-half-step))
+        g = grids[n]
+        # Ease the transition into the slope. Do not introduce a sharp step at
+        # the south edge where the enclosing ridge on 58 rises away from the pool.
+        # Clamp once against a fixed profile, so a second export cannot
+        # push the same ground further down. Approach the pool horizontally.
+        limit = .21*gap**2/(.43+gap)
+        eased = np.clip(g,z-limit,z+limit)
+        if np.any((g<=0)&(gap==0)) or np.any(gap[[0,-1],:]<2.1) or np.any(gap[:,[0,-1]]<2.1):
+            raise ValueError('Pool overlaps water or a screen edge on '+p['id'])
+        fixed = np.where((gap<5.5)&(g>0),eased,g)
+        if not (np.array_equal(fixed[[0,-1]],g[[0,-1]]) and np.array_equal(fixed[:,[0,-1]],g[:,[0,-1]])):
+            raise ValueError('Pool disturbed a shared rim on '+p['id'])
+        grids[n] = fixed
+
+
+def installed_grids(directory):
+    """Load the actual per-screen values for a scoped refresh, rejecting an incomplete or mismatched atlas."""
+    meta = json.loads((directory/"landforms.json").read_text())
+    payload = (directory/meta["atlas"]).read_bytes()
+    if (meta["schema"] != SCHEMA or meta["grid_px"] != GRID_PX or meta["grid"] != [GW,GH]
+            or hashlib.sha1(payload).hexdigest() != meta["atlas_sha1"]):
+        raise ValueError("Incompatible installed landforms")
+    atlas = np.asarray(Image.open(io.BytesIO(payload))).astype(np.int32) - 32768
+    result = {}
+    for row in meta["screens"]:
+        x,y = row["atlas"]
+        tile = atlas[y:y+GH,x:x+GW]
+        if tile.shape != (GH,GW) or tile.min()!=row["min_mm"] or tile.max()!=row["max_mm"]:
+            raise ValueError(f"Corrupt landform on screen {row['screen']}")
+        result[row["screen"]] = tile * .001
+    return result
+
+
+def chasm_island(grid):
+    """Keep the isolated cap on SCR_093. Cut down only the old dome above it."""
+    y, x = np.mgrid[:GH, :GW]
+    dx, dy = x - 29., y - 30.
+    # A dipping bed, with a broken step on the south-east corner.
+    fault = .36 * np.clip(.7*dx + dy - 1.1 + .6*np.sin(dx), 0., 1.)
+    shelf = 1.17 - .033*dx + .021*dy + .079*np.sin(1.4*dx + .8*dy) - fault
+    cap = (np.abs(dx) <= 8) & (np.abs(dy) <= 8)
+    return np.where(cap, np.minimum(grid, shelf), grid)
+
+
+SHEET_BANKS = (244, 385, 438, 465, 494, 633, 736)
+
+
+def shore_samples(mask):
+    """Bilinear sampling at the actual terrain vertices, including both ends."""
+    x = np.linspace(0., mask.shape[1]-1, GW)
+    y = np.linspace(0., mask.shape[0]-1, GH)
+    cols = np.array([np.interp(x, np.arange(mask.shape[1]), row) for row in mask])
+    return np.array([np.interp(y, np.arange(mask.shape[0]), col) for col in cols.T]).T
+
+
+def sheet_bed(grid, mask):
+    """Fit a dry bank and a shallow wading bed. Leave shared edges for the join pass."""
+    a = shore_samples(mask)
+    depth = np.clip(1. - a/127.5, 0., 1.)
+    bed = -.23 * depth**1.4
+    wet = np.where(depth >= .96, np.minimum(grid, bed), bed)
+    fitted = np.where(a >= 127.5, np.maximum(grid, 0.), wet)
+    result = grid.copy()
+    result[1:-1, 1:-1] = fitted[1:-1, 1:-1]
+    return result
+
+
+def sheet_beds(grids, bundle, screens):
+    def alpha(n):
+        with Image.open(bundle / screens[n]['ground_mask']) as im:
+            return np.asarray(im.getchannel('A'))
+
+    for n in SHEET_BANKS:
+        if n in grids:
+            grids[n] = sheet_bed(grids[n], alpha(n))
+
+    # At the river mouth, the marsh and Koka beach a wet bank itself
+    # crosses a screen edge. Work on one strip including the shared row
+    # and lower the dry shoulder gently, leaving the other joins alone.
+    for first, last, axis in ((464, 465, 1), (633, 634, 1), (704, 736, 0)):
+        if first not in grids or last not in grids:
+            continue
+        def pair(a, b):
+            return np.concatenate((np.take(a, np.arange(a.shape[axis]-1), axis=axis), b), axis=axis)
+        z = pair(grids[first], grids[last])
+        a = pair(shore_samples(alpha(first)), shore_samples(alpha(last)))
+        y, x = np.indices(z.shape)
+        if first == 464:
+            zone = (y >= 14) & (y <= 34) & (x >= 55) & (x < 67)
+        elif first == 633:
+            zone = (y >= 26) & (y < 40) & (x >= 41) & (x < 66)
+        else:
+            zone = (y >= 37) & (y <= 73) & (x >= 48)
+        # Higher ground slopes into the channel at up to 18 cm per
+        # grid interval. Do not deepen an already submerged shelf.
+        bed = np.where(zone & (a < 127.5), -.23*np.clip(1. - a/127.5, 0., 1.)**1.4, np.inf)
+        for _ in range(12):
+            padded = np.pad(bed, 1, mode='edge')
+            rim = np.minimum.reduce((padded[1:-1,:-2], padded[1:-1,2:],
+                                     padded[:-2,1:-1], padded[2:,1:-1]))
+            bed = np.minimum(bed, rim+.18)
+        z = np.where(zone, np.minimum(z, bed), z)
+        grids[first] = z[:GH, :GW]
+        grids[last] = z[-GH:, -GW:]
+
+
+def islet_beds(grids,bundle,screens):
+    """Continue the two isolated water fills to open sea, leaving shared rows and the cliff footings intact."""
+    for n in (117,298):
+        if n not in grids:
+            continue
+        s = screens[n]
+        if s['reached']:
+            raise ValueError(f'Review the playable shore on {n} before deepening it')
+        with Image.open(bundle/s['ground_mask']) as im:
+            alpha = shore_samples(np.asarray(im.getchannel('A')))
+        y,x = np.indices((GH,GW))
+        if n==117:
+            # Return to the house on 149 across the last six metres.
+            fade = np.clip((GH-1.-y)/7.,0.,1.)
+            keep = (y<5) & (x>=7) & (x<=55)
+        else:
+            # Only the east side joins another screen (the turf on 299).
+            fade = np.clip((GW-1.-x)/5.,0.,1.)
+            keep = ((y<5) & (x<=30)) | ((x<5) & (y<=24))
+        deep = np.clip(1.-alpha/127.5,0.,1.)
+        bed = -1.34*deep**1.65*fade
+        grids[n] = np.where((deep>0.) & (fade>0.) & ~keep,np.minimum(grids[n],bed),grids[n])
+
+
+def lake_edge(grids):
+    """Bring the exposed outer bank of the castle down to the ice plane."""
+    # The inaccessible northern lip has no adjoining screen. The atlas
+    # would otherwise leave a vertical skirt above the new lake surface.
+    # Cap the signed height at 27 cm per 90 cm, stopping at the first
+    # ten rows. A shared limit on both sides preserves the three joins.
+    limit = .27 * np.arange(10)[:, None]
+    for n in (14, 15, 16, 17):
+        if n in grids:
+            z = grids[n].copy()
+            z[:10] = np.minimum(z[:10], limit)
+            grids[n] = z
+
+
+def refresh_fits(bundle: Path, source: Path, out: Path, island=False, sheets=False, lake=False, rocks=False, islets=False):
+    """Patch the installed grid without regenerating earlier hand-fitted shafts or banks."""
+    grids = installed_grids(source)
+    screens = {s['screen']:s for s in json.loads((bundle/'screens.json').read_text())['screens']}
+    placements = json.loads((bundle/'placements.json').read_text())['placements']
+    meta = json.loads((source/'landforms.json').read_text())
+    for row in meta['screens']:
+        s = screens[row['screen']]
+        if row['corners'] != [s['corners'][k] for k in ('nw','ne','sw','se')]:
+            raise ValueError('Terrain and placement layouts do not match')
+    if islets:
+        islet_beds(grids,bundle,screens)
+    elif rocks:
+        rock_beds(grids, bundle, screens, placements)
+    elif lake:
+        lake_edge(grids)
+    elif sheets:
+        sheet_beds(grids, bundle, screens)
+    elif island:
+        grids[93] = chasm_island(grids[93])
+    else:
+        pool_beds(grids,screens,placements)
+    atlas = np.array(Image.open(source/meta['atlas']),dtype=np.uint16)
+    for row in meta['screens']:
+        x,y = row['atlas']
+        mm = np.rint(grids[row['screen']]*1000).astype(np.int32)
+        atlas[y:y+GH,x:x+GW] = mm+32768
+        row['min_mm'],row['max_mm'] = int(mm.min()),int(mm.max())
+    out.mkdir(parents=True,exist_ok=True)
+    dest = out/meta['atlas']
+    Image.fromarray(atlas).save(dest,format='PNG',compress_level=9)
+    meta['atlas_sha1'] = hashlib.sha1(dest.read_bytes()).hexdigest()
+    (out/'landforms.json').write_text(json.dumps(meta,indent=1)+'\n')
+
+
+def write(res, out_dir: Path, only=None, log=print, preserve=None):
     h = res["h"]
     grids, rows = {}, []
+    installed = installed_grids(preserve) if preserve else {}
+    floors = {}
     for s in res["screens"]:
         n = s["screen"]
         if s.get("excluded") or s["indoor"] or s["sheet"].startswith("interior:"):
@@ -624,9 +960,30 @@ def write(res, out_dir: Path, only=None, log=print):
         if only is not None and n not in only:
             continue
         g = vertex_grid(h, s["col"], s["row"])
+        if n == 93:
+            g = chasm_island(g)
+        elif n == 533:
+            g = windemere_bed(g)
+        elif n == 727:
+            g = koka_bed(g)
+        uplift = vertex_grid(res["escarpment_lift"],s["col"],s["row"])
+        if preserve:
+            # Absolute samples make this repeatable, even when writing back into the same directory.
+            g = np.where(uplift>0, g, installed.get(n, 0.0))
+        if uplift.any():
+            floors[n] = g-uplift
         if np.abs(g).max() < 0.005:
             continue
         grids[n] = g
+    if preserve and grids.keys() != installed.keys():
+        raise ValueError("Screen set changed during scoped escarpment refresh")
+    grade_escarpment(grids,res["by_num"],floors)
+    if not preserve:
+        pool_beds(grids,res["by_num"],res["placements"])
+        sheet_beds(grids, res["bundle"], res["by_num"])
+        lake_edge(grids)
+        islet_beds(grids,res["bundle"],res["by_num"])
+        rock_beds(grids, res["bundle"], res["by_num"], res["placements"])
     names = sorted(grids)
     per_row = 16
     atlas_w = per_row * GW
@@ -693,11 +1050,35 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=str(here / "Content/Dink/Data/Environment"))
     ap.add_argument("--screens", default="all", help="screens to write (all, or N,N-M,...): the rest stay flat")
     ap.add_argument("--preview", default="", help="write overview images here")
+    fits = ap.add_mutually_exclusive_group()
+    fits.add_argument("--islet-beds", type=Path, metavar="DIR",
+                      help="Fit the submerged sides of 117 and 298 to open water")
+    fits.add_argument("--rock-beds", type=Path, metavar="DIR",
+                      help="Fit open granite patches to an installed terrain atlas")
+    fits.add_argument("--lake-edge", type=Path, metavar="DIR",
+                      help="Update only the northern snow castle bank of an installed terrain atlas")
+    fits.add_argument("--sheet-beds", type=Path, metavar="DIR",
+                      help="fit only the seven shallow banks in this installed landform atlas")
+    fits.add_argument("--chasm-island", type=Path, metavar="DIR",
+                      help="only level the isolated cap in the Darklands chasm in this installed atlas")
+    fits.add_argument("--pool-beds",type=Path,metavar="DIR",
+                    help="only seat the nine fixed outdoor pool sheets in this installed atlas")
+    ap.add_argument("--preserve-outside-escarpment", type=Path, metavar="DIR",
+                    help="retain every other vertex of an installed landform atlas")
     ap.add_argument("--check", action="store_true", help="print the slope, camera and seam checks as JSON")
     args = ap.parse_args(argv)
     only = parse_screens(args.screens)
+    if args.pool_beds or args.chasm_island or args.sheet_beds or args.lake_edge or args.rock_beds or args.islet_beds:
+        if args.check or args.preview or only is not None or args.preserve_outside_escarpment:
+            ap.error("A local fit takes only an installed atlas, --bundle and --out")
+        refresh_fits(Path(args.bundle), args.pool_beds or args.chasm_island or args.sheet_beds or args.lake_edge or args.rock_beds or args.islet_beds, Path(args.out),
+                     island=bool(args.chasm_island), sheets=bool(args.sheet_beds), lake=bool(args.lake_edge),
+                     rocks=bool(args.rock_beds), islets=bool(args.islet_beds))
+        return 0
+    if args.preserve_outside_escarpment and only is not None:
+        ap.error("the escarpment shares seams across screens and requires --screens all")
     res = build(Path(args.data).resolve(), Path(args.bundle).resolve(), here, only)
-    grids = write(res, Path(args.out).resolve(), only)
+    grids = write(res, Path(args.out).resolve(), only, preserve=args.preserve_outside_escarpment)
     if args.preview:
         preview(res, Path(args.preview))
     if args.check:

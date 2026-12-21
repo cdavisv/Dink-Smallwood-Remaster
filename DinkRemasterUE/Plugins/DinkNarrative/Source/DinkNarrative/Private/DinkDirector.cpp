@@ -634,12 +634,22 @@ void UDinkDirector::RegisterCommands()
 			if (UDinkGreyboxSubsystem* Greybox = World->GetSubsystem<UDinkGreyboxSubsystem>())
 			{
 				// The placement is no walk: a warp trigger the pawn lands in must not fire (special_block, dink.cpp:15337, runs only from the walk
-				// code; s3-sec1.c:40-42 puts Dink at 515,383 of SCR_227, inside the hut's exit S227_P01, and the original leaves him there).
+				// code; s3-sec1.c:40-42 puts Dink at 515,383 of SCR_227, just north of the hut's exit S227_P01, and the original leaves him there).
 				TGuardValue<bool> Placing(bPlacingDink, true);
 				// Walked past the old screen's edge (dink_can_walk_off_screen): the original keeps his x and y, off the new screen too. The
 				// pawn is put on the new screen's edge row so that the greybox reports the screen the script loaded; the script places him next.
 				const bool bPastEdge = bDinkCanWalkOffScreen && (Dink.X < 20.0 || Dink.X > 620.0 || Dink.Y < 0.0 || Dink.Y > 400.0);
-				Greybox->GotoScreen(Target, bPastEdge ? FMath::Clamp(Dink.X - 20.0, 0.0, 599.0) : Dink.X - 20.0, bPastEdge ? FMath::Clamp(Dink.Y, 0.0, 399.0) : Dink.Y, true);
+				if (Greybox->GotoScreen(Target, bPastEdge ? FMath::Clamp(Dink.X - 20.0, 0.0, 599.0) : Dink.X - 20.0, bPastEdge ? FMath::Clamp(Dink.Y, 0.0, 399.0) : Dink.Y, true))
+				{
+					// load_map also stops movement. Otherwise the last outdoor stride can
+					// carry Dink from y 383 across the room exit at 393 on the next tick.
+					if (APawn* Pawn = Cast<APawn>(Dink.Actor.Get()))
+					{
+						Pawn->ConsumeMovementInputVector();
+						if (UPawnMovementComponent* Movement = Pawn->GetMovementComponent())
+							Movement->StopMovementImmediately();
+					}
+				}
 			}
 		}
 		return FDinkCommandResult();
@@ -1740,8 +1750,11 @@ namespace
 			if (ScriptActor->Marker->ComponentHasTag(NoPicture))
 			{
 				ScriptActor->Marker->ComponentTags.Remove(NoPicture);
+				// A class body can already own this sprite when its first picture arrives.
+				// Like DressScriptSprite, account for bodies and feed that have no actor tag.
 				const bool bOtherLayer = Actor->ActorHasTag(TEXT("DinkAuthoredArt")) || Actor->ActorHasTag(TEXT("DinkHumanoid")) ||
-					Actor->ActorHasTag(TEXT("DinkScriptHumanoid")) || Actor->ActorHasTag(TEXT("DinkCreature"));
+					Actor->ActorHasTag(TEXT("DinkScriptHumanoid")) || Actor->ActorHasTag(TEXT("DinkCreature")) ||
+					UDinkCreatureSubsystem::FindClassBody(Actor) || Actor->FindComponentByTag<UStaticMeshComponent>(TEXT("DinkAuthoredFood"));
 				if (!bOtherLayer) ScriptActor->Marker->SetHiddenInGame(false);
 			}
 		}

@@ -1,0 +1,15 @@
+{
+  "assets": {
+    "SK_Pig": {
+      "content_path": "/Game/Dink/Creatures/Pig/SK_Pig",
+      "families": [
+        "pig"
+      ],
+      "example_origins": [
+        "S407_P02",
+        "S407_P05",
+        "S407_P06"
+      ]
+    }
+  }
+}

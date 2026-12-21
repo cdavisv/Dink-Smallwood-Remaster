@@ -1,0 +1,148 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Wind 0
+dink.ScreenScripts 0
+dink.Fact lifemax 999
+dink.Fact life 999
+t.MaxFPS 45
+dink.Goto 219 264 386
+dink.View -90 -14
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam -1138 -1722 7750 -1138 -3039 40 75
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/edge_plan.png
+dink.CalCam -1138 2269 4030 -1138 -3039 160 77
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/edge_street.png
+dink.CalCam -1138 -8387 2480 -1138 -3039 236 79
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/edge_rear.png
+dink.CalCam off
+dink.Goto 418 225 310
+dink.View -90 -14
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam -1943 -1201 11400 -1943 -3139 40 75
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/joppa_w_plan.png
+dink.CalCam -1943 4669 5928 -1943 -3139 160 77
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/joppa_w_street.png
+dink.CalCam -1943 -11005 3648 -1943 -3139 236 79
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/joppa_w_rear.png
+dink.CalCam off
+dink.Goto 419 425 310
+dink.View -90 -14
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam -632 -1201 11400 -632 -3139 40 75
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/joppa_e_plan.png
+dink.CalCam -632 4669 5928 -632 -3139 160 77
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/joppa_e_street.png
+dink.CalCam -632 -11005 3648 -632 -3139 236 79
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/joppa_e_rear.png
+dink.CalCam off
+dink.Goto 498 274 367
+dink.View -90 -14
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam -154 -2119 11950 -154 -4150 40 75
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/terris_plan.png
+dink.CalCam -154 4035 6214 -154 -4150 160 77
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/terris_street.png
+dink.CalCam -154 -12396 3824 -154 -4150 236 79
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/terris_rear.png
+dink.CalCam off
+dink.Goto 505 124 368
+dink.View -90 -14
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam 485 -1224 9820 485 -2894 40 75
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/wind_w_plan.png
+dink.CalCam 485 3832 5106 485 -2894 160 77
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/wind_w_street.png
+dink.CalCam 485 -9670 3142 485 -2894 236 79
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/wind_w_rear.png
+dink.CalCam off
+dink.Goto 506 164 386
+dink.View -90 -14
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam -156 -1361 9340 -156 -2948 40 75
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/wind_e_plan.png
+dink.CalCam -156 3448 4856 -156 -2948 160 77
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/wind_e_street.png
+dink.CalCam -156 -9393 2988 -156 -2948 236 79
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/wind_e_rear.png
+dink.CalCam off
+dink.Goto 538 239 386
+dink.View -90 -14
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam 2231 -1366 6690 2231 -2504 40 75
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/wind_s_plan.png
+dink.CalCam 2231 2078 3478 2231 -2504 160 77
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/wind_s_street.png
+dink.CalCam 2231 -7120 2140 2231 -2504 236 79
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/wind_s_rear.png
+dink.CalCam off
+dink.Goto 585 274 218
+dink.View -90 -14
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam 2016 -946 7300 2016 -2187 40 75
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/kernsin_w_plan.png
+dink.CalCam 2016 2812 3796 2016 -2187 160 77
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/kernsin_w_street.png
+dink.CalCam 2016 -7224 2336 2016 -2187 236 79
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/kernsin_w_rear.png
+dink.CalCam off
+dink.Goto 587 275 210
+dink.View -90 -14
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam -1801 -879 7300 -1801 -2120 40 75
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/kernsin_e_plan.png
+dink.CalCam -1801 2880 3796 -1801 -2120 160 77
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/kernsin_e_street.png
+dink.CalCam -1801 -7157 2336 -1801 -2120 236 79
+wait 1.7
+shot <PROJECT>/Saved/TownBlocks/kernsin_e_rear.png
+dink.CalCam off
+quit

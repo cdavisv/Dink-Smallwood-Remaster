@@ -335,7 +335,29 @@ def load_families(assets, notes):
             if not ok:
                 notes.append("families.json: %s -> %s not bound at runtime (%s)" % (name, r["mesh"], why))
                 continue
-            rows.append({"family": name, "key": key, "mesh": r["mesh"], "scripted": bool(r.get("scripted", False)), "placed_fx": placed_fx,
+            overrides = {}
+            for field in ("actor_meshes", "instance_meshes"):
+                models = r.get(field, {})
+                if not isinstance(models, dict) or (models and "effect" in r):
+                    notes.append("families.json: invalid %s on %s" % (field, name))
+                    break
+                overrides[field] = {}
+                for origin, path in models.items():
+                    if not origin or not isinstance(path, str) or not path.startswith("/Game/"):
+                        notes.append("families.json: invalid model in %s on %s" % (field, name))
+                        continue
+                    ok, why = assets.resolve(path)
+                    overrides[field][origin] = path if ok else None
+                    if not ok:
+                        notes.append("families.json: %s -> %s not bound at runtime (%s)" % (origin, path, why))
+            if len(overrides) != 2:
+                continue
+            if placed_fx and r.get("effect_at_offsets_only") is True:
+                offsets = r.get("offset_cm")
+                overrides["effect_origins"] = frozenset(
+                    origin for origin, value in (offsets if isinstance(offsets, dict) else {}).items()
+                    if isinstance(value, list) and len(value) in (3, 4))
+            rows.append({"family": name, "key": key, **overrides, "mesh": r["mesh"], "scripted": bool(r.get("scripted", False)), "placed_fx": placed_fx,
                          "scripted_scripts": scripted_scripts(r)})
     for fn in sorted(os.listdir(art_dir)):
         if not fn.lower().endswith(".json") or fn.lower() == "families.json":
@@ -459,7 +481,15 @@ def creature_class_rows(manifest, resolve, notes):
             seen |= set(seqs)
             has_locomotion |= is_locomotion
             role_names.append(name)
-        if not has_locomotion:
+        if "breach" in r:
+            arc = r.get("breach")
+            def arc_value(key):
+                v = arc.get(key) if isinstance(arc, dict) else None
+                return v if type(v) in (int, float) else 0
+            if (has_locomotion or len(role_names) != 1 or len(seen) != 1 or roles[role_names[0]].get("loop") or
+                    not .05 < arc_value("duration_s") <= 3 or not (arc_value("dx_px") or arc_value("dy_px"))):
+                problems.append("breach needs one non-looping clip, duration and landing offset")
+        elif not has_locomotion:
             problems.append("no locomotion role")
         corpses = []
         for c in r.get("corpses") or []:
@@ -562,6 +592,109 @@ def family_binding(rows, seq, cls, frame=None):
 TOWN_KIT = "/Game/Dink/Photoreal/TownExteriors/"
 
 
+def burnable_passages(env, placements, is_actor, fam_screens, fam_origins, resolve):
+    """The tree, timed fire, burnt trunk and revealed stairs must all be available.
+    Only the three scripted 32/1 trees become 89/10. The talking tree and ordinary
+    trees burned by dam-fire do not have this transition.
+    """
+    row = (env or {}).get("burnable")
+    if not isinstance(row, dict) or row.get("class") != "tree_pine_large" or row.get("show_card", False):
+        return {}
+    scripts = row.get("scripts")
+    if row.get("burn_sequence") != 20 or not isinstance(scripts, list):
+        return {}
+    enabled = {s.lower() for s in scripts if isinstance(s, str)} & {"s2-sec1", "s2-sec3", "s3-sec1"}
+    assets = [row.get(key) for key in ("before_mesh", "burnt_mesh", "fire_material", "entrance_mesh")]
+    if any(not isinstance(path, str) or not path.startswith("/Game/Dink/") or not resolve(path)[0] for path in assets):
+        return {}
+    if len(set(assets)) != len(assets):
+        return {}
+    result = {}
+    for placement in placements:
+        origin = placement["origin"]
+        script = (placement.get("script") or "").lower()
+        if (is_actor.get(origin) and placement["class_id"] == row["class"] and script in enabled
+                and int(placement["seq"]) == 32 and int(placement["frame"]) == 1
+                and int(placement["screen"]) not in fam_screens and origin not in fam_origins):
+            result[origin] = (f"env-burnable: {script} tree {assets[0]}, sequence 20 {assets[1]} with {assets[2]}, "
+                              f"picture 89/10 {assets[3]}; placement card hidden, original touch and hardness")
+    return result
+
+
+def pigpen_fence_copies(pen, placements, actors, hidden, env, resolve):
+    """The two northern duplicates share the rails drawn on the adjoining screen.
+
+    Require a matching active placement and the actual fence run at its
+    position. A hide list or a nearby dressed screen alone is insufficient.
+    """
+    if not pen or pen.get("screen") != 407 or 407 not in pen.get("hide_screen_visuals", []):
+        return {}
+    base = "/Game/Dink/Kits/StonebrookExterior/SM_Fence_SplitRail_4m_01"
+    models = (env or {}).get("mesh_swaps", {}).get(base, [])
+    if not models or not all(resolve(m)[0] for m in models):
+        return {}
+    pieces = {p["id"]:p for p in placements if p.get("class_id")=="fence_rail_ns" and
+              actors.get(p["id"]) and hidden.get(p["id"])=="pigpen.json" and
+              p["id"] in pen.get("hide_origins", []) and not p.get("script") and not p.get("vision")}
+    out = {}
+    for oid, copy in pieces.items():
+        if copy["screen"] != 375 or copy["map_y"] < 400:
+            continue
+        for owner, p in pieces.items():
+            if p["screen"] != 407 or (p["seq"],p["frame"]) != (copy["seq"],copy["frame"]):
+                continue
+            if p["map_x"] != copy["map_x"] or abs(p["map_y"]+400-copy["map_y"]) > 5:
+                continue
+            x,y = p["world"]
+            if abs(complex(x,y)-complex(*copy["world"])) > .6:
+                continue
+            for m in pen.get("elements", []):
+                if m.get("mesh", "").split(".")[0] != base or not resolve(m["mesh"])[0]:
+                    continue
+                if abs(m["rotation_deg"][1]%180 - 90) > 2:
+                    continue
+                if abs(100*x-m["world_cm"][0]) <= 45 and abs(100*y-m["world_cm"][1]) <= 209*m["scale"][0]:
+                    out[oid] = f"pigpen.json {m['name']} on 407 covers {owner} and its offscreen copy {oid}"
+                    break
+    return out
+
+
+def cottage_damage_cards(env, exterior, placements, actors, resolve):
+    """Require a visible replacement for each mark hidden by UpdateStateSwaps.
+
+    The authored exterior owns the original cottage. Its tag gates the
+    first mesh swap. Only that visual can take a fire or ruins model.
+    """
+    env, exterior = env or {}, exterior or {}
+    screen = exterior.get("screen")
+    if screen != 439:
+        return {}
+    tagged = env.get("mesh_swap_only_tag") or {}
+    targets = set()
+    for element in exterior.get("elements") or []:
+        mesh = element.get("mesh", "")
+        source = mesh.split(".")[0]
+        if tagged.get(source) != "DinkArtScreen_439" or not resolve(mesh)[0]:
+            continue
+        choices = (env.get("mesh_swaps") or {}).get(source, [])
+        if len(choices) == 1 and resolve(choices[0])[0]:
+            targets.add(choices[0])
+    out = {}
+    for swap in env.get("state_swaps") or []:
+        if swap.get("screen") != screen or swap.get("from") not in targets:
+            continue
+        vision, model = swap.get("vision"), swap.get("to")
+        if vision not in (1, 2) or not model or model in targets or not resolve(model)[0]:
+            continue
+        for row in placements:
+            origin = row["origin"]
+            if not actors.get(origin) or int(row["screen"]) != screen or int(row["vision"]) != vision:
+                continue
+            if row["class_id"] in swap.get("hide_classes", []) and not row["script"]:
+                out[origin] = f"cottage damage in vision {vision} -> {model}, represented by the roof mesh"
+    return out
+
+
 def env_decal_cards(env, placements, is_actor, fam_screens, fam_origins, resolve):
     """environment.json `decals` -> {origin: evidence} for every placement UDinkEnvironmentSubsystem::ApplyDecals shows as
     a ground decal instead of its card. Mirrors the runtime: the placement's class has a decal row with something to show
@@ -622,7 +755,7 @@ def env_decal_cards(env, placements, is_actor, fam_screens, fam_origins, resolve
             for o, p in out.items()}
 
 
-def town_house_cards(data, resolve, source="town_houses.json", label="town-house", what="town house"):
+def town_house_cards(data, resolve, source="town_houses.json", label="town-house", what="town house", actor_visions=None):
     """town_houses.json -> {origin: (state, evidence)} for every card the file names, mirroring
     UDinkEnvironmentSubsystem::LoadTownHouses / ApplyTownHouses.
 
@@ -654,7 +787,7 @@ def town_house_cards(data, resolve, source="town_houses.json", label="town-house
     def missing(h):
         return sorted({m.get("mesh", "") for m in h.get("modules") or [] if not resolve(mesh_path(m.get("mesh", "")))[0]})
 
-    for row in screens.values():
+    for screen, row in screens.items():
         hidden = {o for h in row.get("houses") or [] for o in h.get("hide") or []}
         stands = row.get("stands_for") or {}
         uncovered = row.get("uncovered_m") or {}
@@ -667,8 +800,14 @@ def town_house_cards(data, resolve, source="town_houses.json", label="town-house
                 out[o] = ("placeholder", "%s names house %s for this card but its screen does not hide it: the sprite card stays" % (source, hid))
             elif h is None:
                 out[o] = ("placeholder", "%s hides this card but no assembled house stands for it (stands_for %s)" % (source, hid or "is empty"))
+            elif "vision" in h and (not isinstance(h["vision"], int) or h["vision"] <= 0 or
+                                    h.get("hide") != [o] or h not in row["houses"] or
+                                    (actor_visions or {}).get(o) != (str(screen), h["vision"])):
+                out[o] = ("placeholder", "%s %s needs a single matching actor on this screen and vision" % (what, hid))
             elif not h.get("modules"):
                 out[o] = ("placeholder", "%s hides this card but house %s has no modules" % (source, hid))
+            elif "vision" in h and missing(h):
+                out[o] = ("placeholder", "%s %s keeps the original picture without %s" % (what, hid, ", ".join(missing(h)[:3])))
             elif missing(h):
                 out[o] = ("placeholder", "%s %s lacks kit mesh %s: drawn incomplete" % (what, hid, ", ".join(missing(h)[:3])))
             elif not screen_draws:
@@ -719,6 +858,30 @@ def screen_ground_state(facts, review, resolve):
     layers = list(facts.get("layers") or [])
     drawn = "photoreal terrain layers %s%s" % (", ".join(layers) or "none", " and a water surface" if facts.get("water_surface") else "")
     reasons = []
+    if facts.get("water_tiles") and not facts.get("water_surface"):
+        shore = facts.get("shore_material") or ""
+        if shore and resolve(shore)[0]:
+            drawn += " with a separate shoreline sheet"
+        else:
+            reasons.append("missing shoreline material for the water tiles")
+    if facts.get("room_edge") is not None:
+        edge = facts["room_edge"]
+        if not edge:
+            reasons.append("no fitted perimeter for this interior")
+        else:
+            required = [facts.get("indoor_black") or ""]
+            if not edge.get("empty"):
+                finish = "RoomStone" if edge.get("stone") else "RoomOak"
+                required.append("/Game/Dink/Materials/Environment/M_Env_" + finish)
+                tex = "DungeonFlagstone" if edge.get("stone") else "PlankFloor"
+                required.extend(ENV_TEXTURES + "T_Env_" + tex + "_" + role for role in ("BC", "N", "ORM"))
+            if edge.get("portal"):
+                style = "Abbey" if edge.get("stone") else "Carved" if edge.get("carved") else "Oak"
+                required.append("/Game/Dink/Photoreal/Structures/SM_Threshold_" + style)
+            for asset in required:
+                if not asset or not resolve(asset)[0]:
+                    reasons.append("missing room asset " + (asset or "indoor black"))
+            drawn += " with " + ("a black surround" if edge.get("empty") else finish + " fitted to the walls")
     if facts.get("painted_ground") or not layers:
         reasons.append("keeps the 1997 painted ground picture as its texture")
     if facts.get("unmapped_tiles"):
@@ -729,6 +892,17 @@ def screen_ground_state(facts, review, resolve):
         missing = [k for k in ("BC", "N", "ORM", "H") if not resolve("%sT_Env_%s_%s" % (ENV_TEXTURES, layer, k))[0]]
         if missing:
             reasons.append("layer %s lacks its %s texture: the importer falls back to the painted ground" % (layer, "/".join(missing)))
+    for layer, section in sorted((facts.get("regional_layers") or {}).items()):
+        channel = section.get("channel")
+        if channel not in layers:
+            reasons.append("missing shared terrain channel %s for %s" % (channel, layer))
+        material = "/Game/Dink/Materials/Environment/MI_Env_Terrain_" + layer
+        if not resolve(material)[0]:
+            reasons.append("missing regional terrain material " + material)
+        for texture in ("BC", "N", "ORM", "H", "Macro"):
+            if not resolve("%sT_Env_%s_%s" % (ENV_TEXTURES, layer, texture))[0]:
+                reasons.append("regional layer %s lacks its %s texture" % (layer, texture))
+        drawn += " with %s on the northern section of %s" % (layer, channel)
     for layer, lost in sorted((facts.get("dropped") or {}).items()):
         tiles = lost.get("tiles") if isinstance(lost, dict) else lost
         reasons.append("layer %s (%.1f tiles) is not drawn, the mask carries %d layers: shown as %s" % (
@@ -770,6 +944,16 @@ def load_ground(notes, override=None):
     if override in ("on", "off"):
         review = dict(review, rule=dict(review.get("rule") or {}, count_reviewed_grounds_final=(override == "on")))
         notes.append("screen-ground rule forced %s by --ground-rule" % override)
+    # The imported mask is only the base. Include the surfaces added at runtime.
+    environment = read_json(os.path.join(env, "environment.json")) or {}
+    indoor = environment.get("indoor", {})
+    rooms = indoor.get("room_edges", {}).get("rooms", {})
+    for key, screen in facts["screens"].items():
+        if screen.get("indoor") and "void" in screen.get("classes", {}) and key != "1":
+            screen["room_edge"] = rooms.get(key, {})
+            screen["indoor_black"] = indoor.get("black_material")
+        if screen.get("water_tiles"):
+            screen["shore_material"] = environment.get("water_tiles", {}).get("material")
     return facts["screens"], review
 
 
@@ -800,21 +984,29 @@ def classify(args):
     fam_rows, fam_origins, fam_screens = load_families(assets, notes)
     manifests["families"] = fam_rows
     ground_facts, ground_review = load_ground(notes, getattr(args, "ground_rule", None))
+    actors = {r["origin_id"]: r["became"].startswith("actor") for r in cov if r["type"] == "placement"}
+    actor_visions = {o: (str(r["screen"]), int(r["vision"])) for o, r in gameplay_rows.items()
+                     if actors.get(o) and int(r["vision"]) > 0}
     town_cards = town_house_cards(read_json(os.path.join(PROJECT, "Content", "Dink", "Data", "Art", "town_houses.json")), assets.resolve)
     # structures drawn in several sprites (fence runs, bridges, wells, cottages, huts): same file schema, same runtime path
     structure_cards = town_house_cards(read_json(os.path.join(PROJECT, "Content", "Dink", "Data", "Art", "structure_sets.json")), assets.resolve,
-                                       source="structure_sets.json", label="structure-set", what="structure set")
+                                       source="structure_sets.json", label="structure-set", what="structure set", actor_visions=actor_visions)
     class_rows = creature_class_rows(read_json(os.path.join(PROJECT, "Content", "Dink", "Data", "Art", "creatures.json")), assets.resolve, notes)
     manifests["creature_classes"] = class_rows
 
-    decal_rows = []
+    environment_rows = []
     for r in cov:
         g = gameplay_rows.get(r["origin_id"])
         if r["type"] == "placement" and g and "no picture" not in r["detail"] and not r["detail"].startswith("hardness_only"):
-            decal_rows.append(dict(g, class_id=parse_detail(r["detail"])[1]))
-    decal_cards = env_decal_cards(read_json(os.path.join(PROJECT, "Content", "Dink", "Data", "Environment", "environment.json")), decal_rows,
-                                  {r["origin_id"]: r["became"].startswith("actor") for r in cov if r["type"] == "placement"},
-                                  fam_screens, fam_origins, assets.resolve)
+            environment_rows.append(dict(g, class_id=parse_detail(r["detail"])[1]))
+    env = read_json(os.path.join(PROJECT, "Content", "Dink", "Data", "Environment", "environment.json"))
+    decal_cards = env_decal_cards(env, environment_rows, actors, fam_screens, fam_origins, assets.resolve)
+    exterior = read_json(os.path.join(PROJECT, "Content", "Dink", "Data", "Art", "stonebrook_exterior.json"))
+    damage_cards = cottage_damage_cards(env, exterior, environment_rows, actors, assets.resolve)
+    pen = read_json(os.path.join(PROJECT, "Content", "Dink", "Data", "Art", "pigpen.json"))
+    imported = read_json(os.path.join(PROJECT, "ImportData", "placements.json")) or {}
+    pigpen_copies = pigpen_fence_copies(pen, imported.get("placements", []), actors, manifests["hide"], env, assets.resolve)
+    passages = burnable_passages(env, environment_rows, actors, fam_screens, fam_origins, assets.resolve)
 
     def family_decision(oid, screen_no, cls, detail):
         """-> family row if UDinkArtFamilySubsystem dresses this placement on its own merits, else None."""
@@ -825,9 +1017,17 @@ def classify(args):
         row = family_binding(fam_rows, seq_of.get(oid), cls, frame_of.get(oid))
         if row is None or not family_row_dresses_script(row, scripted_of.get(oid)):
             return None
+        if "effect_origins" in row and oid not in row["effect_origins"]:
+            return None
         # a manifest-dressed screen keeps its things, but only this layer draws effects (DressActor)
         if screen_no in fam_screens and not row.get("placed_fx"):
             return None
+        # The component eligibility test compares the shared row by identity. Select its mesh later.
+        if not actors.get(oid) and row["instance_meshes"].get(oid, row["mesh"]) is None:
+            return None
+        if actors.get(oid) and oid in row["actor_meshes"]:
+            model = row["actor_meshes"][oid]
+            return dict(row, mesh=model) if model else None
         return row
 
     # The runtime dresses an instance decor component (one sprite frame on one screen) only when every instance in it
@@ -898,6 +1098,8 @@ def classify(args):
         if hidden_by:
             if cat in NOT_KIT_COVERED:
                 flags.append("hidden by %s but %s sprites have no replacement art (nothing drawn)" % (hidden_by, cat))
+            elif oid in pigpen_copies:
+                return finish(r, fam, art_kind, "final", pigpen_copies[oid])
             elif dress:
                 return finish(r, fam, art_kind, "final", "screen-dressing: %s; screen %d kit has %d authored elements; per-screen, not a 1:1 binding" % (
                     hidden_by, screen_no, dress[1]))
@@ -942,10 +1144,16 @@ def classify(args):
         row = family_decision(oid, screen_no, cls, r["detail"])
         if row is not None and not is_actor:
             row = None if row.get("placed_fx") else decor_ok.get((r["screen"], seq_of.get(oid), frame_of.get(oid)))
+            if row and oid in row["instance_meshes"]:
+                row = dict(row, mesh=row["instance_meshes"][oid])
         if row is not None:
             return finish(r, fam, art_kind, "final", "family-bound: %s -> %s; %s, card hidden at screen activation, collision and script unchanged; %s" % (
                 row["family"], row["mesh"], "actor" if is_actor else "instance", ledger_tag(row["mesh"])))
-        # --- final: ground decal (environment.json decals: blood splats, burn holes) -----------------
+        # --- final: environment-managed passages and ground decals -----------------
+        if oid in passages:
+            return finish(r, fam, art_kind, "final", passages[oid])
+        if oid in damage_cards:
+            return finish(r, fam, art_kind, "final", damage_cards[oid])
         if oid in decal_cards:
             return finish(r, fam, art_kind, "final", decal_cards[oid])
         return finish(r, fam, art_kind, "placeholder", "; ".join([base + " (%s)" % cls] + flags))

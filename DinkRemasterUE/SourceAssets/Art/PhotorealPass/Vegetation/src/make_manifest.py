@@ -1,6 +1,5 @@
 """Write Vegetation/manifest.json from work/stats_*.json, and Vegetation/contact_sheet.png from Review/ renders."""
 import json, os, sys
-from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__)); V = os.path.join(HERE, '..')
 TEXSETS = {
  'MI_Veg_PineBark': ('T_Veg_PineBark', ['BC', 'N', 'ORM'], ['polyhaven/pine_bark']),
@@ -49,18 +48,20 @@ FAM = {
  'SM_Veg_GrassPatch_Tall_01': ([], None),
  'SM_Veg_GrassPatch_Tall_02': ([], None),
  'SM_Veg_GrassPatch_Tall_03': ([], None),
- 'SM_Veg_GrassPatch_Short_01': ([], None),
- 'SM_Veg_GrassPatch_Short_02': ([], None),
- 'SM_Veg_GrassPatch_Dry_01': ([], None),
+ 'SM_Veg_GrassPatch_Short_01': (['grass'], None),
+ 'SM_Veg_GrassPatch_Short_02': (['grass'], None),
+ 'SM_Veg_GrassPatch_Dry_01': (['grass'], None),
  'SM_Veg_FlowerBed_Row_01': (['flower_bed_row'], None),
 }
-CARPET = 'engine grass carpet only: bound to NO sprite family. Instance it on grass terrain with random yaw and uniform scale 0.8-1.25 at about 0.5 m spacing with 0.2 m jitter (roots fill a 0.6-0.68 m square, the leaning tips overhang to about 1.2-1.4 m, so neighbours interlock); no collision; LOD2 is two crossed quads for the far field'
+CARPET = 'Terrain grass with random yaw and scale. No collision or sprite replacement. The 16 near tufts thin to eight, then four with the same roots and wind phases.'
+HELLFIRE = 'Grass terrain on Hellfire screens 85 and 86 and outdoor ground cover. No collision or sprite replacement.'
 USAGE = {'SM_Veg_GrassPatch_Tall_01': CARPET, 'SM_Veg_GrassPatch_Tall_02': CARPET, 'SM_Veg_GrassPatch_Tall_03': CARPET,
-         'SM_Veg_GrassPatch_Short_01': CARPET + '; grazed turf 6-12 cm for yards, path edges and pasture', 'SM_Veg_GrassPatch_Short_02': CARPET + '; grazed turf 6-12 cm, with some dry blades',
-         'SM_Veg_GrassPatch_Dry_01': CARPET + '; straw-coloured, for dry / late-summer or scorched ground',
+         'SM_Veg_GrassPatch_Short_01': HELLFIRE + ' Grazed turf 6-12 cm for yards, path edges and pasture', 'SM_Veg_GrassPatch_Short_02': HELLFIRE + ' Grazed turf 6-12 cm, with some dry blades',
+         'SM_Veg_GrassPatch_Dry_01': HELLFIRE + ' Straw-coloured, for dry / late-summer or scorched ground',
          'SM_Veg_GrassPatch_Dense_01': 'kept for compatibility; superseded for the carpet by SM_Veg_GrassPatch_Tall_01..03', 'SM_Veg_GrassPatch_Dense_02': 'kept for compatibility; superseded by SM_Veg_GrassPatch_Tall_01..03', 'SM_Veg_GrassPatch_Dense_03': 'kept for compatibility; superseded by SM_Veg_GrassPatch_Tall_01..03'}
 GEN = {'meadow': 'src/veg_meadow.py', 'pine': 'src/veg_pine.py', 'broadleaf': 'src/veg_broadleaf.py', 'ground': 'src/veg_ground.py', 'deadwood': 'src/veg_deadwood.py', 'under': 'src/veg_under.py'}
 def main():
+    from PIL import Image
     weak = json.load(open(os.path.join(HERE, 'weaknesses.json')))
     assets = []
     for g in ('pine', 'broadleaf', 'ground', 'deadwood', 'under', 'meadow'):
@@ -91,6 +92,7 @@ def main():
     json.dump(man, open(os.path.join(V, 'manifest.json'), 'w'), indent=1)
     print('manifest', len(assets), 'assets')
 def sheet(items, cols=8, cell=(380, 380)):
+    from PIL import Image, ImageDraw
     rows = (len(items) + cols - 1) // cols
     W = Image.new('RGB', (cols * cell[0], rows * (cell[1] + 26)), (24, 24, 24)); d = ImageDraw.Draw(W)
     for i, (label, f) in enumerate(items):

@@ -1,0 +1,125 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.ScreenScripts 0
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.Goto 98 538 178
+dink.View 0 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/CaveWalk/98_99.png
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.WalkTo 631 178 3
+wait 3.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.Goto 99 555 173
+dink.View 0 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/CaveWalk/99_100.png
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.WalkTo 623 173 3
+wait 3.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.Goto 99 286 349
+dink.View 90 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/CaveWalk/99_131.png
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.WalkTo 286 427 3
+wait 3.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.Goto 257 531 190
+dink.View 0 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/CaveWalk/257_258.png
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.WalkTo 627 190 3
+wait 3.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.Goto 258 550 207
+dink.View 0 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/CaveWalk/258_259.png
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.WalkTo 624 207 3
+wait 3.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.ScreenScripts 1
+dink.Goto 69 495 341
+dink.View 90 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/CaveWalk/69_659.png
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.WalkTo 495 399 3
+wait 3.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.Goto 164 295 334
+dink.View 90 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/CaveWalk/164_248.png
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.WalkTo 295 399 3
+wait 3.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.Goto 131 269 352
+dink.View 90 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/CaveWalk/131_277.png
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.WalkTo 269 397 3
+wait 3.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.Goto 257 102 199
+dink.View 180 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/CaveWalk/257_483.png
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.WalkTo 28 199 3
+wait 3.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.Goto 259 492 195
+dink.View 0 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/CaveWalk/259_163.png
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.WalkTo 570 195 3
+wait 3.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.Goto 229 497 150
+dink.View -90 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/CaveWalk/229_228.png
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+dink.WalkTo 497 85 3
+wait 3.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CaveWalk/transit.jsonl
+wait 1
+quit

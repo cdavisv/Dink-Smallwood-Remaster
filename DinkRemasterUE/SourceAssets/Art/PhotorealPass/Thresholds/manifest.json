@@ -1,0 +1,173 @@
+{
+ "schema": "dink-structures/1",
+ "source_blend": "Thresholds.blend",
+ "modules": [
+  {
+   "name": "SM_Threshold_Oak",
+   "fbx": "SM_Threshold_Oak.fbx",
+   "source_blend": "Thresholds.blend",
+   "materials": [
+    "MI_ShopSign_Oak",
+    "MI_Shaft_Shadow"
+   ],
+   "families": [
+    "int_wall_plaster_doorjamb",
+    "int_wall_plaster_side"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    3.77,
+    1.3915,
+    3.1135
+   ],
+   "pivot": "Centre of the room exit at the wall plane. Recess goes into positive Unreal Y.",
+   "class": "kit_wall",
+   "lod0_triangles": 1660,
+   "lod1_triangles": 960,
+   "lod2_triangles": 248
+  },
+  {
+   "name": "SM_Threshold_Carved",
+   "fbx": "SM_Threshold_Carved.fbx",
+   "source_blend": "Thresholds.blend",
+   "materials": [
+    "MI_ShopSign_Oak",
+    "MI_Shaft_Shadow"
+   ],
+   "families": [
+    "int_wall_plaster_doorjamb",
+    "int_wall_plaster_side"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    3.77,
+    1.549,
+    3.1135
+   ],
+   "pivot": "Centre of the room exit at the wall plane. Recess goes into positive Unreal Y.",
+   "class": "kit_wall",
+   "lod0_triangles": 2428,
+   "lod1_triangles": 1076,
+   "lod2_triangles": 344
+  },
+  {
+   "name": "SM_Threshold_Abbey",
+   "fbx": "SM_Threshold_Abbey.fbx",
+   "source_blend": "Thresholds.blend",
+   "materials": [
+    "MI_ShopSign_Oak",
+    "MI_Shaft_Shadow",
+    "MI_Struct_CastleAshlar"
+   ],
+   "families": [
+    "dungeon_wall_stone"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    3.6,
+    1.3755,
+    3.1645
+   ],
+   "pivot": "Centre of the room exit at the wall plane. Recess goes into positive Unreal Y.",
+   "class": "kit_wall",
+   "lod0_triangles": 1812,
+   "lod1_triangles": 984,
+   "lod2_triangles": 408
+  }
+ ],
+ "source": "Shared ShopSigns oak, SecretPassage shadow and Structures ashlar materials.",
+ "integration": {
+  "surface_parent": "/Game/Dink/Photoreal/Structures/M_Town_Surface",
+  "materials": {
+   "MI_ShopSign_Oak": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_Macro"
+    },
+    "tint": [
+     0.61,
+     0.4,
+     0.24
+    ],
+    "pale": [
+     0.93,
+     0.6,
+     0.21
+    ],
+    "pale_amount": 1,
+    "macro": 0.12,
+    "dirt": [
+     0.22,
+     0.2,
+     0.18
+    ],
+    "dirt_amount": 0.97,
+    "alpha_switch": true,
+    "alpha_lead": false
+   },
+   "MI_Shaft_Shadow": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     0.005,
+     0.004,
+     0.003
+    ],
+    "macro": 0.25
+   },
+   "MI_Struct_CastleAshlar": {
+    "dirt": [
+     0.3,
+     0.22,
+     0.12
+    ],
+    "dirt_amount": 0.92,
+    "dirt_mode": "multiply",
+    "moss": [
+     0.04,
+     0.055,
+     0.02
+    ],
+    "moss_roughness": 0.95,
+    "pale": [
+     0.6,
+     0.6,
+     0.52
+    ],
+    "pale_amount": 0.5,
+    "macro": 0.22,
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "alpha_switch": false,
+    "alpha_lead": false,
+    "alpha_soot": false,
+    "tile_size_m": 3.3,
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/CastleAshlar/T_Terrain_CastleAshlar_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/CastleAshlar/T_Terrain_CastleAshlar_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/CastleAshlar/T_Terrain_CastleAshlar_ORM.png",
+     "H": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/CastleAshlar/T_Terrain_CastleAshlar_H.png",
+     "Macro": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Sets/CastleAshlar/T_Terrain_CastleAshlar_Macro.png"
+    },
+    "third_party": [
+     "rock_wall_08"
+    ],
+    "texture_set": "CastleAshlar"
+   }
+  }
+ }
+}

@@ -1,0 +1,3244 @@
+{
+ "schema": "dink-structures/1",
+ "source_blend": "Scarps.blend",
+ "modules": [
+  {
+   "name": "SM_Scarp_014",
+   "screen": 14,
+   "px": [
+    420,
+    150
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_014.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    31.4123,
+    24.0393,
+    5.1181
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 131,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.06489,
+   "fit_sha256": "3dd9c806fa449feaf3ae3a4b4a298e0a66bb7b36dd97e70500a752a2b5732876",
+   "class": "kit_piece",
+   "lod0_triangles": 2616,
+   "lod1_triangles": 2040,
+   "lod2_triangles": 826
+  },
+  {
+   "name": "SM_Scarp_015",
+   "screen": 15,
+   "px": [
+    140,
+    300
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_015.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    23.6696,
+    16.1311,
+    4.4235
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 82,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.06899,
+   "fit_sha256": "faa5733442ddd55d27aa6a715bc50e48ade566a8bcade4ce53a6b9e0ff258971",
+   "class": "kit_piece",
+   "lod0_triangles": 1656,
+   "lod1_triangles": 1296,
+   "lod2_triangles": 518
+  },
+  {
+   "name": "SM_Scarp_017",
+   "screen": 17,
+   "px": [
+    550,
+    200
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_017.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    8.2954,
+    26.0274,
+    4.5305
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 16,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04643,
+   "fit_sha256": "4718eabcc3d624558c75eea999752b62e27be5aac0ba6a5fed676788b1d478f8",
+   "class": "kit_piece",
+   "lod0_triangles": 288,
+   "lod1_triangles": 224,
+   "lod2_triangles": 96
+  },
+  {
+   "name": "SM_Scarp_018",
+   "screen": 18,
+   "px": [
+    100,
+    310
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_018.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    22.1075,
+    20.0239,
+    4.0088
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 26,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04597,
+   "fit_sha256": "54bd16256b770c47db6d290dd8813799788d4d6cd972f64333bf64d8685058ac",
+   "class": "kit_piece",
+   "lod0_triangles": 472,
+   "lod1_triangles": 368,
+   "lod2_triangles": 156
+  },
+  {
+   "name": "SM_Scarp_025",
+   "screen": 25,
+   "px": [
+    440,
+    280
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_025.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    10.6189,
+    26.5917,
+    2.3812
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 43,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04806,
+   "fit_sha256": "0b96b49831daa3e0a14b7014bb1f84f32daa4fc65abd695287657cded20b24f1",
+   "class": "kit_piece",
+   "lod0_triangles": 768,
+   "lod1_triangles": 592,
+   "lod2_triangles": 260
+  },
+  {
+   "name": "SM_Scarp_026",
+   "screen": 26,
+   "px": [
+    370,
+    140
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_026.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    2.091,
+    14.6478,
+    0.8814
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 22,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04787,
+   "fit_sha256": "dc62d54e7b1c9da518c034736541062e555c1cb9256a40ea5590d1014a3e5640",
+   "class": "kit_piece",
+   "lod0_triangles": 412,
+   "lod1_triangles": 320,
+   "lod2_triangles": 134
+  },
+  {
+   "name": "SM_Scarp_028",
+   "screen": 28,
+   "px": [
+    120,
+    330
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_028.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    14.2574,
+    13.0357,
+    1.4652
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 34,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04749,
+   "fit_sha256": "e9c91dbcaf6c7b444ac50ab080eee66f49c1e443c1cd9b54a39d100dba8c5639",
+   "class": "kit_piece",
+   "lod0_triangles": 744,
+   "lod1_triangles": 568,
+   "lod2_triangles": 224
+  },
+  {
+   "name": "SM_Scarp_029",
+   "screen": 29,
+   "px": [
+    460,
+    290
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_029.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    5.5249,
+    9.0628,
+    1.6247
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 27,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.03613,
+   "fit_sha256": "7112fceb578cf29c24e327f72db4ef99c34870a39fecacd669dadc8724714ea8",
+   "class": "kit_piece",
+   "lod0_triangles": 472,
+   "lod1_triangles": 360,
+   "lod2_triangles": 166
+  },
+  {
+   "name": "SM_Scarp_030",
+   "screen": 30,
+   "px": [
+    460,
+    290
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_030.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    5.5788,
+    6.4793,
+    2.174
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 14,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05103,
+   "fit_sha256": "0a27a1e81f3c30d4fd1a6e1097f9eb7b55acf125d4a4b9bf3bba062efa95a61e",
+   "class": "kit_piece",
+   "lod0_triangles": 318,
+   "lod1_triangles": 224,
+   "lod2_triangles": 92
+  },
+  {
+   "name": "SM_Scarp_031",
+   "screen": 31,
+   "px": [
+    360,
+    300
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_031.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    5.257,
+    8.2896,
+    0.5134
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 25,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04406,
+   "fit_sha256": "1960ad365e22002c92c461a1c9259051d8c5662893b107a5519d132a7792585e",
+   "class": "kit_piece",
+   "lod0_triangles": 464,
+   "lod1_triangles": 356,
+   "lod2_triangles": 158
+  },
+  {
+   "name": "SM_Scarp_032",
+   "screen": 32,
+   "px": [
+    200,
+    250
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_032.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    15.6775,
+    20.1569,
+    2.1169
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 45,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.06272,
+   "fit_sha256": "2e2aa74cc5df551941dbf0d88429e9de01fbad0288a97b9ee5cae3c9399ef1c5",
+   "class": "kit_piece",
+   "lod0_triangles": 946,
+   "lod1_triangles": 704,
+   "lod2_triangles": 288
+  },
+  {
+   "name": "SM_Scarp_045",
+   "screen": 45,
+   "px": [
+    460,
+    330
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_045.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    2.2186,
+    3.8045,
+    0.8885
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 11,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.03892,
+   "fit_sha256": "6bb2291cfecbd22771683c49ebf7d0f849a411c2bfefccc04c12db76a268985a",
+   "class": "kit_piece",
+   "lod0_triangles": 208,
+   "lod1_triangles": 164,
+   "lod2_triangles": 66
+  },
+  {
+   "name": "SM_Scarp_046",
+   "screen": 46,
+   "px": [
+    80,
+    330
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_046.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    2.9861,
+    2.9255,
+    1.5819
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 9,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.03353,
+   "fit_sha256": "44e85d8158df0236b86ac59dcc2cb4f9adaa1546181015b58846cd4fbaa75f82",
+   "class": "kit_piece",
+   "lod0_triangles": 172,
+   "lod1_triangles": 132,
+   "lod2_triangles": 56
+  },
+  {
+   "name": "SM_Scarp_047",
+   "screen": 47,
+   "px": [
+    90,
+    190
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_047.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    18.1047,
+    31.0034,
+    3.3914
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 44,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.0491,
+   "fit_sha256": "1147b4c3ee8bf47931e899b86be3e26de3fce5bee2a304b1fc6368f72b93531d",
+   "class": "kit_piece",
+   "lod0_triangles": 856,
+   "lod1_triangles": 672,
+   "lod2_triangles": 270
+  },
+  {
+   "name": "SM_Scarp_048",
+   "screen": 48,
+   "px": [
+    570,
+    350
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_048.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    0.6687,
+    0.3292,
+    0.3143
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 1,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.02873,
+   "fit_sha256": "31dcf5f6f8301171fe56bc44f274f291366f95c77d8fac2dc5d2518ed23c88a8",
+   "class": "kit_piece",
+   "lod0_triangles": 24,
+   "lod1_triangles": 20,
+   "lod2_triangles": 6
+  },
+  {
+   "name": "SM_Scarp_049",
+   "screen": 49,
+   "px": [
+    570,
+    370
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_049.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    4.5814,
+    4.5707,
+    1.442
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 12,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04389,
+   "fit_sha256": "0f76f1e0bea64b0a17488b7c0576ee970acd4459a40b0a6bd2d8e3a3813ba195",
+   "class": "kit_piece",
+   "lod0_triangles": 252,
+   "lod1_triangles": 200,
+   "lod2_triangles": 74
+  },
+  {
+   "name": "SM_Scarp_050",
+   "screen": 50,
+   "px": [
+    160,
+    260
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_050.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    22.0328,
+    26.8625,
+    1.6018
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 82,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04427,
+   "fit_sha256": "1b4c8af1ab5c47621f70f9ae692552add7f9928eba489a90f2e29f3f1c3274d9",
+   "class": "kit_piece",
+   "lod0_triangles": 1596,
+   "lod1_triangles": 1244,
+   "lod2_triangles": 506
+  },
+  {
+   "name": "SM_Scarp_057",
+   "screen": 57,
+   "px": [
+    480,
+    160
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_057.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    2.4208,
+    31.2053,
+    1.1241
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 42,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04861,
+   "fit_sha256": "222add87c4044b8a6c542812eac5a61a1a2f51213deacbe0efa1dad5f4caf3ec",
+   "class": "kit_piece",
+   "lod0_triangles": 732,
+   "lod1_triangles": 564,
+   "lod2_triangles": 252
+  },
+  {
+   "name": "SM_Scarp_058",
+   "screen": 58,
+   "px": [
+    50,
+    210
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_058.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    4.3807,
+    31.7489,
+    1.0992
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 40,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.03881,
+   "fit_sha256": "0406d716c55bd56e254e2daef0e7f45055ebf4c490ea15d7e8031c9c765b715a",
+   "class": "kit_piece",
+   "lod0_triangles": 748,
+   "lod1_triangles": 576,
+   "lod2_triangles": 250
+  },
+  {
+   "name": "SM_Scarp_059",
+   "screen": 59,
+   "px": [
+    490,
+    210
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_059.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    16.6512,
+    28.6833,
+    1.9952
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 121,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04836,
+   "fit_sha256": "2757fdf6b7cd767d5f717af23e29763e332a1732849a5daa5f86a61ff363244a",
+   "class": "kit_piece",
+   "lod0_triangles": 2416,
+   "lod1_triangles": 1876,
+   "lod2_triangles": 770
+  },
+  {
+   "name": "SM_Scarp_060",
+   "screen": 60,
+   "px": [
+    270,
+    90
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_060.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    53.3285,
+    26.5967,
+    2.0418
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 154,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.06724,
+   "fit_sha256": "bfcd7f3f9cfeb7cd7cf76141bcea868d9ee58a42e8132d81aad1243c442ef956",
+   "class": "kit_piece",
+   "lod0_triangles": 2916,
+   "lod1_triangles": 2256,
+   "lod2_triangles": 954
+  },
+  {
+   "name": "SM_Scarp_061",
+   "screen": 61,
+   "px": [
+    280,
+    60
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_061.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    53.4449,
+    6.6017,
+    2.7236
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 123,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05033,
+   "fit_sha256": "bf45bc337a1f5beeed19bd8bb7a8c121ed5bb19160c6430c99af55403990ba7c",
+   "class": "kit_piece",
+   "lod0_triangles": 2436,
+   "lod1_triangles": 1900,
+   "lod2_triangles": 776
+  },
+  {
+   "name": "SM_Scarp_062",
+   "screen": 62,
+   "px": [
+    300,
+    50
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_062.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    53.5025,
+    6.9447,
+    1.8234
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 142,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04778,
+   "fit_sha256": "1be481d2641a1a7a6a623a13e4141a1a5151e42d1a374b7eb6dee3a35c7a688e",
+   "class": "kit_piece",
+   "lod0_triangles": 2784,
+   "lod1_triangles": 2164,
+   "lod2_triangles": 896
+  },
+  {
+   "name": "SM_Scarp_063",
+   "screen": 63,
+   "px": [
+    270,
+    60
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_063.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    53.2337,
+    6.8558,
+    1.426
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 145,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04875,
+   "fit_sha256": "33aa4acb7b373a3a3ce997ffc2b6726661c7c36e7590d1ad803aebe1241822bf",
+   "class": "kit_piece",
+   "lod0_triangles": 2756,
+   "lod1_triangles": 2144,
+   "lod2_triangles": 896
+  },
+  {
+   "name": "SM_Scarp_064",
+   "screen": 64,
+   "px": [
+    240,
+    170
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_064.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    34.9946,
+    34.1564,
+    2.0242
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 136,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.0499,
+   "fit_sha256": "a867644a28b86523aa3c0c28753273ce02923247db420998ee3db535ea44b131",
+   "class": "kit_piece",
+   "lod0_triangles": 2628,
+   "lod1_triangles": 2032,
+   "lod2_triangles": 858
+  },
+  {
+   "name": "SM_Scarp_077",
+   "screen": 77,
+   "px": [
+    520,
+    40
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_077.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    12.7724,
+    5.5332,
+    4.1029
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 52,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.0508,
+   "fit_sha256": "1ebba525d63bba73700fa93ea2d124f027d13c81b7f0e130a585cdcb298124b2",
+   "class": "kit_piece",
+   "lod0_triangles": 972,
+   "lod1_triangles": 756,
+   "lod2_triangles": 318
+  },
+  {
+   "name": "SM_Scarp_078",
+   "screen": 78,
+   "px": [
+    290,
+    200
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_078.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    53.6539,
+    32.7229,
+    4.426
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 133,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05186,
+   "fit_sha256": "99db1c619e3e67f6e4d0b8af210cd2e7bd578f0f46996da562f8f233b3d7aa4c",
+   "class": "kit_piece",
+   "lod0_triangles": 2572,
+   "lod1_triangles": 2000,
+   "lod2_triangles": 824
+  },
+  {
+   "name": "SM_Scarp_079",
+   "screen": 79,
+   "px": [
+    130,
+    270
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_079.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    24.6543,
+    35.435,
+    1.7048
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 87,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04754,
+   "fit_sha256": "b40125f034f121268b6ae4047a302d65851cbd08e3b92331b87cab276ab7b3ef",
+   "class": "kit_piece",
+   "lod0_triangles": 1780,
+   "lod1_triangles": 1392,
+   "lod2_triangles": 552
+  },
+  {
+   "name": "SM_Scarp_080",
+   "screen": 80,
+   "px": [
+    580,
+    360
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_080.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    4.1691,
+    3.6303,
+    1.2091
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 14,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.03892,
+   "fit_sha256": "bed355d0a324728ca42e628c67753089693b3a9c7a504347f24562b2328735b7",
+   "class": "kit_piece",
+   "lod0_triangles": 268,
+   "lod1_triangles": 208,
+   "lod2_triangles": 86
+  },
+  {
+   "name": "SM_Scarp_081",
+   "screen": 81,
+   "px": [
+    260,
+    210
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_081.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    49.0879,
+    32.5589,
+    1.589
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 140,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04583,
+   "fit_sha256": "4e814bf2169ccbdbed13e686eeb0673a6ad302fda9605d22cd80d18235735aa1",
+   "class": "kit_piece",
+   "lod0_triangles": 2964,
+   "lod1_triangles": 2352,
+   "lod2_triangles": 880
+  },
+  {
+   "name": "SM_Scarp_089",
+   "screen": 89,
+   "px": [
+    470,
+    180
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_089.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    2.8895,
+    35.3674,
+    1.8938
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 68,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04801,
+   "fit_sha256": "2f9f8203f63e37065c9d550e59ea348cd53d13c9ba4059b34e9a767b68fb2dac",
+   "class": "kit_piece",
+   "lod0_triangles": 1228,
+   "lod1_triangles": 944,
+   "lod2_triangles": 416
+  },
+  {
+   "name": "SM_Scarp_090",
+   "screen": 90,
+   "px": [
+    50,
+    170
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_090.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    4.3703,
+    34.6916,
+    1.1378
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 33,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04613,
+   "fit_sha256": "1eea29fc8a9e8a642306edfb7928c548cae6392600929795f4d8ef545b0c1a06",
+   "class": "kit_piece",
+   "lod0_triangles": 612,
+   "lod1_triangles": 476,
+   "lod2_triangles": 202
+  },
+  {
+   "name": "SM_Scarp_092",
+   "screen": 92,
+   "px": [
+    410,
+    120
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_092.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    25.4443,
+    1.8538,
+    0.7535
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 24,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04525,
+   "fit_sha256": "4c89abd36803727ddc14fd6ec9372898187b1b624d207788015d9338475359cb",
+   "class": "kit_piece",
+   "lod0_triangles": 456,
+   "lod1_triangles": 352,
+   "lod2_triangles": 148
+  },
+  {
+   "name": "SM_Scarp_093",
+   "screen": 93,
+   "px": [
+    250,
+    200
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_093.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    36.7977,
+    18.1479,
+    0.7538
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 11,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04777,
+   "fit_sha256": "d6e075f08a58f41b73e3bda1b89e30de5f0b3b71d2ca6133ff04c4688dab6a7b",
+   "class": "kit_piece",
+   "lod0_triangles": 176,
+   "lod1_triangles": 132,
+   "lod2_triangles": 66
+  },
+  {
+   "name": "SM_Scarp_094",
+   "screen": 94,
+   "px": [
+    370,
+    210
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_094.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    43.3237,
+    25.3277,
+    1.0432
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 66,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 3,
+   "max_shallow_sample_m": 0.05518,
+   "fit_sha256": "b89a68d14bae34bb4f0ee58f67dce70f790cefa23550d6af1ef2917e2de8040f",
+   "class": "kit_piece",
+   "lod0_triangles": 1220,
+   "lod1_triangles": 940,
+   "lod2_triangles": 404
+  },
+  {
+   "name": "SM_Scarp_095",
+   "screen": 95,
+   "px": [
+    150,
+    260
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_095.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    5.5322,
+    32.4395,
+    0.9486
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 32,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05016,
+   "fit_sha256": "41f7793d7e228cec501ad2c3f34e3bc20e933807c79453b351abf124c1038c2b",
+   "class": "kit_piece",
+   "lod0_triangles": 588,
+   "lod1_triangles": 452,
+   "lod2_triangles": 196
+  },
+  {
+   "name": "SM_Scarp_096",
+   "screen": 96,
+   "px": [
+    350,
+    210
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_096.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    7.3394,
+    35.4589,
+    1.9723
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 112,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05034,
+   "fit_sha256": "294311fb87cd1860e4381ed6efe0108e2cb0697e8ac1fb8bd5111c6c2079bc8d",
+   "class": "kit_piece",
+   "lod0_triangles": 2144,
+   "lod1_triangles": 1660,
+   "lod2_triangles": 694
+  },
+  {
+   "name": "SM_Scarp_111",
+   "screen": 111,
+   "px": [
+    310,
+    260
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_111.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    48.8725,
+    32.7613,
+    1.7398
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 145,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05025,
+   "fit_sha256": "45973a0a66670048fca970a708e6590900c6d9352be3b42e8647fc763178a71b",
+   "class": "kit_piece",
+   "lod0_triangles": 2964,
+   "lod1_triangles": 2332,
+   "lod2_triangles": 906
+  },
+  {
+   "name": "SM_Scarp_112",
+   "screen": 112,
+   "px": [
+    270,
+    200
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_112.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    48.6246,
+    15.2014,
+    1.5013
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 154,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04516,
+   "fit_sha256": "e90484c12330f94c169412381ff65a4ad31340e4fe1d62208dd1d4cc4b449ccb",
+   "class": "kit_piece",
+   "lod0_triangles": 2972,
+   "lod1_triangles": 2308,
+   "lod2_triangles": 956
+  },
+  {
+   "name": "SM_Scarp_120",
+   "screen": 120,
+   "px": [
+    340,
+    340
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_120.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    54.721,
+    3.0996,
+    3.1219
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 76,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04913,
+   "fit_sha256": "d45d9c8cc0085b6fa8e733e0fe8933272bf7684e7f77579dfef9e10678db32d0",
+   "class": "kit_piece",
+   "lod0_triangles": 1472,
+   "lod1_triangles": 1160,
+   "lod2_triangles": 460
+  },
+  {
+   "name": "SM_Scarp_121",
+   "screen": 121,
+   "px": [
+    480,
+    110
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_121.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    2.7403,
+    17.3832,
+    1.1493
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 26,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04534,
+   "fit_sha256": "ed5f7b28859f539cab0c5dbba0f736e1bc5cb7bbc6d736948f4118a61a4b9f61",
+   "class": "kit_piece",
+   "lod0_triangles": 488,
+   "lod1_triangles": 376,
+   "lod2_triangles": 160
+  },
+  {
+   "name": "SM_Scarp_122",
+   "screen": 122,
+   "px": [
+    250,
+    290
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_122.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    47.7768,
+    34.6189,
+    3.8022
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 104,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 2,
+   "max_shallow_sample_m": 0.05821,
+   "fit_sha256": "718e09025f04dcb87b2866271fa13fd5e99a1aa01eec310da9382b09b8d6c8d2",
+   "class": "kit_piece",
+   "lod0_triangles": 1988,
+   "lod1_triangles": 1544,
+   "lod2_triangles": 648
+  },
+  {
+   "name": "SM_Scarp_123",
+   "screen": 123,
+   "px": [
+    470,
+    330
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_123.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    11.4288,
+    11.7335,
+    2.5701
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 40,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05019,
+   "fit_sha256": "227056dcf1a6f5d3b01c56c2a8c011381295b6569ac6763f7722249f06291d34",
+   "class": "kit_piece",
+   "lod0_triangles": 1076,
+   "lod1_triangles": 704,
+   "lod2_triangles": 272
+  },
+  {
+   "name": "SM_Scarp_126",
+   "screen": 126,
+   "px": [
+    260,
+    250
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_126.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    32.7698,
+    34.5709,
+    2.5546
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 61,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04472,
+   "fit_sha256": "617adaeaae18a50caa9aafb7fbc774ae05c654065d6c0b90ac2bcc63f6538585",
+   "class": "kit_piece",
+   "lod0_triangles": 1386,
+   "lod1_triangles": 968,
+   "lod2_triangles": 400
+  },
+  {
+   "name": "SM_Scarp_127",
+   "screen": 127,
+   "px": [
+    150,
+    140
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_127.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    4.3697,
+    32.4824,
+    0.6821
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 29,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04945,
+   "fit_sha256": "df8a19f01f0434aa86afcb3118dca18091dd9684318a9ee885c82202ccae499e",
+   "class": "kit_piece",
+   "lod0_triangles": 528,
+   "lod1_triangles": 408,
+   "lod2_triangles": 178
+  },
+  {
+   "name": "SM_Scarp_128",
+   "screen": 128,
+   "px": [
+    360,
+    210
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_128.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    6.5244,
+    35.451,
+    1.7473
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 111,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.0604,
+   "fit_sha256": "0497ceb958282d011f9eb4505ce34148be639d1ed75a8c21f7520e5c9d570cca",
+   "class": "kit_piece",
+   "lod0_triangles": 2112,
+   "lod1_triangles": 1632,
+   "lod2_triangles": 696
+  },
+  {
+   "name": "SM_Scarp_149",
+   "screen": 149,
+   "px": [
+    90,
+    350
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_149.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    12.1905,
+    9.2226,
+    3.0809
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 42,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04264,
+   "fit_sha256": "c92740e7d85e10363bec252af75e9cfff64a84e9fa0a791986f6b0a36f127de4",
+   "class": "kit_piece",
+   "lod0_triangles": 828,
+   "lod1_triangles": 648,
+   "lod2_triangles": 260
+  },
+  {
+   "name": "SM_Scarp_150",
+   "screen": 150,
+   "px": [
+    320,
+    350
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_150.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    57.3099,
+    6.9743,
+    2.8123
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 108,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05215,
+   "fit_sha256": "1b72a6a3e7d3582849841cbda6d142debc1a809e8b1b2b58dc889a46b94da7c1",
+   "class": "kit_piece",
+   "lod0_triangles": 2084,
+   "lod1_triangles": 1628,
+   "lod2_triangles": 666
+  },
+  {
+   "name": "SM_Scarp_151",
+   "screen": 151,
+   "px": [
+    300,
+    350
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_151.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    57.884,
+    6.8863,
+    2.083
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 88,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05065,
+   "fit_sha256": "0d2950d9fd6cacb204864d7d94ec405b98fb7a31f1657ead7da990d868069e31",
+   "class": "kit_piece",
+   "lod0_triangles": 1680,
+   "lod1_triangles": 1312,
+   "lod2_triangles": 540
+  },
+  {
+   "name": "SM_Scarp_152",
+   "screen": 152,
+   "px": [
+    290,
+    360
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_152.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    56.5026,
+    7.859,
+    2.7886
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 86,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04434,
+   "fit_sha256": "f779261a7ff18331d3f16b614929228f406e8f1d7a015d71f466fa54d97fe740",
+   "class": "kit_piece",
+   "lod0_triangles": 1732,
+   "lod1_triangles": 1360,
+   "lod2_triangles": 532
+  },
+  {
+   "name": "SM_Scarp_153",
+   "screen": 153,
+   "px": [
+    410,
+    250
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_153.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    54.6231,
+    37.8907,
+    3.8414
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 138,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.06092,
+   "fit_sha256": "6d3229dcf81c1a4d59b6ebe1348fc51c18bbf70b641cacaad8c5ca6784252cb1",
+   "class": "kit_piece",
+   "lod0_triangles": 2968,
+   "lod1_triangles": 2364,
+   "lod2_triangles": 856
+  },
+  {
+   "name": "SM_Scarp_154",
+   "screen": 154,
+   "px": [
+    290,
+    130
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_154.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    39.1733,
+    29.9514,
+    3.6459
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 119,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.05971,
+   "fit_sha256": "28fb3781533f346964cfd1c89c3851a70da8a8274f8f138f37ac3072d0c2e372",
+   "class": "kit_piece",
+   "lod0_triangles": 2228,
+   "lod1_triangles": 1724,
+   "lod2_triangles": 730
+  },
+  {
+   "name": "SM_Scarp_155",
+   "screen": 155,
+   "px": [
+    230,
+    250
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_155.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    49.0019,
+    25.4608,
+    1.3044
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 99,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05192,
+   "fit_sha256": "6ffecf58c61d1dcc063165446bbabfcf933ec7f460e8600482631901bfde02e3",
+   "class": "kit_piece",
+   "lod0_triangles": 1808,
+   "lod1_triangles": 1400,
+   "lod2_triangles": 604
+  },
+  {
+   "name": "SM_Scarp_156",
+   "screen": 156,
+   "px": [
+    440,
+    230
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_156.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    53.3402,
+    29.8034,
+    1.5554
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 129,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04455,
+   "fit_sha256": "1862f05e0bf09ef13a999f4f8d55f6cb37474a9442ef969055994cb93b3bec05",
+   "class": "kit_piece",
+   "lod0_triangles": 2484,
+   "lod1_triangles": 1920,
+   "lod2_triangles": 804
+  },
+  {
+   "name": "SM_Scarp_157",
+   "screen": 157,
+   "px": [
+    390,
+    220
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_157.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    53.4238,
+    24.3229,
+    1.2443
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 44,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.06544,
+   "fit_sha256": "b9519fdcd228620446cc1e9b5b89e0a128a9af852e45712d084d8629feff6204",
+   "class": "kit_piece",
+   "lod0_triangles": 832,
+   "lod1_triangles": 644,
+   "lod2_triangles": 270
+  },
+  {
+   "name": "SM_Scarp_158",
+   "screen": 158,
+   "px": [
+    280,
+    150
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_158.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    53.5454,
+    7.4315,
+    1.5637
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 145,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04891,
+   "fit_sha256": "c05bbbfa54e38675b6474563aebe08ae659126c273967461bf014e6c764c60bd",
+   "class": "kit_piece",
+   "lod0_triangles": 2696,
+   "lod1_triangles": 2092,
+   "lod2_triangles": 894
+  },
+  {
+   "name": "SM_Scarp_159",
+   "screen": 159,
+   "px": [
+    70,
+    140
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_159.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    15.5061,
+    13.3207,
+    0.9379
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 25,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04813,
+   "fit_sha256": "05d377abe3f17bf02427124efa1df0b9ac48146119a04eeb2626510b0a1767b1",
+   "class": "kit_piece",
+   "lod0_triangles": 488,
+   "lod1_triangles": 380,
+   "lod2_triangles": 158
+  },
+  {
+   "name": "SM_Scarp_160",
+   "screen": 160,
+   "px": [
+    360,
+    210
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_160.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    7.1815,
+    35.473,
+    1.8017
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 112,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04855,
+   "fit_sha256": "8ef60fb1944f7c0c50b74388b35a2a252b40e0476957a3c36a7e3806cde0b6f0",
+   "class": "kit_piece",
+   "lod0_triangles": 2132,
+   "lod1_triangles": 1656,
+   "lod2_triangles": 698
+  },
+  {
+   "name": "SM_Scarp_177",
+   "screen": 177,
+   "px": [
+    440,
+    40
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_177.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    33.5195,
+    6.523,
+    3.6003
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 68,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.05481,
+   "fit_sha256": "015f7ba5d563166d69405058805bedc599c901c23bf01b770e3bb0369022ce77",
+   "class": "kit_piece",
+   "lod0_triangles": 1220,
+   "lod1_triangles": 944,
+   "lod2_triangles": 410
+  },
+  {
+   "name": "SM_Scarp_178",
+   "screen": 178,
+   "px": [
+    290,
+    40
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_178.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    60.1875,
+    6.6738,
+    2.1198
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 137,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.05411,
+   "fit_sha256": "94fad17356e3a51f0e8bc29383779b571501ad200b25403958340201a5454c5d",
+   "class": "kit_piece",
+   "lod0_triangles": 2620,
+   "lod1_triangles": 2052,
+   "lod2_triangles": 838
+  },
+  {
+   "name": "SM_Scarp_179",
+   "screen": 179,
+   "px": [
+    330,
+    40
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_179.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    60.793,
+    7.304,
+    2.019
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 128,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.05719,
+   "fit_sha256": "17fad184842d5aa4ae3a1a9922254c1a8ed3291977bce62afcaf41eb6d784b9d",
+   "class": "kit_piece",
+   "lod0_triangles": 2392,
+   "lod1_triangles": 1860,
+   "lod2_triangles": 782
+  },
+  {
+   "name": "SM_Scarp_180",
+   "screen": 180,
+   "px": [
+    250,
+    30
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_180.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    61.879,
+    7.4029,
+    3.0667
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 131,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.0616,
+   "fit_sha256": "0791d841bc690228aa60f838f1fa697cfa7351b1db3cf8a490f3675906a79843",
+   "class": "kit_piece",
+   "lod0_triangles": 2368,
+   "lod1_triangles": 1832,
+   "lod2_triangles": 796
+  },
+  {
+   "name": "SM_Scarp_181",
+   "screen": 181,
+   "px": [
+    270,
+    30
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_181.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    58.1766,
+    7.4517,
+    3.1035
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 156,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.0685,
+   "fit_sha256": "032b91e171d42a2801a2c2a04cfecb6c18e5c647abbe45cbb91579a77b45a73c",
+   "class": "kit_piece",
+   "lod0_triangles": 2880,
+   "lod1_triangles": 2228,
+   "lod2_triangles": 956
+  },
+  {
+   "name": "SM_Scarp_182",
+   "screen": 182,
+   "px": [
+    290,
+    40
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_182.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    58.3437,
+    7.6156,
+    2.5386
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 153,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04941,
+   "fit_sha256": "80427c1f6e0b8c027dcdeaf162adae68862d7dbe22f4e8b5cc0eeec6d3b1cdbe",
+   "class": "kit_piece",
+   "lod0_triangles": 2852,
+   "lod1_triangles": 2200,
+   "lod2_triangles": 950
+  },
+  {
+   "name": "SM_Scarp_183",
+   "screen": 183,
+   "px": [
+    320,
+    40
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_183.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    58.0774,
+    8.4777,
+    2.3968
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 153,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04927,
+   "fit_sha256": "e8af30a269b25c68f6135bd9e3467148e00133cf0d69f6f2499ae362b181fe47",
+   "class": "kit_piece",
+   "lod0_triangles": 2824,
+   "lod1_triangles": 2176,
+   "lod2_triangles": 946
+  },
+  {
+   "name": "SM_Scarp_184",
+   "screen": 184,
+   "px": [
+    210,
+    40
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_184.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    37.7207,
+    8.8217,
+    2.4676
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 96,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.06299,
+   "fit_sha256": "b84acbe8775497be3ba5c674d32f71a9b18d1e476ab7d7eeb230092f5dfded46",
+   "class": "kit_piece",
+   "lod0_triangles": 1728,
+   "lod1_triangles": 1340,
+   "lod2_triangles": 578
+  },
+  {
+   "name": "SM_Scarp_188",
+   "screen": 188,
+   "px": [
+    400,
+    30
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_188.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    44.9285,
+    8.7004,
+    0.6271
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 81,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05071,
+   "fit_sha256": "e962249d3ef82310db450ddaf98a76d1d4e22705f45a5219e1fed6232a38ff21",
+   "class": "kit_piece",
+   "lod0_triangles": 1452,
+   "lod1_triangles": 1112,
+   "lod2_triangles": 496
+  },
+  {
+   "name": "SM_Scarp_189",
+   "screen": 189,
+   "px": [
+    180,
+    210
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_189.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    2.8258,
+    35.2616,
+    3.7215
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 49,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 2,
+   "max_shallow_sample_m": 0.06401,
+   "fit_sha256": "b8725048aea3feea325c27ce1b457ccda7557befe504ff2a74cef46a75a324e2",
+   "class": "kit_piece",
+   "lod0_triangles": 896,
+   "lod1_triangles": 700,
+   "lod2_triangles": 294
+  },
+  {
+   "name": "SM_Scarp_190",
+   "screen": 190,
+   "px": [
+    250,
+    340
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_190.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    3.5329,
+    5.8169,
+    0.8638
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 4,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.0429,
+   "fit_sha256": "631c23ca8ea9857c55020b156475f722a2ba11090d8c763e6fd0d2c89eb807aa",
+   "class": "kit_piece",
+   "lod0_triangles": 80,
+   "lod1_triangles": 60,
+   "lod2_triangles": 26
+  },
+  {
+   "name": "SM_Scarp_192",
+   "screen": 192,
+   "px": [
+    360,
+    200
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_192.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    6.3531,
+    35.4286,
+    1.6219
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 121,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04933,
+   "fit_sha256": "84730a1af5db104577ac4b756ce45261f9d1af54b92384234a27b3b067a0bc59",
+   "class": "kit_piece",
+   "lod0_triangles": 2292,
+   "lod1_triangles": 1780,
+   "lod2_triangles": 748
+  },
+  {
+   "name": "SM_Scarp_221",
+   "screen": 221,
+   "px": [
+    180,
+    110
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_221.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    4.316,
+    20.1212,
+    1.1269
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 45,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05075,
+   "fit_sha256": "601f0285d54fe7addb19193a1bf5628d3ca92b1b0f89b604c5acb6f5b0a6004e",
+   "class": "kit_piece",
+   "lod0_triangles": 836,
+   "lod1_triangles": 644,
+   "lod2_triangles": 278
+  },
+  {
+   "name": "SM_Scarp_222",
+   "screen": 222,
+   "px": [
+    200,
+    250
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_222.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    19.4734,
+    32.484,
+    2.7116
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 65,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05666,
+   "fit_sha256": "114242f824894775915ea6b1ae3ff4fd17ef30d3f67d92d75b87e7e0558af8b3",
+   "class": "kit_piece",
+   "lod0_triangles": 1204,
+   "lod1_triangles": 932,
+   "lod2_triangles": 400
+  },
+  {
+   "name": "SM_Scarp_223",
+   "screen": 223,
+   "px": [
+    360,
+    380
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_223.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    5.2312,
+    4.39,
+    1.2418
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 25,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04912,
+   "fit_sha256": "afc951e4fa2751998af2f76b914aa75d5667b0fc0ea4d11e5befde6a0a9784bc",
+   "class": "kit_piece",
+   "lod0_triangles": 448,
+   "lod1_triangles": 344,
+   "lod2_triangles": 152
+  },
+  {
+   "name": "SM_Scarp_224",
+   "screen": 224,
+   "px": [
+    360,
+    150
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_224.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    6.4045,
+    28.6144,
+    1.6528
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 99,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.05023,
+   "fit_sha256": "8116728100c14e29429c2936b6a82d60d98c4a997b3410f8fc5ce48e2af7142e",
+   "class": "kit_piece",
+   "lod0_triangles": 1896,
+   "lod1_triangles": 1468,
+   "lod2_triangles": 620
+  },
+  {
+   "name": "SM_Scarp_241",
+   "screen": 241,
+   "px": [
+    330,
+    290
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_241.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    60.7094,
+    20.9289,
+    4.1605
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 136,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 4,
+   "max_shallow_sample_m": 0.06859,
+   "fit_sha256": "a65f840827cc0cd3a58701313bdb4fe0b5a5ffd82e24b2b90328f4d24af92c07",
+   "class": "kit_piece",
+   "lod0_triangles": 2972,
+   "lod1_triangles": 2344,
+   "lod2_triangles": 878
+  },
+  {
+   "name": "SM_Scarp_242",
+   "screen": 242,
+   "px": [
+    290,
+    290
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_242.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    61.8252,
+    20.0683,
+    3.9057
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 131,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 3,
+   "max_shallow_sample_m": 0.06941,
+   "fit_sha256": "3e65434701dc69877d11222c6594504e7a6fa450ebacf727954776bd0267fa10",
+   "class": "kit_piece",
+   "lod0_triangles": 2968,
+   "lod1_triangles": 2324,
+   "lod2_triangles": 884
+  },
+  {
+   "name": "SM_Scarp_243",
+   "screen": 243,
+   "px": [
+    290,
+    250
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_243.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    61.674,
+    28.1842,
+    4.5233
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 138,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 2,
+   "max_shallow_sample_m": 0.06762,
+   "fit_sha256": "b2497c4e9ad2a5aa5950ba1937b4c460daff666f5e57c229e2110c5d3c8a7a56",
+   "class": "kit_piece",
+   "lod0_triangles": 2972,
+   "lod1_triangles": 2324,
+   "lod2_triangles": 900
+  },
+  {
+   "name": "SM_Scarp_244",
+   "screen": 244,
+   "px": [
+    300,
+    200
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_244.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    60.9991,
+    33.3401,
+    3.6068
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 136,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 4,
+   "max_shallow_sample_m": 0.06918,
+   "fit_sha256": "58799dfb11c7808e8e67831ae6580f4056841c9de37e24c5757eb2111e52c324",
+   "class": "kit_piece",
+   "lod0_triangles": 2972,
+   "lod1_triangles": 2340,
+   "lod2_triangles": 884
+  },
+  {
+   "name": "SM_Scarp_245",
+   "screen": 245,
+   "px": [
+    290,
+    320
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_245.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    60.0819,
+    17.0264,
+    4.038
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 134,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 2,
+   "max_shallow_sample_m": 0.06708,
+   "fit_sha256": "a9f7e0cc26946b073953cb52eaca6f9790bbf5d13b51223a5cc6b3f934e0820e",
+   "class": "kit_piece",
+   "lod0_triangles": 2964,
+   "lod1_triangles": 2352,
+   "lod2_triangles": 870
+  },
+  {
+   "name": "SM_Scarp_246",
+   "screen": 246,
+   "px": [
+    330,
+    310
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_246.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    60.0219,
+    17.6737,
+    4.8836
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 130,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05079,
+   "fit_sha256": "7be3d01459d73468b023f84d159a8dcc7f230038d5f443c85a6d69a69195f428",
+   "class": "kit_piece",
+   "lod0_triangles": 2968,
+   "lod1_triangles": 2348,
+   "lod2_triangles": 862
+  },
+  {
+   "name": "SM_Scarp_247",
+   "screen": 247,
+   "px": [
+    290,
+    320
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_247.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    59.4206,
+    17.5348,
+    4.6443
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 133,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 2,
+   "max_shallow_sample_m": 0.06265,
+   "fit_sha256": "3ae954c444a0f5a7f813366685f3cf5f5a383a1edd000c662c6d3da2f0ea3fb5",
+   "class": "kit_piece",
+   "lod0_triangles": 2972,
+   "lod1_triangles": 2364,
+   "lod2_triangles": 862
+  },
+  {
+   "name": "SM_Scarp_248",
+   "screen": 248,
+   "px": [
+    320,
+    230
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_248.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    57.3409,
+    34.8243,
+    2.9765
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 141,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 4,
+   "max_shallow_sample_m": 0.06954,
+   "fit_sha256": "dc16953be9bab54c1eb71d7d09166762bdcaa6c322e47f9ed3489f357b289bdf",
+   "class": "kit_piece",
+   "lod0_triangles": 2972,
+   "lod1_triangles": 2304,
+   "lod2_triangles": 922
+  },
+  {
+   "name": "SM_Scarp_249",
+   "screen": 249,
+   "px": [
+    320,
+    230
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_249.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    55.0193,
+    38.4242,
+    3.6974
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 135,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 5,
+   "max_shallow_sample_m": 0.06633,
+   "fit_sha256": "2a937307160cfd06d4ffb60b3c4c1e2fedf34fc5bdd920185a971f7270ba8df9",
+   "class": "kit_piece",
+   "lod0_triangles": 2964,
+   "lod1_triangles": 2292,
+   "lod2_triangles": 914
+  },
+  {
+   "name": "SM_Scarp_250",
+   "screen": 250,
+   "px": [
+    310,
+    220
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_250.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    66.5293,
+    38.237,
+    0.7924
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 139,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05033,
+   "fit_sha256": "cf275b7cf86df36bb1b2f933dbdfce9f396afc79336caf4d55efaa33b9c03be6",
+   "class": "kit_piece",
+   "lod0_triangles": 2972,
+   "lod1_triangles": 2316,
+   "lod2_triangles": 914
+  },
+  {
+   "name": "SM_Scarp_251",
+   "screen": 251,
+   "px": [
+    290,
+    200
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_251.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    66.677,
+    41.8717,
+    0.8422
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 136,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05063,
+   "fit_sha256": "613f0f7774940e199e582eda4c30aab36a27533d71f0c3f2e13969a2439b4fe9",
+   "class": "kit_piece",
+   "lod0_triangles": 2976,
+   "lod1_triangles": 2316,
+   "lod2_triangles": 906
+  },
+  {
+   "name": "SM_Scarp_252",
+   "screen": 252,
+   "px": [
+    30,
+    360
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_252.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    9.414,
+    7.8719,
+    0.5667
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 27,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04943,
+   "fit_sha256": "04e86b252a594cac6d2286354bb88e3be03e515f6103dd02ee6e76d85fb0212d",
+   "class": "kit_piece",
+   "lod0_triangles": 484,
+   "lod1_triangles": 376,
+   "lod2_triangles": 162
+  },
+  {
+   "name": "SM_Scarp_254",
+   "screen": 254,
+   "px": [
+    160,
+    200
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_254.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    28.0937,
+    29.8925,
+    2.6839
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 94,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05433,
+   "fit_sha256": "fafff7796addcbc977e968f4308a6ef9c14daace39b380dd8fee971635b62afb",
+   "class": "kit_piece",
+   "lod0_triangles": 1700,
+   "lod1_triangles": 1312,
+   "lod2_triangles": 572
+  },
+  {
+   "name": "SM_Scarp_255",
+   "screen": 255,
+   "px": [
+    330,
+    140
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_255.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    50.7284,
+    21.0257,
+    3.3773
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 90,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04757,
+   "fit_sha256": "32fe5de8ec4883e2d0b618d12153169c703019ae374cf06fdeb4872f20d6aef7",
+   "class": "kit_piece",
+   "lod0_triangles": 1656,
+   "lod1_triangles": 1276,
+   "lod2_triangles": 554
+  },
+  {
+   "name": "SM_Scarp_256",
+   "screen": 256,
+   "px": [
+    350,
+    130
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_256.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    0.2989,
+    0.3215,
+    0.2956
+   ],
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "stones": 1,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.01247,
+   "fit_sha256": "2104083038d9ebd138b4ce1cf388385190743ad701781979afd567e70ca306e1",
+   "class": "kit_piece",
+   "lod0_triangles": 16,
+   "lod1_triangles": 12,
+   "lod2_triangles": 6
+  },
+  {
+   "name": "SM_Scarp_273",
+   "screen": 273,
+   "px": [
+    360,
+    10
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_273.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    60.5926,
+    2.9647,
+    2.2639
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 49,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04551,
+   "fit_sha256": "1cd067b8c810cdfa1b1dc439b3aa0f2e0dca73e82950bc1408857fafd6d18ce6",
+   "class": "kit_piece",
+   "lod0_triangles": 884,
+   "lod1_triangles": 684,
+   "lod2_triangles": 296
+  },
+  {
+   "name": "SM_Scarp_274",
+   "screen": 274,
+   "px": [
+    300,
+    10
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_274.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    61.8961,
+    2.4972,
+    1.407
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 59,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05053,
+   "fit_sha256": "74637f2a70ca03f253c2750265dbc88cc3985f2983e000d13a1429dd6e2e8847",
+   "class": "kit_piece",
+   "lod0_triangles": 1060,
+   "lod1_triangles": 812,
+   "lod2_triangles": 360
+  },
+  {
+   "name": "SM_Scarp_275",
+   "screen": 275,
+   "px": [
+    110,
+    20
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_275.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    19.7649,
+    3.2691,
+    1.3728
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 24,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04979,
+   "fit_sha256": "0369d520ce68a208bcc621645e53aeac4d685f91b7d6ae9276354038bfa7c86e",
+   "class": "kit_piece",
+   "lod0_triangles": 460,
+   "lod1_triangles": 360,
+   "lod2_triangles": 146
+  },
+  {
+   "name": "SM_Scarp_276",
+   "screen": 276,
+   "px": [
+    550,
+    50
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_276.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    14.8196,
+    13.0979,
+    1.8198
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 53,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.05216,
+   "fit_sha256": "42331f94e99cd8e133026952bad52615ec33d99061e94b541eec2cbd2b17796b",
+   "class": "kit_piece",
+   "lod0_triangles": 976,
+   "lod1_triangles": 756,
+   "lod2_triangles": 324
+  },
+  {
+   "name": "SM_Scarp_277",
+   "screen": 277,
+   "px": [
+    300,
+    70
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_277.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    60.3231,
+    17.1081,
+    4.1573
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 137,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 6,
+   "max_shallow_sample_m": 0.06808,
+   "fit_sha256": "d9de5e4c79781893acae0881d0c602ee9d42f8f403dcb751fd37f655494e05a8",
+   "class": "kit_piece",
+   "lod0_triangles": 2976,
+   "lod1_triangles": 2352,
+   "lod2_triangles": 886
+  },
+  {
+   "name": "SM_Scarp_278",
+   "screen": 278,
+   "px": [
+    300,
+    80
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_278.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    60.4734,
+    16.6882,
+    4.3002
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 138,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 4,
+   "max_shallow_sample_m": 0.06084,
+   "fit_sha256": "e8d52cc3b744ec6afc5f99870b7669ef2ede0621bd8a8facf2f7741f6c1e4c54",
+   "class": "kit_piece",
+   "lod0_triangles": 2968,
+   "lod1_triangles": 2352,
+   "lod2_triangles": 878
+  },
+  {
+   "name": "SM_Scarp_279",
+   "screen": 279,
+   "px": [
+    290,
+    80
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_279.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    59.6685,
+    17.5593,
+    4.9133
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 132,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 2,
+   "max_shallow_sample_m": 0.06517,
+   "fit_sha256": "831d62e34579db79f13e3f0ca4b5f94015b1589ff00bbf8d44e7857c42f329a6",
+   "class": "kit_piece",
+   "lod0_triangles": 2972,
+   "lod1_triangles": 2360,
+   "lod2_triangles": 856
+  },
+  {
+   "name": "SM_Scarp_280",
+   "screen": 280,
+   "px": [
+    280,
+    70
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_280.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    57.8077,
+    17.4529,
+    3.7522
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 134,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.06652,
+   "fit_sha256": "2702315eb361a820c6c02e2a05e0375f7e692bb5b86af219ae731c3e8ff13816",
+   "class": "kit_piece",
+   "lod0_triangles": 2976,
+   "lod1_triangles": 2360,
+   "lod2_triangles": 864
+  },
+  {
+   "name": "SM_Scarp_281",
+   "screen": 281,
+   "px": [
+    280,
+    70
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_281.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    57.006,
+    18.0517,
+    3.1895
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 131,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 6,
+   "max_shallow_sample_m": 0.07061,
+   "fit_sha256": "9180677d73605fb3edf1bcbb26503f3e9160acf531aefa7f815579fb92cc0452",
+   "class": "kit_piece",
+   "lod0_triangles": 2972,
+   "lod1_triangles": 2360,
+   "lod2_triangles": 858
+  },
+  {
+   "name": "SM_Scarp_283",
+   "screen": 283,
+   "px": [
+    540,
+    50
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_283.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    16.6873,
+    12.41,
+    1.7817
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 44,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04919,
+   "fit_sha256": "1b31b82f5c5587732dc57bfd28fee5d8ec4eaf0c255ade26e33774129ac7206a",
+   "class": "kit_piece",
+   "lod0_triangles": 832,
+   "lod1_triangles": 652,
+   "lod2_triangles": 266
+  },
+  {
+   "name": "SM_Scarp_284",
+   "screen": 284,
+   "px": [
+    300,
+    140
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_284.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    65.8575,
+    24.0357,
+    3.9948
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 139,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 6,
+   "max_shallow_sample_m": 0.07033,
+   "fit_sha256": "7f6f42993a3d53d7b49964d1070b29deb5f2aa11a6c1cb6a7285ebeca49fa36d",
+   "class": "kit_piece",
+   "lod0_triangles": 2968,
+   "lod1_triangles": 2340,
+   "lod2_triangles": 886
+  },
+  {
+   "name": "SM_Scarp_285",
+   "screen": 285,
+   "px": [
+    310,
+    170
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_285.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    64.3895,
+    23.7795,
+    3.8013
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 136,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.06424,
+   "fit_sha256": "0e6d1667aae5e87379942eedc27e75a1f063f56011093e899eda620a6944d9e2",
+   "class": "kit_piece",
+   "lod0_triangles": 2968,
+   "lod1_triangles": 2316,
+   "lod2_triangles": 896
+  },
+  {
+   "name": "SM_Scarp_286",
+   "screen": 286,
+   "px": [
+    290,
+    150
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_286.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    51.1708,
+    24.6206,
+    3.3935
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 132,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.05985,
+   "fit_sha256": "5180580d16a8214940e8dd00a0bc95acaa23fef9e9278968451dfdfe0a2a0a45",
+   "class": "kit_piece",
+   "lod0_triangles": 2972,
+   "lod1_triangles": 2328,
+   "lod2_triangles": 884
+  },
+  {
+   "name": "SM_Scarp_287",
+   "screen": 287,
+   "px": [
+    300,
+    140
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_287.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    52.1199,
+    25.2509,
+    3.3919
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 138,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 0,
+   "max_shallow_sample_m": 0.06528,
+   "fit_sha256": "5a712f28f74a139f9d6f9378e8ef0ec4c9c8f2785795b92fa32c55353fc84dab",
+   "class": "kit_piece",
+   "lod0_triangles": 2976,
+   "lod1_triangles": 2280,
+   "lod2_triangles": 936
+  },
+  {
+   "name": "SM_Scarp_288",
+   "screen": 288,
+   "px": [
+    300,
+    140
+   ],
+   "source_blend": "Scarps.blend",
+   "fbx": "SM_Scarp_288.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    52.0774,
+    23.6451,
+    3.9762
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 136,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "refitted": 1,
+   "max_shallow_sample_m": 0.05658,
+   "fit_sha256": "87a150041ef7e09f50b764a78ddbe36c97cfd942fa9e71b8b6dae4390093cd2c",
+   "class": "kit_piece",
+   "lod0_triangles": 2972,
+   "lod1_triangles": 2324,
+   "lod2_triangles": 898
+  }
+ ],
+ "integration": {
+  "materials": {
+   "MI_Outcrop_Granite": {
+    "existing": true
+   },
+   "MI_Hellfire_Basalt": {
+    "existing": true
+   },
+   "MI_Escarpment_Sandstone": {
+    "existing": true
+   }
+  }
+ },
+ "source": "Installed materials from the Escarpment, Outcrops and Basalt kits."
+}

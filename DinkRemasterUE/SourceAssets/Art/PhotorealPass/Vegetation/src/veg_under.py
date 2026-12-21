@@ -21,13 +21,28 @@ def _cane(mb, rng, start, yaw, L, h, r0, lod, loop=False, emit=True, depth=1.0):
     pts[:, 1] *= depth                              # the cane's path, not the cane, is drawn in toward the hedge line: round canes in a bush twice as wide as deep
     # every 9 cm point and six sides at LOD0 (13 Nov 2026: at every other point and four sides the canes were bent sticks of square section)
     sel = np.unique(np.round(np.linspace(0, n, max(3, int(n / (1, 2, 5)[lod]) + 1))).astype(int))
+    hedge = depth < 1.
+    if hedge and lod:
+        # Keep the crown, both feet and changes of direction around each loop.
+        # A three-point loop degenerates into a pair of straight crossing wires.
+        minimum = (12 if loop else 8) if lod == 1 else (9 if loop else 6)
+        size = min(n, max(minimum, n//2 if lod==1 else n//4))
+        sel = np.rint(np.linspace(0,n,size+1)).astype(int)
     tg = mb if emit else MeshB()
     tg.tube(pts[sel], rad[sel], (6, 4, 3)[lod], 'limb', 1, 0.3, wind=(0, rng.random(), 0, 0), cap=True)
     for i in range(1, n, 3):          # thorns: stout, hooked back along the cane
         for q in range(2):
             a = rng.uniform(0, 6.28); dd = nrm(pts[i + 1] - pts[i - 1]); u = nrm(np.cross(dd, UP) + 1e-6); w = np.cross(dd, u)
             o = math.cos(a) * u + math.sin(a) * w; ln = rng.uniform(0.035, 0.07); p = pts[i] + dd * rng.uniform(-0.05, 0.05)
-            ok = (lod == 0) or (lod == 1 and (i + q) % 3 == 0)
+            # The stations 1,4,7,... never hit a multiple of three with q=0 or 1.
+            # Alternate sides down the retained canes and root the thorn in the
+            # reduced centreline, without changing the random stream at any LOD.
+            ok = lod == 0
+            if hedge and lod==1 and (i-1)%6==0 and q==(i//6)%2:
+                ok = True
+                j = np.searchsorted(sel,i)
+                a0,b0 = sel[j-1],sel[j]
+                p = pts[a0]+(pts[b0]-pts[a0])*((i-a0)/(b0-a0))
             (tg if ok else MeshB()).tube(np.array([p + o * rad[i] * 0.6, p + o * (rad[i] + ln * 0.6) - dd * ln * 0.15, p + o * (rad[i] + ln) - dd * ln * 0.5]),
                                          [rad[i] * 0.6, rad[i] * 0.28, 0.001], 3, 'limb', 1, 0.2, cap=False)
 
@@ -37,13 +52,24 @@ def _cane(mb, rng, start, yaw, L, h, r0, lod, loop=False, emit=True, depth=1.0):
 THORN = {'SM_Veg_ThornBush_01': dict(seed=5, canes=46, R=1.05, L=(1.3, 2.6), h=(0.5, 1.6), r=(0.024, 0.042), loops=22, depth=0.5),
          'SM_Veg_ThornBush_02': dict(seed=9, canes=14, R=0.8, L=(1.2, 2.2), h=(0.4, 1.05), r=(0.022, 0.036), loops=9, depth=0.5),
          'SM_Veg_ThornBranch_01': dict(seed=14, canes=2, R=0.1, L=(0.5, 0.75), h=(0.05, 0.14), r=(0.012, 0.016), loops=0)}
-def build_thorn(name, lod):
+def _thorn_mesh(name, lod):
     P = THORN[name]; rng = np.random.default_rng(P['seed']); mb = MeshB()
     for k in range(P['canes']):
         a = rng.uniform(0, 6.28); rr = P['R'] * math.sqrt(rng.random()); st = np.array([math.cos(a) * rr, math.sin(a) * rr, 0])
         yaw = a + math.pi + rng.normal(0, 0.9); L = rng.uniform(*P['L']); h = rng.uniform(*P['h']); r0 = rng.uniform(*P['r'])
-        _cane(mb, rng, st, yaw, L, h, r0, lod, loop=k < P['loops'], emit=not (lod == 2 and k % 2 == 1 and P['canes'] > 3), depth=P.get('depth', 1.0))
-    V = np.asarray(mb.v); V[:, 2] = np.maximum(V[:, 2], 0.0); mb.v = list(V); recenter(mb)
+        _cane(mb, rng, st, yaw, L, h, r0, lod, loop=k < P['loops'], emit=not (lod == 2 and k % 3 == 2 and P["canes"] > 14), depth=P.get('depth', 1.0))
+    V = np.asarray(mb.v); V[:, 2] = np.maximum(V[:, 2], 0.0); mb.v = list(V)
+    return mb
+
+def build_thorn(name, lod):
+    mb = _thorn_mesh(name,lod)
+    if lod and name.startswith('SM_Veg_ThornBush_'):
+        # The renderer repeats the hedge across a damage rectangle. Use the
+        # same origin at distance, even when an outside cane has dropped out.
+        offset = recenter(_thorn_mesh(name,0))
+        mb.v = [v+offset for v in mb.v]
+    else:
+        recenter(mb)
     return mb.build(f'{name}_LOD{lod}', [dark()])
 
 def build_fern(name, lod):

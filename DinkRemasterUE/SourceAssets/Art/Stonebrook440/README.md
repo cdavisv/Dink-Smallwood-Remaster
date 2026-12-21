@@ -1,11 +1,54 @@
-# Stonebrook SCR_440: two-storey house, farm tools and yard dressing (source candidate)
+# Stonebrook SCR_440: two-storey house, farm tools and yard dressing
 
 Original Blender source art for screen 440 in Stonebrook, east of Dink's cottage (SCR_439). The project
 notes said this screen "needs a taller house, tools and Quackers". This folder holds the house and the
 tools. Quackers (S440_P02, `s1-oldd`, vision 2) is built by a separate agent; this layout leaves the duck live and does not change it.
 
-Status: **local candidate, not imported**. Unreal was deliberately not launched. Nothing in `Content/`,
-`Content/Dink/Data`, `Scripts/`, the shared ledger or any other source directory was modified.
+## Runtime update, 20 December 2026
+
+The two-storey house and yard props are installed through `Scripts/import_stonebrook440.sh`.
+The live positions come from `Scripts/assemble_structures.py`. The original layout in this
+directory remains a study. The scene uses the original map hardness.
+
+The three bales share a 2048 px texture set. The chopping block, wheelbarrow, trough
+and woodpile keep their individual bakes. Their current graphs are in `mat440.py`.
+The Blender file links the resulting images and retains the earlier procedural graphs.
+
+The loose felling axe, hatchet and tongs use one 512 px BC/N/ORM sheet. The two
+axes share the ash, leather and forged edge strips. The tongs use the same steel
+with a separate rivet. The old individual bakes remain as source history.
+To regenerate only these three tools from the assembled kit and its exports, run
+
+```sh
+python3 -I SourceAssets/Art/Stonebrook440/tool_surfaces.py
+blender -b --factory-startup -t 3 --python-exit-code 1 -P SourceAssets/Art/Stonebrook440/finish_tools.py
+DINK_440_TOOLS_ONLY=1 Scripts/import_stonebrook440.sh
+```
+
+Run the following from the Unreal project to rebake the yard on its existing UVs.
+Either bake accepts an optional destination directory after `--` for comparisons.
+
+```sh
+blender -b --factory-startup -t 6 --python-exit-code 1 -P SourceAssets/Art/Stonebrook440/rebake_straw.py
+blender -b --factory-startup -t 6 --python-exit-code 1 -P SourceAssets/Art/Stonebrook440/rebake_timber.py
+Scripts/import_stonebrook440.sh
+Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/stonebrook_farm.txt"
+python3 -I Scripts/PhotorealQA/check_stonebrook_farm.py
+```
+
+Check the long faces, cut ends, twine, bales in shade, scored elm, split logs,
+iron bindings, oak tray and ripples on the trough. The three flat tools share
+the house actor. Only their modules set `clear_grass`. Keep their original map
+positions and inspect the tongs again after the return from 439. The colour
+check is calibrated for the four fixed daylight close-ups. The pitchfork and
+scythe here are live family actors. The leaning props in the original layout
+study below are separate meshes. Check the shaft and blade in `rail.png`
+and `scythe.png`. The 86 cm visual offset on S440_P22 avoids the stone at the
+fence post. Its original sprite and the pitchfork remain in place.
+
+All thirteen kit members pass source validation. The three loose tools have
+zero warnings. Current warnings on other members and the rendered checks are
+recorded in the [art review](../../../Docs/Verification/ArtReview_19Dec2026/README.md).
 
 ## What the original screen shows
 
@@ -51,9 +94,9 @@ silhouette relief matches the texture.
 
 ## Props
 
-All props are closed solids at real size with a base-centre pivot. Each has its own unique 1024 px BC/N/ORM
-set; the woodpile set is 2048 px. These sets are Cycles bakes of procedural node materials driven by
-per-part mesh attributes. Each wooden part stores its own grain frame, so ring and fibre direction follow
+The props use a base-centre pivot. Outside the shared hand-tool sheet, the prop
+sets are Cycles bakes of procedural node materials driven by per-part mesh attributes.
+Each wooden part stores its own grain frame, so ring and fibre direction follow
 the part, and log ends show rings, radial checks and a bark ring. Hand-polish masks make the handle grips
 darker and glossier. Edge masks mark sharpened metal. Rust follows cavities, and convex edges wear bright.
 The procedural `SRC_S440_*` materials stay in the .blend with fake users for re-baking.
@@ -65,9 +108,9 @@ The procedural `SRC_S440_*` materials stay in the .blend with fake users for re-
 | `SM_Scythe_Ash_01` | prop | 0.81 × 0.24 × 1.56 | 2776 / 1388 / 694 | 2 | S440_P22 |
 | `SM_Hoe_Ash_01` | prop | 0.17 × 0.18 × 1.43 | 1316 / 658 / 328 | 2 | new dressing |
 | `SM_Shovel_Ash_01` | prop | 0.28 × 0.06 × 1.08 | 2036 / 1018 / 508 | 2 | new dressing |
-| `SM_Axe_Felling_01` | prop | 0.87 × 0.24 × 0.04 | 1248 / 624 / 312 | 2 | S440_P23 |
-| `SM_Hatchet_01` | prop_small | 0.41 × 0.17 × 0.04 | 1248 / 624 / 312 | 1 | S440_P25 |
-| `SM_Tongs_Iron_01` | prop_small | 0.45 × 0.07 × 0.02 | 488 / 244 / 122 | 1 | S440_P24 |
+| `SM_Axe_Felling_01` | prop | 0.87 × 0.24 × 0.04 | 2308 / 1188 / 568 | 2 | S440_P23 |
+| `SM_Hatchet_01` | prop_small | 0.41 × 0.17 × 0.04 | 1472 / 784 / 396 | 1 | S440_P25 |
+| `SM_Tongs_Iron_01` | prop_small | 0.45 × 0.07 × 0.02 | 1368 / 680 / 420 | 1 | S440_P24 |
 | `SM_ChoppingBlock_Axe_01` | prop | 0.92 × 0.58 × 0.85 | 1364 / 682 / 340 | 1 | new dressing |
 | `SM_Wheelbarrow_Oak_01` | prop | 0.65 × 1.69 × 0.77 | 4172 / 2086 / 1042 | 3 | new dressing |
 | `SM_HayBale_01` | prop | 1.12 × 0.69 × 0.46 | 12912 / 7996 / 3998 | 1 | new dressing |
@@ -101,12 +144,14 @@ blender -b --factory-startup -t 3 -P build_440.py              # ~13 min, mostly
 python3 ../../../../tools/blender/dink.py validate --blend KIT_Stonebrook440.blend --report validation.json
 python3 ../../../../tools/blender/dink.py export_ue --blend KIT_Stonebrook440.blend --out Export --formats fbx,gltf --source-root ..
 blender -b --factory-startup -t 3 -P export_lods_440.py
+python3 -I tool_surfaces.py
+blender -b --factory-startup -t 3 --python-exit-code 1 -P finish_tools.py
 python3 make_layout_440.py
 for m in house props closeup layout; do blender -b --factory-startup -t 3 -P render_previews.py -- $m; done
 python3 make_ledger_rows.py
 ```
 
-## Layout and collision policy
+## Original layout study and collision proposal
 
 The original house hardness is a tile outline of the projected roof, roughly 25 × 20 m and hollow inside.
 As on screen 439, the layout asks for `authored_collision_screens: [440]`, so the house blocks with its
@@ -121,7 +166,7 @@ mirror and rotator maths as the runtime.
 The importer (`Scripts/import_stonebrook_art.py`) hard-codes its `warp_overrides` per screen. Screen 440
 needs the row given here before this layout can be published.
 
-## Verified / not verified
+## Original layout study checks
 
 Verified in Blender only:
 - The validator passes with 0 errors.
@@ -132,7 +177,7 @@ Verified in Blender only:
 Not verified: Unreal import, Nanite/LOD behaviour, material bridge settings, Lumen, actual walking,
 camera occlusion by the deep eaves, and rendered gameplay screenshots.
 
-## Validation numbers
+## Historical validation before the tool refit
 
 - `dink.py validate` (after pass 2): 13 assets, 13 passed, **0 errors**. The 62 warnings break down as follows:
   - 54 `NAME_TEXTURE`: the validator reads the `.png` in Blender image names. The same applies to the existing kits.

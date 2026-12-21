@@ -1,0 +1,285 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 285 216 349
+dink.View -90 -9
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/south.jsonl
+wait 0.3
+shot <PROJECT>/Saved/Cliffs/south.png
+dink.CalAnchor
+dink.CalCam -980 460 565 225 -980 135 83
+wait 1.1
+shot <PROJECT>/Saved/Cliffs/southSide.png
+dink.CalCam 230 1200 2590 225 -1170 0 86
+wait 1.1
+shot <PROJECT>/Saved/Cliffs/southHigh.png
+dink.CalCam off
+dink.WalkTo 216 208 2.5
+wait 2.8
+dink.Player
+wait 0.2
+shot <PROJECT>/Saved/Cliffs/southEnd.png
+dink.View 90 -12
+wait 1.1
+shot <PROJECT>/Saved/Cliffs/southReverse.png
+dink.Goto 278 301 223
+dink.View -90 -9
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/west.jsonl
+wait 0.3
+shot <PROJECT>/Saved/Cliffs/west.png
+dink.CalAnchor
+dink.CalCam -980 460 565 225 -980 135 83
+wait 1.1
+shot <PROJECT>/Saved/Cliffs/westSide.png
+dink.CalCam 230 1200 2590 225 -1170 0 86
+wait 1.1
+shot <PROJECT>/Saved/Cliffs/westHigh.png
+dink.CalCam off
+dink.Goto 244 284 327
+dink.View -92 -9
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/pass.jsonl
+wait 0.3
+shot <PROJECT>/Saved/Cliffs/pass.png
+dink.CalAnchor
+dink.CalCam -980 460 565 225 -980 135 83
+wait 1.1
+shot <PROJECT>/Saved/Cliffs/passSide.png
+dink.CalCam 230 1200 2590 225 -1170 0 86
+wait 1.1
+shot <PROJECT>/Saved/Cliffs/passHigh.png
+dink.CalCam off
+dink.Goto 288 219 337
+dink.View -101 -9
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/trees.jsonl
+wait 0.3
+shot <PROJECT>/Saved/Cliffs/trees.png
+dink.CalAnchor
+dink.CalCam -980 460 565 225 -980 135 83
+wait 1.1
+shot <PROJECT>/Saved/Cliffs/treesSide.png
+dink.CalCam 230 1200 2590 225 -1170 0 86
+wait 1.1
+shot <PROJECT>/Saved/Cliffs/treesHigh.png
+dink.CalCam off
+dink.Goto 285 210 211
+dink.View 90 -9
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/rim.jsonl
+wait 0.3
+shot <PROJECT>/Saved/Cliffs/rim.png
+dink.WalkTo 210 305 2.5
+wait 2.8
+dink.Player
+wait 0.2
+shot <PROJECT>/Saved/Cliffs/rimEnd.png
+dink.View 270 -12
+wait 1.1
+shot <PROJECT>/Saved/Cliffs/rimReverse.png
+dink.Goto 285 547 125
+dink.View 0 -9
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/line.jsonl
+wait 0.3
+shot <PROJECT>/Saved/Cliffs/line.png
+dink.WalkTo 662 125 4.5
+wait 4.8
+dink.Player
+wait 0.2
+shot <PROJECT>/Saved/Cliffs/lineEnd.png
+dink.View 180 -12
+wait 1.1
+shot <PROJECT>/Saved/Cliffs/lineReverse.png
+dink.Goto 277 201 180
+dink.View 0 -9
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/push.jsonl
+wait 0.3
+shot <PROJECT>/Saved/Cliffs/push.png
+
+dink.Goto 178 219 166
+dink.View -90 -12
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/check178.jsonl
+shot <PROJECT>/Saved/Cliffs/check178.png
+dink.CalAnchor
+dink.CalCam -640 1570 1750 0 -490 30 85
+wait 1.2
+shot <PROJECT>/Saved/Cliffs/high178.png
+dink.CalCam off
+dink.Goto 248 306 370
+dink.View -90 -12
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/check248.jsonl
+shot <PROJECT>/Saved/Cliffs/check248.png
+dink.CalAnchor
+dink.CalCam -640 1570 1750 0 -490 30 85
+wait 1.2
+shot <PROJECT>/Saved/Cliffs/high248.png
+dink.CalCam off
+dink.Goto 445 245 353
+dink.View -90 -12
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/check445.jsonl
+shot <PROJECT>/Saved/Cliffs/check445.png
+dink.CalAnchor 478.18 -1232.5
+dink.CalCam -640 1570 1750 0 -490 30 85
+wait 1.2
+shot <PROJECT>/Saved/Cliffs/high445.png
+dink.CalCam off
+dink.Goto 510 169 343
+dink.View -90 -12
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/check510.jsonl
+shot <PROJECT>/Saved/Cliffs/check510.png
+dink.CalAnchor 1181.44 -1129.56
+dink.CalCam -640 1570 1750 0 -490 30 85
+wait 1.2
+shot <PROJECT>/Saved/Cliffs/high510.png
+dink.CalCam off
+dink.Goto 596 263 342
+dink.View -90 -12
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/check596.jsonl
+shot <PROJECT>/Saved/Cliffs/check596.png
+dink.CalAnchor 319.21 -997.01
+dink.CalCam -640 1570 1750 0 -490 30 85
+wait 1.2
+shot <PROJECT>/Saved/Cliffs/high596.png
+dink.CalCam off
+dink.Goto 121 532 118
+dink.View -122 -22
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/check121.jsonl
+shot <PROJECT>/Saved/Cliffs/check121.png
+dink.CalAnchor -2088 1008
+dink.CalCam -640 1570 1750 0 -490 30 85
+wait 1.2
+shot <PROJECT>/Saved/Cliffs/high121.png
+dink.CalCam off
+dink.Goto 16 300 230
+dink.View -90 -12
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Cliffs/check16.jsonl
+shot <PROJECT>/Saved/Cliffs/check16.png
+dink.CalAnchor
+dink.CalCam -640 1570 1750 0 -490 30 85
+wait 1.2
+shot <PROJECT>/Saved/Cliffs/high16.png
+dink.CalCam off
+dink.Goto 182 325 374
+dink.View -90 -16
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Cliffs/182_play.png
+dink.SceneAudit <PROJECT>/Saved/Cliffs/shafts.jsonl
+dink.CalAnchor
+dink.CalCam -146 -348 448 0 -840 5 66
+wait 1.5
+shot <PROJECT>/Saved/Cliffs/182_over.png
+dink.CalCam off
+dink.Goto 248 435 174
+dink.View -90 -16
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Cliffs/248_play.png
+dink.SceneAudit <PROJECT>/Saved/Cliffs/shafts.jsonl
+dink.CalAnchor
+dink.CalCam -146 -348 448 0 -840 5 66
+wait 1.5
+shot <PROJECT>/Saved/Cliffs/248_over.png
+dink.CalCam off
+dink.Goto 180 245 137
+dink.View -90 -16
+wait 3
+dink.Player
+shot <PROJECT>/Saved/Cliffs/180.png
+dink.CalAnchor
+dink.CalCam -90 -414 570 0 -734 3 65
+wait 1.5
+shot <PROJECT>/Saved/Cliffs/180_over.png
+dink.CalCam off
+dink.SceneAudit <PROJECT>/Saved/Cliffs/pits.jsonl
+dink.Goto 209 332 287
+dink.View 180 -17
+wait 3
+dink.Player
+shot <PROJECT>/Saved/Cliffs/209.png
+dink.CalAnchor
+dink.CalCam -785 278 570 -695 -42 3 65
+wait 1.5
+shot <PROJECT>/Saved/Cliffs/209_over.png
+dink.CalCam off
+dink.SceneAudit <PROJECT>/Saved/Cliffs/pits.jsonl
+dink.Goto 243 452 382
+dink.Vision 243 0
+dink.View -90 -18
+wait 3
+dink.Player
+shot <PROJECT>/Saved/Cliffs/243_clear.png
+dink.SceneAudit <PROJECT>/Saved/Cliffs/hidden.jsonl
+dink.Vision 243 1
+wait 2
+shot <PROJECT>/Saved/Cliffs/243.png
+dink.CalAnchor
+dink.CalCam -90 -405 570 0 -725 3 65
+wait 1.5
+shot <PROJECT>/Saved/Cliffs/243_over.png
+dink.CalCam off
+dink.SceneAudit <PROJECT>/Saved/Cliffs/pits.jsonl
+dink.Vision 243 0
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Cliffs/hidden.jsonl
+dink.ScreenScripts 1
+dink.Fact strength 8
+dink.Fact rock_placement 0
+dink.Goto 277 201 180
+dink.View 0 -14
+wait 3
+dink.Player
+shot <PROJECT>/Saved/Cliffs/277.png
+dink.SceneAudit <PROJECT>/Saved/Cliffs/pits.jsonl
+dink.WalkTo 220 180 2.1
+wait 5
+dink.Player
+dink.Fact rock_placement
+shot <PROJECT>/Saved/Cliffs/277_push.png
+dink.CalAnchor
+dink.CalCam 478 275 570 568 -45 3 65
+wait 1.5
+shot <PROJECT>/Saved/Cliffs/277_over.png
+dink.CalCam off
+dink.SceneAudit <PROJECT>/Saved/Cliffs/push.jsonl
+dink.WalkTo 255 162 3
+wait 7
+dink.Player
+shot <PROJECT>/Saved/Cliffs/arrival.png
+dink.SceneAudit <PROJECT>/Saved/Cliffs/transit.jsonl
+wait 1
+quit

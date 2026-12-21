@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Whole-world visual sweep: one capture run that visits every screen of the world.
 
-    python3 -I Scripts/PhotorealQA/visual_sweep.py <out dir> [--screens=a,b,..] [--wait=4] [--no-over] [--no-audit]
+    python3 -I Scripts/PhotorealQA/visual_sweep.py <out dir> [--screens=a,b,..] [--wait=4] [--no-over] [--no-audit] [--static] [--instances=300]
     DINK_CAPTURE_TIMEOUT=7200 Scripts/PhotorealQA/run_capture.sh <out dir>/sweep.txt
 
 Writes <out dir>/sweep.txt for run_capture.sh and <out dir>/sweep_index.json. Per screen of ImportData/screens.json
@@ -54,6 +54,8 @@ def main():
     opt = dict((a[2:].split('=', 1) + [''])[:2] for a in sys.argv[1:] if a.startswith('--'))
     wait = float(opt.get('wait') or 4)
     screens = json.load(open(os.path.join(ROOT, 'ImportData/screens.json')))['screens']
+    with open(os.path.join(ROOT, 'Content/Dink/Data/Art/structure_sets.json')) as f:
+        caves = {int(k) for k, row in json.load(f)['screens'].items() if any(h['kind'] == 'cave' for h in row['houses'])}
     if opt.get('screens'):
         want = [int(x) for x in opt['screens'].split(',')]
         screens = [s for n in want for s in screens if s['screen'] == n]
@@ -71,6 +73,17 @@ def main():
     # start on the meadow, let the opening scene begin, skip its lines, then never wait on a frame cap
     lines = ['wait 22', 'dink.Goto 299 300 200', 'dink.View -90 -12', 'wait 30', 'dink.Skip', 'wait 1', 'dink.Skip', 'wait 1', 'dink.Skip', 'wait 1',
              't.MaxFPS 0', 'r.VSync 0', 'dink.Fact lifemax 999', 'dink.Fact life 999']
+    if 'static' in opt:
+        # A repeatable art-only view. Check active scripts and warps with the
+        # corresponding walk route before accepting an area.
+        lines = ['wait 22'] + ['dink.Skip', 'wait 1'] * 3 + [
+            't.MaxFPS 45', 'dink.Wind 0', 'dink.ScreenScripts 0', 'r.VSync 0',
+            'dink.Fact lifemax 999', 'dink.Fact life 999']
+    if 'instances' in opt:
+        limit = int(opt['instances'])
+        if limit < 0:
+            raise SystemExit('--instances must be nonnegative')
+        lines.append(f'dink.SceneAuditInstances {limit}')
     index = []
     for s in screens:
         n = s['screen']
@@ -87,7 +100,14 @@ def main():
             half_h = (world(s, 300, 400)[1] - world(s, 300, 0)[1]) / 2.0
             dx, dy = ctr[0] - me[0], ctr[1] - me[1]
             lines += ['dink.CalAnchor']
-            if s['indoor']:
+            if n in caves:
+                # Place the overview inside the rock contour. The last 70 map pixels
+                # of these rooms lie behind the walls. Two bends need a lateral shift.
+                x, y = {100: (213, 325), 257: (410, 291), 259: (196, 291)}.get(n, (300, 287))
+                eye, focus = world(s, x, y), world(s, 300, 144)
+                lines += ['dink.CalCam %.0f %.0f 272 %.0f %.0f 95 94' %
+                          (eye[0] - me[0], eye[1] - me[1], focus[0] - me[0], focus[1] - me[1])]
+            elif s['indoor']:
                 # inside the room: against the south wall, 2.6 m up, looking at the far wall's foot
                 lines += ['dink.CalCam %.0f %.0f 260 %.0f %.0f 40 80' % (dx, dy + half_h * 0.9, dx, dy - half_h * 0.6)]
             else:

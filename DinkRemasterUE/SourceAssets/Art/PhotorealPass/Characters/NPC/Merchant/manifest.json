@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Merchant_Photoreal_LOD0",
-   "triangles": 32002,
-   "vertices": 21511,
+   "triangles": 32186,
+   "vertices": 21603,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD1",
-   "triangles": 20246,
-   "vertices": 15609,
+   "triangles": 20422,
+   "vertices": 15697,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD2",
-   "triangles": 14904,
-   "vertices": 12357,
+   "triangles": 15058,
+   "vertices": 12434,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD3",
-   "triangles": 10031,
-   "vertices": 8023,
+   "triangles": 10181,
+   "vertices": 8098,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 32002,
+ "lod0_triangles": 32186,
  "material_slots": [
   "MI_Merchant_PR_Skin",
   "MI_Merchant_PR_Eyes",
@@ -142,7 +142,7 @@
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (267.6 % of UV area, 4052 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (266.9 % of UV area, 4048 triangles); class character_hero needs unique UVs"
   ],
   [
    "info",
@@ -212,7 +212,7 @@
  ],
  "known_weaknesses": [
   "The coat, the mantle, the belt with its pouch, the trousers and the boots are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.",
-  "The mantle is plain dark cloth; the 1997 pictures show fur on the shoulders.",
+  "The mantle uses painted fur on a folded shell. It has no individual guard hairs.",
   "The cap of the blue, green and purple figures (townsfolk_cap.py) is a smooth soft shape drawn over the hull of head and hair, rigid on the head bone, its cloth a disc of the coat's skirt: no seams, no folds of its own. The red twin hides it by the alpha of his Gear map.",
   "The face is sculpted with the kit's face operations (cfg/head.json): a townsman of no particular likeness."
  ]

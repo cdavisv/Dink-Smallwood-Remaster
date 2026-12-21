@@ -2,4 +2,5 @@
  "out": "NPC/Seth/SK_Seth_Photoreal.blend",
  "tex_override": {"_Outfit_N.png": "Dink/Textures/T_Dink_PR_Outfit_N.png", "_Outfit_ORM.png": "Dink/Textures/T_Dink_PR_Outfit_ORM.png",
                   "_Gear_BC.png": "Dink/Textures/T_Dink_PR_Gear_BC.png", "_Gear_N.png": "Dink/Textures/T_Dink_PR_Gear_N.png", "_Gear_ORM.png": "Dink/Textures/T_Dink_PR_Gear_ORM.png"},
+ "lod_body": true, "lod_ratios": [1.0, 0.324, 0.189, 0.098], "lod_outer_locks": {"2": 1, "3": 2},
  "skin_cull_r": 0.066, "skin_tuck": 0.004, "smooth_it": 8, "clean_degenerate": true, "arm_to_clavicle": {"Jerkin": 0.75, "Shirt": 0.75}, "under": {"Shirt": [0.03, 0.06]}}

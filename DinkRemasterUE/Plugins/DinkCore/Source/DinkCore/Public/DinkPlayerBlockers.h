@@ -40,6 +40,9 @@ namespace DinkPlayerBlockers
 	 */
 	DINKCORE_API UPrimitiveComponent* Add(AActor& Owner, USceneComponent& AttachTo, const FTransform& RelativeToAttach, const UStaticMesh* Mesh,
 		const FString& Origin = FString());
+	/** Per-module sections override the single table hull so archways stay open. */
+	DINKCORE_API void AddWallSections(AActor& Owner, USceneComponent& AttachTo, const FTransform& Relative,
+		const UStaticMesh* Mesh, const TArray<TArray<FVector2D>>& HullsCm);
 	/** The same blocker from a given shape (no table lookup, no skip list): what Add builds; tests use it directly. */
 	DINKCORE_API UPrimitiveComponent* AddShape(AActor& Owner, USceneComponent& AttachTo, const FTransform& RelativeToAttach,
 		const FDinkPlayerBlockerShape& Shape, const UStaticMesh* Mesh = nullptr);

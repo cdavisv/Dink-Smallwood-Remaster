@@ -22,6 +22,11 @@ for slot, row in hero['materials'].items():
     else:
         row['textures'] = {role: '../../Dink/' + rel for role, rel in row['textures'].items()}
     materials[slot.replace('MI_Dink_PR_', 'MI_Seth_PR_')] = row
+materials['MI_Seth_PR_Hair']['shell_order'] = (
+    'Vertex attribute hl identifies 1 opaque scalp, 2 inner locks, 3 outer locks, 4 brows and lashes, 5 wisps. '
+    'LOD0 and LOD1 retain all layers. LOD2 retains the scalp, outer locks, brows and lashes. '
+    'LOD3 keeps the same layers with alternate outer cards. Import the custom split normals from FBX.'
+)
 assert list(materials) == rep['materials'], (list(materials), rep['materials'])
 manifest = {
     'schema': 'dink-photoreal-character/1', 'asset': rep['asset'], 'class': 'character_hero',
@@ -34,7 +39,8 @@ manifest = {
     # the importer takes these from the hero's content folder instead of importing them again
     'shared_textures': {'../../Dink/Textures': '/Game/Dink/Photoreal/Characters/Dink/Textures'},
     # 1997: the standing picture `pose` is 160 px against the hero's 97 (1.65 times as tall, 3.0 m beside the hero's 1.82 m)
-    'placement_scale': 1.45, 'animation_set': 'NpcM', 'families': [],
+    'placement_scale': 1.45, 'animation_set': 'NpcM',
+    'families': ['580 effects/magic/pose'] + [f'{580+d} effects/magic/seth{d}w' for d in (1,3,7,9)],
     'what': 'Seth, the last enemy (s7-boss): pictures graphics/effects/magic/pose and seth1w-9w, which s7-mil loads as 580-589',
     'validation': rep['validation'], 'validator_findings': rep['findings'],
     'known_weaknesses': [

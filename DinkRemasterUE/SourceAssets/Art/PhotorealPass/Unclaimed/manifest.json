@@ -2,7 +2,7 @@
  "schema": "dink-props/1",
  "root": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed",
  "generated_by": "Unclaimed/tools/make_kit_manifest.py (do not edit by hand)",
- "summary": "51 static meshes of the unclaimed gate 2 families that families.json binds, each with one baked opaque set (BC / N OpenGL / ORM). Every FBX holds one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull that the importer drops: the family layer is visual only.",
+ "summary": "62 static meshes of the unclaimed gate 2 families used by families.json and structure_sets.json, each with one baked opaque set (BC / N OpenGL / ORM). Every FBX holds one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull that the importer drops: the family layer is visual only.",
  "assets": [
   {
    "name": "SM_Axe_Throwing_PR",
@@ -973,6 +973,215 @@
     "450 inter/health/hm-br- frames 1, 2"
    ],
    "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/wall_stripe_red/Banner_Red"
+  },
+  {
+   "name": "SM_Acorn_Hanging_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/tree_fruit/Acorn_Hanging/SM_Acorn_Hanging_PR.fbx",
+   "materials": [
+    "MI_Acorn_Hanging_PR"
+   ],
+   "dimensions_m": [
+    0.0416,
+    0.0416,
+    0.071
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "tree_fruit",
+    "421 items/food/food- frame 23"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/tree_fruit/Acorn_Hanging"
+  },
+  {
+   "name": "SM_Ore_Rock_Blue_PR",
+   "class": "prop",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ore_rock_blue/Ore_Rock_Blue/SM_Ore_Rock_Blue_PR.fbx",
+   "materials": [
+    "MI_Ore_Rock_Blue_PR"
+   ],
+   "dimensions_m": [
+    0.6194,
+    0.5899,
+    0.4269
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "ore_rock_blue",
+    "95 lands/rocks/rock- frame 8"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ore_rock_blue/Ore_Rock_Blue"
+  },
+  {
+   "name": "SM_Church_PR",
+   "class": "building",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church/Church/SM_Church_PR.fbx",
+   "materials": [
+    "MI_Church_PR"
+   ],
+   "dimensions_m": [
+    22.25,
+    10.6,
+    18.6841
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "church",
+    "60 struct/church/chrch- frame 1"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church/Church"
+  },
+  {
+   "name": "SM_Door_Church_PR",
+   "class": "door",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_door/Door_Church/SM_Door_Church_PR.fbx",
+   "materials": [
+    "MI_Door_Church_PR"
+   ],
+   "dimensions_m": [
+    1.1854,
+    0.137,
+    2.4225
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "church_door",
+    "60 struct/church/chrch- frame 7"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_door/Door_Church"
+  },
+  {
+   "name": "SM_Log_Cabin_PR",
+   "class": "building",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin/Log_Cabin/SM_Log_Cabin_PR.fbx",
+   "materials": [
+    "MI_Log_Cabin_PR"
+   ],
+   "dimensions_m": [
+    8.6125,
+    5.3,
+    5.6941
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "log_cabin",
+    "59 struct/cabin/cabin- frame 1"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin/Log_Cabin"
+  },
+  {
+   "name": "SM_Cabin_Window_PR",
+   "class": "prop",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin_window/Cabin_Window/SM_Cabin_Window_PR.fbx",
+   "materials": [
+    "MI_Cabin_Window_PR"
+   ],
+   "dimensions_m": [
+    0.84,
+    0.165,
+    0.84
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "log_cabin_window",
+    "59 struct/cabin/cabin- frame 3"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin_window/Cabin_Window"
+  },
+  {
+   "name": "SM_Door_Cabin_PR",
+   "class": "door",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin_door/Door_Cabin/SM_Door_Cabin_PR.fbx",
+   "materials": [
+    "MI_Door_Cabin_PR"
+   ],
+   "dimensions_m": [
+    1.0343,
+    0.1238,
+    1.9456
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "log_cabin_door",
+    "59 struct/cabin/cabin- frame 2"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin_door/Door_Cabin"
+  },
+  {
+   "name": "SM_Window_Stained_Lancet_PR",
+   "class": "prop",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_stained_glass/Window_Stained_Lancet/SM_Window_Stained_Lancet_PR.fbx",
+   "materials": [
+    "MI_Window_Stained_Lancet_PR"
+   ],
+   "dimensions_m": [
+    1.04,
+    0.35,
+    2.1587
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "church_stained_glass",
+    "60 struct/church/chrch- frames 5, 6"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_stained_glass/Window_Stained_Lancet"
+  },
+  {
+   "name": "SM_Window_Stained_Twin_PR",
+   "class": "prop",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_stained_glass/Window_Stained_Twin/SM_Window_Stained_Twin_PR.fbx",
+   "materials": [
+    "MI_Window_Stained_Twin_PR"
+   ],
+   "dimensions_m": [
+    1.72,
+    0.35,
+    2.8976
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "church_stained_glass",
+    "60 struct/church/chrch- frame 4"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_stained_glass/Window_Stained_Twin"
+  },
+  {
+   "name": "SM_Castle_Drawbridge_PR",
+   "class": "prop_large",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/castle_drawbridge/Castle_Drawbridge/SM_Castle_Drawbridge_PR.fbx",
+   "materials": [
+    "MI_Castle_Drawbridge_PR"
+   ],
+   "dimensions_m": [
+    5.2,
+    5.9,
+    6.0
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "castle_drawbridge",
+    "68 struct/castle/cdoor- frame 6"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/castle_drawbridge/Castle_Drawbridge"
+  },
+  {
+   "name": "SM_Cave_Hole_PR",
+   "class": "prop",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/cave_hole_warp/Cave_Hole/SM_Cave_Hole_PR.fbx",
+   "materials": [
+    "MI_Cave_Hole_PR"
+   ],
+   "dimensions_m": [
+    2.02,
+    1.62,
+    1.49
+   ],
+   "collision_hulls": 1,
+   "families": [
+    "cave_hole_warp",
+    "89 lands/details/crack- frame 10"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/cave_hole_warp/Cave_Hole"
   }
  ],
  "flipbooks": [
@@ -1140,7 +1349,7 @@
   {
    "name": "SM_Arrow_PR",
    "class": "prop",
-   "why": "no families.json row uses it: ten of the fourteen stand on display in the bow shop of screen 97 and would drop to the floor (the layer has no wall or table placement); the four on the range of screen 663 would vanish in the grass at real size"
+   "why": "no families.json row uses it: The ten counter samples and four field arrows use the same mesh as the hero’s bow. This alternate source remains unused."
   },
   {
    "name": "Decal_Blood_Drips_01",
@@ -1218,39 +1427,9 @@
    "why": "no families.json row uses it: a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
   },
   {
-   "name": "SM_Castle_Drawbridge_PR",
-   "class": "prop_large",
-   "why": "no families.json row uses it: a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
-  },
-  {
-   "name": "SM_Cave_Hole_PR",
-   "class": "prop",
-   "why": "no families.json row uses it: a pit sunk 1.5 m into the ground; the layer stands a mesh on its lowest point, so the shaft would stand on the ground as a box, and the terrain has no hole"
-  },
-  {
    "name": "SM_Cellar_Hatch_PR",
    "class": "prop",
    "why": "no families.json row uses it: could not be shown in game: its ground point lies at the foot of the north wall of screen 68 and the wall module hides the flat hatch"
-  },
-  {
-   "name": "SM_Church_PR",
-   "class": "building",
-   "why": "no families.json row uses it: a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
-  },
-  {
-   "name": "SM_Door_Church_PR",
-   "class": "door",
-   "why": "no families.json row uses it: a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
-  },
-  {
-   "name": "SM_Window_Stained_Lancet_PR",
-   "class": "prop",
-   "why": "no families.json row uses it: a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
-  },
-  {
-   "name": "SM_Window_Stained_Twin_PR",
-   "class": "prop",
-   "why": "no families.json row uses it: a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
   },
   {
    "name": "SM_Window_Church_Small_PR",
@@ -1388,21 +1567,6 @@
    "why": "5 material slots (hair, eyes, skin): needs masked and character materials the kit importer does not build"
   },
   {
-   "name": "SM_Log_Cabin_PR",
-   "class": "building",
-   "why": "no families.json row uses it: a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
-  },
-  {
-   "name": "SM_Door_Cabin_PR",
-   "class": "door",
-   "why": "no families.json row uses it: a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
-  },
-  {
-   "name": "SM_Cabin_Window_PR",
-   "class": "prop",
-   "why": "no families.json row uses it: a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses (the class is also used on other houses)"
-  },
-  {
    "name": "SK_Girl_PR",
    "class": "character_humanoid",
    "why": "not a static mesh"
@@ -1453,11 +1617,6 @@
    "why": "not a static mesh"
   },
   {
-   "name": "SM_Ore_Rock_Blue_PR",
-   "class": "prop",
-   "why": "no families.json row uses it: its only placement is scripted (s3-rock); scripted rocks keep their cards, like the other boulder classes"
-  },
-  {
    "name": "SK_Slayer_PR",
    "class": "creature",
    "why": "not a static mesh"
@@ -1491,11 +1650,6 @@
    "name": "SK_Stone_Giant_PR",
    "class": "creature",
    "why": "not a static mesh"
-  },
-  {
-   "name": "SM_Acorn_Hanging_PR",
-   "class": "prop_small",
-   "why": "no families.json row uses it: the fruit hangs in the crown of a tree; on the ground a 7 cm acorn is hidden in the grass"
   }
  ],
  "integration": {
@@ -1962,6 +2116,105 @@
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/wall_stripe_red/Banner_Red/T_Banner_Red_PR_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/wall_stripe_red/Banner_Red/T_Banner_Red_PR_N.png",
      "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/wall_stripe_red/Banner_Red/T_Banner_Red_PR_ORM.png"
+    }
+   },
+   "MI_Acorn_Hanging_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/tree_fruit/Acorn_Hanging/T_Acorn_Hanging_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/tree_fruit/Acorn_Hanging/T_Acorn_Hanging_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/tree_fruit/Acorn_Hanging/T_Acorn_Hanging_PR_ORM.png"
+    }
+   },
+   "MI_Ore_Rock_Blue_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ore_rock_blue/Ore_Rock_Blue/T_Ore_Rock_Blue_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ore_rock_blue/Ore_Rock_Blue/T_Ore_Rock_Blue_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ore_rock_blue/Ore_Rock_Blue/T_Ore_Rock_Blue_PR_ORM.png"
+    }
+   },
+   "MI_Church_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church/Church/T_Church_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church/Church/T_Church_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church/Church/T_Church_PR_ORM.png"
+    }
+   },
+   "MI_Door_Church_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_door/Door_Church/T_Door_Church_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_door/Door_Church/T_Door_Church_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_door/Door_Church/T_Door_Church_PR_ORM.png"
+    }
+   },
+   "MI_Log_Cabin_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin/Log_Cabin/T_Log_Cabin_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin/Log_Cabin/T_Log_Cabin_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin/Log_Cabin/T_Log_Cabin_PR_ORM.png"
+    }
+   },
+   "MI_Cabin_Window_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin_window/Cabin_Window/T_Cabin_Window_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin_window/Cabin_Window/T_Cabin_Window_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin_window/Cabin_Window/T_Cabin_Window_PR_ORM.png"
+    }
+   },
+   "MI_Door_Cabin_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin_door/Door_Cabin/T_Door_Cabin_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin_door/Door_Cabin/T_Door_Cabin_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/log_cabin_door/Door_Cabin/T_Door_Cabin_PR_ORM.png"
+    }
+   },
+   "MI_Window_Stained_Lancet_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_stained_glass/Window_Stained_Lancet/T_Window_Stained_Lancet_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_stained_glass/Window_Stained_Lancet/T_Window_Stained_Lancet_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_stained_glass/Window_Stained_Lancet/T_Window_Stained_Lancet_PR_ORM.png"
+    }
+   },
+   "MI_Window_Stained_Twin_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_stained_glass/Window_Stained_Twin/T_Window_Stained_Twin_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_stained_glass/Window_Stained_Twin/T_Window_Stained_Twin_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/church_stained_glass/Window_Stained_Twin/T_Window_Stained_Twin_PR_ORM.png"
+    }
+   },
+   "MI_Castle_Drawbridge_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/castle_drawbridge/Castle_Drawbridge/T_Castle_Drawbridge_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/castle_drawbridge/Castle_Drawbridge/T_Castle_Drawbridge_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/castle_drawbridge/Castle_Drawbridge/T_Castle_Drawbridge_PR_ORM.png"
+    }
+   },
+   "MI_Cave_Hole_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/cave_hole_warp/Cave_Hole/T_Cave_Hole_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/cave_hole_warp/Cave_Hole/T_Cave_Hole_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/cave_hole_warp/Cave_Hole/T_Cave_Hole_PR_ORM.png"
     }
    }
   }

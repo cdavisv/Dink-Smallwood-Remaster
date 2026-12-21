@@ -90,20 +90,25 @@ class KitStampTests(unittest.TestCase):
             self.skipTest('LFS pointers only')
 
     def test_corpse_lods_restored_where_bounds_hold(self):
-        """A9: the corpse meshes that lost their A200 LODs at the 16 Nov kit import carry generated LODs again (add_kit_lods.py,
-        DINK_KIT_LODS_STRICT=1: only where the bounds move 0.5 cm or less); the Maiden, the Mother and Dink's body keep one LOD."""
+        """The knight retains engine reductions. The refitted bodies carry their own three models in the imported FBX."""
         corpses = PROJECT / 'Content/Dink/Photoreal/Corpses'
-        lods = {'Girl', 'Merchant', 'Merchant_Green', 'Mother_Joppa', 'Peasant', 'Soldier', 'Knight'}
-        for name in sorted(lods | {'Maiden', 'Mother'}):
-            pkg = corpses / ('SM_Corpse_%s_PR.uasset' % name)
-            data = pkg.read_bytes()
+        kit = PROJECT / 'SourceAssets/Art/PhotorealPass/Corpses'
+        names = ['Dink_Dead'] + ['Corpse_' + name for name in (
+            'Girl', 'Merchant', 'Merchant_Green', 'Mother_Joppa', 'Peasant', 'Soldier', 'Knight', 'Maiden', 'Mother')]
+        for name in names:
+            asset = 'SM_' + name + '_PR'
+            data = (corpses / (asset + '.uasset')).read_bytes()
             if data[:40].startswith(b'version https://git-lfs'):
                 self.skipTest('LFS pointers only')
             tag = re.findall(rb'kitlods1:[0-9]+:[0-9.,]+:[0-9,]+(:single)?', data)
-            if name in lods:
+            if name == 'Corpse_Knight':
                 self.assertTrue(tag and not tag[0], name + ' has its generated LODs')
-            else:
-                self.assertFalse(tag and not tag[0], name + ' keeps one LOD (generated LODs would move its bounds)')
+                continue
+            self.assertFalse(tag, asset + ' must retain authored LODs')
+            fbx = kit / name / (asset + '.fbx')
+            self.assertIn(kit_stamp.stamp(fbx, 'town2').encode(), data, asset)
+            self.assertEqual(sorted(re.findall(asset.encode() + rb'_LOD([0-9]+)\0\x01Model', fbx.read_bytes())),
+                             [b'0', b'1', b'2'], asset)
 
 
 if __name__ == '__main__':

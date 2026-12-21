@@ -1,0 +1,51 @@
+{
+  "assets": {
+    "SK_Dink": {
+      "content_path": "/Game/Dink/Hero/SK_Dink",
+      "families": [
+        "12 dink/idle/ds-i2-",
+        "14 dink/idle/ds-i4-",
+        "16 dink/idle/ds-i6-",
+        "18 dink/idle/ds-i8-",
+        "71 dink/walk/ds-w1-",
+        "73 dink/walk/ds-w3-",
+        "77 dink/walk/ds-w7-",
+        "79 dink/walk/ds-w9-"
+      ],
+      "note": "Dink idle and walk pictures. The player uses the hand-bound refinement."
+    },
+    "SK_Dink_Hands": {
+      "content_path": "/Game/Dink/Hero/Refinements/SK_Dink_Hands",
+      "families": [
+        "12 dink/idle/ds-i2-",
+        "14 dink/idle/ds-i4-",
+        "16 dink/idle/ds-i6-",
+        "18 dink/idle/ds-i8-",
+        "71 dink/walk/ds-w1-",
+        "73 dink/walk/ds-w3-",
+        "77 dink/walk/ds-w7-",
+        "79 dink/walk/ds-w9-"
+      ],
+      "note": "Dink idle and walk pictures. The player uses the hand-bound refinement."
+    },
+    "SK_Milder": {
+      "content_path": "/Game/Dink/NPC/Milder/SK_Milder",
+      "families": [
+        "401 people/soldier/c10w1-",
+        "403 people/soldier/c10w3-",
+        "407 people/soldier/c10w7-",
+        "409 people/soldier/c10w9-"
+      ],
+      "note": "The s1-bul script preloads these four directions for Milder."
+    },
+    "SK_Mother": {
+      "content_path": "/Game/Dink/NPC/Mother/SK_Mother",
+      "families": [
+        "npc_mom"
+      ],
+      "example_origins": [
+        "S001_P26"
+      ]
+    }
+  }
+}

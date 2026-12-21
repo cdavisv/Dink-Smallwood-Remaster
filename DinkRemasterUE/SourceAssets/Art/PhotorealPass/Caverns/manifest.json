@@ -1,0 +1,133 @@
+{
+ "schema": "dink-structures/1",
+ "modules": [
+  {
+   "name": "SM_Cave_Shale_A",
+   "fbx": "SM_Cave_Shale_A.fbx",
+   "source_blend": "Caverns.blend",
+   "dimensions_m": [
+    6.0,
+    1.32,
+    4.2
+   ],
+   "materials": [
+    "MI_Cave_Shale"
+   ],
+   "families": [
+    "cave_wall"
+   ],
+   "lod0_triangles": 6940,
+   "lod1_triangles": 3400,
+   "lod2_triangles": 1560,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Ground centre of the join. Front -Y. Bed and crown overlap the floor and ceiling.",
+   "class": "kit_wall"
+  },
+  {
+   "name": "SM_Cave_Shale_B",
+   "fbx": "SM_Cave_Shale_B.fbx",
+   "source_blend": "Caverns.blend",
+   "dimensions_m": [
+    6.0,
+    1.32,
+    4.2
+   ],
+   "materials": [
+    "MI_Cave_Shale"
+   ],
+   "families": [
+    "cave_wall"
+   ],
+   "lod0_triangles": 6940,
+   "lod1_triangles": 3400,
+   "lod2_triangles": 1560,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Ground centre of the join. Front -Y. Bed and crown overlap the floor and ceiling.",
+   "class": "kit_wall"
+  },
+  {
+   "name": "SM_Cave_Shale_C",
+   "fbx": "SM_Cave_Shale_C.fbx",
+   "source_blend": "Caverns.blend",
+   "dimensions_m": [
+    6.0,
+    1.2989,
+    4.2
+   ],
+   "materials": [
+    "MI_Cave_Shale"
+   ],
+   "families": [
+    "cave_wall"
+   ],
+   "lod0_triangles": 6940,
+   "lod1_triangles": 3400,
+   "lod2_triangles": 1560,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Ground centre of the join. Front -Y. Bed and crown overlap the floor and ceiling.",
+   "class": "kit_wall"
+  },
+  {
+   "name": "SM_Cave_Shale_D",
+   "fbx": "SM_Cave_Shale_D.fbx",
+   "source_blend": "Caverns.blend",
+   "dimensions_m": [
+    6.0,
+    1.32,
+    4.2
+   ],
+   "materials": [
+    "MI_Cave_Shale"
+   ],
+   "families": [
+    "cave_wall"
+   ],
+   "lod0_triangles": 6940,
+   "lod1_triangles": 3400,
+   "lod2_triangles": 1560,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Ground centre of the join. Front -Y. Bed and crown overlap the floor and ceiling.",
+   "class": "kit_wall"
+  }
+ ],
+ "source_blend": "Caverns.blend",
+ "source": "Shared FieldBoulder set from Structures/Sets/FieldBoulder. See its set.json for attribution.",
+ "lod_note": "Rock joints use a fine triangular surface. The FBX includes two reduced meshes with matching joins.",
+ "integration": {
+  "surface_parent": "/Game/Dink/Photoreal/Structures/M_Town_Surface",
+  "materials": {
+   "MI_Cave_Shale": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     0.39,
+     0.42,
+     0.46
+    ],
+    "dirt": [
+     0.18,
+     0.145,
+     0.11
+    ],
+    "dirt_amount": 0.95,
+    "macro": 0.23,
+    "pale": [
+     0.34,
+     0.32,
+     0.28
+    ],
+    "pale_amount": 0.42,
+    "alpha_lead": false
+   }
+  }
+ }
+}

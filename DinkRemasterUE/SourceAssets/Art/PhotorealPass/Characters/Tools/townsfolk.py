@@ -35,7 +35,7 @@ TOWNSFOLK = {
                    scarf=dict(rect=(0.480, 0.705, 0.770, 0.985), ring=(0.076, 0.072), tube=0.028, z=(1.487, 1.523, 1.517), tails=(0.135, 0.105), col=(0.60, 0.585, 0.545), seed=415)),
         what='the countryman of pictures 411-419 (people/peasant2): straw hat, neck cloth and pole',
         weak=['The body, the hands and the cut of the clothes are the hero\'s: his jerkin and the sleeves of his shirt in one brown read as a sleeved coat with turned leather cuffs, but the armhole of the jerkin is still there as a shoulder seam and the coat ends at the belt line of the hero\'s jerkin.',
-              'The neck cloth is a swept shape with painted folds and weave (townsfolk_pack.py), skinned by the nearest body weights: no cloth simulation, its ends do not swing.',
+              'The neck cloth has modelled folds and a painted weave. Its ends follow the upper body without independent swing.',
               'The pole stands upright on the root bone where the idle clip Guard_Stand closes his right fist (bind_people_classes.py GUARDS): a walking man lets go of it and it glides beside him.',
               'The hat and the pole are painted by townsfolk_pack.py (plaited straw, peeled wood), not baked from modelled straw.',
               'The face is sculpted with the kit\'s face operations (cfg/head.json): a weathered man of no particular likeness.']),
@@ -88,7 +88,7 @@ TOWNSFOLK = {
         cap=dict(centre=(0.0, -0.005, 1.700), rim=(1.7365, -0.196), uv=(0.36, 0.705, 0.088), margin=0.006, puff=0.006, band=0.005, top=0.008),
         what='the merchant of pictures 371-379 (people/merchant/blue): belted coat to the knee, a mantle on the shoulders, tall boots',
         weak=['The coat, the mantle, the belt with its pouch, the trousers and the boots are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.',
-              'The mantle is plain dark cloth; the 1997 pictures show fur on the shoulders.',
+              'The mantle uses painted fur on a folded shell. It has no individual guard hairs.',
               'The cap of the blue, green and purple figures (townsfolk_cap.py) is a smooth soft shape drawn over the hull of head and hair, rigid on the head bone, its cloth a disc of the coat\'s skirt: no seams, no folds of its own. The red twin hides it by the alpha of his Gear map.',
               'The face is sculpted with the kit\'s face operations (cfg/head.json): a townsman of no particular likeness.']),
 }

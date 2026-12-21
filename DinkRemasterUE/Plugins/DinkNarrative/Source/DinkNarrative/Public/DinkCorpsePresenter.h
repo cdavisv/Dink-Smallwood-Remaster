@@ -21,9 +21,9 @@ class UDinkDirector;
  * Corpses: in 1997 a monster (brain 9), dragon (10) or person (16) killed by damage leaves its death picture, sequence
  * base_death + direction (or base_walk + 5), played once and drawn into the background until the screen is drawn again
  * (add_kill_sprite, dink.cpp:12359-12420); a sprite with neither shows the explosion 164 once (brain 7, 12384-12385, 12416).
- * The remaster's bound creatures leave a mesh corpse (UDinkCreaturePresenter); every other kill used to leave nothing. This
- * layer leaves that very picture on a camera-facing card at its 1997 size until the screen changes or the director
- * recreates its sprites, and plays the explosion's frames on a card once. Whether a creature draws the corpse itself is
+ * Bound creatures leave their own corpses (UDinkCreaturePresenter). For other kills, this layer uses an explicit
+ * sequence binding to a posed body or falls back to the registered death picture at its original size. Both clear
+ * when the screen changes or the director recreates its sprites. The explosion plays once. Ownership is
  * decided while the sprite is alive (a script-made sprite's actor is gone by the time the kill is seen).
  * Pictures: Content/Dink/Data/Sprites/Death (Scripts/export_death_pictures.py). dink.CorpseCards 0: off.
  *
@@ -114,6 +114,7 @@ private:
 	UTexture2D* LoadTexture(const FString& File);
 	UTexture2D* TextureFor(int32 Sequence);
 	void Clear();
+	bool LeaveFamilyBody(const UDinkDirector& Director, int32 Seq, int32 Screen, double X, double Y, int32 Size);
 	UStaticMeshComponent* LeaveCard(UTexture2D* Texture, FVector2D SizeCm, int32 Screen, double X, double Y, const AActor* Ignore,
 		UMaterialInstanceDynamic** OutMaterial = nullptr);
 	bool CreatureDrawsCorpse(const AActor* Actor, int32 BaseDeath, int32 KillDir, int32 BaseWalk) const;

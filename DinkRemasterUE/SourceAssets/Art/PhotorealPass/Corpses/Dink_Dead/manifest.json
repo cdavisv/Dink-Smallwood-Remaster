@@ -7,19 +7,19 @@
  "dimensions_m": [
   5.2,
   5.2,
-  0.5781
+  0.5063
  ],
  "bounds_min_m": [
   -2.6,
   -2.6,
-  -0.0064
+  -0.0
  ],
  "bounds_max_m": [
   2.6,
   2.6,
-  0.5717
+  0.50626
  ],
- "lod0_triangles": 86230,
+ "lod0_triangles": 19492,
  "textures": [
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Dink_Dead/T_Dink_Dead_PR_BC.png",
@@ -92,7 +92,7 @@
   },
   {
    "name": "MI_Dink_Dead_Pool",
-   "kind": "masked",
+   "kind": "soak",
    "files": {
     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Dink_Dead/T_Dink_Dead_Pool_BC.png",
     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Dink_Dead/T_Dink_Dead_Pool_N.png",
@@ -112,27 +112,54 @@
   "MakeHuman CC0 base mesh, skin, eyes and hair (Art/Characters/ThirdParty/MakeHuman), through the source character",
   "park_dirt (render ground)"
  ],
- "known_weaknesses": "The body is the rigged hero (the body on screen 58 that \"sort of looks like me\") of PhotorealPass/Unclaimed posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. Scaled by 1.00 to keep body and pool inside the 2.60 m footprint of the 1997 picture. The pool, the drops and the soaked fringe are a flat alpha-tested card 6 mm above the ground. Static.",
+ "known_weaknesses": "The body is the rigged hero (the body on screen 58 that \"sort of looks like me\") of PhotorealPass/Unclaimed posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. The pool and drops share a flat cutout at local Z = 4 mm. Ground contact depends on the underlying surface. Static.",
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 0.8,
-   "p99": 27.6
+   "mean": 28.2,
+   "p99": 163.1
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.017,
-   "p95": 0.0
+   "mean": 0.369,
+   "p95": 0.922
   },
-  "metallic_mean": 0.0,
-  "ao_mean": 0.253
+  "metallic_mean": 0.001,
+  "ao_mean": 0.378
  },
  "derived_from": "Unclaimed/../Characters/Dink (SK_Dink_Photoreal LOD0), posed dead, opened, bloodied and baked again",
  "sprite_footprint_m": 2.6,
  "body_scale": 1.0,
- "pool_extent_m": 3.4,
- "pool_area_m2": 4.4,
+ "pool_extent_m": 3.489,
+ "pool_area_m2": 4.467,
  "sprite_red_area_m2": 0.74,
  "gore_in_mesh": "opened body with flesh rims, ribs and entrails as the picture shows, severed parts with stumps, blood round the wounds; pool card with drops and a soaked fringe (no companion decal)",
- "pool_card_m": 5.2
+ "pool_card_m": 5.2,
+ "lods": [
+  {
+   "lod": 0,
+   "triangles": 19492,
+   "flat_faces_for_cancelled_normals": 15,
+   "tangent_repairs": 2,
+   "body_bounds_change_cm": 0.0
+  },
+  {
+   "lod": 1,
+   "triangles": 9949,
+   "flat_faces_for_cancelled_normals": 12,
+   "tangent_repairs": 6,
+   "body_bounds_change_cm": 0.0
+  },
+  {
+   "lod": 2,
+   "triangles": 5400,
+   "flat_faces_for_cancelled_normals": 17,
+   "tangent_repairs": 9,
+   "body_bounds_change_cm": 0.0
+  }
+ ],
+ "source_triangles": 86230,
+ "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Dink_Dead",
+ "pool_build": "python3 -I tools/build_dink_pool.py",
+ "body_uv_area": 0.27627
 }

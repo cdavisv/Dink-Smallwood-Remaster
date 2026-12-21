@@ -1,0 +1,77 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 58 443 347
+dink.View -104 -15
+wait 1.75
+shot <PROJECT>/Saved/ThornBushes/play58.png
+dink.CalAnchor
+dink.CalCam 184.0 -303.0 885 -306.0 -1251.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ThornBushes/58.jsonl
+shot <PROJECT>/Saved/ThornBushes/58.png
+dink.CalCam -628 -191 158 -691 -659 90 67
+wait 1.6
+shot <PROJECT>/Saved/ThornBushes/canes.png
+r.ForceLOD 0
+wait 1.5
+shot <PROJECT>/Saved/ThornBushes/level0.png
+r.ForceLOD 1
+wait 1.5
+shot <PROJECT>/Saved/ThornBushes/level1.png
+r.ForceLOD 2
+wait 1.5
+shot <PROJECT>/Saved/ThornBushes/level2.png
+r.ForceLOD -1
+dink.CalCam -593 642 251 -695 -620 65 65
+wait 1.6
+shot <PROJECT>/Saved/ThornBushes/hedge.png
+dink.CalCam -463 1805 670 -695 -660 45 63
+wait 1.6
+shot <PROJECT>/Saved/ThornBushes/distance.png
+dink.CalCam off
+dink.Goto 122 328 195
+dink.View -30 -15
+wait 1.75
+shot <PROJECT>/Saved/ThornBushes/play122.png
+dink.CalAnchor
+dink.CalCam 1579.0 327.0 885 1089.0 -621.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ThornBushes/122.jsonl
+shot <PROJECT>/Saved/ThornBushes/122.png
+dink.CalCam off
+dink.Goto 124 466 197
+dink.View 113 -15
+wait 1.75
+shot <PROJECT>/Saved/ThornBushes/play124.png
+dink.CalAnchor
+dink.CalCam 94.0 6.0 885 -396.0 954.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ThornBushes/124.jsonl
+shot <PROJECT>/Saved/ThornBushes/124.png
+dink.CalCam off
+dink.ScreenScripts 1
+dink.Goto 58 382 331
+dink.View -90 -10
+wait 2
+dink.Player
+dink.Fact life
+shot <PROJECT>/Saved/ThornBushes/approach.png
+dink.WalkTo 382 247 2
+wait 2.5
+dink.Player
+dink.Fact life
+shot <PROJECT>/Saved/ThornBushes/contact.png
+quit

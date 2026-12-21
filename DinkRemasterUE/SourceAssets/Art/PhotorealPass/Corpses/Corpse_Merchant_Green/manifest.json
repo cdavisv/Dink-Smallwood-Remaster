@@ -7,19 +7,19 @@
  "dimensions_m": [
   2.6,
   2.6,
-  0.3878
+  0.3713
  ],
  "bounds_min_m": [
   -1.3,
   -1.3,
-  -0.0153
+  0.0
  ],
  "bounds_max_m": [
   1.3,
   1.3,
-  0.3725
+  0.37131
  ],
- "lod0_triangles": 33428,
+ "lod0_triangles": 19500,
  "textures": [
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant_Green/T_Corpse_Merchant_Green_PR_BC.png",
@@ -112,7 +112,7 @@
   "MakeHuman CC0 base mesh, skin, eyes and hair (Art/Characters/ThirdParty/MakeHuman), through the source character",
   "park_dirt (render ground)"
  ],
- "known_weaknesses": "The body is the rigged merchant of PhotorealPass/Unclaimed posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. Scaled by 0.97 to keep body and pool inside the 1.85 m footprint of the 1997 picture. The pool, the drops and the soaked fringe are a flat alpha-tested card 6 mm above the ground. Static.",
+ "known_weaknesses": "The body is the rigged merchant of PhotorealPass/Unclaimed posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. The pool and drops share a flat cutout at local Z = 4 mm. Ground contact depends on the underlying surface. Static.",
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
@@ -134,5 +134,30 @@
  "pool_area_m2": 1.76,
  "sprite_red_area_m2": 0.47,
  "gore_in_mesh": "opened body with flesh rims, ribs and entrails as the picture shows, severed parts with stumps, blood round the wounds; pool card with drops and a soaked fringe (no companion decal)",
- "pool_card_m": 2.6
+ "pool_card_m": 2.6,
+ "lods": [
+  {
+   "lod": 0,
+   "triangles": 19500,
+   "flat_faces_for_cancelled_normals": 0,
+   "tangent_repairs": 0,
+   "body_bounds_change_cm": 0.0
+  },
+  {
+   "lod": 1,
+   "triangles": 9949,
+   "flat_faces_for_cancelled_normals": 0,
+   "tangent_repairs": 0,
+   "body_bounds_change_cm": 0.0
+  },
+  {
+   "lod": 2,
+   "triangles": 5400,
+   "flat_faces_for_cancelled_normals": 0,
+   "tangent_repairs": 0,
+   "body_bounds_change_cm": 0.0
+  }
+ ],
+ "source_triangles": 33428,
+ "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Merchant_Green"
 }

@@ -1,0 +1,140 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Wind 0
+t.MaxFPS 45
+dink.Fact life 999
+dink.Fact lifemax 999
+dink.Fact mayor 0
+dink.ScreenScripts 1
+dink.Goto 498 274 367
+dink.View -69 -9
+wait 2.6
+dink.Player
+shot <PROJECT>/Saved/ShopSigns/S498_P14.png
+dink.SceneAudit <PROJECT>/Saved/ShopSigns/signs.jsonl
+dink.CalAnchor
+dink.CalCam 184 -492 200 112 -716 262 55
+wait 1.4
+shot <PROJECT>/Saved/ShopSigns/S498_P14_close.png
+dink.CalCam -302 -782 183 112 -716 218 60
+wait 1.2
+shot <PROJECT>/Saved/ShopSigns/S498_P14_back.png
+dink.CalCam off
+wait 0.4
+dink.Goto 498 514 386
+dink.View -110 -9
+wait 2.6
+dink.Player
+shot <PROJECT>/Saved/ShopSigns/S498_P13.png
+dink.SceneAudit <PROJECT>/Saved/ShopSigns/signs.jsonl
+dink.CalAnchor
+dink.CalCam -26 -192 200 43 -417 262 55
+wait 1.4
+shot <PROJECT>/Saved/ShopSigns/S498_P13_close.png
+dink.CalCam 457 -488 183 43 -417 218 60
+wait 1.2
+shot <PROJECT>/Saved/ShopSigns/S498_P13_back.png
+dink.CalCam off
+wait 0.4
+dink.Goto 499 125 310
+dink.View -111 -9
+wait 2.6
+dink.Player
+shot <PROJECT>/Saved/ShopSigns/S499_P13.png
+dink.SceneAudit <PROJECT>/Saved/ShopSigns/signs.jsonl
+dink.CalAnchor
+dink.CalCam -169 -465 212 -99 -690 274 55
+wait 1.4
+shot <PROJECT>/Saved/ShopSigns/S499_P13_close.png
+dink.CalCam 315 -761 183 -99 -690 230 60
+wait 1.2
+shot <PROJECT>/Saved/ShopSigns/S499_P13_back.png
+dink.CalCam off
+wait 0.4
+dink.Goto 504 524 268
+dink.View -69 -9
+wait 2.6
+dink.Player
+shot <PROJECT>/Saved/ShopSigns/S504_P17.png
+dink.SceneAudit <PROJECT>/Saved/ShopSigns/signs.jsonl
+dink.CalAnchor
+dink.CalCam 201 -557 200 127 -781 262 55
+wait 1.4
+shot <PROJECT>/Saved/ShopSigns/S504_P17_close.png
+dink.CalCam -288 -844 183 127 -781 218 60
+wait 1.2
+shot <PROJECT>/Saved/ShopSigns/S504_P17_back.png
+dink.CalCam off
+wait 0.4
+dink.Goto 506 164 386
+dink.View -110 -9
+wait 2.6
+dink.Player
+shot <PROJECT>/Saved/ShopSigns/S506_P16.png
+dink.SceneAudit <PROJECT>/Saved/ShopSigns/signs.jsonl
+dink.CalAnchor
+dink.CalCam -57 -174 212 15 -398 274 55
+wait 1.4
+shot <PROJECT>/Saved/ShopSigns/S506_P16_close.png
+dink.CalCam 430 -463 183 15 -398 230 60
+wait 1.2
+shot <PROJECT>/Saved/ShopSigns/S506_P16_back.png
+dink.CalCam off
+wait 0.4
+dink.Goto 539 65 333
+dink.View -111 -9
+wait 2.6
+dink.Player
+shot <PROJECT>/Saved/ShopSigns/S539_P05.png
+dink.SceneAudit <PROJECT>/Saved/ShopSigns/signs.jsonl
+dink.CalAnchor
+dink.CalCam -76 -225 200 -19 -454 262 55
+wait 1.4
+shot <PROJECT>/Saved/ShopSigns/S539_P05_close.png
+dink.CalCam 390 -548 183 -19 -454 218 60
+wait 1.2
+shot <PROJECT>/Saved/ShopSigns/S539_P05_back.png
+dink.CalCam 1100 -930 202 753 -1160 35 74
+wait 1.3
+shot <PROJECT>/Saved/ShopSigns/sacks.png
+dink.CalCam off
+wait 0.4
+dink.Goto 538 239 386
+dink.View -73 -9
+wait 2.6
+dink.Player
+shot <PROJECT>/Saved/ShopSigns/S538_P22.png
+dink.SceneAudit <PROJECT>/Saved/ShopSigns/signs.jsonl
+dink.CalAnchor
+dink.CalCam 27 -171 212 -43 -396 274 55
+wait 1.4
+shot <PROJECT>/Saved/ShopSigns/S538_P22_close.png
+dink.CalCam -457 -465 183 -43 -396 230 60
+wait 1.2
+shot <PROJECT>/Saved/ShopSigns/S538_P22_back.png
+dink.CalCam -1235 -871 188 -873 -1177 48 66
+wait 1.3
+shot <PROJECT>/Saved/ShopSigns/crate.png
+dink.CalCam off
+wait 0.4
+dink.Goto 585 524 260
+dink.View -111 -9
+wait 2.6
+dink.Player
+shot <PROJECT>/Saved/ShopSigns/S585_P17.png
+dink.SceneAudit <PROJECT>/Saved/ShopSigns/signs.jsonl
+dink.CalAnchor
+dink.CalCam -168 -476 200 -98 -701 262 55
+wait 1.4
+shot <PROJECT>/Saved/ShopSigns/S585_P17_close.png
+dink.CalCam 316 -770 183 -98 -701 218 60
+wait 1.2
+shot <PROJECT>/Saved/ShopSigns/S585_P17_back.png
+dink.CalCam off
+wait 0.4
+quit

@@ -375,7 +375,8 @@ if LAYOUT_SCREEN == 439:
                                   'extent_cm': [65, 35, 150]}]
 if LAYOUT_SCREEN == 1:
     runtime['postprocess'] = [{'world_cm': world_pixel([300, 250], height_m=1.75),
-                               'extent_cm': [770, 680, 250], 'exposure_bias': -2.0}]
+                               'extent_cm': [770, 680, 250], 'exposure_bias': -1.05,
+                               'shadow_contrast': 0.4, 'highlight_contrast': 0.42}]
 dest = ROOT / ('Content/Dink/Data/Art/' + OUTPUT_NAME + '.json')
 dest.parent.mkdir(parents=True, exist_ok=True)
 tmp = dest.with_suffix('.tmp')

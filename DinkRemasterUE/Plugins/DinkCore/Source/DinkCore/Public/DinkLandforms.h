@@ -11,6 +11,7 @@ class UInstancedStaticMeshComponent;
 class UProceduralMeshComponent;
 struct FProcMeshTangent;
 class UPrimitiveComponent;
+class UMaterialInterface;
 class UStaticMeshComponent;
 
 /**
@@ -51,6 +52,8 @@ struct DINKCORE_API FDinkLandformsScreen
 	FDinkScreenCorners Corners;
 	/** GridW x GridH heights in metres, row-major, at map pixel (i * GridPx, j * GridPx). */
 	TArray<float> HeightsM;
+	/** Draw-only ledge and drop profile from export_chasms.py. */
+	TArray<uint8> Chasm;
 	FBox2D BoundsCm = FBox2D(ForceInit);
 	FString Flat;
 	/** Walkable 1997 water (a ford, shallows) lies below 0 here: Dink's drawn body wades (his capsule stays on the floor). */
@@ -108,6 +111,8 @@ namespace DinkLandforms
 	/** Drawn terrain only. Both detail levels use the near perimeter, with shared normals even at four-screen corners. */
 	DINKCORE_API void BuildSurface(const FDinkLandformsData& Data, const FDinkLandformsScreen& Screen, bool bNear,
 		TArray<FVector>& Vertices, TArray<FVector2D>& UVs, TArray<FVector>& Normals, TArray<FProcMeshTangent>& Tangents, TArray<int32>& Triangles);
+	/** Keep the triangles in the original grid. A second material draws the disconnected path or sandstone lip. */
+	DINKCORE_API void SplitBank(int32 Screen, const TArray<FVector2D>& UVs, TArray<int32>& Ground, TArray<int32>& Bank);
 	/** Water uses the same bilinear screen coordinates as the ground and its shore mask. */
 	DINKCORE_API void CreateWaterSection(UProceduralMeshComponent& Mesh, int32 Section, const FDinkScreenCorners& Corners,
 		const FVector& Pivot, double HeightCm);
@@ -174,6 +179,7 @@ public:
 	const FDinkLandformsData& GetData() const { return Data; }
 	/** A field with authored collision whose drawn surface now uses the world meadow and shore masks. */
 	bool UsesFieldSurface(int32 Screen) const;
+	UMaterialInterface* GetChasmMaterial() const { return ChasmMaterial; }
 	int32 NumBuilt() const { return Built.Num(); }
 
 	/** What the layer added to the height of a decor instance (LiftScreenDecor); 0 for an instance it has not lifted. */
@@ -188,6 +194,8 @@ public:
 	 *  visit: new instanced meshes and their player-only blockers at the flat ground) on the ground. Only what was not
 	 *  lifted yet moves. -> instances lifted. */
 	int32 SnapScreenDecor(ADinkGreyboxScreen& Screen);
+	/** Ground each visible shrub independently, preserving the parent hardbox and script. */
+	void RegisterShrub(UStaticMeshComponent& Piece);
 
 private:
 	struct FBuilt
@@ -210,6 +218,8 @@ private:
 	int32 LiftScreenDecor(ADinkGreyboxScreen& Screen);
 	ADinkGreyboxScreen* FindGreybox(int32 Screen) const;
 
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInterface> ChasmMaterial;
 	FDinkLandformsData Data;
 	bool bLoaded = false;
 	bool bActive = false;
@@ -221,6 +231,8 @@ private:
 	/** Screens whose ground could not be replaced (no shore water material on the water slot): they keep the flat ground. */
 	TSet<int32> Skipped;
 	/** What SnapPlacedActors added to each actor and decor instance (so switching off puts them back). */
+	TMap<TWeakObjectPtr<UStaticMeshComponent>, float> ShrubOffsets;
+	float SeatShrub(UStaticMeshComponent& Piece) const;
 	TMap<TWeakObjectPtr<AActor>, float> ActorLift;
 	TArray<TPair<TWeakObjectPtr<UInstancedStaticMeshComponent>, TArray<float>>> DecorLift;
 	FVector LastCentre = FVector(FLT_MAX);

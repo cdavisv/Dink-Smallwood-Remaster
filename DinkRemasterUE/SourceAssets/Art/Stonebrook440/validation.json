@@ -1,15 +1,15 @@
 {
   "tool": "validate",
   "schema_version": 1,
-  "blender": "5.2.2 LTS",
-  "file": "<HOME>/Repos/Dink-Smallwood/Dink-Smallwood-Remaster/DinkRemasterUE/SourceAssets/Art/Stonebrook440/KIT_Stonebrook440.blend",
+  "blender": "5.3.0",
+  "file": "KIT_Stonebrook440.blend",
   "strict": false,
   "passed": true,
   "summary": {
     "assets": 13,
     "assets_passed": 13,
     "errors": 0,
-    "warnings": 62
+    "warnings": 52
   },
   "scene_findings": [],
   "assets": [
@@ -293,9 +293,9 @@
       "class": "prop",
       "collection": "SM_Axe_Felling_01",
       "tris_per_lod": {
-        "LOD0": 1248,
-        "LOD1": 624,
-        "LOD2": 312
+        "LOD0": 2308,
+        "LOD1": 1188,
+        "LOD2": 568
       },
       "bounds": {
         "blender_min_cm": [
@@ -325,37 +325,8 @@
         ]
       },
       "errors": 0,
-      "warnings": 4,
+      "warnings": 0,
       "findings": [
-        {
-          "code": "TEXEL_DENSITY",
-          "severity": "warning",
-          "asset": "SM_Axe_Felling_01",
-          "message": "texel density 1163 px/m at the declared 1024 px texture; target 512 px/m (accepted 256-1024)",
-          "object": "SM_Axe_Felling_01_LOD0",
-          "data": {
-            "density_px_per_m": 1162.8,
-            "target": 512
-          }
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Axe_Felling_01",
-          "message": "image 'T_S440_Axe_Felling_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Axe_Felling_01",
-          "message": "image 'T_S440_Axe_Felling_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Axe_Felling_01",
-          "message": "image 'T_S440_Axe_Felling_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
         {
           "code": "LOD_UNEXPECTED",
           "severity": "info",
@@ -370,9 +341,9 @@
       "class": "prop_small",
       "collection": "SM_Hatchet_01",
       "tris_per_lod": {
-        "LOD0": 1248,
-        "LOD1": 624,
-        "LOD2": 312
+        "LOD0": 1472,
+        "LOD1": 784,
+        "LOD2": 396
       },
       "bounds": {
         "blender_min_cm": [
@@ -402,27 +373,8 @@
         ]
       },
       "errors": 0,
-      "warnings": 3,
-      "findings": [
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Hatchet_01",
-          "message": "image 'T_S440_Hatchet_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Hatchet_01",
-          "message": "image 'T_S440_Hatchet_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Hatchet_01",
-          "message": "image 'T_S440_Hatchet_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        }
-      ],
+      "warnings": 0,
+      "findings": [],
       "passed": true
     },
     {
@@ -430,9 +382,9 @@
       "class": "prop_small",
       "collection": "SM_Tongs_Iron_01",
       "tris_per_lod": {
-        "LOD0": 488,
-        "LOD1": 244,
-        "LOD2": 122
+        "LOD0": 1368,
+        "LOD1": 680,
+        "LOD2": 420
       },
       "bounds": {
         "blender_min_cm": [
@@ -462,27 +414,8 @@
         ]
       },
       "errors": 0,
-      "warnings": 3,
-      "findings": [
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Tongs_Iron_01",
-          "message": "image 'T_S440_Tongs_Iron_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Tongs_Iron_01",
-          "message": "image 'T_S440_Tongs_Iron_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Tongs_Iron_01",
-          "message": "image 'T_S440_Tongs_Iron_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        }
-      ],
+      "warnings": 0,
+      "findings": [],
       "passed": true
     },
     {

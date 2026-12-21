@@ -1,0 +1,118 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Wind 0
+t.MaxFPS 45
+dink.ScreenScripts 1
+dink.Fact thief 0
+dink.Goto 497 474 166
+dink.View -69 -11
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownStory/story.jsonl
+dink.WalkTo 503 89 1.25
+wait 1.8
+dink.Story
+shot <PROJECT>/Saved/TownStory/locked.png
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownStory/story.jsonl
+wait 2
+dink.Fact story 11
+dink.Goto 505 124 368
+dink.View -69 -10
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownStory/story.jsonl
+dink.WalkTo 153 291 1.25
+wait 1.8
+dink.Story
+shot <PROJECT>/Saved/TownStory/answer.png
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownStory/story.jsonl
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Goto 472 434 183
+dink.View 128 -8
+wait 3
+dink.Player
+shot <PROJECT>/Saved/TownStory/bend.png
+dink.CalAnchor
+dink.CalCam -128 -580 500 -500 1250 240 84
+wait 1.5
+shot <PROJECT>/Saved/TownStory/mill.png
+dink.CalCam off
+dink.Goto 473 200 167
+dink.View 77 -5
+wait 3
+dink.Player
+shot <PROJECT>/Saved/TownStory/quay.png
+dink.Goto 553 305 110
+dink.View 90 -7
+wait 3
+dink.Player
+shot <PROJECT>/Saved/TownStory/lane.png
+dink.Goto 465 380 75
+dink.View 90 -7
+wait 3
+dink.Player
+shot <PROJECT>/Saved/TownStory/north.png
+wait 1
+dink.Goto 498 514 386
+dink.View -110 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownStory/S498_P11.png
+dink.SceneAudit <PROJECT>/Saved/TownStory/doors.jsonl
+dink.CalAnchor
+dink.CalCam -15 -160 195 -205 -570 154 63
+wait 1
+shot <PROJECT>/Saved/TownStory/S498_P11_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 496 336 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownStory/transit.jsonl
+dink.Goto 585 524 260
+dink.View -111 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownStory/S585_P14.png
+dink.SceneAudit <PROJECT>/Saved/TownStory/doors.jsonl
+dink.CalAnchor
+dink.CalCam -26 -126 195 -216 -536 154 63
+wait 1
+shot <PROJECT>/Saved/TownStory/S585_P14_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 495 186 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownStory/transit.jsonl
+dink.ScreenScripts 0
+dink.Fact lifemax 999
+dink.Fact life 999
+t.MaxFPS 45
+dink.Goto 219 264 386
+dink.View -90 -14
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam -1138 -1722 7750 -1138 -3039 40 75
+wait 1.7
+shot <PROJECT>/Saved/TownStory/edge_plan.png
+dink.CalCam -1138 2269 4030 -1138 -3039 160 77
+wait 1.7
+shot <PROJECT>/Saved/TownStory/edge_street.png
+dink.CalCam -1138 -8387 2480 -1138 -3039 236 79
+wait 1.7
+shot <PROJECT>/Saved/TownStory/edge_rear.png
+dink.CalCam off
+quit

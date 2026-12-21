@@ -35,6 +35,29 @@ class ChestFamilyRowTests(unittest.TestCase):
         rows = json.loads((PROJECT / 'Content/Dink/Data/Art/families.json').read_text())['families']
         return {r['frame']: r for r in rows if r['family'].startswith('%d ' % seq) and 'frame' in r}
 
+    def test_open_poses_keep_the_hinge_and_cavity_texture_set(self):
+        import json
+        kit = PROJECT/'SourceAssets/Art/PhotorealPass/FableF/chest_states'
+        fable = PROJECT/'Content/Dink/Photoreal/FableF'
+        material = (fable/'MI_Chest_Small_Open.uasset').read_bytes()
+        self.assertIn(b'/Game/Dink/Photoreal/FableF/Textures/T_Chest_Open_PR_BC', material)
+        pivots = set()
+        for frame, path in enumerate(LID, 2):
+            name = path.split('.')[-1]
+            row = json.loads((kit/name[3:-3]/'manifest.json').read_text())
+            self.assertEqual(row['picture_frame'], frame)
+            self.assertEqual(row['name'], name)
+            self.assertEqual(row['material_name'], 'MI_Chest_Small_Open')
+            self.assertTrue(row['material_exception'].strip())
+            self.assertEqual(Path(row['textures'][0]['file']).name, 'T_Chest_Open_PR_BC.png')
+            self.assertIn(b'/Game/Dink/Photoreal/FableF/MI_Chest_Small_Open', (fable/(name+'.uasset')).read_bytes())
+            for channel in ('N','ORM'):
+                texture = '/Game/Dink/Photoreal/Props/Textures/T_Chest_Small_PR_'+channel
+                self.assertEqual(row['textures_shared'][channel],texture)
+                self.assertIn(texture.encode(),material)
+            pivots.add(row['fit']['hinge'])
+        self.assertEqual(len(pivots),1)
+
     def test_no_chest_row_is_dropped_or_bound_twice(self):
         self.assertFalse([n for n in self.notes if 'chest' in n or '175 ' in n], self.notes)
 

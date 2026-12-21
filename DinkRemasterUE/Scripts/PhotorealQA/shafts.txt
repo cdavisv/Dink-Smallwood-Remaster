@@ -1,0 +1,141 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.ScreenScripts 0
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.Goto 85 112 243
+dink.View 90 -16
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Shafts/85_play.png
+dink.SceneAudit <PROJECT>/Saved/Shafts/shafts.jsonl
+dink.CalAnchor
+dink.CalCam -146 335 448 0 600 5 66
+wait 1.5
+shot <PROJECT>/Saved/Shafts/85_over.png
+dink.CalCam off
+dink.Goto 112 221 181
+dink.View 0 -19
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Shafts/112_play.png
+dink.SceneAudit <PROJECT>/Saved/Shafts/shafts.jsonl
+dink.CalAnchor
+dink.CalCam 205 180 495 562 125 2 68
+wait 1.5
+shot <PROJECT>/Saved/Shafts/112_over.png
+dink.CalCam off
+dink.Goto 144 305 284
+dink.View -90 -16
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Shafts/144_play.png
+dink.SceneAudit <PROJECT>/Saved/Shafts/shafts.jsonl
+dink.CalAnchor
+dink.CalCam -146 -348 448 0 -840 5 66
+wait 1.5
+shot <PROJECT>/Saved/Shafts/144_over.png
+dink.CalCam off
+dink.Goto 182 325 374
+dink.View -90 -16
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Shafts/182_play.png
+dink.SceneAudit <PROJECT>/Saved/Shafts/shafts.jsonl
+dink.CalAnchor
+dink.CalCam -146 -348 448 0 -840 5 66
+wait 1.5
+shot <PROJECT>/Saved/Shafts/182_over.png
+dink.CalCam off
+dink.Goto 209 405 284
+dink.View -90 -16
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Shafts/209_play.png
+dink.SceneAudit <PROJECT>/Saved/Shafts/shafts.jsonl
+dink.CalAnchor
+dink.CalCam -146 -348 448 0 -840 5 66
+wait 1.5
+shot <PROJECT>/Saved/Shafts/209_over.png
+dink.CalCam off
+dink.Goto 248 435 174
+dink.View -90 -16
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Shafts/248_play.png
+dink.SceneAudit <PROJECT>/Saved/Shafts/shafts.jsonl
+dink.CalAnchor
+dink.CalCam -146 -348 448 0 -840 5 66
+wait 1.5
+shot <PROJECT>/Saved/Shafts/248_over.png
+dink.CalCam off
+dink.Goto 254 465 364
+dink.View -90 -16
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Shafts/254_play.png
+dink.SceneAudit <PROJECT>/Saved/Shafts/shafts.jsonl
+dink.CalAnchor
+dink.CalCam -146 -348 448 0 -840 5 66
+wait 1.5
+shot <PROJECT>/Saved/Shafts/254_over.png
+dink.CalCam off
+dink.Goto 483 365 244
+dink.View -90 -16
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Shafts/483_play.png
+dink.SceneAudit <PROJECT>/Saved/Shafts/shafts.jsonl
+dink.CalAnchor
+dink.CalCam -146 -348 448 0 -840 5 66
+wait 1.5
+shot <PROJECT>/Saved/Shafts/483_over.png
+dink.CalCam off
+dink.Goto 625 255 314
+dink.View -90 -16
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Shafts/625_play.png
+dink.SceneAudit <PROJECT>/Saved/Shafts/shafts.jsonl
+dink.CalAnchor
+dink.CalCam -146 -348 448 0 -840 5 66
+wait 1.5
+shot <PROJECT>/Saved/Shafts/625_over.png
+dink.CalCam off
+dink.Goto 671 145 209
+dink.View -90 -16
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Shafts/671_play.png
+dink.SceneAudit <PROJECT>/Saved/Shafts/shafts.jsonl
+dink.CalAnchor
+dink.CalCam -240 -76 595 0 -492 5 68
+wait 1.5
+shot <PROJECT>/Saved/Shafts/671_over.png
+dink.CalCam off
+dink.ScreenScripts 1
+dink.Goto 144 300 262
+dink.View -90 -18
+wait 3
+dink.Player
+dink.WalkTo 300 195 6
+wait 6.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Shafts/transit.jsonl
+shot <PROJECT>/Saved/Shafts/island.png
+dink.View 0 -18
+wait 3
+dink.WalkTo 290 189 6
+wait 6.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Shafts/transit.jsonl
+shot <PROJECT>/Saved/Shafts/return.png
+wait 1
+quit

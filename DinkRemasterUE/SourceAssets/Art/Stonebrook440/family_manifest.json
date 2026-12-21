@@ -1,0 +1,41 @@
+{
+  "assets": {
+    "SM_House_Stonebrook_TwoStorey_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook440/SM_House_Stonebrook_TwoStorey_01",
+      "families": [
+        "cottage_thatched_two_storey"
+      ],
+      "example_origins": [
+        "S440_P03",
+        "S440_P11"
+      ]
+    },
+    "SM_Axe_Felling_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook440/SM_Axe_Felling_01",
+      "families": [
+        "hand_tool_small"
+      ],
+      "example_origins": [
+        "S440_P23"
+      ]
+    },
+    "SM_Tongs_Iron_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook440/SM_Tongs_Iron_01",
+      "families": [
+        "hand_tool_small"
+      ],
+      "example_origins": [
+        "S440_P24"
+      ]
+    },
+    "SM_Hatchet_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook440/SM_Hatchet_01",
+      "families": [
+        "hand_tool_small"
+      ],
+      "example_origins": [
+        "S440_P25"
+      ]
+    }
+  }
+}

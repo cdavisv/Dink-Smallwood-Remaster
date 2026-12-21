@@ -7,92 +7,92 @@
  "lods": [
   {
    "mesh": "SK_Dink_Photoreal_LOD0",
-   "vertices": 37925,
+   "vertices": 38503,
    "Scrawny": {
-    "moved_vertices": 17037,
+    "moved_vertices": 17615,
     "max_mm": 39.88,
-    "mean_mm": 7.66
+    "mean_mm": 7.39
    },
    "Brawny": {
-    "moved_vertices": 16877,
+    "moved_vertices": 17490,
     "max_mm": 18.52,
-    "mean_mm": 4.94
+    "mean_mm": 4.85
    }
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD1",
-   "vertices": 22666,
+   "vertices": 22612,
    "Scrawny": {
-    "moved_vertices": 7762,
+    "moved_vertices": 8011,
     "max_mm": 39.9,
-    "mean_mm": 7.72
+    "mean_mm": 7.61
    },
    "Brawny": {
-    "moved_vertices": 7717,
+    "moved_vertices": 7985,
     "max_mm": 18.33,
-    "mean_mm": 4.93
+    "mean_mm": 5.13
    }
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD2",
-   "vertices": 15345,
+   "vertices": 12845,
    "Scrawny": {
-    "moved_vertices": 3402,
+    "moved_vertices": 4474,
     "max_mm": 39.85,
-    "mean_mm": 7.79
+    "mean_mm": 7.57
    },
    "Brawny": {
-    "moved_vertices": 3388,
-    "max_mm": 18.37,
-    "mean_mm": 5.02
+    "moved_vertices": 4463,
+    "max_mm": 18.24,
+    "mean_mm": 5.08
    }
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD3",
-   "vertices": 9376,
+   "vertices": 7482,
    "Scrawny": {
-    "moved_vertices": 1691,
+    "moved_vertices": 2671,
     "max_mm": 39.88,
-    "mean_mm": 7.84
+    "mean_mm": 7.74
    },
    "Brawny": {
-    "moved_vertices": 1684,
+    "moved_vertices": 2666,
     "max_mm": 18.15,
-    "mean_mm": 5.11
+    "mean_mm": 5.26
    }
   }
  ],
  "tape_cm": {
   "Farmhand": {
    "shoulder_width": 55.4,
-   "chest_girth": 103.3,
-   "waist_girth": 78.0,
+   "chest_girth": 103.5,
+   "waist_girth": 76.1,
    "neck_girth": 34.7,
    "upper_arm_girth": 31.6,
    "forearm_girth": 31.5,
-   "thigh_girth": 59.6,
+   "thigh_girth": 58.5,
    "calf_girth": 40.4,
    "height": 182.0
   },
   "Scrawny": {
    "shoulder_width": 52.7,
-   "chest_girth": 95.4,
-   "waist_girth": 73.9,
+   "chest_girth": 95.6,
+   "waist_girth": 72.2,
    "neck_girth": 34.3,
    "upper_arm_girth": 25.8,
    "forearm_girth": 26.5,
-   "thigh_girth": 52.8,
+   "thigh_girth": 53.9,
    "calf_girth": 36.4,
    "height": 182.0
   },
   "Brawny": {
    "shoulder_width": 57.1,
-   "chest_girth": 109.9,
-   "waist_girth": 78.9,
+   "chest_girth": 110.1,
+   "waist_girth": 77.0,
    "neck_girth": 35.5,
    "upper_arm_girth": 36.4,
    "forearm_girth": 34.6,
-   "thigh_girth": 64.0,
+   "thigh_girth": 61.5,
    "calf_girth": 43.2,
    "height": 182.0
   }

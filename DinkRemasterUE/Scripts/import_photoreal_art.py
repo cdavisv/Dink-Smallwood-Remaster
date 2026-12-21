@@ -154,6 +154,30 @@ def instance(folder, name, parent, textures=None, scalars=None):
     return mi
 
 
+def meadow_normals(mat, normal):
+    # Unreal flips backface normals. The blades' authored normals already
+    # point up on both faces. Use a static switch so tree shading stays intact.
+    switch = expr(mat, unreal.MaterialExpressionStaticSwitchParameter, 220, 15,
+                  parameter_name='UprightBlades', default_value=False)
+    sign = expr(mat, unreal.MaterialExpressionTwoSidedSign, -130, 110)
+    same = expr(mat, unreal.MaterialExpressionMultiply, 50, 55)
+    link(normal, '', same, 'A')
+    link(sign, '', same, 'B')
+    link(same, '', switch, 'True')
+    link(normal, '', switch, 'False')
+    return switch
+
+
+def light_meadow(mi):
+    if not EDIT.get_material_instance_static_switch_parameter_value(mi, 'UprightBlades'):
+        # UE 5.8's static-switch setter always returns false. Read back the actual setting.
+        EDIT.set_material_instance_static_switch_parameter_value(mi, 'UprightBlades', True)
+        EDIT.update_material_instance(mi)
+        if not EDIT.get_material_instance_static_switch_parameter_value(mi, 'UprightBlades'):
+            raise RuntimeError('Missing meadow backface switch')
+        save(mi)
+
+
 def surface_material(folder, name, defaults, foliage=False, wind=None, skeletal=False, shading='lit', two_sided=False, masked=False, profile=None,
                      scatter=False, blend=None, blend_channel='r', ground_blend=False, timber=False, morph=False, vertex_tint=False, skirt=False):
     """One parent material: BC/N/ORM (+SSS) texture parameters, optional alpha mask, optional wind offset."""
@@ -344,6 +368,8 @@ return a * lerp(saturate(Depth), 1.0, d) * (Side < 0.0 ? saturate(Back) : 1.0) *
         same = custom(mat, -250, 0, 'return N * S;', F3, ['N', 'S'], 'Same normal on both faces')
         link(normal, '', same, 'N'); link(expr(mat, unreal.MaterialExpressionTwoSidedSign, -400, 120), '', same, 'S')
         normal = same
+    if name == 'M_Veg_Foliage' and foliage:
+        normal = meadow_normals(mat, normal)
     out(normal, '', MP.MP_NORMAL)
     if masked or foliage:
         mat.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
@@ -876,7 +902,39 @@ def check_size(mesh, dimensions_m, name):
 
 # ------------------------------------------------------------------------------------------- vegetation
 VEG = PASS / 'Vegetation'
-if 'vegetation' in ONLY and os.environ.get('DINK_PHOTOREAL_ALLOW_MIXED') != '1':
+# A thorn refit reuses the bark material and the original near mesh. Keep
+# the same LOD thresholds after a complete vegetation import.
+THORNS = {'SM_Veg_ThornBush_01','SM_Veg_ThornBush_02'}
+MEADOW_PATCHES = {f'SM_Veg_GrassPatch_{kind}_{number:02d}'
+                  for kind, count in (('Tall', 3), ('Short', 2), ('Dry', 1))
+                  for number in range(1, count + 1)}
+
+
+def import_vegetation_mesh(asset, folder, materials):
+    fbx = [VEG / lod['fbx'] for lod in sorted(asset['lods'], key=lambda l: l['lod'])]
+    mesh, changed = import_static(fbx, folder, asset['name'], import_normals=True)
+    assign_slots(mesh, materials, asset['name'])
+    # visual only: no collision; cards must not build distance fields that black out Lumen under the crown
+    nanite = mesh.get_editor_property('nanite_settings')
+    nanite.set_editor_property('enabled', False)
+    mesh.set_editor_property('nanite_settings', nanite)
+    size = check_size(mesh, asset['dimensions_m'], asset['name'])
+    if asset['name'] in THORNS:
+        from add_kit_lods import screen_sizes
+        if MESHES.get_lod_count(mesh)!=3 or not MESHES.set_lod_screen_sizes(mesh,screen_sizes(mesh)):
+            raise RuntimeError('Missing thorn detail level on '+asset['name'])
+    if asset['name'] in MEADOW_PATCHES:
+        # Match the horizontal 90 degree, 16:9 screen-size convention in add_kit_lods.
+        # Auto sizing drew the four distant strips even at the player's feet.
+        diameter = (16.0 / 9.0) * mesh.get_bounds().sphere_radius
+        sizes = [1.0, diameter / 470., diameter / 950.]
+        if MESHES.get_lod_count(mesh) != 3 or not MESHES.set_lod_screen_sizes(mesh, sizes):
+            raise RuntimeError('Missing grass detail level on ' + asset['name'])
+    save(mesh)
+    report['vegetation'].append({'mesh': folder + '/' + asset['name'], 'lods': MESHES.get_lod_count(mesh), 'size_m': size,
+                                 'families': asset['families'], 'reimported': changed})
+
+if ONLY.intersection({'vegetation','thorns','meadow'}) and os.environ.get('DINK_PHOTOREAL_ALLOW_MIXED') != '1':
     # an export still being written has files newer than its manifest: do not import a mixed state
     manifest_time = (VEG / 'manifest.json').stat().st_mtime
     newer = [p.name for p in (VEG / 'Export').rglob('*') if p.is_file() and p.stat().st_mtime > manifest_time + 1.0]
@@ -887,6 +945,40 @@ if 'vegetation' in ONLY and os.environ.get('DINK_PHOTOREAL_ALLOW_MIXED') != '1':
         # the materials are rebuilt from the imported textures)
         FROZEN = True
         warn(f'vegetation frozen: {len(newer)} export files are newer than manifest.json ({newer[0]} ...); existing assets were not re-imported, re-run when the export is finished')
+if 'meadow' in ONLY and 'vegetation' not in ONLY:
+    if FROZEN:
+        raise RuntimeError('Finish the vegetation export before importing the meadow')
+    folder = BASE + '/Vegetation'
+    materials = {'MI_Veg_MeadowGrass': LIB.load_asset(folder + '/MI_Veg_MeadowGrass')}
+    patches = [a for a in json.loads((VEG / 'manifest.json').read_text())['assets']
+               if a['name'] in MEADOW_PATCHES]
+    if (len(patches) != len(MEADOW_PATCHES) or {a['name'] for a in patches} != MEADOW_PATCHES
+            or any(a['materials'] != ['MI_Veg_MeadowGrass'] for a in patches) or not all(materials.values())):
+        raise RuntimeError('Meadow refit requires all six grass clumps and the installed atlas material')
+    parent = LIB.load_asset(folder + '/M_Veg_Foliage')
+    normal = EDIT.get_material_property_input_node(parent, MP.MP_NORMAL)
+    if isinstance(normal, unreal.MaterialExpressionStaticSwitchParameter):
+        if str(normal.get_editor_property('parameter_name')) != 'UprightBlades':
+            raise RuntimeError('Unexpected foliage normal switch')
+    else:
+        if not normal:
+            raise RuntimeError('Missing foliage normal')
+        out(meadow_normals(parent, normal), '', MP.MP_NORMAL)
+        EDIT.recompile_material(parent)
+        save(parent)
+    light_meadow(LIB.load_asset(folder + '/MI_Veg_MeadowGrass_Scatter'))
+    for asset in patches:
+        import_vegetation_mesh(asset, folder, materials)
+if 'thorns' in ONLY and 'vegetation' not in ONLY:
+    if FROZEN:
+        raise RuntimeError('Finish the vegetation export before refitting thorns')
+    folder = BASE + '/Vegetation'
+    materials = {'MI_Veg_DarkBark': LIB.load_asset(folder+'/MI_Veg_DarkBark')}
+    bushes = [a for a in json.loads((VEG/'manifest.json').read_text())['assets'] if a['name'] in THORNS]
+    if len(bushes)!=2 or not materials['MI_Veg_DarkBark']:
+        raise RuntimeError('Thorn refit requires both bushes and the installed bark')
+    for asset in bushes:
+        import_vegetation_mesh(asset,folder,materials)
 if 'vegetation' in ONLY:
     manifest = json.loads((VEG / 'manifest.json').read_text())
     folder = BASE + '/Vegetation'
@@ -986,22 +1078,13 @@ if 'vegetation' in ONLY:
             tinted(instance(folder, source + '_Scatter', parents[True], sets[source][1],
                             {'AlphaClip': 0.33, 'ScatterFade': 1.0, 'FadeNearCm': 1200.0, 'FadeFarCm': 3700.0, 'GroundMatch': 1.0, 'Translucency': 0.10,
                              'Specular': 0.10, 'CrownShade': 1.0, 'CrownAO': 1.0, 'RootShade': 0.55, 'TipLight': 1.25, 'DryPatches': 0.25}), colour)
+            light_meadow(LIB.load_asset(folder + '/MI_Veg_MeadowGrass_Scatter'))
         elif source in sets:
             tinted(instance(folder, source + '_Scatter', parents[True], sets[source][1],
                             {'AlphaClip': 0.33, 'ScatterFade': 1.0, 'FadeNearCm': 1200.0, 'FadeFarCm': 3700.0, 'GroundMatch': 1.0, 'Translucency': 0.10,
                              'Specular': 0.10, 'CrownShade': 1.0, 'CrownAO': 1.0, 'RootShade': 0.55, 'TipLight': 1.25, 'DryPatches': 0.7}), colour)
     for asset in manifest['assets']:
-        fbx = [VEG / lod['fbx'] for lod in sorted(asset['lods'], key=lambda l: l['lod'])]
-        mesh, changed = import_static(fbx, folder, asset['name'], import_normals=True)
-        assign_slots(mesh, materials, asset['name'])
-        # visual only: no collision; cards must not build distance fields that black out Lumen under the crown
-        nanite = mesh.get_editor_property('nanite_settings')
-        nanite.set_editor_property('enabled', False)
-        mesh.set_editor_property('nanite_settings', nanite)
-        size = check_size(mesh, asset['dimensions_m'], asset['name'])
-        save(mesh)
-        report['vegetation'].append({'mesh': folder + '/' + asset['name'], 'lods': MESHES.get_lod_count(mesh), 'size_m': size,
-                                     'families': asset['families'], 'reimported': changed})
+        import_vegetation_mesh(asset,folder,materials)
 
 FROZEN = False
 
@@ -1071,6 +1154,79 @@ if 'walls' in ONLY:
 
 # ------------------------------------------------------------------------------------------- hero
 # round 6: Mother and Milder go the same way (DINK_PHOTOREAL_ONLY=mother,milder), each into /Game/Dink/Photoreal/Characters/<Name>
+def character_geometry(CHAR, HERO, folder, name, manifest, reference_mesh, tag='DinkSource'):
+    target = folder + '/' + name
+    skeleton = reference_mesh.get_editor_property('skeleton')
+    fbx = [HERO / f for f in manifest['fbx']]
+    key = '|'.join(stamp_of(f) for f in fbx)
+    mesh = LIB.load_asset(target) if LIB.does_asset_exist(target) else None
+    if mesh is None or LIB.get_metadata_tag(mesh, tag) != key:
+        options = unreal.FbxImportUI()
+        for k, v in {'automated_import_should_detect_type': False, 'mesh_type_to_import': unreal.FBXImportType.FBXIT_SKELETAL_MESH,
+                     'import_as_skeletal': True, 'import_mesh': True, 'import_materials': False, 'import_textures': False,
+                     'import_animations': False, 'create_physics_asset': True}.items():
+            options.set_editor_property(k, v)
+        # a first import gets its own skeleton and is then gated onto the shared one; a re-import keeps the shared one
+        options.set_editor_property('skeleton', skeleton if mesh is not None else None)
+        data = options.skeletal_mesh_import_data
+        settings = {'convert_scene': True, 'convert_scene_unit': True, 'import_uniform_scale': 1.0,
+                    'update_skeleton_reference_pose': False, 'use_t0_as_ref_pose': False, 'import_mesh_lods': False,
+                    'import_meshes_in_bone_hierarchy': True,
+                    # build shapes (Physique_*, see Characters/Tools/physique.py) arrive as FBX blend shapes
+                    'import_morph_targets': True,
+                    'normal_import_method': unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS}
+        for k, v in settings.items():
+            data.set_editor_property(k, v)
+        if mesh is not None:
+            # A re-import reads its options from the mesh's stored FBX import data, not from the task. import_lod goes
+            # through Interchange and leaves Interchange import data on the mesh; the FBX re-import then falls back to
+            # engine defaults, which drop morph targets. So the mesh gets FBX import data with these settings first.
+            old = mesh.get_editor_property('asset_import_data')
+            if not isinstance(old, unreal.FbxSkeletalMeshImportData):
+                old = unreal.new_object(unreal.FbxSkeletalMeshImportData, outer=mesh)
+                mesh.set_editor_property('asset_import_data', old)
+            for k, v in settings.items():
+                old.set_editor_property(k, v)
+            old.scripted_add_filename(str(fbx[0].resolve()), 0, '')
+        task = unreal.AssetImportTask()
+        task.filename = str(fbx[0].resolve())
+        task.destination_path = folder
+        task.destination_name = name
+        task.automated = True
+        task.replace_existing = True
+        task.save = False
+        task.options = options
+        task.factory = unreal.FbxFactory()
+        TOOLS.import_asset_tasks([task])
+        mesh = LIB.load_asset(target)
+        if mesh is None:
+            raise RuntimeError('hero import failed')
+        rig = json.loads(unreal.DinkCharacterArtLibrary.inspect_rig(mesh))
+        reference = json.loads(unreal.DinkCharacterArtLibrary.inspect_rig(reference_mesh))
+        if {b['name'] for b in rig['bones']} != {b['name'] for b in reference['bones']}:
+            raise RuntimeError('hero bones differ from the shared rig')
+        if not unreal.DinkCharacterArtLibrary.assign_matching_skeleton(mesh, reference_mesh):
+            raise RuntimeError('hero bind pose does not match the shared animation rig (native gate refused it)')
+        for index, f in enumerate(fbx[1:], 1):
+            if unreal.SkeletalMeshEditorSubsystem.import_lod(mesh, index, str(f.resolve())) != index:
+                raise RuntimeError(f'hero LOD{index} import failed')
+        # every shape key the source declares must have arrived, with data on every LOD
+        wanted = sorted({k for lod in manifest.get('lods', []) for k in lod.get('shape_keys', [])})
+        if wanted:
+            got = {m['name']: m['lod_moved_vertices'] for m in json.loads(unreal.DinkCharacterArtLibrary.inspect_rig(mesh)).get('morph_targets', [])}
+            for shape in wanted:
+                if shape not in got or len(got[shape]) != len(fbx) or min(got[shape]) <= 0:
+                    raise RuntimeError(f'hero shape key {shape} did not import on every LOD: {got.get(shape)}')
+            report['hero']['shape_keys'] = {shape: got[shape] for shape in wanted}
+        if CHAR != 'Knight' and not unreal.DinkCharacterArtLibrary.build_speech_shapes(mesh):
+            raise RuntimeError(f'Failed to build speech poses for {CHAR}')
+        LIB.set_metadata_tag(mesh, 'DinkSource', key)
+        if tag != 'DinkSource':
+            LIB.set_metadata_tag(mesh, tag, key)
+        report['hero']['bounds_size_cm'] = rig['bounds_size_cm']
+    return mesh
+
+
 def import_character(CHAR, HERO, folder):
     """One character on the shared mannequin skeleton from <HERO>/manifest.json into <folder>; returns its mesh."""
     report['hero'] = {}
@@ -1078,11 +1234,9 @@ def import_character(CHAR, HERO, folder):
     manifest = json.loads((HERO / 'manifest.json').read_text())
     tex_folder = folder + '/Textures'
     name = manifest['asset']
-    target = folder + '/' + name
     reference_mesh = LIB.load_asset('/Game/Dink/Hero/Refinements/SK_Dink_Hands')
     if reference_mesh is None:
         raise RuntimeError('reference hero mesh missing')
-    skeleton = reference_mesh.get_editor_property('skeleton')
     profile_path = folder + '/SP_Dink_PR_Skin'
     profile = LIB.load_asset(profile_path) if LIB.does_asset_exist(profile_path) else None
     if profile is None:
@@ -1150,71 +1304,7 @@ def import_character(CHAR, HERO, folder):
             EDIT.set_material_instance_vector_parameter_value(materials[mat_name], 'Tint', unreal.LinearColor(look[0], look[1], look[2], 1.0))
             EDIT.update_material_instance(materials[mat_name])
             save(materials[mat_name])
-    fbx = [HERO / f for f in manifest['fbx']]
-    key = '|'.join(stamp_of(f) for f in fbx)
-    mesh = LIB.load_asset(target) if LIB.does_asset_exist(target) else None
-    if mesh is None or LIB.get_metadata_tag(mesh, 'DinkSource') != key:
-        options = unreal.FbxImportUI()
-        for k, v in {'automated_import_should_detect_type': False, 'mesh_type_to_import': unreal.FBXImportType.FBXIT_SKELETAL_MESH,
-                     'import_as_skeletal': True, 'import_mesh': True, 'import_materials': False, 'import_textures': False,
-                     'import_animations': False, 'create_physics_asset': True}.items():
-            options.set_editor_property(k, v)
-        # a first import gets its own skeleton and is then gated onto the shared one; a re-import keeps the shared one
-        options.set_editor_property('skeleton', skeleton if mesh is not None else None)
-        data = options.skeletal_mesh_import_data
-        settings = {'convert_scene': True, 'convert_scene_unit': True, 'import_uniform_scale': 1.0,
-                    'update_skeleton_reference_pose': False, 'use_t0_as_ref_pose': False, 'import_mesh_lods': False,
-                    'import_meshes_in_bone_hierarchy': True,
-                    # build shapes (Physique_*, see Characters/Tools/physique.py) arrive as FBX blend shapes
-                    'import_morph_targets': True,
-                    'normal_import_method': unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS}
-        for k, v in settings.items():
-            data.set_editor_property(k, v)
-        if mesh is not None:
-            # A re-import reads its options from the mesh's stored FBX import data, not from the task. import_lod goes
-            # through Interchange and leaves Interchange import data on the mesh; the FBX re-import then falls back to
-            # engine defaults, which drop morph targets. So the mesh gets FBX import data with these settings first.
-            old = mesh.get_editor_property('asset_import_data')
-            if not isinstance(old, unreal.FbxSkeletalMeshImportData):
-                old = unreal.new_object(unreal.FbxSkeletalMeshImportData, outer=mesh)
-                mesh.set_editor_property('asset_import_data', old)
-            for k, v in settings.items():
-                old.set_editor_property(k, v)
-            old.scripted_add_filename(str(fbx[0].resolve()), 0, '')
-        task = unreal.AssetImportTask()
-        task.filename = str(fbx[0].resolve())
-        task.destination_path = folder
-        task.destination_name = name
-        task.automated = True
-        task.replace_existing = True
-        task.save = False
-        task.options = options
-        task.factory = unreal.FbxFactory()
-        TOOLS.import_asset_tasks([task])
-        mesh = LIB.load_asset(target)
-        if mesh is None:
-            raise RuntimeError('hero import failed')
-        rig = json.loads(unreal.DinkCharacterArtLibrary.inspect_rig(mesh))
-        reference = json.loads(unreal.DinkCharacterArtLibrary.inspect_rig(reference_mesh))
-        if {b['name'] for b in rig['bones']} != {b['name'] for b in reference['bones']}:
-            raise RuntimeError('hero bones differ from the shared rig')
-        if not unreal.DinkCharacterArtLibrary.assign_matching_skeleton(mesh, reference_mesh):
-            raise RuntimeError('hero bind pose does not match the shared animation rig (native gate refused it)')
-        for index, f in enumerate(fbx[1:], 1):
-            if unreal.SkeletalMeshEditorSubsystem.import_lod(mesh, index, str(f.resolve())) != index:
-                raise RuntimeError(f'hero LOD{index} import failed')
-        # every shape key the source declares must have arrived, with data on every LOD
-        wanted = sorted({k for lod in manifest.get('lods', []) for k in lod.get('shape_keys', [])})
-        if wanted:
-            got = {m['name']: m['lod_moved_vertices'] for m in json.loads(unreal.DinkCharacterArtLibrary.inspect_rig(mesh)).get('morph_targets', [])}
-            for shape in wanted:
-                if shape not in got or len(got[shape]) != len(fbx) or min(got[shape]) <= 0:
-                    raise RuntimeError(f'hero shape key {shape} did not import on every LOD: {got.get(shape)}')
-            report['hero']['shape_keys'] = {shape: got[shape] for shape in wanted}
-        if CHAR != 'Knight' and not unreal.DinkCharacterArtLibrary.build_speech_shapes(mesh):
-            raise RuntimeError(f'Failed to build speech poses for {CHAR}')
-        LIB.set_metadata_tag(mesh, 'DinkSource', key)
-        report['hero']['bounds_size_cm'] = rig['bounds_size_cm']
+    mesh = character_geometry(CHAR, HERO, folder, name, manifest, reference_mesh)
     slots = list(mesh.get_editor_property('materials'))
     for slot in slots:
         slot_key = str(slot.get_editor_property('material_slot_name')).split('.')[0]
@@ -1228,7 +1318,7 @@ def import_character(CHAR, HERO, folder):
     if physics is not None:
         save(physics)
     save(mesh)
-    report['hero'].update({'mesh': target, 'lods': unreal.SkeletalMeshEditorSubsystem.get_lod_count(mesh),
+    report['hero'].update({'mesh': folder + '/' + name, 'lods': unreal.SkeletalMeshEditorSubsystem.get_lod_count(mesh),
                            'skeleton': mesh.get_editor_property('skeleton').get_path_name(),
                            'slots': [str(s.get_editor_property('material_slot_name')) for s in slots],
                            'skin_shading': 'subsurface profile' if profile is not None else 'subsurface'})
@@ -1348,6 +1438,72 @@ def creature_clips(source_dir, source_prefix, folder, asset_prefix, skeleton, ac
 # /Game/Dink/Photoreal/Characters/NPC/<Name>. Characters/NPC/variants.json then makes colour variants: a copy of an
 # imported mesh (of this folder, or the Mother or Milder) whose named slots get an instance of the base's material
 # with another base colour map and/or tint. Data/Art/creatures.json binds them as class rows (Scripts/bind_people_classes.py).
+def refit_costumes(base):
+    # Existing costume twins use their own colour instances, speech shapes
+    # and shared mannequin. Refit the family in place without reparenting the
+    # installed materials or importing unrelated townspeople.
+    root = PASS / 'Characters/NPC'
+    family = base if base in ('Dink', 'Milder') else 'NPC/' + base
+    source = PASS / 'Characters' / family
+    manifest = json.loads((source / 'manifest.json').read_text())
+    variants = json.loads((root / 'variants.json').read_text())['variants']
+    reference = LIB.load_asset('/Game/Dink/Hero/Refinements/SK_Dink_Hands')
+    if reference is None:
+        raise RuntimeError('Missing reference hero mesh')
+    report.setdefault('npcs', {})
+    report['hero'] = {}
+    names = [base] + [key for key, row in variants.items() if row['base'] == family]
+    for variant in names:
+        folder = BASE + '/Characters/' + (family if variant == base else 'NPC/' + variant)
+        name = 'SK_' + variant + '_Photoreal'
+        installed = LIB.load_asset(folder + '/' + name)
+        if installed is None:
+            raise RuntimeError('Run the full character import first: missing ' + variant)
+        materials = {str(slot.get_editor_property('material_slot_name')):slot.get_editor_property('material_interface')
+                     for slot in installed.get_editor_property('materials')}
+        physics = installed.get_editor_property('physics_asset')
+        tag = 'DinkSource' if variant == base else 'DinkVariantOf'
+        mesh = character_geometry(base, source, folder, name, manifest, reference, tag)
+        if mesh.get_path_name() != folder + '/' + name + '.' + name:
+            raise RuntimeError('Unexpected destination for ' + variant)
+        slots = list(mesh.get_editor_property('materials'))
+        if {str(slot.get_editor_property('material_slot_name')) for slot in slots} != set(materials):
+            raise RuntimeError('Changed costume slots for ' + variant)
+        for slot in slots:
+            slot.set_editor_property('material_interface', materials[str(slot.get_editor_property('material_slot_name'))])
+        mesh.set_editor_property('materials', slots)
+        if physics is not None:
+            mesh.set_editor_property('physics_asset', physics)
+        count = unreal.SkeletalMeshEditorSubsystem.get_lod_count(mesh)
+        if count != len(manifest['fbx']):
+            raise RuntimeError('Missing detail levels on ' + variant)
+        row = dict(mesh=mesh.get_path_name(), lods=count,
+                   slots={key:m.get_path_name() for key,m in materials.items()},
+                   skeleton=mesh.get_editor_property('skeleton').get_path_name())
+        if variant == 'Dink':
+            rig = json.loads(unreal.DinkCharacterArtLibrary.inspect_rig(mesh))
+            moved = {m['name']: m['lod_moved_vertices'] for m in rig['morph_targets']}
+            if len(rig['bones']) != manifest['bone_count']:
+                raise RuntimeError('Dink bone count changed')
+            for shape in ('Physique_Scrawny', 'Physique_Brawny', 'Face_Blink', 'Speech_Open', 'Speech_Round', 'Speech_Wide'):
+                if len(moved.get(shape, ())) != count or min(moved[shape]) <= 0:
+                    raise RuntimeError('Dink lost shape ' + shape)
+            report['hero'].update(row, shape_keys=moved, bones=len(rig['bones']))
+        else:
+            report['npcs'][variant] = row
+        save(mesh)
+
+
+for costume in ('Maiden', 'Merchant', 'Peasant', 'Milder', 'Seth'):
+    if costume.lower() + '_fit' in ONLY:
+        refit_costumes(costume)
+
+# character_geometry writes the current mesh into report['hero']. Finish
+# with the player when updating the player and costumes together.
+if 'hero_fit' in ONLY:
+    refit_costumes('Dink')
+
+
 if 'npcs' in ONLY:
     NPC = PASS / 'Characters/NPC'
     report['npcs'] = {}
@@ -1772,6 +1928,65 @@ for key, family, name, variants, corpse, two_sided in MONSTERS:
     except Exception as error:
         entry['error'] = str(error)
         warn(f'{key} not imported: {error}')
+
+if 'fish' in ONLY:
+    fish_source = PASS / 'Unclaimed/fish/Fish'
+    fish_folder = BASE + '/Creatures/Fish'
+    spec = json.loads((fish_source / 'Export/manifest.json').read_text())
+    trout = report['fish'] = {}
+    tex = {r: import_texture(fish_source / f'T_Fish_PR_{r}.png', fish_folder + '/Textures', r)
+           for r in ('BC', 'N', 'ORM')}
+    parent = surface_material(fish_folder, 'M_Fish_PR', tex, skeletal=True)
+    silver = instance(fish_folder, 'MI_Fish_PR', parent, tex)
+    EDIT.set_material_instance_vector_parameter_value(silver, 'Tint', unreal.LinearColor(.63, .74, .82, 1))
+    EDIT.update_material_instance(silver)
+    save(silver)
+    gold = instance(fish_folder, 'MI_Fish_Gold_PR', parent, tex)
+    EDIT.set_material_instance_vector_parameter_value(gold, 'Tint', unreal.LinearColor(1.22, .64, .218, 1))
+    EDIT.update_material_instance(gold)
+    save(gold)
+    mesh, rig, slots = creature_mesh(fish_source, 'SK_Fish_PR', fish_folder, 'SK_Fish_PR', None, AnySlot(silver))
+    skeleton = mesh.get_editor_property('skeleton')
+    save(skeleton)
+    save(mesh)
+    clips = creature_clips(fish_source, 'A_Fish', fish_folder, 'AN_Fish', skeleton, [('Breach', False)])
+    if abs(clips['Breach']['duration_s'] - spec['clip']['duration_s']) > .002:
+        raise RuntimeError('Trout breach duration differs from fish1.c')
+    trout.update(mesh=mesh.get_path_name(), skeleton=skeleton.get_path_name(), bones=len(rig['bones']),
+                 lods=unreal.SkeletalMeshEditorSubsystem.get_lod_count(mesh), slots=slots, clips=clips, beach=[])
+    if trout['lods'] != 3 or trout['bones'] != 7:
+        raise RuntimeError(f'Unexpected fish rig or LOD count {trout}')
+    for row in spec['props']:
+        sources = [fish_source / 'Export' / f for f in row['lod_fbx']]
+        body, changed = import_static(sources, fish_folder, row['name'], True)
+        mat = {'MI_Fish_PR': silver, 'MI_Fish_Gold_PR': gold}[row['materials'][0]]
+        assign_slots(body, AnySlot(mat), row['name'])
+        save(body)
+        box = body.get_bounding_box()
+        dims = [getattr(box.max,k)-getattr(box.min,k) for k in ('x','y','z')]
+        if MESHES.get_lod_count(body) != 3 or max(abs(a*100-b) for a,b in zip(row['dimensions_m'], dims)) > 1.5:
+            raise RuntimeError(f'Wrong size or missing LOD on {body.get_name()}: {dims}')
+        trout['beach'].append(dict(mesh=body.get_path_name(), size_cm=dims, lods=3, material=mat.get_path_name()))
+
+
+    foam = new_material(fish_folder, 'M_TroutFoam_PR')
+    bead = expr(foam, unreal.MaterialExpressionVertexColor, -550, 0)
+    out(bead, '', MP.MP_BASE_COLOR)
+    # Scattered skylight in the denser start of the spray. Keep the wet specular highlight.
+    scatter = expr(foam, unreal.MaterialExpressionMultiply, -300, -210, const_b=.12)
+    link(bead, '', scatter, 'A')
+    out(scatter, '', MP.MP_EMISSIVE_COLOR)
+    out(expr(foam, unreal.MaterialExpressionConstant, -400, 100, r=.115), '', MP.MP_ROUGHNESS)
+    out(expr(foam, unreal.MaterialExpressionConstant, -400, 200, r=.79), '', MP.MP_SPECULAR)
+    EDIT.set_base_material_usage(foam, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
+    EDIT.recompile_material(foam)
+    save(foam)
+    trout['spray'] = []
+    for row in spec['spray']:
+        drops, _ = import_static([fish_source / 'Export' / row['fbx']], fish_folder, row['name'], True)
+        assign_slots(drops, AnySlot(foam), row['name'])
+        save(drops)
+        trout['spray'].append(drops.get_path_name())
 
 dest = ROOT / 'Saved/PhotorealPass/import_photoreal.json'
 dest.parent.mkdir(parents=True, exist_ok=True)

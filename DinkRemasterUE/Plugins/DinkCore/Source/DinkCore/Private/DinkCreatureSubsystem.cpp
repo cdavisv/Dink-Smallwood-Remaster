@@ -362,6 +362,7 @@ TSharedPtr<const FDinkCreatureLoadedClass> UDinkCreatureSubsystem::LoadClass(con
 		Loaded->Roles.Add(MoveTemp(Out));
 	}
 	if (!Problem.IsEmpty()) return Refuse(TEXT("clip missing, empty or on another skeleton"), Problem);
+	if (Binding.BreachDurationS > 0. && Loaded->Roles.Num() == 1 && Loaded->Roles[0].Clip) Loaded->DefaultRole = 0;
 	if (Loaded->DefaultRole == INDEX_NONE) return Refuse(TEXT("no locomotion role"), FString());
 	for (const FDinkCreatureCorpse& Corpse : Binding.Corpses)
 	{

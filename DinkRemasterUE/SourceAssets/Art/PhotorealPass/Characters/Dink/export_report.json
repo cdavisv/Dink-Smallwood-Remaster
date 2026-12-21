@@ -10,37 +10,37 @@
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 60306 triangles, target for character_hero is 40000 (hard max 70000)"
+   "LOD0 has 61504 triangles, target for character_hero is 40000 (hard max 70000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12851 non-manifold edges (12850 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "12779 non-manifold edges (12778 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12487 non-manifold edges (12486 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "12387 non-manifold edges (12386 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "10682 non-manifold edges (10681 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "6923 non-manifold edges (6922 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "6738 non-manifold edges (6737 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "3738 non-manifold edges (3737 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (141.9 % of UV area, 4059 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (136.3 % of UV area, 4089 triangles); class character_hero needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "3960 triangles are collapsed in UV space"
+   "3728 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -144,18 +144,18 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 6
+   "flat_faces_for_cancelled_normals": 2
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 10
+   "flat_faces_for_cancelled_normals": 6
   }
  ],
  "lods": [
   {
    "mesh": "SK_Dink_Photoreal_LOD0",
-   "triangles": 60306,
-   "vertices": 37925,
+   "triangles": 61504,
+   "vertices": 38503,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -166,8 +166,8 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD1",
-   "triangles": 30152,
-   "vertices": 22666,
+   "triangles": 30114,
+   "vertices": 22612,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -178,8 +178,8 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD2",
-   "triangles": 17783,
-   "vertices": 15345,
+   "triangles": 17466,
+   "vertices": 12845,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -190,8 +190,8 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD3",
-   "triangles": 10727,
-   "vertices": 9376,
+   "triangles": 10553,
+   "vertices": 7482,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -295,7 +295,7 @@
  "bone_count": 89,
  "dimensions_m": [
   1.1003458499908447,
-  0.5392696261405945,
+  0.5421596765518188,
   1.8181192874908447
  ],
  "materials": [
@@ -335,9 +335,9 @@
    "outside_0_1": 0
   },
   "MI_Dink_PR_Gear": {
-   "uv_area": 0.71,
-   "texels_used_1k": 654191,
-   "texels_overlapping_1k": 5576,
+   "uv_area": 0.6959,
+   "texels_used_1k": 637425,
+   "texels_overlapping_1k": 5446,
    "overlap_fraction": 0.0085,
    "outside_0_1": 0
   }

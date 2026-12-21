@@ -1,0 +1,61 @@
+{
+ "name": "GraniteScree",
+ "files": {
+  "BC": "GraniteScree/T_Terrain_GraniteScree_BC.png",
+  "N": "GraniteScree/T_Terrain_GraniteScree_N.png",
+  "ORM": "GraniteScree/T_Terrain_GraniteScree_ORM.png",
+  "H": "GraniteScree/T_Terrain_GraniteScree_H.png",
+  "Macro": "GraniteScree/T_Terrain_GraniteScree_Macro.png"
+ },
+ "resolution_px": 2048,
+ "macro_px": 512,
+ "tile_size_m": 3.65,
+ "texel_mm_per_px": 1.782,
+ "height_range_m": 0.1078,
+ "height_note": "H 0..65535 spans height_range_m; mid level about 0.309",
+ "colour_spaces": {
+  "BC": "sRGB",
+  "N": "linear, OpenGL (+Y up); flip green on Unreal import",
+  "ORM": "linear; R AO, G roughness, B metallic 0",
+  "H": "linear 16-bit",
+  "Macro": "linear; R large, G medium, B small low-frequency variation, sample at 1/6 to 1/10 of the tile UV scale",
+  "E": "linear emissive mask"
+ },
+ "tile_classes": [
+  "rock_mass"
+ ],
+ "status": "finished",
+ "method": "Granite flakes with tilted caps and fractured edges on a gravel bed. Poly Haven rock_ground, rock_face_04 and rock_face.",
+ "third_party": [
+  {
+   "source": "polyhaven",
+   "asset_id": "rock_ground",
+   "licence": "CC0-1.0",
+   "repeats_in_tile": 1
+  },
+  {
+   "source": "polyhaven",
+   "asset_id": "rock_face_04",
+   "licence": "CC0-1.0",
+   "repeats_in_tile": 1
+  },
+  {
+   "source": "polyhaven",
+   "asset_id": "rock_face",
+   "licence": "CC0-1.0",
+   "repeats_in_tile": 1
+  }
+ ],
+ "albedo_luma_srgb": {
+  "min": 30.0,
+  "mean": 92.0,
+  "max": 240.0
+ },
+ "mean_srgb": [
+  96,
+  92,
+  85
+ ],
+ "roughness_mean": 0.866,
+ "known_weaknesses": "Small chips use normal and height detail. Larger stones use the Outcrops meshes."
+}

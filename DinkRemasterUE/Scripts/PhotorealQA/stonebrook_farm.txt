@@ -1,0 +1,117 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 440 300 330
+dink.CalAnchor 851 -1772
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/StonebrookFarm/lot.jsonl
+dink.CalCam 986 1069 184 986 1067 1 63
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/fork.png
+dink.CalCam 522 1346 342 522 1344 1 65
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/scythe.png
+dink.CalCam 522 1175 202 522 1339 1 64
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/rail.png
+dink.CalCam -420 2780 801 -310 545 422 68
+wait 1.6
+shot <PROJECT>/Saved/StonebrookFarm/house.png
+dink.CalCam 1570 1240 630 380 663 73 69
+wait 1.6
+shot <PROJECT>/Saved/StonebrookFarm/work.png
+dink.CalCam 486 543 124 220 456 60 60
+wait 1.6
+shot <PROJECT>/Saved/StonebrookFarm/logs.png
+dink.CalCam 569 122 132 350 293 52 65
+wait 1.6
+shot <PROJECT>/Saved/StonebrookFarm/straw.png
+dink.CalCam 504 1049 139 380 917 47 64
+wait 1.6
+shot <PROJECT>/Saved/StonebrookFarm/chop.png
+dink.CalCam 647 774 159 450 637 64 78
+wait 1.6
+shot <PROJECT>/Saved/StonebrookFarm/cart.png
+dink.CalCam -1164 828 162 -955 737 54 71
+wait 1.6
+shot <PROJECT>/Saved/StonebrookFarm/water.png
+dink.CalCam 1110 1410 181 979 1365 3 66
+wait 1.6
+shot <PROJECT>/Saved/StonebrookFarm/tools.png
+dink.CalCam 382 794 2304 330 755 0 74
+wait 1.6
+shot <PROJECT>/Saved/StonebrookFarm/yard.png
+dink.CalCam off
+dink.CalAnchor 851 -1772
+dink.CalCam 463 209 71 322 288 39 56
+wait 2.5
+dink.SceneAudit <PROJECT>/Saved/StonebrookFarm/bands.jsonl
+shot <PROJECT>/Saved/StonebrookFarm/bands.png
+dink.CalCam 294 85 183 396 308 37 63
+wait 1.9
+shot <PROJECT>/Saved/StonebrookFarm/field.png
+dink.CalCam 634 513 94 391 309 36 64
+wait 1.9
+shot <PROJECT>/Saved/StonebrookFarm/east.png
+dink.CalCam 1131 -539 234 381 287 36 64
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/out.png
+dink.CalCam -1045 673 134 -957 740 42 63
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/basin.png
+dink.CalCam -1070 788 55 -956 746 26 54
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/straps.png
+dink.CalCam 589 540 119 449 635 46 66
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/wheel.png
+dink.CalCam 537 680 182 444 632 53 62
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/tray.png
+dink.CalCam off
+dink.CalAnchor 851 -1772
+dink.CalCam 420 964 127 366 919 43 59
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/round.png
+dink.CalCam 284 832 98 385 916 58 52
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/bit.png
+dink.CalCam 356 425 93 226 489 58 58
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/split.png
+dink.CalCam 373 1723 108 400 1638 1 56
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/felling.png
+dink.CalCam 1042 1510 71 976 1456 1 45
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/tongs.png
+dink.CalCam 1031 1260 67 977 1272 1 46
+wait 2
+shot <PROJECT>/Saved/StonebrookFarm/hatchet.png
+dink.CalCam off
+dink.Goto 440 466 315
+dink.CameraDistance 370
+dink.View -90 -35
+wait 3.0
+dink.Player
+shot <PROJECT>/Saved/StonebrookFarm/approach.png
+dink.Goto 439 300 330
+wait 1.5
+dink.Goto 440 300 330
+wait 2.0
+dink.CalAnchor 851 -1772
+dink.CalCam 997 1474 107 977 1457 1 50
+wait 2
+dink.SceneAudit <PROJECT>/Saved/StonebrookFarm/revisit.jsonl
+shot <PROJECT>/Saved/StonebrookFarm/hinge.png
+dink.CalCam off
+quit

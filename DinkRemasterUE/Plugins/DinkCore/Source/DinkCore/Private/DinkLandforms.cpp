@@ -2,6 +2,7 @@
 
 #include "DinkLandforms.h"
 #include "DinkCollision.h"
+#include "DinkChasm.h"
 #include "DinkEnvironmentSubsystem.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
@@ -25,6 +26,8 @@
 #include "IImageWrapperModule.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/Texture.h"
 #include "CoreGlobals.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -230,7 +233,14 @@ bool DinkLandforms::GroundAt(const UWorld* World, const FVector2D& WorldXY, floa
 {
 	const UDinkLandformsSubsystem* Landforms = World ? World->GetSubsystem<UDinkLandformsSubsystem>() : nullptr;
 	if (!Landforms || !Landforms->IsActive() || !Landforms->HasDataAt(WorldXY)) return false;
-	auto H = [&](const FVector2D& P) { const float Z = Landforms->HeightCmAt(P); return bBelowZero ? Z : FMath::Max(Z, 0.f); };
+	const UDinkEnvironmentSubsystem* Env = bBelowZero ? World->GetSubsystem<UDinkEnvironmentSubsystem>() : nullptr;
+	auto H = [&](const FVector2D& P)
+	{
+		float DeckZ;
+		if (Env && Env->DeckHeight(P, DeckZ)) return DeckZ;
+		const float Z = Landforms->HeightCmAt(P);
+		return bBelowZero ? Z : FMath::Max(Z, 0.f);
+	};
 	OutCm = H(WorldXY);
 	constexpr double D = 10.0;
 	const float DX = H(WorldXY + FVector2D(D, 0.0)) - H(WorldXY - FVector2D(D, 0.0));
@@ -242,6 +252,12 @@ bool DinkLandforms::GroundAt(const UWorld* World, const FVector2D& WorldXY, floa
 float DinkLandforms::HeightCm(const UWorld* World, const FVector2D& WorldXY, bool bBelowZero)
 {
 	const UDinkLandformsSubsystem* Landforms = World ? World->GetSubsystem<UDinkLandformsSubsystem>() : nullptr;
+	if (World && bBelowZero)
+	{
+		const UDinkEnvironmentSubsystem* Env = World->GetSubsystem<UDinkEnvironmentSubsystem>();
+		float DeckZ;
+		if (Env && Env->DeckHeight(WorldXY, DeckZ)) return DeckZ;
+	}
 	const float H = Landforms ? Landforms->HeightCmAt(WorldXY) : 0.f;
 	return bBelowZero ? H : FMath::Max(H, 0.f);
 }
@@ -475,6 +491,10 @@ void UDinkLandformsSubsystem::LoadData()
 			UE_LOG(LogDink, Display, TEXT("DINK LANDFORMS: %d openings in the ground (%d rows on screens without landforms skipped)"), Data.NumHoles(), SkippedRows);
 		}
 	}
+	if (FApp::CanEverRender() && DinkChasm::Load(Data))
+	{
+		ChasmMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Dink/Materials/Environment/M_Env_Chasm.M_Env_Chasm"));
+	}
 	SurfaceIndex.Build(Data);
 	bLoaded = true;
 	bActive = true;
@@ -568,12 +588,40 @@ void UDinkLandformsSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	}
 }
 
+// A hardbox anchor can be metres from the placement origin. A hedge
+// can also have several visual pieces on opposite sides of a rise.
+// The root actor already follows the terrain at the placement origin.
+float UDinkLandformsSubsystem::SeatShrub(UStaticMeshComponent& Piece) const
+{
+	const FVector2D At(Piece.Bounds.Origin);
+	if (!HasDataAt(At)) return 0.f;
+	const float Extra = FMath::Max(0.f, HeightCmAt(At)) - ActorLift.FindRef(Piece.GetOwner());
+	if (FMath::Abs(Extra) < .05f) return 0.f;
+	Piece.AddWorldOffset(FVector(0., 0., Extra), false, nullptr, ETeleportType::TeleportPhysics);
+	return Extra;
+}
+
+void UDinkLandformsSubsystem::RegisterShrub(UStaticMeshComponent& Piece)
+{
+	if (ShrubOffsets.Contains(&Piece) || Piece.GetCollisionEnabled() != ECollisionEnabled::NoCollision) return;
+	ShrubOffsets.Add(&Piece, bSnapped && bActive ? SeatShrub(Piece) : 0.f);
+}
+
 void UDinkLandformsSubsystem::SnapPlacedActors(bool bOn)
 {
 	UWorld* World = GetWorld();
 	if (!World) return;
 	if (!bOn)
 	{
+		for (auto It = ShrubOffsets.CreateIterator(); It; ++It)
+		{
+			if (UStaticMeshComponent* Piece = It.Key().Get())
+			{
+				Piece->AddWorldOffset(FVector(0., 0., -It.Value()), false, nullptr, ETeleportType::TeleportPhysics);
+				It.Value() = 0.f;
+			}
+			else It.RemoveCurrent();
+		}
 		for (const TPair<TWeakObjectPtr<AActor>, float>& Pair : ActorLift)
 		{
 			AActor* A = Pair.Key.Get();
@@ -624,6 +672,11 @@ void UDinkLandformsSubsystem::SnapPlacedActors(bool bOn)
 	for (TActorIterator<ADinkPlaceholderActor> It(World); It; ++It)
 	{
 		if (Data.Screens.Contains(It->ScreenNumber)) Lift(*It);
+	}
+	for (auto It = ShrubOffsets.CreateIterator(); It; ++It)
+	{
+		if (UStaticMeshComponent* Piece = It.Key().Get()) It.Value() = SeatShrub(*Piece);
+		else It.RemoveCurrent();
 	}
 	// background decoration drawn as instances of the screen's greybox actor
 	for (TActorIterator<ADinkGreyboxScreen> It(World); It; ++It)
@@ -851,12 +904,82 @@ namespace
 	}
 }
 
+static bool HasRegionalSurface(int32 Screen)
+{
+	// The shared edge texels on 277 continue the northern bank of 276.
+	return Screen == 184 || Screen == 252 || Screen == 275 || Screen == 276 || Screen == 277;
+}
+
+// The four-layer terrain masks on these screens share one channel
+// between two separate patches. On 184 the path ends before rocky
+// grass starts. Elsewhere sandstone and granite are separate. Split the
+// triangles in the empty part of that channel, between the two patches.
+void DinkLandforms::SplitBank(int32 Screen, const TArray<FVector2D>& UVs, TArray<int32>& Ground, TArray<int32>& Bank)
+{
+	Bank.Reset();
+	if (!HasRegionalSurface(Screen)) return;
+	int32 Write = 0;
+	for (int32 I = 0; I < Ground.Num(); I += 3)
+	{
+		const FVector2D Centre = (UVs[Ground[I]] + UVs[Ground[I+1]] + UVs[Ground[I+2]]) / 3.;
+		const bool bBank = Screen == 252 ? Centre.X < 160./600. :
+			Centre.Y < (Screen == 275 ? .2 : Screen == 184 ? .4 : .6);
+		if (bBank) Bank.Append(&Ground[I], 3);
+		else for (int32 J = 0; J < 3; ++J) Ground[Write++] = Ground[I+J];
+	}
+	Ground.SetNum(Write, EAllowShrinking::No);
+}
+
+namespace
+{
+	UMaterialInterface* BankMaterial(int32 Screen, UMaterialInterface* Ground, UProceduralMeshComponent* Mesh)
+	{
+		if (!Ground || !Ground->GetMaterial() || Ground->GetMaterial()->GetName() != TEXT("M_Env_Terrain")) return nullptr;
+		const bool bPath = Screen == 184;
+		const TCHAR* SharedTexture = bPath ? TEXT("T_Env_RockyGrass_BC") : TEXT("T_Env_GraniteScree_BC");
+		// Look up the channel by its texture, since layers can be reordered by the exporter.
+		FString Slot;
+		for (const TCHAR* Label : {TEXT("A"), TEXT("B"), TEXT("C"), TEXT("D")})
+		{
+			UTexture* Colour = nullptr;
+			if (Ground->GetTextureParameterValue(FHashedMaterialParameterInfo(FName(*(FString(TEXT("BC")) + Label))), Colour)
+				&& Colour && Colour->GetName() == SharedTexture)
+			{
+				Slot = Label;
+				break;
+			}
+		}
+		if (Slot.IsEmpty()) return nullptr;
+		auto* Layer = LoadObject<UMaterialInterface>(nullptr, bPath
+			? TEXT("/Game/Dink/Materials/Environment/MI_Env_Terrain_EarthPath.MI_Env_Terrain_EarthPath")
+			: TEXT("/Game/Dink/Materials/Environment/MI_Env_Terrain_CliffRock.MI_Env_Terrain_CliffRock"));
+		if (!Layer) return nullptr;
+		UMaterialInstanceDynamic* Bank = UMaterialInstanceDynamic::Create(Ground->GetMaterial(), Mesh);
+		Bank->CopyMaterialUniformParameters(Ground);
+		for (const TCHAR* Base : {TEXT("BC"), TEXT("N"), TEXT("ORM"), TEXT("H"), TEXT("Macro")})
+		{
+			UTexture* Texture = nullptr;
+			if (!Layer->GetTextureParameterValue(FHashedMaterialParameterInfo(FName(*(FString(Base) + TEXT("A")))), Texture) || !Texture) return nullptr;
+			Bank->SetTextureParameterValue(FName(*(FString(Base) + Slot)), Texture);
+		}
+		float Size = 0.f;
+		if (!Layer->GetScalarParameterValue(FHashedMaterialParameterInfo(FName(TEXT("TileACm"))), Size) || Size <= 0.f) return nullptr;
+		Bank->SetScalarParameterValue(FName(*(FString(TEXT("Tile")) + Slot + TEXT("Cm"))), Size);
+		// Both replacement materials are opaque and have no grass backlight.
+		Bank->SetScalarParameterValue(FName(*(FString(TEXT("Backlight")) + Slot)), 0.f);
+		return Bank;
+	}
+}
+
 bool UDinkLandformsSubsystem::BuildScreen(int32 Screen, bool bNear)
 {
 	const FDinkLandformsScreen* S = Data.Screens.Find(Screen);
 	ADinkGreyboxScreen* Greybox = FindGreybox(Screen);
 	UWorld* World = GetWorld();
 	if (!S || !Greybox || !World || !Greybox->Visual || Skipped.Contains(Screen)) return false;
+	// The cliff edge uses all fine samples at either viewing distance.
+	const bool bChasm = ChasmMaterial && !S->Chasm.IsEmpty();
+	bNear |= bChasm;
 	FBuilt* Existing = Built.Find(Screen);
 	const int32 Step = bNear ? NearStepPx : FarStepPx;
 	if (Existing && Existing->Mesh.IsValid() && Existing->Step <= Step) return true;
@@ -935,13 +1058,32 @@ bool UDinkLandformsSubsystem::BuildScreen(int32 Screen, bool bNear)
 	TArray<FProcMeshTangent> Tangents;
 	TArray<int32> Triangles;
 	DinkLandforms::BuildSurface(Data, *S, bNear, Vertices, UVs, Normals, Tangents, Triangles);
+	TArray<int32> Cliff;
+	TArray<FLinearColor> Colours;
+	if (bChasm && !Water) DinkChasm::Split(Pivot, S->Chasm, Vertices, Triangles, Cliff, Colours);
+	TArray<int32> Bank;
+	UMaterialInterface* RegionalSurface = nullptr;
+	if (!bChasm && HasRegionalSurface(Screen))
+	{
+		RegionalSurface = BankMaterial(Screen, Ground, Mesh);
+		if (RegionalSurface) DinkLandforms::SplitBank(Screen, UVs, Triangles, Bank);
+		else UE_LOG(LogDink, Warning, TEXT("DINK LANDFORMS: no separate terrain surface on %d"), Screen);
+	}
 	Mesh->ClearAllMeshSections();
 	Mesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, TArray<FLinearColor>(), Tangents, /*bCreateCollision*/ false);
 	Mesh->SetMaterial(0, Ground);
+	if (!Cliff.IsEmpty()) DinkChasm::AddFaces(*Mesh, S->Chasm, Vertices, Cliff, Colours, ChasmMaterial);
 	if (Water)
 	{
 		DinkLandforms::CreateWaterSection(*Mesh, 1, S->Corners, Pivot, WaterSurfaceCm);
 		Mesh->SetMaterial(1, Water);
+	}
+	if (!Bank.IsEmpty())
+	{
+		const int32 Section = Mesh->GetNumSections();
+		Mesh->CreateMeshSection_LinearColor(Section, Vertices, Bank, Normals, UVs, TArray<FLinearColor>(), Tangents, false);
+		Mesh->SetMaterial(Section, RegionalSurface);
+		UE_LOG(LogDink, Log, TEXT("DINK LANDFORMS: %s %d, %d triangles at %d px"), Screen == 184 ? TEXT("woodland path") : TEXT("sandstone bank"), Screen, Bank.Num()/3, Step);
 	}
 	Visual->SetVisibility(false);
 	FBuilt& Record = Built.FindOrAdd(Screen);
@@ -1082,7 +1224,16 @@ void UDinkLandformsSubsystem::SyncGroundMaterials()
 		const ADinkGreyboxScreen* G = Pair.Value.Greybox.Get();
 		if (!Mesh || !G || !G->Visual) continue;
 		UMaterialInterface* Ground = G->Visual->GetMaterial(FMath::Max(0, G->Visual->GetMaterialIndex(TEXT("Ground"))));
-		if (Ground && Mesh->GetMaterial(0) != Ground) Mesh->SetMaterial(0, Ground);
+		if (Ground && Mesh->GetMaterial(0) != Ground)
+		{
+			Mesh->SetMaterial(0, Ground);
+			if (HasRegionalSurface(Pair.Key) && Mesh->GetNumSections() > 1)
+			{
+				const int32 Slot = Mesh->GetNumSections()-1;
+				if (Mesh->GetMaterial(Slot) && Mesh->GetMaterial(Slot)->GetMaterial() == Ground->GetMaterial())
+					if (UMaterialInterface* Bank = BankMaterial(Pair.Key, Ground, Mesh)) Mesh->SetMaterial(Slot, Bank);
+			}
+		}
 	}
 }
 
@@ -1159,7 +1310,7 @@ static FAutoConsoleCommandWithWorldAndArgs GDinkLandformsAuditCommand(
 			if (const APawn* Pawn = PC->GetPawn())
 			{
 				const FVector P = Pawn->GetActorLocation();
-				UE_LOG(LogDink, Display, TEXT("DINK LANDFORMS AUDIT: player at (%.0f, %.0f, %.1f), ground %.1f cm"), P.X, P.Y, P.Z, L->HeightCmAt(FVector2D(P)));
+				UE_LOG(LogDink, Display, TEXT("DINK LANDFORMS AUDIT: player at (%.0f, %.0f, %.1f), ground %.1f cm, player surface %.1f cm"), P.X, P.Y, P.Z, L->HeightCmAt(FVector2D(P)), DinkLandforms::HeightCm(World, FVector2D(P)));
 			}
 		}
 	}));

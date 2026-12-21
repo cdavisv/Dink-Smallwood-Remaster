@@ -3,7 +3,7 @@ have: eleven fracture sheets, sixty hairlines and bubble clouds on a 4 m tile, i
 ice. In master's layer material that read as a white net (the 4 m tile repeating), the cracks pushed spikes through the
 bank (H is the height blend there), and nothing was glossy. This set is for the material as it is:
 
-  * a 12 m tile with three long thin cracks, a few hairlines and faint cloudy ice: clear blue lake ice first;
+  * a 30 m tile with fractures of several lengths, clustered bubbles and wind-blown frost;
   * H is flat and at the bottom, so every neighbouring layer (snow, bank earth, rock) lies OVER the ice edge with its
     own relief and the ice never spikes into the bank;
   * the ORM's blue channel (metallic, 0 in every other set) is 1: `Scripts/import_environment_materials.py` reads it as
@@ -49,28 +49,28 @@ def _cracks(seed, count, length, width, wander, branch=0.0, fade=0.0):
 
 @recipe
 def Ice():
-    T = 12.0
-    major = _cracks(481, 3, 0.9, 2.4, 0.012, branch=0.006, fade=0.3)
-    minor = _cracks(482, 8, 0.1, 1.0, 0.05, fade=0.5)
-    line = np.clip(gblur(major, 0.6) * 1.25, 0, 1)                     # the crack itself, about 1 cm
-    halo = np.clip(gblur(major, 6) * 5.0, 0, 1)                        # the milky plane that hangs under it
+    T = 30.0
+    major = _cracks(501, 7, 0.47, 1.6, 0.021, branch=0.018, fade=0.36)
+    minor = _cracks(502, 28, 0.072, 0.68, 0.045, fade=0.65)
+    line = np.clip(gblur(major, 0.48) * 1.2, 0, 1)                     # the crack itself, about 2 cm
+    halo = np.clip(gblur(major, 3.6) * 4.5, 0, 1)                        # the milky plane that hangs under it
     hair = np.clip(gblur(minor, 0.5) * 1.1, 0, 1)
-    milk = cover(fbm(485, 0.6, 0.04, 2.0), 0.3, 2.2)                   # cloudy, air-rich ice: broad and soft
+    milk = cover(fbm(485, 0.42, 0.018, 1.67), 0.36, 1.85)                   # cloudy, air-rich ice: broad and soft
     r = np.random.default_rng(483)
     bub = np.zeros((N, N), np.float32)
-    bub[r.uniform(size=(N, N)) > 0.9992] = 1.0
-    bub = np.clip(gblur(bub * cover(fbm(484, 0.25, 0.05, 1.4), 0.12, 0.4), 0.9) * 7.0, 0, 1)
+    bub[r.uniform(size=(N, N)) > 0.9976] = 1.0
+    bub = np.clip(gblur(bub * cover(fbm(484, 0.09, 0.015, 1.4), 0.12, 0.4), 0.9) * 7.0, 0, 1)
     # only a little longer than wide: the layer material mixes in a quarter-turned lookup of the tile, and long streaks
     # would cross each other there
-    f = fbm(486, 0.3, 0.006, 1.5, aniso=(1.0, 0.6)) + 0.2 * fbm(487, 0.02, 0.003, 1.0)
-    frost = cover(f, 0.007, 1.4) ** 1.4                                # thin wisps of blown snow lying on the sheet
+    f = fbm(486, 0.135, 0.003, 1.45, aniso=(1.0, 0.48)) + 0.23 * fbm(487, 0.012, 0.002, 1.0)
+    frost = cover(f, 0.005, 1.15) ** 1.4                                # thin wisps of blown snow lying on the sheet
     # clear ice over deep water under a blue sky; in the game the snow screens' exposure lifts it (50, 96, 142 came out pale cyan)
-    body = srgb2lin(np.array([36, 74, 122], np.float32) / 255.0)
-    cloudy = srgb2lin(np.array([78, 120, 164], np.float32) / 255.0)
+    body = srgb2lin(np.array([38, 78, 113], np.float32) / 255.0)
+    cloudy = srgb2lin(np.array([93, 135, 160], np.float32) / 255.0)
     white = srgb2lin(np.array([226, 236, 242], np.float32) / 255.0)
-    bc = body * (1 + 0.07 * fbm(488, 1.0, 0.12, 1.8))[..., None]
+    bc = body * (1 + 0.115 * fbm(488, 1.0, 0.12, 1.8))[..., None]
     bc = bc + (cloudy - bc) * (milk * 0.5)[..., None]
-    for m, k in ((halo, 0.24), (hair, 0.4), (bub, 0.3), (line, 0.8)):
+    for m, k in ((halo, 0.24), (hair, 0.4), (bub, 0.3), (line, 0.69)):
         bc = bc + (white - bc) * (m * k)[..., None]
     bc = bc + (white * np.float32(0.97) - bc) * (frost * 0.7)[..., None]
     surf = frost * (0.0012 + 0.0004 * fbm(490, 0.01, 0.002, 0.8)) - line * 0.0003      # the sheet is flat: grain only where snow lies
@@ -79,8 +79,8 @@ def Ice():
     s = {'bc': np.clip(bc, 0, None).astype(np.float32), 'n': n,
          'h': np.zeros((N, N), np.float32), 'ao': np.ones((N, N), np.float32), 'rough': rough, 'used': []}
     info = write_set('Ice', s, T, ['ice'], seed=41,
-                     note='lake ice built here, second look (no CC0 ice scan is in the project): clear blue ice with broad faint clouds of air-rich ice, three long thin cracks with a faint milky plane under each, nine hairlines, sparse bubbles and small wisps of blown snow. H is flat at the bottom so neighbouring layers lie over the ice edge; the normal is flat except for the grain of the snow wisps; ORM blue = 1 marks the glossy sheet for the terrain material',
-                     weaknesses='cracks are drawn random walks, not a scan: no pressure ridges, no refrozen leads; no refraction or depth (the first look\'s parallax depth map is gone with the material it was made for); the 12 m tile gives 5.9 mm per texel, soft in a close-up')
+                     note='Lake ice with branching stress fractures, fine hairlines, clouds of trapped air and windblown frost across a 30 m field. The height channel lets the banks overlap the ice. ORM blue marks the glossy surface.',
+                     weaknesses='The underwater fractures use colour and roughness without true refraction. At distance the smallest hairlines merge into the ice.')
     # ORM blue: the glossy-sheet flag of the terrain material (metallic is not an output of M_Env_Terrain)
     d = os.path.join(TERRAIN, 'Ice')
     orm = np.asarray(Image.open(os.path.join(d, 'T_Terrain_Ice_ORM.png')).convert('RGB')).copy()

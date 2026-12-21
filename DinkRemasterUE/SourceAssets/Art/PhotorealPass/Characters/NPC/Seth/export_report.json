@@ -20,17 +20,17 @@
   [
    "warning",
    "NON_MANIFOLD",
-   "18779 non-manifold edges (18778 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "18778 non-manifold edges (18777 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "17293 non-manifold edges (17292 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "10288 non-manifold edges (10287 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9840 non-manifold edges (9839 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "5394 non-manifold edges (5393 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
@@ -144,11 +144,11 @@
   },
   {
    "mesh": "SK_Seth_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 10
+   "flat_faces_for_cancelled_normals": 6
   },
   {
    "mesh": "SK_Seth_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 12
+   "flat_faces_for_cancelled_normals": 10
   }
  ],
  "lods": [
@@ -161,22 +161,22 @@
   },
   {
    "mesh": "SK_Seth_Photoreal_LOD1",
-   "triangles": 33462,
-   "vertices": 27516,
+   "triangles": 33437,
+   "vertices": 27503,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Seth_Photoreal_LOD2",
-   "triangles": 19872,
-   "vertices": 19808,
+   "triangles": 19845,
+   "vertices": 15772,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Seth_Photoreal_LOD3",
-   "triangles": 11403,
-   "vertices": 11327,
+   "triangles": 11285,
+   "vertices": 8710,
    "max_influences": 4,
    "unweighted": 0
   }

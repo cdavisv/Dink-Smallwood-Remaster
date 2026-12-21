@@ -1,0 +1,83 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Wind 0
+t.MaxFPS 45
+dink.Fact life 999
+dink.Fact lifemax 999
+dink.Fact mayor 0
+dink.ScreenScripts 1
+dink.Goto 34 297 355
+wait 3
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/FurnitureReview/tavern.jsonl
+dink.CalCam -778 -141 153 -1160 -520 67 60
+r.ForceLOD 0
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/tavern_0.png
+r.ForceLOD 1
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/tavern_1.png
+r.ForceLOD 2
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/tavern_2.png
+r.ForceLOD -1
+dink.CalCam off
+wait 0.4
+dink.Goto 34 297 355
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam -858 -118 115 -1160 -382 42 53
+r.ForceLOD 0
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/bench_0.png
+r.ForceLOD 1
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/bench_1.png
+r.ForceLOD 2
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/bench_2.png
+r.ForceLOD -1
+dink.CalCam off
+wait 0.4
+dink.Goto 162 297 289
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam -635 -107 150 -597 -290 50 49
+r.ForceLOD 0
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/seat_0.png
+r.ForceLOD 1
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/seat_1.png
+r.ForceLOD 2
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/seat_2.png
+r.ForceLOD -1
+dink.CalCam off
+wait 0.4
+dink.Goto 196 297 289
+wait 3
+dink.Player
+dink.CalAnchor
+dink.CalCam -285 -684 107 -155 -870 50 48
+r.ForceLOD 0
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/chair_0.png
+r.ForceLOD 1
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/chair_1.png
+r.ForceLOD 2
+wait 1.6
+shot <PROJECT>/Saved/FurnitureReview/chair_2.png
+r.ForceLOD -1
+dink.CalCam off
+wait 0.4
+quit

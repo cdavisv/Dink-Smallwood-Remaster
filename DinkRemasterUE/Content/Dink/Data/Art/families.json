@@ -3,6 +3,85 @@
   "about": "Sprite-family art bindings, read by UDinkArtFamilySubsystem at screen activation and by Scripts/art_coverage.py. Visual only: placements keep their collision, hardness, origin IDs and scripts. Precedence: origin and screen bindings in the other Data/Art manifests win; a sequence row with a `frame` (one picture) wins over a class id row, which wins over a plain sequence row. fit none (the default): real-size meshes standing at the card's ground point, like the player and the dressed screens. Rules: SourceAssets/Art/ART_STANDARD.md. Optional `variants` (further mesh paths): a placement picks the main mesh or a variant by a stable hash of its origin ID. Optional `yaw_offset` (degrees) is added to the chosen yaw. Optional `anchor` (\"card\" default, \"hardbox\", \"hardbox_inner\"; physical mapping 15 Nov 2026, DinkFamilyAnchor.h) stands the mesh on the placement's 1997 hardbox (its centre, or for thin wall modules its face towards the screen's middle) instead of the card's ground point; presentation only. Optional `anchor_front` (0..1) stands the mesh's front edge, not its centre, on the sprite's bottom edge. Optional `span` (\"width\" or \"height\" for edge-on strips): the module is repeated along its X axis and scaled along X only until it fills that dimension of the layout-scaled card (interior wall runs: the kit is 0.025 m per pixel, interiors are laid out at 0.0438); `span` \"stretch\" scales one module along X to the card width (the arch); `span_fill` is the mesh of the further modules and `span_end` (left/right) the end the main mesh keeps. Scripted placements keep their card unless the row has `scripted` true; optional `scripted_scripts` (DinkC script names) dresses only the scripted placements whose script is listed, for scripts read to never change, move or remove their own sprite (they may talk, set hardness or make the sprite inactive, which hides the whole actor).",
   "families": [
     {
+      "family": "439 animals/fish/flop",
+      "frame": 1,
+      "mesh": "/Game/Dink/Photoreal/Creatures/Fish/SM_Trout_Silver_PR.SM_Trout_Silver_PR",
+      "fit": "footprint",
+      "scale": 0.95,
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S734_P09": [
+          0,
+          0,
+          -1.7
+        ],
+        "S760_P02": [
+          0,
+          0,
+          -1.0
+        ]
+      },
+      "note": "Koka background fish. Rest the flank on the sand and keep the scaled picture width."
+    },
+    {
+      "family": "439 animals/fish/flop",
+      "frame": 2,
+      "mesh": "/Game/Dink/Photoreal/Creatures/Fish/SM_Trout_Gold_PR.SM_Trout_Gold_PR",
+      "fit": "footprint",
+      "scale": 0.95,
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S760_P03": [
+          0,
+          0,
+          -2.2
+        ]
+      },
+      "note": "Koka background fish. Rest the flank on the sand and keep the scaled picture width."
+    },
+    {
+      "family": "441 animals/fish/flop",
+      "frame": 1,
+      "mesh": "/Game/Dink/Photoreal/Creatures/Fish/SM_Trout_Gold_PR.SM_Trout_Gold_PR",
+      "fit": "footprint",
+      "scale": 0.95,
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {
+        "S760_P01": [
+          0,
+          0,
+          -1.8
+        ]
+      },
+      "note": "Koka background fish. Rest the flank on the sand and keep the scaled picture width."
+    },
+    {
+      "family": "433 effects/splash/splas-",
+      "mesh": "/Game/Dink/Photoreal/Creatures/Fish/SM_TroutSplash_1_PR.SM_TroutSplash_1_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "note": "Scripted fish landing. Three poses of the same crown, beads and expanding ripples at 75 ms intervals."
+    },
+    {
+      "family": "433 effects/splash/splas-",
+      "frame": 2,
+      "mesh": "/Game/Dink/Photoreal/Creatures/Fish/SM_TroutSplash_2_PR.SM_TroutSplash_2_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "note": "Scripted fish landing. Three poses of the same crown, beads and expanding ripples at 75 ms intervals."
+    },
+    {
+      "family": "433 effects/splash/splas-",
+      "frame": 3,
+      "mesh": "/Game/Dink/Photoreal/Creatures/Fish/SM_TroutSplash_3_PR.SM_TroutSplash_3_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "note": "Scripted fish landing. Three poses of the same crown, beads and expanding ripples at 75 ms intervals."
+    },
+    {
       "family": "barrel",
       "mesh": "/Game/Dink/Props/Stonebrook/PhotorealBarrelV1/SM_Barrel_Oak_01.SM_Barrel_Oak_01",
       "fit": "none",
@@ -41,13 +120,103 @@
       "fit": "none",
       "anchor": "hardbox",
       "yaw_from_sprite": false,
-      "note": "Faceting sweep, 13 Nov 2026: was SM_Boulder_Fieldstone_01 (the old Stonebrook kit boulder, a smooth lump with stepped terraces). 95 lands/rocks/rock- frames 1, 2: the standing grey boulder built for this class. Scripted (pushable, bombable) rocks keep their cards."
+      "scripted_scripts": ["s1-roc"],
+      "actor_meshes": {
+        "S601_P08": "/Game/Dink/Photoreal/Structures/SM_MarshStone_PR.SM_MarshStone_PR",
+        "S536_P34": "/Game/Dink/Photoreal/Structures/SM_MarshStone_PR.SM_MarshStone_PR",
+        "S536_P70": "/Game/Dink/Photoreal/Structures/SM_MarshStone_PR.SM_MarshStone_PR"
+      },
+      "offset_cm": {
+        "S601_P08": [0, 0, -92],
+        "S536_P34": [-8, -36, -104],
+        "S536_P70": [0, 0, -82, 0.82]
+      },
+      "note": "The loose marsh stone follows s1-roc. Its two resting positions straddle the hidden heart barrel."
+    },
+    {
+      "family": "ground_crack",
+      "mesh": "/Game/Dink/Photoreal/Structures/SM_SplitFloor_PR.SM_SplitFloor_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "placements_only": true,
+      "instance_meshes": {
+        "S154_P03": "/Game/Dink/Photoreal/Structures/SM_FissureDeep_PR.SM_FissureDeep_PR",
+        "S154_P04": "/Game/Dink/Photoreal/Structures/SM_FissureShort_PR.SM_FissureShort_PR",
+        "S154_P06": "/Game/Dink/Photoreal/Structures/SM_FissureShort_PR.SM_FissureShort_PR",
+        "S154_P09": "/Game/Dink/Photoreal/Structures/SM_FissureRift_PR.SM_FissureRift_PR",
+        "S154_P10": "/Game/Dink/Photoreal/Structures/SM_FissureFork_PR.SM_FissureFork_PR"
+      },
+      "offset_cm": {
+        "S005_P19": [
+          0,
+          -37.5,
+          -8.4
+        ],
+        "S066_P29": [
+          0,
+          -37.5,
+          -8.4
+        ],
+        "S193_P23": [
+          0,
+          -37.5,
+          -8.4
+        ],
+        "S154_P03": [
+          0,
+          -72.2,
+          -25
+        ],
+        "S154_P04": [
+          0,
+          -67.5,
+          -25
+        ],
+        "S154_P06": [
+          0,
+          -67.5,
+          -25
+        ],
+        "S154_P09": [
+          0,
+          -166.5,
+          -25
+        ],
+        "S154_P10": [
+          0,
+          -90,
+          -25
+        ]
+      },
+      "note": "The same picture 89/3 shows splintered boards indoors and exposed shale outside. Keep the original hardboxes and the open pass at S154_P04."
+    },
+    {
+      "family": "ground_hole_dark",
+      "mesh": "/Game/Dink/Photoreal/Structures/SM_Sinkhole_PR.SM_Sinkhole_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "placements_only": true,
+      "yaw_offset": 90,
+      "pitch_deg": {"S180_P01": -16},
+      "scripted_scripts": ["s1-hole", "s1-hole3", "s6-hole", "s6-hole2"],
+      "offset_cm": {
+        "S132_P01": [10, 0, -42],
+        "S180_P01": [16, 0, -101],
+        "S209_P04": [15, 0, -34],
+        "S243_P13": [16, 0, -42],
+        "S277_P02": [15, 108, -42]
+      },
+      "note": "89 frame 9. Inset the skirt below the floor and keep the lip on the scripted actor. The hole under the loose boulder only becomes visible after the boulder rolls. Screen 243 needs vision 1."
     },
     {
       "family": "boulder_large",
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_Large_PR.SM_Boulder_Large_PR",
       "fit": "none",
       "yaw_from_sprite": false,
+      "scripted_scripts": ["s3-rock", "s1-roc"],
+      "offset_cm": {
+        "S277_P03": [-80, -38, -33, 2.8]
+      },
       "note": "Faceting sweep, 13 Nov 2026: was SM_Boulder_Fieldstone_01 (the old Stonebrook kit boulder, a smooth lump with stepped terraces). 95 lands/rocks/rock- frame 10: the large dark boulder built for this class, or the field boulder A.",
       "variants": [
         "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_A_PR.SM_Boulder_Field_A_PR"
@@ -59,7 +228,14 @@
       "fit": "none",
       "anchor": "hardbox",
       "yaw_from_sprite": false,
-      "note": "Faceting sweep, 13 Nov 2026: was SM_Boulder_Fieldstone_01 (the old Stonebrook kit boulder, a smooth lump with stepped terraces). 95 lands/rocks/rock- frames 4, 5: the bedded flat boulder built for this class, or the low field boulder C. Gate 2 batch 1, 13 Nov 2026: field boulder C dropped as a variant (1.2 m against a 2 m picture, half hidden in the grass)."
+      "scripted_scripts": ["s3-rock", "s4-sec1"],
+      "actor_meshes": {
+        "S535_P12": "/Game/Dink/Photoreal/Structures/SM_HeartSlab_PR.SM_HeartSlab_PR"
+      },
+      "offset_cm": {
+        "S535_P12": [0, 0, -61]
+      },
+      "note": "The bedded slab at Windemere breaks when bombed and leaves a gold heart."
     },
     {
       "family": "boulder_red",
@@ -67,7 +243,16 @@
       "fit": "none",
       "anchor": "hardbox",
       "yaw_from_sprite": false,
-      "note": "Faceting sweep, 13 Nov 2026: was SM_Boulder_Fieldstone_01 (the old Stonebrook kit boulder, a smooth lump with stepped terraces). 95 lands/rocks/rock- frame 3: the reddish boulder built for this class (the grey fieldstone had the wrong colour). Its crack is a weak point of the source. Scripted (bombable) red rocks keep their cards."
+      "scripted_scripts": ["s3-rock", "s4-rock"],
+      "actor_meshes": {
+        "S536_P15": "/Game/Dink/Photoreal/Structures/SM_OchreFault_PR.SM_OchreFault_PR",
+        "S536_P02": "/Game/Dink/Photoreal/Structures/SM_OchreBank_PR.SM_OchreBank_PR"
+      },
+      "offset_cm": {
+        "S536_P15": [0, 0, -82],
+        "S536_P02": [-23, 4, -92]
+      },
+      "note": "Windemere’s gate stone and the two cracks disappear together when bombed."
     },
     {
       "family": "boulder_white",
@@ -161,7 +346,15 @@
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_PineForestEdge_V_01.SM_Veg_PineForestEdge_V_01",
       "fit": "none",
       "yaw_from_sprite": true,
-      "note": "Photoreal pass forest edge, vertical strip; faces the sprite view."
+      "offset_cm": {
+        "S253_P03": [0, 1940, 0],
+        "S283_P05": [96, 755, 0],
+        "S334_P01": [-96, 0, 0],
+        "S334_P03": [110, 0, 0],
+        "S366_P01": [-95, 0, 0],
+        "S366_P11": [-188, -126, 0]
+      },
+      "note": "The pines on 253 follow the solid forest north of the machine. The first trees of S283_P05 start at the south edge of the cabin clearing. Centring the whole 15 m strip on the border put a trunk in front of the door on 251."
     },
     {
       "family": "tree_willow",
@@ -169,7 +362,8 @@
       "fit": "none",
       "anchor": "hardbox",
       "yaw_from_sprite": false,
-      "note": "32 lands/trees/tree-. Photoreal pass willow (was a stand-in oak)."
+      "scripted_scripts": ["s1-h1-4"],
+      "note": "32 lands/trees/tree-. Willow including the shared border pair. s1-h1-4 can hide its actor without changing its picture."
     },
     {
       "family": "tree_willow_large",
@@ -177,7 +371,8 @@
       "fit": "none",
       "anchor": "hardbox",
       "yaw_from_sprite": false,
-      "note": "32 lands/trees/tree-. Photoreal pass large willow (was a stand-in oak)."
+      "scripted_scripts": ["s1-ntree", "big"],
+      "note": "32 lands/trees/tree-. Large willow including the AlkTree. s1-ntree spawns falling nuts independently of the trunk. The missing big script belongs only to the parked tree on 149, visible with debug parking disabled."
     },
     {
       "family": "grass_tall",
@@ -286,12 +481,102 @@
     },
     {
       "family": "tree_pine_large",
+      "offset_cm": {
+        "S134_P01": [0, 0, 0],
+        "S134_P02": [0, 0, 0],
+        "S134_P03": [0, 0, 0],
+        "S134_P04": [0, 0, 0],
+        "S134_P05": [0, 0, 0],
+        "S134_P06": [0, 0, 0],
+        "S134_P07": [0, 0, 0],
+        "S134_P08": [0, 0, 0],
+        "S134_P09": [0, 0, 0],
+        "S134_P10": [0, 0, 0],
+        "S134_P11": [0, 0, 0],
+        "S134_P12": [0, 0, 0],
+        "S134_P13": [0, 0, 0],
+        "S134_P14": [0, 0, 0],
+        "S134_P15": [0, 0, 0],
+        "S134_P16": [0, 0, 0],
+        "S134_P17": [0, 0, 0],
+        "S134_P18": [0, 0, 0],
+        "S134_P19": [0, 0, 0],
+        "S134_P20": [0, 0, 0],
+        "S134_P21": [0, 0, 0],
+        "S134_P22": [0, 0, 0],
+        "S134_P23": [0, 0, 0],
+        "S134_P24": [0, 0, 0],
+        "S134_P25": [0, 0, 0],
+        "S134_P26": [0, 0, 0],
+        "S134_P27": [0, 0, 0],
+        "S134_P28": [0, 0, 0],
+        "S134_P29": [0, 0, 0],
+        "S134_P30": [0, 0, 0],
+        "S134_P31": [0, 0, 0],
+        "S134_P32": [0, 0, 0],
+        "S134_P33": [0, 0, 0],
+        "S134_P34": [0, 0, 0],
+        "S134_P35": [0, 0, 0],
+        "S134_P36": [0, 0, 0],
+        "S134_P37": [0, 0, 0],
+        "S134_P38": [0, 0, 0],
+        "S134_P39": [0, 0, 0],
+        "S134_P40": [0, 0, 0],
+        "S134_P41": [0, 0, 0],
+        "S134_P43": [0, 0, 0],
+        "S134_P44": [0, 0, 0]
+      },
+      "actor_meshes": {
+        "S134_P01": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P02": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P03": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P04": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P05": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P06": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P07": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P08": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P09": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P10": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P11": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P12": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P13": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P14": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P15": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P16": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P17": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P18": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P19": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P20": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P21": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P22": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P23": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P24": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P25": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P26": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P27": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P28": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P29": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P30": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P31": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P32": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P33": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P34": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P35": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P36": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P37": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P38": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P39": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P40": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P41": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01",
+        "S134_P43": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_02.SM_Glade_Pine_02",
+        "S134_P44": "/Game/Dink/Photoreal/Vegetation/SM_Glade_Pine_01.SM_Glade_Pine_01"
+      },
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Pine_Large_01.SM_Veg_Pine_Large_01",
       "fit": "none",
       "anchor": "hardbox",
       "yaw_from_sprite": false,
       "scripted_scripts": ["s2-sec2"],
-      "note": "32 lands/trees/tree- frame 1. Photoreal pass pines by origin hash: large and medium, the storm-bent one about 1 in 8 (variants repeat a path to weight it). Scripted pines keep their cards (except `scripted_scripts`: s2-sec2 on S534 only talks and sets hardness): s2-sec1/s2-sec3/s3-sec1 burn the tree from DinkC (die(): sp_seq 20 fire, then sp_pseq 89 frame 10 as the burnt stump), and a family mesh does not follow a script changing the sprite. SM_Veg_Pine_Dry_01 and SM_Veg_Pine_Burnt_01 are imported for that and need a presentation hook on the sprite change.",
+      "note": "32 lands/trees/tree- frame 1. Photoreal pass pines by origin hash: large and medium, the storm-bent one about 1 in 8 (variants repeat a path to weight it). Only the talking s2-sec2 pine uses this static binding. The three fireball secrets use environment.json burnable to follow their fire sequence and the 89/10 entrance picture.",
       "variants": [
         "/Game/Dink/Photoreal/Vegetation/SM_Veg_Pine_Medium_01.SM_Veg_Pine_Medium_01",
         "/Game/Dink/Photoreal/Vegetation/SM_Veg_Pine_Large_01.SM_Veg_Pine_Large_01",
@@ -308,6 +593,7 @@
       "fit": "none",
       "anchor": "hardbox",
       "yaw_from_sprite": false,
+      "scripted_scripts": ["s4-tree"],
       "note": "32 lands/trees/tree-. Photoreal pass oaks; the 15 m wide Oak_02 one in three.",
       "variants": [
         "/Game/Dink/Photoreal/Vegetation/SM_Veg_Oak_Large_01.SM_Veg_Oak_Large_01",
@@ -390,7 +676,10 @@
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_ThornBranch_01.SM_Veg_ThornBranch_01",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Photoreal pass thorn branch."
+      "scripted_scripts": ["thorn"],
+      "actor_meshes": {"S192_P05": "/Game/Dink/Photoreal/Structures/SM_Darklands_Briar_PR.SM_Darklands_Briar_PR"},
+      "offset_cm": {"S192_P05": [36, 0, -11]},
+      "note": "The fork on 192 follows the original damage point. The thorn script changes touch damage and health only."
     },
     {
       "family": "fern",
@@ -418,6 +707,8 @@
     },
     {
       "family": "dungeon_wall_stone",
+      "offset_cm": {"S260_P12": [-70, 0, 0], "S260_P24": [0, -90, 0], "S260_P25": [0, -90, 0], "S260_P26": [0, -90, 0], "S260_P27": [-92.5, -5, 0], "S260_P28": [142.5, -15, 0]},
+      "span_cm": {"S260_P12": 640, "S260_P27": 315, "S260_P28": 320},
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_A.SM_Wall_Dungeon_Straight_A",
       "fit": "none",
       "yaw_from_sprite": true,
@@ -429,6 +720,8 @@
     },
     {
       "family": "dungeon_wall_stone_side",
+      "offset_cm": {"S260_P22": [45, 0, 0], "S260_P23": [45, 82.5, 0]},
+      "span_cm": {"S260_P22": 580, "S260_P23": 585},
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_A.SM_Wall_Dungeon_Straight_A",
       "fit": "none",
       "yaw_from_sprite": true,
@@ -461,11 +754,79 @@
       "fit": "none",
       "yaw_from_sprite": true,
       "span": "height",
-      "note": "Edge-on plaster strip: the straight module yawed 90 degrees along the depth axis.",
+      "span_cm": {
+        "S002_P07": 500.0, "S002_P08": 500.0, "S002_P15": 500.0, "S002_P10": 500.0, "S002_P09": 500.0, "S002_P14": 500.0,
+        "S003_P10": 375.0, "S003_P09": 375.0, "S003_P08": 380.0, "S003_P27": 375.0, "S003_P11": 465.0, "S003_P25": 465.0, "S003_P13": 290.0,
+        "S004_P07": 500.0, "S004_P08": 500.0, "S004_P15": 500.0, "S004_P10": 500.0, "S004_P09": 500.0, "S004_P14": 500.0,
+        "S005_P08": 415.0, "S005_P11": 420.0, "S005_P12": 415.0, "S005_P09": 415.0, "S005_P10": 420.0, "S005_P13": 415.0,
+        "S006_P02": 415.0, "S006_P03": 420.0, "S006_P09": 415.0, "S006_P14": 415.0, "S006_P11": 420.0, "S006_P10": 415.0,
+        "S033_P08": 415.0, "S033_P11": 420.0, "S033_P12": 415.0, "S033_P09": 415.0, "S033_P10": 420.0, "S033_P13": 415.0,
+        "S034_P08": 435.0, "S034_P12": 440.0, "S034_P11": 440.0, "S034_P23": 435.0, "S034_P09": 435.0, "S034_P19": 440.0, "S034_P10": 440.0, "S034_P24": 435.0,
+        "S035_P08": 415.0, "S035_P11": 420.0, "S035_P12": 415.0, "S035_P09": 415.0, "S035_P10": 420.0, "S035_P13": 415.0,
+        "S036_P01": 500.0, "S036_P02": 500.0, "S036_P11": 500.0, "S036_P03": 500.0, "S036_P09": 500.0, "S036_P10": 500.0,
+        "S037_P07": 500.0, "S037_P08": 500.0, "S037_P15": 500.0, "S037_P10": 500.0, "S037_P09": 500.0, "S037_P14": 500.0,
+        "S038_P07": 500.0, "S038_P08": 500.0, "S038_P12": 500.0, "S038_P10": 500.0, "S038_P09": 500.0, "S038_P14": 500.0,
+        "S065_P07": 500.0, "S065_P08": 500.0, "S065_P12": 500.0, "S065_P10": 500.0, "S065_P09": 500.0, "S065_P14": 500.0,
+        "S066_P07": 500.0, "S066_P08": 500.0, "S066_P12": 500.0, "S066_P10": 500.0, "S066_P09": 500.0, "S066_P14": 500.0,
+        "S067_P05": 415.0, "S067_P24": 420.0, "S067_P25": 415.0, "S067_P19": 415.0, "S067_P21": 420.0, "S067_P06": 415.0,
+        "S068_P04": 615.0, "S068_P08": 310.0, "S068_P12": 305.0,
+        "S097_P06": 415.0, "S097_P07": 420.0, "S097_P08": 415.0, "S097_P09": 415.0, "S097_P10": 420.0, "S097_P11": 415.0,
+        "S129_P05": 415.0, "S129_P06": 420.0, "S129_P09": 415.0, "S129_P07": 415.0, "S129_P08": 420.0, "S129_P11": 415.0,
+        "S130_P10": 415.0, "S130_P04": 420.0, "S130_P12": 415.0, "S130_P11": 415.0, "S130_P14": 420.0, "S130_P22": 415.0,
+        "S161_P10": 415.0, "S161_P14": 420.0, "S161_P15": 415.0, "S161_P11": 415.0, "S161_P12": 420.0, "S161_P13": 415.0,
+        "S162_P10": 415.0, "S162_P14": 420.0, "S162_P15": 415.0, "S162_P11": 415.0, "S162_P12": 420.0, "S162_P13": 415.0,
+        "S163_P05": 560.25, "S163_P06": 567.0, "S163_P09": 560.25, "S163_P07": 560.25, "S163_P08": 567.0, "S163_P11": 560.25,
+        "S193_P12": 510.0, "S193_P02": 605.0, "S193_P15": 460.0, "S193_P10": 465.0, "S193_P09": 460.0,
+        "S194_P10": 415.0, "S194_P14": 420.0, "S194_P15": 415.0, "S194_P11": 415.0, "S194_P12": 420.0, "S194_P13": 415.0,
+        "S195_P08": 415.0, "S195_P11": 420.0, "S195_P12": 415.0, "S195_P09": 415.0, "S195_P10": 420.0, "S195_P13": 415.0,
+        "S196_P10": 415.0, "S196_P14": 420.0, "S196_P15": 415.0, "S196_P11": 415.0, "S196_P12": 420.0, "S196_P13": 415.0,
+        "S225_P08": 415.0, "S225_P11": 420.0, "S225_P12": 415.0, "S225_P09": 415.0, "S225_P10": 420.0, "S225_P13": 415.0,
+        "S226_P08": 415.0, "S226_P11": 420.0, "S226_P12": 415.0, "S226_P09": 415.0, "S226_P10": 420.0, "S226_P13": 415.0,
+        "S228_P10": 415.0, "S228_P15": 420.0, "S228_P14": 415.0, "S228_P11": 415.0, "S228_P12": 420.0, "S228_P13": 415.0,
+        "S261_P10": 415.0, "S261_P14": 420.0, "S261_P15": 415.0, "S261_P11": 415.0, "S261_P12": 420.0, "S261_P13": 415.0,
+        "S289_P10": 415.0, "S289_P14": 420.0, "S289_P15": 415.0, "S289_P13": 635.0,
+        "S290_P10": 165.0, "S290_P14": 310.0, "S290_P15": 305.0, "S290_P11": 415.0, "S290_P12": 420.0, "S290_P13": 415.0
+      },
+      "offset_cm": {
+        "S002_P07": [0, -70.0, 0], "S002_P08": [0, -70.0, 0], "S002_P15": [0, -65.0, 0], "S002_P10": [0, -70.0, 0], "S002_P09": [0, -70.0, 0], "S002_P14": [0, -65.0, 0],
+        "S003_P10": [0, 362.5, 0], "S003_P09": [0, 237.5, 0], "S003_P08": [0, 115.0, 0], "S003_P27": [0, 177.5, 0], "S003_P11": [0, -17.5, 0], "S003_P25": [0, 77.5, 0], "S003_P13": [0, -155.0, 0],
+        "S004_P07": [0, -70.0, 0], "S004_P08": [0, -70.0, 0], "S004_P15": [0, -65.0, 0], "S004_P10": [0, -70.0, 0], "S004_P09": [0, -70.0, 0], "S004_P14": [0, -65.0, 0],
+        "S005_P08": [0, -112.5, 0], "S005_P11": [0, -195.0, 0], "S005_P12": [0, 72.5, 0], "S005_P09": [0, -112.5, 0], "S005_P10": [0, -195.0, 0], "S005_P13": [0, 77.5, 0],
+        "S006_P02": [0, -112.5, 0], "S006_P03": [0, -195.0, 0], "S006_P09": [0, 67.5, 0], "S006_P14": [0, -62.5, 0], "S006_P11": [0, 295.0, 0], "S006_P10": [0, 212.5, 0],
+        "S033_P08": [0, -112.5, 0], "S033_P11": [0, -195.0, 0], "S033_P12": [0, 72.5, 0], "S033_P09": [0, -112.5, 0], "S033_P10": [0, -195.0, 0], "S033_P13": [0, 77.5, 0],
+        "S034_P08": [0, -102.5, 0], "S034_P12": [0, -165.0, 0], "S034_P11": [0, -225.0, 0], "S034_P23": [0, 77.5, 0], "S034_P09": [0, -102.5, 0], "S034_P19": [0, -165.0, 0], "S034_P10": [0, -225.0, 0], "S034_P24": [0, 97.5, 0],
+        "S035_P08": [0, -112.5, 0], "S035_P11": [0, -195.0, 0], "S035_P12": [0, 72.5, 0], "S035_P09": [0, -112.5, 0], "S035_P10": [0, -195.0, 0], "S035_P13": [0, 77.5, 0],
+        "S036_P01": [0, -70.0, 0], "S036_P02": [0, -70.0, 0], "S036_P11": [0, 120.0, 0], "S036_P03": [0, -70.0, 0], "S036_P09": [0, -70.0, 0], "S036_P10": [0, 120.0, 0],
+        "S037_P07": [0, -70.0, 0], "S037_P08": [0, -70.0, 0], "S037_P15": [0, -65.0, 0], "S037_P10": [0, -70.0, 0], "S037_P09": [0, -70.0, 0], "S037_P14": [0, -65.0, 0],
+        "S038_P07": [0, -70.0, 0], "S038_P08": [0, -70.0, 0], "S038_P12": [0, 40.0, 0], "S038_P10": [0, -70.0, 0], "S038_P09": [0, -70.0, 0], "S038_P14": [0, -65.0, 0],
+        "S065_P07": [0, -70.0, 0], "S065_P08": [0, -70.0, 0], "S065_P12": [0, 40.0, 0], "S065_P10": [0, -70.0, 0], "S065_P09": [0, -70.0, 0], "S065_P14": [0, -65.0, 0],
+        "S066_P07": [0, -70.0, 0], "S066_P08": [0, -70.0, 0], "S066_P12": [0, 40.0, 0], "S066_P10": [0, -70.0, 0], "S066_P09": [0, -70.0, 0], "S066_P14": [0, -65.0, 0],
+        "S067_P05": [0, -112.5, 0], "S067_P24": [0, -195.0, 0], "S067_P25": [0, 42.5, 0], "S067_P19": [0, -112.5, 0], "S067_P21": [0, -20.0, 0], "S067_P06": [0, 97.5, 0],
+        "S068_P04": [0, -12.5, 0], "S068_P08": [0, 75.0, 0], "S068_P12": [0, 137.5, 0],
+        "S097_P06": [0, -112.5, 0], "S097_P07": [0, -195.0, 0], "S097_P08": [0, 107.5, 0], "S097_P09": [0, -112.5, 0], "S097_P10": [0, -195.0, 0], "S097_P11": [0, 97.5, 0],
+        "S129_P05": [0, -112.5, 0], "S129_P06": [0, -195.0, 0], "S129_P09": [0, 112.5, 0], "S129_P07": [0, -112.5, 0], "S129_P08": [0, -195.0, 0], "S129_P11": [0, 112.5, 0],
+        "S130_P10": [0, -112.5, 0], "S130_P04": [0, -195.0, 0], "S130_P12": [0, 62.5, 0], "S130_P11": [0, -112.5, 0], "S130_P14": [0, -195.0, 0], "S130_P22": [0, 52.5, 0],
+        "S161_P10": [0, -112.5, 0], "S161_P14": [0, -195.0, 0], "S161_P15": [0, 132.5, 0], "S161_P11": [0, -112.5, 0], "S161_P12": [0, -195.0, 0], "S161_P13": [0, 102.5, 0],
+        "S162_P10": [0, -112.5, 0], "S162_P14": [0, -195.0, 0], "S162_P15": [0, 132.5, 0], "S162_P11": [0, -112.5, 0], "S162_P12": [0, -195.0, 0], "S162_P13": [0, 102.5, 0],
+        "S163_P05": [0, -151.875, 0], "S163_P06": [0, -263.25, 0], "S163_P09": [0, 151.875, 0], "S163_P07": [0, -151.875, 0], "S163_P08": [0, -263.25, 0], "S163_P11": [0, 151.875, 0],
+        "S193_P12": [0, 35.0, 0], "S193_P02": [0, 52.5, 0], "S193_P15": [0, -90.0, 0], "S193_P10": [0, 227.5, 0], "S193_P09": [0, 190.0, 0],
+        "S194_P10": [0, -112.5, 0], "S194_P14": [0, -195.0, 0], "S194_P15": [0, 132.5, 0], "S194_P11": [0, -112.5, 0], "S194_P12": [0, -195.0, 0], "S194_P13": [0, 117.5, 0],
+        "S195_P08": [0, -112.5, 0], "S195_P11": [0, -195.0, 0], "S195_P12": [0, 72.5, 0], "S195_P09": [0, -112.5, 0], "S195_P10": [0, -195.0, 0], "S195_P13": [0, 77.5, 0],
+        "S196_P10": [0, -112.5, 0], "S196_P14": [0, -195.0, 0], "S196_P15": [0, 132.5, 0], "S196_P11": [0, -112.5, 0], "S196_P12": [0, -195.0, 0], "S196_P13": [0, 102.5, 0],
+        "S225_P08": [0, -112.5, 0], "S225_P11": [0, -195.0, 0], "S225_P12": [0, 72.5, 0], "S225_P09": [0, -112.5, 0], "S225_P10": [0, -195.0, 0], "S225_P13": [0, 77.5, 0],
+        "S226_P08": [0, -112.5, 0], "S226_P11": [0, -195.0, 0], "S226_P12": [0, 72.5, 0], "S226_P09": [0, -112.5, 0], "S226_P10": [0, -195.0, 0], "S226_P13": [0, 77.5, 0],
+        "S228_P10": [0, -112.5, 0], "S228_P15": [0, -190.0, 0], "S228_P14": [0, 187.5, 0], "S228_P11": [0, -112.5, 0], "S228_P12": [0, -195.0, 0], "S228_P13": [0, 102.5, 0],
+        "S261_P10": [0, -112.5, 0], "S261_P14": [0, -195.0, 0], "S261_P15": [0, 132.5, 0], "S261_P11": [0, -112.5, 0], "S261_P12": [0, -195.0, 0], "S261_P13": [0, 102.5, 0],
+        "S289_P10": [0, -112.5, 0], "S289_P14": [0, -195.0, 0], "S289_P15": [0, 132.5, 0], "S289_P13": [0, -7.5, 0],
+        "S290_P10": [0, -237.5, 0], "S290_P14": [0, -30.0, 0], "S290_P15": [0, 187.5, 0], "S290_P11": [0, -112.5, 0], "S290_P12": [0, -195.0, 0], "S290_P13": [0, 147.5, 0]
+      },
+      "note": "Butt the side runs between wall axes, leaving both west exits clear. Split the span evenly between successive sprite centres to avoid overlapping plaster faces.",
       "yaw_offset": 90
     },
     {
       "family": "int_wall_plaster_corner_l",
+      "span_cm": {"S289_P12": 1090, "S290_P09": 1000},
+      "offset_cm": {"S289_P12": [340, 20, 0], "S290_P09": [-250, 0, 0]},
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Plaster_CornerPost_L.SM_Wall_Plaster_CornerPost_L",
       "fit": "none",
       "yaw_from_sprite": true,
@@ -536,6 +897,7 @@
     },
     {
       "family": "80 inside/stnwalls/stonw- curve NW",
+      "offset_cm": {"S260_P11": [-25, 105, 0]},
       "frame": 8,
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve.SM_Wall_Dungeon_Curve",
       "fit": "none",
@@ -546,6 +908,7 @@
     },
     {
       "family": "80 inside/stnwalls/stonw- curve SW",
+      "offset_cm": {"S260_P21": [-25, 20, 0]},
       "frame": 10,
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve.SM_Wall_Dungeon_Curve",
       "fit": "none",
@@ -565,6 +928,7 @@
     },
     {
       "family": "31 inside/innwalls/walls/inn- door jamb right",
+      "offset_cm": {"S289_P17": [0, -75, 0]},
       "frame": 36,
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Plaster_DoorJamb_R.SM_Wall_Plaster_DoorJamb_R",
       "fit": "none",
@@ -913,6 +1277,10 @@
       "fit": "none",
       "anchor": "hardbox",
       "yaw_from_sprite": false,
+      "offset_cm": {
+        "S539_P06": [85, -52, 0],
+        "S539_P07": [168, -103, 0]
+      },
       "note": "Photoreal pass props kit (Props/manifest.json, 12 Nov 2026). Unscripted placements only: scripted ones (pickups, chests, things a script moves or kills) keep their card."
     },
     {
@@ -929,6 +1297,9 @@
       "mesh": "/Game/Dink/Photoreal/Props/SM_Bench_Oak_PR.SM_Bench_Oak_PR",
       "fit": "none",
       "yaw_from_sprite": true,
+      "offset_cm": {
+        "S034_P29": [0, 18, 0]
+      },
       "note": "Photoreal pass props kit (Props/manifest.json, 12 Nov 2026). Unscripted placements only: scripted ones (pickups, chests, things a script moves or kills) keep their card."
     },
     {
@@ -1157,6 +1528,126 @@
       "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). hand_tool_small, frame 14: the tongs lying on the floor."
     },
     {
+      "family": "25 effects/arrow/arrow- north",
+      "frame": 8,
+      "mesh": "/Game/Dink/Photoreal/Hero/Weapons/SM_Hero_Arrow_PR.SM_Hero_Arrow_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "yaw_offset": -90,
+      "placements_only": true,
+      "offset_cm": {
+        "S097_P25": [185, -32.5, 99.55],
+        "S097_P26": [136, -42.5, 99.55],
+        "S097_P27": [77, -52.5, 99.55],
+        "S097_P28": [13, -32.5, 99.55]
+      },
+      "pitch_deg": {"S097_P25": -0.88, "S097_P26": -0.88, "S097_P27": -0.88, "S097_P28": -0.88}
+    },
+    {
+      "family": "25 effects/arrow/arrow- south",
+      "frame": 2,
+      "mesh": "/Game/Dink/Photoreal/Hero/Weapons/SM_Hero_Arrow_PR.SM_Hero_Arrow_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "yaw_offset": 90,
+      "placements_only": true,
+      "offset_cm": {
+        "S097_P29": [158, -47.5, 99.55],
+        "S097_P30": [104, -52.5, 99.55],
+        "S097_P31": [40, -52.5, 99.55]
+      },
+      "pitch_deg": {"S097_P29": -0.88, "S097_P30": -0.88, "S097_P31": -0.88}
+    },
+    {
+      "family": "25 effects/arrow/arrow- southeast",
+      "frame": 3,
+      "mesh": "/Game/Dink/Photoreal/Hero/Weapons/SM_Hero_Arrow_PR.SM_Hero_Arrow_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "yaw_offset": 30,
+      "placements_only": true,
+      "offset_cm": {
+        "S097_P32": [-32, -105, 99.55],
+        "S097_P33": [-119, -47.5, 99.55],
+        "S097_P34": [-116, -74, 99.55],
+        "S663_P22": [0, 0, -6]
+      },
+      "pitch_deg": {"S097_P32": -0.88, "S097_P33": -0.88, "S097_P34": -0.88, "S663_P22": -54},
+      "note": "Use the bow mesh for the counter display in Kernsin and spent arrows on the range in Windemere. At -0.88 degrees the steel and feather edges both sit 1.15 cm above the tilted bounding box. The counter is 100.7 cm tall. Projectiles remain independent."
+    },
+    {
+      "family": "25 effects/arrow/arrow- west",
+      "frame": 4,
+      "mesh": "/Game/Dink/Photoreal/Hero/Weapons/SM_Hero_Arrow_PR.SM_Hero_Arrow_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "yaw_offset": 180,
+      "placements_only": true,
+      "offset_cm": {
+        "S663_P21": [0, 0, -6]
+      },
+      "pitch_deg": {"S663_P21": -66}
+    },
+    {
+      "family": "25 effects/arrow/arrow- northeast",
+      "frame": 5,
+      "mesh": "/Game/Dink/Photoreal/Hero/Weapons/SM_Hero_Arrow_PR.SM_Hero_Arrow_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "yaw_offset": -30,
+      "placements_only": true,
+      "offset_cm": {
+        "S663_P20": [0, 0, -6],
+        "S663_P23": [0, 0, -6]
+      },
+      "pitch_deg": {"S663_P20": -48, "S663_P23": -59}
+    },
+    {
+      "family": "421 items/food/food- AlkTree nuts",
+      "frame": 23,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Acorn_Hanging_PR.SM_Acorn_Hanging_PR",
+      "fit": "none",
+      "scale": 1.9,
+      "placements_only": true,
+      "note": "The two maps share the willow at S474_P01. Rest the stems on the lower faces of its outer limbs. The nuts created by s1-ntree fall and can be collected independently.",
+      "offset_cm": {
+        "S442_P02": [-255.06, 1273.84, 823.96, 1.07],
+        "S442_P04": [84.23, 1557.61, 821.54, 0.88],
+        "S442_P05": [-176.05, 1572.82, 740.1, 1.15],
+        "S442_P06": [403.24, 1342.88, 680.0, 0.98],
+        "S442_P07": [869.34, 1026.96, 763.82, 1.15],
+        "S442_P08": [551.34, 1025.67, 688.82, 1.12],
+        "S442_P09": [-51.72, 1434.73, 710.59, 1.1],
+        "S442_P10": [-311.14, 1718.18, 703.7, 0.95],
+        "S442_P11": [-708.26, 1700.33, 754.24, 0.9],
+        "S442_P12": [-151.13, 1357.07, 662.59, 1.11],
+        "S442_P15": [114.13, 844.72, 794.06, 1.09],
+        "S442_P16": [-156.22, 1155.17, 755.88, 1.07],
+        "S442_P17": [-571.56, 1038.18, 757.55, 0.96],
+        "S442_P18": [-44.39, 824.87, 825.71, 0.98],
+        "S442_P19": [-408.92, 1910.41, 666.93, 0.93],
+        "S442_P20": [-53.97, 1850.17, 741.34, 1.13],
+        "S442_P21": [-185.83, 1983.54, 663.38, 1.12],
+        "S442_P22": [291.12, 1770.09, 771.02, 1.14],
+        "S442_P23": [647.34, 1305.08, 751.24, 0.9],
+        "S474_P02": [692.3, 425.15, 702.79, 1.13],
+        "S474_P03": [569.76, 444.91, 689.12, 1.06],
+        "S474_P04": [825.98, 339.47, 678.68, 1.06],
+        "S474_P05": [548.76, 152.1, 707.8, 1.08],
+        "S474_P06": [290.75, 335.11, 686.78, 1.1],
+        "S474_P07": [163.66, 298.29, 703.5, 0.97],
+        "S474_P08": [-185.17, 410.88, 720.93, 0.95],
+        "S474_P09": [-225.76, 545.74, 696.3, 0.9],
+        "S474_P10": [-519.32, 532.61, 658.8, 1.06],
+        "S474_P11": [-506.79, 227.18, 772.76, 1.03],
+        "S474_P12": [-349.22, 205.35, 722.7, 1.15],
+        "S474_P13": [-273.59, 148.46, 700.4, 0.98],
+        "S474_P15": [-242.78, 279.04, 669.03, 1.1],
+        "S474_P16": [-482.38, 268.77, 823.44, 1.06],
+        "S474_P17": [-882.35, 754.39, 669.09, 0.95]
+      }
+    },
+    {
       "family": "421 items/food/food- red fruit",
       "frame": 18,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Pepper_Red_PR.SM_Pepper_Red_PR",
@@ -1178,7 +1669,45 @@
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Ham_Leg_PR.SM_Ham_Leg_PR",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). food_drumstick, frame 2: the ham lying on the ground of screen 149. Frame 1 lies on a table of screen 70 and stays unbound (no table-top placement)."
+      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). food_drumstick, frame 2: the ham lying on the ground of screen 149. Frame 1 has its own table placement in the castle."
+    },
+    {
+      "family": "421 items/food/food- roast on the west counter",
+      "frame": 1,
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Ham_Leg_PR.SM_Ham_Leg_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "yaw_offset": -24,
+      "placements_only": true,
+      "offset_cm": {"S070_P23": [0, 145, 100.8]}
+    },
+    {
+      "family": "421 items/food/food- pies on the castle counters",
+      "frame": 11,
+      "mesh": "/Game/Dink/Photoreal/Props/SM_Pie_Rustic_PR.SM_Pie_Rustic_PR",
+      "fit": "none",
+      "scale": 0.78,
+      "placements_only": true,
+      "offset_cm": {"S070_P24": [-29, 117, 100.8], "S070_P25": [70, 111, 100.8]},
+      "note": "The original opening-house pie belongs to its authored screen. Leave scripted food to its owner."
+    },
+    {
+      "family": "421 items/food/food- cabbage on the east counter",
+      "frame": 27,
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Cabbage_01.SM_Veg_Cabbage_01",
+      "fit": "none",
+      "scale": 0.57,
+      "placements_only": true,
+      "offset_cm": {"S070_P27": [97, 161, 100.8]}
+    },
+    {
+      "family": "421 items/food/food- small greens on the east counter",
+      "frame": 28,
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Cabbage_01.SM_Veg_Cabbage_01",
+      "fit": "none",
+      "scale": 0.4,
+      "placements_only": true,
+      "offset_cm": {"S070_P28": [0, 202, 100.8], "S070_P29": [43, 143, 100.8], "S070_P34": [0, 165, 100.8]}
     },
     {
       "family": "421 items/food/food- green fruit on the table",
@@ -1415,14 +1944,6 @@
       "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 449 bonuses/save. Static: the original loops an animation (savebot.c, brain 6). Its script only talks or reacts to hits and pushes; it never changes the picture."
     },
     {
-      "family": "458 struct/signs healer sign",
-      "frame": 4,
-      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Sign_Healer_PR.SM_Sign_Healer_PR",
-      "fit": "none",
-      "yaw_from_sprite": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). shop_sign, frame 4 (the red cross). The other shop_sign pictures (2, 6, 7, 10) carry other emblems and stay unbound."
-    },
-    {
       "family": "bookcase",
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Bookcase_PR.SM_Bookcase_PR",
       "fit": "none",
@@ -1464,6 +1985,7 @@
       "fit": "footprint",
       "yaw_from_sprite": true,
       "scripted": true,
+      "fit_script_picture": true,
       "shrink_on_pickup": true,
       "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 54 bonuses/heart (small). fit footprint: a pickup is a game token, shown at the size the original draws it (0.4 m), not at the 11 cm of the mesh. Static: the original pulses. The mesh shrinks on pickup with the script."
     },
@@ -1473,6 +1995,7 @@
       "fit": "footprint",
       "yaw_from_sprite": true,
       "scripted": true,
+      "fit_script_picture": true,
       "shrink_on_pickup": true,
       "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 52 bonuses/heart. fit footprint (0.8 m), as small_heart. The mesh shrinks on pickup with the script."
     },
@@ -1482,8 +2005,9 @@
       "fit": "footprint",
       "yaw_from_sprite": true,
       "scripted": true,
+      "fit_script_picture": true,
       "shrink_on_pickup": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 53 bonuses/heart (gold). fit footprint (0.8 m), as small_heart. The mesh shrinks on pickup with the script."
+      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 53 bonuses/heart (gold). The placed and spawned hearts use the 33 px footprint. The pickup grows with the script."
     },
     {
       "family": "snake_pillar",
@@ -1512,7 +2036,10 @@
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Scythe_PR.SM_Scythe_PR",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 447 frame 12. Lies flat where the sprite leans."
+      "offset_cm": {
+        "S440_P22": [0, -86, 0]
+      },
+      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 447 frame 12. Lies flat where the sprite leans. On 440 the shaft and tip clear the split rail and its stone footing on the yard side."
     },
     {
       "family": "idol_statue_small",
@@ -1531,6 +2058,7 @@
     },
     {
       "family": "island_totem_pole",
+      "offset_cm": {"S366_P08": [79, 0, 0], "S366_P07": [-68, 0, 0]},
       "mesh": "/Game/Dink/Photoreal/Structures/SM_Island_TorchPole_PR.SM_Island_TorchPole_PR",
       "fit": "none",
       "yaw_from_sprite": false,
@@ -1552,12 +2080,23 @@
       "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 84 struct/machine: the armillary on its brick dome, 3 m. Static: s7-warp.c of the shrine beside it spins the original sprite before the warp."
     },
     {
+      "family": "ore_rock_blue",
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Ore_Rock_Blue_PR.SM_Ore_Rock_Blue_PR",
+      "fit": "none",
+      "anchor": "hardbox",
+      "scale": 2.7,
+      "yaw_from_sprite": false,
+      "scripted_scripts": ["s3-rock"],
+      "note": "Kernsin roadblock, S590_P09. Scale the ore to the neighbouring low stones. Vision controls the entire row."
+    },
+    {
       "family": "boulder_white_pair",
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_White_Pair_PR.SM_Boulder_White_Pair_PR",
       "fit": "none",
       "anchor": "hardbox",
       "yaw_from_sprite": false,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 95 lands/rocks/rock- frame 9. Unscripted placements only: a scripted rock keeps its card, like the other boulder classes."
+      "scripted_scripts": ["s3-rock"],
+      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 95 lands/rocks/rock- frame 9. Kernsin’s s3-rock only speaks on hit or push."
     },
     {
       "family": "fountain_stone",
@@ -1604,6 +2143,38 @@
       "scale": 0.55,
       "yaw_from_sprite": true,
       "note": "GP-Q7 (23 Nov 2026). The three PLACED pillbug splats (141 on S098_P04 and S100_P26, 143 on S100_P25) were still 1997 pictures on cards: they take the burst carcass a killed pillbug leaves (creatures.json class pillbug, corpse of sequences 141/143: shell split, blood across the plates, viscera), at the class scale 0.55. The class corpse's blood-pool decal is spawned by the creature layer only; a placed carcass lies without it."
+    },
+    {
+      "family": "273 people/knight/red",
+      "frame": 2,
+      "mesh": "/Game/Dink/Photoreal/SnowLedge/SM_LedgeGuard_SouthEast_PR.SM_LedgeGuard_SouthEast_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "yaw_offset": -45,
+      "placements_only": true,
+      "offset_cm": {"S149_P05": [5, 0, -1]},
+      "note": "Static background on the northern ledge. Keep the direction and stride of the original picture."
+    },
+    {
+      "family": "279 people/knight/red",
+      "frame": 4,
+      "mesh": "/Game/Dink/Photoreal/SnowLedge/SM_LedgeGuard_NorthEast_PR.SM_LedgeGuard_NorthEast_PR",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "yaw_offset": -135,
+      "placements_only": true,
+      "offset_cm": {"S149_P09": [51, 0, -1]},
+      "note": "Static background on the northern ledge. Keep the direction and stride of the original picture."
+    },
+    {
+      "family": "duck_corpse",
+      "mesh": "/Game/Dink/Photoreal/Creatures/Duck/SM_Duck_Head_PR.SM_Duck_Head_PR",
+      "fit": "none",
+      "scale": 1.5,
+      "yaw_from_sprite": false,
+      "placements_only": true,
+      "offset_cm": {"S100_P27": [-44, 0, -0.5], "S521_P05": [0, 0, -0.5]},
+      "note": "Pictures 121/4 and 127/4 show fallen heads. Match the landed prop of a struck duck at the original map point."
     },
     {
       "family": "duck_head",
@@ -1839,7 +2410,7 @@
       "fit": "none",
       "yaw_from_sprite": true,
       "scripted": true,
-      "note": "Corpse kit (PhotorealPass/Corpses/manifest.json, 14 Nov 2026). 436 dink/die/ds-x3- frame 16, the body on screen 58 that \"sort of looks like me\" (script s7-dink: talk only, then the original shrinks it away). The hero's rig posed as dead weight at its natural size, the chest split, head and shoulders in a pool laid from the red of the picture (blood 3.13 m2 against 0.74 m2 of red in the picture); the pool is a ground card in the same mesh. scripted: the mesh follows the actor."
+      "note": "Corpse kit (PhotorealPass/Corpses/manifest.json, 14 Nov 2026). 436 dink/die/ds-x3- frame 16, the body on screen 58 that \"sort of looks like me\" (script s7-dink: talk only, then the original shrinks it away). The hero's rig posed as dead weight at its natural size, the chest split, head and shoulders in a pool laid from the red of the picture (blood 4.47 m2 against 0.74 m2 of red in the picture); the pool is a ground card in the same mesh. scripted: the mesh follows the actor."
     },
     {
       "family": "212 foes/dragon/f2-x3- torn dragon",
@@ -1847,8 +2418,8 @@
       "fit": "none",
       "yaw_from_sprite": true,
       "yaw_offset": 180,
-      "offset_cm": {"S100_P34": [0, -170, 0]},
-      "note": "Corpse kit, dragon_corpse, picture 212 frame 1 (S100_P34 on screen 100, S238_P12 on screen 238): the remains of picture 216 turned half round, as 212 shows them (head to the right, the tail curled on the left). S100_P34 is moved 1.7 m north: at its origin the remains stood inside the south wall block of screen 100. 23 Nov 2026 (GP-Q7)."
+      "offset_cm": {"S100_P34": [0, -380, 0]},
+      "note": "Corpse kit, dragon_corpse, picture 212 frame 1 (S100_P34 on screen 100, S238_P12 on screen 238): the remains of picture 216 turned half round, as 212 shows them (head to the right, the tail curled on the left). The art for S100_P34 sits 3.8 m north of its original anchor to clear the south wall in the recessed chamber on screen 100."
     },
     {
       "family": "216 foes/dragon/f2-x7- torn dragon, turned",
@@ -1889,11 +2460,53 @@
       "effect_light_height": 0.3,
       "effect_light_flicker": 0.3,
       "effect_plume": {"material": "/Game/Dink/Photoreal/FableF/MI_FX_Smoke_Plume.MI_FX_Smoke_Plume", "size_cm": [350, 700], "origins": ["S439_P05", "S439_P09", "S439_P11", "S439_P21"]},
-      "offset_cm": {"S439_P05": [-72, 1435, 611, 2.2], "S439_P09": [-758, 1203, 494, 2.2], "S439_P11": [395, 848, 520, 2.2], "S439_P21": [141, 697, 455, 2.2], "S001_P27": [0, 150, 0], "S001_P30": [0, 179, 0]},
+      "offset_cm": {"S439_P05": [-120, 1393, 556, 1.63], "S439_P09": [-1145, 1204, 355, 1.72], "S439_P11": [709, 737, 494, 1.33], "S439_P21": [483, 657, 308, 1.67], "S001_P27": [0, 150, 0], "S001_P30": [0, 179, 0]},
       "effect_layers": [[38, -42, 0, 1.12, 1.1, 1], [-30, 34, 0, 0.7, 2.1, 0], [-12, -86, 0, 0.92, 2.7, 1]],
       "fit": "none",
       "yaw_from_sprite": false,
       "note": "427 effects/fire/fire1-: the walls of flame of the burning house (screens 1 and 439, vision 1). Fable stream F, 15 Nov 2026. An effect row that also draws on PLACED sprites (effect_placed): the sprite's own upright card keeps its place, its camera yaw and its vision rule and shows the flipbook of a simulated fire (64 frames, additive), grown by 1/effect_fit so the flames stand where the 1997 flames stood, with a warm point light without shadows. Visual only. 17 Nov 2026 (art-fx-2): \"effect_layers\" draws the flipbook three more times behind and in front of the card (other sizes, mirrored, other places in the loop), so the fire has depth and never shows one picture."
+    },
+    {
+      "family": "fireball_fx",
+      "effect": "/Game/Dink/Photoreal/FableF/MI_FX_Hearth.MI_FX_Hearth",
+      "effect_placed": true,
+      "effect_at_offsets_only": true,
+      "effect_fit": [0.66, 0.84],
+      "effect_sink": 0.05,
+      "effect_light": [1.0, 0.46, 0.12, 5.5, 330],
+      "effect_light_height": 0.28,
+      "effect_light_flicker": 0.24,
+      "effect_layers": [[-6, 9, 0, 0.78, 0.7, 1, -48], [8, -12, 6, 0.74, 1.8, 0, 48]],
+      "offset_cm": {"S366_P09": [57, 597, 179, 0.57], "S366_P14": [-81, 602, 179, 0.57]},
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "note": "The two stationary flames of Murkwood sit in the clawed sockets of the guardian poles. Scripted missiles still use the sequence 512 effect."
+    },
+    {
+      "family": "158 struct/details/damage/hole-",
+      "frame": 2,
+      "effect": "/Game/Dink/Photoreal/Props/MI_Decal_BurnHole_0.MI_Decal_BurnHole_0",
+      "effect_placed": true,
+      "effect_at_offsets_only": true,
+      "scripted_scripts": ["box-e"],
+      "effect_decal": {"size_cm": [134, 126], "depth_cm": 19, "towards": "north"},
+      "offset_cm": {"S066_P23": [-31, 107, 80, 0.81]},
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "note": "Two scorch marks on the inner face of the north plaster wall in Nadine's room. Keep all other burns on their existing ground or building surfaces."
+    },
+    {
+      "family": "158 struct/details/damage/hole-",
+      "frame": 3,
+      "effect": "/Game/Dink/Photoreal/Props/MI_Decal_BurnHole_2.MI_Decal_BurnHole_2",
+      "effect_placed": true,
+      "effect_at_offsets_only": true,
+      "scripted_scripts": ["box-e"],
+      "effect_decal": {"size_cm": [134, 126], "depth_cm": 19, "towards": "north"},
+      "offset_cm": {"S066_P24": [-345, 291, 128, 1.27]},
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "note": "Two scorch marks on the inner face of the north plaster wall in Nadine's room. Keep all other burns on their existing ground or building surfaces."
     },
     {
       "family": "fire_burst_fx",
@@ -1935,7 +2548,7 @@
       "effect_light": [1.0, 0.35, 0.08, 1.2, 220],
       "effect_light_height": 0.3,
       "effect_light_flicker": 0.3,
-      "offset_cm": {"S439_P31": [-190, 1701, 495, 1.3], "S001_P35": [-55, 242, 140]},
+      "offset_cm": {"S439_P31": [-100, 1722, 556, 1.23], "S001_P35": [-55, 242, 140]},
       "effect_decal": {"size_cm": [130, 130], "depth_cm": 200, "towards": "down", "origins": {"S001_P35": "north", "S001_P36": "north", "S001_P38": "south"}},
       "fit": "none",
       "yaw_from_sprite": false,
@@ -1951,7 +2564,7 @@
       "effect_light": [1.0, 0.35, 0.08, 1.2, 220],
       "effect_light_height": 0.3,
       "effect_light_flicker": 0.3,
-      "offset_cm": {"S439_P32": [403, 712, 627, 1.5], "S001_P36": [-45, 299, 285]},
+      "offset_cm": {"S439_P32": [506, 792, 486, 1.05], "S001_P36": [-45, 299, 285]},
       "effect_decal": {"size_cm": [130, 130], "depth_cm": 200, "towards": "down", "origins": {"S001_P35": "north", "S001_P36": "north", "S001_P38": "south"}},
       "fit": "none",
       "yaw_from_sprite": false,
@@ -1967,7 +2580,7 @@
       "effect_light": [1.0, 0.35, 0.08, 1.8, 260],
       "effect_light_height": 0.3,
       "effect_light_flicker": 0.3,
-      "offset_cm": {"S439_P33": [-347, 1414, 357, 1.25], "S001_P38": [0, 115, 61]},
+      "offset_cm": {"S439_P33": [-392, 1390, 343, 1.16], "S001_P38": [0, 115, 61]},
       "effect_decal": {"size_cm": [230, 230], "depth_cm": 200, "towards": "down", "origins": {"S001_P35": "north", "S001_P36": "north", "S001_P38": "south"}},
       "fit": "none",
       "yaw_from_sprite": false,

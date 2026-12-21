@@ -4,6 +4,10 @@
 #include "Engine/World.h"
 #include "DinkPerfScope.h"
 #include "DinkLandforms.h"
+#include "DinkLayout.h"
+#include "Greybox/DinkGreyboxSubsystem.h"
+#include "Greybox/DinkPlaceholderActor.h"
+#include "Greybox/DinkScreenVolume.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimationPoseData.h"
 #include "Animation/AttributesRuntime.h"
@@ -169,6 +173,7 @@ bool UDinkCreatureClassComponent::Configure(TSharedRef<const FDinkCreatureLoaded
 	SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	SetAnimInstanceClass(UDinkCreatureAnimInstance::StaticClass());
 	if (InClass->Binding.CullDistanceCm > 0.f) SetCullDistance(InClass->Binding.CullDistanceCm);
+	if (InClass->Binding.BreachDurationS > 0.) SetVisibility(false);
 	StartRole(InClass->DefaultRole, true);
 	Present(0.f);
 	return true;
@@ -191,7 +196,12 @@ void UDinkCreatureClassComponent::StartRole(int32 Role, bool bRestart)
 	Track.Weight = Tracks.Num() == 0 ? 1.f : 0.f;
 	const FDinkCreatureRole& Row = Class->Binding.Roles[Role];
 	const FDinkCreatureLoadedRole& Loaded = Class->Roles[Role];
-	if (!Row.bLocomotion && !Row.bLoop && Loaded.Clip && Sprite.SequenceDurationS > 0.05f)
+	if (Class->Binding.BreachDurationS > 0. && Loaded.Clip)
+	{
+		// fish1.c schedules its splash before the last picture delay expires.
+		Track.Rate = Loaded.Clip->GetPlayLength() / Class->Binding.BreachDurationS;
+	}
+	else if (!Row.bLocomotion && !Row.bLoop && Loaded.Clip && Sprite.SequenceDurationS > 0.05f)
 	{
 		// A one-shot spans the sprite sequence it stands for: the attack lands when the original's hit frame does.
 		Track.Rate = FMath::Clamp(Loaded.Clip->GetPlayLength() / Sprite.SequenceDurationS, 0.25f, 4.f);
@@ -289,7 +299,12 @@ void UDinkCreatureClassComponent::ApplySpriteState(const FDinkCreatureSpriteStat
 		// The same sequence set again, or wrapped to its first frame: the one-shot plays again.
 		const bool bRestart = !Role->bLocomotion && !Role->bLoop && State.Seq > 0 && Class->Binding.RoleFor(State.Seq) == Role &&
 			(State.Seq != LastSeq || State.Frame < LastFrame);
-		StartRole(Index, bRestart);
+		if (Class->Binding.BreachDurationS > 0. && (bRestart || !bPlaced) && State.Seq > 0)
+		{
+			Tracks.Reset();
+			StartRole(Index, true);
+		}
+		else StartRole(Index, bRestart);
 	}
 	LastSeq = State.Seq;
 	LastFrame = State.Frame;
@@ -386,11 +401,55 @@ void UDinkCreatureClassComponent::BuildLayers(float DeltaTime)
 	if (UDinkCreatureAnimInstance* Animation = Cast<UDinkCreatureAnimInstance>(GetAnimInstance())) { Animation->SetLayers(Layers); Animation->SetOverlays(Overlays); Animation->SetPosture(Posture); }
 }
 
+void UDinkCreatureClassComponent::PresentBreach(const AActor& Owner, float DeltaTime)
+{
+	const FDinkCreatureClassBinding& Binding = Class->Binding;
+	const ADinkPlaceholderActor* Placement = Cast<ADinkPlaceholderActor>(&Owner);
+	const bool bVisible = Placement && !Owner.IsHidden() && bHasSprite && StepsSinceSprite <= 2 &&
+		Binding.RoleFor(Sprite.Seq) && !Tracks.IsEmpty();
+	if (StepsSinceSprite <= 2) ++StepsSinceSprite;
+	if (!bVisible)
+	{
+		bPlaced = false;
+		if (IsVisible()) SetVisibility(false);
+		return;
+	}
+	const FVector Target = Owner.GetActorLocation();
+	if (!bPlaced)
+	{
+		const auto* Grey = GetWorld()->GetSubsystem<UDinkGreyboxSubsystem>();
+		const ADinkScreenVolume* Screen = Grey ? Grey->FindScreen(Placement->ScreenNumber) : nullptr;
+		double X = 0., Y = 0.;
+		if (!Screen || !DinkLayout::MetresToMapPixel(Screen->Corners, DinkLayout::UnrealToMetres(Target), X, Y)) return;
+		BreachTravel = Screen->MapPixelToWorld(X + Binding.LandingOffsetPx.X, Y + Binding.LandingOffsetPx.Y) - Target;
+		BreachTravel.Z = 0.;
+		bPlaced = true;
+		SetVisibility(true);
+	}
+	// The fish faces -X in the mesh. Travel is in the warped screen's axes, vertical acceleration
+	// in world centimetres. The first and final poses dip through the 3 cm water surface.
+	BuildLayers(DeltaTime);
+	const double U = FMath::Clamp(double(Tracks.Last().Time) / Class->Roles[0].Clip->GetPlayLength(), 0., 1.);
+	const double Scale = Binding.Scale * SizePercent / 100.;
+	const double Yaw = (-BreachTravel).Rotation().Yaw;
+	Shown = Target;
+	const FVector Offset = FRotator(0., Yaw, 0.).RotateVector(Binding.OffsetCm * Scale);
+	FVector At = Target + Offset + BreachTravel * U;
+	At.Z += 3. + 490. * FMath::Square(Binding.BreachDurationS) * U * (1. - U);
+	SetWorldLocationAndRotation(At, FRotator(0., Yaw, 0.));
+	SetWorldScale3D(FVector(Scale));
+}
+
 void UDinkCreatureClassComponent::Present(float DeltaTime)
 {
 	const AActor* Owner = GetOwner();
 	if (!Class.IsValid() || !Owner) return;
 	const FDinkCreatureClassBinding& Binding = Class->Binding;
+	if (Binding.BreachDurationS > 0.)
+	{
+		PresentBreach(*Owner, DeltaTime);
+		return;
+	}
 	if (Owner->IsHidden())
 	{
 		bPlaced = false; // an inactive sprite: when it comes back it stands where it is, without a slide from its old place
@@ -441,7 +500,7 @@ void UDinkCreatureClassComponent::TickComponent(float DeltaTime, ELevelTick Tick
 	DINK_PERF_SCOPE(Dink_CreatureClass_Tick);
 	// dink.Perf.Fixes: about 160 of these stand on the 644 screens at once. One that is not being drawn and has settled
 	// where its (unmoving) sprite stands skips the frame: no transform, layer or pose update until it is drawn again.
-	if (DinkPerf::FixesEnabled() && bPlaced && Class.IsValid() && !WasRecentlyRendered(0.5f))
+	if (DinkPerf::FixesEnabled() && bPlaced && Class.IsValid() && Class->Binding.BreachDurationS == 0. && !WasRecentlyRendered(0.5f))
 	{
 		const AActor* Owner = GetOwner();
 		const bool bBlendsSettled = !Tracks.ContainsByPredicate([](const FTrack& T) { return T.bFadingOut || (T.Weight > 0.f && T.Weight < 1.f); });

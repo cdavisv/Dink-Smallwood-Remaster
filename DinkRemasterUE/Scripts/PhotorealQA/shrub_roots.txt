@@ -1,0 +1,203 @@
+wait 22
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.ScreenScripts 0
+r.VSync 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.CalCam off
+dink.Goto 154 220 220
+dink.Goto 154 380 230
+dink.Goto 154 300 310
+dink.Goto 154 300 230
+dink.CalAnchor
+dink.CalCam -1040 176 139 -997 592 91 72
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/hedge.jsonl
+shot <PROJECT>/Saved/ShrubRoots/cane154.png
+dink.CalCam off
+dink.CalCam off
+dink.Goto 154 220 220
+dink.Goto 154 380 230
+dink.Goto 154 300 310
+dink.Goto 154 300 230
+dink.CalAnchor
+dink.CalCam -368 256 102 -714 600 86 74
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/last.jsonl
+shot <PROJECT>/Saved/ShrubRoots/last.png
+dink.CalCam off
+dink.CalCam off
+dink.Goto 154 220 220
+dink.Goto 154 380 230
+dink.Goto 154 300 310
+dink.Goto 154 300 230
+dink.CalAnchor
+dink.CalCam 1783 -532 127 1931 -965 87 70
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/north.jsonl
+shot <PROJECT>/Saved/ShrubRoots/north.png
+dink.CalCam off
+dink.CalCam off
+dink.Goto 154 220 220
+dink.Goto 154 380 230
+dink.Goto 154 300 310
+dink.Goto 154 300 230
+dink.CalAnchor
+dink.CalCam -799 -1257 141 -1143 -1755 101 68
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/hollow.jsonl
+shot <PROJECT>/Saved/ShrubRoots/hollow.png
+dink.CalCam off
+dink.CalCam off
+dink.Goto 182 260 300
+dink.Goto 182 380 230
+dink.Goto 182 220 230
+dink.Goto 182 300 230
+dink.CalAnchor
+dink.CalCam -1564 226 161 -1915 395 105 68
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/sprig.jsonl
+shot <PROJECT>/Saved/ShrubRoots/sprig.png
+dink.CalCam off
+dink.CalCam off
+dink.Goto 254 260 300
+dink.Goto 254 260 160
+dink.Goto 254 220 230
+dink.Goto 254 300 230
+dink.CalAnchor
+dink.CalCam 354 671 86 735 710 88 71
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/ridge.jsonl
+shot <PROJECT>/Saved/ShrubRoots/ridge.png
+dink.CalCam off
+dink.CalCam off
+dink.Goto 182 260 300
+dink.Goto 182 380 230
+dink.Goto 182 220 230
+dink.Goto 182 300 230
+dink.View -90 -12
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/site182.jsonl
+shot <PROJECT>/Saved/ShrubRoots/site182.png
+dink.CalCam off
+dink.Goto 192 370 190
+dink.Goto 192 300 310
+dink.Goto 192 220 230
+dink.Goto 192 300 230
+dink.View -90 -12
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/site192.jsonl
+shot <PROJECT>/Saved/ShrubRoots/site192.png
+dink.CalCam off
+dink.Goto 243 380 230
+dink.Goto 243 300 310
+dink.Goto 243 220 230
+dink.Goto 243 300 230
+dink.View -90 -12
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/site243.jsonl
+shot <PROJECT>/Saved/ShrubRoots/site243.png
+dink.CalCam off
+dink.Goto 254 260 300
+dink.Goto 254 260 160
+dink.Goto 254 220 230
+dink.Goto 254 300 230
+dink.View -90 -12
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/site254.jsonl
+shot <PROJECT>/Saved/ShrubRoots/site254.png
+dink.CalCam off
+dink.Goto 154 220 220
+dink.Goto 154 380 230
+dink.Goto 154 300 310
+dink.Goto 154 300 230
+dink.View -90 -12
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/site154.jsonl
+shot <PROJECT>/Saved/ShrubRoots/site154.png
+dink.Landforms 0
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/state0.jsonl
+shot <PROJECT>/Saved/ShrubRoots/state0.png
+dink.Landforms 1
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/state1.jsonl
+shot <PROJECT>/Saved/ShrubRoots/state1.png
+dink.CalCam off
+dink.Goto 58 443 347
+dink.View -104 -15
+wait 1.75
+shot <PROJECT>/Saved/ShrubRoots/play58.png
+dink.CalAnchor
+dink.CalCam 184.0 -303.0 885 -306.0 -1251.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/58.jsonl
+shot <PROJECT>/Saved/ShrubRoots/58.png
+dink.CalCam -628 -191 158 -691 -659 90 67
+wait 1.6
+shot <PROJECT>/Saved/ShrubRoots/canes.png
+r.ForceLOD 0
+wait 1.5
+shot <PROJECT>/Saved/ShrubRoots/level0.png
+r.ForceLOD 1
+wait 1.5
+shot <PROJECT>/Saved/ShrubRoots/level1.png
+r.ForceLOD 2
+wait 1.5
+shot <PROJECT>/Saved/ShrubRoots/level2.png
+r.ForceLOD -1
+dink.CalCam -593 642 251 -695 -620 65 65
+wait 1.6
+shot <PROJECT>/Saved/ShrubRoots/hedge.png
+dink.CalCam -463 1805 670 -695 -660 45 63
+wait 1.6
+shot <PROJECT>/Saved/ShrubRoots/distance.png
+dink.CalCam off
+dink.Goto 122 328 195
+dink.View -30 -15
+wait 1.75
+shot <PROJECT>/Saved/ShrubRoots/play122.png
+dink.CalAnchor
+dink.CalCam 1579.0 327.0 885 1089.0 -621.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/122.jsonl
+shot <PROJECT>/Saved/ShrubRoots/122.png
+dink.CalCam off
+dink.Goto 124 466 197
+dink.View 113 -15
+wait 1.75
+shot <PROJECT>/Saved/ShrubRoots/play124.png
+dink.CalAnchor
+dink.CalCam 94.0 6.0 885 -396.0 954.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ShrubRoots/124.jsonl
+shot <PROJECT>/Saved/ShrubRoots/124.png
+dink.CalCam off
+dink.ScreenScripts 1
+dink.Goto 58 382 331
+dink.View -90 -10
+wait 2
+dink.Player
+dink.Fact life
+shot <PROJECT>/Saved/ShrubRoots/approach.png
+dink.WalkTo 382 247 2
+wait 2.5
+dink.Player
+dink.Fact life
+shot <PROJECT>/Saved/ShrubRoots/contact.png
+quit

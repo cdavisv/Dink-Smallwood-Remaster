@@ -1,0 +1,90 @@
+{
+ "schema": "dink-structures/1",
+ "source_blend": "Drainage.blend",
+ "modules": [
+  {
+   "name": "SM_Drainage_Channel_A",
+   "fbx": "SM_Drainage_Channel_A.fbx",
+   "source_blend": "Drainage.blend",
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "families": [
+    "dungeon_wall_stone",
+    "dungeon_wall_stone_side"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    3.9967,
+    0.8918,
+    0.2496
+   ],
+   "pivot": "Start at the wall centreline, run 4 m along +X. Kerb faces the paved street.",
+   "class": "prop",
+   "lod0_triangles": 2724,
+   "lod1_triangles": 980,
+   "lod2_triangles": 328
+  },
+  {
+   "name": "SM_Drainage_Channel_B",
+   "fbx": "SM_Drainage_Channel_B.fbx",
+   "source_blend": "Drainage.blend",
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "families": [
+    "dungeon_wall_stone",
+    "dungeon_wall_stone_side"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    3.9992,
+    0.8941,
+    0.2402
+   ],
+   "pivot": "Start at the wall centreline, run 4 m along +X. Kerb faces the paved street.",
+   "class": "prop",
+   "lod0_triangles": 2792,
+   "lod1_triangles": 996,
+   "lod2_triangles": 344
+  },
+  {
+   "name": "SM_Drainage_Grate",
+   "fbx": "SM_Drainage_Grate.fbx",
+   "source_blend": "Drainage.blend",
+   "materials": [
+    "MI_Outcrop_Granite",
+    "MI_ShopSign_Oak"
+   ],
+   "families": [
+    "dungeon_wall_stone",
+    "dungeon_wall_stone_side"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    3.9985,
+    0.8985,
+    0.2433
+   ],
+   "pivot": "Start at the wall centreline, run 4 m along +X. Kerb faces the paved street.",
+   "class": "prop",
+   "lod0_triangles": 2464,
+   "lod1_triangles": 1020,
+   "lod2_triangles": 456
+  }
+ ],
+ "source": "Joppa town-side seawall footings. Shared Outcrops granite and ShopSigns ironwork.",
+ "integration": {
+  "materials": {
+   "MI_Outcrop_Granite": {
+    "existing": true
+   },
+   "MI_ShopSign_Oak": {
+    "existing": true
+   }
+  }
+ }
+}

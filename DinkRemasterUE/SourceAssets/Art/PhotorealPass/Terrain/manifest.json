@@ -465,8 +465,8 @@
    "macro_px": 512,
    "tile_size_m": 2.7,
    "texel_mm_per_px": 1.318,
-   "height_range_m": 0.07,
-   "height_note": "H 0..65535 spans height_range_m; mid level about 0.488",
+   "height_range_m": 0.089,
+   "height_note": "H 0..65535 spans height_range_m; mid level about 0.510",
    "colour_spaces": {
     "BC": "sRGB",
     "N": "linear, OpenGL (+Y up); flip green on Unreal import",
@@ -480,7 +480,7 @@
     "rock_mass"
    ],
    "status": "finished",
-   "method": "Poly Haven rock_face_03 with its two straight through-going joints located and covered by a turned, enlarged copy of itself, plus patches of Poly Haven rock_face at a non-commensurate scale; large-scale brightness drift removed; graded to the dark grey-brown of the original cliffs",
+   "method": "Poly Haven rock_face_03 and rock_face, height blended with interrupted beds and offset cross joints. The erosion profile drives colour, normals, height and occlusion together.",
    "third_party": [
     {
      "source": "polyhaven",
@@ -496,17 +496,17 @@
     }
    ],
    "albedo_luma_srgb": {
-    "min": 33.2,
-    "mean": 90.6,
-    "max": 235.2
+    "min": 31.0,
+    "mean": 78.2,
+    "max": 239.1
    },
    "mean_srgb": [
-    103,
-    88,
-    73
+    90,
+    76,
+    64
    ],
    "roughness_mean": 0.819,
-   "known_weaknesses": "no bedding direction, so it does not read as layered strata; relief of 8 cm needs parallax or tessellation to show on a flat cliff mesh"
+   "known_weaknesses": "At grazing angles the silhouettes come from the landform grid and fitted sandstone ledges."
   },
   {
    "name": "CaveRock",
@@ -1006,10 +1006,10 @@
    },
    "resolution_px": 2048,
    "macro_px": 512,
-   "tile_size_m": 3.0,
-   "texel_mm_per_px": 1.465,
-   "height_range_m": 0.0683,
-   "height_note": "H 0..65535 spans height_range_m; mid level about 0.459",
+   "tile_size_m": 6.0,
+   "texel_mm_per_px": 2.93,
+   "height_range_m": 0.1665,
+   "height_note": "H 0..65535 spans height_range_m; mid level about 0.372",
    "colour_spaces": {
     "BC": "sRGB",
     "N": "linear, OpenGL (+Y up); flip green on Unreal import",
@@ -1019,30 +1019,31 @@
     "E": "linear emissive mask"
    },
    "tile_classes": [
-    "snow"
+    "snow",
+    "ice"
    ],
    "status": "finished",
-   "method": "wind-sculpted fresh snow built here: sastrugi as wind-aligned terraced ridges with undercut risers over low drift swells (synthesised height, 3 m period), fine crust normal from ambientCG Snow008A, glazed wind-packed crests and sparse crystal glints in roughness. No tracks. Wind runs along U",
+   "method": "Wind-shaped snow with rounded swells, low ripples, cool hollows and a fine crust from ambientCG Snow008A. The 6 m field keeps the crests continuous across the tile.",
    "third_party": [
     {
      "source": "ambientcg",
      "asset_id": "Snow008A",
      "licence": "CC0-1.0",
-     "repeats_in_tile": 1.5
+     "repeats_in_tile": 3.0
     }
    ],
    "albedo_luma_srgb": {
-    "min": 209.6,
-    "mean": 225.8,
-    "max": 235.2
+    "min": 208.5,
+    "mean": 223.6,
+    "max": 237.6
    },
    "mean_srgb": [
-    219,
-    227,
-    231
+    214,
+    225,
+    234
    ],
-   "roughness_mean": 0.673,
-   "known_weaknesses": "sastrugi are synthesised, fine and even in size (no large drifts); wind direction is fixed along U; albedo is capped at 240 so subsurface and sparkle bloom must come from the Unreal material; two review rounds on this version"
+   "roughness_mean": 0.803,
+   "known_weaknesses": "The material represents the small drifts through surface normals and colour. It has no deforming footprints."
   },
   {
    "name": "SnowTrampled",
@@ -1527,8 +1528,8 @@
    },
    "resolution_px": 2048,
    "macro_px": 512,
-   "tile_size_m": 12.0,
-   "texel_mm_per_px": 5.859,
+   "tile_size_m": 30.0,
+   "texel_mm_per_px": 14.648,
    "height_range_m": 0.0,
    "height_note": "H is 0 everywhere: the ice is the lowest layer of every height blend",
    "colour_spaces": {
@@ -1543,20 +1544,81 @@
     "ice"
    ],
    "status": "finished",
-   "method": "lake ice built here, second look (no CC0 ice scan is in the project): clear blue ice with broad faint clouds of air-rich ice, three long thin cracks with a faint milky plane under each, nine hairlines, sparse bubbles and small wisps of blown snow. H is flat at the bottom so neighbouring layers lie over the ice edge; the normal is flat except for the grain of the snow wisps; ORM blue = 1 marks the glossy sheet for the terrain material",
+   "method": "Lake ice with branching stress fractures, fine hairlines, clouds of trapped air and windblown frost across a 30 m field. The height channel lets the banks overlap the ice. ORM blue marks the glossy surface.",
    "third_party": [],
    "albedo_luma_srgb": {
-    "min": 64.4,
-    "mean": 85.4,
-    "max": 223.2
+    "min": 62.4,
+    "mean": 89.4,
+    "max": 215.0
    },
    "mean_srgb": [
-    54,
-    90,
-    134
+    58,
+    95,
+    126
    ],
-   "roughness_mean": 0.093,
-   "known_weaknesses": "cracks are drawn random walks, not a scan: no pressure ridges, no refrozen leads; no refraction or depth (the first look's parallax depth map is gone with the material it was made for); the 12 m tile gives 5.9 mm per texel, soft in a close-up"
+   "roughness_mean": 0.088,
+   "known_weaknesses": "The underwater fractures use colour and roughness without true refraction. At distance the smallest hairlines merge into the ice."
+  },
+  {
+   "name": "GraniteScree",
+   "files": {
+    "BC": "GraniteScree/T_Terrain_GraniteScree_BC.png",
+    "N": "GraniteScree/T_Terrain_GraniteScree_N.png",
+    "ORM": "GraniteScree/T_Terrain_GraniteScree_ORM.png",
+    "H": "GraniteScree/T_Terrain_GraniteScree_H.png",
+    "Macro": "GraniteScree/T_Terrain_GraniteScree_Macro.png"
+   },
+   "resolution_px": 2048,
+   "macro_px": 512,
+   "tile_size_m": 3.65,
+   "texel_mm_per_px": 1.782,
+   "height_range_m": 0.1078,
+   "height_note": "H 0..65535 spans height_range_m; mid level about 0.309",
+   "colour_spaces": {
+    "BC": "sRGB",
+    "N": "linear, OpenGL (+Y up); flip green on Unreal import",
+    "ORM": "linear; R AO, G roughness, B metallic 0",
+    "H": "linear 16-bit",
+    "Macro": "linear; R large, G medium, B small low-frequency variation, sample at 1/6 to 1/10 of the tile UV scale",
+    "E": "linear emissive mask"
+   },
+   "tile_classes": [
+    "rock_mass"
+   ],
+   "status": "finished",
+   "method": "Granite flakes with tilted caps and fractured edges on a gravel bed. Poly Haven rock_ground, rock_face_04 and rock_face.",
+   "third_party": [
+    {
+     "source": "polyhaven",
+     "asset_id": "rock_ground",
+     "licence": "CC0-1.0",
+     "repeats_in_tile": 1
+    },
+    {
+     "source": "polyhaven",
+     "asset_id": "rock_face_04",
+     "licence": "CC0-1.0",
+     "repeats_in_tile": 1
+    },
+    {
+     "source": "polyhaven",
+     "asset_id": "rock_face",
+     "licence": "CC0-1.0",
+     "repeats_in_tile": 1
+    }
+   ],
+   "albedo_luma_srgb": {
+    "min": 30.0,
+    "mean": 92.0,
+    "max": 240.0
+   },
+   "mean_srgb": [
+    96,
+    92,
+    85
+   ],
+   "roughness_mean": 0.866,
+   "known_weaknesses": "Small chips use normal and height detail. Larger stones use the Outcrops meshes."
   }
  ],
  "scatter_meshes": [

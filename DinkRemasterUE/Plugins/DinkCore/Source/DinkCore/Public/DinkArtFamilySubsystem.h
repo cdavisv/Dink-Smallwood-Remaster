@@ -37,6 +37,8 @@ struct DINKCORE_API FDinkFamilyEffectLayer
 	/** The flipbook of this card runs this many seconds ahead of the first card's. */
 	double PhaseSeconds = 0.0;
 	bool bMirror = false;
+	/** Horizontal turn relative to the facing card. Zero preserves a parallel layer. */
+	double LayerYaw = 0.;
 };
 
 struct DINKCORE_API FDinkFamilyBinding
@@ -53,6 +55,10 @@ struct DINKCORE_API FDinkFamilyBinding
 	FString Mesh;
 	/** Optional further meshes of the same family (JSON "variants"); a placement picks one by a stable hash of its origin ID. */
 	TArray<FString> Variants;
+	/** Explicit actor models face the sprite view, plus YawOffset. They keep the family's script and vision rules. */
+	TMap<FName, FString> ActorMeshes;
+	/** Mesh per background origin. Keep the whole decor component if any specified model is missing. */
+	TMap<FName, FString> InstanceMeshes;
 	/** "stands_as": "/Game/...": the mesh is placed by that mesh's bounds instead of its own (size fit, front anchor, the
 	 *  middle it stands on). For the states of one thing that share a pivot (a chest and the same chest with its lid up):
 	 *  an open lid widens the bounds, and a mesh placed by its own bounds would step aside as the lid goes up. Such a row
@@ -79,6 +85,8 @@ struct DINKCORE_API FDinkFamilyBinding
 	bool bScripted = false;
 	/** "shrink_on_pickup": the placement's collisionless mesh follows the script's brain 12 size. */
 	bool bShrinkOnPickup = false;
+	/** Fit a script spawn to the first picture at the base 2.5 cm per pixel, then apply sp_size. */
+	bool bFitScriptPicture = false;
 	/**
 	 * JSON "offset_cm": {"S439_P05": [x, y, z]}: the mesh or effect card of single placements moves by this in world axes
 	 * (cm; x east, y south, z up) after the anchor and every other rule. For the few placements whose 1997 point is not
@@ -90,6 +98,10 @@ struct DINKCORE_API FDinkFamilyBinding
 	 */
 	TMap<FName, FVector> OffsetCm;
 	TMap<FName, double> OffsetScale;
+	/** Per-placement length for a shortened run beside an opening. */
+	TMap<FName, double> SpanCm;
+	/** pitch_deg per origin for placed props. Negative tilts the local +X end into the soil. */
+	TMap<FName, double> PitchDegrees;
 	/**
 	 * JSON "scripted_scripts": DinkC script names whose placements are dressed like unscripted ones although the row is not
 	 * "scripted" (scripts read to never change, move or remove their own sprite's picture: a talking tree, a table that
@@ -135,6 +147,12 @@ struct DINKCORE_API FDinkFamilyBinding
 	 *  card's middle for as long as the sprite lives (a flying fireball, an explosion's flash). */
 	FVector EffectOffsetCm = FVector::ZeroVector;
 	bool bEffectPlaced = false;
+	/** Only the placements with calibrated offsets take this effect. */
+	bool bEffectAtOffsetsOnly = false;
+	bool AllowsEffectAt(const FString& Origin) const
+	{
+		return !bEffectAtOffsetsOnly || OffsetCm.Contains(FName(*Origin));
+	}
 	/**
 	 * JSON "placements_only" (A209, 30 Nov 2026): the row dresses placed sprites only; a sprite a script creates with the same
 	 * picture keeps its 1997 card (ResolveScriptSprite returns nullptr): the shop's bombs on their shelf are a row, the bomb Dink
@@ -244,7 +262,7 @@ namespace DinkArtFamily
 	/** The modules that fill SpanCm with modules of ModuleCm (one unscaled piece when the binding has no span). */
 	DINKCORE_API void SpanPieces(const FDinkFamilyBinding& Binding, double SpanCm, double ModuleCm, TArray<FSpanPiece>& Out);
 	/** MeshTransform for one span piece: moved along the yawed X axis and scaled along X only. */
-	DINKCORE_API FTransform SpanTransform(const FBox& MeshBounds, const FVector& Ground, double YawDegrees, float Scale, const FSpanPiece& Piece);
+	DINKCORE_API FTransform SpanTransform(const FBox& MeshBounds, const FVector& Ground, double YawDegrees, float Scale, const FSpanPiece& Piece, double PitchDegrees = 0.0);
 
 	/** Places a mesh whose local bounds are MeshBounds so that its horizontal centre and its bottom land on Ground. */
 	DINKCORE_API FTransform MeshTransform(const FBox& MeshBounds, const FVector& Ground, double YawDegrees, float Scale);
@@ -327,7 +345,7 @@ public:
 	 * Presentation of a sprite a script created (create_sprite: pickups, dropped gold and hearts). Such a sprite has no
 	 * origin ID and no card; it is a small marker actor. When the picture it shows (sequence and frame) belongs to a
 	 * family with a mesh in families.json, the actor gets that mesh as a child without collision, standing at
-	 * Actor location + GroundOffset at Size times its real size, and the marker (the actor's root mesh) is hidden.
+	 * Actor location + GroundOffset at Size times its real size (or fitted first frame), with the marker hidden.
 	 * Call again when the picture or the size changes: the mesh follows, and a picture without a family row gets the
 	 * marker back. Actors that another layer presents (script characters, creatures, food) are left alone.
 	 * Visual only: touch, hit and talk keep the sprite's pixel box. Returns true when a family mesh is shown.

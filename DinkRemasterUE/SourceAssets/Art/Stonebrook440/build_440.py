@@ -52,15 +52,11 @@ M = {
 P = {
     'ash': MT.wood_material('SRC_S440_Ash', (.40, .30, .19), (.22, .145, .08), rings_per_m=260, rough=.58),
     'oak': MT.wood_material('SRC_S440_OakYard', (.20, .16, .115), (.10, .075, .05), rings_per_m=200, rough=.74, weather=.75),
-    'elm': MT.wood_material('SRC_S440_Elm', (.33, .24, .16), (.17, .115, .07), rings_per_m=150, rough=.8, weather=.35,
-                            bark_dark=(.055, .047, .038), bark_light=(.19, .17, .14)),
-    'firewood': MT.wood_material('SRC_S440_Firewood', (.45, .34, .22), (.26, .17, .10), rings_per_m=170, rough=.8, weather=.15,
-                                 bark_dark=(.06, .05, .04), bark_light=(.22, .195, .16)),
     'iron': MT.iron_material('SRC_S440_ForgedIron'),
-    'straw': MT.straw_material('SRC_S440_Straw', base=(.60, .43, .15), dark=(.17, .11, .045), green=.1),
+    'straw': MT.compressed_straw('SRC_S440_Straw'),
     'twine': MT.straw_material('SRC_S440_Twine', base=(.30, .22, .11), dark=(.08, .055, .03), rough=.85),
-    'water': MT.water_material('SRC_S440_Water'),
 }
+YARD = MT.yard_materials()
 MANIFEST_MATERIALS = {}
 
 
@@ -119,7 +115,10 @@ def build_house():
 # ----------------------------------------------------------------------------- props
 def build_prop(i, name, cls, builder, origin, desc):
     coll = L.new_collection(name, cls, PATH, SOURCE + '; ' + desc)
-    out = builder(P)
+    materials = YARD if name in MT.CUT_TOOLS else P
+    if name in MT.PLANK_PROPS:
+        materials = MT.plank_materials(name == 'SM_WaterTrough_Oak_01')
+    out = builder(materials)
     cols, px = out[0], out[1]
     ob = L.join_pieces(name, smooth_angle=38)
     for k, c in enumerate(cols, 1):

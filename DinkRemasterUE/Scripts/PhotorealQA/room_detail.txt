@@ -1,0 +1,141 @@
+t.MaxFPS 45
+wait 11
+shot <PROJECT>/Saved/RoomDetail/entry.png
+wait 1
+shot <PROJECT>/Saved/RoomDetail/house.png
+dink.CalAnchorNpc
+dink.CalCam 98 14 149 9 0 143 34 1
+wait 1.2
+shot <PROJECT>/Saved/RoomDetail/mother.png
+dink.CalCam off
+wait 8
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.ScreenScripts 0
+dink.Wind 0
+dink.Goto 70 300 230
+dink.CameraDistance 400
+dink.View -90 -12
+wait 4
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/king.png
+dink.SceneAudit <PROJECT>/Saved/RoomDetail/hall.jsonl
+dink.CalAnchor
+dink.CalCam 0 750 260 0 -750 40 80
+wait 2
+shot <PROJECT>/Saved/RoomDetail/hall.png
+dink.CalCam -510 305 245 -780 50 96 65 1
+wait 2
+shot <PROJECT>/Saved/RoomDetail/west.png
+dink.CalCam 815 305 245 1050 60 96 65 1
+wait 2
+shot <PROJECT>/Saved/RoomDetail/east.png
+dink.CalCam 870 803 236 1200 574 70 65 1
+wait 2
+shot <PROJECT>/Saved/RoomDetail/greens.png
+dink.CalCam off
+dink.Goto 474 428 178
+dink.View -90 -6
+wait 4
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/alktree.png
+dink.SceneAudit <PROJECT>/Saved/RoomDetail/grove.jsonl
+dink.CalAnchor
+dink.CalCam -451 -461 614 -481 -571 670 54
+wait 2
+shot <PROJECT>/Saved/RoomDetail/branches.png
+dink.CalCam off
+dink.Goto 442 420 279
+dink.View 90 4
+wait 4
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/north.png
+dink.SceneAudit <PROJECT>/Saved/RoomDetail/grove.jsonl
+dink.Goto 693 320 280
+dink.View -90 -6
+wait 4
+dink.Player
+dink.CalAnchor
+dink.CalCam -800 520 240 -200 -640 360 65
+wait 2
+shot <PROJECT>/Saved/RoomDetail/apple.png
+dink.CalCam off
+dink.SceneAudit <PROJECT>/Saved/RoomDetail/grove.jsonl
+dink.Goto 446 169 205
+dink.View -90 -6
+wait 4
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/willow.png
+dink.SceneAudit <PROJECT>/Saved/RoomDetail/grove.jsonl
+dink.Goto 590 250 200
+dink.Vision 590 1
+dink.View 0 -12
+wait 4
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/rocks.png
+dink.SceneAudit <PROJECT>/Saved/RoomDetail/grove.jsonl
+dink.Vision 590 0
+wait 1
+shot <PROJECT>/Saved/RoomDetail/cleared.png
+dink.ScreenScripts 1
+dink.Goto 188 300 240
+dink.View 178 3
+wait 5
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/church_side.png
+dink.SceneAudit <PROJECT>/Saved/RoomDetail/exterior.jsonl
+dink.CalAnchor
+dink.CalCam -560 2680 456 -2480 -150 730 68
+wait 3
+shot <PROJECT>/Saved/RoomDetail/church.png
+dink.CalCam -1720 1350 172 -2110 690 152 70
+wait 2
+shot <PROJECT>/Saved/RoomDetail/door.png
+dink.CalCam off
+dink.Goto 188 125 347
+dink.View -90 2
+wait 3
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/approach.png
+dink.WalkTo 116 294 5
+wait 5.5
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/inside_church.png
+dink.SceneAudit <PROJECT>/Saved/RoomDetail/doors.jsonl
+dink.Goto 251 235 340
+dink.View -90 1
+wait 4
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/cabin_entry.png
+dink.SceneAudit <PROJECT>/Saved/RoomDetail/exterior.jsonl
+dink.CalAnchor
+dink.CalCam 345 850 281 -105 -280 180 63
+wait 2
+shot <PROJECT>/Saved/RoomDetail/cabin_front.png
+dink.CalCam off
+wait 1
+dink.WalkTo 235 318 4
+wait 4.5
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/inside_cabin.png
+dink.SceneAudit <PROJECT>/Saved/RoomDetail/doors.jsonl
+dink.ScreenScripts 0
+dink.Goto 270 342 240
+dink.View -90 1
+wait 5
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/cabin.png
+dink.SceneAudit <PROJECT>/Saved/RoomDetail/exterior.jsonl
+dink.Goto 500
+wait 2
+dink.CalAnchor
+dink.CalCam -240 2440 345 -910 1120 285 70
+wait 3
+dink.Player
+shot <PROJECT>/Saved/RoomDetail/mirror.png
+wait 1
+quit

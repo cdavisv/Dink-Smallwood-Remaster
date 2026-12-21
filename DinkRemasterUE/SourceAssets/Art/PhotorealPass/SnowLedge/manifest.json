@@ -1,0 +1,204 @@
+{
+ "schema": "dink-structures/1",
+ "modules": [
+  {
+   "name": "SM_Snow_House_Lower_PR",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_lower/Snow_House_Lower/SM_Snow_House_Lower_PR.fbx",
+   "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_lower/Snow_House_Lower/SM_Snow_House_Lower_PR.blend",
+   "materials": [
+    "MI_Snow_House_Lower_PR"
+   ],
+   "class": "building",
+   "families": [
+    "snow_house_lower",
+    "96 struct/building/build- frame 1"
+   ],
+   "dimensions_m": [
+    10.81,
+    10.81,
+    3.0
+   ],
+   "lod0_triangles": 852,
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
+  },
+  {
+   "name": "SM_Snow_House_Timber_PR",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_timber/Snow_House_Timber/SM_Snow_House_Timber_PR.fbx",
+   "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_timber/Snow_House_Timber/SM_Snow_House_Timber_PR.blend",
+   "materials": [
+    "MI_Snow_House_Timber_PR"
+   ],
+   "class": "building",
+   "families": [
+    "snow_house_timber",
+    "96 struct/building/build- frame 2"
+   ],
+   "dimensions_m": [
+    10.74,
+    10.74,
+    2.8
+   ],
+   "lod0_triangles": 2316,
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
+  },
+  {
+   "name": "SM_Snow_House_Roof_PR",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_roof/Snow_House_Roof/SM_Snow_House_Roof_PR.fbx",
+   "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_roof/Snow_House_Roof/SM_Snow_House_Roof_PR.blend",
+   "materials": [
+    "MI_Snow_House_Roof_PR"
+   ],
+   "class": "building",
+   "families": [
+    "snow_house_roof",
+    "96 struct/building/build- frame 3"
+   ],
+   "dimensions_m": [
+    11.8108,
+    11.8108,
+    4.68
+   ],
+   "lod0_triangles": 352,
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
+  },
+  {
+   "name": "SM_Door_Snow_House_PR",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_door/Door_Snow_House/SM_Door_Snow_House_PR.fbx",
+   "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_door/Door_Snow_House/SM_Door_Snow_House_PR.blend",
+   "materials": [
+    "MI_Door_Snow_House_PR"
+   ],
+   "class": "prop",
+   "families": [
+    "snow_house_door",
+    "96 struct/building/build- frame 10"
+   ],
+   "dimensions_m": [
+    1.7605,
+    0.2021,
+    2.3604
+   ],
+   "lod0_triangles": 1300,
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
+  },
+  {
+   "name": "SM_LedgeGuard_SouthEast_PR",
+   "fbx": "SM_LedgeGuard_SouthEast_PR.fbx",
+   "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/SK_Knight_PR.blend",
+   "class": "character_humanoid",
+   "materials": [
+    "MI_LedgeGuard_Red"
+   ],
+   "families": [
+    "npc_knight_red"
+   ],
+   "dimensions_m": [
+    0.8373,
+    1.4136,
+    2.2133
+   ],
+   "collision_hulls": 0,
+   "material_exception": "Source knight red armour bake shared by both static poses.",
+   "lod0_triangles": 19906,
+   "lod1_triangles": 9652,
+   "lod2_triangles": 4824
+  },
+  {
+   "name": "SM_LedgeGuard_NorthEast_PR",
+   "fbx": "SM_LedgeGuard_NorthEast_PR.fbx",
+   "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/SK_Knight_PR.blend",
+   "class": "character_humanoid",
+   "materials": [
+    "MI_LedgeGuard_Red"
+   ],
+   "families": [
+    "npc_knight_red"
+   ],
+   "dimensions_m": [
+    1.0369,
+    0.788,
+    2.2003
+   ],
+   "collision_hulls": 0,
+   "material_exception": "Source knight red armour bake shared by both static poses.",
+   "lod0_triangles": 19906,
+   "lod1_triangles": 9652,
+   "lod2_triangles": 4824
+  },
+  {
+   "name": "SM_LedgeRoof_Snow_PR",
+   "fbx": "SM_LedgeRoof_Snow_PR.fbx",
+   "source_blend": "RoofSnow.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Ledge_Snow"
+   ],
+   "families": [
+    "snow_house_roof"
+   ],
+   "dimensions_m": [
+    11.84,
+    11.84,
+    4.405
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "material_exception": "Reuses the terrain SnowFresh colour, normal and ORM maps.",
+   "lod0_triangles": 2720,
+   "lod1_triangles": 1440,
+   "lod2_triangles": 864
+  }
+ ],
+ "integration": {
+  "materials": {
+   "MI_Snow_House_Lower_PR": {
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_lower/Snow_House_Lower/T_Snow_House_Lower_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_lower/Snow_House_Lower/T_Snow_House_Lower_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_lower/Snow_House_Lower/T_Snow_House_Lower_PR_ORM.png"
+    },
+    "baked": true
+   },
+   "MI_Snow_House_Timber_PR": {
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_timber/Snow_House_Timber/T_Snow_House_Timber_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_timber/Snow_House_Timber/T_Snow_House_Timber_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_timber/Snow_House_Timber/T_Snow_House_Timber_PR_ORM.png"
+    },
+    "baked": true
+   },
+   "MI_Snow_House_Roof_PR": {
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_roof/Snow_House_Roof/T_Snow_House_Roof_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_roof/Snow_House_Roof/T_Snow_House_Roof_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_roof/Snow_House_Roof/T_Snow_House_Roof_PR_ORM.png"
+    },
+    "baked": true
+   },
+   "MI_Door_Snow_House_PR": {
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_door/Door_Snow_House/T_Door_Snow_House_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_door/Door_Snow_House/T_Door_Snow_House_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/snow_house_door/Door_Snow_House/T_Door_Snow_House_PR_ORM.png"
+    },
+    "baked": true
+   },
+   "MI_LedgeGuard_Red": {
+    "baked": true,
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/T_Knight_PR_Red_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/T_Knight_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/T_Knight_PR_ORM.png"
+    }
+   },
+   "MI_Ledge_Snow": {
+    "baked": true,
+    "files": {
+     "BC": "/Game/Dink/Textures/Environment/T_Env_SnowFresh_BC",
+     "N": "/Game/Dink/Textures/Environment/T_Env_SnowFresh_N",
+     "ORM": "/Game/Dink/Textures/Environment/T_Env_SnowFresh_ORM"
+    }
+   }
+  }
+ }
+}

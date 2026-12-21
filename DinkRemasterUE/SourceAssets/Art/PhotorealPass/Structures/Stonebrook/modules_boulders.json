@@ -32,7 +32,7 @@
    "N": "Textures/T_Boulder_Field_A_PR_N.png",
    "ORM": "Textures/T_Boulder_Field_A_PR_ORM.png"
   },
-  "texture_px": 2048
+  "texture_px": 1024
  },
  {
   "name": "SM_Boulder_Field_B_PR",
@@ -71,6 +71,9 @@
  },
  {
   "name": "SM_Boulder_Field_C_PR",
+  "families": [
+   "cave_hole_warp"
+  ],
   "class": "prop",
   "fbx": "SM_Boulder_Field_C_PR.fbx",
   "materials": [

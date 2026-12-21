@@ -1,0 +1,57 @@
+{
+  "assets": {
+    "SM_Barrel_Oak_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook/SM_Barrel_Oak_01",
+      "families": [
+        "barrel"
+      ],
+      "example_origins": [
+        "S439_P06",
+        "S439_P22"
+      ]
+    },
+    "SM_FeedSack_Jute_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook/SM_FeedSack_Jute_01",
+      "families": [
+        "grain_sack"
+      ],
+      "example_origins": [
+        "S439_P45"
+      ]
+    },
+    "SM_Fireplace_Fieldstone_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook/SM_Fireplace_Fieldstone_01",
+      "families": [
+        "fireplace_brick"
+      ],
+      "example_origins": [
+        "S001_P19"
+      ]
+    },
+    "SM_Doorway_Limewash_4m_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook/SM_Doorway_Limewash_4m_01",
+      "families": [
+        "int_wall_plaster_doorjamb"
+      ],
+      "example_origins": [
+        "S001_P09"
+      ]
+    },
+    "SM_Wall_Limewash_2m_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01",
+      "families": [
+        "int_wall_plaster"
+      ],
+      "example_origins": [
+        "S001_P02"
+      ]
+    },
+    "SM_Window_Limewash_2m_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook/SM_Window_Limewash_2m_01",
+      "families": [
+        "int_wall_plaster_side"
+      ],
+      "note": "Window bay in the side walls of room 1."
+    }
+  }
+}

@@ -77,6 +77,8 @@
   "replacements": [
     {
       "origin": "S439_P06",
+      "visual_mesh": "/Game/Dink/Props/Stonebrook/PhotorealBarrelV1/SM_Barrel_Oak_01.SM_Barrel_Oak_01",
+      "smashed_mesh": "/Game/Dink/Photoreal/Structures/SM_Barrel_Staves.SM_Barrel_Staves",
       "mesh": "/Game/Dink/Kits/Stonebrook/SM_Barrel_Oak_01.SM_Barrel_Oak_01",
       "offset_cm": [
         -0.0009741666726768017,
@@ -96,6 +98,8 @@
     },
     {
       "origin": "S439_P22",
+      "visual_mesh": "/Game/Dink/Props/Stonebrook/PhotorealBarrelV1/SM_Barrel_Oak_01.SM_Barrel_Oak_01",
+      "smashed_mesh": "/Game/Dink/Photoreal/Structures/SM_Barrel_Staves.SM_Barrel_Staves",
       "mesh": "/Game/Dink/Kits/Stonebrook/SM_Barrel_Oak_01.SM_Barrel_Oak_01",
       "offset_cm": [
         -0.0029583333380287513,
@@ -115,6 +119,7 @@
     },
     {
       "origin": "S439_P45",
+      "visual_mesh": "/Game/Dink/Props/Stonebrook/PhotorealFeedSackV1/SM_FeedSack_Jute_01.SM_FeedSack_Jute_01",
       "mesh": "/Game/Dink/Kits/Stonebrook/SM_FeedSack_Jute_01.SM_FeedSack_Jute_01",
       "offset_cm": [
         -0.004767499995068647,

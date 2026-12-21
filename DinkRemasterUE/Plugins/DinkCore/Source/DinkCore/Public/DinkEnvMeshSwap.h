@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 
+class AActor;
 class UObject;
 class UStaticMeshComponent;
 
@@ -31,4 +32,7 @@ namespace DinkEnvMeshSwap
 	DINKCORE_API extern const FName VisualName;
 	/** True for every swap visual, whatever its instance number. */
 	DINKCORE_API bool IsSwapVisual(const UObject* Component);
+
+	/** Select the visible model of an authored barrel. The original hit surface stays on the card. */
+	DINKCORE_API void ShowBarrelPicture(AActor& Actor, int32 Sequence, int32 Frame);
 }

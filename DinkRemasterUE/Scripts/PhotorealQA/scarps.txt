@@ -1,0 +1,1433 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 177 389 200
+dink.CalAnchor
+dink.CalCam 1050.5 617.5 1961.0 394.3 -1132.8 425 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/177.jsonl SM_Scarp_177
+shot <PROJECT>/Saved/Scarps/rise/177.png
+dink.CalCam off
+dink.Goto 178 262 104
+dink.CalAnchor
+dink.CalCam 365.7 1536.8 2027.9 -389.6 -477.8 248 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/178.jsonl SM_Scarp_178
+shot <PROJECT>/Saved/Scarps/rise/178.png
+dink.CalCam off
+dink.Goto 179 288 104
+dink.CalAnchor
+dink.CalCam 637.5 1535.3 2040.4 -117.8 -479.2 261 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/179.jsonl SM_Scarp_179
+shot <PROJECT>/Saved/Scarps/rise/179.png
+dink.CalCam off
+dink.Goto 180 286 104
+dink.CalAnchor
+dink.CalCam 1086.9 1430.4 1941.1 359.8 -509.0 230 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/180.jsonl SM_Scarp_180
+shot <PROJECT>/Saved/Scarps/rise/180.png
+dink.CalCam off
+dink.Goto 181 291 231
+dink.CalAnchor
+dink.CalCam 947.4 2819.4 1835.1 272.1 1018.2 252 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/181.jsonl SM_Scarp_181
+shot <PROJECT>/Saved/Scarps/rise/181.png
+dink.CalCam off
+dink.Goto 182 257 238
+dink.CalAnchor
+dink.CalCam 251.9 2623.6 1724.4 -434.3 793.3 114 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/182.jsonl SM_Scarp_182
+shot <PROJECT>/Saved/Scarps/rise/182.png
+dink.CalCam off
+dink.Goto 183 267 270
+dink.CalAnchor
+dink.CalCam 331.8 2407.8 1732.2 -324.4 657.5 196 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/183.jsonl SM_Scarp_183
+shot <PROJECT>/Saved/Scarps/rise/183.png
+dink.CalCam off
+dink.Goto 184 250 122
+dink.CalAnchor
+dink.CalCam -1462.7 988.1 1747.8 -818.9 -729.0 242 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/184.jsonl SM_Scarp_184
+shot <PROJECT>/Saved/Scarps/rise/184.png
+dink.CalCam off
+dink.Goto 188 316 122
+dink.CalAnchor
+dink.CalCam 831.8 815.7 1582.7 188.0 -901.5 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/188.jsonl SM_Scarp_188
+shot <PROJECT>/Saved/Scarps/rise/188.png
+dink.CalCam off
+dink.Goto 241 338 214
+dink.CalAnchor
+dink.CalCam 1124.2 2120.8 2064.4 371.9 114.3 292 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/241.jsonl SM_Scarp_241
+shot <PROJECT>/Saved/Scarps/rise/241.png
+dink.CalCam off
+dink.Goto 242 287 238
+dink.CalAnchor
+dink.CalCam 565.2 2254.5 2114.6 -152.1 341.2 428 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/242.jsonl SM_Scarp_242
+shot <PROJECT>/Saved/Scarps/rise/242.png
+dink.CalCam off
+dink.Goto 243 312 212
+dink.CalAnchor
+dink.CalCam 848.1 2068.2 2052.5 114.6 111.6 326 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/243.jsonl SM_Scarp_243
+shot <PROJECT>/Saved/Scarps/rise/243.png
+dink.CalCam off
+dink.Goto 244 365 185
+dink.CalAnchor
+dink.CalCam 1451.0 1925.3 2100.1 677.9 -136.8 276 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/244.jsonl SM_Scarp_244
+shot <PROJECT>/Saved/Scarps/rise/244.png
+dink.CalCam off
+dink.Goto 245 230 218
+dink.CalAnchor
+dink.CalCam -1466.6 2162.3 1984.8 -708.3 139.6 198 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/245.jsonl SM_Scarp_245
+shot <PROJECT>/Saved/Scarps/rise/245.png
+dink.CalCam off
+dink.Goto 246 285 249
+dink.CalAnchor
+dink.CalCam 582.4 2348.8 2027.8 -131.6 444.5 350 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/246.jsonl SM_Scarp_246
+shot <PROJECT>/Saved/Scarps/rise/246.png
+dink.CalCam off
+dink.Goto 247 287 249
+dink.CalAnchor
+dink.CalCam 595.7 2328.1 2006.9 -104.7 460.1 362 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/247.jsonl SM_Scarp_247
+shot <PROJECT>/Saved/Scarps/rise/247.png
+dink.CalCam off
+dink.Goto 248 310 183
+dink.CalAnchor
+dink.CalCam 827.6 1803.3 2032.7 87.7 -170.1 291 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/248.jsonl SM_Scarp_248
+shot <PROJECT>/Saved/Scarps/rise/248.png
+dink.CalCam off
+dink.Goto 249 338 212
+dink.CalAnchor
+dink.CalCam 1096.5 2126.2 2039.2 359.8 161.1 305 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/249.jsonl SM_Scarp_249
+shot <PROJECT>/Saved/Scarps/rise/249.png
+dink.CalCam off
+dink.Goto 250 312 245
+dink.CalAnchor
+dink.CalCam 903.1 2500.0 1841.8 153.9 501.7 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/250.jsonl SM_Scarp_250
+shot <PROJECT>/Saved/Scarps/rise/250.png
+dink.CalCam off
+dink.Goto 251 258 185
+dink.CalAnchor
+dink.CalCam 269.1 1800.1 1818.9 -470.8 -173.4 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/251.jsonl SM_Scarp_251
+shot <PROJECT>/Saved/Scarps/rise/251.png
+dink.CalCam off
+dink.Goto 252 176 277
+dink.CalAnchor
+dink.CalCam -2049.8 2598.2 1582.7 -1406.0 881.0 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/252.jsonl SM_Scarp_252
+shot <PROJECT>/Saved/Scarps/rise/252.png
+dink.CalCam off
+dink.Goto 273 375 112
+dink.CalAnchor
+dink.CalCam 1526.2 947.0 1692.3 882.4 -770.1 187 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/273.jsonl SM_Scarp_273
+shot <PROJECT>/Saved/Scarps/rise/273.png
+dink.CalCam off
+dink.Goto 274 375 112
+dink.CalAnchor
+dink.CalCam 1482.4 952.6 1692.7 838.6 -764.6 187 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/274.jsonl SM_Scarp_274
+shot <PROJECT>/Saved/Scarps/rise/274.png
+dink.CalCam off
+dink.Goto 275 200 112
+dink.CalAnchor
+dink.CalCam -1672.3 942.8 1684.5 -1028.5 -774.4 179 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/275.jsonl SM_Scarp_275
+shot <PROJECT>/Saved/Scarps/rise/275.png
+dink.CalCam off
+dink.Goto 276 423 127
+dink.CalAnchor
+dink.CalCam 1905.9 1086.1 1611.1 1262.1 -631.0 105 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/276.jsonl SM_Scarp_276
+shot <PROJECT>/Saved/Scarps/rise/276.png
+dink.CalCam off
+dink.Goto 277 340 147
+dink.CalAnchor
+dink.CalCam 1060.1 1303.6 1804.9 392.3 -477.5 240 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/277.jsonl SM_Scarp_277
+shot <PROJECT>/Saved/Scarps/rise/277.png
+dink.CalCam off
+dink.Goto 278 261 151
+dink.CalAnchor
+dink.CalCam 283.2 1424.1 2041.9 -424.0 -462.3 380 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/278.jsonl SM_Scarp_278
+shot <PROJECT>/Saved/Scarps/rise/278.png
+dink.CalCam off
+dink.Goto 279 287 151
+dink.CalAnchor
+dink.CalCam 504.4 1331.5 1940.0 -163.4 -449.6 375 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/279.jsonl SM_Scarp_279
+shot <PROJECT>/Saved/Scarps/rise/279.png
+dink.CalCam off
+dink.Goto 280 288 151
+dink.CalAnchor
+dink.CalCam 487.8 1333.9 1908.4 -180.0 -447.2 344 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/280.jsonl SM_Scarp_280
+shot <PROJECT>/Saved/Scarps/rise/280.png
+dink.CalCam off
+dink.Goto 281 288 149
+dink.CalAnchor
+dink.CalCam 424.1 1328.3 1914.3 -243.7 -452.8 350 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/281.jsonl SM_Scarp_281
+shot <PROJECT>/Saved/Scarps/rise/281.png
+dink.CalCam off
+dink.Goto 283 424 135
+dink.CalAnchor
+dink.CalCam 1926.8 1051.0 1607.6 1283.0 -666.1 102 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/283.jsonl SM_Scarp_283
+shot <PROJECT>/Saved/Scarps/rise/283.png
+dink.CalCam off
+dink.Goto 284 312 164
+dink.CalAnchor
+dink.CalCam 828.9 1593.7 2093.1 108.3 -328.3 399 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/284.jsonl SM_Scarp_284
+shot <PROJECT>/Saved/Scarps/rise/284.png
+dink.CalCam off
+dink.Goto 285 313 185
+dink.CalAnchor
+dink.CalCam 904.2 1879.7 2254.7 148.9 -134.9 475 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/285.jsonl SM_Scarp_285
+shot <PROJECT>/Saved/Scarps/rise/285.png
+dink.CalCam off
+dink.Goto 286 287 160
+dink.CalAnchor
+dink.CalCam 702.4 1616.5 2114.1 -46.8 -381.8 349 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/286.jsonl SM_Scarp_286
+shot <PROJECT>/Saved/Scarps/rise/286.png
+dink.CalCam off
+dink.Goto 287 261 163
+dink.CalAnchor
+dink.CalCam 404.0 1619.5 2110.6 -332.7 -345.6 376 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/287.jsonl SM_Scarp_287
+shot <PROJECT>/Saved/Scarps/rise/287.png
+dink.CalCam off
+dink.Goto 288 263 163
+dink.CalAnchor
+dink.CalCam 396.4 1590.2 2141.0 -327.5 -340.5 438 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/rise/288.jsonl SM_Scarp_288
+shot <PROJECT>/Saved/Scarps/rise/288.png
+dink.CalCam off
+dink.Goto 14 355 180
+dink.CalAnchor
+dink.CalCam 1069.1 1336.5 1746.2 501.0 -178.7 427 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/14.jsonl SM_Scarp_014
+shot <PROJECT>/Saved/Scarps/snow/14.png
+dink.CalCam off
+dink.Goto 15 210 247
+dink.CalAnchor
+dink.CalCam -1385.3 1943.4 1436.1 -817.3 428.2 117 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/15.jsonl SM_Scarp_015
+shot <PROJECT>/Saved/Scarps/snow/15.png
+dink.CalCam off
+dink.Goto 17 429 271
+dink.CalAnchor
+dink.CalCam 1721.6 2148.5 1754.4 1153.6 633.4 435 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/17.jsonl SM_Scarp_017
+shot <PROJECT>/Saved/Scarps/snow/17.png
+dink.CalCam off
+dink.Goto 18 182 265
+dink.CalAnchor
+dink.CalCam -1635.3 2025.9 1669.8 -1067.2 510.7 350 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/18.jsonl SM_Scarp_018
+shot <PROJECT>/Saved/Scarps/snow/18.png
+dink.CalCam off
+dink.Goto 45 387 262
+dink.CalAnchor
+dink.CalCam 1360.1 2082.1 1446.7 792.0 567.0 127 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/45.jsonl SM_Scarp_045
+shot <PROJECT>/Saved/Scarps/snow/45.png
+dink.CalCam off
+dink.Goto 46 187 262
+dink.CalAnchor
+dink.CalCam -1576.1 2082.1 1471.0 -1008.0 567.0 152 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/46.jsonl SM_Scarp_046
+shot <PROJECT>/Saved/Scarps/snow/46.png
+dink.CalCam off
+dink.Goto 47 187 169
+dink.CalAnchor
+dink.CalCam -1576.1 1227.5 1479.6 -1008.0 -287.6 160 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/47.jsonl SM_Scarp_047
+shot <PROJECT>/Saved/Scarps/snow/47.png
+dink.CalCam off
+dink.Goto 48 430 271
+dink.CalAnchor
+dink.CalCam 1729.9 2147.8 1671.4 1161.9 632.6 352 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/48.jsonl SM_Scarp_048
+shot <PROJECT>/Saved/Scarps/snow/48.png
+dink.CalCam off
+dink.Goto 49 437 309
+dink.CalAnchor
+dink.CalCam 1810.1 2109.2 1472.0 1242.0 594.0 152 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/49.jsonl SM_Scarp_049
+shot <PROJECT>/Saved/Scarps/snow/49.png
+dink.CalCam off
+dink.Goto 50 209 206
+dink.CalAnchor
+dink.CalCam -1391.6 2540.0 1438.7 -823.5 1024.9 119 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/50.jsonl SM_Scarp_050
+shot <PROJECT>/Saved/Scarps/snow/50.png
+dink.CalCam off
+dink.Goto 77 412 126
+dink.CalAnchor
+dink.CalCam 1580.1 855.1 1721.1 1012.1 -660.0 402 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/77.jsonl SM_Scarp_077
+shot <PROJECT>/Saved/Scarps/snow/77.png
+dink.CalCam off
+dink.Goto 78 486 205
+dink.CalAnchor
+dink.CalCam -2006.1 2589.7 1716.6 -2574.1 1074.6 397 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/78.jsonl SM_Scarp_078
+shot <PROJECT>/Saved/Scarps/snow/78.png
+dink.CalCam off
+dink.Goto 79 210 246
+dink.CalAnchor
+dink.CalCam -1384.6 1927.2 1418.8 -816.5 412.1 99 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/79.jsonl SM_Scarp_079
+shot <PROJECT>/Saved/Scarps/snow/79.png
+dink.CalCam off
+dink.Goto 80 469 318
+dink.CalAnchor
+dink.CalCam 1522.1 2028.2 1465.4 954.0 513.0 146 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/80.jsonl SM_Scarp_080
+shot <PROJECT>/Saved/Scarps/snow/80.png
+dink.CalCam off
+dink.Goto 81 266 206
+dink.CalAnchor
+dink.CalCam 260.2 2118.4 1478.4 -307.8 603.3 159 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/81.jsonl SM_Scarp_081
+shot <PROJECT>/Saved/Scarps/snow/81.png
+dink.CalCam off
+dink.Goto 111 248 206
+dink.CalAnchor
+dink.CalCam 100.9 1850.5 1538.8 -475.3 313.7 199 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/111.jsonl SM_Scarp_111
+shot <PROJECT>/Saved/Scarps/snow/111.png
+dink.CalCam off
+dink.Goto 112 255 206
+dink.CalAnchor
+dink.CalCam 165.4 1881.7 1522.4 -402.6 366.6 203 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/112.jsonl SM_Scarp_112
+shot <PROJECT>/Saved/Scarps/snow/112.png
+dink.CalCam off
+dink.Goto 120 225 269
+dink.CalAnchor
+dink.CalCam -1264.6 2150.5 1787.9 -696.5 635.3 468 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/120.jsonl SM_Scarp_120
+shot <PROJECT>/Saved/Scarps/snow/120.png
+dink.CalCam off
+dink.Goto 149 180 262
+dink.CalAnchor
+dink.CalCam -1769.1 2089.3 1797.7 -1201.0 574.1 478 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/149.jsonl SM_Scarp_149
+shot <PROJECT>/Saved/Scarps/snow/149.png
+dink.CalCam off
+dink.Goto 150 338 270
+dink.CalAnchor
+dink.CalCam 934.5 2152.9 1854.4 366.5 637.7 535 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/150.jsonl SM_Scarp_150
+shot <PROJECT>/Saved/Scarps/snow/150.png
+dink.CalCam off
+dink.Goto 151 313 268
+dink.CalAnchor
+dink.CalCam 682.5 2145.1 1815.9 114.5 629.9 496 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/151.jsonl SM_Scarp_151
+shot <PROJECT>/Saved/Scarps/snow/151.png
+dink.CalCam off
+dink.Goto 152 259 268
+dink.CalAnchor
+dink.CalCam 188.0 2155.7 1792.1 -380.0 640.6 473 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/152.jsonl SM_Scarp_152
+shot <PROJECT>/Saved/Scarps/snow/152.png
+dink.CalCam off
+dink.Goto 153 431 187
+dink.CalAnchor
+dink.CalCam 1833.4 1369.5 1829.9 1237.4 -220.1 442 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/snow/153.jsonl SM_Scarp_153
+shot <PROJECT>/Saved/Scarps/snow/153.png
+dink.CalCam off
+dink.Goto 25 386 187
+dink.CalAnchor
+dink.CalCam 522.1 1089.8 1472.6 66.9 -124.3 431 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/25.jsonl SM_Scarp_025
+shot <PROJECT>/Saved/Scarps/dark/25.png
+dink.CalCam off
+dink.Goto 26 179 265
+dink.CalAnchor
+dink.CalCam -1614.8 1199.4 1436.1 -1083.7 -217.2 207 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/26.jsonl SM_Scarp_026
+shot <PROJECT>/Saved/Scarps/dark/26.png
+dink.CalCam off
+dink.Goto 28 207 234
+dink.CalAnchor
+dink.CalCam -1284.3 2008.4 1138.9 -839.2 821.3 122 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/28.jsonl SM_Scarp_028
+shot <PROJECT>/Saved/Scarps/dark/28.png
+dink.CalCam off
+dink.Goto 29 375 249
+dink.CalAnchor
+dink.CalCam 1131.6 1650.6 1247.9 676.5 436.5 206 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/29.jsonl SM_Scarp_029
+shot <PROJECT>/Saved/Scarps/dark/29.png
+dink.CalCam off
+dink.Goto 30 375 252
+dink.CalAnchor
+dink.CalCam 1116.3 1633.2 1224.9 661.1 419.2 183 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/30.jsonl SM_Scarp_030
+shot <PROJECT>/Saved/Scarps/dark/30.png
+dink.CalCam off
+dink.Goto 31 301 251
+dink.CalAnchor
+dink.CalCam 471.3 1675.1 1149.8 16.1 461.0 108 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/31.jsonl SM_Scarp_031
+shot <PROJECT>/Saved/Scarps/dark/31.png
+dink.CalCam off
+dink.Goto 32 286 229
+dink.CalAnchor
+dink.CalCam -130.8 1608.6 1437.3 -635.3 263.0 274 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/32.jsonl SM_Scarp_032
+shot <PROJECT>/Saved/Scarps/dark/32.png
+dink.CalCam off
+dink.Goto 57 486 215
+dink.CalAnchor
+dink.CalCam 365.6 1369.8 1502.8 -99.0 130.7 438 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/57.jsonl SM_Scarp_057
+shot <PROJECT>/Saved/Scarps/dark/57.png
+dink.CalCam off
+dink.Goto 58 180 213
+dink.CalAnchor
+dink.CalCam -1602.1 1520.6 1400.0 -1077.4 120.9 187 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/58.jsonl SM_Scarp_058
+shot <PROJECT>/Saved/Scarps/dark/58.png
+dink.CalCam off
+dink.Goto 59 392 238
+dink.CalAnchor
+dink.CalCam 1370.3 1791.2 1456.5 827.1 342.3 198 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/59.jsonl SM_Scarp_059
+shot <PROJECT>/Saved/Scarps/dark/59.png
+dink.CalCam off
+dink.Goto 60 208 148
+dink.CalAnchor
+dink.CalCam -1443.4 1175.6 1594.6 -828.9 -463.3 161 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/60.jsonl SM_Scarp_060
+shot <PROJECT>/Saved/Scarps/dark/60.png
+dink.CalCam off
+dink.Goto 61 233 122
+dink.CalAnchor
+dink.CalCam -1186.0 835.4 1589.4 -609.9 -701.4 250 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/61.jsonl SM_Scarp_061
+shot <PROJECT>/Saved/Scarps/dark/61.png
+dink.CalCam off
+dink.Goto 62 316 129
+dink.CalAnchor
+dink.CalCam 1142.3 876.5 1549.0 571.4 -646.4 222 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/62.jsonl SM_Scarp_062
+shot <PROJECT>/Saved/Scarps/dark/62.png
+dink.CalCam off
+dink.Goto 63 272 122
+dink.CalAnchor
+dink.CalCam 609.3 842.1 1563.8 33.1 -694.7 224 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/63.jsonl SM_Scarp_063
+shot <PROJECT>/Saved/Scarps/dark/63.png
+dink.CalCam off
+dink.Goto 64 226 124
+dink.CalAnchor
+dink.CalCam -1224.3 822.6 1563.6 -658.7 -686.2 250 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/64.jsonl SM_Scarp_064
+shot <PROJECT>/Saved/Scarps/dark/64.png
+dink.CalCam off
+dink.Goto 89 486 184
+dink.CalAnchor
+dink.CalCam 365.6 1087.8 1534.1 -99.0 -151.3 469 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/89.jsonl SM_Scarp_089
+shot <PROJECT>/Saved/Scarps/dark/89.png
+dink.CalCam off
+dink.Goto 90 192 185
+dink.CalAnchor
+dink.CalCam -1727.2 1266.7 1420.8 -1202.5 -133.0 208 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/90.jsonl SM_Scarp_090
+shot <PROJECT>/Saved/Scarps/dark/90.png
+dink.CalCam off
+dink.Goto 92 364 106
+dink.CalAnchor
+dink.CalCam 1029.7 1385.1 1207.5 574.5 171.0 166 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/92.jsonl SM_Scarp_092
+shot <PROJECT>/Saved/Scarps/dark/92.png
+dink.CalCam off
+dink.Goto 93 293 106
+dink.CalAnchor
+dink.CalCam 447.8 2892.3 1392.9 -70.5 1510.0 196 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/93.jsonl SM_Scarp_093
+shot <PROJECT>/Saved/Scarps/dark/93.png
+dink.CalCam off
+dink.Goto 94 264 106
+dink.CalAnchor
+dink.CalCam 171.9 1516.6 1329.3 -332.6 171.0 166 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/94.jsonl SM_Scarp_094
+shot <PROJECT>/Saved/Scarps/dark/94.png
+dink.CalCam off
+dink.Goto 95 227 187
+dink.CalAnchor
+dink.CalCam -1176.9 1290.8 1406.5 -652.1 -108.9 193 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/95.jsonl SM_Scarp_095
+shot <PROJECT>/Saved/Scarps/dark/95.png
+dink.CalCam off
+dink.Goto 96 315 244
+dink.CalAnchor
+dink.CalCam 765.8 757.3 1393.4 241.0 -642.4 180 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/96.jsonl SM_Scarp_096
+shot <PROJECT>/Saved/Scarps/dark/96.png
+dink.CalCam off
+dink.Goto 121 486 178
+dink.CalAnchor
+dink.CalCam 553.2 1017.5 1452.0 98.0 -196.6 410 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/121.jsonl SM_Scarp_121
+shot <PROJECT>/Saved/Scarps/dark/121.png
+dink.CalCam off
+dink.Goto 122 261 258
+dink.CalAnchor
+dink.CalCam -1962.1 2112.1 1694.0 -1366.2 522.5 306 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/122.jsonl SM_Scarp_122
+shot <PROJECT>/Saved/Scarps/dark/122.png
+dink.CalCam off
+dink.Goto 123 396 261
+dink.CalAnchor
+dink.CalCam 1249.7 1842.6 1352.6 767.9 557.7 245 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/123.jsonl SM_Scarp_123
+shot <PROJECT>/Saved/Scarps/dark/123.png
+dink.CalCam off
+dink.Goto 126 259 245
+dink.CalAnchor
+dink.CalCam -187.8 2047.0 1416.6 -692.3 701.4 253 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/126.jsonl SM_Scarp_126
+shot <PROJECT>/Saved/Scarps/dark/126.png
+dink.CalCam off
+dink.Goto 127 223 213
+dink.CalAnchor
+dink.CalCam -1222.4 1508.7 1400.6 -697.6 109.0 188 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/127.jsonl SM_Scarp_127
+shot <PROJECT>/Saved/Scarps/dark/127.png
+dink.CalCam off
+dink.Goto 128 315 187
+dink.CalAnchor
+dink.CalCam 855.1 1282.3 1395.6 330.3 -117.4 182 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/128.jsonl SM_Scarp_128
+shot <PROJECT>/Saved/Scarps/dark/128.png
+dink.CalCam off
+dink.Goto 154 200 136
+dink.CalAnchor
+dink.CalCam -1512.2 1388.3 1794.2 -902.3 -238.5 372 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/154.jsonl SM_Scarp_154
+shot <PROJECT>/Saved/Scarps/dark/154.png
+dink.CalCam off
+dink.Goto 155 198 244
+dink.CalAnchor
+dink.CalCam -1444.7 1517.9 1328.8 -920.0 118.1 116 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/155.jsonl SM_Scarp_155
+shot <PROJECT>/Saved/Scarps/dark/155.png
+dink.CalCam off
+dink.Goto 156 371 262
+dink.CalAnchor
+dink.CalCam 1206.7 2051.5 1455.8 646.5 557.1 156 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/156.jsonl SM_Scarp_156
+shot <PROJECT>/Saved/Scarps/dark/156.png
+dink.CalCam off
+dink.Goto 157 398 185
+dink.CalAnchor
+dink.CalCam 1382.9 1186.7 1361.2 885.7 -139.5 216 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/157.jsonl SM_Scarp_157
+shot <PROJECT>/Saved/Scarps/dark/157.png
+dink.CalCam off
+dink.Goto 158 286 199
+dink.CalAnchor
+dink.CalCam 442.0 1034.5 1541.6 -128.9 -488.5 215 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/158.jsonl SM_Scarp_158
+shot <PROJECT>/Saved/Scarps/dark/158.png
+dink.CalCam off
+dink.Goto 159 206 155
+dink.CalAnchor
+dink.CalCam -1341.0 898.3 1260.6 -851.4 -407.7 134 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/159.jsonl SM_Scarp_159
+shot <PROJECT>/Saved/Scarps/dark/159.png
+dink.CalCam off
+dink.Goto 160 315 186
+dink.CalAnchor
+dink.CalCam 757.2 1275.4 1395.7 232.5 -124.3 183 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/160.jsonl SM_Scarp_160
+shot <PROJECT>/Saved/Scarps/dark/160.png
+dink.CalCam off
+dink.Goto 189 251 234
+dink.CalAnchor
+dink.CalCam -1148.6 1824.0 1317.1 -684.0 584.9 252 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/189.jsonl SM_Scarp_189
+shot <PROJECT>/Saved/Scarps/dark/189.png
+dink.CalCam off
+dink.Goto 190 276 262
+dink.CalAnchor
+dink.CalCam 188.4 1777.9 1217.1 -245.7 620.0 227 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/190.jsonl SM_Scarp_190
+shot <PROJECT>/Saved/Scarps/dark/190.png
+dink.CalCam off
+dink.Goto 192 315 206
+dink.CalAnchor
+dink.CalCam 757.9 1110.2 1385.0 233.1 -289.5 172 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/192.jsonl SM_Scarp_192
+shot <PROJECT>/Saved/Scarps/dark/192.png
+dink.CalCam off
+dink.Goto 221 284 203
+dink.CalAnchor
+dink.CalCam 352.1 1369.5 1487.8 -152.4 23.9 324 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/221.jsonl SM_Scarp_221
+shot <PROJECT>/Saved/Scarps/dark/221.png
+dink.CalCam off
+dink.Goto 222 286 298
+dink.CalAnchor
+dink.CalCam -2351.3 1684.1 1473.8 -1808.1 235.1 215 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/222.jsonl SM_Scarp_222
+shot <PROJECT>/Saved/Scarps/dark/222.png
+dink.CalCam off
+dink.Goto 223 325 287
+dink.CalAnchor
+dink.CalCam 657.7 1932.0 1165.7 230.3 792.0 192 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/223.jsonl SM_Scarp_223
+shot <PROJECT>/Saved/Scarps/dark/223.png
+dink.CalCam off
+dink.Goto 224 315 163
+dink.CalAnchor
+dink.CalCam 838.6 1034.2 1381.7 327.1 -330.1 201 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/224.jsonl SM_Scarp_224
+shot <PROJECT>/Saved/Scarps/dark/224.png
+dink.CalCam off
+dink.Goto 254 299 131
+dink.CalAnchor
+dink.CalCam -2443.0 2431.4 1680.1 -1851.9 854.6 304 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/254.jsonl SM_Scarp_254
+shot <PROJECT>/Saved/Scarps/dark/254.png
+dink.CalCam off
+dink.Goto 255 315 172
+dink.CalAnchor
+dink.CalCam 1870.9 1209.8 1552.6 1321.9 -254.7 280 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/255.jsonl SM_Scarp_255
+shot <PROJECT>/Saved/Scarps/dark/255.png
+dink.CalCam off
+dink.Goto 256 260 106
+dink.CalAnchor
+dink.CalCam 127.2 1477.0 1647.5 -362.5 171.0 521 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/dark/256.jsonl SM_Scarp_256
+shot <PROJECT>/Saved/Scarps/dark/256.png
+dink.CalCam off
+dink.Goto 185 357 238
+dink.CalAnchor
+dink.CalCam 1119.7 2270.5 1484.1 601.4 888.2 287 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/185.jsonl SM_LowCliff_185
+shot <PROJECT>/Saved/Scarps/low/185.png
+dink.CalCam off
+dink.Goto 209 294 238
+dink.CalAnchor
+dink.CalCam 468.3 1929.1 1440.3 -102.7 406.1 114 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/209.jsonl SM_LowCliff_209
+shot <PROJECT>/Saved/Scarps/low/209.png
+dink.CalCam off
+dink.Goto 210 393 236
+dink.CalAnchor
+dink.CalCam 1553.3 1966.2 1647.6 934.4 315.5 203 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/210.jsonl SM_LowCliff_210
+shot <PROJECT>/Saved/Scarps/low/210.png
+dink.CalCam off
+dink.Goto 211 288 204
+dink.CalAnchor
+dink.CalCam 439.5 1970.9 1555.8 -131.5 448.0 229 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/211.jsonl SM_LowCliff_211
+shot <PROJECT>/Saved/Scarps/low/211.png
+dink.CalCam off
+dink.Goto 212 369 204
+dink.CalAnchor
+dink.CalCam 1301.6 2270.6 1622.9 696.3 656.0 212 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/212.jsonl SM_LowCliff_212
+shot <PROJECT>/Saved/Scarps/low/212.png
+dink.CalCam off
+dink.Goto 213 388 210
+dink.CalAnchor
+dink.CalCam 778.1 1651.6 1492.6 191.8 87.9 128 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/213.jsonl SM_LowCliff_213
+shot <PROJECT>/Saved/Scarps/low/213.png
+dink.CalCam off
+dink.Goto 214 351 219
+dink.CalAnchor
+dink.CalCam 1277.4 2170.5 1618.5 686.3 593.7 242 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/214.jsonl SM_LowCliff_214
+shot <PROJECT>/Saved/Scarps/low/214.png
+dink.CalCam off
+dink.Goto 215 290 268
+dink.CalAnchor
+dink.CalCam 532.2 2099.5 1595.5 -86.6 448.8 151 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/215.jsonl SM_LowCliff_215
+shot <PROJECT>/Saved/Scarps/low/215.png
+dink.CalCam off
+dink.Goto 216 425 128
+dink.CalAnchor
+dink.CalCam 1826.6 971.1 1684.6 1186.5 -736.3 188 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/216.jsonl SM_LowCliff_216
+shot <PROJECT>/Saved/Scarps/low/216.png
+dink.CalCam off
+dink.Goto 217 289 243
+dink.CalAnchor
+dink.CalCam 554.9 2173.0 1684.9 -85.2 465.5 188 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/217.jsonl SM_LowCliff_217
+shot <PROJECT>/Saved/Scarps/low/217.png
+dink.CalCam off
+dink.Goto 218 140 212
+dink.CalAnchor
+dink.CalCam -1619.2 1285.8 1067.2 -1185.1 127.9 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/218.jsonl SM_LowCliff_218
+shot <PROJECT>/Saved/Scarps/low/218.png
+dink.CalCam off
+dink.Goto 309 258 300
+dink.CalAnchor
+dink.CalCam 544.4 1081.7 1670.5 -60.9 -533.0 259 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/309.jsonl SM_LowCliff_309
+shot <PROJECT>/Saved/Scarps/low/309.png
+dink.CalCam off
+dink.Goto 310 259 169
+dink.CalAnchor
+dink.CalCam 1291.2 2282.4 1653.9 705.0 718.7 290 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/310.jsonl SM_LowCliff_310
+shot <PROJECT>/Saved/Scarps/low/310.png
+dink.CalCam off
+dink.Goto 316 392 208
+dink.CalAnchor
+dink.CalCam 1419.6 1440.6 1297.6 922.4 114.3 152 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/316.jsonl SM_LowCliff_316
+shot <PROJECT>/Saved/Scarps/low/316.png
+dink.CalCam off
+dink.Goto 317 291 244
+dink.CalAnchor
+dink.CalCam 535.3 2073.3 1602.8 -88.0 410.9 148 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/317.jsonl SM_LowCliff_317
+shot <PROJECT>/Saved/Scarps/low/317.png
+dink.CalCam off
+dink.Goto 318 291 212
+dink.CalAnchor
+dink.CalCam 520.4 1742.4 1578.8 -94.0 103.5 145 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/318.jsonl SM_LowCliff_318
+shot <PROJECT>/Saved/Scarps/low/318.png
+dink.CalCam off
+dink.Goto 319 340 204
+dink.CalAnchor
+dink.CalCam 940.7 1773.3 1542.1 354.5 209.6 178 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/319.jsonl SM_LowCliff_319
+shot <PROJECT>/Saved/Scarps/low/319.png
+dink.CalCam off
+dink.Goto 320 237 209
+dink.CalAnchor
+dink.CalCam -1325.3 1388.4 1404.2 -835.7 82.4 277 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/320.jsonl SM_LowCliff_320
+shot <PROJECT>/Saved/Scarps/low/320.png
+dink.CalCam off
+dink.Goto 340 489 213
+dink.CalAnchor
+dink.CalCam 1110.9 1332.2 1218.3 665.8 145.0 201 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/340.jsonl SM_LowCliff_340
+shot <PROJECT>/Saved/Scarps/low/340.png
+dink.CalCam off
+dink.Goto 341 309 190
+dink.CalAnchor
+dink.CalCam 754.9 1686.4 1697.8 83.4 -104.8 124 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/341.jsonl SM_LowCliff_341
+shot <PROJECT>/Saved/Scarps/low/341.png
+dink.CalCam off
+dink.Goto 342 210 302
+dink.CalAnchor
+dink.CalCam 1433.2 1543.2 1826.6 797.1 -153.3 340 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/342.jsonl SM_LowCliff_342
+shot <PROJECT>/Saved/Scarps/low/342.png
+dink.CalCam off
+dink.Goto 343 211 308
+dink.CalAnchor
+dink.CalCam -1468.6 1268.8 1385.5 -986.8 -16.0 278 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/343.jsonl SM_LowCliff_343
+shot <PROJECT>/Saved/Scarps/low/343.png
+dink.CalCam off
+dink.Goto 373 308 300
+dink.CalAnchor
+dink.CalCam 1204.0 1372.7 1704.6 585.1 -278.0 260 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/373.jsonl SM_LowCliff_373
+shot <PROJECT>/Saved/Scarps/low/373.png
+dink.CalCam off
+dink.Goto 374 402 94
+dink.CalAnchor
+dink.CalCam 1620.8 564.2 1142.1 1156.2 -674.9 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/374.jsonl SM_LowCliff_374
+shot <PROJECT>/Saved/Scarps/low/374.png
+dink.CalCam off
+dink.Goto 375 196 117
+dink.CalAnchor
+dink.CalCam -1638.6 251.6 1119.0 -1183.4 -962.4 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/375.jsonl SM_LowCliff_375
+shot <PROJECT>/Saved/Scarps/low/375.png
+dink.CalCam off
+dink.Goto 426 375 287
+dink.CalAnchor
+dink.CalCam 1217.7 1939.9 1172.0 790.3 800.0 198 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/426.jsonl SM_LowCliff_426
+shot <PROJECT>/Saved/Scarps/low/426.png
+dink.CalCam off
+dink.Goto 427 214 310
+dink.CalAnchor
+dink.CalCam -1050.6 1701.7 1162.9 -623.2 561.7 189 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/427.jsonl SM_LowCliff_427
+shot <PROJECT>/Saved/Scarps/low/427.png
+dink.CalCam off
+dink.Goto 444 296 226
+dink.CalAnchor
+dink.CalCam 461.7 1268.7 1542.0 -28.0 -37.3 415 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/444.jsonl SM_LowCliff_444
+shot <PROJECT>/Saved/Scarps/low/444.png
+dink.CalCam off
+dink.Goto 458 377 185
+dink.CalAnchor
+dink.CalCam 1323.4 928.7 1433.4 798.7 -471.1 220 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/458.jsonl SM_LowCliff_458
+shot <PROJECT>/Saved/Scarps/low/458.png
+dink.CalCam off
+dink.Goto 459 224 164
+dink.CalAnchor
+dink.CalCam -1285.9 992.4 1415.9 -774.4 -371.9 235 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/459.jsonl SM_LowCliff_459
+shot <PROJECT>/Saved/Scarps/low/459.png
+dink.CalCam off
+dink.Goto 460 353 231
+dink.CalAnchor
+dink.CalCam 1031.4 2362.0 1244.8 586.3 1174.9 228 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/460.jsonl SM_LowCliff_460
+shot <PROJECT>/Saved/Scarps/low/460.png
+dink.CalCam off
+dink.Goto 461 208 270
+dink.CalAnchor
+dink.CalCam -1228.5 1898.8 1378.5 -764.0 659.7 313 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/461.jsonl SM_LowCliff_461
+shot <PROJECT>/Saved/Scarps/low/461.png
+dink.CalCam off
+dink.Goto 490 432 190
+dink.CalAnchor
+dink.CalCam 1584.4 86.2 1499.4 974.5 -1540.6 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/490.jsonl SM_LowCliff_490
+shot <PROJECT>/Saved/Scarps/low/490.png
+dink.CalCam off
+dink.Goto 491 210 240
+dink.CalAnchor
+dink.CalCam 1289.8 1356.7 1691.0 675.4 -282.2 258 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/491.jsonl SM_LowCliff_491
+shot <PROJECT>/Saved/Scarps/low/491.png
+dink.CalCam off
+dink.Goto 492 357 216
+dink.CalAnchor
+dink.CalCam 1191.6 1788.8 1824.4 559.7 103.5 348 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/492.jsonl SM_LowCliff_492
+shot <PROJECT>/Saved/Scarps/low/492.png
+dink.CalCam off
+dink.Goto 493 287 156
+dink.CalAnchor
+dink.CalCam -2703.4 1003.1 1638.9 -2107.4 -586.5 251 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/493.jsonl SM_LowCliff_493
+shot <PROJECT>/Saved/Scarps/low/493.png
+dink.CalCam off
+dink.Goto 494 198 231
+dink.CalAnchor
+dink.CalCam -1319.7 1585.7 1359.6 -822.5 259.4 214 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/494.jsonl SM_LowCliff_494
+shot <PROJECT>/Saved/Scarps/low/494.png
+dink.CalCam off
+dink.Goto 524 210 261
+dink.CalAnchor
+dink.CalCam 2021.8 2303.3 1729.7 1398.6 640.9 274 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/524.jsonl SM_LowCliff_524
+shot <PROJECT>/Saved/Scarps/low/524.png
+dink.CalCam off
+dink.Goto 525 324 150
+dink.CalAnchor
+dink.CalCam 692.5 1178.0 2027.0 69.3 -484.4 572 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/525.jsonl SM_LowCliff_525
+shot <PROJECT>/Saved/Scarps/low/525.png
+dink.CalCam off
+dink.Goto 526 272 350
+dink.CalAnchor
+dink.CalCam 265.2 816.5 1646.5 -325.9 -760.3 270 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/526.jsonl SM_LowCliff_526
+shot <PROJECT>/Saved/Scarps/low/526.png
+dink.CalCam off
+dink.Goto 534 303 217
+dink.CalAnchor
+dink.CalCam 657.1 1896.5 1390.7 91.5 387.6 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/534.jsonl SM_LowCliff_534
+shot <PROJECT>/Saved/Scarps/low/534.png
+dink.CalCam off
+dink.Goto 535 213 251
+dink.CalAnchor
+dink.CalCam -1017.0 2000.3 1305.7 -485.9 583.7 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/535.jsonl SM_LowCliff_535
+shot <PROJECT>/Saved/Scarps/low/535.png
+dink.CalCam off
+dink.Goto 552 360 185
+dink.CalAnchor
+dink.CalCam 1444.1 1135.3 1203.8 954.4 -170.7 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/552.jsonl SM_LowCliff_552
+shot <PROJECT>/Saved/Scarps/low/552.png
+dink.CalCam off
+dink.Goto 557 260 152
+dink.CalAnchor
+dink.CalCam 1079.3 1152.1 1400.4 554.6 -247.6 187 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/557.jsonl SM_LowCliff_557
+shot <PROJECT>/Saved/Scarps/low/557.png
+dink.CalCam off
+dink.Goto 558 253 184
+dink.CalAnchor
+dink.CalCam 119.3 1205.3 1421.6 -405.5 -194.4 208 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/558.jsonl SM_LowCliff_558
+shot <PROJECT>/Saved/Scarps/low/558.png
+dink.CalCam off
+dink.Goto 559 237 248
+dink.CalAnchor
+dink.CalCam -1244.2 1728.0 1370.1 -747.0 401.8 225 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/559.jsonl SM_LowCliff_559
+shot <PROJECT>/Saved/Scarps/low/559.png
+dink.CalCam off
+dink.Goto 566 308 219
+dink.CalAnchor
+dink.CalCam 865.7 1892.3 1641.6 197.9 111.2 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/566.jsonl SM_LowCliff_566
+shot <PROJECT>/Saved/Scarps/low/566.png
+dink.CalCam off
+dink.Goto 567 258 240
+dink.CalAnchor
+dink.CalCam 150.4 2150.3 1553.3 -481.4 465.1 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/567.jsonl SM_LowCliff_567
+shot <PROJECT>/Saved/Scarps/low/567.png
+dink.CalCam off
+dink.Goto 589 265 150
+dink.CalAnchor
+dink.CalCam 279.4 904.0 1597.2 -311.7 -672.8 221 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/589.jsonl SM_LowCliff_589
+shot <PROJECT>/Saved/Scarps/low/589.png
+dink.CalCam off
+dink.Goto 590 234 150
+dink.CalAnchor
+dink.CalCam -1181.9 911.6 1565.0 -611.0 -611.3 238 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/590.jsonl SM_LowCliff_590
+shot <PROJECT>/Saved/Scarps/low/590.png
+dink.CalCam off
+dink.Goto 591 275 274
+dink.CalAnchor
+dink.CalCam 360.7 1991.4 1311.0 -112.6 728.8 224 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/591.jsonl SM_LowCliff_591
+shot <PROJECT>/Saved/Scarps/low/591.png
+dink.CalCam off
+dink.Goto 616 397 260
+dink.CalAnchor
+dink.CalCam 1604.5 1991.0 1203.8 1114.9 684.9 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/616.jsonl SM_LowCliff_616
+shot <PROJECT>/Saved/Scarps/low/616.png
+dink.CalCam off
+dink.Goto 620 332 269
+dink.CalAnchor
+dink.CalCam 906.0 2269.3 1363.7 351.3 789.7 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/620.jsonl SM_LowCliff_620
+shot <PROJECT>/Saved/Scarps/low/620.png
+dink.CalCam off
+dink.Goto 621 210 352
+dink.CalAnchor
+dink.CalCam 1992.8 1231.5 1744.2 1406.5 -332.2 380 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/621.jsonl SM_LowCliff_621
+shot <PROJECT>/Saved/Scarps/low/621.png
+dink.CalCam off
+dink.Goto 622 250 263
+dink.CalAnchor
+dink.CalCam 16.5 1833.2 1511.1 -428.6 646.0 494 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/622.jsonl SM_LowCliff_622
+shot <PROJECT>/Saved/Scarps/low/622.png
+dink.CalCam off
+dink.Goto 623 235 156
+dink.CalAnchor
+dink.CalCam -1175.4 984.8 1426.2 -638.1 -448.2 182 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/623.jsonl SM_LowCliff_623
+shot <PROJECT>/Saved/Scarps/low/623.png
+dink.CalCam off
+dink.Goto 625 305 219
+dink.CalAnchor
+dink.CalCam -201.6 1858.7 1380.0 -744.8 409.8 122 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/625.jsonl SM_LowCliff_625
+shot <PROJECT>/Saved/Scarps/low/625.png
+dink.CalCam off
+dink.Goto 631 237 184
+dink.CalAnchor
+dink.CalCam -1485.8 1186.0 1454.7 -996.1 -120.0 328 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/631.jsonl SM_LowCliff_631
+shot <PROJECT>/Saved/Scarps/low/631.png
+dink.CalCam off
+dink.Goto 653 258 350
+dink.CalAnchor
+dink.CalCam 1790.6 1202.3 2017.6 1138.3 -537.5 491 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/653.jsonl SM_LowCliff_653
+shot <PROJECT>/Saved/Scarps/low/653.png
+dink.CalCam off
+dink.Goto 654 320 237
+dink.CalAnchor
+dink.CalCam 718.9 1780.3 1739.0 181.6 347.3 495 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/654.jsonl SM_LowCliff_654
+shot <PROJECT>/Saved/Scarps/low/654.png
+dink.CalCam off
+dink.Goto 655 287 216
+dink.CalAnchor
+dink.CalCam -2289.0 2566.3 1926.7 -1670.1 915.6 482 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/655.jsonl SM_LowCliff_655
+shot <PROJECT>/Saved/Scarps/low/655.png
+dink.CalCam off
+dink.Goto 662 297 181
+dink.CalAnchor
+dink.CalCam 1021.5 2232.8 1551.2 425.5 643.2 163 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/662.jsonl SM_LowCliff_662
+shot <PROJECT>/Saved/Scarps/low/662.png
+dink.CalCam off
+dink.Goto 685 253 75
+dink.CalAnchor
+dink.CalCam 2339.9 2649.2 1997.0 1687.7 909.4 470 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/685.jsonl SM_LowCliff_685
+shot <PROJECT>/Saved/Scarps/low/685.png
+dink.CalCam off
+dink.Goto 686 487 302
+dink.CalAnchor
+dink.CalCam -2002.3 424.4 1913.5 -2616.7 -1214.5 480 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/686.jsonl SM_LowCliff_686
+shot <PROJECT>/Saved/Scarps/low/686.png
+dink.CalCam off
+dink.Goto 687 235 200
+dink.CalAnchor
+dink.CalCam -1230.1 875.4 1696.2 -639.0 -701.3 320 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/687.jsonl SM_LowCliff_687
+shot <PROJECT>/Saved/Scarps/low/687.png
+dink.CalCam off
+dink.Goto 717 347 81
+dink.CalAnchor
+dink.CalCam 1975.1 2019.3 2055.1 1343.3 334.0 579 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/717.jsonl SM_LowCliff_717
+shot <PROJECT>/Saved/Scarps/low/717.png
+dink.CalCam off
+dink.Goto 718 289 300
+dink.CalAnchor
+dink.CalCam -1919.7 369.3 1810.1 -1287.8 -1315.9 334 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/718.jsonl SM_LowCliff_718
+shot <PROJECT>/Saved/Scarps/low/718.png
+dink.CalCam off
+dink.Goto 749 313 191
+dink.CalAnchor
+dink.CalCam 1151.2 784.3 1540.3 613.9 -648.7 296 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/749.jsonl SM_LowCliff_749
+shot <PROJECT>/Saved/Scarps/low/749.png
+dink.CalCam off
+dink.Goto 750 287 157
+dink.CalAnchor
+dink.CalCam -1653.8 1123.6 1534.8 -1135.5 -258.7 338 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Scarps/low/750.jsonl SM_LowCliff_750
+shot <PROJECT>/Saved/Scarps/low/750.png
+dink.CalCam off
+dink.Goto 214 351 219
+dink.CalAnchor
+dink.CalCam 786.3 1515.7 500.0 686.3 593.7 242.0 72
+wait 2.15
+shot <PROJECT>/Saved/Scarps/near214.png
+dink.CalCam off
+dink.Goto 318 291 212
+dink.CalAnchor
+dink.CalCam 6.0 1025.5 403.0 -94.0 103.5 145.0 72
+wait 2.15
+shot <PROJECT>/Saved/Scarps/near318.png
+dink.CalCam off
+dink.Goto 525 324 150
+dink.CalAnchor
+dink.CalCam 169.3 437.6 830.0 69.3 -484.4 572.0 72
+wait 2.15
+shot <PROJECT>/Saved/Scarps/near525.png
+dink.CalCam off
+dink.Goto 566 308 219
+dink.CalAnchor
+dink.CalCam 297.9 1033.2 335.0 197.9 111.2 77.0 72
+wait 2.15
+shot <PROJECT>/Saved/Scarps/near566.png
+dink.CalCam off
+dink.Goto 717 347 81
+dink.CalAnchor
+dink.CalCam 1443.3 1256.0 837.0 1343.3 334.0 579.0 72
+wait 2.15
+shot <PROJECT>/Saved/Scarps/near717.png
+dink.CalCam off
+dink.Goto 178 262 104
+dink.CalAnchor
+dink.CalCam -289.6 444.2 506.0 -389.6 -477.8 248.0 72
+wait 2.15
+shot <PROJECT>/Saved/Scarps/near178.png
+dink.CalCam off
+quit

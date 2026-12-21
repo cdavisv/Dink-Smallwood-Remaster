@@ -1,0 +1,143 @@
+{
+ "schema": "dink-structures/1",
+ "source_blend": "Glade.blend",
+ "modules": [
+  {
+   "name": "SM_Glade_Pine_01",
+   "fbx": "SM_Glade_Pine_01.fbx",
+   "source_blend": "Glade.blend",
+   "families": [
+    "tree_pine_large"
+   ],
+   "materials": [
+    "MI_Veg_PineBark",
+    "MI_Veg_PineNeedles"
+   ],
+   "dimensions_m": [
+    4.4796,
+    4.8381,
+    12.2817
+   ],
+   "collision_hulls": 0,
+   "lod_dimensions_m": [
+    [
+     4.0768,
+     4.2686,
+     12.2688
+    ],
+    [
+     4.2352,
+     4.2948,
+     12.2817
+    ],
+    [
+     4.3546,
+     4.8381,
+     12.1828
+    ]
+   ],
+   "class": "foliage",
+   "lod0_triangles": 6418,
+   "lod1_triangles": 3552,
+   "lod2_triangles": 816
+  },
+  {
+   "name": "SM_Glade_Pine_02",
+   "fbx": "SM_Glade_Pine_02.fbx",
+   "source_blend": "Glade.blend",
+   "families": [
+    "tree_pine_large"
+   ],
+   "materials": [
+    "MI_Veg_PineBark",
+    "MI_Veg_PineNeedles"
+   ],
+   "dimensions_m": [
+    4.9288,
+    4.6761,
+    14.8575
+   ],
+   "collision_hulls": 0,
+   "lod_dimensions_m": [
+    [
+     4.4138,
+     4.4015,
+     14.6827
+    ],
+    [
+     4.5295,
+     4.3848,
+     14.7334
+    ],
+    [
+     4.9288,
+     4.4967,
+     14.8575
+    ]
+   ],
+   "class": "foliage",
+   "lod0_triangles": 6798,
+   "lod1_triangles": 3886,
+   "lod2_triangles": 995
+  },
+  {
+   "name": "SM_Glade_Bank",
+   "fbx": "SM_Glade_Bank.fbx",
+   "source_blend": "Glade.blend",
+   "families": [
+    "grass",
+    "forest_canopy"
+   ],
+   "materials": [
+    "MI_Env_Terrain_MeadowTurf",
+    "MI_Env_Terrain_ForestFloor"
+   ],
+   "dimensions_m": [
+    72.0,
+    62.0,
+    17.98
+   ],
+   "collision_hulls": 0,
+   "lod_dimensions_m": [
+    [
+     72.0,
+     62.0,
+     17.98
+    ],
+    [
+     72.0,
+     62.0,
+     17.98
+    ],
+    [
+     72.0,
+     62.0,
+     17.98
+    ]
+   ],
+   "class": "kit_piece",
+   "lod0_triangles": 1680,
+   "lod1_triangles": 720,
+   "lod2_triangles": 280
+  }
+ ],
+ "integration": {
+  "materials": {
+   "MI_Veg_PineBark": {
+    "existing": true
+   },
+   "MI_Veg_PineNeedles": {
+    "existing": true
+   },
+   "MI_Env_Terrain_ForestFloor": {
+    "existing": true,
+    "folder": "/Game/Dink/Materials/Environment"
+   },
+   "MI_Env_Terrain_MeadowTurf": {
+    "existing": true,
+    "folder": "/Game/Dink/Materials/Environment"
+   }
+  }
+ },
+ "source": "Vegetation/src/veg_pine.py. Uses the bark and needles in Vegetation and the terrain previews in Environment."
+}

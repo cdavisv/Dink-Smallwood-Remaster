@@ -421,3 +421,68 @@ class SharedMaskTests(unittest.TestCase):
         self.assertEqual(masks[1][0, 0, 3], 0)
         self.assertEqual([masks[n][y, x, 3] for n, y, x in [(1, -1, -1), (2, -1, 0), (33, 0, -1), (34, 0, 0)]],
                          [127, 127, 128, 128])
+
+
+class ScreeTests(unittest.TestCase):
+    corners = dict(nw=[0,0],ne=[60,0],sw=[1,40],se=[59,40])
+    piece = dict(px=[300,200],yaw=0.,scale=[2.,.45,.65])
+
+    def test_falloff_respects_rotated_footprint(self):
+        for angle,across,along in [(0,(36,48),(32,52)),(90,(32,52),(36,48))]:
+            layers = dict(Snow=np.zeros((H,W)),GraniteScree=np.full((H,W),.9),Ice=np.full((H,W),.1))
+            G.settle_scree(layers,112,self.corners,[dict(self.piece,yaw=angle)])
+            np.testing.assert_allclose(sum(layers.values()),1.)
+            np.testing.assert_array_equal(layers['Ice'],np.full((H,W),.1))
+            self.assertGreater(layers['Snow'][across],.25)
+            self.assertLess(layers['Snow'][along],.03)
+            self.assertEqual(layers['GraniteScree'][32,48],.9)
+
+    def test_unchanged_without_visible_stone_and_away_from_scree(self):
+        layers = dict(RockyGrass=np.full((H,W),.25),GraniteScree=np.full((H,W),.75))
+        layers['GraniteScree'][:5,:] = 0.
+        G.settle_scree(layers,496,self.corners,[])
+        self.assertTrue((layers['RockyGrass']==.25).all())
+        G.settle_scree(layers,496,self.corners,[self.piece])
+        self.assertTrue((layers['RockyGrass'][:5,:]==.25).all())
+        self.assertGreater(layers['RockyGrass'][15,26],.4)
+        np.testing.assert_allclose(sum(layers.values())[5:],1.)
+
+    def test_scree_folds_into_rock_when_four_channels_full(self):
+        weights = {k:np.full((H,W),i+1.) for i,k in enumerate(
+            ('GraniteScree','EarthPath','CliffRock','WetSand','MeadowTurf'))}
+        out,merged,dropped = fold_terrain_layers(weights)
+        self.assertEqual(merged,{'GraniteScree':'CliffRock'})
+        self.assertFalse(dropped)
+        self.assertEqual(set(out),set(weights)-{'GraniteScree'})
+
+    def test_two_kinds_of_rock_can_share_a_four_layer_map(self):
+        # Cliff on the short bank versus one extending across a third of the map.
+        for size,fold in ((.06,{'CliffRock':'GraniteScree'}),(.36,{'RockyGrass':'MeadowTurf'})):
+            raw = dict(GraniteScree=.02,RockyGrass=.14,CliffRock=size,EarthPath=.11,MeadowTurf=.73-size)
+            weights = {k:np.full((H,W),v) for k,v in raw.items()}
+            out,merged,dropped = fold_terrain_layers(weights,keep={k:3 for k in raw})
+            self.assertEqual(merged,fold)
+            self.assertFalse(dropped)
+            self.assertIn('GraniteScree',out)
+            np.testing.assert_allclose(sum(out.values()),1.)
+
+    def test_neighbour_bleed_cannot_steal_a_channel(self):
+        weights = {k:np.full((H,W),v) for k,v in dict(GraniteScree=.02,RockyGrass=.14,CliffRock=.07,
+                                                       EarthPath=.11,MeadowTurf=.66).items()}
+        priority = {k:3 for k in weights}
+        priority['GraniteScree'] = 1
+        out,merged,dropped = fold_terrain_layers(weights,keep=priority)
+        self.assertEqual(merged,{'GraniteScree':'CliffRock'})
+        self.assertIn('CliffRock',out)
+        self.assertFalse(dropped)
+
+    def test_bank_and_meadow_boundaries_are_preserved(self):
+        shore = np.ones((H,W))
+        shore[:12,:] = 207/255
+        for turf in ('RockyGrass','MeadowTurf'):
+            layers = {turf:np.full((H,W),.25),'GraniteScree':np.full((H,W),.75)}
+            G.settle_scree(layers,596,self.corners,[self.piece],shore)
+            self.assertTrue((layers[turf][:12]==.25).all())
+            self.assertTrue((layers[turf][12:]>.25).any())
+            if turf=='MeadowTurf':
+                self.assertTrue((layers['GraniteScree']>layers[turf]).all())

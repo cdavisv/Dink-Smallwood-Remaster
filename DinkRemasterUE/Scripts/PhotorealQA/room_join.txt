@@ -1,0 +1,68 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 289 505 199
+dink.View 0 -9
+wait 2.2
+dink.Player
+shot <PROJECT>/Saved/RoomJoin/joinEast.png
+dink.WalkTo 655 199 4
+wait 4.8
+dink.Player
+shot <PROJECT>/Saved/RoomJoin/acrossEast.png
+dink.Goto 290 91 199
+dink.View 180 -9
+wait 2.2
+dink.Player
+shot <PROJECT>/Saved/RoomJoin/joinWest.png
+dink.WalkTo -86 199 4
+wait 4.8
+dink.Player
+shot <PROJECT>/Saved/RoomJoin/acrossWest.png
+dink.Goto 260 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomJoin/260.jsonl
+shot <PROJECT>/Saved/RoomJoin/260.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomJoin/260h.png
+dink.CalCam off
+dink.Goto 260 125 277
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomJoin/d260.jsonl
+shot <PROJECT>/Saved/RoomJoin/d260.png
+dink.Goto 260 116 268
+dink.View 90 -7
+wait 2.0
+dink.Player
+shot <PROJECT>/Saved/RoomJoin/w260.png
+dink.WalkTo 116 380 4
+wait 4.8
+dink.Player
+shot <PROJECT>/Saved/RoomJoin/w260out.png
+dink.Goto 290 91 151
+dink.View 180 -8
+wait 2
+shot <PROJECT>/Saved/RoomJoin/reverse.png
+dink.Goto 260 302 244
+dink.View 50 -15
+wait 2
+shot <PROJECT>/Saved/RoomJoin/southeast.png
+dink.View -44 -10
+wait 2
+shot <PROJECT>/Saved/RoomJoin/northeast.png
+quit

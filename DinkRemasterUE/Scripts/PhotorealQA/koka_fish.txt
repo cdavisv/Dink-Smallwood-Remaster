@@ -1,0 +1,451 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 40
+dink.Wind 0
+dink.Fact life 999
+dink.Fact lifemax 999
+dink.ScreenScripts 1
+dink.Goto 634 422 107
+wait 1.2
+dink.Player
+dink.Sprites
+dink.CalAnchorOrigin S634_P01
+dink.CalCam -145 384 77 -148 0 25 59
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_00.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_01.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_02.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_03.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_04.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_05.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_06.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_07.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_08.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_09.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_10.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_11.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_12.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_13.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_14.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_15.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_16.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_17.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_18.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_19.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_20.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_21.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_22.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_23.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_24.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_25.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_26.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_27.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_28.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/634.jsonl
+shot <PROJECT>/Saved/Trout/634_29.png
+dink.CalCam off
+dink.Goto 727 211 302
+wait 1.2
+dink.Player
+dink.Sprites
+dink.CalAnchorOrigin S727_P17
+dink.CalCam -145 384 77 -148 0 25 59
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_00.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_01.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_02.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_03.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_04.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_05.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_06.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_07.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_08.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_09.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_10.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_11.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_12.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_13.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_14.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_15.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_16.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_17.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_18.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_19.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_20.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_21.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_22.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_23.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_24.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_25.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_26.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_27.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_28.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/727.jsonl
+shot <PROJECT>/Saved/Trout/727_29.png
+dink.CalCam off
+dink.Goto 665 536 175
+wait 1.2
+dink.Player
+dink.Sprites
+dink.CalAnchorOrigin S665_P03
+dink.CalCam -145 384 77 -148 0 25 59
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_00.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_01.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_02.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_03.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_04.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_05.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_06.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_07.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_08.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_09.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_10.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_11.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_12.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_13.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_14.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_15.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_16.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_17.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_18.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_19.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_20.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_21.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_22.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_23.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_24.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_25.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_26.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_27.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_28.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/665.jsonl
+shot <PROJECT>/Saved/Trout/665_29.png
+dink.CalCam off
+dink.Goto 697 174 153
+wait 1.2
+dink.Player
+dink.Sprites
+dink.CalAnchorOrigin S697_P02
+dink.CalCam -145 384 77 -148 0 25 59
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_00.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_01.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_02.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_03.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_04.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_05.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_06.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_07.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_08.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_09.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_10.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_11.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_12.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_13.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_14.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_15.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_16.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_17.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_18.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_19.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_20.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_21.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_22.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_23.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_24.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_25.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_26.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_27.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_28.png
+wait 0.083
+dink.SceneAudit <PROJECT>/Saved/Trout/697.jsonl
+shot <PROJECT>/Saved/Trout/697_29.png
+dink.CalCam off
+dink.Goto 734 249 279
+wait 2
+dink.Player
+dink.Sprites
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Trout/734.jsonl
+dink.CalCam -4 1373 154 -32 1264 32 50
+wait 1
+shot <PROJECT>/Saved/Trout/734_0.png
+dink.CalCam -70 1146 98 -32 1264 33 54
+wait 1
+shot <PROJECT>/Saved/Trout/734_0_low.png
+dink.CalCam off
+dink.Goto 760 211 255
+wait 2
+dink.Player
+dink.Sprites
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Trout/760.jsonl
+dink.CalCam 10 716 98 -18 607 4 50
+wait 1
+shot <PROJECT>/Saved/Trout/760_0.png
+dink.CalCam -56 489 35 -18 607 3 54
+wait 1
+shot <PROJECT>/Saved/Trout/760_0_low.png
+dink.CalCam 504 759 98 476 650 4 50
+wait 1
+shot <PROJECT>/Saved/Trout/760_1.png
+dink.CalCam 438 532 35 476 650 3 54
+wait 1
+shot <PROJECT>/Saved/Trout/760_1_low.png
+dink.CalCam 1930 788 98 1902 679 4 50
+wait 1
+shot <PROJECT>/Saved/Trout/760_2.png
+dink.CalCam 1864 561 35 1902 679 3 54
+wait 1
+shot <PROJECT>/Saved/Trout/760_2_low.png
+dink.CalCam off
+dink.Goto 727 222 320
+dink.View 90 -20
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Trout/ford.png
+dink.WalkTo 222 420 8
+wait 3
+dink.Player
+shot <PROJECT>/Saved/Trout/wade.png
+wait 5.5
+dink.Player
+shot <PROJECT>/Saved/Trout/across.png
+quit

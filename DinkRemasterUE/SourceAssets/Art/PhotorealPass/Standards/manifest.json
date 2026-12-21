@@ -1,0 +1,92 @@
+{
+ "schema": "dink-structures/1",
+ "source_blend": "Standards.blend",
+ "modules": [
+  {
+   "name": "SM_Standard_Dragon_L",
+   "fbx": "SM_Standard_Dragon_L.fbx",
+   "source_blend": "Standards.blend",
+   "materials": [
+    "MI_Linen_Madder",
+    "MI_ShopSign_Oak"
+   ],
+   "families": [
+    "dungeon_wall_stone",
+    "dungeon_wall_stone_arch"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    1.64,
+    0.2693,
+    1.8123
+   ],
+   "pivot": "Wall face, 1.64 m below pole centre. Pins run into the masonry.",
+   "class": "prop",
+   "lod0_triangles": 5636,
+   "lod1_triangles": 2724,
+   "lod2_triangles": 1260
+  },
+  {
+   "name": "SM_Standard_Dragon_R",
+   "fbx": "SM_Standard_Dragon_R.fbx",
+   "source_blend": "Standards.blend",
+   "materials": [
+    "MI_Linen_Madder",
+    "MI_ShopSign_Oak"
+   ],
+   "families": [
+    "dungeon_wall_stone",
+    "dungeon_wall_stone_arch"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    1.64,
+    0.2682,
+    1.8183
+   ],
+   "pivot": "Wall face, 1.64 m below pole centre. Pins run into the masonry.",
+   "class": "prop",
+   "lod0_triangles": 5636,
+   "lod1_triangles": 2724,
+   "lod2_triangles": 1260
+  }
+ ],
+ "source": "Joppa Isle, the Island of Dragons (s5-sign1.c). Shared Props Linen and ShopSigns OakWeathered.",
+ "integration": {
+  "surface_parent": "/Game/Dink/Photoreal/Structures/M_Town_Surface",
+  "materials": {
+   "MI_ShopSign_Oak": {
+    "existing": true
+   },
+   "MI_Linen_Madder": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Props/Textures/T_Terrain_Linen_BC",
+     "N": "/Game/Dink/Photoreal/Props/Textures/T_Terrain_Linen_N",
+     "ORM": "/Game/Dink/Photoreal/Props/Textures/T_Terrain_Linen_ORM",
+     "H": "/Game/Dink/Photoreal/Props/Textures/T_Terrain_Linen_H",
+     "Macro": "/Game/Dink/Photoreal/Props/Textures/T_Terrain_Linen_Macro"
+    },
+    "tint": [
+     0.82,
+     0.039,
+     0.042
+    ],
+    "pale": [
+     1.0,
+     0.62,
+     0.145
+    ],
+    "pale_amount": 1.0,
+    "macro": 0.24,
+    "dirt": [
+     0.18,
+     0.16,
+     0.135
+    ],
+    "dirt_amount": 0.94
+   }
+  }
+ }
+}

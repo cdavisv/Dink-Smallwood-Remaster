@@ -56,6 +56,11 @@
       "set": "CliffRock",
       "normal_strength": 1.0
     },
+    "GraniteScree": {
+      "source": "terrain",
+      "set": "GraniteScree",
+      "normal_strength": 1.0
+    },
     "CaveRock": {
       "source": "terrain",
       "set": "CaveRock",
@@ -143,7 +148,7 @@
     "sand": "DrySand",
     "water": "WetSand",
     "cliff_face": "CliffRock",
-    "rock_mass": "CliffRock",
+    "rock_mass": "GraniteScree",
     "cave_wall": "CaveRock",
     "snow": "Snow",
     "ice": "Ice",
@@ -154,7 +159,7 @@
     "stone_floor": "CobbleStreet",
     "wood_floor": "PlankFloor",
     "structure_facade": "@surroundings",
-    "void": "DungeonMasonry"
+    "void": "ForestFloor"
   },
   "classes_indoor": {
     "stone_floor": "DungeonFlagstone",

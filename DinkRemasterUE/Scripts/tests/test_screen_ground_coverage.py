@@ -37,6 +37,19 @@ class ScreenGroundCoverageTests(unittest.TestCase):
         self.assertTrue(evidence.startswith('ground-layers: tile classes grass 80, path 16 -> photoreal terrain layers MeadowTurf, EarthPath'))
         self.assertIn('in-game review of 13 Nov 2026', evidence)
 
+    def test_shared_channel_needs_both_surfaces(self):
+        ground = facts(layers=['MeadowTurf','RockyGrass'],
+                       regional_layers={'EarthPath': {'channel':'RockyGrass','north_of':160}})
+        verdicts = review(grass=True, path=True)
+        state, evidence = screen_ground_state(ground, verdicts, all_exist)
+        self.assertEqual(state, 'final')
+        self.assertIn('EarthPath on the northern section of RockyGrass', evidence)
+        for missing in ('MI_Env_Terrain_EarthPath','T_Env_EarthPath_Macro','T_Env_RockyGrass_BC'):
+            state, _ = screen_ground_state(ground, verdicts, lambda asset: (not asset.endswith(missing), ''))
+            self.assertEqual(state, 'placeholder', missing)
+        ground['layers'].remove('RockyGrass')
+        self.assertEqual(screen_ground_state(ground, verdicts, all_exist)[0], 'placeholder')
+
     def test_one_failed_or_unreviewed_class_keeps_the_screen_placeholder_with_every_reason(self):
         state, evidence = screen_ground_state(facts(classes={'grass': 60, 'cliff_face': 30, 'path': 6}),
                                               review(grass=True, cliff_face='a flat rock picture where a cliff should stand'), all_exist)
@@ -82,6 +95,21 @@ class ScreenGroundCoverageTests(unittest.TestCase):
         self.assertIn('36 water tiles without a water surface', evidence)
         self.assertEqual(screen_ground_state(dict(wet, water_surface=True), ok, all_exist)[0], 'final')
         ok['conditions']['water_without_surface'] = {'verdict': 'pass'}
+        self.assertEqual(screen_ground_state(wet, ok, all_exist)[0], 'final')
+
+    def test_runtime_floor_and_bank_assets_are_required(self):
+        ok = review(void__indoor=True, water=True)
+        room = facts(indoor=True, classes={'void': 96}, room_edge={'room': [10, 10, 500, 300],
+                     'portal': [210, 300, 0, 60]}, indoor_black='/Game/Example/IndoorBlack')
+        self.assertEqual(screen_ground_state(room, ok, all_exist)[0], 'final')
+        for missing in ('IndoorBlack', 'M_Env_RoomOak', 'T_Env_PlankFloor_N', 'SM_Threshold_Oak'):
+            state, evidence = screen_ground_state(room, ok, lambda path: (missing not in path, ''))
+            self.assertEqual(state, 'placeholder')
+            self.assertIn(missing, evidence)
+        wet = facts(classes={'water': 36}, water_tiles=[[0, 0, 200, 300]])
+        ok['conditions']['water_without_surface'] = {'verdict': 'pass'}
+        self.assertEqual(screen_ground_state(wet, ok, all_exist)[0], 'placeholder')
+        wet['shore_material'] = '/Game/Example/WaterShore'
         self.assertEqual(screen_ground_state(wet, ok, all_exist)[0], 'final')
 
     def test_the_rule_is_one_switch_and_off_when_absent(self):

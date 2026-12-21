@@ -1,0 +1,50 @@
+{
+  "assets": {
+    "SM_Cottage_Stonebrook_01": {
+      "content_path": "/Game/Dink/Kits/StonebrookExterior/SM_Cottage_Stonebrook_01",
+      "families": [
+        "cottage_thatched_long"
+      ],
+      "example_origins": [
+        "S439_P07"
+      ]
+    },
+    "SM_Oak_Stonebrook_01": {
+      "content_path": "/Game/Dink/Kits/StonebrookExterior/SM_Oak_Stonebrook_01",
+      "families": [
+        "tree_oak_large"
+      ],
+      "example_origins": [
+        "S471_P01"
+      ]
+    },
+    "SM_Boulder_Fieldstone_01": {
+      "content_path": "/Game/Dink/Kits/StonebrookExterior/SM_Boulder_Fieldstone_01",
+      "families": [
+        "pebbles"
+      ],
+      "example_origins": [
+        "S407_P04",
+        "S407_P13"
+      ]
+    },
+    "SM_Grass_Meadow_01": {
+      "content_path": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01",
+      "families": [
+        "grass_tall"
+      ],
+      "example_origins": [
+        "S407_P51"
+      ]
+    },
+    "SM_Fence_SplitRail_4m_01": {
+      "content_path": "/Game/Dink/Kits/StonebrookExterior/SM_Fence_SplitRail_4m_01",
+      "families": [
+        "fence_rail_ew",
+        "fence_rail_ns",
+        "fence_rail_diag_ne",
+        "fence_rail_diag_nw"
+      ]
+    }
+  }
+}

@@ -931,12 +931,17 @@ def unseen_reason(games, via, families, placements, captured, environment):
         if sections:
             return "environment.json %s: drawn only in that state or place (burn, state swap, light props); not in the sweep's states" % "/".join(sections)
     classes = set()
+    model_origins = set()
     for f in families:
+        for field in ("actor_meshes", "instance_meshes"):
+            models = f.get(field) or {}
+            if isinstance(models, dict):
+                model_origins.update(o for o, path in models.items() if isinstance(path, str) and path.split(".")[0] in games)
         meshes = [f.get("mesh", "")] + list(f.get("variants", [])) + [f.get("span_fill", "")]
         if any(m.split(".")[0] in games for m in meshes if m):
             classes.add((f.get("family"), f.get("frame")))
-    if classes and placements:
-        mine = [p for p in placements if any(c == p.get("class_id") or (str(c) == str(p.get("seq")) and (fr is None or fr == p.get("frame")))
+    if (classes or model_origins) and placements:
+        mine = [p for p in placements if p.get("id") in model_origins or any(c == p.get("class_id") or (str(c) == str(p.get("seq")) and (fr is None or fr == p.get("frame")))
                                              for c, fr in classes)]
         if not mine:
             return "family row with no placement of its class in the world export"

@@ -1,0 +1,89 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.Goto 439 300 385
+dink.Vision 439 0
+dink.CalAnchor
+dink.CalCam -2663 -1481 103 -2834 -1589 48 66
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/StonebrookYard/yard.jsonl
+shot <PROJECT>/Saved/StonebrookYard/cask6.png
+dink.CalCam -2072 -402 110 -2232 -355 48 66
+wait 1.7
+shot <PROJECT>/Saved/StonebrookYard/cask22.png
+dink.CalCam -1452 -617 78 -1576 -773 39 62
+wait 1.7
+shot <PROJECT>/Saved/StonebrookYard/feed45.png
+dink.CalCam off
+dink.Goto 439 52 275
+dink.View -90 -18
+wait 1.2
+dink.Inventory
+dink.Arm item-fst
+dink.WalkTo 52 247 1
+wait 1.3
+dink.Player
+shot <PROJECT>/Saved/StonebrookYard/near.png
+dink.CalAnchorOrigin S439_P06
+dink.CalCam 304 -76 115 0 30 72 71
+wait 0.7
+dink.Attack
+wait 0.39
+shot <PROJECT>/Saved/StonebrookYard/chips0.png
+wait 1
+shot <PROJECT>/Saved/StonebrookYard/settled0.png
+wait 0.5
+dink.CalCam off
+wait 0.3
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/StonebrookYard/one.jsonl
+shot <PROJECT>/Saved/StonebrookYard/one.png
+dink.Goto 407 300 330
+wait 1.3
+dink.Player
+dink.Goto 439 300 385
+dink.CalAnchor
+dink.CalCam -2663 -1481 103 -2834 -1589 32 66
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/StonebrookYard/back.jsonl
+shot <PROJECT>/Saved/StonebrookYard/back.png
+dink.CalCam off
+dink.Goto 439 132 355
+dink.View 180 -18
+wait 1.3
+dink.WalkTo 104 355 1
+wait 1.3
+dink.Player
+shot <PROJECT>/Saved/StonebrookYard/near2.png
+dink.CalAnchorOrigin S439_P22
+dink.CalCam -164 -256 123 31 0 62 73
+wait 0.7
+dink.Attack
+wait 0.39
+shot <PROJECT>/Saved/StonebrookYard/chips1.png
+wait 1
+shot <PROJECT>/Saved/StonebrookYard/settled1.png
+wait 0.5
+dink.CalCam off
+wait 0.3
+dink.SceneAudit <PROJECT>/Saved/StonebrookYard/two.jsonl
+shot <PROJECT>/Saved/StonebrookYard/two.png
+dink.Goto 407 300 330
+wait 1.2
+dink.Player
+dink.Goto 439 300 385
+dink.CalAnchor
+dink.CalCam -2072 -402 110 -2232 -355 35 66
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/StonebrookYard/both.jsonl
+shot <PROJECT>/Saved/StonebrookYard/both.png
+dink.CalCam off
+quit

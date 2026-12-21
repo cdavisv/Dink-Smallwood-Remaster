@@ -1,0 +1,1189 @@
+{
+ "schema": "dink-structures/1",
+ "source_blend": "Headlands.blend",
+ "modules": [
+  {
+   "name": "SM_Headland_117",
+   "screen": 117,
+   "px": [
+    310,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_117.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    51.3269,
+    38.2979,
+    4.6971
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 133,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "00ac664df25138fdd58547c20bbc66955acaa5b4893061dacc7d3e0ceb060358",
+   "class": "kit_piece",
+   "lod0_triangles": 2994,
+   "lod1_triangles": 2346,
+   "lod2_triangles": 1292
+  },
+  {
+   "name": "SM_Headland_120",
+   "screen": 120,
+   "px": [
+    300,
+    130
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_120.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    67.4218,
+    44.9012,
+    4.7035
+   ],
+   "materials": [
+    "MI_Outcrop_Granite",
+    "MI_Env_Terrain_Snow"
+   ],
+   "stones": 21,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "61e517761c7ca4ec2d94420578cc3d20b381c954c00d9f735fe65714fbd8f373",
+   "class": "kit_piece",
+   "lod0_triangles": 2896,
+   "lod1_triangles": 2392,
+   "lod2_triangles": 1808
+  },
+  {
+   "name": "SM_Headland_144",
+   "screen": 144,
+   "px": [
+    190,
+    100
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_144.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    60.6232,
+    41.6723,
+    3.9109
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 34,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "c1bb002a8059132204b00c7e2a3a52f0ceabefc390e2a46bfe1c075ed367237c",
+   "class": "kit_piece",
+   "lod0_triangles": 2732,
+   "lod1_triangles": 2256,
+   "lod2_triangles": 1678
+  },
+  {
+   "name": "SM_Headland_145",
+   "screen": 145,
+   "px": [
+    410,
+    100
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_145.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    61.5192,
+    42.5064,
+    4.357
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 34,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "db5d33ab26250d70274e05d5051e9c86d8df5c47f8616ec3628e4c57f2db873e",
+   "class": "kit_piece",
+   "lod0_triangles": 2744,
+   "lod1_triangles": 2268,
+   "lod2_triangles": 1690
+  },
+  {
+   "name": "SM_Headland_149",
+   "screen": 149,
+   "px": [
+    20,
+    200
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_149.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    8.8723,
+    37.5033,
+    4.3679
+   ],
+   "materials": [
+    "MI_Outcrop_Granite",
+    "MI_Env_Terrain_Snow"
+   ],
+   "stones": 26,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "e623af88cf1f8ab5e5cd7b11c7a932641692c93bf3880680d799451e59e52dd1",
+   "class": "kit_piece",
+   "lod0_triangles": 1550,
+   "lod1_triangles": 1264,
+   "lod2_triangles": 876
+  },
+  {
+   "name": "SM_Headland_150",
+   "screen": 150,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_150.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    58.5387,
+    8.996,
+    4.0545
+   ],
+   "materials": [
+    "MI_Outcrop_Granite",
+    "MI_Env_Terrain_Snow"
+   ],
+   "stones": 28,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "db5eee34851c2b9203d4089052d460bec3cc1a1d38584e2efdd6a97a23cb3f89",
+   "class": "kit_piece",
+   "lod0_triangles": 1874,
+   "lod1_triangles": 1548,
+   "lod2_triangles": 1086
+  },
+  {
+   "name": "SM_Headland_151",
+   "screen": 151,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_151.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    59.4556,
+    8.6744,
+    3.8835
+   ],
+   "materials": [
+    "MI_Outcrop_Granite",
+    "MI_Env_Terrain_Snow"
+   ],
+   "stones": 31,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "0055873cfe60249d829a0e94584d26d7eeab74eee18ac977534ea1727e06e5e8",
+   "class": "kit_piece",
+   "lod0_triangles": 1964,
+   "lod1_triangles": 1604,
+   "lod2_triangles": 1142
+  },
+  {
+   "name": "SM_Headland_153",
+   "screen": 153,
+   "px": [
+    410,
+    100
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_153.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    65.9479,
+    38.1256,
+    5.1453
+   ],
+   "materials": [
+    "MI_Outcrop_Granite",
+    "MI_Env_Terrain_Snow"
+   ],
+   "stones": 34,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "4756c6768b287b55f9e3907dc74c0314808996a7ab3cd132e3240f623130b500",
+   "class": "kit_piece",
+   "lod0_triangles": 2684,
+   "lod1_triangles": 2208,
+   "lod2_triangles": 1630
+  },
+  {
+   "name": "SM_Headland_176",
+   "screen": 176,
+   "px": [
+    20,
+    200
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_176.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    11.1564,
+    36.4163,
+    4.0374
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 22,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "22caacbf11f43ccca0f12cfd599dee3206f31719b14f6a9e17f35fa4b2bbdc1c",
+   "class": "kit_piece",
+   "lod0_triangles": 1438,
+   "lod1_triangles": 1186,
+   "lod2_triangles": 866
+  },
+  {
+   "name": "SM_Headland_178",
+   "screen": 178,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_178.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    61.5536,
+    9.0683,
+    5.0411
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 32,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "5eb3801b5181212913b45d0b2a04815e0d86aa663fa30fcaa565584d1c3f8398",
+   "class": "kit_piece",
+   "lod0_triangles": 2058,
+   "lod1_triangles": 1698,
+   "lod2_triangles": 1202
+  },
+  {
+   "name": "SM_Headland_179",
+   "screen": 179,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_179.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    61.6393,
+    8.8822,
+    4.3859
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 26,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "ba53be9303ee563c7359a70a10b8773d945679aa7ab0ce5e14ae465b5dfd09c8",
+   "class": "kit_piece",
+   "lod0_triangles": 1818,
+   "lod1_triangles": 1492,
+   "lod2_triangles": 1064
+  },
+  {
+   "name": "SM_Headland_180",
+   "screen": 180,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_180.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    63.8313,
+    8.5962,
+    4.5763
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 31,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "02621322a335e7f5fa9b4fa2e0d8f3725d6030779ab653bb5b83635bd1d92bfc",
+   "class": "kit_piece",
+   "lod0_triangles": 2012,
+   "lod1_triangles": 1652,
+   "lod2_triangles": 1190
+  },
+  {
+   "name": "SM_Headland_186",
+   "screen": 186,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_186.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    69.9313,
+    9.0121,
+    4.3449
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 29,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "b825eb374dd39123d8a1ab0e564fa6a3c29feac5318dd07d3068595216644aa9",
+   "class": "kit_piece",
+   "lod0_triangles": 1980,
+   "lod1_triangles": 1654,
+   "lod2_triangles": 1192
+  },
+  {
+   "name": "SM_Headland_187",
+   "screen": 187,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_187.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    69.0349,
+    9.2011,
+    3.5207
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 31,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "cd3b56539851676f3041f6109ca12b84b78880baf593b51a3c77ed4e0c315b5f",
+   "class": "kit_piece",
+   "lod0_triangles": 2000,
+   "lod1_triangles": 1640,
+   "lod2_triangles": 1178
+  },
+  {
+   "name": "SM_Headland_188",
+   "screen": 188,
+   "px": [
+    410,
+    100
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_188.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    74.981,
+    52.0276,
+    3.8134
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 34,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "2c82b3d215e916cc12a534efabc928c134eb4d9fa150ca933f4ad1d07c57bdc4",
+   "class": "kit_piece",
+   "lod0_triangles": 2684,
+   "lod1_triangles": 2208,
+   "lod2_triangles": 1630
+  },
+  {
+   "name": "SM_Headland_208",
+   "screen": 208,
+   "px": [
+    20,
+    200
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_208.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    13.062,
+    37.636,
+    4.1337
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 18,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "4fc83837099d319d71d7b8d5d9f61610afb9edcadfbcefad42b816e40da94e66",
+   "class": "kit_piece",
+   "lod0_triangles": 1254,
+   "lod1_triangles": 1036,
+   "lod2_triangles": 750
+  },
+  {
+   "name": "SM_Headland_220",
+   "screen": 220,
+   "px": [
+    580,
+    200
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_220.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    7.3661,
+    46.8331,
+    3.507
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 20,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "eece20ab2fa93513fb1e862d45da732fbd44d60c11afc65c98374b7cb9a8a32a",
+   "class": "kit_piece",
+   "lod0_triangles": 1298,
+   "lod1_triangles": 1080,
+   "lod2_triangles": 760
+  },
+  {
+   "name": "SM_Headland_237",
+   "screen": 237,
+   "px": [
+    190,
+    100
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_237.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    61.5323,
+    44.2855,
+    4.3192
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 34,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "6ca59e0258bc95ef2a65456536d72d3f1fb6e061896bbc48abd2a428d0ef318a",
+   "class": "kit_piece",
+   "lod0_triangles": 2732,
+   "lod1_triangles": 2256,
+   "lod2_triangles": 1642
+  },
+  {
+   "name": "SM_Headland_238",
+   "screen": 238,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_238.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    57.8959,
+    8.6975,
+    3.9633
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 32,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "315bd49123da4073fddaf55b836578312a6e93f2ebd0944b4c94db2f60358518",
+   "class": "kit_piece",
+   "lod0_triangles": 2046,
+   "lod1_triangles": 1686,
+   "lod2_triangles": 1190
+  },
+  {
+   "name": "SM_Headland_239",
+   "screen": 239,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_239.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    63.1637,
+    10.9331,
+    3.9882
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 33,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "aa6067678302534ac3fc7b338db6804730d167c0611fdd5b3bf0eb7602690a0f",
+   "class": "kit_piece",
+   "lod0_triangles": 2056,
+   "lod1_triangles": 1696,
+   "lod2_triangles": 1166
+  },
+  {
+   "name": "SM_Headland_253",
+   "screen": 253,
+   "px": [
+    410,
+    100
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_253.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    74.9347,
+    52.0641,
+    3.7309
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 34,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "a9f813ab076f5960e2768ea404112307efa110f27a554693ee6d62847fa0e338",
+   "class": "kit_piece",
+   "lod0_triangles": 2744,
+   "lod1_triangles": 2268,
+   "lod2_triangles": 1678
+  },
+  {
+   "name": "SM_Headland_269",
+   "screen": 269,
+   "px": [
+    20,
+    200
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_269.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    8.7678,
+    37.6811,
+    3.8326
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 22,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "24c7b331892a5ad5eab3348b4b7f43072866950a193dec58fc3f0ef5ce85c328",
+   "class": "kit_piece",
+   "lod0_triangles": 1414,
+   "lod1_triangles": 1162,
+   "lod2_triangles": 842
+  },
+  {
+   "name": "SM_Headland_286",
+   "screen": 286,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_286.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    48.4838,
+    7.8892,
+    3.5317
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 30,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "e724971818841d439622c1f23bda0ba062fa106901997e0d0670e8eb9708dc33",
+   "class": "kit_piece",
+   "lod0_triangles": 1942,
+   "lod1_triangles": 1582,
+   "lod2_triangles": 1120
+  },
+  {
+   "name": "SM_Headland_287",
+   "screen": 287,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_287.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    52.3894,
+    6.5777,
+    3.8167
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 34,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "4f63eaa2bc7c0bf4417f9d97296a2d69e17d784a704502cadb9de6da61c51d02",
+   "class": "kit_piece",
+   "lod0_triangles": 2102,
+   "lod1_triangles": 1708,
+   "lod2_triangles": 1212
+  },
+  {
+   "name": "SM_Headland_288",
+   "screen": 288,
+   "px": [
+    410,
+    100
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_288.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    59.8408,
+    42.8219,
+    5.3465
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 34,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "5f42ca05483845da170ad394146e0fae854758e649ce11a72be8d1f2f8dafa62",
+   "class": "kit_piece",
+   "lod0_triangles": 2708,
+   "lod1_triangles": 2232,
+   "lod2_triangles": 1654
+  },
+  {
+   "name": "SM_Headland_298",
+   "screen": 298,
+   "px": [
+    90,
+    70
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_298.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    33.6115,
+    30.8266,
+    4.5196
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 115,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "927f14fd0dc93351491a17d40b62c001e67c37ca882ce18ea3b544da89a70f6c",
+   "class": "kit_piece",
+   "lod0_triangles": 2548,
+   "lod1_triangles": 1916,
+   "lod2_triangles": 1080
+  },
+  {
+   "name": "SM_Headland_299",
+   "screen": 299,
+   "px": [
+    370,
+    200
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_299.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    61.8058,
+    46.7513,
+    4.6689
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 51,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "e08a1b63f66e15fb90cbf5bb2ef932e796e74c2cb8d127f4111ba6f9f9beb986",
+   "class": "kit_piece",
+   "lod0_triangles": 2984,
+   "lod1_triangles": 2536,
+   "lod2_triangles": 1908
+  },
+  {
+   "name": "SM_Headland_301",
+   "screen": 301,
+   "px": [
+    20,
+    200
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_301.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    11.6029,
+    39.2249,
+    4.0322
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 17,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "620813ee4c3efa78b26d9e591ad45f66e558cbc5a4a557c09a7ec7eb8f8d9822",
+   "class": "kit_piece",
+   "lod0_triangles": 1196,
+   "lod1_triangles": 978,
+   "lod2_triangles": 726
+  },
+  {
+   "name": "SM_Headland_320",
+   "screen": 320,
+   "px": [
+    580,
+    60
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_320.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    6.16,
+    12.0848,
+    4.0439
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 8,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "dd623ec82c74cbe57832f611bdfc3398874d3ff4c66f73df0e5138f506a0aac9",
+   "class": "kit_piece",
+   "lod0_triangles": 500,
+   "lod1_triangles": 438,
+   "lod2_triangles": 308
+  },
+  {
+   "name": "SM_Headland_333",
+   "screen": 333,
+   "px": [
+    20,
+    200
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_333.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    10.3099,
+    42.1435,
+    4.1265
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 23,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "8a19fa65def53c03daa752244d327f20dc2815c28c93895c0cffa63e0d59bc12",
+   "class": "kit_piece",
+   "lod0_triangles": 1436,
+   "lod1_triangles": 1184,
+   "lod2_triangles": 830
+  },
+  {
+   "name": "SM_Headland_363",
+   "screen": 363,
+   "px": [
+    190,
+    100
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_363.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    61.8458,
+    43.3595,
+    4.0228
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 34,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "2f2dd208ddff6b6f666cdb5ac9653d5b42cfa3b85a4c1ea6bd3a6bf15f5d479c",
+   "class": "kit_piece",
+   "lod0_triangles": 2720,
+   "lod1_triangles": 2244,
+   "lod2_triangles": 1666
+  },
+  {
+   "name": "SM_Headland_364",
+   "screen": 364,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_364.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    57.259,
+    8.3037,
+    3.888
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 28,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "f0985c239dd626126b662c627d1b93a4902f0ca774572d088c825cab4c93bce5",
+   "class": "kit_piece",
+   "lod0_triangles": 1910,
+   "lod1_triangles": 1584,
+   "lod2_triangles": 1122
+  },
+  {
+   "name": "SM_Headland_395",
+   "screen": 395,
+   "px": [
+    20,
+    200
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_395.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    10.3221,
+    37.243,
+    3.8427
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "stones": 23,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "7586be8be956dd5c70149aeb2ee93ae8fffeb605383f128d4128c030f2e89fd2",
+   "class": "kit_piece",
+   "lod0_triangles": 1424,
+   "lod1_triangles": 1172,
+   "lod2_triangles": 818
+  },
+  {
+   "name": "SM_Headland_425",
+   "screen": 425,
+   "px": [
+    360,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_425.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    50.3902,
+    8.4327,
+    3.5099
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 24,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "31275eb3634c70dae048316c2328affafa7e8606efdf165a52a5e07a4cb5b23c",
+   "class": "kit_piece",
+   "lod0_triangles": 1582,
+   "lod1_triangles": 1314,
+   "lod2_triangles": 944
+  },
+  {
+   "name": "SM_Headland_426",
+   "screen": 426,
+   "px": [
+    300,
+    20
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_426.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    64.3045,
+    8.9529,
+    3.6347
+   ],
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "stones": 25,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "167f37e6da825918a0f75deb80f43aff671d5904f6f020cbc20230374681003f",
+   "class": "kit_piece",
+   "lod0_triangles": 1736,
+   "lod1_triangles": 1410,
+   "lod2_triangles": 1016
+  },
+  {
+   "name": "SM_Headland_736",
+   "screen": 736,
+   "px": [
+    580,
+    290
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_736.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    10.3293,
+    39.844,
+    5.5613
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 12,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "5bbfdfe10b7653f00d247db2eaf14238e15818f69f1b26c085e4f5ebfa3e232a",
+   "class": "kit_piece",
+   "lod0_triangles": 786,
+   "lod1_triangles": 672,
+   "lod2_triangles": 490
+  },
+  {
+   "name": "SM_Headland_765",
+   "screen": 765,
+   "px": [
+    460,
+    380
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_765.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    26.339,
+    7.4913,
+    4.2642
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 14,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "3d20965ee17bd7b3ab916496264f7e3d28645085e3ddd80a8782dfbc9ce08c62",
+   "class": "kit_piece",
+   "lod0_triangles": 914,
+   "lod1_triangles": 754,
+   "lod2_triangles": 526
+  },
+  {
+   "name": "SM_Headland_766",
+   "screen": 766,
+   "px": [
+    300,
+    380
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_766.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    55.597,
+    11.0731,
+    7.119
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 25,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "f78feb5f4eb4dab02dab9f42c25f988730130903bcc37e2160d6016e4f19b54a",
+   "class": "kit_piece",
+   "lod0_triangles": 1796,
+   "lod1_triangles": 1470,
+   "lod2_triangles": 1076
+  },
+  {
+   "name": "SM_Headland_767",
+   "screen": 767,
+   "px": [
+    300,
+    380
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_767.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    54.9136,
+    9.7007,
+    5.2958
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 33,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "a43f7649aa98825017b9270791fea698fa10e6a2a1edd6b634f7a06b79b8a5be",
+   "class": "kit_piece",
+   "lod0_triangles": 2116,
+   "lod1_triangles": 1756,
+   "lod2_triangles": 1226
+  },
+  {
+   "name": "SM_Headland_768",
+   "screen": 768,
+   "px": [
+    410,
+    300
+   ],
+   "source_blend": "Headlands.blend",
+   "fbx": "SM_Headland_768.fbx",
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    61.8831,
+    43.2781,
+    5.6945
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "stones": 34,
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "fit_sha256": "f8741311f59c66a376004acd386b25b70da27c540f6482d313e3540724184896",
+   "class": "kit_piece",
+   "lod0_triangles": 2720,
+   "lod1_triangles": 2244,
+   "lod2_triangles": 1666
+  }
+ ],
+ "integration": {
+  "materials": {
+   "MI_Env_Terrain_Snow": {
+    "existing": true,
+    "folder": "/Game/Dink/Materials/Environment"
+   },
+   "MI_Escarpment_Sandstone": {
+    "existing": true
+   },
+   "MI_Outcrop_Granite": {
+    "existing": true
+   },
+   "MI_Outcrop_Lichen": {
+    "existing": true
+   }
+  }
+ },
+ "source": "Installed textures from PhotorealPass/Outcrops, Escarpment and Terrain."
+}

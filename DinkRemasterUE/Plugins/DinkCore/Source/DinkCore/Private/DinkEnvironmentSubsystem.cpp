@@ -1,9 +1,11 @@
 #include "DinkEnvironmentSubsystem.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "DinkGrassWindow.h"
+#include "DinkFamilyAnchor.h"
 #include "Tasks/Pipe.h"
 #include "DinkLandforms.h"
 #include "DinkHorizon.h"
+#include "DinkChasm.h"
 #include "DinkTerrainFit.h"
 #include "DinkPerfScope.h"
 #include "DinkScreenIndex.h"
@@ -36,6 +38,7 @@
 #include "DinkOriginComponent.h"
 #include "UObject/UnrealType.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/MaterialBillboardComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/DecalComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -228,12 +231,35 @@ void UDinkEnvironmentSubsystem::LoadConfig()
 		const TSharedPtr<FJsonObject>* Indoor = nullptr;
 		if (Root->TryGetObjectField(TEXT("indoor"), Indoor) && Indoor)
 		{
+			const TSharedPtr<FJsonObject>* Edges = nullptr;
+			const TSharedPtr<FJsonObject>* Rooms = nullptr;
+			if ((*Indoor)->TryGetObjectField(TEXT("room_edges"), Edges) && (*Edges)->TryGetObjectField(TEXT("rooms"), Rooms))
+			{
+				for (const auto& Pair : (*Rooms)->Values)
+				{
+					const TSharedPtr<FJsonObject>* Row = nullptr;
+					if (!Pair.Value->TryGetObject(Row)) continue;
+					auto Four = [&](const TCHAR* Key)
+					{
+						const TArray<TSharedPtr<FJsonValue>>* V = nullptr;
+						if (!(*Row)->TryGetArrayField(Key, V) || V->Num() != 4) return FLinearColor(-900.f,-900.f,-900.f,-900.f);
+						return FLinearColor((*V)[0]->AsNumber(), (*V)[1]->AsNumber(), (*V)[2]->AsNumber(), (*V)[3]->AsNumber());
+					};
+					FRoomEdge Edge{Four(TEXT("room")), Four(TEXT("wing")), Four(TEXT("door")), Four(TEXT("portal"))};
+					(*Row)->TryGetBoolField(TEXT("stone"), Edge.bStone);
+					(*Row)->TryGetBoolField(TEXT("empty"), Edge.bEmpty);
+					(*Row)->TryGetBoolField(TEXT("carved"), Edge.bCarved);
+					if (Edge.bEmpty || (Edge.Room.B > Edge.Room.R && Edge.Room.A > Edge.Room.G))
+						RoomEdges.Add(FCString::Atoi(*Pair.Key), Edge);
+				}
+			}
 			Number(*Indoor, TEXT("ceiling_cm"), IndoorCeilingCm);
 			Number(*Indoor, TEXT("margin_cm"), IndoorMarginCm);
 			Number(*Indoor, TEXT("backdrop_height_cm"), IndoorBackdropCm);
 			Number(*Indoor, TEXT("ceiling_tile_cm"), IndoorCeilingTileCm);
 			const TArray<TSharedPtr<FJsonValue>>* Skip = nullptr;
 			if ((*Indoor)->TryGetArrayField(TEXT("skip_screens"), Skip) && Skip) for (const auto& V : *Skip) IndoorSkipScreens.Add(int32(V->AsNumber()));
+			if ((*Indoor)->TryGetArrayField(TEXT("open_air_rooms"), Skip) && Skip) for (const auto& V : *Skip) OpenAirRooms.Add(int32(V->AsNumber()));
 			FString BlackPath;
 			if ((*Indoor)->TryGetStringField(TEXT("black_material"), BlackPath) && FPackageName::DoesPackageExist(BlackPath.Left(BlackPath.Find(TEXT(".")))))
 				IndoorBlack = LoadObject<UMaterialInterface>(nullptr, *BlackPath, nullptr, LOAD_NoWarn | LOAD_Quiet);
@@ -257,6 +283,34 @@ void UDinkEnvironmentSubsystem::LoadConfig()
 				Number(*O, TEXT("ceiling_cm"), L.CeilingCm);
 				(*O)->TryGetStringField(TEXT("ceiling_material"), L.CeilingMaterial);
 				(*O)->TryGetStringField(TEXT("ceiling_wall_class"), L.CeilingWallClass);
+				const TArray<TSharedPtr<FJsonValue>>* Rooms = nullptr;
+				if ((*O)->TryGetArrayField(TEXT("ceiling_screens"), Rooms))
+					for (const auto& Room : *Rooms) L.CeilingScreens.Add(int32(Room->AsNumber()));
+				auto ReadPoints = [&](const TCHAR* Field, TMap<int32, TArray<FVector2D>>& Dest, bool bNeedsCeiling)
+				{
+					const TSharedPtr<FJsonObject>* Groups = nullptr;
+					if (!(*O)->TryGetObjectField(Field, Groups) || !Groups) return;
+					for (const auto& Pair : (*Groups)->Values)
+					{
+						const int32 RoomNumber = FCString::Atoi(*Pair.Key);
+						const TArray<TSharedPtr<FJsonValue>>* Points = nullptr;
+						if (RoomNumber <= 0 || (bNeedsCeiling && !L.CeilingScreens.Contains(RoomNumber)) || !Pair.Value->TryGetArray(Points)) continue;
+						for (const auto& Point : *Points)
+						{
+							const TArray<TSharedPtr<FJsonValue>>* XY = nullptr;
+							double X, Y;
+							if (Point->TryGetArray(XY) && XY->Num() == 2 && (*XY)[0]->TryGetNumber(X) && (*XY)[1]->TryGetNumber(Y)
+								&& X >= 0.0 && X < 600.0 && Y >= 0.0 && Y < 400.0)
+								Dest.FindOrAdd(RoomNumber).Emplace(X, Y);
+						}
+					}
+				};
+				ReadPoints(TEXT("lanterns_px"), L.LanternPositions, true);
+				ReadPoints(TEXT("lava_px"), L.LavaPositions, false);
+				Number(*O, TEXT("lava_intensity"), L.LavaIntensity);
+				Number(*O, TEXT("lava_radius_cm"), L.LavaRadiusCm);
+				Number(*O, TEXT("lava_roof_cm"), L.LavaRoofCm);
+				Colour(*O, TEXT("lava_colour"), L.LavaColour);
 				(*O)->TryGetBoolField(TEXT("ceiling_lamp_light"), L.bCeilingLampLight);
 				Number(*O, TEXT("lamp_source_cm"), L.LampSourceCm);
 			};
@@ -365,6 +419,9 @@ void UDinkEnvironmentSubsystem::LoadConfig()
 			(*Burn)->TryGetBoolField(TEXT("show_card"), bBurnShowCard);
 			BurnBeforeMesh = Mesh(TEXT("before_mesh"));
 			BurnAfterMesh = Mesh(TEXT("burnt_mesh"));
+			BurnEntranceMesh = Mesh(TEXT("entrance_mesh"));
+			if ((*Burn)->TryGetStringField(TEXT("fire_material"), Text2))
+				BurnFire = LoadObject<UMaterialInterface>(nullptr, *Text2, nullptr, LOAD_NoWarn | LOAD_Quiet);
 		}
 		const TArray<TSharedPtr<FJsonValue>>* Swaps = nullptr;
 		if (Root->TryGetArrayField(TEXT("state_swaps"), Swaps) && Swaps)
@@ -469,11 +526,36 @@ void UDinkEnvironmentSubsystem::OnWorldBeginPlay(UWorld& World)
 	USceneComponent* Root = NewObject<USceneComponent>(Holder, TEXT("EnvRoot"));
 	Holder->SetRootComponent(Root);
 	Root->RegisterComponent();
+	// The distant backdrop is below the deepest bed. Match the near sea to
+	// the coastal sheets so the ground cannot cast a straight shadow across it.
+	if (!Backdrops.IsEmpty())
+	{
+		TMap<FName, TArray<FDinkScreenCorners>> Sheets;
+		for (TActorIterator<ADinkScreenVolume> It(&World); It; ++It)
+			if (!It->bIndoor && (It->Sheet == TEXT("mainland") || It->Sheet == TEXT("joppa") || It->Sheet == TEXT("snow_isle")))
+				Sheets.FindOrAdd(It->Sheet).Add(It->Corners);
+		for (const auto& Sheet : Sheets)
+		{
+			// 013 is all lake ice at floor level. The ocean is drawn 3 cm above the shore.
+			const bool bIce = Sheet.Key == TEXT("snow_isle");
+			const TCHAR* Path = bIce ? TEXT("/Game/Dink/_Generated/Screens/SCR_013/MI_Ground_SCR_013.MI_Ground_SCR_013")
+				: TEXT("/Game/Dink/_Generated/Screens/SCR_353/MI_Water_SCR_353.MI_Water_SCR_353");
+			if (auto* Material = LoadObject<UMaterialInterface>(nullptr, Path, nullptr, LOAD_NoWarn | LOAD_Quiet))
+				if (auto* Surface = DinkHorizon::AddSea(*Holder, Sheet.Value, Material, bIce ? 0. : 3.)) OpenSea.Add(Surface);
+		}
+	}
+	if (const auto* Land = World.GetSubsystem<UDinkLandformsSubsystem>(); Land && Land->GetChasmMaterial())
+	{
+		for (const auto& Pair : Land->GetData().Screens)
+			if (!Pair.Value.Chasm.IsEmpty()) DarklandsBounds += Pair.Value.BoundsCm;
+		if (DarklandsBounds.bIsValid)
+			DarklandsRange = DinkChasm::AddRanges(*Holder, DarklandsBounds.GetCenter(), Land->GetChasmMaterial());
+	}
 	InteriorExposure = NewObject<UPostProcessComponent>(Holder, TEXT("EnvInteriorExposure"));
 	InteriorExposure->SetupAttachment(Root);
 	InteriorExposure->bUnbound = true;
 	InteriorExposure->bEnabled = false;
-	InteriorExposure->Priority = 20.f; // above the authored ArtExposure volumes (10), which keep their values
+	InteriorExposure->Priority = 20.f; // below the active room’s ArtExposure volume (30)
 	InteriorExposure->BlendWeight = 1.f;
 	FPostProcessSettings& S = InteriorExposure->Settings;
 	S.bOverride_AutoExposureBias = true;
@@ -492,7 +574,7 @@ void UDinkEnvironmentSubsystem::OnWorldBeginPlay(UWorld& World)
 	OutdoorExposure->SetupAttachment(Root);
 	OutdoorExposure->bUnbound = true;
 	OutdoorExposure->bEnabled = false;
-	OutdoorExposure->Priority = 15.f; // above the authored ArtExposure volumes (10), below the interior set (20)
+	OutdoorExposure->Priority = 15.f; // below the indoor set (20) and authored room (30)
 	OutdoorExposure->BlendWeight = 1.f;
 	OutdoorExposure->Settings.bOverride_AutoExposureBias = true;
 	OutdoorExposure->Settings.AutoExposureBias = 0.f;
@@ -609,6 +691,12 @@ void UDinkEnvironmentSubsystem::ClearIndoor()
 			Pair.Key->SetMaterial(0, Pair.Value.Get());
 	}
 	IndoorCardRestore.Reset();
+	for (const auto& Volume : RoomWallRestore)
+		if (Volume.IsValid()) Volume->SetInteriorWallVisualsHidden(false);
+	RoomWallRestore.Reset();
+	for (const auto& Pair : RoomFloorRestore)
+		if (Pair.Key.IsValid() && Pair.Value.IsValid()) Pair.Key->SetMaterial(0, Pair.Value.Get());
+	RoomFloorRestore.Reset();
 	for (const TWeakObjectPtr<UMeshComponent>& Card : IndoorFollowed)
 	{
 		UMeshComponent* C = Card.Get();
@@ -624,11 +712,74 @@ void UDinkEnvironmentSubsystem::ClearIndoor()
 	IndoorScreen = -1;
 }
 
+void UDinkEnvironmentSubsystem::DressRoomEdge(const FScreenInfo& Screen, const FRoomEdge& Edge)
+{
+	const ADinkGreyboxScreen* Grey = FindGreyboxScreen(Screen.Number);
+	UStaticMeshComponent* Floor = Grey ? Grey->Visual.Get() : nullptr;
+	if (!Floor || !Floor->GetMaterial(0) || !IndoorBlack) return;
+	const FVector Origin = DinkLayout::MapPixelToUnreal(Screen.Corners, 0., 0.);
+	const double Scale = FVector::Distance(Origin, DinkLayout::MapPixelToUnreal(Screen.Corners, 600., 0.)) / 600.;
+	UMaterialInterface* Mat = IndoorBlack;
+	if (!Edge.bEmpty)
+	{
+		const TCHAR* Path = Edge.bStone ? TEXT("/Game/Dink/Materials/Environment/M_Env_RoomStone.M_Env_RoomStone")
+			: TEXT("/Game/Dink/Materials/Environment/M_Env_RoomOak.M_Env_RoomOak");
+		UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, Path);
+		if (!Base) return;
+		UMaterialInstanceDynamic* Finish = UMaterialInstanceDynamic::Create(Base, IndoorSet);
+		Finish->SetVectorParameterValue(TEXT("MapOrigin"), FLinearColor(Origin.X, Origin.Y, Scale, 1.));
+		Finish->SetVectorParameterValue(TEXT("Room"), Edge.Room);
+		Finish->SetVectorParameterValue(TEXT("Wing"), Edge.Wing);
+		Finish->SetVectorParameterValue(TEXT("Door"), Edge.Door);
+		Mat = Finish;
+	}
+	RoomFloorRestore.Emplace(Floor, Floor->GetMaterial(0));
+	Floor->SetMaterial(0, Mat);
+	// The greybox closes the screen with checkerboard cubes. Keep the edge
+	// collision but let the indoor set's black enclosure show through instead.
+	if (auto* Registry = GetWorld()->GetSubsystem<UDinkGreyboxSubsystem>())
+		if (ADinkScreenVolume* Volume = Registry->FindScreen(Screen.Number))
+		{
+			Volume->SetInteriorWallVisualsHidden(true);
+			RoomWallRestore.Add(Volume);
+		}
+	if (Edge.Portal.A <= 0.f) return;
+	const TCHAR* Path = Edge.bStone ? TEXT("/Game/Dink/Photoreal/Structures/SM_Threshold_Abbey.SM_Threshold_Abbey")
+		: Edge.bCarved ? TEXT("/Game/Dink/Photoreal/Structures/SM_Threshold_Carved.SM_Threshold_Carved")
+		: TEXT("/Game/Dink/Photoreal/Structures/SM_Threshold_Oak.SM_Threshold_Oak");
+	UStaticMesh* Arch = LoadObject<UStaticMesh>(nullptr, Path);
+	if (!Arch) return;
+	auto* Trim = NewObject<UStaticMeshComponent>(IndoorSet);
+	Trim->SetupAttachment(IndoorSet->GetRootComponent());
+	Trim->SetMobility(EComponentMobility::Movable);
+	Trim->SetStaticMesh(Arch);
+	// A lit backing looks like a sealed stone wall beside the lamps.
+	Trim->SetMaterial(1, IndoorBlack);
+	DinkLandforms::ConfigureGround(*Trim);
+	Trim->SetCanEverAffectNavigation(false);
+	const FVector At = DinkLayout::MapPixelToUnreal(Screen.Corners, Edge.Portal.R, Edge.Portal.G);
+	Trim->SetRelativeTransform(FTransform(FRotator(0., Edge.Portal.B, 0.), At,
+		FVector(Edge.Portal.A * Scale / 320., 1., 1.)));
+	Trim->RegisterComponent();
+}
+
 void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 {
 	UWorld* World = GetWorld();
 	ClearIndoor();
 	IndoorScreen = Current.ScreenNumber;
+	// Some isolated maps are laid out as rooms but depict a forest.
+	// Keep the volume, camera and collision. Only hide the room shell.
+	if (OpenAirRooms.Contains(IndoorScreen))
+	{
+		if (auto* Registry = World->GetSubsystem<UDinkGreyboxSubsystem>())
+			if (ADinkScreenVolume* Volume = Registry->FindScreen(IndoorScreen))
+			{
+				Volume->SetInteriorWallVisualsHidden(true);
+				RoomWallRestore.Add(Volume);
+			}
+		return;
+	}
 	bIndoorDungeon = Current.Kind == TEXT("dungeon");
 	const FDinkIndoorLook& Look = bIndoorDungeon ? DungeonLook : InteriorLook;
 	const FVector Here = DinkLayout::MapPixelToUnreal(Current.Corners, 300.0, 200.0);
@@ -651,6 +802,8 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 	USceneComponent* Root = NewObject<USceneComponent>(IndoorSet, TEXT("IndoorRoot"));
 	IndoorSet->SetRootComponent(Root);
 	Root->RegisterComponent();
+	for (int32 Index : Lit)
+		if (const FRoomEdge* Edge = RoomEdges.Find(Screens[Index].Number)) DressRoomEdge(Screens[Index], *Edge);
 	// the outdoor height fog would paint its sky-blue inscatter over the black backdrop: off while inside
 	for (TActorIterator<AExponentialHeightFog> It(World); It; ++It) if (It->GetComponent()) It->GetComponent()->SetVisibility(false);
 	// the volumetric clouds and their shadow map cost 2.5-3 ms of GPU time with no sky in view (15 Nov GPU breakdown)
@@ -694,7 +847,10 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 		}
 		C->RegisterComponent();
 	};
-	const double Top = IndoorCeilingCm, Thick = 80.0, Out = 300.0;
+	// Use one shadow enclosure for the whole lava cavern. A house-height
+	// lid leaves the upper columns in direct sun beyond the entrance.
+	const bool bVault = Lit.ContainsByPredicate([&](int32 Index) { return Look.LavaPositions.Contains(Screens[Index].Number); });
+	const double Top = bVault ? FMath::Max(Look.LavaRoofCm, IndoorCeilingCm) : IndoorCeilingCm, Thick = 80.0, Out = 300.0;
 	Mesh(Cube, FTransform(FQuat::Identity, FVector(Mid, Top + Thick * 0.5), FVector((Size.X + 2 * Out) / 100.0, (Size.Y + 2 * Out) / 100.0, Thick / 100.0)), true);
 	const double WallH = Top + Thick + 100.0, WallZ = (Top + Thick - 100.0) * 0.5;
 	Mesh(Cube, FTransform(FQuat::Identity, FVector(Min.X - Thick * 0.5, Mid.Y, WallZ), FVector(Thick / 100.0, (Size.Y + 2 * Thick) / 100.0, WallH / 100.0)), true);
@@ -717,14 +873,21 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 		Facing(FVector(Mid, IndoorBackdropCm), FVector(0, 0, -1));
 	}
 	const float Gain = FMath::Max(CVarDinkIndoorLight.GetValueOnGameThread(), 0.f);
-	auto Light = [&](const FVector& At, float Intensity, const FLinearColor& Colour, float Radius, bool bShadow, bool bFire)
+	auto Light = [&](const FVector& At, float Intensity, const FLinearColor& Colour, float Radius, bool bShadow, bool bFire, bool bLava = false)
 	{
 		if (Intensity <= 0.f) return;
 		UPointLightComponent* L = NewObject<UPointLightComponent>(IndoorSet);
 		L->SetMobility(EComponentMobility::Movable);
 		L->SetupAttachment(Root);
 		L->SetWorldLocation(At);
-		L->SetIntensityUnits(ELightUnits::Candelas);
+		if (bLava)
+		{
+			// A bed is an extended emitter. A point singularity burns out
+			// faces when the camera swings around at the edge of the turf.
+			L->bUseInverseSquaredFalloff = false;
+			L->SetLightFalloffExponent(6.f);
+		}
+		else L->SetIntensityUnits(ELightUnits::Candelas);
 		L->SetIntensity(Intensity * Gain);
 		L->SetLightColor(Colour);
 		L->SetAttenuationRadius(Radius);
@@ -778,7 +941,7 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 	{
 		const FDinkIndoorLook& CeilingLook = *Candidate;
 		if (CeilingLook.CeilingCm <= 0.f || CeilingLook.CeilingMaterial.IsEmpty() || !Plane) continue;
-		bool bWalled = CeilingLook.CeilingWallClass.IsEmpty();
+		bool bWalled = CeilingLook.CeilingWallClass.IsEmpty() || CeilingLook.CeilingScreens.Contains(Current.ScreenNumber);
 		for (TActorIterator<ADinkPlaceholderActor> It(World); It && !bWalled; ++It)
 			bWalled = LitNumbers.Contains(It->ScreenNumber) && It->Origin && It->Origin->ClassId.ToString().StartsWith(CeilingLook.CeilingWallClass);
 		for (TActorIterator<ADinkGreyboxScreen> It(World); It && !bWalled; ++It)
@@ -816,21 +979,41 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 	for (const int32 Index : Lit)
 	{
 		const FScreenInfo& S = Screens[Index];
+		if (const FRoomEdge* Edge = RoomEdges.Find(S.Number); Edge && Edge->bEmpty) continue;
 		Centres.Add(S.Number, S.Centre);
 		const double LightTop = Look.CeilingCm > 0.f ? FMath::Min(double(IndoorCeilingCm) - 40.0, double(Look.CeilingCm) - 60.0) : IndoorCeilingCm - 40.0;
 		Light(S.Centre + FVector(0, 0, LightTop), Look.AmbientIntensity, Look.AmbientColour, 3000.f, false, false);
 		Fill(S.Centre + FVector(0, 0, 165.0), Look.FillIntensity, Look.FillColour);
-		if (!Look.bLampsAtWalls)
+		// Shallow, unshadowed pools approximate emission from the fissures between
+		// the plates of crust. They share the fire fade and the interior lifetime.
+		if (const TArray<FVector2D>* Lava = Look.LavaPositions.Find(S.Number))
+			for (const FVector2D& Point : *Lava)
+				Light(DinkLayout::MapPixelToUnreal(S.Corners, Point.X, Point.Y, .86),
+					Look.LavaIntensity, Look.LavaColour, Look.LavaRadiusCm, false, true, true);
+		const FDinkLightProp* Lantern = LightProps.Find(TEXT("hanging_lantern"));
+		auto HangLantern = [&](const FVector& Flame, double Yaw)
+		{
+			Light(Flame, Look.LampIntensity, Look.LampColour, Look.LampRadiusCm, true, true);
+			if (Lantern && Lantern->Mesh) Prop(Lantern->Mesh, FTransform(FRotator(0.0, Yaw, 0.0), Flame - Lantern->SocketCm));
+			SpawnFlame(Flame - FVector(0.0, 0.0, 3.0), Lantern ? Lantern->FlameCm : FVector2D(5.0, 9.0));
+		};
+		if (const TArray<FVector2D>* Points = Look.LanternPositions.Find(S.Number))
+		{
+			// Rock faces have no individual wall sprites to host the dungeon torches.
+			// Anchor the suspension plate to the ceiling rather than the flame height.
+			if (Lantern && Lantern->Mesh)
+				for (const FVector2D& Point : *Points)
+				{
+					const FVector Mount = DinkLayout::MapPixelToUnreal(S.Corners, Point.X, Point.Y, Look.CeilingCm / 100.);
+					HangLantern(Mount + Lantern->SocketCm, 37.0 * S.Number + Point.X);
+				}
+		}
+		else if (!Look.bLampsAtWalls)
 		{
 			for (int32 I = 0; I < Look.LampsPerScreen; ++I)
 			{
 				const FVector At = DinkLayout::MapPixelToUnreal(S.Corners, 600.0 * (I + 0.5) / Look.LampsPerScreen, 215.0);
-				const FVector Flame(At.X, At.Y, Look.LampHeightCm);
-				Light(Flame, Look.LampIntensity, Look.LampColour, Look.LampRadiusCm, true, true);
-				// a hanging lantern carries the lamp (pivot = its ceiling plate; the flame socket hangs below it)
-				const FDinkLightProp* Lantern = LightProps.Find(TEXT("hanging_lantern"));
-				if (Lantern && Lantern->Mesh) Prop(Lantern->Mesh, FTransform(FRotator(0.0, 37.0 * I, 0.0), Flame - Lantern->SocketCm));
-				SpawnFlame(Flame - FVector(0.0, 0.0, 3.0), Lantern ? Lantern->FlameCm : FVector2D(5.0, 9.0));
+				HangLantern(FVector(At.X, At.Y, Look.LampHeightCm), 37.0 * I);
 			}
 		}
 	}
@@ -1007,25 +1190,64 @@ void UDinkEnvironmentSubsystem::FindBurnables()
 		if (Actor->ActorHasTag(UDinkArtFamilySubsystem::FamilyTag) || Actor->ActorHasTag(TEXT("DinkAuthoredArt"))) continue;
 		FDinkBurnable B;
 		B.Actor = Actor;
-		const FVector CardLocation = Actor->Card->GetRelativeLocation();
+		const FVector Root = Actor->GetActorLocation();
 		const double Yaw = DinkArtFamily::StableYaw(Actor->Origin->OriginId.ToString());
-		auto Make = [&](UStaticMesh* Mesh, const TCHAR* Name)
+		const auto* Screen = Screens.FindByPredicate([Actor](const FScreenInfo& S) { return S.Number == Actor->ScreenNumber; });
+		// The actor origin is the sprite point. Its billboard centre is almost two metres west.
+		// Project the new picture's hardbox using the screen's local scale on each axis.
+		double X = 0, Y = 0;
+		FIntRect Box;
+		int32 Width = 0, OriginX = 0;
+		if (Screen && BurnEntranceMesh && DinkFamilyAnchor::FrameHardbox(89, 10, Box, Width, OriginX) &&
+			DinkLayout::MetresToMapPixel(Screen->Corners, DinkLayout::UnrealToMetres(Root), X, Y))
 		{
-			UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Actor, Name);
+			const auto At = [&](double U, double V) { return DinkLayout::MapPixelToUnreal(Screen->Corners, X + U, Y + V); };
+			const double U = (Box.Min.X + Box.Max.X) * .5, V = (Box.Min.Y + Box.Max.Y) * .5;
+			const FVector Local = Actor->GetActorTransform().InverseTransformPosition(At(U, V));
+			const FVector Scale(FVector::Dist2D(At(Box.Min.X, V), At(Box.Max.X, V)) / 460.,
+				FVector::Dist2D(At(U, Box.Min.Y), At(U, Box.Max.Y)) / 260., 1.);
+			B.Entrance = NewObject<UStaticMeshComponent>(Actor, TEXT("BurnableEntrance"));
+			B.Entrance->SetStaticMesh(BurnEntranceMesh);
+			B.Entrance->SetRelativeTransform(FTransform(FRotator::ZeroRotator, FVector(Local.X, Local.Y, 0), Scale));
+		}
+
+		auto Attach = [Actor](UStaticMeshComponent* C)
+		{
 			C->SetMobility(EComponentMobility::Movable);
 			C->SetupAttachment(Actor->GetRootComponent());
 			C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			C->SetGenerateOverlapEvents(false);
 			C->SetCanEverAffectNavigation(false);
-			C->SetStaticMesh(Mesh);
-			C->SetRelativeTransform(DinkArtFamily::MeshTransform(Mesh->GetBoundingBox(), FVector(CardLocation.X, CardLocation.Y, 0.0), Yaw, 1.f));
 			C->SetHiddenInGame(true);
 			C->RegisterComponent();
+		};
+		if (B.Entrance) Attach(B.Entrance);
+		auto Tree = [&](UStaticMesh* Mesh, const TCHAR* Name)
+		{
+			UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Actor, Name);
+			C->SetStaticMesh(Mesh);
+			C->SetRelativeTransform(DinkArtFamily::MeshTransform(Mesh->GetBoundingBox(), FVector::ZeroVector, Yaw, 1.f));
+			Attach(C);
 			return C;
 		};
-		B.Before = Make(BurnBeforeMesh, TEXT("BurnableBefore"));
-		B.After = Make(BurnAfterMesh, TEXT("BurnableAfter"));
-		B.State = -1;
+		B.Before = Tree(BurnBeforeMesh, TEXT("BurnableBefore"));
+		B.After = Tree(BurnAfterMesh, TEXT("BurnableAfter"));
+		// The projectile already supplies the impact light. Keep a column of fire on the
+		// trunk during the two half-second waits before the script creates its shock burst.
+		if (BurnFire && !bBurnShowCard)
+		{
+			B.Flames = NewObject<UMaterialBillboardComponent>(Actor, TEXT("BurnableFire"));
+			B.Flames->SetMobility(EComponentMobility::Movable);
+			B.Flames->SetupAttachment(Actor->GetRootComponent());
+			B.Flames->SetRelativeLocation(FVector(0, 0, 164));
+			B.Flames->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			B.Flames->SetGenerateOverlapEvents(false);
+			B.Flames->SetCanEverAffectNavigation(false);
+			B.Flames->SetCastShadow(false);
+			B.Flames->SetHiddenInGame(true);
+			B.Flames->AddElement(BurnFire, nullptr, false, 151, 248, nullptr);
+			B.Flames->RegisterComponent();
+		}
 		Burnables.Add(B);
 	}
 }
@@ -1037,22 +1259,26 @@ void UDinkEnvironmentSubsystem::UpdateBurnables()
 	{
 		ADinkPlaceholderActor* Actor = B.Actor.Get();
 		if (!Actor || !Actor->Origin || !Actor->Card || !B.Before || !B.After || B.State == 3) continue;
-		int32 Seq = 0, PSeq = 0;
+		int32 Seq = 0, PSeq = 0, Frame = 0;
 		ReadScriptProp(*Actor, TEXT("seq"), Seq);
-		const bool bPicture = ReadScriptProp(*Actor, TEXT("pseq"), PSeq) && PSeq != 0 && PSeq != Actor->Origin->Sequence;
-		int32 State = B.State < 0 ? 0 : B.State;
-		if (bPicture) State = 2;                                  // the script put another picture there (the stairs)
-		else if (Seq == BurnSequence && State < 1) State = 1;     // the burn animation started
+		ReadScriptProp(*Actor, TEXT("pseq"), PSeq);
+		ReadScriptProp(*Actor, TEXT("pframe"), Frame);
+		// The secret scripts return from dam-fire before it persists an editor override.
+		// Derive this anew, including 89/10 -> 32/1 when a placement is loaded again.
+		const int32 State = PSeq == 89 && Frame == 10 ? 2 : (Seq == BurnSequence || PSeq == BurnSequence ? 1 : 0);
 		if (State == B.State) continue;
-		// a card something else hid (vision, a kill) stays that way: this hook leaves such a placement alone
 		if (B.State < 0 && Actor->Card->bHiddenInGame) { B.State = 3; continue; }
-		B.State = State;
-		// The placement's card keeps the pine picture whatever the script sets (the presentation layer does not
-		// redraw placement cards), so it stays hidden unless burnable.show_card says the cards follow the script:
-		// then the fire card plays over the burnt pine and the swapped picture stands alone.
+		const bool bOpen = State == 2 && B.Entrance && !bBurnShowCard;
 		B.Before->SetHiddenInGame(State != 0);
-		B.After->SetHiddenInGame(!(State == 1 || (State == 2 && !bBurnShowCard)));
+		B.After->SetHiddenInGame(State == 0 || (State == 2 && (bOpen || bBurnShowCard)));
+		if (B.Flames) B.Flames->SetHiddenInGame(State != 1);
+		if (B.Entrance)
+		{
+			B.Entrance->SetHiddenInGame(!bOpen);
+			if (bOpen || B.State == 2) bClearsDirty = true;
+		}
 		Actor->Card->SetHiddenInGame(State == 0 || !bBurnShowCard);
+		B.State = State;
 		UE_LOG(LogDink, Display, TEXT("DINK ENV: burnable %s state %d (seq %d, pseq %d)"), *Actor->Origin->OriginId.ToString(), State, Seq, PSeq);
 	}
 }
@@ -1250,7 +1476,32 @@ void UDinkEnvironmentSubsystem::LoadTownHouseFile(const TCHAR* ContentRelativePa
 			const TSharedPtr<FJsonObject>* House = nullptr;
 			if (!HV->TryGetObject(House) || !House) continue;
 			const TArray<TSharedPtr<FJsonValue>>* Hide = nullptr;
-			if ((*House)->TryGetArrayField(TEXT("hide"), Hide) && Hide) for (const auto& V : *Hide) Screen.Hide.Add(V->AsString());
+			(*House)->TryGetArrayField(TEXT("hide"), Hide);
+			FString Kind;
+			(*House)->TryGetStringField(TEXT("kind"), Kind);
+			const bool bFitted = Kind == TEXT("rock-beds") || Kind == TEXT("headlands") ||
+				Kind == TEXT("low-cliffs") || Kind == TEXT("scarps");
+			TArray<FDinkTownModule>* Destination = &Screen.Modules;
+			if ((*House)->HasField(TEXT("vision")))
+			{
+				int32 Vision = 0;
+				if (!(*House)->TryGetNumberField(TEXT("vision"), Vision) || Vision <= 0 || !Hide || Hide->Num() != 1) continue;
+				const FString Origin = (*Hide)[0]->AsString();
+				if (Origin.IsEmpty() || Screen.Variants.Contains(Origin)) continue;
+				FDinkTownVariant& Variant = Screen.Variants.Add(Origin);
+				Variant.Vision = Vision;
+				const TArray<TSharedPtr<FJsonValue>>* Deck = nullptr;
+				if ((*House)->TryGetArrayField(TEXT("deck_cm"), Deck) && Deck && Deck->Num() == 5)
+				{
+					Variant.Deck = {(*Deck)[0]->AsNumber(), (*Deck)[1]->AsNumber(), (*Deck)[2]->AsNumber(),
+						(*Deck)[3]->AsNumber(), (*Deck)[4]->AsNumber()};
+				}
+				Destination = &Variant.Modules;
+			}
+			else if (Hide)
+			{
+				for (const auto& V : *Hide) Screen.Hide.Add(V->AsString());
+			}
 			const TArray<TSharedPtr<FJsonValue>>* Modules = nullptr;
 			if (!(*House)->TryGetArrayField(TEXT("modules"), Modules) || !Modules) continue;
 			for (const TSharedPtr<FJsonValue>& MV : *Modules)
@@ -1258,17 +1509,52 @@ void UDinkEnvironmentSubsystem::LoadTownHouseFile(const TCHAR* ContentRelativePa
 				const TSharedPtr<FJsonObject>* M = nullptr;
 				if (!MV->TryGetObject(M) || !M) continue;
 				FDinkTownModule Module;
+				Module.bFittedToTerrain = bFitted;
+				(*M)->TryGetBoolField(TEXT("clear_grass"), Module.bClearGrass);
 				Module.Mesh = (*M)->GetStringField(TEXT("mesh"));
 				const TArray<TSharedPtr<FJsonValue>>* V = nullptr;
 				if ((*M)->TryGetArrayField(TEXT("px"), V) && V && V->Num() == 2) Module.Px = FVector2D((*V)[0]->AsNumber(), (*V)[1]->AsNumber());
 				if ((*M)->TryGetArrayField(TEXT("offset_cm"), V) && V && V->Num() == 3) Module.OffsetCm = FVector((*V)[0]->AsNumber(), (*V)[1]->AsNumber(), (*V)[2]->AsNumber());
 				if ((*M)->TryGetArrayField(TEXT("scale"), V) && V && V->Num() == 3) Module.Scale = FVector((*V)[0]->AsNumber(), (*V)[1]->AsNumber(), (*V)[2]->AsNumber());
+				if ((*M)->TryGetArrayField(TEXT("player_hulls_cm"), V) && V)
+				{
+					for (const auto& Piece : *V)
+					{
+						const TArray<TSharedPtr<FJsonValue>>* Points = nullptr;
+						if (!Piece->TryGetArray(Points) || Points->Num() < 3) continue;
+						TArray<FVector2D> Hull;
+						for (const auto& Point : *Points)
+						{
+							const TArray<TSharedPtr<FJsonValue>>* XY = nullptr;
+							if (!Point->TryGetArray(XY) || XY->Num() != 2) break;
+							Hull.Emplace((*XY)[0]->AsNumber(), (*XY)[1]->AsNumber());
+						}
+						if (Hull.Num() == Points->Num()) Module.PlayerHullsCm.Add(MoveTemp(Hull));
+					}
+				}
 				double Yaw = 0.0;
 				if ((*M)->TryGetNumberField(TEXT("yaw"), Yaw)) Module.Yaw = float(Yaw);
-				Screen.Modules.Add(MoveTemp(Module));
+				Destination->Add(MoveTemp(Module));
 			}
 		}
 	}
+}
+
+bool UDinkEnvironmentSubsystem::DeckHeight(const FVector2D& WorldXY, float& OutZ) const
+{
+	for (const FVisibleDeck& Deck : Decks)
+	{
+		if (!Deck.Bounds.IsInside(WorldXY)) continue;
+		const AActor* Owner = Deck.Owner.Get();
+		if (!Owner || Owner->IsHidden()) continue;
+		const FVector Local = Deck.WorldToLocal.TransformPosition(FVector(WorldXY, 0.));
+		if (Deck.Profile.Sample(FVector2D(Local), OutZ))
+		{
+			OutZ += Deck.Z;
+			return true;
+		}
+	}
+	return false;
 }
 
 void UDinkEnvironmentSubsystem::ApplyTownHouses(int32 ScreenNumber, const FDinkScreenCorners& Corners)
@@ -1278,6 +1564,150 @@ void UDinkEnvironmentSubsystem::ApplyTownHouses(int32 ScreenNumber, const FDinkS
 	if (!Town || TownApplied.Contains(ScreenNumber) || CVarDinkTownHouses.GetValueOnGameThread() == 0) return;
 	TownApplied.Add(ScreenNumber);
 	UWorld* World = GetWorld();
+	int32 Missing = 0;
+	auto PlaceModules = [&](AActor& Owner, const TArray<FDinkTownModule>& Modules, bool bVariant)
+	{
+		// A mirrored wall needs the opposite winding. Culling is shared by all
+		// instances in a draw, so keep reflected modules in their own batch.
+		TMap<FString, UInstancedStaticMeshComponent*> Standard, Mirrored;
+		int32 Count = 0;
+		for (const FDinkTownModule& M : Modules)
+		{
+			const bool bReflected = M.Scale.X * M.Scale.Y * M.Scale.Z < 0.0;
+			auto& ByMesh = bReflected ? Mirrored : Standard;
+			UInstancedStaticMeshComponent*& Component = ByMesh.FindOrAdd(M.Mesh);
+			if (!Component)
+			{
+				const FString Package = M.Mesh.StartsWith(TEXT("/")) ? M.Mesh : TEXT("/Game/Dink/Photoreal/TownExteriors/") + M.Mesh;
+				UStaticMesh* Mesh = FPackageName::DoesPackageExist(Package) ? LoadObject<UStaticMesh>(nullptr, *(Package + TEXT(".") + FPackageName::GetShortName(Package)), nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
+				if (!Mesh) { ++Missing; ByMesh.Remove(M.Mesh); continue; }
+				Component = NewObject<UInstancedStaticMeshComponent>(&Owner);
+				Component->SetMobility(EComponentMobility::Movable);
+				Component->SetupAttachment(Owner.GetRootComponent());
+				// The origin can rise with the landform. Every module already samples its own ground.
+				if (bVariant) Component->SetAbsolute(true, true, true);
+				Component->SetStaticMesh(Mesh);
+				Component->SetReverseCulling(bReflected);
+				if (Package.StartsWith(TEXT("/Game/Dink/Photoreal/Structures/SM_Lava_Flow_")))
+				{
+					// Let the raised bed own the glow. The coarse ground mask
+					// bleeds white seams onto the turf beside the cooled edge.
+					const ADinkGreyboxScreen* Screen = FindGreyboxScreen(ScreenNumber);
+					UStaticMeshComponent* Floor = Screen ? Screen->Visual.Get() : nullptr;
+					UMaterialInterface* Base = Floor ? Floor->GetMaterial(0) : nullptr;
+					if (Base && Base->GetMaterial() && Base->GetMaterial()->GetName() == TEXT("M_Env_Terrain"))
+					{
+						for (const TCHAR* Layer : {TEXT("A"), TEXT("B"), TEXT("C"), TEXT("D")})
+						{
+							UTexture* Texture = nullptr;
+							const FName Colour(*(FString(TEXT("BC")) + Layer));
+							if (!Base->GetTextureParameterValue(FHashedMaterialParameterInfo(Colour), Texture) ||
+								!Texture || Texture->GetName() != TEXT("T_Env_LavaCrust_BC")) continue;
+							if (UMaterialInstanceDynamic* Ground = Floor->CreateDynamicMaterialInstance(0, Base))
+							{
+								Ground->SetScalarParameterValue(FName(*(FString(TEXT("EmissiveStrength")) + Layer)), 0.f);
+							}
+							break;
+						}
+					}
+				}
+				// Solid wall bays and outcrops have a separate hull for the
+				// camera boom. Keep doorways open and movement on the walk mask.
+				const bool bSolidBay = M.Mesh == TEXT("SM_Town_Wall_Plain") || M.Mesh == TEXT("SM_Town_Wall_GableEnd")
+					|| M.Mesh == TEXT("SM_Town_Wall_Window_L") || M.Mesh == TEXT("SM_Town_Wall_Window_R");
+				if (bSolidBay || Package.StartsWith(TEXT("/Game/Dink/Photoreal/Structures/SM_Outcrop_")) ||
+					Package.StartsWith(TEXT("/Game/Dink/Photoreal/Structures/SM_Basalt_Wall_")) ||
+					Package == TEXT("/Game/Dink/Photoreal/Structures/SM_Basalt_Stack"))
+				{
+					Component->SetCollisionResponseToAllChannels(ECR_Ignore);
+					Component->SetCollisionResponseToChannel(ECC_Camera, ECR_Block);
+					Component->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+				}
+				else
+				{
+					Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				}
+				Component->SetGenerateOverlapEvents(false);
+				Component->SetCanEverAffectNavigation(false);
+				Component->RegisterComponent();
+			}
+			const FVector At = DinkLayout::MapPixelToUnreal(Corners, M.Px.X, M.Px.Y) + M.OffsetCm;
+			const FTransform ModuleTransform(FRotator(0.0, M.Yaw, 0.0), At, M.Scale);
+			// landforms (a visual layer): the module is drawn on the ground under its pivot (never below 0); its player-only
+			// blocker stays on the flat floor the player's capsule walks on
+			FVector Ground(0.0, 0.0, DinkLandforms::HeightCm(World, FVector2D(At), /*bBelowZero*/ false));
+			if (M.bFittedToTerrain)
+			{
+				// Keep the fitted pivot even if the flat debugging view is active at load.
+				const auto* Land = World->GetSubsystem<UDinkLandformsSubsystem>();
+				if (Land) Ground.Z = FMath::Max(0.f, Land->GetData().HeightMAtPixel(ScreenNumber, M.Px.X, M.Px.Y) * 100.f);
+				FittedSurfaces.AddUnique(Component);
+				Component->SetVisibility(Land && Land->IsActive());
+			}
+			const FTransform Visual(ModuleTransform.GetRotation(), At + Ground, M.Scale);
+			Component->AddInstance(Visual, /*bWorldSpace*/ true);
+			if (M.bClearGrass && !bVariant)
+			{
+				// A tuft rooted outside the bounds can still bend over a tool.
+				// Leave half a clump on each side, then taper the grass as usual.
+				const FBox Tool = Component->GetStaticMesh()->GetBoundingBox();
+				const FVector Scale = M.Scale.GetAbs().ComponentMax(FVector(0.001));
+				TownGrassProps.Emplace(Visual, Tool.ExpandBy(FVector(20., 20., 0.) / Scale));
+				bClearsDirty = true;
+			}
+			// a wall module drawn thicker than the 1997 house hardness stops the player at the drawn wall (player only; the
+			// component sits at the actor's identity, so the world transform is its relative one)
+			if (!bVariant)
+			{
+				if (M.PlayerHullsCm.IsEmpty()) DinkPlayerBlockers::Add(Owner, *Component, ModuleTransform, Component->GetStaticMesh());
+				else DinkPlayerBlockers::AddWallSections(Owner, *Component, ModuleTransform, Component->GetStaticMesh(), M.PlayerHullsCm);
+			}
+			++Count;
+		}
+		if (bVariant && Count != Modules.Num())
+		{
+			// Keep the entire original picture if even one supporting piece failed.
+			for (auto& Pair : Standard) Pair.Value->DestroyComponent();
+			for (auto& Pair : Mirrored) Pair.Value->DestroyComponent();
+			return 0;
+		}
+		return Count;
+	};
+
+	// Let ApplyScreenVision hide the whole assembly on the same frame as
+	// its source actor. Original hardness alone controls these transitions.
+	if (!Town->Variants.IsEmpty())
+	{
+		for (ADinkPlaceholderActor* It : DinkScreenIndex::Placeholders(World, ScreenNumber))
+		{
+			if (It->ScreenNumber != ScreenNumber || !It->Origin || !It->Card || It->Vision <= 0) continue;
+			const FString Origin = It->Origin->OriginId.ToString();
+			const FDinkTownVariant* Group = Town->Variants.Find(Origin);
+			if (!Group || Group->Vision != It->Vision || Group->Modules.IsEmpty()) continue;
+			if (PlaceModules(*It, Group->Modules, true) == 0)
+			{
+				UE_LOG(LogDink, Warning, TEXT("DINK ENV: keeping original card for incomplete structure %s"), *Origin);
+				continue;
+			}
+			It->Card->SetHiddenInGame(true);
+			if (Group->Deck.Length > 0.)
+			{
+				// Deck profiles use the first module's shore pivot and heading.
+				const FDinkTownModule& M = Group->Modules[0];
+				const FVector At = DinkLayout::MapPixelToUnreal(Corners, M.Px.X, M.Px.Y) + M.OffsetCm;
+				FVisibleDeck& Deck = Decks.AddDefaulted_GetRef();
+				Deck.Owner = It;
+				Deck.Profile = Group->Deck;
+				Deck.Z = float(At.Z) + DinkLandforms::HeightCm(World, FVector2D(At), false);
+				const FTransform Basis(FRotator(0., M.Yaw, 0.), At);
+				Deck.WorldToLocal = Basis.Inverse();
+				for (double X : {-1., Group->Deck.Length + 1.})
+					for (double Y : {-Group->Deck.HalfWidth, Group->Deck.HalfWidth})
+						Deck.Bounds += FVector2D(Basis.TransformPosition(FVector(X, Y, 0.)));
+			}
+		}
+		if (Town->Modules.IsEmpty() && Town->Hide.IsEmpty() && Town->Footprints.IsEmpty()) return;
+	}
 	FActorSpawnParameters SP;
 	SP.ObjectFlags |= RF_Transient;
 	AActor* Actor = World->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, SP);
@@ -1286,36 +1716,7 @@ void UDinkEnvironmentSubsystem::ApplyTownHouses(int32 ScreenNumber, const FDinkS
 	Actor->SetRootComponent(Root);
 	Root->RegisterComponent();
 	TownActors.Add(Actor);
-	TMap<FString, UInstancedStaticMeshComponent*> ByMesh;
-	int32 Placed = 0, Missing = 0;
-	for (const FDinkTownModule& M : Town->Modules)
-	{
-		UInstancedStaticMeshComponent*& Component = ByMesh.FindOrAdd(M.Mesh);
-		if (!Component)
-		{
-			const FString Package = M.Mesh.StartsWith(TEXT("/")) ? M.Mesh : TEXT("/Game/Dink/Photoreal/TownExteriors/") + M.Mesh;
-			UStaticMesh* Mesh = FPackageName::DoesPackageExist(Package) ? LoadObject<UStaticMesh>(nullptr, *(Package + TEXT(".") + FPackageName::GetShortName(Package)), nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
-			if (!Mesh) { ++Missing; ByMesh.Remove(M.Mesh); continue; }
-			Component = NewObject<UInstancedStaticMeshComponent>(Actor);
-			Component->SetMobility(EComponentMobility::Movable);
-			Component->SetupAttachment(Root);
-			Component->SetStaticMesh(Mesh);
-			Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			Component->SetGenerateOverlapEvents(false);
-			Component->SetCanEverAffectNavigation(false);
-			Component->RegisterComponent();
-		}
-		const FVector At = DinkLayout::MapPixelToUnreal(Corners, M.Px.X, M.Px.Y) + M.OffsetCm;
-		const FTransform ModuleTransform(FRotator(0.0, M.Yaw, 0.0), At, M.Scale);
-		// landforms (a visual layer): the module is drawn on the ground under its pivot (never below 0); its player-only
-		// blocker stays on the flat floor the player's capsule walks on
-		const FVector Ground(0.0, 0.0, DinkLandforms::HeightCm(World, FVector2D(At), /*bBelowZero*/ false));
-		Component->AddInstance(FTransform(ModuleTransform.GetRotation(), At + Ground, M.Scale), /*bWorldSpace*/ true);
-		// a wall module drawn thicker than the 1997 house hardness stops the player at the drawn wall (player only; the
-		// component sits at the actor's identity, so the world transform is its relative one)
-		DinkPlayerBlockers::Add(*Actor, *Component, ModuleTransform, Component->GetStaticMesh());
-		++Placed;
-	}
+	const int32 Placed = PlaceModules(*Actor, Town->Modules, false);
 	if (Placed == 0 && !Town->Modules.IsEmpty()) return; // kit not imported: the sprite cards stay
 	// the carpet stays out of the houses and wears short in front of them
 	for (const FDinkTownScreen::FFootprint& Print : Town->Footprints)
@@ -1404,16 +1805,19 @@ void UDinkEnvironmentSubsystem::LoadForest()
 	const TSharedPtr<FJsonObject>* Relief = nullptr;
 	if (Root->TryGetObjectField(TEXT("relief"), Relief) && Relief)
 	{
-		const TArray<TSharedPtr<FJsonValue>>* Paths = nullptr;
-		if ((*Relief)->TryGetArrayField(TEXT("meshes"), Paths) && Paths)
+		auto LoadStones = [&](const TCHAR* Field, TArray<TObjectPtr<UStaticMesh>>& Stones)
 		{
-			for (const TSharedPtr<FJsonValue>& V : *Paths)
+			const TArray<TSharedPtr<FJsonValue>>* Paths = nullptr;
+			if (!(*Relief)->TryGetArrayField(Field, Paths) || !Paths) return;
+			for (const auto& V : *Paths)
 			{
 				const FString Path = V->AsString();
 				if (!FPackageName::DoesPackageExist(Path.Left(Path.Find(TEXT("."))))) continue;
-				if (UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet)) ReliefMeshes.Add(M);
+				if (UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet)) Stones.Add(M);
 			}
-		}
+		};
+		LoadStones(TEXT("meshes"), ReliefMeshes);
+		LoadStones(TEXT("granite_meshes"), GraniteMeshes);
 		if ((*Relief)->TryGetNumberField(TEXT("fill"), Number)) ReliefFill = float(Number);
 		if ((*Relief)->TryGetNumberField(TEXT("sink"), Number)) ReliefSink = float(Number);
 		if ((*Relief)->TryGetNumberField(TEXT("cull_cm"), Number)) ReliefCullCm = float(Number);
@@ -1478,6 +1882,8 @@ void UDinkEnvironmentSubsystem::LoadForest()
 				Rock.Px = FVector2D((*P)[0]->AsNumber(), (*P)[1]->AsNumber());
 				Rock.ClearPx = float((*P)[2]->AsNumber());
 				Rock.Tier = int32((*P)[3]->AsNumber());
+				// The fifth field in a relief point is its tile class (1 = rock_mass).
+				Rock.bGranite = P->Num() > 4 && (*P)[4]->AsNumber() == 1.;
 				OutRocks.Add(Rock);
 				++ReliefCount;
 			}
@@ -1637,7 +2043,9 @@ void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScree
 		// centimetres per map pixel on this screen (the settlement layout stretches screens: measure, do not assume)
 		const double CmPerPx = FVector::Dist2D(DinkLayout::MapPixelToUnreal(Corners, 250.0, 200.0), DinkLayout::MapPixelToUnreal(Corners, 350.0, 200.0)) / 100.0;
 		TMap<UStaticMesh*, UInstancedStaticMeshComponent*> ByMesh;
-		auto PlaceRock = [&](UStaticMesh* Mesh, const FVector2D& XY, double Radius, uint32 Seed, double HeightScale)
+		const auto* Land = GetWorld()->GetSubsystem<UDinkLandformsSubsystem>();
+		const auto* Patch = Land && Land->IsActive() && Land->GetChasmMaterial() ? Land->GetData().Screens.Find(ScreenNumber) : nullptr;
+		auto PlaceRock = [&](UStaticMesh* Mesh, const FVector2D& XY, double Radius, uint32 Seed, double HeightScale, float Sink)
 		{
 			float Z = 0.f;
 			FVector Normal = FVector::UpVector;
@@ -1645,14 +2053,24 @@ void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScree
 			UInstancedStaticMeshComponent*& Component = ByMesh.FindOrAdd(Mesh);
 			if (!Component)
 			{
-				Component = NewObject<UInstancedStaticMeshComponent>(Actor);
+				const bool bOutcrop = GraniteMeshes.Contains(Mesh);
+				const FName Name = bOutcrop ? FName(*(FString(TEXT("Relief_")) + Mesh->GetName())) : NAME_None;
+				Component = NewObject<UInstancedStaticMeshComponent>(Actor, Name);
 				Quiet(Component);
 				Component->SetStaticMesh(Mesh);
+				if (bOutcrop)
+				{
+					// As on the assembled outcrops, keep the eye outside the
+					// convex hull. Movement remains on the original walk mask.
+					Component->SetCollisionResponseToAllChannels(ECR_Ignore);
+					Component->SetCollisionResponseToChannel(ECC_Camera, ECR_Block);
+					Component->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+				}
 				if (!bSceneryPreloaded) Component->SetCullDistances(0, int32(ReliefCullCm));
 				Component->RegisterComponent();
 			}
 			const FTransform Fit = DinkTerrainFit::Rock(Mesh->GetBoundingBox(), FVector(XY, Z), Radius, Normal,
-				UE_TWO_PI * Unit(Hash3(Seed, 3u, 4u)), ReliefSink, HeightScale);
+				UE_TWO_PI * Unit(Hash3(Seed, 3u, 4u)), Sink, HeightScale);
 			Component->AddInstance(Fit, /*bWorldSpace*/ true);
 		};
 
@@ -1661,7 +2079,12 @@ void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScree
 			const FDinkReliefRock& Rock = (*Rocks)[I];
 			if (Rock.Tier > MaxTier) continue;
 			const uint32 H = Hash3(uint32(ScreenNumber), uint32(I), 0x20C4u);
-			UStaticMesh* Mesh = ReliefMeshes[int32(H % uint32(ReliefMeshes.Num()))];
+			// The granite kit has long buried roots. Fit the ledge and its
+			// smaller fragments within the same checked disc as the old stone.
+			const bool bGranite = Rock.bGranite && !GraniteMeshes.IsEmpty();
+			const auto& Palette = bGranite ? GraniteMeshes : ReliefMeshes;
+			const float Sink = bGranite ? .435f : ReliefSink;
+			UStaticMesh* Mesh = Palette[int32(H % uint32(Palette.Num()))];
 			const FBox Box = Mesh->GetBoundingBox();
 			const double Half = FMath::Max(FVector2D(Box.GetExtent()).Size(), 1.0);       // the footprint's corner: no yaw can push it past the disc
 			float Scale = float(ReliefFill * Rock.ClearPx * CmPerPx / Half);
@@ -1672,7 +2095,9 @@ void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScree
 			while (Scale > 0.f && !ReliefDiscBlocked(Centre, Half * Scale)) Scale = Half * Scale > 60.0 ? Scale * 0.8f : 0.f;
 			if (Scale <= 0.f) { ++Dropped; continue; }
 			const double Radius = Half * Scale;
-			PlaceRock(Mesh, FVector2D(Centre), Radius, H, 1.);
+			// Relief is optional scenery. Keep the whole cluster clear of the open edge.
+			if (Patch && DinkChasm::Touches(Patch->Chasm, FVector2D(Rock.Px), Radius / CmPerPx)) { ++Dropped; continue; }
+			PlaceRock(Mesh, FVector2D(Centre), Radius, H, 1., Sink);
 			// Weathered fragments gather on one side. Each fragment samples its own
 			// ground height and fits wholly inside the same verified blocked disc.
 			if (Radius >= 86. && Unit(Hash3(H, 42u, 6u)) < .78f)
@@ -1685,8 +2110,8 @@ void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScree
 					const double Angle = Bearing + .39 * J + .15 * Unit(Seed);
 					const double Size = Radius * (.13 + .14 * Unit(Hash3(Seed, 10u, 2u))) / (1. + .16 * J);
 					const FVector2D Offset = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * (Radius - Size);
-					PlaceRock(ReliefMeshes[Seed % uint32(ReliefMeshes.Num())], FVector2D(Centre) + Offset, Size, Seed,
-						.54 + .34 * Unit(Hash3(Seed, 16u, 12u)));
+					PlaceRock(Palette[Seed % uint32(Palette.Num())], FVector2D(Centre) + Offset, Size, Seed,
+						.54 + .34 * Unit(Hash3(Seed, 16u, 12u)), Sink);
 				}
 			}
 			++Placed;
@@ -1922,6 +2347,44 @@ void UDinkEnvironmentSubsystem::DecalGroundFit(TFunctionRef<double(const FVector
 	OutHalfDepthCm = FMath::Clamp(Off + MinHalfDepthCm, MinHalfDepthCm, FMath::Max(MinHalfDepthCm, 90.0));
 }
 
+// The two original visions already gate the fires and the remains. Keep
+// the soot with one static placement in each vision so a reset, revisit
+// or save restore also restores the intact room without polling the story.
+static void DressCottageFire(UWorld* World, const FVector& Centre)
+{
+	UMaterialInterface* Finish = LoadObject<UMaterialInterface>(nullptr,
+		TEXT("/Game/Dink/Materials/Environment/M_Env_HouseSoot.M_Env_HouseSoot"));
+	if (!Finish) return;
+	for (ADinkPlaceholderActor* P : DinkScreenIndex::Placeholders(World, 1))
+	{
+		if (!P->Origin || P->ScreenNumber != 1) continue;
+		// The six burn holes already carry their own blackened rims and
+		// cavities. Project the ash onto the boards and plaster behind them.
+		if (P->Vision == 2 && P->Card && P->Origin->ClassId == TEXT("burn_hole_decal"))
+			P->Card->SetReceivesDecals(false);
+		const FString Origin = P->Origin->OriginId.ToString();
+		const bool bFire = P->Vision == 1 && Origin == TEXT("S001_P27");
+		const bool bRuins = P->Vision == 2 && Origin == TEXT("S001_P44");
+		if (!bFire && !bRuins) continue;
+		static const FName Name(TEXT("CottageSoot"));
+		if (FindObjectFast<UDecalComponent>(P, Name)) continue;
+		UDecalComponent* Stain = NewObject<UDecalComponent>(P, Name);
+		Stain->SetAbsolute(true, true, true);
+		Stain->SetWorldLocationAndRotation(Centre + FVector(0., 0., 355.), FRotator(-90., 0., 0.));
+		// Unreal fades projections over the outer quarter of their depth.
+		// Keep both the boards and the ridge inside the full-strength zone.
+		Stain->DecalSize = FVector(510., 785., 890.);
+		Stain->SetFadeScreenSize(0.f);
+		Stain->SetSortOrder(-5);
+		UMaterialInstanceDynamic* Surface = UMaterialInstanceDynamic::Create(Finish, Stain);
+		Surface->SetVectorParameterValue(TEXT("RoomCentre"), FLinearColor(Centre.X, Centre.Y, Centre.Z, 1.f));
+		Surface->SetScalarParameterValue(TEXT("Deposit"), bFire ? .72f : 1.f);
+		Stain->SetDecalMaterial(Surface);
+		P->AddInstanceComponent(Stain);
+		Stain->RegisterComponent();
+	}
+}
+
 void UDinkEnvironmentSubsystem::ApplyDecals(int32 ScreenNumber)
 {
 	DINK_PERF_SCOPE(Dink_Env_ApplyDecals);
@@ -1931,6 +2394,15 @@ void UDinkEnvironmentSubsystem::ApplyDecals(int32 ScreenNumber)
 	static constexpr double DecalDepthCm = 18.0;
 	if (DecalClasses.IsEmpty() || DecalScreens.Contains(ScreenNumber)) return;
 	DecalScreens.Add(ScreenNumber);
+	if (ScreenNumber == 1)
+	{
+		for (const FScreenInfo& Screen : Screens)
+		{
+			if (Screen.Number != 1) continue;
+			DressCottageFire(GetWorld(), DinkLayout::MapPixelToUnreal(Screen.Corners, 300., 250.));
+			break;
+		}
+	}
 	// screens and origins the authored-art manifests handle keep their own treatment
 	const UDinkArtFamilySubsystem* Families = GetWorld()->GetSubsystem<UDinkArtFamilySubsystem>();
 	if (Families && Families->GetPrecedence().Screens.Contains(ScreenNumber)) return;
@@ -2716,6 +3188,7 @@ void UDinkEnvironmentSubsystem::GatherGrassClears()
 	};
 	if (ClearMaxHeightCm > 0.f)
 	{
+		for (const auto& Prop : TownGrassProps) FromMesh(Prop.Key, Prop.Value);
 		for (TActorIterator<AActor> It(World); It; ++It)
 		{
 			const bool bFamily = It->ActorHasTag(UDinkArtFamilySubsystem::FamilyTag);
@@ -2799,6 +3272,12 @@ void UDinkEnvironmentSubsystem::GatherGrassClears()
 				Add(FTransform(D->GetComponentLocation()), FBox(FVector(-Half, -Half, -1.0), FVector(Half, Half, 1.0)), ClearReachCm);
 			}
 		}
+	}
+	// The passage replaces a tree, outside both the family and decal loops above.
+	for (const FDinkBurnable& B : Burnables)
+	{
+		if (B.Actor.IsValid() && B.Entrance && !B.Entrance->bHiddenInGame)
+			Add(B.Entrance->GetComponentTransform(), FBox(FVector(-225, -130, 0), FVector(225, 130, 1)), ClearReachCm);
 	}
 	// Both new and removed footprints matter when a player doubles back into a retained cell.
 	for (const auto& Old : GrassClearBounds)
@@ -3664,6 +4143,13 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 	UWorld* World = GetWorld();
 	if (!bActive || !World) return;
+	const bool bTerrain = DinkLandforms::IsActive(World);
+	if (bTerrain != bShowFittedSurfaces)
+	{
+		bShowFittedSurfaces = bTerrain;
+		for (const auto& Bed : FittedSurfaces)
+			if (Bed.IsValid()) Bed->SetVisibility(bTerrain);
+	}
 	if (auto* View = StartupView.Get())
 	{
 		View->DestroyComponent();
@@ -3695,7 +4181,13 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 		UKismetMaterialLibrary::SetScalarParameterValue(World, WindCollection, TEXT("Wind"), Wind);
 	}
 
-	const bool bFollow = CVarDinkBackdrop.GetValueOnGameThread() != 0;
+	const bool bBackdrop = CVarDinkBackdrop.GetValueOnGameThread() != 0;
+	const bool bRift = bBackdrop && DarklandsRange.IsValid() && DarklandsBounds.ExpandBy(2500.).IsInside(FVector2D(Camera))
+		&& DinkLandforms::IsActive(World);
+	if (DarklandsRange.IsValid() && DarklandsRange->IsVisible() != bRift) DarklandsRange->SetVisibility(bRift);
+	const bool bFollow = bBackdrop && !bRift;
+	for (auto& Sea : OpenSea)
+		if (Sea.IsValid() && Sea->IsVisible() != bFollow) Sea->SetVisibility(bFollow);
 	for (const TWeakObjectPtr<AActor>& Backdrop : Backdrops)
 	{
 		AActor* Actor = Backdrop.Get();
@@ -3723,7 +4215,8 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 	const ADinkScreenVolume* LightingScreen = Physical && !Physical->bIndoor ? Physical : Current;
 	if (InteriorExposure)
 	{
-		InteriorExposure->bEnabled = LightingScreen && LightingScreen->bIndoor && CVarDinkInteriorExposure.GetValueOnGameThread() != 0;
+		InteriorExposure->bEnabled = LightingScreen && LightingScreen->bIndoor
+			&& !OpenAirRooms.Contains(LightingScreen->ScreenNumber) && CVarDinkInteriorExposure.GetValueOnGameThread() != 0;
 	}
 	UpdateIndoor(LightingScreen, DeltaTime);
 	if (OutdoorExposure)
@@ -3737,12 +4230,16 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 			const float Canopy = MaskCoverAt(FVector2D(Focus), true);
 			Target = -.9f * FMath::SmoothStep(.2f, .95f, Canopy);
 		}
+		// Open-air rooms have no outdoor canopy raster. The pine belt
+		// fills the frame, with small direct-sun patches on the meadow.
+		const bool bGlade = LightingScreen && OpenAirRooms.Contains(LightingScreen->ScreenNumber);
+		if (bGlade) Target = -.96f;
 		float& Bias = OutdoorExposure->Settings.AutoExposureBias;
 		// An instantaneous jump between biomes should start with the
 		// destination bias. Keep the ordinary slow blend on foot.
 		const bool bOutdoorCut = bSceneryPreloaded && LightingScreen && !LightingScreen->bIndoor &&
 			Pawn && PC->GetViewTarget() == Pawn && PC->PlayerCameraManager->bGameCameraCutThisFrame;
-		Bias = bOutdoorCut ? Target : FMath::FInterpConstantTo(Bias, Target, DeltaTime, 0.8f);
+		Bias = (bOutdoorCut || bGlade) ? Target : FMath::FInterpConstantTo(Bias, Target, DeltaTime, 0.8f);
 		// Ease off the harsh contrast of shafts of sunlight along with the metering.
 		// Leave the snow and the interior overrides alone.
 		OutdoorExposure->Settings.bOverride_LocalExposureHighlightContrastScale = Bias < 0.f;

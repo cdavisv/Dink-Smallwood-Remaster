@@ -34,6 +34,10 @@ bool FDinkArtFamilyPlacementsOnlyTest::RunTest(const FString&)
 	TestTrue(TEXT("families.json parses"), DinkArtFamily::ParseFamilies(Real, All, Errors));
 	struct FWant { int32 Seq, Frame; const TCHAR* Mesh; const TCHAR* Origin; bool bWall; };
 	const FWant Wants[] = {
+		{421, 1, TEXT("SM_Ham_Leg_PR"), TEXT("S070_P23"), false},
+		{421, 11, TEXT("SM_Pie_Rustic_PR"), TEXT("S070_P24"), false}, {421, 11, TEXT("SM_Pie_Rustic_PR"), TEXT("S070_P25"), false},
+		{421, 27, TEXT("SM_Veg_Cabbage_01"), TEXT("S070_P27"), false}, {421, 28, TEXT("SM_Veg_Cabbage_01"), TEXT("S070_P28"), false},
+		{421, 28, TEXT("SM_Veg_Cabbage_01"), TEXT("S070_P29"), false}, {421, 28, TEXT("SM_Veg_Cabbage_01"), TEXT("S070_P34"), false},
 		{421, 19, TEXT("SM_Pepper_Green_PR"), TEXT("S070_P35"), false}, {421, 21, TEXT("SM_Pumpkin_PR"), TEXT("S070_P36"), false},
 		{421, 22, TEXT("SM_Tomato_PR"), TEXT("S070_P37"), false}, {421, 25, TEXT("SM_Aubergine_PR"), TEXT("S070_P31"), false},
 		{421, 9, TEXT("SM_Cheese_Wheel_PR"), TEXT("S070_P26"), false}, {421, 14, TEXT("SM_Grapes_PR"), TEXT("S070_P30"), false},
@@ -52,5 +56,34 @@ bool FDinkArtFamilyPlacementsOnlyTest::RunTest(const FString&)
 		if (W.bWall) TestTrue(*FString::Printf(TEXT("%s hangs on the wall (south of the 1997 point, raised)"), W.Origin), Off->Y > 50.0 && Off->Z > 100.0);
 		else TestTrue(*FString::Printf(TEXT("%s stands on the table or shelf top"), W.Origin), Off->Z > 95.0 && Off->Z < 110.0);
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkArtArrowPlacementTest, "Dink.Art.Family.ArrowPlacement", DINK_TEST_FLAGS)
+bool FDinkArtArrowPlacementTest::RunTest(const FString&)
+{
+	FString Json;
+	TArray<FDinkFamilyBinding> Rows;
+	TArray<FString> Errors;
+	if (!TestTrue(TEXT("families loaded"), FFileHelper::LoadFileToString(Json, *DinkArtFamily::DefaultFamiliesPath())) ||
+		!TestTrue(TEXT("families valid"), DinkArtFamily::ParseFamilies(Json, Rows, Errors))) return false;
+	for (const int32 Frame : {2, 3, 4, 5, 8})
+	{
+		const FDinkFamilyBinding* Row = DinkArtFamily::Resolve(Rows, 25, NAME_None, Frame);
+		if (!TestNotNull(TEXT("arrow has a prop mesh"), Row)) continue;
+		TestNull(TEXT("a fired arrow keeps its projectile presentation"), DinkArtFamily::ResolveScriptSprite(Rows, 25, NAME_None, Frame));
+	}
+	const FDinkFamilyBinding* Diagonal = DinkArtFamily::Resolve(Rows, 25, NAME_None, 3);
+	if (!Diagonal) return false;
+	TestEqual(TEXT("steel and fletching rest on the counter"), Diagonal->PitchDegrees.FindRef(TEXT("S097_P32")), -0.88);
+	const double Pitch = Diagonal->PitchDegrees.FindRef(TEXT("S663_P22"));
+	TestTrue(TEXT("the field sample is point down"), Pitch < -30.0);
+	const FBox Shaft(FVector(-0.49, -1.14, -1.94), FVector(80.01, 2.22, 1.94));
+	const FVector Ground(112, -47, -6);
+	const FTransform T = DinkArtFamily::SpanTransform(Shaft, Ground, 30, 1.f, {}, Pitch);
+	const FBox Bounds = Shaft.TransformBy(T);
+	TestTrue(TEXT("lowest edge reaches the soil"), FMath::IsNearlyEqual(Bounds.Min.Z, Ground.Z));
+	TestTrue(TEXT("fletching above the tip"), T.TransformPosition(FVector::ZeroVector).Z > T.TransformPosition(FVector(80, 0, 0)).Z);
+	TestTrue(TEXT("placement stays centred"), FVector::Dist2D(Bounds.GetCenter(), Ground) < 0.001);
 	return true;
 }

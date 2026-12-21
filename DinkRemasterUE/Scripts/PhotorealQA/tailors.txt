@@ -1,0 +1,255 @@
+wait 17
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.ScreenScripts 0
+dink.Wind 0
+dink.Vision 374 1
+dink.Goto 3 423 213
+dink.View -90 -9
+wait 2
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Tailors/farmer.jsonl
+dink.CalAnchorOrigin S003_P23
+dink.CalCam -16 167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/farmer-front.png
+dink.CalAnchorOrigin S003_P23
+dink.CalCam -106 81 154 0 0 132 46
+wait .85
+shot <PROJECT>/Saved/Tailors/farmer-left.png
+dink.CalAnchorOrigin S003_P23
+dink.CalCam 94 70 138 0 0 130 49
+wait .85
+shot <PROJECT>/Saved/Tailors/farmer-right.png
+dink.CalAnchorOrigin S003_P23
+dink.CalCam -29 110 139 0 0 132 39
+wait .85
+shot <PROJECT>/Saved/Tailors/farmer-collar.png
+dink.CalAnchorOrigin S003_P23
+dink.CalCam 18 -167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/farmer-back.png
+dink.CalAnchorOrigin S003_P23
+dink.CalCam -25 109 107 0 0 96 41
+wait .85
+shot <PROJECT>/Saved/Tailors/farmer-waist.png
+dink.TimeDilation 1
+dink.CalAnchorOrigin S003_P23
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/farmer-move0.png
+dink.CalAnchorOrigin S003_P23
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/farmer-move1.png
+dink.CalAnchorOrigin S003_P23
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/farmer-move2.png
+dink.CalAnchorOrigin S003_P23
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/farmer-move3.png
+dink.CalCam off
+dink.TimeDilation 1
+dink.Goto 38 320 234
+dink.View -90 -9
+wait 2
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Tailors/terris.jsonl
+dink.CalAnchorOrigin S038_P22
+dink.CalCam -16 167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/terris-front.png
+dink.CalAnchorOrigin S038_P22
+dink.CalCam -106 81 154 0 0 132 46
+wait .85
+shot <PROJECT>/Saved/Tailors/terris-left.png
+dink.CalAnchorOrigin S038_P22
+dink.CalCam 94 70 138 0 0 130 49
+wait .85
+shot <PROJECT>/Saved/Tailors/terris-right.png
+dink.CalAnchorOrigin S038_P22
+dink.CalCam -29 110 139 0 0 132 39
+wait .85
+shot <PROJECT>/Saved/Tailors/terris-collar.png
+dink.CalAnchorOrigin S038_P22
+dink.CalCam 18 -167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/terris-back.png
+dink.CalAnchorOrigin S038_P22
+dink.CalCam -25 109 107 0 0 96 41
+wait .85
+shot <PROJECT>/Saved/Tailors/terris-waist.png
+dink.CalCam off
+dink.TimeDilation 1
+dink.Goto 290 279 240
+dink.View -90 -9
+wait 2
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Tailors/wine.jsonl
+dink.CalAnchorOrigin S290_P30
+dink.CalCam -16 167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/wine-front.png
+dink.CalAnchorOrigin S290_P30
+dink.CalCam -106 81 154 0 0 132 46
+wait .85
+shot <PROJECT>/Saved/Tailors/wine-left.png
+dink.CalAnchorOrigin S290_P30
+dink.CalCam 94 70 138 0 0 130 49
+wait .85
+shot <PROJECT>/Saved/Tailors/wine-right.png
+dink.CalAnchorOrigin S290_P30
+dink.CalCam -29 110 139 0 0 132 39
+wait .85
+shot <PROJECT>/Saved/Tailors/wine-collar.png
+dink.CalAnchorOrigin S290_P30
+dink.CalCam 18 -167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/wine-back.png
+dink.CalAnchorOrigin S290_P30
+dink.CalCam -25 109 107 0 0 96 41
+wait .85
+shot <PROJECT>/Saved/Tailors/wine-waist.png
+dink.TimeDilation 1
+dink.CalAnchorOrigin S290_P30
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/wine-move0.png
+dink.CalAnchorOrigin S290_P30
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/wine-move1.png
+dink.CalAnchorOrigin S290_P30
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/wine-move2.png
+dink.CalAnchorOrigin S290_P30
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/wine-move3.png
+dink.CalCam off
+dink.TimeDilation 1
+dink.Goto 374 365 192
+dink.View -90 -9
+wait 2
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Tailors/traveller.jsonl
+dink.CalAnchorOrigin S374_P05
+dink.CalCam -16 167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/traveller-front.png
+dink.CalAnchorOrigin S374_P05
+dink.CalCam -106 81 154 0 0 132 46
+wait .85
+shot <PROJECT>/Saved/Tailors/traveller-left.png
+dink.CalAnchorOrigin S374_P05
+dink.CalCam 94 70 138 0 0 130 49
+wait .85
+shot <PROJECT>/Saved/Tailors/traveller-right.png
+dink.CalAnchorOrigin S374_P05
+dink.CalCam -29 110 139 0 0 132 39
+wait .85
+shot <PROJECT>/Saved/Tailors/traveller-collar.png
+dink.CalAnchorOrigin S374_P05
+dink.CalCam 18 -167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/traveller-back.png
+dink.CalAnchorOrigin S374_P05
+dink.CalCam -25 109 107 0 0 96 41
+wait .85
+shot <PROJECT>/Saved/Tailors/traveller-waist.png
+dink.CalCam off
+dink.TimeDilation 1
+dink.Goto 164 295 311
+dink.View -90 -9
+wait 2
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Tailors/vendor.jsonl
+dink.CalAnchorOrigin S164_P02
+dink.CalCam -16 167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/vendor-front.png
+dink.CalAnchorOrigin S164_P02
+dink.CalCam -106 81 154 0 0 132 46
+wait .85
+shot <PROJECT>/Saved/Tailors/vendor-left.png
+dink.CalAnchorOrigin S164_P02
+dink.CalCam 94 70 138 0 0 130 49
+wait .85
+shot <PROJECT>/Saved/Tailors/vendor-right.png
+dink.CalAnchorOrigin S164_P02
+dink.CalCam -29 110 139 0 0 132 39
+wait .85
+shot <PROJECT>/Saved/Tailors/vendor-collar.png
+dink.CalAnchorOrigin S164_P02
+dink.CalCam 18 -167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/vendor-back.png
+dink.CalAnchorOrigin S164_P02
+dink.CalCam -25 109 107 0 0 96 41
+wait .85
+shot <PROJECT>/Saved/Tailors/vendor-waist.png
+dink.TimeDilation 1
+dink.CalAnchorOrigin S164_P02
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/vendor-move0.png
+dink.CalAnchorOrigin S164_P02
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/vendor-move1.png
+dink.CalAnchorOrigin S164_P02
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/vendor-move2.png
+dink.CalAnchorOrigin S164_P02
+dink.CalCam -15 149 144 0 0 127 49
+wait .62
+shot <PROJECT>/Saved/Tailors/vendor-move3.png
+dink.CalCam off
+dink.TimeDilation 1
+dink.Goto 227 305 260
+dink.View -90 -9
+wait 2
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Tailors/bowl.jsonl
+dink.CalAnchorOrigin S227_P02
+dink.CalCam -16 167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/bowl-front.png
+dink.CalAnchorOrigin S227_P02
+dink.CalCam -106 81 154 0 0 132 46
+wait .85
+shot <PROJECT>/Saved/Tailors/bowl-left.png
+dink.CalAnchorOrigin S227_P02
+dink.CalCam 94 70 138 0 0 130 49
+wait .85
+shot <PROJECT>/Saved/Tailors/bowl-right.png
+dink.CalAnchorOrigin S227_P02
+dink.CalCam -29 110 139 0 0 132 39
+wait .85
+shot <PROJECT>/Saved/Tailors/bowl-collar.png
+dink.CalAnchorOrigin S227_P02
+dink.CalCam 18 -167 147 0 0 130 51
+wait .85
+shot <PROJECT>/Saved/Tailors/bowl-back.png
+dink.CalAnchorOrigin S227_P02
+dink.CalCam -25 109 107 0 0 96 41
+wait .85
+shot <PROJECT>/Saved/Tailors/bowl-waist.png
+dink.CalCam off
+dink.TimeDilation 1
+quit

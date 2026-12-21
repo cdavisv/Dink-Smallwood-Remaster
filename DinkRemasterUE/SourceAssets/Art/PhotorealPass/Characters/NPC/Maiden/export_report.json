@@ -35,7 +35,7 @@
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (258.6 % of UV area, 3529 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (259.1 % of UV area, 3529 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
@@ -308,8 +308,8 @@
    "outside_0_1": 0
   },
   "MI_Maiden_PR_Outfit": {
-   "uv_area": 0.5717,
-   "texels_used_1k": 527774,
+   "uv_area": 0.5489,
+   "texels_used_1k": 506196,
    "texels_overlapping_1k": 608,
    "overlap_fraction": 0.0012,
    "outside_0_1": 0

@@ -656,6 +656,21 @@ def dungeon_modules():
         bm.verts.ensure_lookup_table()
         m.add([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], SL_MAIN, T_MASON, mode='stone', tag=TAG_STONE)
         bm.free()
+    # Recess the mortar behind the voussoirs, including the underside.
+    # Align its facets to the stone joints and bed both ends into the piers.
+    verts = []
+    faces = [[0, 1, 2, 3]]
+    for i in range(nvs + 1):
+        angle = math.pi * i / nvs
+        for rr, yy in ((r0 + .027, -.29), (r1 - .062, -.29),
+                       (r1 - .062, .29), (r0 + .027, .29)):
+            verts.append((cx - rr * math.cos(angle), yy, spring + rr * math.sin(angle)))
+        if i:
+            for j in range(4):
+                a, b = (i - 1)*4 + j, (i - 1)*4 + (j + 1) % 4
+                faces.append([a, a + 4, b + 4, b])
+    faces.append([4*nvs + j for j in (3, 2, 1, 0)])
+    m.add(verts, faces, SL_MAIN, T_MASON, tag=TAG_SHEET)
     m.col_fn = grime_fn(AH, 35, 0.7, 0.6)
     m.ucx = [([0, -DT / 2, 0], [pier_w, DT / 2, spring]), ([SEG - pier_w, -DT / 2, 0], [SEG, DT / 2, spring]), ([0.15, -DT / 2, spring + r0 * 0.75], [SEG - 0.15, DT / 2, AH])]
     out.append((m, ['dungeon_wall_stone_arch'], 'frame 16 (100x129 px)', 'free-standing arch as drawn: two 0.5 m piers on plinths and a ring of eleven voussoirs with a proud keystone; clear opening 1.5 m wide, 2.95 m at the crown; 3.5 m overall. Walk-through: collision is the two piers and the crown only'))

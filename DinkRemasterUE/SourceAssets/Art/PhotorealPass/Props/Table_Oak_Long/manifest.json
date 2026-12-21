@@ -7,8 +7,8 @@
  ],
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Props/_build/bake/SM_Table_Oak_Long_PR.blend",
  "lod0_triangles": 252,
- "lod1_triangles": 142,
- "lod2_triangles": 62,
+ "lod1_triangles": 204,
+ "lod2_triangles": 168,
  "dimensions_m": [
   2.66,
   1.499,

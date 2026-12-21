@@ -1,0 +1,159 @@
+{
+ "schema": "dink-structures/1",
+ "modules": [
+  {
+   "name": "SM_Escarpment_01_PR",
+   "fbx": "SM_Escarpment_01_PR.fbx",
+   "source_blend": "Escarpment.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    1.7798,
+    0.6677,
+    1.5402
+   ],
+   "pivot": "Centre of the exposed face at ground level. Lower half metre buried.",
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 1152,
+   "lod1_triangles": 520,
+   "lod2_triangles": 240
+  },
+  {
+   "name": "SM_Escarpment_02_PR",
+   "fbx": "SM_Escarpment_02_PR.fbx",
+   "source_blend": "Escarpment.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    1.7202,
+    0.6538,
+    1.6081
+   ],
+   "pivot": "Centre of the exposed face at ground level. Lower half metre buried.",
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 1152,
+   "lod1_triangles": 520,
+   "lod2_triangles": 240
+  },
+  {
+   "name": "SM_Escarpment_03_PR",
+   "fbx": "SM_Escarpment_03_PR.fbx",
+   "source_blend": "Escarpment.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    1.7425,
+    0.6867,
+    1.5754
+   ],
+   "pivot": "Centre of the exposed face at ground level. Lower half metre buried.",
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 1152,
+   "lod1_triangles": 520,
+   "lod2_triangles": 240
+  },
+  {
+   "name": "SM_Escarpment_04_PR",
+   "fbx": "SM_Escarpment_04_PR.fbx",
+   "source_blend": "Escarpment.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    1.7531,
+    0.6634,
+    1.6616
+   ],
+   "pivot": "Centre of the exposed face at ground level. Lower half metre buried.",
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 1152,
+   "lod1_triangles": 520,
+   "lod2_triangles": 240
+  },
+  {
+   "name": "SM_Escarpment_05_PR",
+   "fbx": "SM_Escarpment_05_PR.fbx",
+   "source_blend": "Escarpment.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    1.7287,
+    0.6566,
+    1.5917
+   ],
+   "pivot": "Centre of the exposed face at ground level. Lower half metre buried.",
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 1152,
+   "lod1_triangles": 520,
+   "lod2_triangles": 240
+  }
+ ],
+ "integration": {
+  "surface_parent": "/Game/Dink/Photoreal/Structures/M_Town_Surface",
+  "materials": {
+   "MI_Escarpment_Sandstone": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     0.93,
+     0.62,
+     0.41
+    ],
+    "dirt": [
+     0.036,
+     0.02,
+     0.012
+    ],
+    "dirt_amount": 1.0,
+    "macro": 0.32,
+    "moss": [
+     0.078,
+     0.081,
+     0.03
+    ],
+    "pale": [
+     0.56,
+     0.375,
+     0.21
+    ],
+    "pale_amount": 0.47
+   }
+  }
+ },
+ "source_blend": "Escarpment.blend",
+ "source": "Shared FieldBoulder set. See Structures/Sets/FieldBoulder/set.json for attribution."
+}

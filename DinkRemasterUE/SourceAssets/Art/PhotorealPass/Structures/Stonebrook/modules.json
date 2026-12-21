@@ -430,7 +430,10 @@
   ],
   "open_edges": 0,
   "collision_hulls": 1,
-  "families": [],
+  "families": [
+   "well_stone",
+   "cave_hole_warp"
+  ],
   "supersedes": "none",
   "dresses": "fallback for SM_Well_Stone_PR where the ground cannot be cut: an unlit black disc, 1.06 m across, at ground level inside the well wall"
  }

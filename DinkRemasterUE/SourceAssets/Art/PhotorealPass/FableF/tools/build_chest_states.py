@@ -181,6 +181,7 @@ def main():
         lo, hi = co.min(0), co.max(0)
         rel = '%s/chest_states/%s/' % (ROOT, name[3:-3])
         m = {'name': name, 'class': 'prop', 'fbx': rel + name + '.fbx', 'material_name': 'MI_Chest_Small_Open',
+             'material_exception': 'All five opening poses retain the UVs, iron bands, normals and ORM of the Props chest. The open colour map shades only the cavity and the inside of its hinged lid. A tiling surface would also cover the hardware.',
              'textures': [{'file': ROOT + '/chest_states/T_Chest_Open_PR_BC.png', 'size_px': [2048, 2048], 'channels': 'the Props chest\'s colour map with the inside of body and lid darkened'}],
              'textures_shared': {'N': '/Game/Dink/Photoreal/Props/Textures/T_Chest_Small_PR_N', 'ORM': '/Game/Dink/Photoreal/Props/Textures/T_Chest_Small_PR_ORM'}, 'lod0_triangles': len(obs[0].data.polygons), 'lod1_triangles': len(obs[1].data.polygons), 'lod2_triangles': len(obs[2].data.polygons),
              'bounds_min_m': [round(float(x), 3) for x in lo], 'bounds_max_m': [round(float(x), 3) for x in hi], 'dimensions_m': [round(float(x), 3) for x in hi - lo], 'collision_hulls': 0,

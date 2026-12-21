@@ -1,0 +1,277 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Wind 0
+t.MaxFPS 45
+dink.Fact life 999
+dink.Fact lifemax 999
+dink.Fact s5-jop 1
+dink.Fact mayor 0
+dink.ScreenScripts 1
+dink.Goto 219 264 386
+dink.View -110 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S219_P10.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam -15 -160 195 -205 -570 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S219_P10_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 246 336 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 418 225 310
+dink.View -111 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S418_P16.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam -26 -126 195 -216 -536 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S418_P16_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 196 236 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 419 425 310
+dink.View -111 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S419_P02.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam -26 -126 195 -216 -536 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S419_P02_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 396 236 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 498 274 367
+dink.View -69 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S498_P10.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam 141 -468 195 331 -878 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S498_P10_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 303 290 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 498 514 386
+dink.View -110 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S498_P11.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam -15 -160 195 -205 -570 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S498_P11_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 496 336 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 499 125 310
+dink.View -111 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S499_P07.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam -26 -126 195 -216 -536 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S499_P07_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 96 236 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 504 524 268
+dink.View -69 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S504_P15.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam 141 -468 195 331 -878 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S504_P15_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 553 191 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 506 164 386
+dink.View -110 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S506_P20.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam -15 -160 195 -205 -570 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S506_P20_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 146 336 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 505 124 368
+dink.View -69 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S505_P01.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam 141 -468 195 331 -878 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S505_P01_close.png
+dink.CalCam off
+dink.Goto 538 239 386
+dink.View -73 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S538_P21.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam -30 -103 195 160 -513 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S538_P21_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 253 341 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 539 65 333
+dink.View -111 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S539_P12.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam -26 -126 195 -216 -536 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S539_P12_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 46 286 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 585 274 218
+dink.View -69 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S585_P13.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam 141 -468 195 331 -878 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S585_P13_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 303 141 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 585 524 260
+dink.View -111 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S585_P14.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam -26 -126 195 -216 -536 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S585_P14_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 495 186 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Goto 587 275 210
+dink.View -111 -9
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S587_P12.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam -26 -126 195 -216 -536 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S587_P12_close.png
+dink.CalCam off
+wait 0.5
+dink.WalkTo 246 136 3
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+dink.Fact thief 2
+dink.Goto 497 336 213
+dink.View -34 -8
+wait 2
+dink.Story
+dink.Player
+shot <PROJECT>/Saved/TownEntries/S497_P15.png
+dink.SceneAudit <PROJECT>/Saved/TownEntries/doors.jsonl
+dink.CalAnchor
+dink.CalCam 1694 -1004 195 1884 -1414 154 63
+wait 1
+shot <PROJECT>/Saved/TownEntries/S497_P15_close.png
+dink.CalCam off
+wait 0.5
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/TownEntries/transit.jsonl
+shot <PROJECT>/Saved/TownEntries/S497_P15_inside.png
+quit

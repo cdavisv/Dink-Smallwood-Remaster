@@ -7,7 +7,7 @@ set -uo pipefail
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$PROJECT_DIR/SourceAssets/Art/Stonebrook440"
 python3 -I - "$SRC" <<'PY' || exit 2
-import json, sys
+import json, os, sys
 src = sys.argv[1]
 m = json.load(open(src + '/art_manifest.json'))
 for name, a in m['assets'].items():      # the importer's field names
@@ -15,6 +15,10 @@ for name, a in m['assets'].items():      # the importer's field names
     a['collision_mode'] = 'complex'
 # Seen in the game (16 Nov 2026): the baked thatch is a pale cream in the sun of Stonebrook, the 1997 roofs of 440 are golden straw.
 m['materials']['MI_S440_Thatch']['base_tint'] = [1.2, 0.92, 0.5]
+if os.environ.get('DINK_440_TOOLS_ONLY') == '1':
+    names = ['SM_Axe_Felling_01', 'SM_Hatchet_01', 'SM_Tongs_Iron_01']
+    m['assets'] = {name:m['assets'][name] for name in names}
+    m['materials'] = {'MI_S440_HandTools':m['materials']['MI_S440_HandTools']}
 json.dump(m, open(src + '/import_manifest.json', 'w'), indent=1)
 json.dump({'schema': 'dink-art/1', 'screen': 440, 'replacements': [], 'elements': [], 'hide_origins': [], 'hide_screen_visuals': [],
            'authored_collision_screens': []}, open(src + '/import_layout.json', 'w'), indent=1)
@@ -24,5 +28,7 @@ DINK_ART_INSTANCED_USAGE=1 DINK_ART_MATERIAL_FOLDER=/Game/Dink/Materials/Stonebr
   "$PROJECT_DIR/Scripts/import_stonebrook_art.sh"
 rc=$?
 # the importer always writes a runtime manifest; this kit has none (see above)
-rm -f "$PROJECT_DIR/Content/Dink/Data/Art/stonebrook440_import.json" "$SRC/import_manifest.json" "$SRC/import_layout.json"
+for generated in "$PROJECT_DIR/Content/Dink/Data/Art/stonebrook440_import.json" "$SRC/import_manifest.json" "$SRC/import_layout.json"; do
+  if [[ -f "$generated" ]]; then unlink "$generated"; fi
+done
 exit $rc

@@ -1,0 +1,358 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 58 443 347
+dink.View -104 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play58.png
+dink.CalAnchor
+dink.CalCam 184.0 -303.0 885 -306.0 -1251.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/58.jsonl
+shot <PROJECT>/Saved/RockBeds/58.png
+dink.CalCam -1287.0 -1323.0 4030 -1287.0 -1243.0 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high58.png
+dink.CalCam off
+dink.Goto 59 90 296
+dink.View -21 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play59.png
+dink.CalAnchor
+dink.CalCam 1300.0 642.0 885 810.0 -306.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/59.jsonl
+shot <PROJECT>/Saved/RockBeds/59.png
+dink.CalCam 1890.0 -864.0 4030 1890.0 -784.0 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high59.png
+dink.CalCam off
+dink.Goto 92 123 361
+dink.View -117 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play92.png
+dink.CalAnchor
+dink.CalCam 58.0 84.0 885 -432.0 -864.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/92.jsonl
+shot <PROJECT>/Saved/RockBeds/92.png
+dink.CalCam 1593.0 -1449.0 4030 1593.0 -1369.0 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high92.png
+dink.CalCam off
+dink.Goto 122 328 195
+dink.View -30 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play122.png
+dink.CalAnchor
+dink.CalCam 1579.0 327.0 885 1089.0 -621.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/122.jsonl
+shot <PROJECT>/Saved/RockBeds/122.png
+dink.CalCam -252.0 45.0 4030 -252.0 125.0 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high122.png
+dink.CalCam off
+dink.Goto 124 466 197
+dink.View 113 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play124.png
+dink.CalAnchor
+dink.CalCam 94.0 6.0 885 -396.0 954.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/124.jsonl
+shot <PROJECT>/Saved/RockBeds/124.png
+dink.CalCam -1494.0 27.0 4030 -1494.0 107.0 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high124.png
+dink.CalCam off
+dink.Goto 160 211 314
+dink.View -83 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play160.png
+dink.CalAnchor
+dink.CalCam 634.0 -312.0 885 144.0 -1260.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/160.jsonl
+shot <PROJECT>/Saved/RockBeds/160.png
+dink.CalCam 801.0 -1026.0 4030 801.0 -946.0 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high160.png
+dink.CalCam off
+dink.Goto 276 458 253
+dink.View 34 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play276.png
+dink.CalAnchor
+dink.CalCam 1482.3 -279.1 885 992.3 668.9 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/276.jsonl
+shot <PROJECT>/Saved/RockBeds/276.png
+dink.CalCam -1651.4 -516.5 4030 -1651.4 -436.5 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high276.png
+dink.CalCam off
+dink.Goto 277 201 222
+dink.View 143 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play277.png
+dink.CalAnchor
+dink.CalCam -1056.7 -249.3 885 -1546.7 698.7 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/277.jsonl
+shot <PROJECT>/Saved/RockBeds/277.png
+dink.CalCam 1007.1 -182.0 4030 1007.1 -102.0 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high277.png
+dink.CalCam off
+dink.Goto 348 481 75
+dink.View 47 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play348.png
+dink.CalAnchor
+dink.CalCam 1281.1 -107.5 885 791.1 840.5 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/348.jsonl
+shot <PROJECT>/Saved/RockBeds/348.png
+dink.CalCam -1611.3 1070.1 4030 -1611.3 1150.1 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high348.png
+dink.CalCam off
+dink.Goto 349 95 301
+dink.View -111 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play349.png
+dink.CalAnchor
+dink.CalCam 7.8 -325.6 885 -482.2 -1273.6 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/349.jsonl
+shot <PROJECT>/Saved/RockBeds/349.png
+dink.CalCam 1874.6 -881.1 4030 1874.6 -801.1 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high349.png
+dink.CalCam off
+dink.Goto 377 283 352
+dink.View -24 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play377.png
+dink.CalAnchor
+dink.CalCam 2001.7 259.4 885 1511.7 -688.6 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/377.jsonl
+shot <PROJECT>/Saved/RockBeds/377.png
+dink.CalCam 169.3 -1735.8 4030 169.3 -1655.8 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high377.png
+dink.CalCam off
+dink.Goto 505 465 199
+dink.View 155 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play505.png
+dink.Goto 505 450 66
+dink.CalAnchor
+dink.CalCam 175.0 -40.0 1494 36.7 639.5 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/505.jsonl
+shot <PROJECT>/Saved/RockBeds/505.png
+dink.CalCam -1687.9 1532.7 4030 -1687.9 1612.7 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high505.png
+dink.CalCam off
+dink.Goto 523 200 336
+dink.View -82 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play523.png
+dink.CalAnchor
+dink.CalCam 627.6 -92.6 885 137.6 -1040.6 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/523.jsonl
+shot <PROJECT>/Saved/RockBeds/523.png
+dink.CalCam 1015.2 -1468.5 4030 1015.2 -1388.5 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high523.png
+dink.CalCam off
+dink.Goto 573 200 100
+dink.View 102 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play573.png
+dink.CalAnchor
+dink.CalCam -917.0 2050.0 944 -272.8 1232.9 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/573.jsonl
+shot <PROJECT>/Saved/RockBeds/573.png
+dink.CalCam 810.5 946.4 4030 810.5 1026.4 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high573.png
+dink.CalCam off
+dink.Goto 735 223 198
+dink.View 82 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play735.png
+dink.CalAnchor
+dink.CalCam 757.0 984.2 885 267.0 1932.2 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/735.jsonl
+shot <PROJECT>/Saved/RockBeds/735.png
+dink.CalCam 702.9 31.0 4030 702.9 111.0 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high735.png
+dink.CalCam off
+dink.Goto 765 418 274
+dink.View 32 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play765.png
+dink.CalAnchor
+dink.CalCam 1785.8 -133.5 885 1295.8 814.5 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/765.jsonl
+shot <PROJECT>/Saved/RockBeds/765.png
+dink.CalCam -1100.0 -653.9 4030 -1100.0 -573.9 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high765.png
+dink.CalCam off
+dink.Goto 766 406 203
+dink.View -81 -15
+wait 1.75
+shot <PROJECT>/Saved/RockBeds/play766.png
+dink.CalAnchor
+dink.CalCam -262 -1591 859 138 -885 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockBeds/766.jsonl
+shot <PROJECT>/Saved/RockBeds/766.png
+dink.CalCam -981.0 -17.6 4030 -981.0 62.4 0 91
+wait 1.25
+shot <PROJECT>/Saved/RockBeds/high766.png
+dink.CalCam off
+dink.Goto 719 295 174
+dink.View 124 -18
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/RockBeds/granite719.png
+dink.SceneAudit <PROJECT>/Saved/RockBeds/granite719.jsonl
+dink.Goto 735 410 233
+dink.View 148 -18
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/RockBeds/granite735.png
+dink.SceneAudit <PROJECT>/Saved/RockBeds/granite735.jsonl
+dink.Goto 765 396 290
+dink.View 35 -18
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/RockBeds/granite765.png
+dink.SceneAudit <PROJECT>/Saved/RockBeds/granite765.jsonl
+dink.Goto 766 265 150
+dink.View -9 -18
+wait 2.3
+dink.Player
+shot <PROJECT>/Saved/RockBeds/granite766.png
+dink.SceneAudit <PROJECT>/Saved/RockBeds/granite766.jsonl
+dink.Goto 735 220 259
+dink.View -90 -6
+wait 1.9
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/RockBeds/back0.png
+dink.Goto 735 220 375
+dink.View 90 -6
+wait 1.9
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/RockBeds/back1.png
+dink.Goto 735 156 321
+dink.View 180 -6
+wait 1.9
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/RockBeds/back2.png
+dink.Goto 766 425 60
+dink.View -90 -6
+wait 1.9
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/RockBeds/back3.png
+dink.Goto 766 356 122
+dink.View 180 -6
+wait 1.9
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/RockBeds/back4.png
+dink.Goto 766 581 126
+dink.View 0 -6
+wait 1.9
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/RockBeds/back5.png
+dink.Goto 122 322 116
+dink.View 0 -12
+wait 2.3
+dink.Player
+dink.Landforms 0
+wait 1.5
+dink.SceneAudit <PROJECT>/Saved/RockBeds/off.jsonl
+dink.Landforms 1
+wait 2
+dink.SceneAudit <PROJECT>/Saved/RockBeds/on.jsonl
+dink.WalkTo 541 116 6
+wait 6.4
+dink.Player
+dink.Goto 124 380 320
+dink.View 0 -12
+wait 2.3
+dink.Player
+dink.WalkTo 550 320 6
+wait 6.4
+dink.Player
+dink.ScreenScripts 1
+dink.Fact strength 8
+dink.Fact rock_placement 0
+dink.Goto 277 201 180
+dink.View 0 -14
+wait 3
+dink.Player
+shot <PROJECT>/Saved/RockBeds/approach277.png
+dink.SceneAudit <PROJECT>/Saved/RockBeds/pits.jsonl
+dink.WalkTo 220 180 2.1
+wait 5
+dink.Player
+dink.Fact rock_placement
+shot <PROJECT>/Saved/RockBeds/277_push.png
+dink.CalAnchor
+dink.CalCam 478 275 570 568 -45 3 65
+wait 1.5
+shot <PROJECT>/Saved/RockBeds/277_over.png
+dink.CalCam off
+dink.SceneAudit <PROJECT>/Saved/RockBeds/push.jsonl
+dink.WalkTo 255 162 3
+wait 7
+dink.Player
+shot <PROJECT>/Saved/RockBeds/arrival.png
+dink.SceneAudit <PROJECT>/Saved/RockBeds/transit.jsonl
+wait 1
+quit

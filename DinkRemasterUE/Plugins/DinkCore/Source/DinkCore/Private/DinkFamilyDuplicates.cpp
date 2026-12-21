@@ -32,6 +32,18 @@ FVector2D DinkFamilyDuplicates::GridPx(int32 Screen, const FVector2D& MapPx)
 	return FVector2D((N % 32) * DinkLayout::ScreenWidthPx + MapPx.X, (N / 32) * DinkLayout::ScreenHeightPx + MapPx.Y);
 }
 
+bool DinkFamilyDuplicates::DetachedMatch(const FDinkFamilyCopy& Extra, const FDinkFamilyCopy& Owner)
+{
+	if (Extra.DetachedOwner <= 0 || Extra.DetachedOwner != Owner.Screen || Extra.Screen == Owner.Screen ||
+		!Extra.AnchorPx.IsSet() || !Owner.AnchorPx.IsSet() || Extra.Script != Owner.Script ||
+		!Extra.Binding || Extra.Binding != Owner.Binding || Extra.Sequence != Owner.Sequence || Extra.Frame != Owner.Frame ||
+		Extra.SizePx <= 0. || Owner.SizePx <= 0. || FMath::Abs(Extra.SizePx - Owner.SizePx) >= .5) return false;
+	if (OutsidePx(Extra.MapPx) <= 0. || OutsidePx(Extra.AnchorPx.GetValue()) <= 0. ||
+		OutsidePx(Owner.MapPx) > 0. || OutsidePx(Owner.AnchorPx.GetValue()) > 0.) return false;
+	// Reversing a centimetre transform can leave a fraction of a map pixel.
+	return GridPx(Extra.Screen, Extra.AnchorPx.GetValue()).Equals(GridPx(Owner.Screen, Owner.AnchorPx.GetValue()), .25);
+}
+
 bool DinkFamilyDuplicates::SameObject(const FDinkFamilyCopy& A, const FDinkFamilyCopy& B)
 {
 	if (A.Screen == B.Screen || A.Binding != B.Binding || !A.Binding || A.Sequence != B.Sequence || A.Frame != B.Frame) return false;
@@ -49,9 +61,10 @@ bool DinkFamilyDuplicates::Before(const FDinkFamilyCopy& A, const FDinkFamilyCop
 	return A.Origin < B.Origin;
 }
 
-void DinkFamilyDuplicates::Resolve(const TArray<FDinkFamilyCopy>& Copies, TMap<FString, FString>& OutDropped)
+void DinkFamilyDuplicates::Resolve(const TArray<FDinkFamilyCopy>& Copies, TMap<FString, FString>& OutDropped, TSet<FString>* OutDetached)
 {
 	OutDropped.Reset();
+	if (OutDetached) OutDetached->Reset();
 	TArray<int32> Order;
 	Order.Reserve(Copies.Num());
 	for (int32 Index = 0; Index < Copies.Num(); ++Index) Order.Add(Index);
@@ -68,6 +81,16 @@ void DinkFamilyDuplicates::Resolve(const TArray<FDinkFamilyCopy>& Copies, TMap<F
 			if (const TArray<int32>* There = Kept.Find(At + FIntPoint(Dx, Dy)))
 				for (const int32 K : *There)
 					if (SameObject(Copies[K], C) && (!Best || Before(Copies[K], *Best))) Best = &Copies[K];
+		// The old map has three extra placements on 153 to draw the edge
+		// of 154. The remaster separates the two sheets by kilometres.
+		// Keep the world-distance rule for ordinary seams and instances.
+		if (!Best && C.DetachedOwner > 0)
+		{
+			for (const FDinkFamilyCopy& Candidate : Copies)
+				if (DetachedMatch(C, Candidate) && !OutDropped.Contains(Candidate.Origin) &&
+					(!Best || Before(Candidate, *Best))) Best = &Candidate;
+			if (Best && OutDetached) OutDetached->Add(C.Origin);
+		}
 		if (Best) OutDropped.Add(C.Origin, Best->Origin);
 		else Kept.FindOrAdd(At).Add(Index);
 	}
@@ -97,6 +120,25 @@ namespace
 		Out.Frame = Frame;
 		Out.GroundCm = FVector2D(GroundWorld.X, GroundWorld.Y);
 		Out.MapPx = FVector2D(X, Y);
+		// Outside a screen its bilinear map extrapolates. A different scale on
+		// the far side can put the same tree metres away (442 into 474).
+		// Compare on the actual neighbour, only across a shared outdoor edge.
+		constexpr double W = DinkLayout::ScreenWidthPx, H = DinkLayout::ScreenHeightPx;
+		const int32 Dx = FMath::FloorToInt(X / W), Dy = FMath::FloorToInt(Y / H);
+		if (!(*Volume)->bIndoor && FMath::Abs(Dx) + FMath::Abs(Dy) == 1)
+		{
+			const ADinkScreenVolume* Other = Volumes.FindRef(Screen + Dx + 32 * Dy);
+			if (Other && !Other->bIndoor)
+			{
+				const FDinkScreenCorners& A = (*Volume)->Corners;
+				const FDinkScreenCorners& N = Other->Corners;
+				const bool bShared = Dx == 1 ? A.NE == N.NW && A.SE == N.SW :
+					Dx == -1 ? A.NW == N.NE && A.SW == N.SE :
+					Dy == 1 ? A.SW == N.NW && A.SE == N.NE : A.NW == N.SW && A.NE == N.SE;
+				if (bShared)
+					Out.GroundCm = DinkLayout::MapPixelToMetres(N, X - Dx * W, Y - Dy * H) * DinkLayout::CentimetresPerMetre;
+			}
+		}
 		const double Scale = CmPerPx((*Volume)->Corners, Out.MapPx);
 		Out.SizePx = Scale > UE_SMALL_NUMBER ? CardWidthCm / Scale : 0.0;
 		return true;
@@ -121,7 +163,8 @@ void DinkFamilyDuplicates::Gather(UWorld& World, const TArray<FDinkFamilyBinding
 		P.Sequence = A.Origin->Sequence;
 		P.Frame = A.Origin->Frame;
 		P.ClassId = A.Origin->ClassId;
-		P.bScripted = !A.Origin->ScriptName.IsNone();
+		P.ScriptName = A.Origin->ScriptName;
+		P.bScripted = !P.ScriptName.IsNone();
 		P.bHardnessOnly = A.PlacementKind == TEXT("hardness_only");
 		const FDinkFamilyBinding* B = nullptr;
 		// effect rows (#166 placed fires and sparkles: a card per placement, not a mesh) are never merged
@@ -130,7 +173,25 @@ void DinkFamilyDuplicates::Gather(UWorld& World, const TArray<FDinkFamilyBinding
 		const FVector CardAt = Card->GetRelativeLocation();
 		const FVector Ground = A.GetActorTransform().TransformPosition(FVector(CardAt.X, CardAt.Y, 0.0));
 		FDinkFamilyCopy C;
-		if (MakeCopy(Volumes, P.Origin, P.Screen, B, P.Sequence, P.Frame, Ground, Card->GetRelativeScale3D().X * 100.0, C)) Out.Add(MoveTemp(C));
+		if (!MakeCopy(Volumes, P.Origin, P.Screen, B, P.Sequence, P.Frame, Ground, Card->GetRelativeScale3D().X * 100.0, C)) continue;
+		const ADinkScreenVolume* Here = Volumes.FindRef(P.Screen);
+		double X = 0., Y = 0.;
+		if (Here && !Here->bIndoor && !Here->Sheet.IsNone() &&
+			DinkLayout::MetresToMapPixel(Here->Corners, DinkLayout::UnrealToMetres(A.GetActorLocation()), X, Y))
+		{
+			C.AnchorPx = FVector2D(X, Y);
+			C.Script = P.ScriptName;
+			const int32 Dx = FMath::FloorToInt(X / DinkLayout::ScreenWidthPx);
+			const int32 Dy = FMath::FloorToInt(Y / DinkLayout::ScreenHeightPx);
+			if (FMath::Abs(Dx) + FMath::Abs(Dy) == 1 && (P.Screen - 1) % 32 + Dx >= 0 && (P.Screen - 1) % 32 + Dx < 32)
+			{
+				const int32 Owner = P.Screen + Dx + 32 * Dy;
+				const ADinkScreenVolume* Other = Volumes.FindRef(Owner);
+				if (Other && !Other->bIndoor && !Other->Sheet.IsNone() && Here->Sheet != Other->Sheet)
+					C.DetachedOwner = Owner;
+			}
+		}
+		Out.Add(MoveTemp(C));
 	}
 	// Background instances: the gates of DressInstances (a decor component is dressed only when all its instances share one row).
 	for (TActorIterator<ADinkGreyboxScreen> It(&World); It; ++It)
@@ -155,7 +216,8 @@ void DinkFamilyDuplicates::Gather(UWorld& World, const TArray<FDinkFamilyBinding
 				P.Sequence = O->Sequence;
 				P.Frame = O->Frame;
 				P.ClassId = O->ClassId;
-				P.bScripted = !O->ScriptName.IsNone();
+				P.ScriptName = O->ScriptName;
+				P.bScripted = !P.ScriptName.IsNone();
 				const FDinkFamilyBinding* B = nullptr;
 				DinkArtFamily::Decide(P, Precedence, Bindings, B);
 				if (!B || (Shared && B != Shared)) bAll = false;
@@ -189,7 +251,8 @@ void UDinkFamilyDuplicatesSubsystem::EnsureBuilt(UDinkArtFamilySubsystem& Famili
 	TArray<FDinkFamilyCopy> All;
 	DinkFamilyDuplicates::Gather(*World, Families.GetBindings(), Families.GetPrecedence(),
 		[&Families](const ADinkPlaceholderActor& A) { return A.Origin && Families.IsCollisionFitRequested(A.Origin->OriginId); }, All);
-	DinkFamilyDuplicates::Resolve(All, Dropped);
+	TSet<FString> Detached;
+	DinkFamilyDuplicates::Resolve(All, Dropped, &Detached);
 	Copies = All.Num();
 	// Groups: the kept copy first, then its dropped copies (sorted, so the order never depends on the actor iteration).
 	TArray<FString> DroppedOrigins;
@@ -206,6 +269,11 @@ void UDinkFamilyDuplicatesSubsystem::EnsureBuilt(UDinkArtFamilySubsystem& Famili
 			Group.Members.Add(Kept);
 			Group.Drawer = Kept;
 			GroupOf.Add(Kept, Index);
+		}
+		if (Detached.Contains(Origin))
+		{
+			Groups[Index].bDetached = true;
+			UE_LOG(LogDink, Log, TEXT("DINK FAMILY DUPLICATES: detached %s owned by %s"), *Origin, *Kept);
 		}
 		Groups[Index].Members.Add(Origin);
 		GroupOf.Add(Origin, Index);
@@ -238,7 +306,7 @@ FString UDinkFamilyDuplicatesSubsystem::PickDrawer(UDinkArtFamilySubsystem& Fami
 {
 	const FString& Kept = Group.Members[0];
 	ADinkPlaceholderActor* KeptActor = MemberActors.FindRef(Kept).Get();
-	if (Group.bHasInstance || !KeptActor) return Kept;
+	if (Group.bHasInstance || Group.bDetached || !KeptActor) return Kept;
 	// One object while every copy shows the kept copy's picture (the saved editor_seq/editor_frame of dink.cpp:5829-5830
 	// or an animation picture with its own row count; a picture no layer registered is the imported one).
 	int32 KeptSequence = 0, KeptFrame = 0;

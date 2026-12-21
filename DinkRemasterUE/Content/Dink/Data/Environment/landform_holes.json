@@ -1,5 +1,204 @@
 {
   "schema": "dink-landform-holes/1",
-  "note": "Openings in the landforms' drawn ground (A10, VS-08). Format: doc/remaster/LANDFORM_HOLES.md. Empty until art adds rows: nothing changes.",
-  "holes": []
+  "note": "Timber shafts on outdoor screens. Each rim straddles the same grid edges in both terrain detail levels. Keep the original player height and warp.",
+  "holes": [
+    {
+      "id": "S112_P02",
+      "screen": 112,
+      "polygon_px": [
+        [
+          260,
+          180
+        ],
+        [
+          310,
+          180
+        ],
+        [
+          310,
+          210
+        ],
+        [
+          260,
+          210
+        ]
+      ]
+    },
+    {
+      "id": "S144_P04",
+      "screen": 144,
+      "polygon_px": [
+        [
+          280,
+          180
+        ],
+        [
+          330,
+          180
+        ],
+        [
+          330,
+          210
+        ],
+        [
+          280,
+          210
+        ]
+      ]
+    },
+    {
+      "id": "S182_P01",
+      "screen": 182,
+      "polygon_px": [
+        [
+          300,
+          270
+        ],
+        [
+          350,
+          270
+        ],
+        [
+          350,
+          300
+        ],
+        [
+          300,
+          300
+        ]
+      ]
+    },
+    {
+      "id": "S209_P01",
+      "screen": 209,
+      "polygon_px": [
+        [
+          380,
+          180
+        ],
+        [
+          430,
+          180
+        ],
+        [
+          430,
+          210
+        ],
+        [
+          380,
+          210
+        ]
+      ]
+    },
+    {
+      "id": "S248_P01",
+      "screen": 248,
+      "polygon_px": [
+        [
+          410,
+          70
+        ],
+        [
+          460,
+          70
+        ],
+        [
+          460,
+          100
+        ],
+        [
+          410,
+          100
+        ]
+      ]
+    },
+    {
+      "id": "S254_P04",
+      "screen": 254,
+      "polygon_px": [
+        [
+          440,
+          260
+        ],
+        [
+          490,
+          260
+        ],
+        [
+          490,
+          290
+        ],
+        [
+          440,
+          290
+        ]
+      ]
+    },
+    {
+      "id": "S483_P11",
+      "screen": 483,
+      "polygon_px": [
+        [
+          340,
+          140
+        ],
+        [
+          390,
+          140
+        ],
+        [
+          390,
+          170
+        ],
+        [
+          340,
+          170
+        ]
+      ]
+    },
+    {
+      "id": "S625_P05",
+      "screen": 625,
+      "polygon_px": [
+        [
+          230,
+          210
+        ],
+        [
+          280,
+          210
+        ],
+        [
+          280,
+          240
+        ],
+        [
+          230,
+          240
+        ]
+      ]
+    },
+    {
+      "id": "S671_P01",
+      "screen": 671,
+      "polygon_px": [
+        [
+          120,
+          140
+        ],
+        [
+          170,
+          140
+        ],
+        [
+          170,
+          170
+        ],
+        [
+          120,
+          170
+        ]
+      ]
+    }
+  ]
 }

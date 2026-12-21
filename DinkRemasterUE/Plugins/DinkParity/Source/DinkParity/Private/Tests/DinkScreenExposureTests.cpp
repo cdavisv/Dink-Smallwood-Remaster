@@ -176,9 +176,14 @@ private:
     {
         Test->TestEqual(FString::Printf(TEXT("%s: exposure enabled"),Context),Exposure->bEnabled,Active);
         Test->TestEqual(FString::Printf(TEXT("%s: view-independent owner exposure"),Context),Exposure->bUnbound,Active);
-        Test->TestEqual(TEXT("accepted bias unchanged"),Exposure->Settings.AutoExposureBias,-2.f);
+        Test->TestEqual(TEXT("window light bias"),Exposure->Settings.AutoExposureBias,-1.05f);
+        Test->TestTrue(TEXT("the room controls both sides of local exposure"),
+            Exposure->Settings.bOverride_LocalExposureShadowContrastScale &&
+            Exposure->Settings.bOverride_LocalExposureHighlightContrastScale);
+        Test->TestEqual(TEXT("shadow detail"),Exposure->Settings.LocalExposureShadowContrastScale,.4f);
+        Test->TestEqual(TEXT("window highlights"),Exposure->Settings.LocalExposureHighlightContrastScale,.42f);
         Test->TestEqual(TEXT("accepted bloom unchanged"),Exposure->Settings.BloomIntensity,.15f);
-        Test->TestEqual(TEXT("accepted priority unchanged"),Exposure->Priority,10.f);
+        Test->TestTrue(TEXT("owner overrides the generic interior"),Exposure->Priority > 20.f);
     }
     void CheckPreserved(ADinkGreyboxCharacter* H)
     {

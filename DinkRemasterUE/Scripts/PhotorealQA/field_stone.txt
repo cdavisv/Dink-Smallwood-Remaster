@@ -1,0 +1,55 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 439 300 385
+dink.CalAnchor
+dink.CalCam -1626 -118 128 -1766 -351 54 70
+wait 2
+dink.SceneAudit <PROJECT>/Saved/FieldStone/west.jsonl
+shot <PROJECT>/Saved/FieldStone/west.png
+dink.CalCam off
+dink.Goto 439 300 385
+dink.CalAnchor
+dink.CalCam 1571 -781 144 1474 -565 55 70
+wait 2
+dink.SceneAudit <PROJECT>/Saved/FieldStone/east.jsonl
+shot <PROJECT>/Saved/FieldStone/east.png
+dink.CalCam off
+dink.Goto 244 365 185
+dink.CalAnchor
+dink.CalCam -616 1816 117 -466 1605 58 70
+wait 2
+dink.SceneAudit <PROJECT>/Saved/FieldStone/hill.jsonl
+shot <PROJECT>/Saved/FieldStone/hill.png
+dink.CalCam off
+dink.Goto 277 340 147
+dink.CalAnchor
+dink.CalCam -351 -309 316 -844 250 140 70
+wait 2
+dink.SceneAudit <PROJECT>/Saved/FieldStone/push.jsonl
+shot <PROJECT>/Saved/FieldStone/push.png
+dink.CalCam off
+dink.Goto 277 340 147
+dink.CalAnchor
+dink.CalCam -1024 800 315 -844 250 140 70
+wait 2
+dink.SceneAudit <PROJECT>/Saved/FieldStone/moss.jsonl
+shot <PROJECT>/Saved/FieldStone/moss.png
+dink.CalCam off
+dink.Goto 122 261 258
+dink.CalAnchor
+dink.CalCam 1667 362 171 1508 124 86 70
+wait 2
+dink.SceneAudit <PROJECT>/Saved/FieldStone/dark.jsonl
+shot <PROJECT>/Saved/FieldStone/dark.png
+dink.CalCam off
+quit

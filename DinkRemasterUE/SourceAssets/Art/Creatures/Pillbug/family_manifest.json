@@ -1,0 +1,14 @@
+{
+  "assets": {
+    "SK_Pillbug": {
+      "content_path": "/Game/Dink/Creatures/Pillbug/SK_Pillbug",
+      "families": [
+        "pillbug"
+      ],
+      "example_origins": [
+        "S438_P02",
+        "S438_P03"
+      ]
+    }
+  }
+}

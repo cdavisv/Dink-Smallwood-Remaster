@@ -7,8 +7,8 @@
  ],
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Props/_build/bake/SM_Crate_Large_PR.blend",
  "lod0_triangles": 312,
- "lod1_triangles": 244,
- "lod2_triangles": 108,
+ "lod1_triangles": 228,
+ "lod2_triangles": 132,
  "dimensions_m": [
   0.983,
   0.675,

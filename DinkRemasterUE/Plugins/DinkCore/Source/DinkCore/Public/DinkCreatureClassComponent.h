@@ -207,6 +207,8 @@ private:
 	TArray<FDinkCreaturePoseLayer, TInlineAllocator<8>> Layers;
 	FDinkBodySmoother Smoother;
 	FVector Shown = FVector::ZeroVector;
+	FVector BreachTravel = FVector::ZeroVector;
+	void PresentBreach(const AActor& Owner, float DeltaTime);
 	float GroundOffset = 0.f, TargetYaw = 0.f, Phase = 0.f, IdleTime = 0.f, CyclesPerSecond = 0.f;
 	int32 SizePercent = 100, FirstDir = 0, LastSeq = 0, LastFrame = 0;
 	bool bHasSprite = false, bFollowDir = false, bPlaced = false;

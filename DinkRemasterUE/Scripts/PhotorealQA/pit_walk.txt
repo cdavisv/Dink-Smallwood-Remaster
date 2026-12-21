@@ -1,0 +1,45 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 1
+dink.Goto 180 245 20
+dink.View 90 -22
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockPits/entry.jsonl
+dink.WalkTo 245 57 3
+wait 7
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockPits/entry.jsonl
+shot <PROJECT>/Saved/RockPits/166_arrival.png
+dink.Goto 209 318 282
+dink.View 180 -21
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockPits/entry.jsonl
+dink.WalkTo 263 282 3
+wait 7
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockPits/entry.jsonl
+shot <PROJECT>/Saved/RockPits/198_arrival.png
+dink.Goto 243 452 361
+dink.Vision 243 1
+dink.View -90 -21
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockPits/entry.jsonl
+dink.WalkTo 452 303 3
+wait 7
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockPits/entry.jsonl
+shot <PROJECT>/Saved/RockPits/182_arrival.png
+wait 1
+quit

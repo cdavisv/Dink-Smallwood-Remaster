@@ -1,0 +1,46 @@
+[
+ {
+  "name": "SM_LedgeGuard_SouthEast_PR",
+  "fbx": "SM_LedgeGuard_SouthEast_PR.fbx",
+  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/SK_Knight_PR.blend",
+  "class": "character_humanoid",
+  "materials": [
+   "MI_LedgeGuard_Red"
+  ],
+  "families": [
+   "npc_knight_red"
+  ],
+  "dimensions_m": [
+   0.8373,
+   1.4136,
+   2.2133
+  ],
+  "collision_hulls": 0,
+  "material_exception": "Source knight red armour bake shared by both static poses.",
+  "lod0_triangles": 19906,
+  "lod1_triangles": 9652,
+  "lod2_triangles": 4824
+ },
+ {
+  "name": "SM_LedgeGuard_NorthEast_PR",
+  "fbx": "SM_LedgeGuard_NorthEast_PR.fbx",
+  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/SK_Knight_PR.blend",
+  "class": "character_humanoid",
+  "materials": [
+   "MI_LedgeGuard_Red"
+  ],
+  "families": [
+   "npc_knight_red"
+  ],
+  "dimensions_m": [
+   1.0369,
+   0.788,
+   2.2003
+  ],
+  "collision_hulls": 0,
+  "material_exception": "Source knight red armour bake shared by both static poses.",
+  "lod0_triangles": 19906,
+  "lod1_triangles": 9652,
+  "lod2_triangles": 4824
+ }
+]

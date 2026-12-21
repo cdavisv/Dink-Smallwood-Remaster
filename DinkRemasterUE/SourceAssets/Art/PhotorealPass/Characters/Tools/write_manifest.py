@@ -32,5 +32,14 @@ m = {
  'textures': tex, 'validation': rep['validation'], 'validator_findings': rep['findings'],
 }
 m.update(extra)
+if name == 'Dink' and (d / 'cfg/assemble.json').is_file():
+    cfg = json.loads((d / 'cfg/assemble.json').read_text())
+    if cfg.get('lod_outer_locks') == {'2': 1, '3': 2}:
+        hair = m['materials'][slots[2]]
+        hair['shell_order'] = hair['shell_order'].replace(
+            'LOD2 drops 5, LOD3 keeps 1, 3, 4',
+            'LOD2 keeps 1, 3, 4 and LOD3 keeps 1, 4 and every other whole outer lock')
+    if 'physique' in m:
+        m['physique']['tape_cm'] = json.loads((d / 'physique_report.json').read_text())['tape_cm']
 (d / 'manifest.json').write_text(json.dumps(m, indent=1) + '\n')
 print('manifest', d / 'manifest.json')

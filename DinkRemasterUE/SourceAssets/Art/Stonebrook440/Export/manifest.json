@@ -314,14 +314,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "c1783c27f34cbfb6e61c020b709bd0ddd417f22e620ef71a8ecfc6b6f9506abb",
         "collection": "SM_Axe_Felling_01",
         "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; felling axe lying on its cheek"
       },
       "tris": {
-        "LOD0": 1248,
-        "LOD1": 624,
-        "LOD2": 312
+        "LOD0": 2308,
+        "LOD1": 1188,
+        "LOD2": 568
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -359,38 +359,38 @@
         "UCX_SM_Axe_Felling_01_LOD0_02"
       ],
       "material_slots": [
-        "MI_S440_Axe_Felling_01"
+        "MI_S440_HandTools"
       ],
       "textures": [
         {
-          "name": "T_S440_Axe_Felling_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Axe_Felling_01_BC.png.png",
+          "name": "T_S440_HandTools_BC",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_BC.png",
           "role": "BC",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
           "srgb": true,
           "normal_green_flip": false
         },
         {
-          "name": "T_S440_Axe_Felling_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Axe_Felling_01_N.png.png",
+          "name": "T_S440_HandTools_N",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_N.png",
           "role": "N",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
           "srgb": false,
           "normal_green_flip": true
         },
         {
-          "name": "T_S440_Axe_Felling_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Axe_Felling_01_ORM.png.png",
+          "name": "T_S440_HandTools_ORM",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_ORM.png",
           "role": "ORM",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
           "srgb": false,
           "normal_green_flip": false
@@ -400,7 +400,7 @@
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 4,
+        "warnings": 0,
         "forced": false
       },
       "import_hints": {
@@ -543,14 +543,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "c1783c27f34cbfb6e61c020b709bd0ddd417f22e620ef71a8ecfc6b6f9506abb",
         "collection": "SM_Hatchet_01",
         "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; hatchet lying on its cheek"
       },
       "tris": {
-        "LOD0": 1248,
-        "LOD1": 624,
-        "LOD2": 312
+        "LOD0": 1472,
+        "LOD1": 784,
+        "LOD2": 396
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -587,12 +587,12 @@
         "UCX_SM_Hatchet_01_LOD0_01"
       ],
       "material_slots": [
-        "MI_S440_Hatchet_01"
+        "MI_S440_HandTools"
       ],
       "textures": [
         {
-          "name": "T_S440_Hatchet_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Hatchet_01_BC.png.png",
+          "name": "T_S440_HandTools_BC",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_BC.png",
           "role": "BC",
           "size": [
             512,
@@ -602,8 +602,8 @@
           "normal_green_flip": false
         },
         {
-          "name": "T_S440_Hatchet_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Hatchet_01_N.png.png",
+          "name": "T_S440_HandTools_N",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_N.png",
           "role": "N",
           "size": [
             512,
@@ -613,8 +613,8 @@
           "normal_green_flip": true
         },
         {
-          "name": "T_S440_Hatchet_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Hatchet_01_ORM.png.png",
+          "name": "T_S440_HandTools_ORM",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_ORM.png",
           "role": "ORM",
           "size": [
             512,
@@ -628,7 +628,7 @@
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 3,
+        "warnings": 0,
         "forced": false
       },
       "import_hints": {
@@ -1231,14 +1231,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "c1783c27f34cbfb6e61c020b709bd0ddd417f22e620ef71a8ecfc6b6f9506abb",
         "collection": "SM_Tongs_Iron_01",
         "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; riveted hearth/smithing tongs"
       },
       "tris": {
-        "LOD0": 488,
-        "LOD1": 244,
-        "LOD2": 122
+        "LOD0": 1368,
+        "LOD1": 680,
+        "LOD2": 420
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -1275,12 +1275,12 @@
         "UCX_SM_Tongs_Iron_01_LOD0_01"
       ],
       "material_slots": [
-        "MI_S440_Tongs_Iron_01"
+        "MI_S440_HandTools"
       ],
       "textures": [
         {
-          "name": "T_S440_Tongs_Iron_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Tongs_Iron_01_BC.png.png",
+          "name": "T_S440_HandTools_BC",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_BC.png",
           "role": "BC",
           "size": [
             512,
@@ -1290,8 +1290,8 @@
           "normal_green_flip": false
         },
         {
-          "name": "T_S440_Tongs_Iron_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Tongs_Iron_01_N.png.png",
+          "name": "T_S440_HandTools_N",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_N.png",
           "role": "N",
           "size": [
             512,
@@ -1301,8 +1301,8 @@
           "normal_green_flip": true
         },
         {
-          "name": "T_S440_Tongs_Iron_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Tongs_Iron_01_ORM.png.png",
+          "name": "T_S440_HandTools_ORM",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_ORM.png",
           "role": "ORM",
           "size": [
             512,
@@ -1316,7 +1316,7 @@
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 3,
+        "warnings": 0,
         "forced": false
       },
       "import_hints": {

@@ -30,7 +30,7 @@
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (267.6 % of UV area, 4052 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (266.9 % of UV area, 4048 triangles); class character_hero needs unique UVs"
   ],
   [
    "info",
@@ -119,29 +119,29 @@
  "lods": [
   {
    "mesh": "SK_Merchant_Photoreal_LOD0",
-   "triangles": 32002,
-   "vertices": 21511,
+   "triangles": 32186,
+   "vertices": 21603,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD1",
-   "triangles": 20246,
-   "vertices": 15609,
+   "triangles": 20422,
+   "vertices": 15697,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD2",
-   "triangles": 14904,
-   "vertices": 12357,
+   "triangles": 15058,
+   "vertices": 12434,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD3",
-   "triangles": 10031,
-   "vertices": 8023,
+   "triangles": 10181,
+   "vertices": 8098,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -273,8 +273,8 @@
    "outside_0_1": 0
   },
   "MI_Merchant_PR_Outfit": {
-   "uv_area": 0.5635,
-   "texels_used_1k": 521632,
+   "uv_area": 0.5649,
+   "texels_used_1k": 522956,
    "texels_overlapping_1k": 0,
    "overlap_fraction": 0.0,
    "outside_0_1": 0

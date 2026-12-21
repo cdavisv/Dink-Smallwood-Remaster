@@ -1,0 +1,46 @@
+{
+  "modules": [
+    {
+      "name": "SM_Barrel_Staves",
+      "fbx": "SM_Barrel_Staves.fbx",
+      "source_blend": "Stonebrook/Refinements/PhotorealBrokenBarrelV4Study/portable.source.blend",
+      "source_sha256": "ee159f2d54a0431e6d8fa67541df5b3a370b85ccf4e42e3ea80bdacfe4c0faa5",
+      "collection": "V4_AsymmetricRigidVariant_Editable",
+      "families": [
+        "barrel_broken"
+      ],
+      "materials": [
+        "MI_Shared_OakLonggrain2m",
+        "MI_Shared_OakEndgrain2m",
+        "MI_Stonebrook_WroughtIron"
+      ],
+      "collision_hulls": 0,
+      "pieces": 25,
+      "dimensions_m": [
+        0.98843,
+        1.21631,
+        0.21009
+      ],
+      "lod0_triangles": 5770,
+      "lod1_triangles": 2838,
+      "lod2_triangles": 1330,
+      "class": "prop"
+    }
+  ],
+  "integration": {
+    "materials": {
+      "MI_Shared_OakLonggrain2m": {
+        "existing": true,
+        "folder": "/Game/Dink/Materials/Shared"
+      },
+      "MI_Shared_OakEndgrain2m": {
+        "existing": true,
+        "folder": "/Game/Dink/Materials/Shared"
+      },
+      "MI_Stonebrook_WroughtIron": {
+        "existing": true,
+        "folder": "/Game/Dink/Materials/Stonebrook"
+      }
+    }
+  }
+}

@@ -118,7 +118,7 @@ def build(everything=False):
         'schema': 'dink-props/1',
         'root': ROOT,
         'generated_by': 'Unclaimed/tools/make_kit_manifest.py (do not edit by hand)',
-        'summary': '%d static meshes of the unclaimed gate 2 families that families.json binds, each with one baked opaque set (BC / N OpenGL / ORM). '
+        'summary': '%d static meshes of the unclaimed gate 2 families used by families.json and structure_sets.json, each with one baked opaque set (BC / N OpenGL / ORM). '
                    'Every FBX holds one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull '
                    'that the importer drops: the family layer is visual only.' % len(assets),
         'assets': assets,

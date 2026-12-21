@@ -4,6 +4,7 @@
 // picture without a row keeps the marker, and that nothing but the look changes (no collision, no authored-art tag).
 #include "DinkTestHelpers.h"
 #include "DinkArtFamilySubsystem.h"
+#include "DinkCreatureClassComponent.h"
 #include "DinkDirector.h"
 #include "DinkOriginComponent.h"
 #include "DinkScriptSpriteComponent.h"
@@ -114,6 +115,29 @@ namespace
 				return nullptr;
 			};
 
+			// make.gheart, make.heart and the small food heart are far smaller than their
+			// picture when the unscaled source mesh is used. Check fit and the live pickup size.
+			for (const int32 Seq : {52, 53, 54})
+			{
+				ADinkScriptSpriteActor* Heart = Create(180 + (Seq-52)*40, Seq, 1);
+				if (!Test->TestNotNull(TEXT("spawn a heart"), Heart)) return true;
+				const int32 HeartHandle = Handle;
+				UStaticMeshComponent* Token = ScriptFamilyMesh(*Heart);
+				if (!Test->TestNotNull(TEXT("heart is a mesh"), Token)) return true;
+				const double Width = Seq == 54 ? 42.5 : 82.5;
+				auto Extent = [](UStaticMeshComponent& Part)
+				{
+					const FVector D = Part.Bounds.GetBox().GetSize();
+					return FMath::Max(D.X, D.Z);
+				};
+				Test->TestTrue(TEXT("heart fits its first picture"), FMath::IsNearlyEqual(Extent(*Token), Width, .5));
+				Director->SpriteProperty(nullptr, TEXT("pframe"), HeartHandle, 3);
+				Director->SpriteProperty(nullptr, TEXT("size"), HeartHandle, 150);
+				Token = ScriptFamilyMesh(*Heart);
+				if (!Test->TestNotNull(TEXT("the next heart frame stays dressed"), Token)) return true;
+				Test->TestTrue(TEXT("sp_size applies to the fitted mesh"), FMath::IsNearlyEqual(Extent(*Token), Width * 1.5, .5));
+				Director->SpriteProperty(nullptr, TEXT("active"), HeartHandle, 0);
+			}
 			ADinkScriptSpriteActor* Heap = Create(300, BoundSeq, BoundFrame);
 			if (!Test->TestNotNull(TEXT("create_sprite spawns the script sprite actor"), Heap)) return true;
 			const int32 HeapHandle = Handle;
@@ -219,6 +243,25 @@ namespace
 			}
 			UDinkArtFamilySubsystem::ClearInitSequencePictures();
 			Director->InitLines.Reset();
+
+			// s2-bar starts with an empty sprite. A class body is attached before
+			// a picture update clears the director's no-picture flag.
+			ADinkScriptSpriteActor* Keeper = Create(390, 0, 0);
+			if (Test->TestNotNull(TEXT("tavern sprite spawns"), Keeper))
+			{
+				// Headless PIE leaves class art off. Reproduce the presenter's attachment
+				// and marker state without enabling class art for the card tests below.
+				UDinkCreatureClassComponent* Body = NewObject<UDinkCreatureClassComponent>(Keeper);
+				Keeper->AddInstanceComponent(Body);
+				Body->SetupAttachment(Keeper->GetRootComponent());
+				Body->RegisterComponent();
+				Keeper->Marker->SetHiddenInGame(true);
+				Director->SpriteProperty(nullptr, TEXT("pseq"), Handle, 391);
+				Director->SpriteProperty(nullptr, TEXT("pframe"), Handle, 1);
+				Test->TestFalse(TEXT("merchant body stays visible"), Body->bHiddenInGame);
+				Test->TestTrue(TEXT("first picture keeps the grey cylinder hidden"), Keeper->Marker->bHiddenInGame);
+				Test->TestNull(TEXT("no duplicate merchant card"), PictureCard(*Keeper));
+			}
 
 			// A sprite without a picture (create_sprite x, y, brain, 0, 0: touch, hardness and warp sprites) is never drawn
 			// by the original (getpic, draw_sprite_game, dink.cpp:443-445, 5498): no grey marker until it gets a picture.

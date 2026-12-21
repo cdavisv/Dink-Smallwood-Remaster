@@ -82,7 +82,7 @@ private:
 	};
 	void LoadTables();
 	void Burst(const FVector& At, bool bBig);
-	void BarrelBreak(const FVector& At);
+	void BarrelBreak(const FVector& At, const AActor* Barrel = nullptr);
 	void RestoreMarker(FFollow& F);
 	void TickDemos(float DeltaTime);
 	struct FDemoFire { FVector Base; float Height; float Scale; float Until; };

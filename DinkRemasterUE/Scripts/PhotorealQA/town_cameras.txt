@@ -1,0 +1,62 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 505 396 290
+dink.View -77 -15
+wait 2
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/TownCameras/back0.png
+dink.SceneAudit <PROJECT>/Saved/TownCameras/back0.jsonl
+dink.Goto 505 396 290
+dink.View -63 -15
+wait 2
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/TownCameras/back1.png
+dink.SceneAudit <PROJECT>/Saved/TownCameras/back1.jsonl
+dink.Goto 505 396 290
+dink.View -106 -15
+wait 2
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/TownCameras/back2.png
+dink.SceneAudit <PROJECT>/Saved/TownCameras/back2.jsonl
+dink.Goto 505 399 273
+dink.View -86 -15
+wait 2
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/TownCameras/back3.png
+dink.SceneAudit <PROJECT>/Saved/TownCameras/back3.jsonl
+dink.Goto 505 465 199
+dink.View 155 -15
+wait 2
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/TownCameras/back4.png
+dink.SceneAudit <PROJECT>/Saved/TownCameras/back4.jsonl
+dink.Goto 505 402 238
+dink.View 3 -15
+wait 2
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/TownCameras/back5.png
+dink.SceneAudit <PROJECT>/Saved/TownCameras/back5.jsonl
+dink.Goto 505 443 146
+dink.View 87 -15
+wait 2
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/TownCameras/back6.png
+dink.SceneAudit <PROJECT>/Saved/TownCameras/back6.jsonl
+quit

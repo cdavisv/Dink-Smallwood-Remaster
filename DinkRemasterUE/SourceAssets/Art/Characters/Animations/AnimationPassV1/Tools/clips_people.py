@@ -14,10 +14,10 @@ PEOPLE = 'people_pose'
 SETH_STAND = dict(width=0.205, foot_yaw=D(17), pelvis_drop=0.014, pelvis_tilt=D(2), slouch=D(-4), head_pitch=D(-3), shrug=D(5),
                   protract=D(10), abduct=D(10), elbow=D(60), swing=D(10), inward=D(30), curl=0.3, lat=0.0, roll=0.0, yaw=0.0)
 # Wrists in the rest space of the chest (spine_05), metres: the right forearm lies on top, its hand on the left upper arm;
-# the left forearm under it, its hand tucked behind the right elbow. Poles send the elbows down and out.
+# the left forearm under it, its fingers resting along the outside of the right elbow. Poles send the elbows down and out.
 CROSS = dict(
     r=dict(wrist=Vector((0.080, -0.222, 1.292)), pole=Vector((-0.80, -0.12, -0.60)), flex=D(34), curl=0.30),
-    l=dict(wrist=Vector((-0.100, -0.196, 1.240)), pole=Vector((0.80, -0.10, -0.62)), flex=D(40), curl=0.36),
+    l=dict(wrist=Vector((-0.120, -0.242, 1.214)), pole=Vector((0.80, -0.10, -0.62)), flex=D(16), curl=0.36),
 )
 
 

@@ -1,0 +1,192 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 445 245 353
+dink.View -90 -8
+wait 2.7
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/445.jsonl
+wait 0.3
+shot <PROJECT>/Saved/Outcrops/445.png
+dink.CalAnchor
+dink.CalCam 1225 -320 557 -330 -1830 286 86
+wait 1.2
+shot <PROJECT>/Saved/Outcrops/side445.png
+dink.CalCam 325 806 2186 102 -1730 61 83
+wait 1.2
+shot <PROJECT>/Saved/Outcrops/high445.png
+dink.CalCam off
+dink.WalkTo 245 153 3
+wait 3.5
+dink.Player
+wait 0.25
+shot <PROJECT>/Saved/Outcrops/stop445.png
+dink.View 90 -12
+wait 1.2
+dink.CameraProbe
+shot <PROJECT>/Saved/Outcrops/back445.png
+dink.View 90 0
+wait 1.2
+dink.CameraProbe
+shot <PROJECT>/Saved/Outcrops/level445.png
+dink.Goto 510 169 343
+dink.View -90 -8
+wait 2.7
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/510.jsonl
+wait 0.3
+shot <PROJECT>/Saved/Outcrops/510.png
+dink.CalAnchor
+dink.CalCam 1225 -320 557 -330 -1830 286 86
+wait 1.2
+shot <PROJECT>/Saved/Outcrops/side510.png
+dink.CalCam 325 806 2186 102 -1730 61 83
+wait 1.2
+shot <PROJECT>/Saved/Outcrops/high510.png
+dink.CalCam off
+dink.WalkTo 169 165 3
+wait 3.5
+dink.Player
+wait 0.25
+shot <PROJECT>/Saved/Outcrops/stop510.png
+dink.View 90 -12
+wait 1.2
+dink.CameraProbe
+shot <PROJECT>/Saved/Outcrops/back510.png
+dink.View 90 0
+wait 1.2
+dink.CameraProbe
+shot <PROJECT>/Saved/Outcrops/level510.png
+dink.Goto 596 263 342
+dink.View -90 -8
+wait 2.7
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/596.jsonl
+wait 0.3
+shot <PROJECT>/Saved/Outcrops/596.png
+dink.CalAnchor
+dink.CalCam 1225 -320 557 -330 -1830 286 86
+wait 1.2
+shot <PROJECT>/Saved/Outcrops/side596.png
+dink.CalCam 325 806 2186 102 -1730 61 83
+wait 1.2
+shot <PROJECT>/Saved/Outcrops/high596.png
+dink.CalCam off
+dink.WalkTo 263 147 3
+wait 3.5
+dink.Player
+wait 0.25
+shot <PROJECT>/Saved/Outcrops/stop596.png
+dink.View 90 -12
+wait 1.2
+dink.CameraProbe
+shot <PROJECT>/Saved/Outcrops/back596.png
+dink.View 90 0
+wait 1.2
+dink.CameraProbe
+shot <PROJECT>/Saved/Outcrops/level596.png
+dink.Goto 562 543 86
+dink.View 70 -9
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/562.jsonl
+shot <PROJECT>/Saved/Outcrops/562.png
+dink.WalkTo 659 86 4.5
+wait 4.9
+dink.View 90 -9
+wait 1.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/563.jsonl
+shot <PROJECT>/Saved/Outcrops/563.png
+dink.CalAnchor
+dink.CalCam -280 -540 1350 70 1480 324 86
+wait 1.2
+shot <PROJECT>/Saved/Outcrops/seam.png
+dink.CalCam off
+dink.Goto 112 221 181
+dink.View -83 -12
+wait 2.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/112.jsonl
+shot <PROJECT>/Saved/Outcrops/112.png
+dink.CalAnchor
+dink.CalCam 264 420 880 0 -620 95 74
+wait 1.3
+shot <PROJECT>/Saved/Outcrops/over112.png
+dink.CalCam off
+dink.Goto 149 486 376
+dink.View -65 -12
+wait 2.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/149.jsonl
+shot <PROJECT>/Saved/Outcrops/149.png
+dink.CalAnchor
+dink.CalCam 264 420 880 0 -620 95 74
+wait 1.3
+shot <PROJECT>/Saved/Outcrops/over149.png
+dink.CalCam off
+dink.Goto 302 292 370
+dink.View -113 -12
+wait 2.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/302.jsonl
+shot <PROJECT>/Saved/Outcrops/302.png
+dink.CalAnchor
+dink.CalCam 264 420 880 0 -620 95 74
+wait 1.3
+shot <PROJECT>/Saved/Outcrops/over302.png
+dink.CalCam off
+dink.Goto 540 429 87
+dink.View 92 -12
+wait 2.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/540.jsonl
+shot <PROJECT>/Saved/Outcrops/540.png
+dink.CalAnchor
+dink.CalCam 264 -420 880 0 950 95 74
+wait 1.3
+shot <PROJECT>/Saved/Outcrops/over540.png
+dink.CalCam off
+dink.Goto 637 370 323
+dink.View -93 -12
+wait 2.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/637.jsonl
+shot <PROJECT>/Saved/Outcrops/637.png
+dink.CalAnchor
+dink.CalCam 264 420 880 0 -620 95 74
+wait 1.3
+shot <PROJECT>/Saved/Outcrops/over637.png
+dink.CalCam off
+dink.Goto 649 399 74
+dink.View 90 -12
+wait 2.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/649.jsonl
+shot <PROJECT>/Saved/Outcrops/649.png
+dink.CalAnchor
+dink.CalCam 264 -420 880 0 950 95 74
+wait 1.3
+shot <PROJECT>/Saved/Outcrops/over649.png
+dink.CalCam off
+dink.Goto 767 191 13
+dink.View 81 -12
+wait 2.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Outcrops/767.jsonl
+shot <PROJECT>/Saved/Outcrops/767.png
+dink.CalAnchor
+dink.CalCam 264 -420 880 0 950 95 74
+wait 1.3
+shot <PROJECT>/Saved/Outcrops/over767.png
+dink.CalCam off
+quit

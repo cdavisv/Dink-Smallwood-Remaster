@@ -1,0 +1,190 @@
+{
+ "schema": "dink-structures/1",
+ "modules": [
+  {
+   "name": "SM_SplitFloor_PR",
+   "fbx": "SM_SplitFloor_PR.fbx",
+   "source_blend": "Fissures.blend",
+   "materials": [
+    "MI_Fissure_Oak",
+    "M_Fissure_Depth"
+   ],
+   "families": [
+    "ground_crack"
+   ],
+   "dimensions_m": [
+    3.96,
+    1.0464,
+    0.2141
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Centre of the gap at ground height.",
+   "class": "kit_floor",
+   "lod0_triangles": 3316,
+   "lod1_triangles": 1360,
+   "lod2_triangles": 492
+  },
+  {
+   "name": "SM_FissureShort_PR",
+   "fbx": "SM_FissureShort_PR.fbx",
+   "source_blend": "Fissures.blend",
+   "materials": [
+    "MI_Fissure_Shale",
+    "M_Fissure_Depth"
+   ],
+   "families": [
+    "ground_crack"
+   ],
+   "dimensions_m": [
+    3.98,
+    2.2841,
+    0.4491
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Centre of the gap at ground height.",
+   "class": "kit_floor",
+   "lod0_triangles": 3316,
+   "lod1_triangles": 1360,
+   "lod2_triangles": 492
+  },
+  {
+   "name": "SM_FissureFork_PR",
+   "fbx": "SM_FissureFork_PR.fbx",
+   "source_blend": "Fissures.blend",
+   "materials": [
+    "MI_Fissure_Shale",
+    "M_Fissure_Depth"
+   ],
+   "families": [
+    "ground_crack"
+   ],
+   "dimensions_m": [
+    6.42,
+    3.1029,
+    0.4455
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Centre of the gap at ground height.",
+   "class": "kit_floor",
+   "lod0_triangles": 3316,
+   "lod1_triangles": 1360,
+   "lod2_triangles": 492
+  },
+  {
+   "name": "SM_FissureDeep_PR",
+   "fbx": "SM_FissureDeep_PR.fbx",
+   "source_blend": "Fissures.blend",
+   "materials": [
+    "MI_Fissure_Shale",
+    "M_Fissure_Depth"
+   ],
+   "families": [
+    "ground_crack"
+   ],
+   "dimensions_m": [
+    7.9,
+    3.1935,
+    0.4478
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Centre of the gap at ground height.",
+   "class": "kit_floor",
+   "lod0_triangles": 3316,
+   "lod1_triangles": 1360,
+   "lod2_triangles": 492
+  },
+  {
+   "name": "SM_FissureRift_PR",
+   "fbx": "SM_FissureRift_PR.fbx",
+   "source_blend": "Fissures.blend",
+   "materials": [
+    "MI_Fissure_Shale",
+    "M_Fissure_Depth"
+   ],
+   "families": [
+    "ground_crack"
+   ],
+   "dimensions_m": [
+    9.8,
+    4.8187,
+    0.4562
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Centre of the gap at ground height.",
+   "class": "kit_floor",
+   "lod0_triangles": 3316,
+   "lod1_triangles": 1360,
+   "lod2_triangles": 492
+  }
+ ],
+ "source_blend": "Fissures.blend",
+ "source": "Shared FieldBoulder and OakWeathered textures. See Structures/Sets for attribution.",
+ "lod_note": "Keep the broken edges, shoulder and the depth UVs in the same section at every distance.",
+ "integration": {
+  "surface_parent": "/Game/Dink/Photoreal/Structures/M_Town_Surface",
+  "materials": {
+   "MI_Fissure_Oak": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_OakWeathered_Macro"
+    },
+    "tint": [
+     0.8,
+     0.43,
+     0.23
+    ],
+    "dirt": [
+     0.025,
+     0.012,
+     0.009
+    ],
+    "dirt_amount": 0.99,
+    "macro": 0.26,
+    "pale": [
+     0.72,
+     0.46,
+     0.24
+    ],
+    "pale_amount": 0.44
+   },
+   "MI_Fissure_Shale": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     0.345,
+     0.306,
+     0.27
+    ],
+    "dirt": [
+     0.025,
+     0.012,
+     0.009
+    ],
+    "dirt_amount": 0.99,
+    "macro": 0.26,
+    "pale": [
+     0.28,
+     0.251,
+     0.214
+    ],
+    "pale_amount": 0.44
+   },
+   "M_Fissure_Depth": {
+    "procedural": "fissure"
+   }
+  }
+ }
+}

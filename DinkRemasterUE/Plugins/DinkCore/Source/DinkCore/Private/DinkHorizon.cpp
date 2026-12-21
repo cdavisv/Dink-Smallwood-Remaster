@@ -86,3 +86,102 @@ void DinkHorizon::AddRanges(AActor& Backdrop)
 	Mesh->RegisterComponent();
 	Backdrop.AddInstanceComponent(Mesh);
 }
+
+// Each map sheet is a union of convex, often sheared quads. Slice at every corner
+// so each covered span has straight sides, then emit only the gaps between spans.
+// Shared corners in the layout may differ by millimetres from rounding.
+void DinkHorizon::BuildSea(const TArray<FDinkScreenCorners>& Screens, double MarginM,
+	TArray<FVector>& Vertices, TArray<int32>& Indices, double SurfaceCm)
+{
+	Vertices.Reset();
+	Indices.Reset();
+	if (Screens.IsEmpty() || MarginM <= 0.) return;
+	FBox2D Bounds(ForceInit);
+	TArray<double> Rows;
+	for (const auto& S : Screens)
+		for (const FVector2D& C : {S.NW, S.NE, S.SW, S.SE})
+		{
+			Bounds += C;
+			Rows.Add(C.Y);
+		}
+	Bounds = Bounds.ExpandBy(MarginM);
+	Rows.Add(Bounds.Min.Y);
+	Rows.Add(Bounds.Max.Y);
+	Rows.Sort();
+	struct FSpan
+	{
+		// X at the top and bottom of this strip, in metres.
+		FVector2D Left, Right;
+	};
+	TArray<FSpan> Land;
+	for (int32 I = 1; I < Rows.Num(); ++I)
+	{
+		const double Top = Rows[I - 1], Bottom = Rows[I];
+		if (Bottom <= Top) continue;
+		const double Mid = .5 * (Top + Bottom);
+		Land.Reset();
+		for (const auto& S : Screens)
+		{
+			const FVector2D P[] = {S.NW, S.NE, S.SE, S.SW};
+			FVector2D Ends[2];
+			int32 Count = 0;
+			for (int32 J = 0; J < 4 && Count < 2; ++J)
+			{
+				const FVector2D& A = P[J];
+				const FVector2D& B = P[(J + 1) % 4];
+				if ((A.Y < Mid) == (B.Y < Mid)) continue;
+				const double Slope = (B.X - A.X) / (B.Y - A.Y);
+				Ends[Count++] = FVector2D(A.X + Slope * (Top - A.Y), A.X + Slope * (Bottom - A.Y));
+			}
+			if (Count != 2) continue;
+			if (Ends[0].X + Ends[0].Y > Ends[1].X + Ends[1].Y) Swap(Ends[0], Ends[1]);
+			Land.Add({Ends[0], Ends[1]});
+		}
+		Land.Sort([](const FSpan& A, const FSpan& B) { return A.Left.X + A.Left.Y < B.Left.X + B.Left.Y; });
+		FVector2D West(Bounds.Min.X, Bounds.Min.X);
+		auto Water = [&](FVector2D East)
+		{
+			if (FMath::Max(East.X - West.X, East.Y - West.Y) < .02) return;
+			const int32 N = Vertices.Num();
+			Vertices.Emplace(West.X * 100., Top * 100., SurfaceCm);
+			Vertices.Emplace(FMath::Max(East.X, West.X) * 100., Top * 100., SurfaceCm);
+			Vertices.Emplace(FMath::Max(East.Y, West.Y) * 100., Bottom * 100., SurfaceCm);
+			Vertices.Emplace(West.Y * 100., Bottom * 100., SurfaceCm);
+			if (East.X - West.X > 1.e-7) Indices.Append({N, N+2, N+1});
+			if (East.Y - West.Y > 1.e-7) Indices.Append({N, N+3, N+2});
+		};
+		for (const FSpan& Span : Land)
+		{
+			Water(Span.Left);
+			West = West.ComponentMax(Span.Right);
+		}
+		Water(FVector2D(Bounds.Max.X, Bounds.Max.X));
+	}
+}
+
+UProceduralMeshComponent* DinkHorizon::AddSea(AActor& Owner, const TArray<FDinkScreenCorners>& Screens, UMaterialInterface* Water, double SurfaceCm)
+{
+	if (!Water || !Owner.GetRootComponent()) return nullptr;
+	TArray<FVector> Vertices;
+	TArray<int32> Indices;
+	BuildSea(Screens, 300., Vertices, Indices, SurfaceCm);
+	if (Indices.IsEmpty()) return nullptr;
+	TArray<FVector> Normals;
+	TArray<FVector2D> UV;
+	Normals.Init(FVector::UpVector, Vertices.Num());
+	// Open water and the ice sheet both have uniform masks and world-projected textures.
+	UV.Init(FVector2D(.5, .5), Vertices.Num());
+	auto* Mesh = NewObject<UProceduralMeshComponent>(&Owner);
+	Mesh->SetupAttachment(Owner.GetRootComponent());
+	DinkLandforms::ConfigureGround(*Mesh);
+	Mesh->SetCanEverAffectNavigation(false);
+	Mesh->SetCastShadow(false);
+	Mesh->bAffectDistanceFieldLighting = false;
+	Mesh->bAffectDynamicIndirectLighting = false;
+	Mesh->bReceivesDecals = false;
+	Mesh->CreateMeshSection_LinearColor(0, Vertices, Indices, Normals, UV, {}, {}, false);
+	Mesh->SetMaterial(0, Water);
+	Mesh->RegisterComponent();
+	Owner.AddInstanceComponent(Mesh);
+	return Mesh;
+}

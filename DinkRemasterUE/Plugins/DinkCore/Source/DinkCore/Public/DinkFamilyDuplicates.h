@@ -22,6 +22,9 @@ class USceneComponent;
  *   - their ground points (where the mesh stands) are at most MaxWorldCm apart in the world;
  *   - their 1997 map points are at most MaxMapPx apart on the 1997 screen grid (screen column * 600 + x, row * 400 + y);
  *   - their cards are the same size in 1997 pixels (card width / local metres per pixel, within SizeTolerance).
+ * For two outdoor screens separated into different sheets, the world-distance test cannot apply. Only a fully
+ * off-map anchor and ground point may yield to an on-map owner with the same script, picture, size and grid anchor.
+ * That extra copy stays hidden even when the owner changes picture on its own sheet.
  * Kept: the best by (distance in 1997 pixels from its ground point to its own screen's 600 x 400 interior, 0 inside;
  * then the lower screen number; then the lower origin ID). Greedy in that order over the whole world: a copy with an
  * already kept partner is dropped, so the result depends on the placement data only, never on which screen is dressed
@@ -64,6 +67,11 @@ struct DINKCORE_API FDinkFamilyCopy
 	FVector2D MapPx = FVector2D::ZeroVector;
 	/** Card width in 1997 pixels (sprite width times sp size), independent of the layout scale of the region. */
 	double SizePx = 0.0;
+	/** Original placement point, before the card's centre offset. Only placement actors can carry scripts. */
+	TOptional<FVector2D> AnchorPx;
+	FName Script;
+	/** Nonzero only when an off-map actor anchor falls inside another outdoor sheet in the old layout. */
+	int32 DetachedOwner = 0;
 };
 
 namespace DinkFamilyDuplicates
@@ -78,12 +86,16 @@ namespace DinkFamilyDuplicates
 	DINKCORE_API double OutsidePx(const FVector2D& MapPx);
 	/** The point on the 1997 world grid (32 screens a row, 600 x 400 px each). */
 	DINKCORE_API FVector2D GridPx(int32 Screen, const FVector2D& MapPx);
+	/** A copied border sprite whose owner moved to a separate sheet (153 to 154).
+	 * The centre and anchor must both be outside. The receiving actor must be inside
+	 * at the same original pixel and have the same script, binding, picture and size. */
+	DINKCORE_API bool DetachedMatch(const FDinkFamilyCopy& Extra, const FDinkFamilyCopy& Owner);
 	/** A and B stand for the same object (see the class comment). */
 	DINKCORE_API bool SameObject(const FDinkFamilyCopy& A, const FDinkFamilyCopy& B);
 	/** A is preferred to B: nearer its own screen's interior, then lower screen number, then lower origin ID. */
 	DINKCORE_API bool Before(const FDinkFamilyCopy& A, const FDinkFamilyCopy& B);
 	/** Dropped origin -> the kept origin that draws it. Independent of the order of Copies. */
-	DINKCORE_API void Resolve(const TArray<FDinkFamilyCopy>& Copies, TMap<FString, FString>& OutDropped);
+	DINKCORE_API void Resolve(const TArray<FDinkFamilyCopy>& Copies, TMap<FString, FString>& OutDropped, TSet<FString>* OutDetached = nullptr);
 	/**
 	 * Every copy of a world: placement actors and background instances that pass the family layer's static gates
 	 * (Decide == Bound with a mesh row; not authored, humanoid or creature art; &vision 0; not under a collision-fit rule
@@ -137,6 +149,8 @@ private:
 		TArray<FString> Members;
 		/** A member is a background instance: the kept copy always draws. */
 		bool bHasInstance = false;
+		/** Off-map copies on a different sheet cannot take over when a script changes the owner. */
+		bool bDetached = false;
 		/** The member that draws the object now. */
 		FString Drawer;
 	};

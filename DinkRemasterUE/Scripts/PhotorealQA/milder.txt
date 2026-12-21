@@ -1,0 +1,99 @@
+wait 17
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.ScreenScripts 0
+dink.Wind 0
+dink.Goto 407 300 250
+wait 2
+dink.Run item-pig use
+wait 3
+dink.Skip
+wait 4
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Armour/milder.jsonl
+dink.CalAnchorNpc 0
+dink.CalCam 160 -18 144 0 0 128 49
+wait .84
+shot <PROJECT>/Saved/Armour/milder-front.png
+dink.CalAnchorNpc 0
+dink.CalCam -155 18 159 0 0 136 47
+wait .84
+shot <PROJECT>/Saved/Armour/milder-back.png
+dink.CalAnchorNpc 0
+dink.CalCam 16 118 157 0 0 134 49
+wait .84
+shot <PROJECT>/Saved/Armour/milder-e.png
+dink.CalAnchorNpc 0
+dink.CalCam 14 -119 160 0 0 134 50
+wait .84
+shot <PROJECT>/Saved/Armour/milder-w.png
+dink.CalAnchorNpc 0
+dink.CalCam 100 -29 143 0 0 138 41
+wait .84
+shot <PROJECT>/Saved/Armour/milder-front-seam.png
+dink.CalAnchorNpc 0
+dink.CalCam -102 26 153 0 0 139 41
+wait .84
+shot <PROJECT>/Saved/Armour/milder-back-seam.png
+dink.CalAnchorNpc 0
+dink.CalCam -66 -96 160 0 0 140 43
+wait .84
+shot <PROJECT>/Saved/Armour/milder-shoulder.png
+dink.CalAnchorNpc 0
+dink.CalCam -57 94 171 0 0 133 48
+wait .84
+shot <PROJECT>/Saved/Armour/milder-plate.png
+dink.CalAnchorNpc 0
+dink.CalCam 101 -30 109 0 0 100 43
+wait .84
+shot <PROJECT>/Saved/Armour/milder-belt.png
+dink.CalAnchorNpc 0
+dink.CalCam 99 -71 49 0 0 36 44
+wait .84
+shot <PROJECT>/Saved/Armour/milder-boot.png
+r.SkeletalMeshLODBias 0
+dink.CalAnchorNpc 0
+dink.CalCam 190 -18 132 0 0 120 57
+wait .89
+shot <PROJECT>/Saved/Armour/milder-lod0.png
+r.SkeletalMeshLODBias 1
+dink.CalAnchorNpc 0
+dink.CalCam 190 -18 132 0 0 120 57
+wait .89
+shot <PROJECT>/Saved/Armour/milder-lod1.png
+r.SkeletalMeshLODBias 2
+dink.CalAnchorNpc 0
+dink.CalCam 190 -18 132 0 0 120 57
+wait .89
+shot <PROJECT>/Saved/Armour/milder-lod2.png
+r.SkeletalMeshLODBias 3
+dink.CalAnchorNpc 0
+dink.CalCam 190 -18 132 0 0 120 57
+wait .89
+shot <PROJECT>/Saved/Armour/milder-lod3.png
+r.SkeletalMeshLODBias 0
+dink.CalAnchorNpc 0
+dink.CalCam 132 -24 143 0 0 129 49
+wait .61
+shot <PROJECT>/Saved/Armour/milder-move0.png
+dink.CalAnchorNpc 0
+dink.CalCam 132 -24 143 0 0 129 49
+wait .61
+shot <PROJECT>/Saved/Armour/milder-move1.png
+dink.CalAnchorNpc 0
+dink.CalCam 132 -24 143 0 0 129 49
+wait .61
+shot <PROJECT>/Saved/Armour/milder-move2.png
+dink.CalAnchorNpc 0
+dink.CalCam 132 -24 143 0 0 129 49
+wait .61
+shot <PROJECT>/Saved/Armour/milder-move3.png
+dink.TimeDilation 1
+dink.CalCam off
+quit

@@ -57,7 +57,7 @@ for o in parts:
     else: transfer(o)
 # smooth garment weights a little so layers shear together
 def smooth_w(o, it=2):
-    activate(o); 
+    activate(o)
     try:
         bpy.ops.object.mode_set(mode='WEIGHT_PAINT'); bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=.5, repeat=it); bpy.ops.object.mode_set(mode='OBJECT')
     except Exception as ex:
@@ -272,6 +272,23 @@ def make_lod(i, ratio):
     keep_layers = {1: (1, 2, 3, 4, 5), 2: (1, 2, 3, 4), 3: (1, 3, 4)}[i]
     bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
     dead = [v for v in bm.verts if hl[v.index] > .5 and int(round(hl[v.index])) not in keep_layers]
+    # Dense crests can consume almost the entire reduced budget. Keep
+    # the opaque groom, brows and lashes, then sample whole outer locks
+    # over the scalp. Never decimate individual strands within a card.
+    stride = CFG.get('lod_outer_locks', {}).get(str(i))
+    if stride:
+        from garment_fit import pieces
+        lock = 0
+        drop = set(v.index for v in dead)
+        for slot, vertices in pieces(me):
+            if slot != 'Hair':
+                continue
+            layer = round(hl[vertices[0].index])
+            if layer == 3:
+                lock += 1
+            if layer == 2 or (layer == 3 and lock % stride):
+                drop.update(v.index for v in vertices)
+        dead = [bm.verts[j] for j in sorted(drop)]
     bmesh.ops.delete(bm, geom=dead, context='VERTS'); bm.to_mesh(me); bm.free()
     vg = o.vertex_groups.new(name='_dec')
     hl2 = np.zeros(len(me.vertices), np.float32)
@@ -286,7 +303,10 @@ def make_lod(i, ratio):
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[e for e in bm.edges if not e.link_faces], context='EDGES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(o.data); bm.free()
     clean_weights(o); return o
 lods = [lod0] + [make_lod(i, CFG['lod_ratios'][i]) for i in (1, 2, 3)]
-for o in lods:
+for level, o in enumerate(lods):
+    if CFG.get('dink_pack'):
+        from dink_pack import Pack
+        Pack(o, level).finish()
     hairlib.apply_hn(o)          # hair cards shade with their scalp-blended normals (custom split normals, exported in the FBX)
     log(o.name, 'tris', tri_count(o), 'verts', len(o.data.vertices), 'dims', [round(x, 3) for x in o.dimensions])
     o.hide_render = o is not lod0

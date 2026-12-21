@@ -1,0 +1,153 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 407 81 257
+dink.View 0 -14
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Dirt/gate.jsonl
+shot <PROJECT>/Saved/Dirt/gate.png
+dink.CalAnchor
+dink.CalCam 2220 -384 1965 2230 -64 0 85
+wait 1.5
+shot <PROJECT>/Saved/Dirt/gate_bed.png
+dink.CalCam 1560 -192 126 2395 30 4 68
+wait 1.5
+shot <PROJECT>/Saved/Dirt/gate_low.png
+dink.CalCam 2290 1016 455 2230 286 0 72
+wait 1.5
+shot <PROJECT>/Saved/Dirt/gate_back.png
+dink.CalCam off
+dink.Goto 407 320 253
+dink.View 193 -14
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Dirt/pen.jsonl
+shot <PROJECT>/Saved/Dirt/pen.png
+dink.CalAnchor
+dink.CalCam -320 -320 1965 -310 0 0 85
+wait 1.5
+shot <PROJECT>/Saved/Dirt/pen_bed.png
+dink.CalCam -980 -128 126 -145 94 4 68
+wait 1.5
+shot <PROJECT>/Saved/Dirt/pen_low.png
+dink.CalCam -250 1080 455 -310 350 0 72
+wait 1.5
+shot <PROJECT>/Saved/Dirt/pen_back.png
+dink.CalCam off
+dink.Goto 694 290 333
+dink.View -90 -14
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Dirt/clearing.jsonl
+shot <PROJECT>/Saved/Dirt/clearing.png
+dink.CalAnchor
+dink.CalCam 94 -1545 1965 104 -1225 0 85
+wait 1.5
+shot <PROJECT>/Saved/Dirt/clearing_bed.png
+dink.CalCam -566 -1353 126 269 -1131 4 68
+wait 1.5
+shot <PROJECT>/Saved/Dirt/clearing_low.png
+dink.CalCam 164 -145 455 104 -875 0 72
+wait 1.5
+shot <PROJECT>/Saved/Dirt/clearing_back.png
+dink.CalCam off
+dink.Goto 694 171 190
+dink.View 14 -22
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Dirt/pigs.jsonl
+shot <PROJECT>/Saved/Dirt/pigs.png
+dink.CalAnchor
+dink.CalCam 1283 -239 1965 1293 81 0 85
+wait 1.5
+shot <PROJECT>/Saved/Dirt/pigs_bed.png
+dink.CalCam 623 -47 126 1458 175 4 68
+wait 1.5
+shot <PROJECT>/Saved/Dirt/pigs_low.png
+dink.CalCam 1353 1161 455 1293 431 0 72
+wait 1.5
+shot <PROJECT>/Saved/Dirt/pigs_back.png
+dink.CalCam off
+dink.Goto 713 200 75
+dink.View 75 -14
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Dirt/guards.jsonl
+shot <PROJECT>/Saved/Dirt/guards.png
+dink.CalAnchor
+dink.CalCam 3 -48 1965 13 272 0 85
+wait 1.5
+shot <PROJECT>/Saved/Dirt/guards_bed.png
+dink.CalCam -657 144 126 178 366 4 68
+wait 1.5
+shot <PROJECT>/Saved/Dirt/guards_low.png
+dink.CalCam 73 1352 455 13 622 0 72
+wait 1.5
+shot <PROJECT>/Saved/Dirt/guards_back.png
+dink.CalCam off
+dink.Goto 713 87 102
+dink.View 15 -14
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Dirt/approach.jsonl
+shot <PROJECT>/Saved/Dirt/approach.png
+dink.CalAnchor
+dink.CalCam 1270 -360 1965 1280 -40 0 85
+wait 1.5
+shot <PROJECT>/Saved/Dirt/approach_bed.png
+dink.CalCam 610 -168 126 1445 54 4 68
+wait 1.5
+shot <PROJECT>/Saved/Dirt/approach_low.png
+dink.CalCam 1340 1040 455 1280 310 0 72
+wait 1.5
+shot <PROJECT>/Saved/Dirt/approach_back.png
+dink.CalCam off
+dink.ScreenScripts 1
+dink.Goto 1 448 162
+dink.View -90 -18
+wait 1.8
+dink.WalkTo 448 127 2
+wait 2.5
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Arm item-pig
+wait 1
+dink.Player
+shot <PROJECT>/Saved/Dirt/sack.png
+dink.Goto 407 75 258
+dink.View 0 -13
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Dirt/outside.png
+dink.WalkTo 265 257 6
+wait 6.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Dirt/inside.jsonl
+shot <PROJECT>/Saved/Dirt/inside.png
+dink.View 90 -18
+wait 0.45
+dink.Attack
+wait 0.55
+dink.SceneAudit <PROJECT>/Saved/Dirt/feed.jsonl
+shot <PROJECT>/Saved/Dirt/feed.png
+wait 2
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Fact story
+dink.Player
+shot <PROJECT>/Saved/Dirt/milder.png
+quit

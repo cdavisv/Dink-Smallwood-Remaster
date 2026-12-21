@@ -1,0 +1,258 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Fact story 14
+dink.Goto 85 163 331
+dink.View -14 -6
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/entry.jsonl
+shot <PROJECT>/Saved/Hellfire/entry.png
+dink.Goto 85 218 332
+dink.View 172 -16
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/back.jsonl
+shot <PROJECT>/Saved/Hellfire/back.png
+dink.Goto 85 395 331
+dink.View -75 -6
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/ledge.jsonl
+shot <PROJECT>/Saved/Hellfire/ledge.png
+dink.Goto 85 540 330
+dink.View 0 -9
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/cross.jsonl
+shot <PROJECT>/Saved/Hellfire/cross.png
+dink.Goto 86 66 331
+dink.View 180 -7
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/west.jsonl
+shot <PROJECT>/Saved/Hellfire/west.png
+dink.Goto 86 134 299
+dink.View -33 -6
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/hall.jsonl
+shot <PROJECT>/Saved/Hellfire/hall.png
+dink.Goto 86 299 266
+dink.View -90 -8
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/north.jsonl
+shot <PROJECT>/Saved/Hellfire/north.png
+dink.Goto 86 244 260
+dink.View -26 -18
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/milder.jsonl
+shot <PROJECT>/Saved/Hellfire/milder.png
+dink.Goto 86 422 222
+dink.View 0 -6
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/east.jsonl
+shot <PROJECT>/Saved/Hellfire/east.png
+dink.Goto 86 425 134
+dink.View 134 -7
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/reverse.jsonl
+shot <PROJECT>/Saved/Hellfire/reverse.png
+dink.Goto 86 335 295
+dink.View 96 -9
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/south.jsonl
+shot <PROJECT>/Saved/Hellfire/south.png
+dink.Goto 100 75 174
+dink.View 1 -7
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/stone.jsonl
+shot <PROJECT>/Saved/Hellfire/stone.png
+dink.Goto 100 229 232
+dink.View 86 -8
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/turn.jsonl
+shot <PROJECT>/Saved/Hellfire/turn.png
+dink.Goto 100 254 312
+dink.View 27 -11
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/dragon.jsonl
+shot <PROJECT>/Saved/Hellfire/dragon.png
+dink.Goto 100 357 146
+dink.View 72 -6
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/totem.jsonl
+shot <PROJECT>/Saved/Hellfire/totem.png
+dink.Goto 100 461 211
+dink.View 18 -7
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/bonca.jsonl
+shot <PROJECT>/Saved/Hellfire/bonca.png
+dink.Goto 100 310 204
+dink.View 131 -5
+wait 2.35
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/bones.jsonl
+shot <PROJECT>/Saved/Hellfire/bones.png
+dink.Goto 100 421 218
+dink.View 89 -8
+wait 2.4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/recess.jsonl
+shot <PROJECT>/Saved/Hellfire/recess.png
+dink.CalAnchor
+dink.CalCam 42.50 1004.50 296.00 19.50 851.50 14.00 84
+wait 1.1
+shot <PROJECT>/Saved/Hellfire/S100_P34.png
+dink.CalCam -153.50 650.50 75.00 19.50 821.50 18.00 65
+wait 1.1
+shot <PROJECT>/Saved/Hellfire/lowS100_P34.png
+dink.CalCam off
+dink.Goto 100 382 229
+dink.View 66 -4
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/side.jsonl
+shot <PROJECT>/Saved/Hellfire/side.png
+dink.Goto 100 435 255
+dink.View 97 -9
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/near.jsonl
+shot <PROJECT>/Saved/Hellfire/near.png
+dink.WalkTo 435 313 1.5
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/stop.jsonl
+shot <PROJECT>/Saved/Hellfire/stop.png
+dink.Goto 85 318 329
+dink.View -48 16
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/above.jsonl
+shot <PROJECT>/Saved/Hellfire/above.png
+dink.Goto 85 412 360
+dink.View -90 -8
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/edge.jsonl
+shot <PROJECT>/Saved/Hellfire/edge.png
+dink.Goto 85 171 358
+dink.View -93 -7
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/elbow.jsonl
+shot <PROJECT>/Saved/Hellfire/elbow.png
+dink.Goto 85 580 359
+dink.View -76 -7
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/seam.jsonl
+shot <PROJECT>/Saved/Hellfire/seam.png
+dink.Goto 86 236 358
+dink.View -95 -7
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/far.jsonl
+shot <PROJECT>/Saved/Hellfire/far.png
+dink.Goto 86 508 199
+dink.View 180 -7
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/flank.jsonl
+shot <PROJECT>/Saved/Hellfire/flank.png
+dink.Goto 86 489 319
+dink.View 211 -5
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/opposite.jsonl
+shot <PROJECT>/Saved/Hellfire/opposite.png
+dink.Goto 86 57 334
+dink.View 180 -6
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/westbound.jsonl
+shot <PROJECT>/Saved/Hellfire/westbound.png
+dink.WalkTo -25 334 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/arrive85.jsonl
+shot <PROJECT>/Saved/Hellfire/arrive85.png
+dink.Goto 85 545 334
+dink.View 0 -6
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/eastbound.jsonl
+shot <PROJECT>/Saved/Hellfire/eastbound.png
+dink.WalkTo 625 334 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/arrive86.jsonl
+shot <PROJECT>/Saved/Hellfire/arrive86.png
+dink.Goto 85 188 333
+dink.View 178 -13
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/hole.jsonl
+shot <PROJECT>/Saved/Hellfire/hole.png
+dink.WalkTo 103 332 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/exited.jsonl
+shot <PROJECT>/Saved/Hellfire/exited.png
+dink.Goto 254 458 234
+dink.View 90 -16
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/shaft.jsonl
+shot <PROJECT>/Saved/Hellfire/shaft.png
+dink.WalkTo 461 286 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/returned.jsonl
+shot <PROJECT>/Saved/Hellfire/returned.png
+dink.Goto 85 348 329
+dink.CalAnchor
+dink.CalCam -90 -49 91 26 -620 8 66
+wait 2
+shot <PROJECT>/Saved/Hellfire/crust.png
+wait 2
+shot <PROJECT>/Saved/Hellfire/current.png
+dink.CalCam off
+dink.ScreenScripts 1
+dink.Fact story 14
+dink.Goto 86 261 244
+dink.View -17 -14
+wait 2.4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/story14.jsonl
+shot <PROJECT>/Saved/Hellfire/story14.png
+dink.Goto 85 395 334
+wait 2
+dink.Fact story 15
+dink.Goto 86 261 244
+dink.View -17 -14
+wait 2.4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hellfire/story15.jsonl
+shot <PROJECT>/Saved/Hellfire/story15.png
+quit

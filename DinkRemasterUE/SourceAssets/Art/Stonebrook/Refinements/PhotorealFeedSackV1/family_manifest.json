@@ -1,0 +1,14 @@
+{
+  "assets": {
+    "SM_FeedSack_Jute_01": {
+      "content_path": "/Game/Dink/Props/Stonebrook/PhotorealFeedSackV1/SM_FeedSack_Jute_01",
+      "families": [
+        "422 items/paper/paper-"
+      ],
+      "example_origins": [
+        "S001_P52"
+      ],
+      "note": "Frame 12 carries the s1-sack script. This grain sack is specific to that origin."
+    }
+  }
+}

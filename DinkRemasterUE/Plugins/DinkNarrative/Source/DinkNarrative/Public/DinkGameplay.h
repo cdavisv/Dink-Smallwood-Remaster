@@ -987,8 +987,6 @@ private:
 	{
 		/** g_hitmap of the screen after the draws so far. */
 		TSharedPtr<FDinkHardnessMap> Map;
-		/** What the greybox's baked collision shows: map.dat's loaded map as the importer baked it (no play changes). */
-		TArray<uint8> Base;
 	};
 	FDinkHardnessMap& EnsureLiveHardness(int32 Screen);
 	/** The engine's map placement j after update_play_changes (D:5773-5832): active, type, hard flag, picture. False if it does not exist. */
@@ -1009,8 +1007,6 @@ private:
 	TMap<FDinkOriginId, int32> VisitPlacementProp;
 	/** A stamped hardbox code (100 + n) of Screen that an sp_prop of this visit made walk-through (prop != 0 where map.dat has 0, D:569). */
 	bool IsWalkThroughByProp(int32 Screen, int32 Code) const;
-	/** map.dat's loaded map of Screen for the current &vision, as the importer baked it into the greybox; false without data. */
-	bool BuildBakedCodes(int32 Screen, TArray<uint8>& OutCodes) const;
 	/** The loaded map of Screen as the engine holds it after update_play_changes (removed and editor_type 2/3 placements' boxes show the tile
 	 * layer, editor_type 4/5 ones are stamped with their saved picture); false without data. */
 	bool BuildLoadedCodes(int32 Screen, TArray<uint8>& OutCodes, int32& OutVision) const;

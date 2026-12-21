@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Per-placement table of the town-house kit (sprite family 33):
-    python3 -I Scripts/PhotorealQA/town_table.py <out.csv>     (after python3 -I Scripts/art_coverage.py)
+"""Per-placement table of the town-house kit (sprite family 33 and its separate doors and signs):
+    python3 -I Scripts/PhotorealQA/town_table.py <out.csv> [coverage.csv]     (after python3 -I Scripts/art_coverage.py)
 
-One row per placement of sequence 33 in Content/Dink/Data/Gameplay/placements.csv: what the greybox drew it as
+One row per placement of sequence 33 and its doors and signs in Content/Dink/Data/Gameplay/placements.csv: what the greybox drew it as
 (actor card or decor instance, from Saved/Import/coverage.csv), whether town_houses.json hides it on its own screen,
 the house and building that stand for it, the distance to the nearest house body when none covers where it stood,
 and the audit's state. Prints the totals per class."""
@@ -22,13 +22,16 @@ def main():
             for o in h.get('hide') or []: hidden[o] = int(s)
         stands.update(row.get('stands_for') or {}); gap.update(row.get('uncovered_m') or {})
     became = {r['origin_id']: r for r in csv.DictReader(open(os.path.join(ROOT, 'Saved/Import/coverage.csv'), newline='', encoding='utf-8')) if r['type'] == 'placement'}
-    audit = {r['origin_id']: r for r in csv.DictReader(open(os.path.join(ROOT, 'Saved/Import/art_coverage.csv'), newline='', encoding='utf-8')) if r['type'] == 'placement'}
+    audit = {r['origin_id']: r for r in csv.DictReader(open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'Saved/Import/art_coverage.csv'), newline='', encoding='utf-8')) if r['type'] == 'placement'}
     rows, totals = [], collections.defaultdict(collections.Counter)
     for r in csv.DictReader(open(os.path.join(ROOT, 'Content/Dink/Data/Gameplay/placements.csv'), newline='', encoding='utf-8')):
-        if r['seq'] != '33': continue
+        if r['seq'] != '33' and r['origin'] not in stands: continue
         o, frame = r['origin'], int(r['frame'])
-        cls = audit.get(o, {}).get('evidence', '')
         name = CLASS.get(frame) or ('town_wall_stone_door' if frame in (3, 5, 6, 21, 23, 33, 34, 38, 39) else 'town_wall_stone_window')
+        if r['seq'] == '458':
+            name = 'shop_sign'
+        if r['seq'] in ('61', '62'):
+            name = 'door_wood_single' if r['seq'] == '61' else 'door_wood_wide'
         state = audit.get(o, {}).get('state', 'missing')
         rows.append({'origin': o, 'screen': r['screen'], 'class': name, 'frame': frame,
                      'greybox': 'actor card' if became.get(o, {}).get('became', '').startswith('actor') else 'decor instance',

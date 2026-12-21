@@ -1,0 +1,136 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.ScreenScripts 0
+dink.Goto 438 300 200
+wait 2.4
+dink.Player
+dink.CalAnchor 0 0
+dink.SceneAudit <PROJECT>/Saved/HeroFit/hero.jsonl
+dink.HeroConfidence 0
+wait 1.6
+dink.TimeDilation .05
+dink.CalCam -142 19 149 0 0 136 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/early-chest.png
+dink.CalCam 135 31 159 0 0 136 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/early-pack.png
+dink.CalCam 68 -86 162 0 0 141 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/early-shoulder.png
+dink.CalCam -81 93 162 0 0 136 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/early-side.png
+dink.TimeDilation 1
+dink.HeroConfidence 0.45
+wait 1.6
+dink.TimeDilation .05
+dink.CalCam -142 19 149 0 0 136 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/middle-chest.png
+dink.CalCam 135 31 159 0 0 136 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/middle-pack.png
+dink.CalCam 68 -86 162 0 0 141 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/middle-shoulder.png
+dink.CalCam -81 93 162 0 0 136 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/middle-side.png
+dink.CalCam -96 24 165 0 0 163 42 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/face.png
+dink.CalCam -106 -18 108 0 0 98 46 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/belt.png
+dink.CalCam -133 -31 35 0 0 29 48 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/boots.png
+r.SkeletalMeshLODBias 0
+dink.CalCam -216 90 153 0 0 129 48 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/level0.png
+dink.CalCam 211 -107 153 0 0 129 48 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/rear0.png
+r.SkeletalMeshLODBias 1
+dink.CalCam -216 90 153 0 0 129 48 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/level1.png
+dink.CalCam 211 -107 153 0 0 129 48 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/rear1.png
+r.SkeletalMeshLODBias 2
+dink.CalCam -216 90 153 0 0 129 48 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/level2.png
+dink.CalCam 211 -107 153 0 0 129 48 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/rear2.png
+r.SkeletalMeshLODBias 3
+dink.CalCam -216 90 153 0 0 129 48 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/level3.png
+dink.CalCam 211 -107 153 0 0 129 48 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/rear3.png
+r.SkeletalMeshLODBias 0
+dink.TimeDilation 1
+dink.HeroConfidence 1
+wait 1.6
+dink.TimeDilation .05
+dink.CalCam -142 19 149 0 0 136 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/late-chest.png
+dink.CalCam 135 31 159 0 0 136 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/late-pack.png
+dink.CalCam 68 -86 162 0 0 141 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/late-shoulder.png
+dink.CalCam -81 93 162 0 0 136 47 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/late-side.png
+dink.TimeDilation 1
+dink.HeroConfidence 0.45
+wait 1
+dink.TimeDilation .16
+dink.WalkTo 188 200 14
+wait 1.65
+dink.CalAnchor 0 0
+dink.CalCam 218 -42 148 0 0 121 44 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/walk0.png
+dink.CalAnchor 0 0
+dink.CalCam 218 -42 148 0 0 121 44 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/walk1.png
+dink.CalAnchor 0 0
+dink.CalCam 218 -42 148 0 0 121 44 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/walk2.png
+dink.CalAnchor 0 0
+dink.CalCam 218 -42 148 0 0 121 44 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/walk3.png
+dink.CalAnchor 0 0
+dink.CalCam 218 -42 148 0 0 121 44 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/walk4.png
+dink.CalAnchor 0 0
+dink.CalCam 218 -42 148 0 0 121 44 1
+wait .94
+shot <PROJECT>/Saved/HeroFit/walk5.png
+dink.TimeDilation 1
+wait 5
+dink.Player
+dink.CalCam off
+dink.HeroConfidence -1
+quit

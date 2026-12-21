@@ -1,6 +1,7 @@
 """Field boulders with a unique bake: a fractured high-detail stone carrying the rock scan by box (tri-planar) projection plus
 lichen, moss, crevice dirt and a soil skirt, baked to the game mesh's own UVs (BC / N / ORM), so there are no projection seams.
-blender -b -t 4 --python boulder_bake.py [A B C]"""
+blender -b -t 4 --python boulder_bake.py -- A B C
+Use -- surface-A for the scattered field stone, keeping its existing unwrap, hull and all mesh data."""
 import bpy, bmesh, os, sys, json, math
 import numpy as np
 from mathutils import Vector
@@ -10,7 +11,7 @@ exec(open(os.path.join(HERE, 'kitlib.py')).read())
 OUT = os.path.join(os.environ['DINK_PP'], 'Structures', 'Stonebrook')
 TEX = os.path.join(OUT, 'Textures'); os.makedirs(TEX, exist_ok=True)
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-SPECS = {'A': dict(size=(2.12, 1.69, 1.55), seed=4391, px=2048, tris=5600, extra=()),
+SPECS = {'A': dict(size=(2.12, 1.69, 1.55), seed=4391, px=1024, tris=5600, extra=()),
          'B': dict(size=(1.35, 1.05, 1.0), seed=4392, px=1024, tris=4200, extra=((0.78, 0.28, (0.62, 0.5, 0.5)),)),
          'C': dict(size=(0.85, 0.7, 0.6), seed=4393, px=1024, tris=3600, extra=((-0.52, 0.25, (0.46, 0.4, 0.34)), (0.3, -0.46, (0.36, 0.3, 0.28))))}
 
@@ -46,7 +47,7 @@ def join(parts, name):
     return ob
 
 
-def source_material():
+def source_material(scatter=False):
     root, info = set_info('FieldBoulder')
     m = bpy.data.materials.new('boulder_source'); m.use_nodes = True
     nt = m.node_tree; b = nt.nodes['Principled BSDF']; L = nt.links
@@ -107,7 +108,31 @@ def source_material():
     lee = M('ADD', M('MULTIPLY', ramp(north, 0.05, 0.6), ramp(up, -0.5, 0.2)), M('MULTIPLY', ramp(up, 0.55, 0.9), 0.75), clamp=True)
     mo = ramp(M('ADD', M('MULTIPLY', lee, 0.9), M('MULTIPLY_ADD', N(3.1, 5.0, 11.0), 0.9, -0.62)), 0.28, 0.42)
     mcol = mix((0.035, 0.06, 0.012), (0.085, 0.11, 0.025), N(26.0, 2.0, 5.0))
+    if scatter:
+        # Wind and runoff leave dry ridges on the cap and patches of
+        # mineral between the moss cushions, even on the sheltered face.
+        shelter = M('MULTIPLY_ADD', N(2.8, 5., 13.), 1.1, -.12)
+        rough = M('MULTIPLY_ADD', N(17., 3., 4.), .52, -.24)
+        moisture = ramp(M('ADD', shelter, rough), .34, .52)
+        mo = M('MULTIPLY', mo, moisture)
+        mcol = mix((.028,.044,.02), (.112,.125,.041), ramp(N(10., 4., 3.), .33, .68))
     c = mix(c, mcol, mo)
+    if scatter:
+        # Larger windward colonies, a dark margin and broken, paler centres.
+        # Keep the lower band clear so the damp line survives in silhouette.
+        spots = nt.nodes.new('ShaderNodeTexVoronoi')
+        spots.inputs['Scale'].default_value = 5.7
+        L.new(tc.outputs['Object'], spots.inputs['Vector'])
+        fringe = M('MULTIPLY_ADD', N(32., 4., 3.), .67, -.335)
+        contour = M('ADD', spots.outputs['Distance'], fringe)
+        bloom = M('MULTIPLY', wet, ramp(N(1.65, 3., 4.), .39, .56))
+        bloom = M('MULTIPLY', bloom, ramp(zz, .21, .66))
+        rim = M('MULTIPLY', ramp(contour, .40, .30), bloom)
+        crust = M('MULTIPLY', ramp(contour, .34, .26), bloom)
+        chalk = mix((.145,.166,.088), (.32,.35,.25), N(44., 3., 8.))
+        c = mix(c, (.062,.066,.032), M('MULTIPLY', rim, .62))
+        c = mix(c, chalk, M('MULTIPLY', crust, .73))
+        lg = M('MAXIMUM', lg, crust)
     # soil skirt and the stain line where the grass stands
     sk = ramp(M('ADD', zz, M('MULTIPLY_ADD', N(5.0, 3.0, 2.0), 0.12, -0.06)), 0.16, 0.03)
     c = mix(c, (0.085, 0.062, 0.04), M('MULTIPLY', sk, 0.92))
@@ -117,7 +142,7 @@ def source_material():
     rgh = M('ADD', so_[1], M('MULTIPLY', mo, 0.1), clamp=True); rgh = M('ADD', rgh, M('MULTIPLY', lg, 0.05), clamp=True)
     L.new(rgh, b.inputs['Roughness'])
     hsum = M('ADD', hh.outputs[0], M('ADD', M('MULTIPLY', mo, M('MULTIPLY_ADD', N(60.0, 2.0, 0.0), 0.6, 0.5)), M('MULTIPLY', lg, 0.12)))
-    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1.0; bp.inputs['Distance'].default_value = 0.035; L.new(hsum, bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1.0; bp.inputs['Distance'].default_value = .050 if scatter else .035; L.new(hsum, bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
     return m
 
 
@@ -128,25 +153,36 @@ def bake_one(key, sp):
     V = np.array([v.co[:] for v in hi.data.vertices]); cxy = (V[:, :2].min(0) + V[:, :2].max(0)) / 2
     for v in hi.data.vertices:
         v.co.x -= cxy[0]; v.co.y -= cxy[1]
-    hi.data.materials.append(SRC)
+    hi.data.materials.append(source_material(scatter=key=='A'))
     coll = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(coll)
     coll['dink_class'] = 'prop'; coll['dink_path'] = 'Structures/Stonebrook'; coll['dink_tex_px'] = sp['px']
     coll['dink_source'] = 'authored in Blender (boulder_bake.py); bake of Poly Haven rock_face / rock_face_04 (CC0) by box projection plus procedural lichen, moss and soil'
     lods = []
-    ntri = len(hi.data.polygons)
-    for li, tr in enumerate((sp['tris'], int(sp['tris'] * 0.45), int(sp['tris'] * 0.2))):
-        lo = bpy.data.objects.new('%s_LOD%d' % (name, li), (hi.data if li == 0 else lods[0].data).copy()); coll.objects.link(lo)
-        md = lo.modifiers.new('d', 'DECIMATE'); md.ratio = tr / (ntri if li == 0 else len(lods[0].data.polygons)); md.use_collapse_triangulate = True
-        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
-        me = bpy.data.meshes.new_from_object(lo.evaluated_get(dg)); lo.modifiers.clear(); old = lo.data; lo.data = me; bpy.data.meshes.remove(old); me.name = lo.name
-        if li == 0:
-            for o in bpy.context.view_layer.objects:
-                o.select_set(False)
-            lo.select_set(True); bpy.context.view_layer.objects.active = lo
-            bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-            bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.012); bpy.ops.object.mode_set(mode='OBJECT')
-        me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.materials.clear()
-        lods.append(lo)
+    if argv == ['surface-A']:
+        # A material refresh must keep the shipped UV islands. Regenerating
+        # these on another Blender version can repack them differently.
+        with bpy.data.libraries.load(os.path.join(OUT, 'Boulders.blend')) as (_, assets):
+            assets.objects = [name + '_LOD0']
+        original, = assets.objects
+        assert len(original.data.polygons) == sp['tris'] and len(original.data.uv_layers) == 1
+        coll.objects.link(original)
+        original.data.materials.clear()
+        lods.append(original)
+    else:
+        ntri = len(hi.data.polygons)
+        for li, tr in enumerate((sp['tris'], int(sp['tris'] * 0.45), int(sp['tris'] * 0.2))):
+            lo = bpy.data.objects.new('%s_LOD%d' % (name, li), (hi.data if li == 0 else lods[0].data).copy()); coll.objects.link(lo)
+            md = lo.modifiers.new('d', 'DECIMATE'); md.ratio = tr / (ntri if li == 0 else len(lods[0].data.polygons)); md.use_collapse_triangulate = True
+            bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+            me = bpy.data.meshes.new_from_object(lo.evaluated_get(dg)); lo.modifiers.clear(); old = lo.data; lo.data = me; bpy.data.meshes.remove(old); me.name = lo.name
+            if li == 0:
+                for o in bpy.context.view_layer.objects:
+                    o.select_set(False)
+                lo.select_set(True); bpy.context.view_layer.objects.active = lo
+                bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+                bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.012); bpy.ops.object.mode_set(mode='OBJECT')
+            me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.materials.clear()
+            lods.append(lo)
     lo = lods[0]
     # bake high -> LOD0
     gm = bpy.data.materials.new('MI_Boulder_Field_%s_PR' % key); gm.use_nodes = True
@@ -194,6 +230,8 @@ def bake_one(key, sp):
             im = bpy.data.images.new(fn, px, px, alpha=False); im.colorspace_settings.name = cs; im.pixels.foreach_set(np.clip(data, 0, 1).ravel())
         im.filepath_raw = path; im.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGB'; im.save()
         files[k_] = fn
+    if argv == ['surface-A']:
+        return
     # game material preview
     L = nt.links
     def T(fn, cs):
@@ -234,8 +272,22 @@ def bake_one(key, sp):
 
 
 sc = new_scene(); sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.render.threads_mode = 'FIXED'; sc.render.threads = 4
-SRC = source_material()
-recs = [bake_one(k, SPECS[k]) for k in (argv or ['A', 'B', 'C'])]
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'Boulders.blend'), compress=True)
-json.dump(recs, open(os.path.join(OUT, 'modules_boulders.json'), 'w'), indent=1)
-print('BOULDERS DONE', [(r['name'], r['lod0_triangles'], r['dimensions_m']) for r in recs])
+if argv == ['surface-A']:
+    bake_one('A', SPECS['A'])
+    # Keep the preview's texture resolution metadata in step with the new images.
+    blend = os.path.join(OUT, 'Boulders.blend')
+    bpy.ops.wm.open_mainfile(filepath=blend)
+    group = bpy.data.collections['SM_Boulder_Field_A_PR']
+    if group.get('dink_tex_px') != SPECS['A']['px']:
+        group['dink_tex_px'] = SPECS['A']['px']
+        bpy.context.preferences.filepaths.save_version = 0
+        bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
+    print('FIELD STONE SURFACE OK')
+else:
+    recs = [bake_one(k, SPECS[k]) for k in (argv or ['A', 'B', 'C'])]
+    for rec in recs:
+        if rec['name'] == 'SM_Boulder_Field_C_PR':
+            rec['families'] = ['cave_hole_warp']  # broken rock around the timber shaft in structure_sets.json
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'Boulders.blend'), compress=True)
+    json.dump(recs, open(os.path.join(OUT, 'modules_boulders.json'), 'w'), indent=1)
+    print('BOULDERS DONE', [(r['name'], r['lod0_triangles'], r['dimensions_m']) for r in recs])

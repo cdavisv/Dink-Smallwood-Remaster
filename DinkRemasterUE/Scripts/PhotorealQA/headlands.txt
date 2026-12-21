@@ -1,0 +1,561 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 117 300 200
+dink.CalAnchor
+dink.CalCam -1280.0 -3964.0 1480 0.0 -1764.0 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/117N.jsonl SM_Headland_117
+shot <PROJECT>/Saved/Headlands/117N.png
+dink.CalCam off
+dink.Goto 120 420 200
+dink.CalAnchor
+dink.CalCam 3828.4 -1313.7 1480 1628.4 -33.7 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/120E.jsonl SM_Headland_120
+shot <PROJECT>/Saved/Headlands/120E.png
+dink.CalCam off
+dink.Goto 120 300 115
+dink.CalAnchor
+dink.CalCam -1280.0 -3199.0 1480 -0.0 -999.0 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/120N.jsonl SM_Headland_120
+shot <PROJECT>/Saved/Headlands/120N.png
+dink.CalCam off
+dink.Goto 120 180 200
+dink.CalAnchor
+dink.CalCam -3828.4 1313.7 1480 -1628.4 33.7 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/120W.jsonl SM_Headland_120
+shot <PROJECT>/Saved/Headlands/120W.png
+dink.CalCam off
+dink.Goto 144 300 115
+dink.CalAnchor
+dink.CalCam -1266.4 -3199.5 1480 13.6 -999.5 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/144N.jsonl SM_Headland_144
+shot <PROJECT>/Saved/Headlands/144N.png
+dink.CalCam off
+dink.Goto 144 227 152
+dink.CalAnchor
+dink.CalCam -4248.4 1714.0 1480 -2048.4 434.0 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/144W.jsonl SM_Headland_144
+shot <PROJECT>/Saved/Headlands/144W.png
+dink.CalCam off
+dink.Goto 145 300 200
+dink.CalAnchor
+dink.CalCam 4962.7 -1283.4 1480 2762.7 -3.4 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/145E.jsonl SM_Headland_145
+shot <PROJECT>/Saved/Headlands/145E.png
+dink.CalCam off
+dink.Goto 145 300 200
+dink.CalAnchor
+dink.CalCam -1304.0 -3963.1 1480 -24.0 -1763.1 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/145N.jsonl SM_Headland_145
+shot <PROJECT>/Saved/Headlands/145N.png
+dink.CalCam off
+dink.Goto 149 180 200
+dink.CalAnchor
+dink.CalCam -3875.2 1287.9 1480 -1675.2 7.9 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/149W.jsonl SM_Headland_149
+shot <PROJECT>/Saved/Headlands/149W.png
+dink.CalCam off
+dink.Goto 150 300 115
+dink.CalAnchor
+dink.CalCam -1272.0 -3210.1 1480 8.0 -1010.1 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/150N.jsonl SM_Headland_150
+shot <PROJECT>/Saved/Headlands/150N.png
+dink.CalCam off
+dink.Goto 151 300 115
+dink.CalAnchor
+dink.CalCam -1274.4 -3219.8 1480 5.6 -1019.8 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/151N.jsonl SM_Headland_151
+shot <PROJECT>/Saved/Headlands/151N.png
+dink.CalCam off
+dink.Goto 153 420 200
+dink.CalAnchor
+dink.CalCam 3886.2 -1438.4 1480 1686.2 -158.4 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/153E.jsonl SM_Headland_153
+shot <PROJECT>/Saved/Headlands/153E.png
+dink.CalCam off
+dink.Goto 153 300 115
+dink.CalAnchor
+dink.CalCam -1335.9 -3145.7 1480 -55.9 -945.7 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/153N.jsonl SM_Headland_153
+shot <PROJECT>/Saved/Headlands/153N.png
+dink.CalCam off
+dink.Goto 176 250 200
+dink.CalAnchor
+dink.CalCam -4485.9 1285.0 1480 -2285.9 5.0 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/176W.jsonl SM_Headland_176
+shot <PROJECT>/Saved/Headlands/176W.png
+dink.CalCam off
+dink.Goto 178 300 133
+dink.CalAnchor
+dink.CalCam -1273.0 -3360.0 1480 7.0 -1160.0 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/178N.jsonl SM_Headland_178
+shot <PROJECT>/Saved/Headlands/178N.png
+dink.CalCam off
+dink.Goto 179 300 113
+dink.CalAnchor
+dink.CalCam -1266.3 -3182.2 1480 13.7 -982.2 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/179N.jsonl SM_Headland_179
+shot <PROJECT>/Saved/Headlands/179N.png
+dink.CalCam off
+dink.Goto 180 300 117
+dink.CalAnchor
+dink.CalCam -1242.4 -3224.3 1480 37.6 -1024.3 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/180N.jsonl SM_Headland_180
+shot <PROJECT>/Saved/Headlands/180N.png
+dink.CalCam off
+dink.Goto 186 300 200
+dink.CalAnchor
+dink.CalCam -1292.7 -4425.3 1480 -12.7 -2225.3 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/186N.jsonl SM_Headland_186
+shot <PROJECT>/Saved/Headlands/186N.png
+dink.CalCam off
+dink.Goto 187 300 183
+dink.CalAnchor
+dink.CalCam -1284.1 -4250.1 1480 -4.1 -2050.1 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/187N.jsonl SM_Headland_187
+shot <PROJECT>/Saved/Headlands/187N.png
+dink.CalCam off
+dink.Goto 188 349 200
+dink.CalAnchor
+dink.CalCam 5036.4 -1280.9 1480 2836.4 -0.9 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/188E.jsonl SM_Headland_188
+shot <PROJECT>/Saved/Headlands/188E.png
+dink.CalCam off
+dink.Goto 188 300 115
+dink.CalAnchor
+dink.CalCam -1279.7 -3474.5 1480 0.3 -1274.5 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/188N.jsonl SM_Headland_188
+shot <PROJECT>/Saved/Headlands/188N.png
+dink.CalCam off
+dink.Goto 208 250 200
+dink.CalAnchor
+dink.CalCam -4585.0 1297.4 1480 -2385.0 17.4 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/208W.jsonl SM_Headland_208
+shot <PROJECT>/Saved/Headlands/208W.png
+dink.CalCam off
+dink.Goto 220 384 164
+dink.CalAnchor
+dink.CalCam 4624.3 -864.5 1480 2424.3 415.5 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/220E.jsonl SM_Headland_220
+shot <PROJECT>/Saved/Headlands/220E.png
+dink.CalCam off
+dink.Goto 237 337 115
+dink.CalAnchor
+dink.CalCam -1585.3 -3207.5 1480 -305.3 -1007.5 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/237N.jsonl SM_Headland_237
+shot <PROJECT>/Saved/Headlands/237N.png
+dink.CalCam off
+dink.Goto 237 225 200
+dink.CalAnchor
+dink.CalCam -4225.6 1297.4 1480 -2025.6 17.4 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/237W.jsonl SM_Headland_237
+shot <PROJECT>/Saved/Headlands/237W.png
+dink.CalCam off
+dink.Goto 238 300 115
+dink.CalAnchor
+dink.CalCam -1228.6 -3207.3 1480 51.4 -1007.3 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/238N.jsonl SM_Headland_238
+shot <PROJECT>/Saved/Headlands/238N.png
+dink.CalCam off
+dink.Goto 239 300 183
+dink.CalAnchor
+dink.CalCam -1102.0 -3818.3 1480 178.0 -1618.3 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/239N.jsonl SM_Headland_239
+shot <PROJECT>/Saved/Headlands/239N.png
+dink.CalCam off
+dink.Goto 253 420 200
+dink.CalAnchor
+dink.CalCam 4191.1 -1274.2 1480 1991.1 5.8 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/253E.jsonl SM_Headland_253
+shot <PROJECT>/Saved/Headlands/253E.png
+dink.CalCam off
+dink.Goto 253 300 183
+dink.CalAnchor
+dink.CalCam -1254.8 -4262.5 1480 25.2 -2062.5 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/253N.jsonl SM_Headland_253
+shot <PROJECT>/Saved/Headlands/253N.png
+dink.CalCam off
+dink.Goto 269 215 164
+dink.CalAnchor
+dink.CalCam -4149.4 1637.8 1480 -1949.4 357.8 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/269W.jsonl SM_Headland_269
+shot <PROJECT>/Saved/Headlands/269W.png
+dink.CalCam off
+dink.Goto 286 300 115
+dink.CalAnchor
+dink.CalCam -1136.9 -3235.4 1480 143.1 -1035.4 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/286N.jsonl SM_Headland_286
+shot <PROJECT>/Saved/Headlands/286N.png
+dink.CalCam off
+dink.Goto 287 300 115
+dink.CalAnchor
+dink.CalCam -1242.4 -3215.9 1480 37.6 -1015.9 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/287N.jsonl SM_Headland_287
+shot <PROJECT>/Saved/Headlands/287N.png
+dink.CalCam off
+dink.Goto 288 420 200
+dink.CalAnchor
+dink.CalCam 3776.4 -1268.4 1480 1576.4 11.6 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/288E.jsonl SM_Headland_288
+shot <PROJECT>/Saved/Headlands/288E.png
+dink.CalCam off
+dink.Goto 288 300 115
+dink.CalAnchor
+dink.CalCam -1265.5 -3211.4 1480 14.5 -1011.4 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/288N.jsonl SM_Headland_288
+shot <PROJECT>/Saved/Headlands/288N.png
+dink.CalCam off
+dink.Goto 299 300 200
+dink.CalAnchor
+dink.CalCam -6680.0 -3964.0 1480 -5400.0 -1764.0 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/298N.jsonl SM_Headland_298
+shot <PROJECT>/Saved/Headlands/298N.png
+dink.CalCam off
+dink.Goto 299 300 200
+dink.CalAnchor
+dink.CalCam -10264.0 1280.0 1480 -8064.0 0.0 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/298W.jsonl SM_Headland_298
+shot <PROJECT>/Saved/Headlands/298W.png
+dink.CalCam off
+dink.Goto 299 420 200
+dink.CalAnchor
+dink.CalCam 2800.0 -460.0 1840 1584.0 0.0 80 86
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/299E.jsonl SM_Headland_299
+shot <PROJECT>/Saved/Headlands/299E.png
+dink.CalCam off
+dink.Goto 299 300 115
+dink.CalAnchor
+dink.CalCam -1280.0 -3199.0 1480 0.0 -999.0 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/299N.jsonl SM_Headland_299
+shot <PROJECT>/Saved/Headlands/299N.png
+dink.CalCam off
+dink.Goto 299 300 285
+dink.CalAnchor
+dink.CalCam 1280.0 3199.0 1480 0.0 999.0 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/299S.jsonl SM_Headland_299
+shot <PROJECT>/Saved/Headlands/299S.png
+dink.CalCam off
+dink.Goto 301 225 200
+dink.CalAnchor
+dink.CalCam -4198.6 1313.4 1480 -1998.6 33.4 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/301W.jsonl SM_Headland_301
+shot <PROJECT>/Saved/Headlands/301W.png
+dink.CalCam off
+dink.Goto 320 237 209
+dink.CalAnchor
+dink.CalCam 5430.3 -1343.2 1480 3230.3 -63.2 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/320E.jsonl SM_Headland_320
+shot <PROJECT>/Saved/Headlands/320E.png
+dink.CalCam off
+dink.Goto 333 225 200
+dink.CalAnchor
+dink.CalCam -4204.2 1333.6 1480 -2004.2 53.6 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/333W.jsonl SM_Headland_333
+shot <PROJECT>/Saved/Headlands/333W.png
+dink.CalCam off
+dink.Goto 363 300 283
+dink.CalAnchor
+dink.CalCam -1222.1 -4764.3 1480 57.9 -2564.3 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/363N.jsonl SM_Headland_363
+shot <PROJECT>/Saved/Headlands/363N.png
+dink.CalCam off
+dink.Goto 363 250 299
+dink.CalAnchor
+dink.CalCam -4437.8 381.3 1480 -2237.8 -898.7 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/363W.jsonl SM_Headland_363
+shot <PROJECT>/Saved/Headlands/363W.png
+dink.CalCam off
+dink.Goto 364 300 115
+dink.CalAnchor
+dink.CalCam -1249.2 -3255.9 1480 30.8 -1055.9 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/364N.jsonl SM_Headland_364
+shot <PROJECT>/Saved/Headlands/364N.png
+dink.CalCam off
+dink.Goto 395 250 200
+dink.CalAnchor
+dink.CalCam -4513.7 1258.4 1480 -2313.7 -21.6 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/395W.jsonl SM_Headland_395
+shot <PROJECT>/Saved/Headlands/395W.png
+dink.CalCam off
+dink.Goto 425 300 115
+dink.CalAnchor
+dink.CalCam -1254.1 -3185.4 1480 25.9 -985.4 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/425N.jsonl SM_Headland_425
+shot <PROJECT>/Saved/Headlands/425N.png
+dink.CalCam off
+dink.Goto 426 375 287
+dink.CalAnchor
+dink.CalCam -2045.7 -4736.3 1480 -765.7 -2536.3 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/426N.jsonl SM_Headland_426
+shot <PROJECT>/Saved/Headlands/426N.png
+dink.CalCam off
+dink.Goto 736 384 164
+dink.CalAnchor
+dink.CalCam 4109.5 -633.6 1480 1909.5 646.4 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/736E.jsonl SM_Headland_736
+shot <PROJECT>/Saved/Headlands/736E.png
+dink.CalCam off
+dink.Goto 765 418 274
+dink.CalAnchor
+dink.CalCam 159.3 3310.4 1480 -1120.7 1110.4 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/765S.jsonl SM_Headland_765
+shot <PROJECT>/Saved/Headlands/765S.png
+dink.CalCam off
+dink.Goto 766 300 285
+dink.CalAnchor
+dink.CalCam 1269.9 3200.8 1480 -10.1 1000.8 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/766S.jsonl SM_Headland_766
+shot <PROJECT>/Saved/Headlands/766S.png
+dink.CalCam off
+dink.Goto 767 292 172
+dink.CalAnchor
+dink.CalCam 1335.3 4221.1 1480 55.3 2021.1 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/767S.jsonl SM_Headland_767
+shot <PROJECT>/Saved/Headlands/767S.png
+dink.CalCam off
+dink.Goto 768 399 149
+dink.CalAnchor
+dink.CalCam 3978.6 -823.5 1480 1778.6 456.5 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/768E.jsonl SM_Headland_768
+shot <PROJECT>/Saved/Headlands/768E.png
+dink.CalCam off
+dink.Goto 768 242 149
+dink.CalAnchor
+dink.CalCam 1786.4 4428.9 1480 506.4 2228.9 80 88
+wait 1.8
+dink.SceneAudit <PROJECT>/Saved/Headlands/768S.jsonl SM_Headland_768
+shot <PROJECT>/Saved/Headlands/768S.png
+dink.CalCam off
+dink.Goto 320 237 209
+dink.CalAnchor
+dink.CalCam -1325.3 1388.4 1404.2 -835.7 82.4 277 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in320.jsonl
+shot <PROJECT>/Saved/Headlands/in320.png
+dink.CalCam off
+dink.Goto 426 375 287
+dink.CalAnchor
+dink.CalCam 1217.7 1939.9 1172.0 790.3 800.0 198 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in426.jsonl
+shot <PROJECT>/Saved/Headlands/in426.png
+dink.CalCam off
+dink.Goto 177 389 200
+dink.CalAnchor
+dink.CalCam 1050.5 617.5 1961.0 394.3 -1132.8 425 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in177.jsonl
+shot <PROJECT>/Saved/Headlands/in177.png
+dink.CalCam off
+dink.Goto 178 262 104
+dink.CalAnchor
+dink.CalCam 365.7 1536.8 2027.9 -389.6 -477.8 248 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in178.jsonl
+shot <PROJECT>/Saved/Headlands/in178.png
+dink.CalCam off
+dink.Goto 179 288 104
+dink.CalAnchor
+dink.CalCam 637.5 1535.3 2040.4 -117.8 -479.2 261 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in179.jsonl
+shot <PROJECT>/Saved/Headlands/in179.png
+dink.CalCam off
+dink.Goto 180 286 104
+dink.CalAnchor
+dink.CalCam 1086.9 1430.4 1941.1 359.8 -509.0 230 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in180.jsonl
+shot <PROJECT>/Saved/Headlands/in180.png
+dink.CalCam off
+dink.Goto 188 316 122
+dink.CalAnchor
+dink.CalCam 831.8 815.7 1582.7 188.0 -901.5 77 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in188.jsonl
+shot <PROJECT>/Saved/Headlands/in188.png
+dink.CalCam off
+dink.Goto 286 287 160
+dink.CalAnchor
+dink.CalCam 702.4 1616.5 2114.1 -46.8 -381.8 349 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in286.jsonl
+shot <PROJECT>/Saved/Headlands/in286.png
+dink.CalCam off
+dink.Goto 287 261 163
+dink.CalAnchor
+dink.CalCam 404.0 1619.5 2110.6 -332.7 -345.6 376 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in287.jsonl
+shot <PROJECT>/Saved/Headlands/in287.png
+dink.CalCam off
+dink.Goto 288 263 163
+dink.CalAnchor
+dink.CalCam 396.4 1590.2 2141.0 -327.5 -340.5 438 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in288.jsonl
+shot <PROJECT>/Saved/Headlands/in288.png
+dink.CalCam off
+dink.Goto 120 225 269
+dink.CalAnchor
+dink.CalCam -1264.6 2150.5 1787.9 -696.5 635.3 468 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in120.jsonl
+shot <PROJECT>/Saved/Headlands/in120.png
+dink.CalCam off
+dink.Goto 149 180 262
+dink.CalAnchor
+dink.CalCam -1769.1 2089.3 1797.7 -1201.0 574.1 478 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in149.jsonl
+shot <PROJECT>/Saved/Headlands/in149.png
+dink.CalCam off
+dink.Goto 150 338 270
+dink.CalAnchor
+dink.CalCam 934.5 2152.9 1854.4 366.5 637.7 535 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in150.jsonl
+shot <PROJECT>/Saved/Headlands/in150.png
+dink.CalCam off
+dink.Goto 151 313 268
+dink.CalAnchor
+dink.CalCam 682.5 2145.1 1815.9 114.5 629.9 496 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in151.jsonl
+shot <PROJECT>/Saved/Headlands/in151.png
+dink.CalCam off
+dink.Goto 153 431 187
+dink.CalAnchor
+dink.CalCam 1833.4 1369.5 1829.9 1237.4 -220.1 442 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/in153.jsonl
+shot <PROJECT>/Saved/Headlands/in153.png
+dink.CalCam off
+dink.Goto 253 300 183
+dink.View 142 -13
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/walk253.jsonl
+shot <PROJECT>/Saved/Headlands/walk253.png
+dink.Goto 253 268 301
+dink.View -90 -14
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/warp154.jsonl
+shot <PROJECT>/Saved/Headlands/warp154.png
+dink.Goto 188 316 122
+dink.View -150 -14
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/walk188.jsonl
+shot <PROJECT>/Saved/Headlands/walk188.png
+dink.Goto 153 431 187
+dink.View -74 -14
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/walk153.jsonl
+shot <PROJECT>/Saved/Headlands/walk153.png
+dink.Goto 178 262 104
+dink.View -105 -14
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/walk178.jsonl
+shot <PROJECT>/Saved/Headlands/walk178.png
+dink.Goto 287 261 163
+dink.View -90 -14
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Headlands/walk287.jsonl
+shot <PROJECT>/Saved/Headlands/walk287.png
+dink.Goto 299 300 200
+dink.CalAnchor
+dink.CalCam -5200 1550 2130 -6885 -780 40 75
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Headlands/bay298.jsonl SM_Headland_298
+shot <PROJECT>/Saved/Headlands/bay298.png
+dink.CalCam off
+dink.Goto 117 300 200
+dink.CalAnchor
+dink.CalCam -2380 2240 1840 120 20 60 82
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Headlands/bay117.jsonl SM_Headland_117
+shot <PROJECT>/Saved/Headlands/bay117.png
+dink.CalCam off
+quit

@@ -10,7 +10,7 @@ Layer catalogue: SourceAssets/Art/PhotorealPass/Environment/terrain_layers.json.
 (DinkGreyboxAssets.cpp) instances M_Env_Terrain per screen; run this before Scripts/import_greybox.sh.
 """
 import json
-import os
+import sys
 from pathlib import Path
 import unreal
 
@@ -19,8 +19,6 @@ ENV = ROOT / 'SourceAssets/Art/PhotorealPass/Environment'
 TERRAIN = ROOT / 'SourceAssets/Art/PhotorealPass/Terrain'
 SHARED = ROOT / 'SourceAssets/Art/SharedMaterials/Textures/1024'
 MATS = '/Game/Dink/Materials/Environment'
-TEX = '/Game/Dink/Textures/Environment'
-ONLY_MATERIALS = os.environ.get('DINK_ENV_MATERIALS_ONLY') == '1'
 LIB = unreal.EditorAssetLibrary
 EDIT = unreal.MaterialEditingLibrary
 TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
@@ -34,46 +32,8 @@ terrain_manifest = json.loads((TERRAIN / 'manifest.json').read_text()) if (TERRA
 TERRAIN_SETS = {s['name']: s for s in terrain_manifest['sets']}
 
 
-def save(asset):
-    if not LIB.save_loaded_asset(asset, only_if_is_dirty=False):
-        raise RuntimeError('Cannot save ' + asset.get_path_name())
-
-
-def import_texture(path, name, kind):
-    """kind: BC, N, ORM, H, Macro, Mask."""
-    path = Path(path)
-    stamp = f'{path.stat().st_size}:{int(path.stat().st_mtime)}'
-    existing = LIB.load_asset(TEX + '/' + name) if LIB.does_asset_exist(TEX + '/' + name) else None
-    if existing is not None and (ONLY_MATERIALS or LIB.get_metadata_tag(existing, 'DinkEnvSource') == stamp):
-        return existing
-    task = unreal.AssetImportTask()
-    task.filename = str(path.resolve())
-    task.destination_path = TEX
-    task.destination_name = name
-    task.automated = True
-    task.replace_existing = True
-    task.save = False
-    TOOLS.import_asset_tasks([task])
-    tex = LIB.load_asset(TEX + '/' + name)
-    if tex is None:
-        raise RuntimeError('Import failed: ' + str(path))
-    tex.set_editor_property('srgb', kind == 'BC')
-    tex.set_editor_property('lod_group', unreal.TextureGroup.TEXTUREGROUP_WORLD)
-    if kind == 'N':
-        tex.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_NORMALMAP)
-        tex.set_editor_property('flip_green_channel', True)  # sources are OpenGL (green up)
-    elif kind == 'ORM':
-        tex.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_MASKS)
-    elif kind == 'H':
-        tex.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_GRAYSCALE)
-    elif kind in ('Macro', 'Mask', 'E'):
-        tex.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_MASKS)
-    if kind == 'Mask':
-        tex.set_editor_property('address_x', unreal.TextureAddress.TA_CLAMP)
-        tex.set_editor_property('address_y', unreal.TextureAddress.TA_CLAMP)
-    LIB.set_metadata_tag(tex, 'DinkEnvSource', stamp)
-    save(tex)
-    return tex
+sys.path.insert(0,str(ROOT/'Scripts'))
+from import_terrain_layer import import_texture, save  # noqa: E402
 
 
 def layer_sources(name, row):
@@ -178,6 +138,8 @@ if 'MeadowTurf' not in layers:
 # ---------------------------------------------------------------------------------------------- terrain
 BLACK = support['Black']
 mat = new_material('M_Env_Terrain')
+# Terrain instances also dress the forest bank in the fitted glade kit.
+EDIT.set_base_material_usage(mat, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
 default = layers['MeadowTurf']
 wp = expr(mat, unreal.MaterialExpressionWorldPosition, -2600, 0)
 xy = expr(mat, unreal.MaterialExpressionComponentMask, -2450, 0, r=True, g=True, b=False, a=False)
@@ -195,10 +157,15 @@ macro_scale = scalar_param(mat, 'MacroTileScale', 0.118, -2600, 200)
 # Meso breakup: a slow world-space warp of the near UVs so tile rows never line up over a field.
 warp_uv = expr(mat, unreal.MaterialExpressionMultiply, -2450, 320, const_b=1.0 / 2300.0)
 link(xy, '', warp_uv, 'A')
+# Keep the displacement smooth even with the camera right above the turf.
+# At full resolution each 4.5 cm texel can amplify compression steps into
+# long streaks. Mip 3 gives a 36 cm grid. Only the noise lookup is filtered,
+# so blades, gravel and earth retain their original material resolution.
 warp_tex = expr(mat, unreal.MaterialExpressionTextureSample, -2300, 320, texture=support['MacroDefault'],
-                sampler_type=ST.SAMPLERTYPE_MASKS, sampler_source=WRAP)
+                sampler_type=ST.SAMPLERTYPE_MASKS, sampler_source=WRAP,
+                mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_LEVEL, const_mip_value=3)
 link(warp_uv, '', warp_tex, 'UVs')
-warp_amount = scalar_param(mat, 'UVWarpCm', 55, -2300, 520)
+warp_amount = scalar_param(mat, 'UVWarpCm', 24, -2300, 520)
 warp = custom(mat, -2100, 320, 'return XY + (Noise.rg - 0.5) * 2.0 * Amount;', F2, ['XY', 'Noise', 'Amount'], 'Warped world XY')
 link(xy, '', warp, 'XY'); link(warp_tex, 'RGB', warp, 'Noise'); link(warp_amount, '', warp, 'Amount')
 

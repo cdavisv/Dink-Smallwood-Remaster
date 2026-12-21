@@ -106,6 +106,15 @@ def read_standard(path):
     shared = read_json(os.path.join(ART, "SharedMaterials", "manifest.json"))
     if isinstance(shared, dict) and isinstance(shared.get("materials"), dict):
         library |= {"MI_Shared_" + n for n in shared["materials"]}
+    # The standard lists the terrain instances as MI_Env_Terrain_<Layer>.
+    # Expand only declared layers whose material is actually installed.
+    if "MI_Env_Terrain_<Layer>" in library:
+        terrain = read_json(os.path.join(ART, "PhotorealPass", "Environment", "terrain_layers.json"))
+        if isinstance(terrain, dict) and isinstance(terrain.get("layers"), dict):
+            for layer in terrain["layers"]:
+                name = "MI_Env_Terrain_" + layer
+                if os.path.isfile(os.path.join(PROJECT, "Content", "Dink", "Materials", "Environment", name + ".uasset")):
+                    library.add(name)
     return library, budgets, caps
 
 
@@ -193,7 +202,7 @@ def harvest(record, name, lod, asset, json_dir):
     if isinstance(mats, list) and mats and all(isinstance(m, str) for m in mats):
         asset.materials.setdefault(1, set()).update(mats)
     tri = None
-    for key in ("tris", "tris_lod0", "triangles_per_lod", "tris_per_lod", "candidate_triangles"):
+    for key in ("tris", "tris_lod0", "lod0_triangles", "triangles_per_lod", "tris_per_lod", "candidate_triangles"):
         if key in record:
             t = lod0_of(record[key])
             if t is not None:
@@ -323,7 +332,12 @@ def load_deliveries():
                 if isinstance(row, dict) and isinstance(row.get("mesh"), str):
                     family_rows.append(row)
                     # the main mesh and its optional per-origin variants are all delivered family meshes
-                    for path in [row["mesh"]] + [v for v in (row.get("variants") or []) if isinstance(v, str)]:
+                    alternatives = list(row.get("variants") or [])
+                    for field in ("actor_meshes", "instance_meshes"):
+                        models = row.get(field)
+                        if isinstance(models, dict):
+                            alternatives.extend(models.values())
+                    for path in [row["mesh"]] + [v for v in alternatives if isinstance(v, str)]:
                         pkg = path.split(".")[0]
                         family_meshes[pkg].append(str(row.get("family")))
                         delivered[pkg].add("families.json")

@@ -1,10 +1,12 @@
-// dink.SceneAudit <file>: review only (Scripts/PhotorealQA/visual_sweep.py). Appends one JSON line that describes
+// dink.SceneAudit <file> [extra mesh name]: review only (Scripts/PhotorealQA/visual_sweep.py). Appends one JSON line that describes
 // every visible primitive whose bounds centre lies on the player's current screen: actor class, origin ID, mesh,
 // materials and their base materials, bounds, what a downward trace under the centre hits first, and per static mesh
 // the LOD0 vertex/triangle counts and the share of hard-shaded vertices (positions whose normals differ by more than
 // 20 degrees, the faceting measure). Instanced components report each instance's bounds and support. The lights of
-// the screen are listed too. Nothing here changes the world; gameplay never calls it.
+// the screen are listed too. A named mesh is included even when its bounds centre is offshore.
+// Nothing here changes the world; gameplay never calls it.
 #include "DinkCoreModule.h"
+#include "DinkLandforms.h"
 #include "DinkOriginComponent.h"
 #include "DinkInstanceOriginsComponent.h"
 #include "EngineUtils.h"
@@ -30,6 +32,9 @@
 
 namespace
 {
+	TAutoConsoleVariable<int32> CVarDinkAuditInstances(TEXT("dink.SceneAuditInstances"), 300,
+		TEXT("Maximum batch size to inspect per instance. Use 2048 for dense grass on uneven ground."));
+
 	struct FDinkMeshStats { int32 Vertices = 0, Triangles = 0; float Hard = -1.f, Facet = -1.f; bool bNanite = false; };
 	TMap<TWeakObjectPtr<UStaticMesh>, FDinkMeshStats> GDinkAuditMeshCache;
 
@@ -49,7 +54,12 @@ namespace
 			S.Triangles = LOD.GetNumTriangles();
 			const FPositionVertexBuffer& Pos = LOD.VertexBuffers.PositionVertexBuffer;
 			const FStaticMeshVertexBuffer& Tan = LOD.VertexBuffers.StaticMeshVertexBuffer;
-			if (S.Vertices > 0 && S.Vertices < 2000000 && Pos.GetVertexData() && Tan.GetTangentData())
+			// Cooked LODs may discard the CPU buffers after upload. Even asking for
+			// tangent data can touch released storage. Keep counts, materials and
+			// bounds in packaged captures, with -1 for the two editor measurements.
+			if (!FPlatformProperties::RequiresCookedData() && S.Vertices > 0 && S.Vertices < 2000000
+				&& Pos.GetNumVertices() == uint32(S.Vertices) && Tan.GetNumVertices() == uint32(S.Vertices)
+				&& Pos.GetVertexData() && Tan.GetTangentData())
 			{
 				// quantise positions to 0.05 cm. A position is hard when two of its vertices' normals differ by more than
 				// 20 degrees, and a facet when they differ by 8 to 55 degrees: the soft creases that show as polygons
@@ -142,19 +152,29 @@ namespace
 }
 
 static FAutoConsoleCommandWithWorldAndArgs GDinkSceneAuditCommand(
-	TEXT("dink.SceneAudit"), TEXT("dink.SceneAudit <file>: review only; appends a JSON line with every visible primitive and light of the player's screen (meshes, materials, bounds, support under each, faceting)."),
+	TEXT("dink.SceneAudit"), TEXT("dink.SceneAudit <file> [extra mesh name]: review only; appends a JSON line with every visible primitive and light of the player's screen (meshes, materials, bounds, support under each, faceting)."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
 		APawn* Pawn = PC ? PC->GetPawn() : nullptr;
 		UDinkGreyboxSubsystem* Grey = World ? World->GetSubsystem<UDinkGreyboxSubsystem>() : nullptr;
 		const ADinkScreenVolume* Screen = (Pawn && Grey) ? Grey->FindScreenAt(Pawn->GetActorLocation()) : nullptr;
-		if (!Screen || Args.Num() != 1)
+		if (!Screen || Args.IsEmpty() || Args.Num() > 2)
 		{
-			UE_LOG(LogDink, Display, TEXT("DINK AUDIT: usage dink.SceneAudit <file> (needs the player on a screen)"));
+			UE_LOG(LogDink, Display, TEXT("DINK AUDIT: usage dink.SceneAudit <file> [extra mesh name] (needs the player on a screen)"));
 			return;
 		}
 		FString Line = FString::Printf(TEXT("{\"screen\":%d,\"player\":%s,\"prims\":["), Screen->ScreenNumber, *Vec(Pawn->GetActorLocation()));
+		const FName ExtraMesh = Args.Num() == 2 ? FName(*Args[1]) : NAME_None;
+		// The terrain is render-only. Record its height at each centre
+		// separately so the raw collision trace stays available for review.
+		const bool bTerrain = !Screen->bIndoor && DinkLandforms::IsActive(World);
+		auto Surface = [World, bTerrain](const FVector& At) -> FString
+		{
+			if (!bTerrain) return FString();
+			const float Z = DinkLandforms::HeightCm(World, FVector2D(At), false);
+			return FString::Printf(TEXT(",\"surface_cm\":%.1f"), Z);
+		};
 		int32 Prims = 0, Defaults = 0;
 		FString Lights;
 		int32 LightCount = 0;
@@ -179,11 +199,17 @@ static FAutoConsoleCommandWithWorldAndArgs GDinkSceneAuditCommand(
 					continue;
 				}
 				UPrimitiveComponent* C = Cast<UPrimitiveComponent>(AC);
-				if (!C || !C->IsRegistered() || !C->IsVisible() || C->bHiddenInGame) continue;
+				if (!C || !C->IsRegistered() || !C->IsVisible() || C->bHiddenInGame || !C->bRenderInMainPass) continue;
 				const bool bStatic = C->IsA<UStaticMeshComponent>(), bSkel = C->IsA<USkeletalMeshComponent>();
 				if (!bStatic && !bSkel) continue;
 				const FBoxSphereBounds B = C->Bounds;
-				if (!Screen->ContainsWorldLocation(B.Origin)) continue;
+				if (!Screen->ContainsWorldLocation(B.Origin))
+				{
+					if (ExtraMesh.IsNone()) continue;
+					const UStaticMeshComponent* ExtraComponent = Cast<UStaticMeshComponent>(C);
+					const UStaticMesh* Asset = ExtraComponent ? ExtraComponent->GetStaticMesh() : nullptr;
+					if (!Asset || Asset->GetFName() != ExtraMesh) continue;
+				}
 				if (B.BoxExtent.GetMax() > 40000.0) continue;   // sky, atmosphere and sheet-wide meshes
 				FString MeshPath;
 				FString Extra;
@@ -198,7 +224,7 @@ static FAutoConsoleCommandWithWorldAndArgs GDinkSceneAuditCommand(
 						{
 							const int32 N = ISM->GetInstanceCount();
 							Extra += FString::Printf(TEXT(",\"inst\":%d"), N);
-							if (N > 0 && N <= 300)
+							if (N > 0 && N <= CVarDinkAuditInstances.GetValueOnGameThread())
 							{
 								const FBox Local = Mesh->GetBoundingBox();
 								Extra += TEXT(",\"is\":[");
@@ -216,8 +242,8 @@ static FAutoConsoleCommandWithWorldAndArgs GDinkSceneAuditCommand(
 										}
 									}
 									const FVector Ctr = W.GetCenter();
-									Extra += FString::Printf(TEXT("%s{\"o\":\"%s\",\"min\":%s,\"max\":%s,\"g\":%s}"), I ? TEXT(",") : TEXT(""), *Id, *Vec(W.Min), *Vec(W.Max),
-										*Support(World, C, Ctr.X, Ctr.Y, W.Max.Z + 5.0, W.Min.Z));
+									Extra += FString::Printf(TEXT("%s{\"o\":\"%s\",\"min\":%s,\"max\":%s,\"g\":%s%s}"), I ? TEXT(",") : TEXT(""), *Id, *Vec(W.Min), *Vec(W.Max),
+										*Support(World, C, Ctr.X, Ctr.Y, W.Max.Z + 5.0, W.Min.Z), *Surface(Ctr));
 								}
 								Extra += TEXT("]");
 							}
@@ -228,6 +254,8 @@ static FAutoConsoleCommandWithWorldAndArgs GDinkSceneAuditCommand(
 				{
 					if (SK->GetSkeletalMeshAsset()) MeshPath = SK->GetSkeletalMeshAsset()->GetPathName();
 				}
+				if (!C->bReceivesDecals) Extra += TEXT(",\"decals\":false");
+				Extra += Surface(B.Origin);
 				bool bDefault = false;
 				const FString Mats = MaterialJson(C, bDefault);
 				Defaults += bDefault ? 1 : 0;

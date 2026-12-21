@@ -1,5 +1,6 @@
 #include "DinkCorpsePresenter.h"
 #include "DinkEnvironmentSubsystem.h"
+#include "DinkArtFamilySubsystem.h"
 #include "DinkCollision.h"
 #include "DinkCreatureClass.h"
 #include "DinkCreatureClassComponent.h"
@@ -37,7 +38,7 @@
 static TAutoConsoleVariable<int32> CVarCorpseExplosionCards(TEXT("dink.CorpseExplosionCards"), 0,
 	TEXT("1: the corpse presenter also lays its own card for a kill burst (164). 0 (default): the simulation's brain-7 burst sprite is drawn by the placed-effect layer (add_kill_sprite, dink.cpp:12385-12419)."));
 static TAutoConsoleVariable<int32> CVarDinkCorpseCards(TEXT("dink.CorpseCards"), 1,
-	TEXT("1 (default): a killed sprite that no creature class draws leaves its 1997 death picture on a card until the screen changes, or plays the explosion 164 (add_kill_sprite, dink.cpp:12359). 0: off."));
+	TEXT("1 (default): a killed sprite that no creature class draws leaves a bound body mesh or its 1997 death picture on a card until the screen changes, or plays the explosion 164 (add_kill_sprite, dink.cpp:12359). 0: off."));
 static TAutoConsoleVariable<int32> CVarDinkDeathFall(TEXT("dink.DeathFall"), 1,
 	TEXT("1 (default): when Dink dies (dinfo.c sp_seq(1, 436)) his body falls as a ragdoll in a blood pool and lies until a load or restart. 0: he stands, as before."));
 
@@ -217,6 +218,34 @@ void UDinkCorpsePresenter::EnsureHolder()
 	Root->RegisterComponent();
 }
 
+bool UDinkCorpsePresenter::LeaveFamilyBody(const UDinkDirector& Director, int32 Seq, int32 Screen, double X, double Y, int32 Size)
+{
+	// A scripted NPC can die without a placed actor. Use the authored death
+	// picture at the sprite hotspot, with the same lifetime as the old card.
+	UWorld* World = GetWorld();
+	const UDinkArtFamilySubsystem* Families = World ? World->GetSubsystem<UDinkArtFamilySubsystem>() : nullptr;
+	if (!Families || !Families->IsReady()) return false;
+	const FDinkFamilyBinding* Row = DinkArtFamily::Resolve(Families->GetBindings(), Seq, NAME_None, 1);
+	if (!Row || Row->Sequence != Seq || !Row->Mesh.StartsWith(TEXT("/Game/Dink/Photoreal/Corpses/SM_Corpse_"))) return false;
+	FVector At;
+	if (!Director.PixelToWorld(Screen, X, Y, At)) return false;
+	UStaticMesh* Body = LoadObject<UStaticMesh>(nullptr, *Row->Mesh, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (!Body) return false;
+	EnsureHolder();
+	if (!Holder) return false;
+	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Holder);
+	C->SetupAttachment(Holder->GetRootComponent());
+	C->SetStaticMesh(Body);
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	C->SetGenerateOverlapEvents(false);
+	C->SetCanEverAffectNavigation(false);
+	const float Scale = float(Row->Scale * (Size > 0 ? Size : 100) / 100.);
+	C->SetWorldTransform(DinkArtFamily::MeshTransform(Body->GetBoundingBox(), At, Row->YawOffset, Scale));
+	C->RegisterComponent();
+	Cards.Add(C);
+	return true;
+}
+
 UStaticMeshComponent* UDinkCorpsePresenter::LeaveCard(UTexture2D* Texture, FVector2D SizeCm, int32 Screen, double X, double Y, const AActor* Ignore,
 	UMaterialInstanceDynamic** OutMaterial)
 {
@@ -356,6 +385,12 @@ int32 UDinkCorpsePresenter::Present(float DeltaTime)
 		}
 		else if (Seq > 0)
 		{
+			if (LeaveFamilyBody(*Director, Seq, Screen, S.X, S.Y, Size))
+			{
+				++Made;
+				UE_LOG(LogTemp, Display, TEXT("DINK CORPSE MESH: sprite %d picture %d on screen %d"), Pair.Key, Seq, Screen);
+				continue;
+			}
 			const FPicture& P = Pictures.FindChecked(Seq);
 			const FVector2D Foot = CardFootPx(S.X, S.Y, P.Width, P.Height, P.OriginX, P.OriginY, Size);
 			if (LeaveCard(TextureFor(Seq), CardSizeCm(P.Width, P.Height, Size), Screen, Foot.X, Foot.Y, Actor))
@@ -402,7 +437,7 @@ int32 UDinkCorpsePresenter::Present(float DeltaTime)
 			const FVector Eye = PC->PlayerCameraManager->GetCameraLocation();
 			for (UStaticMeshComponent* C : Cards)
 			{
-				if (!C) continue;
+				if (!C || C->GetStaticMesh() != CardMesh) continue;
 				const FVector To = Eye - C->GetComponentLocation();
 				C->SetWorldRotation(FRotator(0.0, FMath::RadiansToDegrees(FMath::Atan2(To.Y, To.X)) - 90.0, 0.0));
 			}

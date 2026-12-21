@@ -3,7 +3,14 @@
 The landforms ground (`DinkLandforms.cpp`, `UDinkLandformsSubsystem::BuildScreen`) is one procedural mesh per screen with an
 opaque material, so nothing placed under it can be seen: the cracks, the pit and the cave mouths (25 placements) waited for a
 way to open it. The code coordinator chose a hole list: per-screen polygons in a data file remove the ground's triangles
-inside them. The list is **empty on master**, so nothing changes until the art side adds rows.
+inside them. The list now opens nine timber shafts for frame 10. The cuts sit on the 10 px grid shared by both detail levels.
+The rim and shaft are fitted by `Scripts/assemble_structures.py`. Screen 85 uses a shallow raised shaft over a flat
+floor. Screen 671 has boards over the opening because it has no warp. The unused vision on 307 has no permanent cut.
+Run `Scripts/PhotorealQA/shafts.txt` through the capture runner to check the approaches and the 144 to 112 round trip.
+
+The five dark pits of frame 9 use a stone lip with a view-dependent interior on the original placement.
+Those openings keep their terrain intact so a hidden pit leaves continuous ground. Check screens 132, 180, 209,
+243 and 277 with `rock_pits.txt` and `pit_walk.txt`. The four ground crack frames still need relief.
 
 ## The file
 

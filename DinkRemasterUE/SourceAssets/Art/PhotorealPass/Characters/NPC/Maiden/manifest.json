@@ -148,7 +148,7 @@
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (258.6 % of UV area, 3529 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (259.1 % of UV area, 3529 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
@@ -248,7 +248,7 @@
  ],
  "known_weaknesses": [
   "The body and the dress are the Mother's (without her stout build); the white sleeve bands, the pale neckline edge and the skirt stripes of the 1997 maiden are painted on the twins' dress maps (maiden_trim.py), not sewn; the 1997 skirt is fuller.",
-  "The long hair is cards skinned to the head, the neck and the back by surface transfer: it does not swing, and a deep bow or a raised arm passes through it.",
+  "The long hair cards follow the head, neck and upper spine with graduated weights. They have no independent swing and a deep bow or a raised arm can still cause clipping.",
   "The face is sculpted with the kit's face operations on the Mother's base head (cfg/head.json): a young woman of no particular likeness."
  ]
 }

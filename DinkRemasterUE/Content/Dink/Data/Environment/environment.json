@@ -110,12 +110,53 @@
   },
   "indoor": {
     "note": "Indoor set (presentation only): enclosing hidden shell, inward black backdrop, lights, fixed exposure. skip_screens keep their authored lighting (screens an art manifest dresses are skipped as well). Intensities are candelas at the project's scene scale (sun 10). Round 7: <look>.ceiling_lamp_light false = lamps, fires and the ambient point do not light the ceiling planes (they sit on lighting channel 1, lit by the even fill only: no hot disc over a lantern or torch); lamp_source_cm = source radius of the shadowed lamps and fires (soft shadow edges). Interior: warm lamps as the key (26 cd), a cooler, lower fill (0.2) so corners fall off.",
+    "open_air_rooms": [134],
     "skip_screens": [
       1
     ],
     "ceiling_cm": 340,
     "margin_cm": 120,
     "backdrop_height_cm": 2600,
+    "room_edges": {
+      "note": "Wall axes in map pixels. Rectangles are left, top, right, bottom. Portal is centre x, y, yaw in degrees, opening width in pixels. Keep 289 and 290 joined.",
+      "rooms": {
+        "2": {"room": [109, 89, 491, 389], "portal": [294.0, 389, 0, 60], "door": [262, 381, 326, 415]},
+        "3": {"room": [59, 88, 541, 389], "portal": [58, 174.5, 90, 57], "door": [31, 146.0, 68, 203.0]},
+        "4": {"room": [109, 89, 491, 389]},
+        "5": {"room": [109, 89, 491, 339], "portal": [302.0, 339, 0, 64], "door": [268, 331, 336, 365]},
+        "6": {"room": [109, 89, 491, 339], "portal": [450.0, 339, 0, 64], "door": [416, 331, 484, 365]},
+        "33": {"room": [109, 89, 491, 339], "portal": [302.0, 339, 0, 64], "door": [268, 331, 336, 365], "carved": true},
+        "34": {"room": [9, 39, 591, 389], "portal": [303.5, 389, 0, 61], "door": [271, 381, 336, 415], "carved": true},
+        "35": {"room": [109, 89, 491, 339], "portal": [302.0, 339, 0, 64], "door": [268, 331, 336, 365], "carved": true},
+        "36": {"room": [59, 39, 541, 339], "portal": [300.0, 339, 0, 64], "door": [266, 331, 334, 365], "wing": [470, 0, 552, 64]},
+        "37": {"room": [109, 89, 491, 389]},
+        "38": {"room": [109, 89, 491, 389], "portal": [240.5, 389, 0, 61], "door": [208, 381, 273, 415]},
+        "65": {"room": [109, 89, 491, 389], "portal": [298.0, 389, 0, 64], "door": [264, 381, 332, 415], "carved": true},
+        "66": {"room": [109, 89, 491, 389], "portal": [298.0, 389, 0, 64], "door": [264, 381, 332, 415]},
+        "67": {"room": [9, 89, 591, 339], "portal": [304.0, 339, 0, 60], "door": [272, 331, 336, 365], "carved": true},
+        "68": {"room": [0, 154, 600, 266], "wing": [173, 242, 422, 389], "portal": [298.0, 389, 0, 64], "door": [264, 381, 332, 415]},
+        "97": {"room": [59, 89, 541, 339], "portal": [298.5, 339, 0, 59], "door": [267, 331, 330, 365], "carved": true},
+        "129": {"room": [109, 89, 491, 339], "portal": [304.0, 339, 0, 60], "door": [272, 331, 336, 365]},
+        "130": {"room": [59, 89, 541, 339], "portal": [304.0, 339, 0, 60], "door": [272, 331, 336, 365], "carved": true},
+        "133": {"empty": true},
+        "161": {"room": [59, 89, 541, 339], "portal": [293.5, 339, 0, 67], "door": [258, 331, 329, 365]},
+        "162": {"room": [59, 89, 541, 339], "portal": [293.5, 339, 0, 67], "door": [258, 331, 329, 365]},
+        "163": {"room": [109, 89, 491, 339], "portal": [304.0, 339, 0, 60], "door": [272, 331, 336, 365], "carved": true},
+        "193": {"room": [109, 62, 491, 339], "portal": [109, 191, 90, 54], "door": [82, 164.0, 119, 218.0]},
+        "194": {"room": [109, 89, 491, 339], "portal": [293.5, 339, 0, 67], "door": [258, 331, 329, 365]},
+        "195": {"room": [109, 89, 491, 339], "portal": [302.0, 339, 0, 64], "door": [268, 331, 336, 365], "carved": true},
+        "196": {"room": [59, 89, 541, 339], "portal": [293.5, 339, 0, 67], "door": [258, 331, 329, 365]},
+        "197": {"empty": true},
+        "225": {"room": [109, 89, 491, 339], "portal": [302.0, 339, 0, 64], "door": [268, 331, 336, 365], "carved": true},
+        "226": {"room": [109, 89, 491, 339], "portal": [302.0, 339, 0, 64], "door": [268, 331, 336, 365], "carved": true},
+        "228": {"room": [59, 89, 541, 339], "portal": [293.5, 339, 0, 67], "door": [258, 331, 329, 365]},
+        "260": {"room": [13, 29, 590, 366], "portal": [113, 364, 0, 100], "door": [61, 356, 165, 389], "stone": true},
+        "261": {"room": [59, 89, 541, 339], "portal": [293.5, 339, 0, 67], "door": [258, 331, 329, 365]},
+        "289": {"room": [59, 89, 441, 339], "wing": [420, 89, 660, 216], "portal": [539, 133, -90, 80], "door": [527, 89, 570, 175], "carved": true},
+        "290": {"room": [59, 89, 541, 339], "wing": [-180, 89, 75, 216], "portal": [300.5, 339, 0, 53], "door": [272, 331, 329, 365], "carved": true},
+        "579": {"stone": true, "room": [-100, -100, 700, 500]}
+      }
+    },
     "black_material": "/Game/Dink/Photoreal/WallKits/M_Env_IndoorBlack.M_Env_IndoorBlack",
     "interior": {
       "exposure_ev": -1.5,
@@ -177,7 +218,33 @@
       "lamp_source_cm": 10,
       "ceiling_cm": 356,
       "ceiling_material": "/Game/Dink/Photoreal/WallKits/MI_Wall_DungeonMasonry.MI_Wall_DungeonMasonry",
-      "ceiling_wall_class": "dungeon_wall"
+      "ceiling_wall_class": "dungeon_wall",
+      "ceiling_screens": [69, 70, 98, 99, 100, 101, 102, 131, 132, 164, 165, 166, 198, 227, 229, 257, 258, 259],
+      "lava_roof_cm": 1430,
+      "lava_intensity": 2.4,
+      "lava_radius_cm": 1120,
+      "lava_colour": [1.0, 0.176, 0.028],
+      "lava_px": {
+        "85": [[58, 283], [176, 53], [368, 83], [540, 164], [245, 274], [418, 383], [555, 277]],
+        "86": [[80, 381], [54, 148], [222, 78], [411, 67], [544, 147], [547, 318], [303, 379]]
+      },
+      "lanterns_px": {
+        "69": [[202, 128], [457, 291]],
+        "98": [[249, 185], [478, 169]],
+        "99": [[127, 169], [414, 171], [274, 341]],
+        "100": [[193, 296], [373, 115], [494, 206], [450, 329]],
+        "101": [[165, 284], [407, 134]],
+        "131": [[201, 141], [349, 291]],
+        "132": [[188, 121], [356, 279]],
+        "164": [[146, 260], [363, 127]],
+        "165": [[165, 131], [400, 262]],
+        "166": [[356, 137], [135, 272]],
+        "198": [[195, 121], [414, 254]],
+        "227": [[165, 121], [463, 272]],
+        "257": [[177, 199], [475, 135]],
+        "258": [[127, 276], [406, 119]],
+        "259": [[204, 149], [453, 199]]
+      }
     },
     "fire": {
       "classes": [
@@ -254,7 +321,7 @@
     "ceiling_tile_cm": 250
   },
   "burnable": {
-    "note": "Scripted pines the fireball burns (die -> sp_seq 20, then sp_pseq 89, the secret stairs picture): the dry pine before, the burnt pine from the burn on. show_card false: the placement card stays hidden, because it keeps the green pine picture whatever the script sets (placement cards are not redrawn from script state); set it true once they are, and the fire card plays over the burnt pine and the stairs picture stands alone. Read-only on the script state.",
+    "note": "Read the live DinkC picture. A fireball starts sequence 20 for one second, then picture 89/10 reveals a timber shaft and a burnt stump. These secrets have no editor override and return to a dry pine on the next visit.",
     "class": "tree_pine_large",
     "scripts": [
       "s2-sec1",
@@ -264,6 +331,8 @@
     "burn_sequence": 20,
     "before_mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Pine_Dry_01.SM_Veg_Pine_Dry_01",
     "burnt_mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Pine_Burnt_01.SM_Veg_Pine_Burnt_01",
+    "fire_material": "/Game/Dink/Photoreal/FableF/MI_FX_Hearth.MI_FX_Hearth",
+    "entrance_mesh": "/Game/Dink/Photoreal/Structures/SM_SecretPassage_PR.SM_SecretPassage_PR",
     "show_card": false
   },
   "mesh_swap_only_tag": {
@@ -277,7 +346,8 @@
       "from": "/Game/Dink/Photoreal/Structures/SM_Cottage_Stonebrook_PR.SM_Cottage_Stonebrook_PR",
       "to": "/Game/Dink/Photoreal/Structures/SM_Cottage_Stonebrook_PR_Burning.SM_Cottage_Stonebrook_PR_Burning",
       "hide_classes": [
-        "burn_hole_decal"
+        "burn_hole_decal",
+        "burn_damage_decal"
       ]
     },
     {
@@ -330,13 +400,21 @@
     "cull_cm": 26000
   },
   "relief": {
-    "note": "Rock standing on cliff-face, rock-mass and cave-wall tiles (the 1997 tiles paint rock that stands up; the terrain layer under it is flat). The world export lists the points per screen in ground_classes.json `relief` (map x, map y, clear radius in px, tier, class): tier 1 = the 1997 hardness blocks the whole disc, tier 2 = the only walkable ground in the disc is an enclosed pocket no walking player can enter. Visual only, no collision. dink.Relief: 0 off, 1 tier 1 only (default), 2 both tiers. Each rock is scaled so its footprint stays inside the clear radius (fill x radius).",
+    "note": "Rock standing on cliff-face, rock-mass and cave-wall tiles. The world export lists the points per screen in ground_classes.json `relief` (map x, map y, clear radius in px, tier, class): tier 1 = the 1997 hardness blocks the whole disc, tier 2 = the only walkable ground in the disc is an enclosed pocket no walking player can enter. Class 1 uses the granite kit with camera-only hulls. No relief piece changes the walk mask. dink.Relief: 0 off, 1 tier 1 only (default), 2 both tiers. Each rock is scaled so its footprint stays inside the clear radius (fill x radius).",
     "meshes": [
       "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_A_PR.SM_Boulder_Field_A_PR",
       "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR.SM_Boulder_Field_B_PR",
       "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_C_PR.SM_Boulder_Field_C_PR",
       "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_Large_PR.SM_Boulder_Large_PR",
       "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_Grey_Tall_PR.SM_Boulder_Grey_Tall_PR"
+    ],
+    "granite_meshes": [
+      "/Game/Dink/Photoreal/Structures/SM_Outcrop_Tor_PR.SM_Outcrop_Tor_PR",
+      "/Game/Dink/Photoreal/Structures/SM_Outcrop_Spur_PR.SM_Outcrop_Spur_PR",
+      "/Game/Dink/Photoreal/Structures/SM_Outcrop_Heel_PR.SM_Outcrop_Heel_PR",
+      "/Game/Dink/Photoreal/Structures/SM_Outcrop_Shelf_PR.SM_Outcrop_Shelf_PR",
+      "/Game/Dink/Photoreal/Structures/SM_Outcrop_Crown_PR.SM_Outcrop_Crown_PR",
+      "/Game/Dink/Photoreal/Structures/SM_Outcrop_Rubble_PR.SM_Outcrop_Rubble_PR"
     ],
     "fill": 0.95,
     "sink": 0.12,

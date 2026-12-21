@@ -1,0 +1,44 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.ScreenScripts 0
+t.MaxFPS 45
+dink.Wind 0
+dink.Goto 70 300 321
+dink.View -90 -10
+wait 4
+shot <PROJECT>/Saved/Guardroom/king.png
+dink.View 180 -10
+wait 2
+shot <PROJECT>/Saved/Guardroom/aisle.png
+dink.Goto 102 300 118
+dink.View 90 -8
+wait 4
+dink.Player
+shot <PROJECT>/Saved/Guardroom/guardroom.png
+dink.SceneAudit <PROJECT>/Saved/Guardroom/guardroom.jsonl
+dink.Goto 102 307 320
+dink.View 90 -6
+wait 2
+shot <PROJECT>/Saved/Guardroom/threshold.png
+dink.View -90 -8
+wait 2
+shot <PROJECT>/Saved/Guardroom/guardline.png
+dink.View 90 0
+dink.CalAnchor
+dink.CalCam 350 -674 249 0 394 92 70
+wait 2
+shot <PROJECT>/Saved/Guardroom/stone.png
+dink.CalCam off
+dink.ScreenScripts 1
+dink.WalkTo 307 397 5
+wait 5.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Guardroom/guardroom.jsonl
+shot <PROJECT>/Saved/Guardroom/gate.png
+wait 1
+quit

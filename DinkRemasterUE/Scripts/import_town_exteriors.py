@@ -6,7 +6,9 @@ Imports the photoreal town-house kit (SourceAssets/Art/PhotorealPass/TownExterio
 'Grime' vertex colours, lead / iron / glass by vertex alpha, soot by vertex alpha) and one static mesh per module
 with its three LODs. Collision hulls (UCX) are dropped: family art is visual only. Re-runnable; a module is
 re-imported when its FBX changes. Refuses to run while the manifest has no `integration` block or an FBX is newer
-than the manifest (an export in progress). Report: Saved/PhotorealPass/import_town.json.
+than the manifest (an export in progress). DINK_KIT_MESH_ONLY=1 reuses the installed materials and skips decals and flipbooks.
+DINK_KIT_TEXTURE_SET names one installed baked BC/N/ORM set for a texture-only refresh.
+Report: Saved/PhotorealPass/import_town.json.
 """
 import json
 import os
@@ -393,14 +395,7 @@ return col * light;
 """
 
 
-def stairwell_material(name, row):
-    """A stair opening in a floor that cannot be cut (materials row "procedural": "stairwell"; FableF/tools/build_stair_pit.py):
-    the quad that closes the opening shows the flight going down under it: a stepped box marched along the view ray,
-    treads lighter at their nosing, risers and the well's walls darker, everything sinking into the dark.
-    UNLIT and held against the camera's exposure (EyeAdaptationInverse): as a lit surface the quad took the railing's
-    shadow and the room's light and read as a dark floor (23 Nov); as plain emissive the dim room's exposure lifted it
-    into a pale lid, and more glow made it worse (26 Nov). Scalar Glow (row "glow", default 1) scales the whole picture
-    (`dink.MatParam Stair_Pit Glow 1.5` to try it in the game)."""
+def empty_opening_material(name):
     path = FOLDER + '/' + name
     mat = LIB.load_asset(path) if LIB.does_asset_exist(path) else None
     if mat is None:
@@ -409,22 +404,14 @@ def stairwell_material(name, row):
         if EDIT.get_num_material_expressions(mat) == 0:
             break
         EDIT.delete_all_material_expressions(mat)
-    size = row.get('size_m', [2.9, 1.2])
-    wood = row.get('wood', [0.165, 0.092, 0.04])
-    pit = custom(mat, -500, 0, STAIRWELL_CODE, F3, ['UV', 'V', 'WP', 'N', 'Size', 'Going', 'Wood'], 'Stair flight under the floor')
-    link(expr(mat, unreal.MaterialExpressionTextureCoordinate, -900, -200), '', pit, 'UV')
-    link(expr(mat, unreal.MaterialExpressionCameraVectorWS, -900, -100), '', pit, 'V')
-    link(expr(mat, unreal.MaterialExpressionWorldPosition, -900, 0, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE), '', pit, 'WP')
-    link(expr(mat, unreal.MaterialExpressionVertexNormalWS, -900, 100), '', pit, 'N')
-    dims = expr(mat, unreal.MaterialExpressionVectorParameter, -900, 200, parameter_name='Size',
-                default_value=unreal.LinearColor(float(size[0]), float(size[1]), float(row.get('rise_m', 0.1944)), float(row.get('going_m', 0.235))))
-    link(dims, '', pit, 'Size')
-    link(dims, 'A', pit, 'Going')
-    link(expr(mat, unreal.MaterialExpressionVectorParameter, -900, 400, parameter_name='Wood', default_value=unreal.LinearColor(float(wood[0]), float(wood[1]), float(wood[2]), 1.0)), '', pit, 'Wood')
+    return mat
+
+
+def finish_opening_material(mat, pit, glow):
     mat.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
     lit = expr(mat, unreal.MaterialExpressionMultiply, -300, 0)
     link(pit, '', lit, 'A')
-    link(expr(mat, unreal.MaterialExpressionScalarParameter, -500, 260, parameter_name='Glow', default_value=float(row.get('glow', 1.0))), '', lit, 'B')
+    link(expr(mat, unreal.MaterialExpressionScalarParameter, -500, 260, parameter_name='Glow', default_value=float(glow)), '', lit, 'B')
     held = expr(mat, unreal.MaterialExpressionEyeAdaptationInverse, -150, 0)
     for pin_name in ('LightValue', 'LightValueInput', ''):
         if EDIT.connect_material_expressions(lit, '', held, pin_name):
@@ -437,6 +424,177 @@ def stairwell_material(name, row):
     EDIT.recompile_material(mat)
     save(mat)
     return mat
+
+
+SINKHOLE_CODE = """
+// Carry the camera ray into the two axes of the inset disc. Their signs
+// come from the UVs, so a mirrored face or a turned placement still works.
+float2 ax = ddx(UV), ay = ddy(UV);
+float3 px = ddx(WP), py = ddy(WP);
+float orientation = ax.x * ay.y < ay.x * ax.y ? -1.0 : 1.0;
+float3 T = (px * ay.y - py * ax.y) * orientation;
+float3 B = (py * ax.x - px * ay.x) * orientation;
+float3 D = -normalize(V);
+float2 dir = float2(dot(D, T) * rsqrt(max(dot(T, T), 1e-12)),
+                    dot(D, B) * rsqrt(max(dot(B, B), 1e-12)));
+float2 p = UV * 2.0 - 1.0;
+// The far root of the ray against a cylinder in units of mouth radius.
+// Looking straight down sees no wall. Fade before the texture can alias.
+float a = max(dot(dir, dir), 1e-6);
+float b = dot(p, dir);
+float t = (sqrt(max(0.0, b*b + a * (1.0 - dot(p,p)))) - b) / a;
+float depth = t * max(abs(dot(D, normalize(cross(T, B)))), 0.06);
+float2 hit = p + t * dir;
+float3 q = float3(hit, depth);
+float grain = 0.0;
+float weight = 0.5;
+[unroll] for (int i = 0; i < 4; ++i)
+{
+    float3 v = q * 6.2;
+    float3 h = frac(v);
+    h = h*h*(3.0-2.0*h);
+    float3 f = floor(v);
+    float4 a0 = dot(f, float3(1,31,113)) + float4(0,1,31,32);
+    float4 r = lerp(frac(sin(a0) * 17836.7), frac(sin(a0 + 113.0) * 17836.7), h.z);
+    float2 s = lerp(r.xy, r.zw, h.y);
+    grain += weight * lerp(s.x, s.y, h.x);
+    q *= 2.21;
+    weight *= 0.53;
+}
+float bed = frac(depth * 3.6 + hit.x * 0.39 + grain * 0.91);
+float ridges = smoothstep(0.0,0.14,bed) * (1.0 - smoothstep(0.8,1.0,bed));
+float shade = exp2(-4.7 * depth) * (0.12 + grain * grain * 2.8) * (0.38 + 0.62 * ridges);
+return float3(0.049,0.035,0.024) * shade;
+"""
+
+
+FISSURE_CODE = """
+// UV.y crosses the gap between two irregular edges. Recover the rate at
+// which the ray crosses the gap in world units from the screen gradients.
+float3 X = ddx(WP), Y = ddy(WP);
+float3 N = normalize(cross(X, Y));
+float3 d = (ddx(UV.y)*cross(Y, N) + ddy(UV.y)*cross(N, X)) / max(length(cross(X,Y)), 1e-6);
+float3 R = -normalize(V);
+float rate = dot(R, d);
+float travel = (rate < 0 ? UV.y : 1.0-UV.y) / max(abs(rate), 0.00001);
+float depth = travel * max(abs(dot(R,N)), .08);
+float along = UV.x + min(travel, 175.) * dot(R, normalize(cross(N,d))) * .0016;
+float2 p = float2(along * 27, min(depth, 132.) * .11);
+float grain = 0;
+[unroll] for (int i = 0; i < 3; ++i)
+{
+    float2 h = smoothstep(0.,1.,frac(p));
+    float4 r = frac(sin(dot(floor(p),float2(7,53))+float4(0,7,53,60)) * 23957.7);
+    grain += lerp(lerp(r.x,r.y,h.x),lerp(r.z,r.w,h.x),h.y)*.3333;
+    p *= 2.2;
+}
+float ledge = smoothstep(.11,.9,frac(grain*1.3+depth*.063));
+float light = exp2(-.074*depth)*(.4 + .6*ledge) * grain * grain;
+return float3(.0021,.0016,.00135) + float3(.14,.106,.089)*light;
+"""
+
+
+def lava_material(name, row):
+    """A stationary cooling skin over slow-moving seams in the raised lava bed."""
+    mat = empty_opening_material(name)
+    uv = expr(mat, unreal.MaterialExpressionTextureCoordinate, -2150, -230)
+    clock = expr(mat, unreal.MaterialExpressionTime, -2150, 150)
+    tint = expr(mat, unreal.MaterialExpressionVertexColor, -1140, 550)
+    textures = {k: LIB.load_asset(v) for k, v in row['files'].items()}
+    if not all(textures.values()):
+        raise RuntimeError('The shared LavaCrust texture set must be installed first.')
+
+    def sample(k, pos, x, y, sampler=ST.SAMPLERTYPE_MASKS):
+        t = expr(mat, unreal.MaterialExpressionTextureSample, x, y, texture=textures[k], sampler_type=sampler)
+        link(pos, '', t, 'UVs')
+        return t
+
+    def coords(code, y):
+        t = custom(mat, -1920, y, code, unreal.CustomMaterialOutputType.CMOT_FLOAT2,
+                   ['P', 'Seconds'], 'Flow coordinates')
+        link(uv, '', t, 'P')
+        link(clock, '', t, 'Seconds')
+        return t
+
+    macro = sample('Macro', coords('return P*.248;', -320), -1700, -320)
+    flow = sample('Macro', coords('return float2(.83*P.x+.36*P.y,.48*P.y-.21*P.x)+Seconds*float2(.013,-.008);', 180), -1670, 180)
+    warp = custom(mat, -1390, -250, 'return P+(.17*Rock.rg-.085);',
+                  unreal.CustomMaterialOutputType.CMOT_FLOAT2, ['P', 'Rock'], 'Break up the repeating fissures')
+    link(macro, 'RGB', warp, 'Rock')
+    link(uv, '', warp, 'P')
+    base = sample('BC', warp, -1070, -800, ST.SAMPLERTYPE_COLOR)
+    surface = sample('N', warp, -1070, -570, ST.SAMPLERTYPE_NORMAL)
+    orm = sample('ORM', warp, -1070, -310)
+    fissure = sample('E', warp, -1070, -20)
+    heat = custom(mat, -730, 40, """
+// Crests cool first. Exposed liquid collects in the troughs, eroding
+// the edges of the dark plates. Only the inner currents move.
+float cooled = 1.-smoothstep(.11,.86, Bed.r);
+float f = .50*Bed.r+.22*Rock.r+.31*Current.g+.21*Current.b+.19*(1.-AO);
+float molten = smoothstep(.66,.98,f);
+float split = pow(saturate(Clink),.47)*(.62+.35*Rock.b);
+float seam = (1.-smoothstep(.0,.127,abs(f-.76)))*.22;
+return saturate(max(molten+seam,split)*(1.-.81*cooled)*smoothstep(.53,.99,Bed.g));
+""", F1, ['Bed','Rock','Current','Clink','AO'], 'Molten pockets beneath clinker')
+    for node, channel, pin in ((tint,'','Bed'),(macro,'RGB','Rock'),(flow,'RGB','Current'),(fissure,'R','Clink'),(orm,'R','AO')):
+        link(node, channel, heat, pin)
+    emission = custom(mat, -360, 110, """
+float3 glow = lerp(float3(.94,.016,.002),float3(1.,.109,.005),smoothstep(.26,.83,Heat));
+glow += float3(.0,.153,.023)*smoothstep(.86,1.,Heat);
+return glow*(.00045+Heat*Heat*(.056+.19*Heat))*(.61+.78*Vein.r);
+""", F3, ['Heat','Vein'], 'Red seams and orange cores')
+    link(heat, '', emission, 'Heat')
+    link(flow, 'RGB', emission, 'Vein')
+    albedo = custom(mat, -450, -720, 'return BC*(1.4-.88*Heat);', F3, ['BC','Heat'], 'Cooled basalt')
+    link(base, 'RGB', albedo, 'BC')
+    link(heat, '', albedo, 'Heat')
+    rough = custom(mat, -430, -290, 'return lerp(max(.56,R),.32,Heat);', F1, ['R','Heat'], 'Molten surface')
+    link(orm, 'G', rough, 'R')
+    link(heat, '', rough, 'Heat')
+    for node, channel, prop in ((emission,'',MP.MP_EMISSIVE_COLOR),(albedo,'',MP.MP_BASE_COLOR),
+                                (surface,'RGB',MP.MP_NORMAL),(orm,'R',MP.MP_AMBIENT_OCCLUSION),
+                                (rough,'',MP.MP_ROUGHNESS)):
+        if not EDIT.connect_material_property(node, channel, prop):
+            raise RuntimeError(f'Cannot connect {prop} on {name}')
+    mat.set_editor_property('used_with_instanced_static_meshes', True)
+    EDIT.recompile_material(mat)
+    save(mat)
+    return mat
+
+
+def opening_material(name, kind):
+    """Continue the throat below the solid floor. Preserve the original collision."""
+    mat = empty_opening_material(name)
+    code = FISSURE_CODE if kind == 'fissure' else SINKHOLE_CODE
+    pit = custom(mat, -500, 0, code, F3, ['UV', 'V', 'WP'], 'Opening below the rim')
+    link(expr(mat, unreal.MaterialExpressionTextureCoordinate, -900, -200), '', pit, 'UV')
+    link(expr(mat, unreal.MaterialExpressionCameraVectorWS, -900, -100), '', pit, 'V')
+    link(expr(mat, unreal.MaterialExpressionWorldPosition, -900, 0, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE), '', pit, 'WP')
+    return finish_opening_material(mat, pit, 1.0)
+
+
+def stairwell_material(name, row):
+    """A stair opening in a floor that cannot be cut (materials row "procedural": "stairwell"; FableF/tools/build_stair_pit.py):
+    the quad that closes the opening shows the flight going down under it: a stepped box marched along the view ray,
+    treads lighter at their nosing, risers and the well's walls darker, everything sinking into the dark.
+    UNLIT and held against the camera's exposure (EyeAdaptationInverse): as a lit surface the quad took the railing's
+    shadow and the room's light and read as a dark floor (23 Nov); as plain emissive the dim room's exposure lifted it
+    into a pale lid, and more glow made it worse (26 Nov). Scalar Glow (row "glow", default 1) scales the whole picture
+    (`dink.MatParam Stair_Pit Glow 1.5` to try it in the game)."""
+    mat = empty_opening_material(name)
+    size = row.get('size_m', [2.9, 1.2])
+    wood = row.get('wood', [0.165, 0.092, 0.04])
+    pit = custom(mat, -500, 0, STAIRWELL_CODE, F3, ['UV', 'V', 'WP', 'N', 'Size', 'Going', 'Wood'], 'Stair flight under the floor')
+    link(expr(mat, unreal.MaterialExpressionTextureCoordinate, -900, -200), '', pit, 'UV')
+    link(expr(mat, unreal.MaterialExpressionCameraVectorWS, -900, -100), '', pit, 'V')
+    link(expr(mat, unreal.MaterialExpressionWorldPosition, -900, 0, world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE), '', pit, 'WP')
+    link(expr(mat, unreal.MaterialExpressionVertexNormalWS, -900, 100), '', pit, 'N')
+    dims = expr(mat, unreal.MaterialExpressionVectorParameter, -900, 200, parameter_name='Size',
+                default_value=unreal.LinearColor(float(size[0]), float(size[1]), float(row.get('rise_m', 0.1944)), float(row.get('going_m', 0.235))))
+    link(dims, '', pit, 'Size')
+    link(dims, 'A', pit, 'Going')
+    link(expr(mat, unreal.MaterialExpressionVectorParameter, -900, 400, parameter_name='Wood', default_value=unreal.LinearColor(float(wood[0]), float(wood[1]), float(wood[2]), 1.0)), '', pit, 'Wood')
+    return finish_opening_material(mat, pit, row.get('glow', 1.0))
 
 
 def instance(name, parent, textures, scalars, vectors):
@@ -476,6 +634,9 @@ def import_module(fbx, name):
                  'vertex_color_import_option': unreal.VertexColorImportOption.REPLACE,
                  'normal_import_method': unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS}.items():
         opts.set_editor_property(k, v)
+    if KIT.name == 'Corpses' and name.startswith(('SM_Corpse_', 'SM_Dink_Dead_')) and name != 'SM_Corpse_Knight_PR':
+        # The fitted bodies carry Blender's tangent space on every LOD.
+        opts.set_editor_property('normal_import_method', unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS)
     task = unreal.AssetImportTask()
     task.filename = str(Path(fbx).resolve())
     task.destination_path = temp
@@ -536,10 +697,95 @@ newer = [p.name for p in KIT.glob('**/*.fbx') if '_build' not in p.parts and p.s
 if newer:
     raise RuntimeError(f'{len(newer)} FBX files are newer than the manifest ({newer[0]} ...): export in progress, nothing imported')
 
+# Camera probes can enter the wall from either street. A single convex
+# hull is safe for a solid bay. Never span an opening with this hull.
+solid_bays = {'SM_Town_Wall_'+suffix for suffix in ('Plain','Window_L','Window_R','GableEnd')}
+town_kit = KIT.name=='TownExteriors' and FOLDER=='/Game/Dink/Photoreal/TownExteriors'
+wall_refit = os.environ.get('DINK_KIT_REFIT_WALLS')=='1'
+if wall_refit:
+    if not town_kit:
+        raise ValueError('DINK_KIT_REFIT_WALLS requires the TownExteriors kit')
+    manifest['modules'] = [m for m in manifest['modules'] if m['name'] in solid_bays]
+    if {m['name'] for m in manifest['modules']} != solid_bays:
+        raise ValueError('Incomplete set of exterior walls')
+mesh_only = wall_refit or os.environ.get('DINK_KIT_MESH_ONLY') == '1'
+# The posed bodies share the already installed corpse masters. Leave the
+# dragon, knight, pits, decals and their material graphs alone on a refit.
+refit = os.environ.get('DINK_KIT_REFIT_BODIES') == '1'
+if refit:
+    if KIT.name != 'Corpses' or not FOLDER.endswith('/Corpses'):
+        raise ValueError('DINK_KIT_REFIT_BODIES requires the Corpses kit and folder')
+    mesh_only = True
+    manifest['assets'] = [r for r in manifest['assets']
+                          if r['name'].startswith(('SM_Corpse_', 'SM_Dink_Dead_')) and r['name']!='SM_Corpse_Knight_PR']
+    if len(manifest['assets']) != 9:
+        raise ValueError('Expected nine posed bodies')
+# Refresh a baked texture set while preserving the installed mesh, UVs,
+# material instance, collision and all unrelated assets in a structure kit.
+refresh = os.environ.get('DINK_KIT_TEXTURE_SET')
+if refresh:
+    row = integration['materials'].get(refresh)
+    if mesh_only or not row or not row.get('baked') or set(row.get('files',{})) != {'BC','N','ORM'}:
+        raise RuntimeError('DINK_KIT_TEXTURE_SET requires a baked BC/N/ORM set and a texture import')
+    paths = {role: REPO / filename for role,filename in row['files'].items()}
+    if not LIB.does_asset_exist(FOLDER+'/'+refresh) or not all(
+            p.is_file() and LIB.does_asset_exist(TEX+'/'+p.stem) for p in paths.values()):
+        raise RuntimeError('Install the full kit before refreshing ' + refresh)
+    report['textures'] = []
+    for role,path in paths.items():
+        asset = import_texture(path, role)
+        if not unchanged(asset, TEX+'/'+path.stem, path):
+            raise RuntimeError('Source stamp mismatch on ' + path.name)
+        report['textures'].append(asset.get_path_name())
+    manifest = {'assets': []}
+    integration = {'materials': {}}
+
+# An incremental glade import can run against an earlier terrain master.
+# Give it the same usage as the full environment import, without rebuilding
+# the graph or any of the individual screen materials.
+if KIT.name=='Glade':
+    terrain = LIB.load_asset('/Game/Dink/Materials/Environment/M_Env_Terrain')
+    if not terrain:
+        raise RuntimeError('Install the terrain material before the forest bank')
+    if not terrain.get_editor_property('used_with_instanced_static_meshes'):
+        EDIT.set_base_material_usage(terrain, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
+        EDIT.recompile_material(terrain)
+        save(terrain)
 materials = {}
 parent = None
+# An extension of an installed kit can use its existing tiling graph without
+# regenerating the shared parent or changing other material instances.
+shared_parent = integration.get('surface_parent')
+if shared_parent:
+    parent = LIB.load_asset(shared_parent)
+    if parent is None:
+        raise RuntimeError(f'Missing surface parent {shared_parent}. Import the base kit first.')
 baked_parents = {}
 for mat_name, row in integration['materials'].items():
+    if refit and mat_name in ('MI_Dink_Dead_Pool','MI_Dink_Dead_PR','MI_Corpse_Soldier_PR'):
+        kind = row['kind']
+        master = LIB.load_asset(FOLDER+'/M_Struct_Baked_'+{'masked':'Cut','soak':'Soak'}[kind])
+        if not master:
+            raise RuntimeError('Install the corpse masters before refitting')
+        textures = {k: import_texture(REPO / path,k) for k,path in row['files'].items()}
+        materials[mat_name] = instance(mat_name,master,textures,{}, {})
+        report['materials'].append(mat_name)
+        continue
+    if mesh_only or row.get('existing'):
+        # The edge of a clearing uses the same terrain instances as the land.
+        installed = row.get('folder', FOLDER) if row.get('existing') else FOLDER
+        materials[mat_name] = LIB.load_asset(installed + '/' + mat_name)
+        if not materials[mat_name]:
+            raise RuntimeError(f'Missing installed {mat_name}. Import the full kit first.')
+        continue
+    if row.get('procedural') == 'lava':
+        materials[mat_name] = lava_material(mat_name, row)
+        report['materials'].append(mat_name)
+        continue
+    if row.get('procedural') in ('sinkhole', 'fissure'):
+        materials[mat_name] = opening_material(mat_name, row['procedural'])
+        report['materials'].append(mat_name)
+        continue
     if row.get('procedural') == 'stairwell':
         try:
             materials[mat_name] = stairwell_material(mat_name, row)
@@ -603,6 +849,34 @@ for row in (manifest.get('modules') or manifest['assets']):
     if changed and MESHES.get_lod_count(mesh) == 1 and mesh.get_num_triangles(0) > kit_lods.MIN_TRIANGLES \
             and not mesh.get_editor_property('nanite_settings').get_editor_property('enabled'):
         kit_lods.ensure_lods(mesh)
+    # UE defaults for three imported levels (0.75, 0.5625) show the most
+    # reduced props even at the usual 4 m camera. Share the 10/20 m rule
+    # with the generated levels, including when updating an installed kit.
+    if KIT.name in ('Props', 'ShopSigns', 'Standards', 'Drainage', 'SecretPassage', 'Windemere', 'Corpses', 'Basalt', 'Thresholds', 'RockBeds', 'LowCliffs', 'Headlands', 'Scarps') and MESHES.get_lod_count(mesh) == 3:
+        sizes = kit_lods.screen_sizes(mesh)
+        if not MESHES.set_lod_screen_sizes(mesh, sizes):
+            raise RuntimeError(f'Could not set LOD distances for {mesh.get_name()}')
+    # The fitted shores and ledges span tens of metres. Their thin shells
+    # otherwise fill the distance field atlas as if they were solid buildings.
+    # Keep the authored LODs, normals and collision for all three kits.
+    if KIT.name in ('Headlands', 'LowCliffs', 'Scarps') and FOLDER == '/Game/Dink/Photoreal/Structures':
+        scale = .16 if KIT.name == 'Headlands' else .125
+        settings = MESHES.get_lod_build_settings(mesh, 0)
+        if abs(settings.get_editor_property('distance_field_resolution_scale') - scale) > 1.e-5:
+            settings.set_editor_property('distance_field_resolution_scale', scale)
+            MESHES.set_lod_build_settings(mesh, 0, settings)
+        actual = MESHES.get_lod_build_settings(mesh, 0).get_editor_property('distance_field_resolution_scale')
+        if abs(actual - scale) > 1.e-5:
+            raise RuntimeError(f'Could not set distance field density for {mesh.get_name()}')
+    if row.get('camera_hull'):
+        if not row['name'].startswith(('SM_Outcrop_', 'SM_Basalt_Wall_', 'SM_Basalt_Stack')) or not FOLDER.endswith('/Structures'):
+            raise RuntimeError('camera_hull is reserved for fitted rock formations')
+    if row.get('camera_hull') or (town_kit and row['name'] in solid_bays):
+        # The instanced component only blocks ECC_Camera.
+        if MESHES.get_convex_collision_count(mesh) == 0:
+            MESHES.add_simple_collisions(mesh, unreal.ScriptCollisionShapeType.NDOP26)
+        if MESHES.get_convex_collision_count(mesh) != 1:
+            raise RuntimeError('Missing camera hull on '+row['name'])
     size = mesh.get_bounding_box().max - mesh.get_bounding_box().min
     got = [round(size.x / 100.0, 3), round(size.y / 100.0, 3), round(size.z / 100.0, 3)]
     want = row.get('dimensions_m') or got
@@ -615,7 +889,7 @@ for row in (manifest.get('modules') or manifest['assets']):
 # Decal sheets of a kit (Props/Decals, manifest `decals`): 2 x 2 atlases as deferred decals, one instance per cell
 # (MI_Decal_<Set>_0..3). UDinkEnvironmentSubsystem binds them to sprite classes through environment.json `decals`.
 # A set's "specular" sets the scalar Specular of its instances (the burn marks: 0).
-if isinstance(manifest.get('decals'), dict) and manifest['decals'].get('sets'):
+if not mesh_only and isinstance(manifest.get('decals'), dict) and manifest['decals'].get('sets'):
     decal_dir = REPO / manifest['decals']['folder']
     decal_parent = None
     report['decals'] = []
@@ -660,7 +934,7 @@ if isinstance(manifest.get('decals'), dict) and manifest['decals'].get('sets'):
 # has no light of its own. Masters M_FX_Flipbook, M_FX_Flipbook_Blend and M_FX_Flipbook_Lit, one
 # MI_FX_<name> per row; a row's "hot": [lo, hi, base] sets where the glow of a translucent flipbook starts.
 # UDinkArtFamilySubsystem draws it on a camera-facing card for families.json rows with `effect`.
-if isinstance(manifest.get('flipbooks'), list) and manifest['flipbooks']:
+if not mesh_only and isinstance(manifest.get('flipbooks'), list) and manifest['flipbooks']:
     report['flipbooks'] = []
     fx_parents = {}
 

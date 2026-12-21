@@ -1,0 +1,57 @@
+wait 17
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Goto 3 423 213
+wait 2
+dink.Goto 34 112 297
+dink.View -90 -9
+wait 2
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Tailors/tavern.jsonl
+dink.CalAnchor 1292 -882
+dink.CalCam -86 86 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/keeper-sw.png
+dink.CalCam 86 -86 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/keeper-ne.png
+dink.CalCam 86 86 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/keeper-se.png
+dink.CalCam -86 -86 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/keeper-nw.png
+dink.CalCam 115 0 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/keeper-e.png
+dink.CalCam -115 0 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/keeper-w.png
+dink.CalAnchor -207 -87
+dink.CalCam -86 86 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/patron-sw.png
+dink.CalCam 86 -86 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/patron-ne.png
+dink.CalCam 86 86 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/patron-se.png
+dink.CalCam -86 -86 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/patron-nw.png
+dink.CalCam 115 0 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/patron-e.png
+dink.CalCam -115 0 145 0 0 130 45
+wait .8
+shot <PROJECT>/Saved/Tailors/patron-w.png
+dink.CalCam off
+dink.TimeDilation 1
+quit

@@ -1,0 +1,157 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 489 160 265
+dink.View -90 -9
+dink.Vision 489 0
+wait 2
+dink.Player
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/IslandWork/489_clear.jsonl
+shot <PROJECT>/Saved/IslandWork/489_clear.png
+dink.Vision 489 1
+wait 1
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/IslandWork/489_1.jsonl
+shot <PROJECT>/Saved/IslandWork/489_1.png
+dink.CalAnchor
+dink.CalCam 1680 1560 2950 1400 -550 0 86
+wait 1.35
+shot <PROJECT>/Saved/IslandWork/camp1.png
+dink.CalCam -410 -35 189 210 -984 214 70
+wait 1.35
+shot <PROJECT>/Saved/IslandWork/hut1.png
+dink.CalCam 1000 -170 240 830 710 83 78
+wait 1.35
+shot <PROJECT>/Saved/IslandWork/wall1.png
+dink.CalCam off
+dink.Vision 489 0
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/IslandWork/489_after.jsonl
+shot <PROJECT>/Saved/IslandWork/489_after.png
+dink.Goto 731 122 288
+dink.View -3 -12
+dink.Vision 731 0
+wait 2
+dink.Player
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/IslandWork/731_clear.jsonl
+shot <PROJECT>/Saved/IslandWork/731_clear.png
+dink.Vision 731 1
+wait 1
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/IslandWork/731_1.jsonl
+shot <PROJECT>/Saved/IslandWork/731_1.png
+dink.CalAnchor
+dink.CalCam 2080 1460 4290 1960 -185 0 84
+wait 1.35
+shot <PROJECT>/Saved/IslandWork/pen1.png
+dink.CalCam -257 -490 172 845 -1154 104 73
+wait 1.35
+shot <PROJECT>/Saved/IslandWork/corner1.png
+dink.CalCam 1110 610 136 2230 160 97 86
+wait 1.35
+shot <PROJECT>/Saved/IslandWork/ducks1.png
+dink.CalCam off
+dink.Vision 731 0
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/IslandWork/731_after.jsonl
+shot <PROJECT>/Saved/IslandWork/731_after.png
+dink.Goto 533 250 340
+dink.View -90 -15
+dink.Vision 533 0
+wait 2
+dink.Player
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/IslandWork/533_clear.jsonl
+shot <PROJECT>/Saved/IslandWork/533_clear.png
+dink.Vision 533 1
+wait 1
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/IslandWork/533_1.jsonl
+shot <PROJECT>/Saved/IslandWork/533_1.png
+dink.CalAnchor
+dink.CalCam 174 -1010 2520 -12 -1710 0 84
+wait 1.35
+shot <PROJECT>/Saved/IslandWork/river1.png
+dink.CalCam -430 25 135 85 -1180 128 74
+wait 1.35
+shot <PROJECT>/Saved/IslandWork/edge1.png
+dink.CalCam -941 -1359 148 45 -1809 49 69
+wait 1.3
+shot <PROJECT>/Saved/IslandWork/bank1.png
+dink.CalCam -130 -996 218 35 -1800 0 71
+wait 1.1
+shot <PROJECT>/Saved/IslandWork/join1.png
+dink.CalCam off
+dink.Vision 533 2
+wait 1
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/IslandWork/533_2.jsonl
+shot <PROJECT>/Saved/IslandWork/533_2.png
+dink.CalAnchor
+dink.CalCam 174 -1010 2520 -12 -1710 0 84
+wait 1.35
+shot <PROJECT>/Saved/IslandWork/river2.png
+dink.CalCam -430 25 135 85 -1180 128 74
+wait 1.35
+shot <PROJECT>/Saved/IslandWork/edge2.png
+dink.CalCam -941 -1359 148 45 -1809 49 69
+wait 1.3
+shot <PROJECT>/Saved/IslandWork/bank2.png
+dink.CalCam -130 -996 218 35 -1800 0 71
+wait 1.1
+shot <PROJECT>/Saved/IslandWork/join2.png
+dink.CalCam off
+dink.Vision 533 0
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/IslandWork/533_after.jsonl
+shot <PROJECT>/Saved/IslandWork/533_after.png
+
+dink.Fact story 9
+dink.ScreenScripts 1
+dink.Goto 565 250 60
+wait 1.2
+dink.Goto 533 250 322
+dink.View -90 -16
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/IslandWork/ruin.jsonl
+dink.WalkTo 250 110 8
+wait 8.6
+dink.Player
+dink.LandformsAudit 0
+shot <PROJECT>/Saved/IslandWork/halt.png
+dink.Fact story 10
+dink.Goto 565 250 60
+wait 1.2
+dink.Goto 533 250 322
+dink.View -90 -16
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/IslandWork/repair.jsonl
+dink.WalkTo 250 188 7
+wait 7.4
+dink.Player
+dink.LandformsAudit 0
+shot <PROJECT>/Saved/IslandWork/walk.png
+dink.CalAnchor
+dink.CalCam -274 116 130 0 0 133 59 1
+wait 1.5
+shot <PROJECT>/Saved/IslandWork/feet.png
+dink.CalCam off
+dink.WalkTo 250 63 7
+wait 7.6
+dink.Player
+dink.LandformsAudit 0
+shot <PROJECT>/Saved/IslandWork/beyond.png
+quit

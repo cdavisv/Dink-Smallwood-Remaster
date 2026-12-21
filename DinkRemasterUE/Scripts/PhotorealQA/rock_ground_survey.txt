@@ -1,0 +1,433 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 59 90 296
+dink.CalAnchor
+dink.CalCam 1300.0 642.0 885 810.0 -306.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/59.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/59.png
+dink.CalCam off
+dink.Goto 122 328 195
+dink.CalAnchor
+dink.CalCam 1579.0 327.0 885 1089.0 -621.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/122.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/122.png
+dink.CalCam off
+dink.Goto 124 466 197
+dink.CalAnchor
+dink.CalCam 94.0 6.0 885 -396.0 954.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/124.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/124.png
+dink.CalCam off
+dink.Goto 160 211 314
+dink.CalAnchor
+dink.CalCam 634.0 -312.0 885 144.0 -1260.0 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/160.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/160.png
+dink.CalCam off
+dink.Goto 219 235 308
+dink.CalAnchor
+dink.CalCam 4710.5 743.5 1260 4026.5 -806.5 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/219.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/219.png
+dink.CalCam off
+dink.Goto 220 300 200
+dink.CalAnchor
+dink.CalCam -2153.7 2200.7 1260 -2837.7 650.7 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/220.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/220.png
+dink.CalCam off
+dink.Goto 252 301 200
+dink.CalAnchor
+dink.CalCam 863.9 3009.9 1260 179.9 1459.9 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/252.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/252.png
+dink.CalCam off
+dink.Goto 275 321 241
+dink.CalAnchor
+dink.CalCam -576.7 1194.4 1260 -1260.7 -355.6 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/275.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/275.png
+dink.CalCam off
+dink.Goto 302 292 370
+dink.View -113 -12
+wait 2.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/302.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/302.png
+dink.CalAnchor
+dink.CalCam 264 420 880 0 -620 95 74
+wait 1.3
+shot <PROJECT>/Saved/RockGroundSurvey/over302.png
+dink.CalCam off
+dink.Goto 339 300 200
+dink.CalAnchor
+dink.CalCam 1283.2 610.7 1260 599.2 -939.3 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/339.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/339.png
+dink.CalCam off
+dink.Goto 348 481 75
+dink.CalAnchor
+dink.CalCam 1281.1 -107.5 885 791.1 840.5 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/348.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/348.png
+dink.CalCam off
+dink.Goto 349 95 301
+dink.CalAnchor
+dink.CalCam 7.8 -325.6 885 -482.2 -1273.6 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/349.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/349.png
+dink.CalCam off
+dink.Goto 371 300 200
+dink.CalAnchor
+dink.CalCam 1432.9 3000.2 1260 748.9 1450.2 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/371.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/371.png
+dink.CalCam off
+dink.Goto 377 283 352
+dink.CalAnchor
+dink.CalCam 2001.7 259.4 885 1511.7 -688.6 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/377.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/377.png
+dink.CalCam off
+dink.Goto 396 300 200
+dink.CalAnchor
+dink.CalCam 3431.1 2506.9 1260 2747.1 956.9 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/396.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/396.png
+dink.CalCam off
+dink.Goto 397 300 200
+dink.CalAnchor
+dink.CalCam -1898.5 2288.7 1260 -2582.5 738.7 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/397.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/397.png
+dink.CalCam off
+dink.Goto 430 300 200
+dink.CalAnchor
+dink.CalCam -129.9 2646.9 1260 -813.9 1096.9 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/430.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/430.png
+dink.CalCam off
+dink.Goto 431 266 155
+dink.CalAnchor
+dink.CalCam 754.3 2130.2 1260 70.3 580.2 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/431.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/431.png
+dink.CalCam off
+dink.Goto 432 300 194
+dink.CalAnchor
+dink.CalCam -1335.7 2174.4 1260 -2019.7 624.4 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/432.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/432.png
+dink.CalCam off
+dink.Goto 442 295 174
+dink.CalAnchor
+dink.CalCam -600.4 2610.8 1260 -1284.4 1060.8 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/442.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/442.png
+dink.CalCam off
+dink.Goto 460 300 200
+dink.CalAnchor
+dink.CalCam 2426.6 882.7 1260 1742.6 -667.3 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/460.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/460.png
+dink.CalCam off
+dink.Goto 520 300 200
+dink.CalAnchor
+dink.CalCam 3454.8 2363.3 1260 2770.8 813.3 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/520.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/520.png
+dink.CalCam off
+dink.Goto 527 300 200
+dink.CalAnchor
+dink.CalCam 1127.1 2832.0 1260 443.1 1282.0 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/527.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/527.png
+dink.CalCam off
+dink.Goto 528 300 200
+dink.CalAnchor
+dink.CalCam 1915.7 2839.1 1260 1231.7 1289.1 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/528.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/528.png
+dink.CalCam off
+dink.Goto 531 300 200
+dink.CalAnchor
+dink.CalCam 3720.7 244.0 1260 3036.7 -1306.0 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/531.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/531.png
+dink.CalCam off
+dink.Goto 532 300 200
+dink.CalAnchor
+dink.CalCam -2607.3 502.6 1260 -3291.3 -1047.4 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/532.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/532.png
+dink.CalCam off
+dink.Goto 540 429 87
+dink.View 92 -12
+wait 2.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/540.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/540.png
+dink.CalAnchor
+dink.CalCam 264 -420 880 0 950 95 74
+wait 1.3
+shot <PROJECT>/Saved/RockGroundSurvey/over540.png
+dink.CalCam off
+dink.Goto 542 300 185
+dink.CalAnchor
+dink.CalCam -524.5 2474.4 1260 -1208.5 924.4 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/542.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/542.png
+dink.CalCam off
+dink.Goto 564 300 200
+dink.CalAnchor
+dink.CalCam 3553.0 2495.0 1260 2869.0 945.0 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/564.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/564.png
+dink.CalCam off
+dink.Goto 565 215 200
+dink.CalAnchor
+dink.CalCam -718.1 2363.2 1260 -1402.1 813.2 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/565.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/565.png
+dink.CalCam off
+dink.Goto 593 300 200
+dink.CalAnchor
+dink.CalCam 3023.9 1786.4 1260 2339.9 236.4 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/593.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/593.png
+dink.CalCam off
+dink.Goto 594 300 200
+dink.CalAnchor
+dink.CalCam -2192.4 1672.9 1260 -2876.4 122.9 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/594.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/594.png
+dink.CalCam off
+dink.Goto 595 300 200
+dink.CalAnchor
+dink.CalCam 1987.1 2298.5 1260 1303.1 748.5 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/595.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/595.png
+dink.CalCam off
+dink.Goto 598 300 200
+dink.CalAnchor
+dink.CalCam 570.9 3171.5 1260 -113.1 1621.5 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/598.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/598.png
+dink.CalCam off
+dink.Goto 606 300 200
+dink.CalAnchor
+dink.CalCam -929.3 1278.2 1260 -1613.3 -271.8 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/606.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/606.png
+dink.CalCam off
+dink.Goto 622 300 200
+dink.CalAnchor
+dink.CalCam 934.1 753.1 1260 250.1 -796.9 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/622.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/622.png
+dink.CalCam off
+dink.Goto 624 300 200
+dink.CalAnchor
+dink.CalCam -485.5 2758.5 1260 -1169.5 1208.5 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/624.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/624.png
+dink.CalCam off
+dink.Goto 627 320 216
+dink.CalAnchor
+dink.CalCam 43.0 1085.2 1260 -641.0 -464.8 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/627.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/627.png
+dink.CalCam off
+dink.Goto 630 300 200
+dink.CalAnchor
+dink.CalCam -305.3 -98.8 1260 -989.3 -1648.8 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/630.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/630.png
+dink.CalCam off
+dink.Goto 637 370 323
+dink.View -93 -12
+wait 2.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/637.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/637.png
+dink.CalAnchor
+dink.CalCam 264 420 880 0 -620 95 74
+wait 1.3
+shot <PROJECT>/Saved/RockGroundSurvey/over637.png
+dink.CalCam off
+dink.Goto 648 300 200
+dink.CalAnchor
+dink.CalCam 3436.4 685.9 1260 2752.4 -864.1 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/648.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/648.png
+dink.CalCam off
+dink.Goto 652 287 187
+dink.CalAnchor
+dink.CalCam -1266.5 1930.4 1260 -1950.5 380.4 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/652.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/652.png
+dink.CalCam off
+dink.Goto 657 295 228
+dink.CalAnchor
+dink.CalCam 1298.2 1355.2 1260 614.2 -194.8 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/657.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/657.png
+dink.CalCam off
+dink.Goto 664 300 200
+dink.CalAnchor
+dink.CalCam 778.5 2587.9 1260 94.5 1037.9 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/664.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/664.png
+dink.CalCam off
+dink.Goto 667 300 200
+dink.CalAnchor
+dink.CalCam -1154.9 1148.1 1260 -1838.9 -401.9 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/667.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/667.png
+dink.CalCam off
+dink.Goto 683 300 195
+dink.CalAnchor
+dink.CalCam -749.9 2364.5 1260 -1433.9 814.5 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/683.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/683.png
+dink.CalCam off
+dink.Goto 684 300 200
+dink.CalAnchor
+dink.CalCam 1796.2 2202.3 1260 1112.2 652.3 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/684.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/684.png
+dink.CalCam off
+dink.Goto 696 276 148
+dink.CalAnchor
+dink.CalCam 92.8 2179.9 1260 -591.2 629.9 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/696.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/696.png
+dink.CalCam off
+dink.Goto 719 295 174
+dink.CalAnchor
+dink.CalCam -734.9 2539.8 1260 -1418.9 989.8 231 84
+wait 1.65
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/719.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/719.png
+dink.CalCam off
+dink.Goto 765 418 274
+dink.CalAnchor
+dink.CalCam 1785.8 -133.5 885 1295.8 814.5 156 78
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/765.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/765.png
+dink.CalCam off
+dink.Goto 767 191 13
+dink.View 81 -12
+wait 2.6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RockGroundSurvey/767.jsonl
+shot <PROJECT>/Saved/RockGroundSurvey/767.png
+dink.CalAnchor
+dink.CalCam 264 -420 880 0 950 95 74
+wait 1.3
+shot <PROJECT>/Saved/RockGroundSurvey/over767.png
+dink.CalCam off
+quit

@@ -1,0 +1,98 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.Fact story 14
+dink.ScreenScripts 1
+dink.Goto 86 261 244
+dink.View -17 -14
+wait 2.5
+dink.Player
+dink.Run s7-mil talk S086_P01
+wait .85
+dink.Skip
+wait .71
+dink.Skip
+wait .71
+dink.Skip
+wait .71
+dink.Skip
+wait .71
+dink.Skip
+wait .71
+dink.Skip
+wait .71
+dink.Skip
+wait .71
+dink.Skip
+wait .71
+dink.Skip
+wait .71
+dink.Skip
+wait .71
+dink.Skip
+wait .71
+dink.Choose 1
+wait 1.12
+dink.Skip
+wait .76
+dink.Skip
+wait .76
+dink.Skip
+wait .76
+dink.Skip
+wait .76
+dink.Skip
+wait .76
+dink.Skip
+wait .76
+wait 2.35
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Seth/seth.jsonl
+dink.CalAnchor 263 -635
+dink.CalCam -287.1 265.9 245 0 0 189 52
+wait .94
+shot <PROJECT>/Saved/Seth/front.png
+dink.CalCam -183.8 118.8 233 0 0 217 49
+wait .94
+shot <PROJECT>/Saved/Seth/torso.png
+dink.CalCam -93 136 263 0 0 254 53
+wait .94
+shot <PROJECT>/Saved/Seth/face.png
+dink.CalCam -210.7 -134.4 238 0 0 219 53
+wait .94
+shot <PROJECT>/Saved/Seth/side.png
+dink.CalCam 179.6 -207.9 235 0 0 204 55
+wait .94
+shot <PROJECT>/Saved/Seth/back.png
+dink.CalCam -236.9 105.4 86 0 0 67 49
+wait .94
+shot <PROJECT>/Saved/Seth/boots.png
+r.SkeletalMeshLODBias 0
+dink.CalCam -210.7 270.1 220 0 0 181 58
+wait .94
+shot <PROJECT>/Saved/Seth/level0.png
+r.SkeletalMeshLODBias 1
+dink.CalCam -210.7 270.1 220 0 0 181 58
+wait .94
+shot <PROJECT>/Saved/Seth/level1.png
+r.SkeletalMeshLODBias 2
+dink.CalCam -210.7 270.1 220 0 0 181 58
+wait .94
+shot <PROJECT>/Saved/Seth/level2.png
+r.SkeletalMeshLODBias 3
+dink.CalCam -210.7 270.1 220 0 0 181 58
+wait .94
+shot <PROJECT>/Saved/Seth/level3.png
+r.SkeletalMeshLODBias 0
+dink.CalCam off
+dink.TimeDilation 1
+quit

@@ -929,11 +929,11 @@ def scratch_export(path):
     return os.path.join(d, os.path.basename(path))
 
 
-def export_fbx(path, obs):
+def export_fbx(path, obs, *, use_tspace=False):
     activate(obs[0], obs[1:]); final = path; path = scratch_export(final)
     hid = [(o, o.hide_render) for o in obs]
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_unit_scale=True, global_scale=1.0, apply_scale_options='FBX_SCALE_ALL', axis_forward='Y', axis_up='Z',
-                             bake_space_transform=False, use_triangles=True, mesh_smooth_type='FACE', use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode='STRIP',
+                             bake_space_transform=False, use_triangles=True, mesh_smooth_type='FACE', use_tspace=use_tspace, add_leaf_bones=False, bake_anim=False, path_mode='STRIP',
                              object_types={'MESH', 'ARMATURE', 'EMPTY'}, colors_type='NONE', use_mesh_modifiers=True)
     import shutil; shutil.move(path, final); return final
 

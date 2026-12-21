@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Peasant_Photoreal_LOD0",
-   "triangles": 33739,
-   "vertices": 22130,
+   "triangles": 33943,
+   "vertices": 22232,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Peasant_Photoreal_LOD1",
-   "triangles": 20713,
-   "vertices": 15563,
+   "triangles": 20881,
+   "vertices": 15647,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Peasant_Photoreal_LOD2",
-   "triangles": 15050,
-   "vertices": 12194,
+   "triangles": 15170,
+   "vertices": 12254,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Peasant_Photoreal_LOD3",
-   "triangles": 10114,
-   "vertices": 7936,
+   "triangles": 10214,
+   "vertices": 7986,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 33739,
+ "lod0_triangles": 33943,
  "material_slots": [
   "MI_Peasant_PR_Skin",
   "MI_Peasant_PR_Eyes",
@@ -265,7 +265,7 @@
  ],
  "known_weaknesses": [
   "The body, the hands and the cut of the clothes are the hero's: his jerkin and the sleeves of his shirt in one brown read as a sleeved coat with turned leather cuffs, but the armhole of the jerkin is still there as a shoulder seam and the coat ends at the belt line of the hero's jerkin.",
-  "The neck cloth is a swept shape with painted folds and weave (townsfolk_pack.py), skinned by the nearest body weights: no cloth simulation, its ends do not swing.",
+  "The neck cloth has modelled folds and a painted weave. Its ends follow the upper body without independent swing.",
   "The pole stands upright on the root bone where the idle clip Guard_Stand closes his right fist (bind_people_classes.py GUARDS): a walking man lets go of it and it glides beside him.",
   "The hat and the pole are painted by townsfolk_pack.py (plaited straw, peeled wood), not baked from modelled straw.",
   "The face is sculpted with the kit's face operations (cfg/head.json): a weathered man of no particular likeness."

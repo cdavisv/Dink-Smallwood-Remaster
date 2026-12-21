@@ -9,12 +9,12 @@
  },
  "food_fruit": {
   "why": "6 meshes, one per original frame: three bell peppers, pumpkin, tomato, aubergine",
-  "binding": "bound for the fruit lying under the trees of screen 693 (pictures 18 and 20); the four on the tables of screen 70 stay cards: the layer stands a mesh on the floor under the card (Z 0); this one sits on a table top or shelf, so it would lie on the floor"
+  "binding": "The castle fruit stands on counters. Screen 693 still uses pepper meshes for the fruit of the talking tree."
  },
  "tree_fruit": {
   "status": "partial",
   "why": "1 mesh (large acorn; identity guessed from a 7x12 px frame). The last review still faults the cup: its scales are a soft displaced pattern that reads as a rough cap at 1 m",
-  "binding": "the fruit hangs in the crown of a tree; on the ground a 7 cm acorn is hidden in the grass"
+  "binding": "34 placed nuts on the shared AlkTree. Script-created pickups keep their own animation."
  },
  "hand_tool_small": {
   "why": "3 meshes for the 8 frames: felling axe (4 frames), smith's hammer (2), tongs (2); game meshes are decimations of the swept sources",
@@ -78,7 +78,7 @@
  "ore_rock_blue": {
   "status": "partial",
   "why": "1 mesh; the last review still faults the blue mineral: a glossy colour mask and seven plain prisms that read as plastic, not as crystal",
-  "binding": "its only placement is scripted (s3-rock); scripted rocks keep their cards, like the other boulder classes"
+  "binding": "S590_P09, in the roadblock shown in vision 1."
  },
  "gold_coin": {
   "why": "Single 16 cm pickup with a raised rim and a stamped sun. Check legibility in grass in the packaged game.",
@@ -95,7 +95,7 @@
  },
  "arrow_prop": {
   "why": "1 mesh: war arrow lying flat; the stuck-in-the-ground frames are a placement rotation",
-  "binding": "ten of the fourteen stand on display in the bow shop of screen 97 and would drop to the floor (the layer has no wall or table placement); the four on the range of screen 663 would vanish in the grass at real size"
+  "binding": "The ten counter samples and four field arrows use the same mesh as the hero’s bow. This alternate source remains unused."
  },
  "gold_pile": {
   "why": "1 mesh: a heap of about 430 coins baked onto a smooth mound, eighteen stray coins as real discs"
@@ -129,7 +129,7 @@
  },
  "food_drumstick": {
   "why": "1 mesh: cured ham leg with a cut face and shank bone (the frame the audit calls a drumstick)",
-  "binding": "bound for the ham on the ground of screen 149 (picture 2); the one on a table of screen 70 stays a card"
+  "binding": "Frame 1 stands on the castle counter. Frame 2 remains on the ground on screen 149."
  },
  "food_bread": {
   "why": "1 mesh: braided loaf",
@@ -165,11 +165,11 @@
  },
  "shop_sign": {
   "why": "1 mesh: healer's hanging sign with a red cross, on its own post and bracket",
-  "binding": "bound for the red cross (picture 4, three placements); the other four pictures carry other emblems"
+  "binding": "The town assembly now uses the four bracketed emblems in PhotorealPass/ShopSigns. This earlier single board remains an alternate source."
  },
  "log_cabin_window": {
   "why": "1 mesh: leaded cabin window; the glass is an opaque dark panel",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses (the class is also used on other houses)"
+  "binding": "Both cabin windows follow their wall openings."
  },
  "stairs_wood": {
   "status": "partial",
@@ -182,7 +182,7 @@
  },
  "ground_hole_dark": {
   "status": "partial",
-  "why": "1 decal set for the rim and radial cracks. Partial: a decal cannot be the pit the player drops into; a pit mesh or stencil is still needed"
+  "why": "The flat decal stays unused. PhotorealPass/Sinkhole now supplies the stone lip and inset depth material for all five placements."
  },
  "_validator": {
   "SK_Dragon_PR": "intended: the origin is between the feet as the rule says; the checker measures the bounding-box centre, which the tail and wings move",
@@ -217,8 +217,8 @@
   "why": "1 mesh with UCX hull: stone hearth ring with scrolls, spokes and grating; static, no glow or animation"
  },
  "cave_hole_warp": {
-  "why": "1 mesh: timber-shored shaft, 1.3 m deep below the pivot plane; it shows only where the terrain has a matching hole cut",
-  "binding": "a pit sunk 1.5 m into the ground; the layer stands a mesh on its lowest point, so the shaft would stand on the ground as a box, and the terrain has no hole"
+  "why": "Timber shoring, sloping planks, stone fragments and a dark floor. Entrances keep their original triggers.",
+  "binding": "The terrain opens around nine shafts. The lava room uses a shallow raised frame and the disused shaft on 671 has a plank cover."
  },
  "snake_pillar": {
   "why": "1 mesh with UCX hull: fluted column with a coiled snake (still frame; the scripted pillar animates)"
@@ -282,7 +282,7 @@
  },
  "church_door": {
   "why": "1 door-class leaf (hinge pivot), round-headed",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
+  "binding": "Door on the west gable at warp S188_P10."
  },
  "castle_door": {
   "why": "1 door-class leaf (hinge pivot), round-headed, 3.45 m",
@@ -290,19 +290,19 @@
  },
  "log_cabin_door": {
   "why": "1 door-class leaf (hinge pivot)",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
+  "binding": "Both cabin doors follow their wall openings."
  },
  "snow_house_door": {
   "why": "1 mesh: two leaves in their timber frame as one prop; it cannot swing until the leaves are split off",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
+  "binding": "One closed door model fits both stepped entrances to the lodge on 149."
  },
  "church_window_small": {
   "why": "1 mesh with UCX hull: round-headed leaded window in a stone surround; opaque glass",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
+  "binding": "The chancel windows are part of the church mesh."
  },
  "church_stained_glass": {
   "why": "2 meshes: a two-light window and a lancet (one lancet stands for frames 5 and 6); figures are abstract, glass is opaque",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
+  "binding": "One twin light over the door and eight lancets in the nave."
  },
  "catapult": {
   "why": "1 mesh with UCX hull: counterweight catapult of separate timbers; static, nothing fires"
@@ -327,31 +327,31 @@
  },
  "log_cabin": {
   "why": "1 building mesh with UCX hull: log walls, shingle roof slabs, fieldstone chimney; corner notches are not cut, openings are empty for the door and window assets",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
+  "binding": "Shorter side walls on 251, full depth on 270."
  },
  "church": {
   "why": "1 building mesh with UCX hull: buttressed nave, chancel, round apse, slate roofs, bell turret and spire; one 4096 px bake, soft at 1 m",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
+  "binding": "One church on 188 also dresses the west end on 187."
  },
  "snow_house_lower": {
-  "why": "1 building mesh with UCX hull: framed and plastered ground storey; stacks under the timbered storey and the roof. Review of 12 Nov 2026 (PR #83 / #85) downgraded it: a flat box with a framed skin; needs a look assembled with the other two parts before it counts",
+  "why": "Plaster panels, framing and leaded windows. The windows are opaque and the interior is closed.",
   "status": "partial",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
+  "binding": "The ground storey on 149 carries both stone steps. Check the height of each sill against the local snow."
  },
  "snow_house_timber": {
-  "why": "1 building mesh with UCX hull: jettied timber-framed storey; place at z = 3.0 m on the lower storey. Review of 12 Nov 2026 (PR #83 / #85) downgraded it: a flat box with a framed skin; needs a look assembled with the other two parts before it counts",
+  "why": "The jettied upper storey has braces and projecting joists. Check the baked leadwork up close.",
   "status": "partial",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
+  "binding": "The upper storey sits 3 m above the sill base. Both levels share the wall centre after accounting for the steps."
  },
  "snow_house_roof": {
-  "why": "1 building mesh with UCX hull: pyramid roof of stone slates; place at z = 5.8 m. Review of 12 Nov 2026 (PR #83 / #85) downgraded it: needs a look assembled on the two storeys before it counts",
+  "why": "The four slopes meet under a stone finial. Check the snow silhouette at the eaves.",
   "status": "partial",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
+  "binding": "Stone slates and a separate layer of drifted snow share the same pitch on the lodge on 149."
  },
  "castle_drawbridge": {
-  "why": "1 mesh with UCX hull: gate arch in a wall sample, plank bridge fixed down, two chains; nothing moves. Review of 12 Nov 2026 (PR #83 / #85) downgraded it: a toy-scale gate sample, not a castle gate",
+  "why": "The timber deck and two chains are fixed in the lowered position. The smaller arch is recessed into the gatehouse.",
   "status": "partial",
-  "binding": "a building drawn in several sprites (walls, door, windows) laid out at the settlement scale; a real-size mesh leaves the door and window cards floating beside it, so it needs a per-screen assembly like the town houses"
+  "binding": "Screen 80 uses the lowered bridge with the full gatehouse and a raised portcullis."
  },
  "npc_maiden_blue": {
   "status": "partial",

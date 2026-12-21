@@ -27,6 +27,8 @@ S710_P14 (`s3-sec1`) (`die` burns them with `sp_seq 20` / `sp_pseq 89`; `environ
 Left out on purpose: S149_P02 (`tree_willow_large`, script `big`, which does not exist) stands at x 773, off the play area, and draws
 no card at the play camera; S474_P01 (nut tree, `s1-ntree`) and S693_P06 (giant oak, `s4-tree`) belong to Fable packet VS-10.
 
+Update on 20 December 2026. S149_P02 now has a model for the [snow ledge inspection](../ArtReview_19Dec2026/README.md#northern-snow-ledge-20-december). The offscreen rule still hides it during play.
+
 ## Fix (presentation only)
 
 - `families.json` rows take an optional `scripted_scripts` (DinkC script names). A scripted placement whose script is listed is

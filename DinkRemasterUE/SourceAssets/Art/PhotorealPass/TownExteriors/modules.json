@@ -442,7 +442,9 @@
   ],
   "open_edges": 0,
   "collision_hulls": 1,
-  "families": [],
+  "families": [
+   "town_wall_stone_window"
+  ],
   "sprite_family": "33 struct/outinn/oinn-",
   "sprite_frames": "the pale quoin strip at the outer corner of frames 2, 11, 18, 19",
   "dresses": "outer corner of two stone bay rows: alternating long and short dressed quoins, jetty corner post on a dragon bracket. Not family-bound: place where two rows meet at a right angle (pivot on the meeting point of the wall centre lines, faces toward -X and -Y)",
@@ -476,7 +478,9 @@
   ],
   "open_edges": 0,
   "collision_hulls": 2,
-  "families": [],
+  "families": [
+   "33 struct/outinn/oinn-"
+  ],
   "sprite_family": "33 struct/outinn/oinn-",
   "sprite_frames": "no sprite frame in family 33 (the town roofs show no stack); family 63 chimney_stone frame 13 (61x187 px) is the same object",
   "dresses": "external stone chimney stack, 7.6 m to the cap plus pots: battered base, two weathered offsets, drip course, cap slab, two sooted clay pots. Stands against a gable end or long wall (pivot at the centre of its back face on the ground)",

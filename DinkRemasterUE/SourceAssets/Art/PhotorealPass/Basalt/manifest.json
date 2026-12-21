@@ -1,0 +1,184 @@
+{
+ "schema": "dink-structures/1",
+ "modules": [
+  {
+   "name": "SM_Basalt_Wall_A",
+   "fbx": "SM_Basalt_Wall_A.fbx",
+   "source_blend": "Basalt.blend",
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "dimensions_m": [
+    6.16,
+    3.27,
+    10.14
+   ],
+   "families": [
+    "lava"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "camera_hull": true,
+   "lod0_triangles": 4000,
+   "lod1_triangles": 1904,
+   "lod2_triangles": 856,
+   "pivot": "Lava surface. Wall front faces -Y.",
+   "class": "kit_wall"
+  },
+  {
+   "name": "SM_Basalt_Wall_B",
+   "fbx": "SM_Basalt_Wall_B.fbx",
+   "source_blend": "Basalt.blend",
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "dimensions_m": [
+    6.16,
+    3.27,
+    10.14
+   ],
+   "families": [
+    "lava"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "camera_hull": true,
+   "lod0_triangles": 4724,
+   "lod1_triangles": 2260,
+   "lod2_triangles": 1028,
+   "pivot": "Lava surface. Wall front faces -Y.",
+   "class": "kit_wall"
+  },
+  {
+   "name": "SM_Basalt_Wall_C",
+   "fbx": "SM_Basalt_Wall_C.fbx",
+   "source_blend": "Basalt.blend",
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "dimensions_m": [
+    6.16,
+    3.27,
+    10.14
+   ],
+   "families": [
+    "lava"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "camera_hull": true,
+   "lod0_triangles": 4184,
+   "lod1_triangles": 2000,
+   "lod2_triangles": 908,
+   "pivot": "Lava surface. Wall front faces -Y.",
+   "class": "kit_wall"
+  },
+  {
+   "name": "SM_Basalt_Stack",
+   "fbx": "SM_Basalt_Stack.fbx",
+   "source_blend": "Basalt.blend",
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "dimensions_m": [
+    3.66,
+    3.52,
+    5.92
+   ],
+   "families": [
+    "lava"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "camera_hull": true,
+   "lod0_triangles": 2488,
+   "lod1_triangles": 1192,
+   "lod2_triangles": 544,
+   "pivot": "Lava surface. Wall front faces -Y.",
+   "class": "kit_piece"
+  },
+  {
+   "name": "SM_Basalt_Talus",
+   "fbx": "SM_Basalt_Talus.fbx",
+   "source_blend": "Basalt.blend",
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "dimensions_m": [
+    4.3,
+    1.82,
+    0.9
+   ],
+   "families": [
+    "lava"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "camera_hull": false,
+   "lod0_triangles": 2184,
+   "lod1_triangles": 1040,
+   "lod2_triangles": 468,
+   "pivot": "Lava surface. Wall front faces -Y.",
+   "class": "kit_piece"
+  },
+  {
+   "name": "SM_Basalt_Vault",
+   "fbx": "SM_Basalt_Vault.fbx",
+   "source_blend": "Basalt.blend",
+   "materials": [
+    "MI_Hellfire_Basalt"
+   ],
+   "dimensions_m": [
+    16.4,
+    16.4,
+    4.64
+   ],
+   "families": [
+    "lava"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "camera_hull": false,
+   "lod0_triangles": 4620,
+   "lod1_triangles": 2212,
+   "lod2_triangles": 1008,
+   "pivot": "Upper joint of the hanging vault.",
+   "class": "kit_piece"
+  }
+ ],
+ "source_blend": "Basalt.blend",
+ "source": "Original procedural geometry. Shared rock relief from Structures/Sets/FieldBoulder/set.json.",
+ "integration": {
+  "surface_parent": "/Game/Dink/Photoreal/Structures/M_Town_Surface",
+  "materials": {
+   "MI_Hellfire_Basalt": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H"
+    },
+    "tint": [
+     0.32,
+     0.31,
+     0.34
+    ],
+    "dirt": [
+     0.16,
+     0.104,
+     0.079
+    ],
+    "dirt_amount": 0.9,
+    "macro": 0.32,
+    "pale": [
+     0.44,
+     0.39,
+     0.35
+    ],
+    "pale_amount": 0.44,
+    "alpha_lead": false
+   }
+  }
+ }
+}

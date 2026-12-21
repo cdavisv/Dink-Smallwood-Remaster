@@ -1,0 +1,112 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 5 415 215
+dink.View -90 -32
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Fissures/5.png
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Fissures/floors.jsonl
+dink.CalCam 0 -210 305 0 -374 0 77
+wait 1.5
+shot <PROJECT>/Saved/Fissures/5_over.png
+dink.CalCam -96 -113 108 0 -370 0 80
+wait 1.5
+shot <PROJECT>/Saved/Fissures/5_low.png
+dink.CalCam off
+dink.WalkTo 415 117 3
+wait 3.6
+dink.Player
+dink.Goto 66 210 216
+dink.View 90 -24
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Fissures/66.png
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Fissures/floors.jsonl
+dink.CalCam 0 180 316 0 300 0 75
+wait 1.5
+shot <PROJECT>/Saved/Fissures/66_over.png
+dink.CalCam -120 70 108 0 303 0 80
+wait 1.5
+shot <PROJECT>/Saved/Fissures/66_low.png
+dink.CalCam off
+dink.Goto 193 274 185
+dink.View -90 -32
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Fissures/193.png
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Fissures/floors.jsonl
+dink.CalCam 0 -210 305 0 -374 0 77
+wait 1.5
+shot <PROJECT>/Saved/Fissures/193_over.png
+dink.CalCam -96 -113 108 0 -370 0 80
+wait 1.5
+shot <PROJECT>/Saved/Fissures/193_low.png
+dink.CalCam off
+dink.Goto 154 310 232
+dink.View -90 -32
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Fissures/154.png
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Fissures/floors.jsonl
+dink.CalCam 0 -919 2770 0 -1140 0 75
+wait 1.5
+shot <PROJECT>/Saved/Fissures/154_over.png
+dink.CalCam -36 -335 415 -38 -1120 3 83
+wait 1.5
+shot <PROJECT>/Saved/Fissures/154_low.png
+dink.CalCam off
+dink.WalkTo 300 113 4
+wait 4.3
+dink.Player
+shot <PROJECT>/Saved/Fissures/rim.png
+dink.Goto 154 444 61
+dink.View 180 -20
+wait 1
+dink.Player
+dink.WalkTo 410 61 2
+wait 2.5
+dink.Player
+dink.Goto 154 419 61
+dink.View 180 -20
+wait 1
+dink.Player
+dink.WalkTo 383 61 3
+wait 3.5
+dink.Player
+shot <PROJECT>/Saved/Fissures/pass.png
+dink.Goto 439 300 385
+dink.Vision 439 0
+dink.View -90 -3
+wait 3
+dink.SceneAudit <PROJECT>/Saved/Fissures/house.jsonl
+shot <PROJECT>/Saved/Fissures/home.png
+dink.Vision 439 1
+dink.View -90 -3
+wait 3
+dink.SceneAudit <PROJECT>/Saved/Fissures/house.jsonl
+shot <PROJECT>/Saved/Fissures/burning.png
+dink.Vision 439 2
+dink.View -90 -3
+wait 3
+dink.SceneAudit <PROJECT>/Saved/Fissures/house.jsonl
+shot <PROJECT>/Saved/Fissures/ruins.png
+dink.Vision 439 0
+dink.View -90 -3
+wait 3
+dink.SceneAudit <PROJECT>/Saved/Fissures/house.jsonl
+shot <PROJECT>/Saved/Fissures/home_again.png
+quit

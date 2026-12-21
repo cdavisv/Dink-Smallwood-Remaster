@@ -2,7 +2,7 @@
 //
 // The original warps Dink only from the walk code's hardness hit (special_block, dink.cpp:15337); sp_x, sp_y and load_screen never run it.
 // s3-sec1.c:39-43 (the stump of SCR_710's secret tree) does `&player_map = 227; sp_x(1, 515); sp_y(1, 383); load_screen(227)`, and 515,383 is
-// inside the hut's exit S227_P01 (499,409, back to SCR_710): before the fix the greybox trigger fired on the teleport's overlap and the
+// ten map pixels north of exit S227_P01 (back to SCR_710): before the fix the greybox trigger fired on the teleport's overlap and the
 // probe's chapter 19 never reached the bow-lore man. Here the same thing on the generated Stonebrook map: Dink put by load_screen into
 // the trigger of Dink's house door (S001_P25) stays on SCR_001.
 
@@ -18,6 +18,7 @@
 #include "Editor.h"
 #include "FileHelpers.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PawnMovementComponent.h"
 #include "HAL/FileManager.h"
 #include "Misc/PackageName.h"
 #include "Tests/AutomationEditorCommon.h"
@@ -93,8 +94,14 @@ namespace
 				Dink.Y = Pixel.Y;
 				FDinkScriptInstance* Instance = Story->GetInstances().Num() > 0 ? Story->GetInstances()[0].Get() : nullptr;
 				FDinkScriptInstance Stand;
+				auto* Movement = Hero->GetMovementComponent();
+				if (!Test->TestNotNull(TEXT("player movement"), Movement)) return true;
+				Movement->Velocity = FVector(0., 580., 0.);
+				Hero->AddMovementInput(FVector::RightVector, 1.f, true);
 				Director->Execute(Instance ? *Instance : Stand, FDinkStoryLine::Parse(TEXT(">> load_screen"), { TEXT("cmd"), TEXT("src:1") }));
 				Test->TestTrue(TEXT("the pawn overlaps the door's trigger after load_screen"), Exit->IsOverlappingActor(Hero));
+				Test->TestTrue(TEXT("load_screen stops the stride from the previous screen"), Movement->Velocity.IsNearlyZero());
+				Test->TestTrue(TEXT("load_screen consumes the previous screen's pending movement"), Hero->GetPendingMovementInputVector().IsNearlyZero());
 				Wait = World->GetTimeSeconds() + 1.0;
 				Stage = 1;
 				return false;
@@ -107,6 +114,7 @@ namespace
 			const ADinkScreenVolume* Now = Greybox->FindScreenAt(Hero->GetActorLocation());
 			Test->TestEqual(TEXT("load_screen into a warp's trigger: Dink stays on SCR_001 (no warp, as in the original)"), Now ? Now->ScreenNumber : 0, 1);
 			Test->TestTrue(TEXT("and not at the warp's destination"), FVector2D(Hero->GetActorLocation() - Exit->DestLocation).Size() > 200.0);
+			Test->TestTrue(TEXT("the same exit remains usable"), Exit->TryWarp(Hero));
 			Test->AddInfo(FString::Printf(TEXT("placed at pixel %d,%d of SCR_001"), Pixel.X, Pixel.Y));
 			return true;
 		}

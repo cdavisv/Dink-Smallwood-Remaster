@@ -1,0 +1,206 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 1 314 161
+dink.Vision 1 1
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S001_P34.jsonl
+dink.CalAnchor
+dink.CalCam -627.00 83.00 238.00 -650.00 -100.00 7.00 66
+wait 1.1
+shot <PROJECT>/Saved/Pools/S001_P34.png
+dink.CalCam -775.00 153.00 46.00 -650.00 -100.00 18.00 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS001_P34.png
+dink.CalCam off
+dink.Goto 58 440 340
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S058_P06.jsonl
+dink.CalAnchor
+dink.CalCam -561.00 -1293.00 272.20 -584.00 -1476.00 41.20 66
+wait 1.1
+shot <PROJECT>/Saved/Pools/S058_P06.png
+dink.CalCam -709.00 -1223.00 80.20 -584.00 -1476.00 52.20 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS058_P06.png
+dink.CalCam off
+dink.Goto 86 255 269
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S086_P01.jsonl
+dink.CalAnchor
+dink.CalCam 492.50 -127.50 238.00 469.50 -310.50 7.00 66
+wait 1.1
+shot <PROJECT>/Saved/Pools/S086_P01.png
+dink.CalCam 344.50 -57.50 46.00 469.50 -310.50 18.00 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS086_P01.png
+dink.CalCam off
+dink.Goto 91 412 330
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S091_P21.jsonl
+dink.CalAnchor
+dink.CalCam -824.25 -609.00 274.70 -847.25 -792.00 43.70 66
+wait 1.1
+shot <PROJECT>/Saved/Pools/S091_P21.png
+dink.CalCam -972.25 -539.00 82.70 -847.25 -792.00 54.70 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS091_P21.png
+dink.CalCam off
+dink.Goto 92 179 170
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S092_P01.jsonl
+dink.CalAnchor
+dink.CalCam -760.50 -609.00 258.90 -783.50 -792.00 27.90 66
+wait 1.1
+shot <PROJECT>/Saved/Pools/S092_P01.png
+dink.CalCam -908.50 -539.00 66.90 -783.50 -792.00 38.90 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS092_P01.png
+dink.CalCam off
+dink.Goto 94 331 148
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S094_P01.jsonl
+dink.CalAnchor
+dink.CalCam 814.00 -609.00 271.40 791.00 -792.00 40.40 66
+wait 1.1
+shot <PROJECT>/Saved/Pools/S094_P01.png
+dink.CalCam 666.00 -539.00 79.40 791.00 -792.00 51.40 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS094_P01.png
+dink.CalCam off
+dink.Goto 100 421 218
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S100_P34.jsonl
+dink.CalAnchor
+dink.CalCam 42.50 1004.50 296.00 19.50 851.50 14.00 84
+wait 1.1
+shot <PROJECT>/Saved/Pools/S100_P34.png
+dink.CalCam -153.50 650.50 75.00 19.50 821.50 18.00 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS100_P34.png
+dink.CalCam off
+dink.Goto 157 360 231
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S157_P04.jsonl
+dink.CalAnchor
+dink.CalCam -856.75 -609.00 258.90 -879.75 -792.00 27.90 66
+wait 1.1
+shot <PROJECT>/Saved/Pools/S157_P04.png
+dink.CalCam -661.25 -918.00 84.90 -879.75 -792.00 38.90 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS157_P04.png
+dink.CalCam off
+dink.Goto 158 311 324
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S158_P07.jsonl
+dink.CalAnchor
+dink.CalCam 829.00 -609.00 260.50 806.00 -792.00 29.50 66
+wait 1.1
+shot <PROJECT>/Saved/Pools/S158_P07.png
+dink.CalCam 681.00 -539.00 68.50 806.00 -792.00 40.50 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS158_P07.png
+dink.CalCam off
+dink.Goto 222 337 347
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S222_P04.jsonl
+dink.CalAnchor
+dink.CalCam 417.50 -807.00 270.30 394.50 -990.00 39.30 66
+wait 1.1
+shot <PROJECT>/Saved/Pools/S222_P04.png
+dink.CalCam 269.50 -737.00 78.30 394.50 -990.00 50.30 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS222_P04.png
+dink.CalCam off
+dink.Goto 222 337 347
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S222_P05.jsonl
+dink.CalAnchor
+dink.CalCam 865.00 -1662.00 275.20 842.00 -1845.00 44.20 66
+wait 1.1
+shot <PROJECT>/Saved/Pools/S222_P05.png
+dink.CalCam 717.00 -1592.00 83.20 842.00 -1845.00 55.20 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS222_P05.png
+dink.CalCam off
+dink.Goto 238 372 310
+wait 1.9
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/S238_P12.jsonl
+dink.CalAnchor
+dink.CalCam -776.70 -387.08 341.10 -799.70 -570.08 110.10 66
+wait 1.1
+shot <PROJECT>/Saved/Pools/S238_P12.png
+dink.CalCam -924.70 -317.08 149.10 -799.70 -570.08 121.10 65
+wait 1.1
+shot <PROJECT>/Saved/Pools/lowS238_P12.png
+dink.CalCam off
+dink.Goto 58 440 340
+dink.CalAnchor
+dink.CalCam -180.0 -954.0 206.5 -459.0 -1377.0 89.4 63
+wait 2.5
+shot <PROJECT>/Saved/Pools/ridge.png
+dink.Run s7-dink talk S058_P06
+wait 0.6
+dink.Skip
+wait 0.7
+dink.Skip
+wait 0.6
+dink.Skip
+wait 2.5
+dink.SceneAudit <PROJECT>/Saved/Pools/after.jsonl
+shot <PROJECT>/Saved/Pools/after.png
+dink.CalCam off
+dink.Goto 91 412 330
+wait 1.4
+dink.Goto 58 440 340
+dink.CalAnchor
+dink.CalCam -180.0 -954.0 206.5 -459.0 -1377.0 89.4 63
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Pools/return.jsonl
+shot <PROJECT>/Saved/Pools/return.png
+dink.CalCam off
+dink.Fact s5-jop 2
+dink.Goto 419 326 349
+wait 2
+dink.Run s5-jops main
+wait 0.55
+dink.Sprites
+dink.HurtSprite s5-fmom 200
+wait 0.45
+dink.Sprites
+dink.CalAnchor
+dink.CalCam 513 -183 380 456 -352 11 76
+wait 0.4
+dink.SceneAudit <PROJECT>/Saved/Pools/joppa.jsonl
+shot <PROJECT>/Saved/Pools/joppa.png
+dink.CalCam 686 -632 71 486 -351 24 60
+wait 1.2
+dink.SceneAudit <PROJECT>/Saved/Pools/joppaSide.jsonl
+shot <PROJECT>/Saved/Pools/joppaSide.png
+dink.CalCam off
+dink.Goto 222 337 347
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Pools/leave.jsonl
+quit

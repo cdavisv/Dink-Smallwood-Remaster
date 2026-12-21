@@ -28,22 +28,22 @@
   },
   {
    "mesh": "SK_Seth_Photoreal_LOD1",
-   "triangles": 33462,
-   "vertices": 27516,
+   "triangles": 33437,
+   "vertices": 27503,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Seth_Photoreal_LOD2",
-   "triangles": 19872,
-   "vertices": 19808,
+   "triangles": 19845,
+   "vertices": 15772,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Seth_Photoreal_LOD3",
-   "triangles": 11403,
-   "vertices": 11327,
+   "triangles": 11285,
+   "vertices": 8710,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -87,7 +87,7 @@
    "anisotropy": "FLOW.rg = strand direction in UV space, encoded 0.5 + 0.5 * d (root to tip): world tangent = normalize(d.x * dP/du + d.y * dP/dv); use it as the hair tangent / anisotropy direction so highlights run along the hair. Baked from the strand groom (cap rect) and from the strand clumps (card tiles). N is the strand-relief normal (OpenGL), ORM.r = strand depth occlusion, ORM.g = roughness.",
    "masks": "FLOW.b = back-light mask (0 on the opaque cap shell, 1 on cards: scale back-scatter / two-sided transmission by it). MSK.r = strand depth, MSK.g = per-strand id (use for per-strand colour / roughness jitter), MSK.b = root-to-tip gradient (0 root, 1 tip; the BC already carries a root-dark to tip-light gradient).",
    "atlas_layout": "uv: cap texture u 0-0.5, v 0.5-1 (whole groom projected about the head centre, opaque under-fill inside the hairline); 32 narrow lock tiles u 0.5-1, v 0.25-1 (root at top); 4 wide tiles u 0-0.5, v 0.25-0.5; brow groom band u 0-0.5, v 0-0.25; lash band u 0.5-1, v 0-0.25",
-   "shell_order": "vertex attribute hl (also the build order, inner first): 1 = cap shell (opaque, never drop, casts the shadow), 2 = mid lock cards, 3 = outer lock cards, 4 = brows and lashes, 5 = hairline wisps and flyaways. LOD1 keeps all, LOD2 drops 5, LOD3 keeps 1, 3, 4. Custom split normals are scalp-blended and exported in the FBX: import normals, do not recompute."
+   "shell_order": "Vertex attribute hl identifies 1 opaque scalp, 2 inner locks, 3 outer locks, 4 brows and lashes, 5 wisps. LOD0 and LOD1 retain all layers. LOD2 retains the scalp, outer locks, brows and lashes. LOD3 keeps the same layers with alternate outer cards. Import the custom split normals from FBX."
   },
   "MI_Seth_PR_Outfit": {
    "textures": {
@@ -111,7 +111,13 @@
  },
  "placement_scale": 1.45,
  "animation_set": "NpcM",
- "families": [],
+ "families": [
+  "580 effects/magic/pose",
+  "581 effects/magic/seth1w",
+  "583 effects/magic/seth3w",
+  "587 effects/magic/seth7w",
+  "589 effects/magic/seth9w"
+ ],
  "what": "Seth, the last enemy (s7-boss): pictures graphics/effects/magic/pose and seth1w-9w, which s7-mil loads as 580-589",
  "validation": {
   "assets": 1,
@@ -133,17 +139,17 @@
   [
    "warning",
    "NON_MANIFOLD",
-   "18779 non-manifold edges (18778 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "18778 non-manifold edges (18777 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "17293 non-manifold edges (17292 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "10288 non-manifold edges (10287 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9840 non-manifold edges (9839 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "5394 non-manifold edges (5393 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",

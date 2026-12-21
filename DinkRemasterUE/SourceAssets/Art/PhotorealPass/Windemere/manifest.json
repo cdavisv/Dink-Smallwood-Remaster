@@ -1,0 +1,200 @@
+{
+ "schema": "dink-structures/1",
+ "source_blend": "Windemere.blend",
+ "modules": [
+  {
+   "name": "SM_OchreFault_PR",
+   "fbx": "SM_OchreFault_PR.fbx",
+   "source_blend": "Windemere.blend",
+   "materials": [
+    "MI_Windemere_Ochre"
+   ],
+   "families": [
+    "boulder_red"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    8.2887,
+    4.5862,
+    3.6494
+   ],
+   "pivot": "Base, front -Y. Inset in families.json.",
+   "class": "prop",
+   "lod0_triangles": 5680,
+   "lod1_triangles": 2968,
+   "lod2_triangles": 1056
+  },
+  {
+   "name": "SM_OchreBank_PR",
+   "fbx": "SM_OchreBank_PR.fbx",
+   "source_blend": "Windemere.blend",
+   "materials": [
+    "MI_Windemere_Ochre"
+   ],
+   "families": [
+    "boulder_red"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    8.8339,
+    3.9023,
+    3.4283
+   ],
+   "pivot": "Base, front -Y. Inset in families.json.",
+   "class": "prop",
+   "lod0_triangles": 3120,
+   "lod1_triangles": 1400,
+   "lod2_triangles": 480
+  },
+  {
+   "name": "SM_HeartSlab_PR",
+   "fbx": "SM_HeartSlab_PR.fbx",
+   "source_blend": "Windemere.blend",
+   "materials": [
+    "MI_Windemere_Siltstone"
+   ],
+   "families": [
+    "boulder_flat"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    6.5708,
+    4.0441,
+    2.2676
+   ],
+   "pivot": "Base, front -Y. Inset in families.json.",
+   "class": "prop",
+   "lod0_triangles": 3120,
+   "lod1_triangles": 1400,
+   "lod2_triangles": 480
+  },
+  {
+   "name": "SM_MarshStone_PR",
+   "fbx": "SM_MarshStone_PR.fbx",
+   "source_blend": "Windemere.blend",
+   "materials": [
+    "MI_Windemere_Granite"
+   ],
+   "families": [
+    "boulder_grey_tall"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "dimensions_m": [
+    4.3363,
+    4.1061,
+    4.267
+   ],
+   "pivot": "Base, front -Y. Inset in families.json.",
+   "class": "prop",
+   "lod0_triangles": 3120,
+   "lod1_triangles": 1400,
+   "lod2_triangles": 480
+  }
+ ],
+ "source": "Structures/Sets/FieldBoulder. See its set.json for attribution.",
+ "integration": {
+  "surface_parent": "/Game/Dink/Photoreal/Structures/M_Town_Surface",
+  "materials": {
+   "MI_Windemere_Ochre": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     1.12,
+     0.547,
+     0.312
+    ],
+    "dirt": [
+     0.028,
+     0.019,
+     0.013
+    ],
+    "dirt_amount": 1.0,
+    "macro": 0.34,
+    "moss": [
+     0.095,
+     0.091,
+     0.035
+    ],
+    "pale": [
+     0.65,
+     0.415,
+     0.258
+    ],
+    "pale_amount": 0.39
+   },
+   "MI_Windemere_Siltstone": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     0.875,
+     0.71,
+     0.53
+    ],
+    "dirt": [
+     0.028,
+     0.019,
+     0.013
+    ],
+    "dirt_amount": 1.0,
+    "macro": 0.34,
+    "moss": [
+     0.123,
+     0.112,
+     0.067
+    ],
+    "pale": [
+     0.61,
+     0.48,
+     0.285
+    ],
+    "pale_amount": 0.39
+   },
+   "MI_Windemere_Granite": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     0.73,
+     0.77,
+     0.715
+    ],
+    "dirt": [
+     0.028,
+     0.019,
+     0.013
+    ],
+    "dirt_amount": 1.0,
+    "macro": 0.34,
+    "moss": [
+     0.069,
+     0.091,
+     0.035
+    ],
+    "pale": [
+     0.52,
+     0.59,
+     0.543
+    ],
+    "pale_amount": 0.39
+   }
+  }
+ }
+}

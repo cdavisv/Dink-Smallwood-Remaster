@@ -1,0 +1,67 @@
+{
+ "schema": "dink-structures/1",
+ "modules": [
+  {
+   "name": "SM_Sinkhole_PR",
+   "fbx": "SM_Sinkhole_PR.fbx",
+   "source_blend": "Sinkhole.blend",
+   "materials": [
+    "MI_Sinkhole_Shale",
+    "M_Sinkhole_Depth"
+   ],
+   "dimensions_m": [
+    4.3456,
+    4.4522,
+    0.9357
+   ],
+   "families": [
+    "ground_hole_dark"
+   ],
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "pivot": "Centre of the throat, 42 cm above the bottom of the skirt.",
+   "class": "kit_floor",
+   "lod0_triangles": 3168,
+   "lod1_triangles": 1536,
+   "lod2_triangles": 600
+  }
+ ],
+ "source_blend": "Sinkhole.blend",
+ "lod_note": "The close view needs extra radial segments for broken stone edges and a smooth mouth silhouette.",
+ "source": "Shared FieldBoulder textures. See Structures/Sets/FieldBoulder/set.json for attribution.",
+ "integration": {
+  "surface_parent": "/Game/Dink/Photoreal/Structures/M_Town_Surface",
+  "materials": {
+   "MI_Sinkhole_Shale": {
+    "files": {
+     "BC": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_BC",
+     "N": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_N",
+     "ORM": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_ORM",
+     "H": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_H",
+     "Macro": "/Game/Dink/Photoreal/Structures/Textures/T_Terrain_FieldBoulder_Macro"
+    },
+    "tint": [
+     0.39,
+     0.32,
+     0.26
+    ],
+    "dirt": [
+     0.08,
+     0.055,
+     0.045
+    ],
+    "dirt_amount": 0.99,
+    "macro": 0.28,
+    "pale": [
+     0.37,
+     0.34,
+     0.29
+    ],
+    "pale_amount": 0.32
+   },
+   "M_Sinkhole_Depth": {
+    "procedural": "sinkhole"
+   }
+  }
+ }
+}

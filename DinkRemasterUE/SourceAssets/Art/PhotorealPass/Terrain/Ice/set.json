@@ -9,8 +9,8 @@
  },
  "resolution_px": 2048,
  "macro_px": 512,
- "tile_size_m": 12.0,
- "texel_mm_per_px": 5.859,
+ "tile_size_m": 30.0,
+ "texel_mm_per_px": 14.648,
  "height_range_m": 0.0,
  "height_note": "H is 0 everywhere: the ice is the lowest layer of every height blend",
  "colour_spaces": {
@@ -25,18 +25,18 @@
   "ice"
  ],
  "status": "finished",
- "method": "lake ice built here, second look (no CC0 ice scan is in the project): clear blue ice with broad faint clouds of air-rich ice, three long thin cracks with a faint milky plane under each, nine hairlines, sparse bubbles and small wisps of blown snow. H is flat at the bottom so neighbouring layers lie over the ice edge; the normal is flat except for the grain of the snow wisps; ORM blue = 1 marks the glossy sheet for the terrain material",
+ "method": "Lake ice with branching stress fractures, fine hairlines, clouds of trapped air and windblown frost across a 30 m field. The height channel lets the banks overlap the ice. ORM blue marks the glossy surface.",
  "third_party": [],
  "albedo_luma_srgb": {
-  "min": 64.4,
-  "mean": 85.4,
-  "max": 223.2
+  "min": 62.4,
+  "mean": 89.4,
+  "max": 215.0
  },
  "mean_srgb": [
-  54,
-  90,
-  134
+  58,
+  95,
+  126
  ],
- "roughness_mean": 0.093,
- "known_weaknesses": "cracks are drawn random walks, not a scan: no pressure ridges, no refrozen leads; no refraction or depth (the first look's parallax depth map is gone with the material it was made for); the 12 m tile gives 5.9 mm per texel, soft in a close-up"
+ "roughness_mean": 0.088,
+ "known_weaknesses": "The underwater fractures use colour and roughness without true refraction. At distance the smallest hairlines merge into the ice."
 }

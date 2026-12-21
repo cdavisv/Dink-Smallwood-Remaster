@@ -18,7 +18,8 @@
    ],
    "collision_hulls": 0,
    "families": [
-    "hero weapon item-b1, item-b2, item-b3 (the arrow on the bow)"
+    "hero weapon item-b1, item-b2, item-b3 (the arrow on the bow)",
+    "25 effects/arrow/arrow- (placed arrows in Kernsin and Windemere)"
    ],
    "folder": "SourceAssets/Art/PhotorealPass/HeroWeapons/Arrow",
    "grip": {
@@ -101,7 +102,8 @@
     0,
     0,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbU1_PR",
@@ -125,7 +127,8 @@
     11.0,
     0.43,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbU2_PR",
@@ -149,7 +152,8 @@
     19.0,
     1.3,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbU3_PR",
@@ -173,7 +177,8 @@
     27.0,
     2.68,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbU4_PR",
@@ -197,7 +202,8 @@
     35.0,
     4.6,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbU5_PR",
@@ -221,7 +227,8 @@
     43.0,
     7.14,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbU6_PR",
@@ -245,7 +252,8 @@
     51.0,
     10.37,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbL1_PR",
@@ -269,7 +277,8 @@
     -11.0,
     0.43,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbL2_PR",
@@ -293,7 +302,8 @@
     -19.0,
     1.3,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbL3_PR",
@@ -317,7 +327,8 @@
     -27.0,
     2.68,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbL4_PR",
@@ -341,7 +352,8 @@
     -35.0,
     4.6,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbL5_PR",
@@ -365,7 +377,8 @@
     -43.0,
     7.14,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_LimbL6_PR",
@@ -389,7 +402,8 @@
     -51.0,
     10.37,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_StringU_PR",
@@ -413,7 +427,8 @@
     63.18,
     15.17,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Blue_StringL_PR",
@@ -437,7 +452,8 @@
     -63.18,
     15.17,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_PR",
@@ -486,7 +502,8 @@
     0,
     0,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbU1_PR",
@@ -510,7 +527,8 @@
     11.0,
     0.43,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbU2_PR",
@@ -534,7 +552,8 @@
     19.0,
     1.3,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbU3_PR",
@@ -558,7 +577,8 @@
     27.0,
     2.68,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbU4_PR",
@@ -582,7 +602,8 @@
     35.0,
     4.6,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbU5_PR",
@@ -606,7 +627,8 @@
     43.0,
     7.14,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbU6_PR",
@@ -630,7 +652,8 @@
     51.0,
     10.37,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbL1_PR",
@@ -654,7 +677,8 @@
     -11.0,
     0.43,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbL2_PR",
@@ -678,7 +702,8 @@
     -19.0,
     1.3,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbL3_PR",
@@ -702,7 +727,8 @@
     -27.0,
     2.68,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbL4_PR",
@@ -726,7 +752,8 @@
     -35.0,
     4.6,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbL5_PR",
@@ -750,7 +777,8 @@
     -43.0,
     7.14,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_LimbL6_PR",
@@ -774,7 +802,8 @@
     -51.0,
     10.37,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_StringU_PR",
@@ -798,7 +827,8 @@
     63.18,
     15.17,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Bow_Wood_StringL_PR",
@@ -822,7 +852,8 @@
     -63.18,
     15.17,
     0
-   ]
+   ],
+   "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library"
   },
   {
    "name": "SM_Hero_Quiver_PR",

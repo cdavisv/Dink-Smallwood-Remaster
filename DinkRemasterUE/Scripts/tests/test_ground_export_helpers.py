@@ -9,7 +9,7 @@ sys.path.insert(0, str(PROJECT / 'Scripts'))
 try:
     import numpy as np
     from export_import_bundle import (RELIEF_MAX_CLEAR_PX, RELIEF_MIN_CLEAR_PX, fold_terrain_layers, forest_points,  # noqa: E402
-                                      map_neighbours, mark_sea_water, relief_points, water_is_sea,
+                                      map_neighbours, mark_sea_water, open_coast, relief_points, water_is_sea,
                                       water_meets, water_sea_weights, water_tile_rects, water_links, water_sea_patches,
                                       capped_shore_distance, signed_shore_distance, shore_alpha, world_neighbours,
                                       SHORE_PX_CM, SHAPE_CELL_PX, SHAPE_H, SHAPE_W, SHAPE_LAND_CORE_PX,
@@ -49,6 +49,21 @@ class FoldTerrainLayersTests(unittest.TestCase):
         self.assertEqual(dropped, {})
         self.assertAlmostEqual(float(out['MeadowTurf'][0, 0]), 5.5)
         self.assertEqual(len(out), 4)
+
+    def test_woodland_path_has_its_own_section_before_the_rocky_grass(self):
+        from export_import_bundle import pack_woodland_path
+        fields = {name: np.zeros((64, 96)) for name in ('MeadowTurf','ForestFloor','EarthPath','RockyGrass','CliffRock')}
+        fields['EarthPath'][8:16] = 1
+        fields['RockyGrass'][32:] = .7
+        packed = pack_woodland_path(fields)
+        self.assertEqual(len(packed), 4)
+        np.testing.assert_equal(packed['RockyGrass'][:25], fields['EarthPath'][:25])
+        np.testing.assert_equal(packed['RockyGrass'][25:], fields['RockyGrass'][25:])
+        self.assertIn('EarthPath', fields)
+        for name in ('RockyGrass', 'EarthPath'):
+            moved = dict(fields, **{name: np.ones((64,96))})
+            with self.assertRaisesRegex(ValueError, 'new boundary'):
+                pack_woodland_path(moved)
 
     def test_without_a_relative_the_smallest_layer_is_dropped_into_its_nearest(self):
         weights = {'MeadowTurf': w(5), 'EarthPath': w(3), 'CliffRock': w(2), 'DrySand': w(1), 'Snow': w(0.2)}
@@ -259,6 +274,20 @@ class SeaWaterTests(unittest.TestCase):
         # an inland ford: pond
         w = {465: water(tiles=15, sheet=True), 464: water(), 466: water()}
         self.assertEqual(water_sea_weights(w)[465], 0.0)
+
+    def test_only_isolated_open_coast_takes_sea_colour(self):
+        # An exposed inlet, a pond, a pair of linked river screens and a different sheet.
+        fills = {117: NORTH_EDGE, 121: [[100, 100, 200, 200]],
+                 426: NORTH_EDGE + EAST_EDGE, 427: WEST_EDGE, 501: NORTH_EDGE}
+        screens = [{'screen': n, 'sheet': 'mainland' if n != 501 else 'islands', 'water_draw': rects}
+                   for n, rects in fills.items()]
+        outlets = open_coast(screens)
+        self.assertEqual(outlets, {117, 426})
+        rows = {str(n): {'classes': {'water': 6}, 'layers': ['MeadowTurf']} for n in fills}
+        weights = mark_sea_water(rows, {}, fills, outlets)
+        self.assertEqual(weights, {117: 1., 121: 0., 426: 0., 427: 0., 501: 0.})
+        self.assertEqual(rows['117']['water_sea_patch'], [1.] * 9)
+        self.assertEqual(rows['426']['water_sea_patch'], [0.] * 9)
 
     def test_mark_sea_water_writes_every_water_screen_and_skips_dry_ones(self):
         rows = {'101': {'classes': {'water': 96}, 'layers': ['WetSand'], 'water_surface': True},

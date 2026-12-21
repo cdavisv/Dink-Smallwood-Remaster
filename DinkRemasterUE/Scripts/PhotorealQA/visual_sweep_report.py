@@ -55,19 +55,49 @@ def is_photoreal(p):
     return mesh.startswith('/Game/Dink/') and not is_card(p) and '/_Generated/' not in mesh
 
 
-def support_gap(minz, maxz, hits):
+def support_gap(minz, maxz, hits, surface_cm=None):
     """(gap below the bottom, sunk depth) against the first ground-like surface; None when nothing ground-like lies under it."""
     grey = [x[0] for x in hits if x[1] == 'DinkGreyboxScreen']
     # the greybox screen's collision is a ground plane plus 3 m prisms over the hardness: a prism top is not ground
     plane = min(grey) if len(grey) > 1 else (grey[0] if grey and grey[0] <= minz + 150.0 else None)
     hits = [x for x in hits if x[1] != 'DinkGreyboxScreen' or (plane is not None and x[0] <= plane + 1.0)]
+    if surface_cm is not None:
+        # The collision floor stays at zero under rendered hills. Keep real
+        # platforms and props above the new support, including table tops.
+        hits = [h for h in hits if h[1] != 'DinkGreyboxScreen']
+        hits.append([surface_cm, 'DinkLandforms', '', 'Terrain'])
+        hits.sort(key=lambda h: -h[0])
     ground = [x for x in hits if groundlike(x)]
     if not ground: return None
     top = ground[0][0]
     if top > minz + 2.0: return (0.0, top - minz)      # the ground surface passes above the bottom: sunk by this much
     under = [x for x in hits if x[0] <= minz + 2.0]
     first = under[0][0] if under else top            # a non-ground support (table, floor mesh) right under it counts
-    return (minz - first, 0.0)
+    return (max(0., minz - first), 0.0)
+
+
+def flat_overlaps(prims):
+    """Report flat instances that share an area, including pairs in the same batch.
+    A batch's bounds alone can cover the empty metres between two pebbles."""
+    flat = []
+    for p in prims:
+        if is_card(p):
+            continue
+        for index, item in enumerate(p.get('is') or [p]):
+            lo, hi = item['min'], item['max']
+            if hi[2] - lo[2] < 3.0 and hi[0] - lo[0] > 20 and hi[1] - lo[1] > 20:
+                label = p['cn'] + (f'[{index}]' if item is not p else '')
+                flat.append((lo, hi, label, p.get('mesh')))
+    active = []
+    for lo, hi, label, mesh in sorted(flat, key=lambda x: x[0][0]):
+        active = [prev for prev in active if prev[1][0] - lo[0] > 20]
+        for other_lo, other_hi, other_label, other_mesh in active:
+            if abs(hi[2] - other_hi[2]) > 0.3:
+                continue
+            if min(hi[1], other_hi[1]) - max(lo[1], other_lo[1]) > 20:
+                yield {'what': f'coplanar overlap (z-fighting candidate) {other_label} / {label}',
+                       'mesh': other_mesh, 'mesh2': mesh}
+        active.append((lo, hi, label, mesh))
 
 
 def main():
@@ -127,9 +157,9 @@ def main():
                 ext = [p['max'][i] - p['min'][i] for i in range(3)]
                 hung = any(w in (p.get('mesh') or '') for w in HUNG)
                 if not card and not hung and p['a'] not in ('DinkGreyboxScreen', 'DinkScriptSpriteActor') and max(ext[0], ext[1]) < 2500 and ext[2] > 8:
-                    items = p.get('is') or [{'o': p.get('o', ''), 'min': p['min'], 'max': p['max'], 'g': p.get('g', [])}]
+                    items = p.get('is') or [p]
                     for it in items:
-                        g = support_gap(it['min'][2], it['max'][2], it.get('g', []))
+                        g = support_gap(it['min'][2], it['max'][2], it.get('g', []), it.get('surface_cm'))
                         if not g: continue
                         h = it['max'][2] - it['min'][2]
                         gap, sunk = g
@@ -142,16 +172,9 @@ def main():
             if photoreal and cnt['cards']:
                 findings[n].append({'what': '%d sprite cards visible next to %d photoreal meshes' % (cnt['cards'], len(photoreal))})
             # z-fighting candidates: two flat meshes whose tops lie within 0.3 cm and whose footprints overlap
-            flats = [p for p in prims if p['max'][2] - p['min'][2] < 3.0 and not is_card(p)]
-            for i in range(len(flats)):
-                for j in range(i + 1, len(flats)):
-                    a1, b1 = flats[i], flats[j]
-                    if abs(a1['max'][2] - b1['max'][2]) > 0.3: continue
-                    ox = min(a1['max'][0], b1['max'][0]) - max(a1['min'][0], b1['min'][0])
-                    oy = min(a1['max'][1], b1['max'][1]) - max(a1['min'][1], b1['min'][1])
-                    if ox > 20 and oy > 20:
-                        cnt['zfight'] += 1
-                        findings[n].append({'what': 'coplanar overlap (z-fighting candidate) %s / %s' % (a1['cn'], b1['cn']), 'mesh': a1.get('mesh'), 'mesh2': b1.get('mesh')})
+            for overlap in flat_overlaps(prims):
+                cnt['zfight'] += 1
+                findings[n].append(overlap)
             rec.update(prims=len(prims), photoreal=len(photoreal), lights=len(a.get('lights', [])),
                        local_lights=sum(1 for l in a.get('lights', []) if 'Directional' not in l['c'] and 'Sky' not in l['c']))
         for k in ('default_mat', 'bad_tex', 'script_marker', 'cards', 'floating', 'sunk', 'zfight', 'faceted'): rec[k] = cnt[k]

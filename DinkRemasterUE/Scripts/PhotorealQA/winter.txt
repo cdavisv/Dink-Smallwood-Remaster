@@ -1,0 +1,354 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 13 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f13.jsonl
+shot <PROJECT>/Saved/Winter/f13.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f13h.png
+dink.CalCam off
+dink.Goto 14 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f14.jsonl
+shot <PROJECT>/Saved/Winter/f14.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f14h.png
+dink.CalCam off
+dink.Goto 15 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f15.jsonl
+shot <PROJECT>/Saved/Winter/f15.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f15h.png
+dink.CalCam off
+dink.Goto 16 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f16.jsonl
+shot <PROJECT>/Saved/Winter/f16.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f16h.png
+dink.CalCam off
+dink.Goto 17 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f17.jsonl
+shot <PROJECT>/Saved/Winter/f17.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f17h.png
+dink.CalCam off
+dink.Goto 18 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f18.jsonl
+shot <PROJECT>/Saved/Winter/f18.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f18h.png
+dink.CalCam off
+dink.Goto 45 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f45.jsonl
+shot <PROJECT>/Saved/Winter/f45.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f45h.png
+dink.CalCam off
+dink.Goto 46 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f46.jsonl
+shot <PROJECT>/Saved/Winter/f46.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f46h.png
+dink.CalCam off
+dink.Goto 47 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f47.jsonl
+shot <PROJECT>/Saved/Winter/f47.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f47h.png
+dink.CalCam off
+dink.Goto 48 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f48.jsonl
+shot <PROJECT>/Saved/Winter/f48.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f48h.png
+dink.CalCam off
+dink.Goto 49 433 365
+dink.View 183 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f49.jsonl
+shot <PROJECT>/Saved/Winter/f49.png
+dink.CalAnchor
+dink.CalCam -1197 -1458 3760 -1197 -1395 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f49h.png
+dink.CalCam off
+dink.Goto 50 77 254
+dink.View 164 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f50.jsonl
+shot <PROJECT>/Saved/Winter/f50.png
+dink.CalAnchor
+dink.CalCam 2007 -459 3760 2007 -396 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f50h.png
+dink.CalCam off
+dink.Goto 77 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f77.jsonl
+shot <PROJECT>/Saved/Winter/f77.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f77h.png
+dink.CalCam off
+dink.Goto 78 528 156
+dink.View -6 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f78.jsonl
+shot <PROJECT>/Saved/Winter/f78.png
+dink.CalAnchor
+dink.CalCam -2052 423 3760 -2052 486 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f78h.png
+dink.CalCam off
+dink.Goto 79 247 259
+dink.View -66 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f79.jsonl
+shot <PROJECT>/Saved/Winter/f79.png
+dink.CalAnchor
+dink.CalCam 477 -504 3760 477 -441 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f79h.png
+dink.CalCam off
+dink.Goto 80 251 352
+dink.View 168 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f80.jsonl
+shot <PROJECT>/Saved/Winter/f80.png
+dink.CalAnchor
+dink.CalCam 441 -1341 3760 441 -1278 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f80h.png
+dink.CalCam off
+dink.Goto 81 269 157
+dink.View 169 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f81.jsonl
+shot <PROJECT>/Saved/Winter/f81.png
+dink.CalAnchor
+dink.CalCam 279 414 3760 279 477 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f81h.png
+dink.CalCam off
+dink.Goto 82 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f82.jsonl
+shot <PROJECT>/Saved/Winter/f82.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f82h.png
+dink.CalCam off
+dink.Goto 109 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f109.jsonl
+shot <PROJECT>/Saved/Winter/f109.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f109h.png
+dink.CalCam off
+dink.Goto 110 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f110.jsonl
+shot <PROJECT>/Saved/Winter/f110.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f110h.png
+dink.CalCam off
+dink.Goto 111 336 157
+dink.View -68 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f111.jsonl
+shot <PROJECT>/Saved/Winter/f111.png
+dink.CalAnchor
+dink.CalCam -324 414 3760 -324 477 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f111h.png
+dink.CalCam off
+dink.Goto 112 312 78
+dink.View -118 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f112.jsonl
+shot <PROJECT>/Saved/Winter/f112.png
+dink.CalAnchor
+dink.CalCam -108 1125 3760 -108 1188 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f112h.png
+dink.CalCam off
+dink.Goto 113 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f113.jsonl
+shot <PROJECT>/Saved/Winter/f113.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f113h.png
+dink.CalCam off
+dink.Goto 114 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f114.jsonl
+shot <PROJECT>/Saved/Winter/f114.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f114h.png
+dink.CalCam off
+dink.Goto 120 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f120.jsonl
+shot <PROJECT>/Saved/Winter/f120.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f120h.png
+dink.CalCam off
+dink.Goto 143 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f143.jsonl
+shot <PROJECT>/Saved/Winter/f143.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f143h.png
+dink.CalCam off
+dink.Goto 149 300 200
+dink.View -120 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f149.jsonl
+shot <PROJECT>/Saved/Winter/f149.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f149h.png
+dink.CalCam off
+dink.Goto 150 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f150.jsonl
+shot <PROJECT>/Saved/Winter/f150.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f150h.png
+dink.CalCam off
+dink.Goto 151 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f151.jsonl
+shot <PROJECT>/Saved/Winter/f151.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f151h.png
+dink.CalCam off
+dink.Goto 152 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f152.jsonl
+shot <PROJECT>/Saved/Winter/f152.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f152h.png
+dink.CalCam off
+dink.Goto 153 300 200
+dink.View -90 -18
+wait 2.1
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Winter/f153.jsonl
+shot <PROJECT>/Saved/Winter/f153.png
+dink.CalAnchor
+dink.CalCam 0 27 3760 0 90 0 90
+wait 1.4
+shot <PROJECT>/Saved/Winter/f153h.png
+dink.CalCam off
+quit

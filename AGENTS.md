@@ -6,6 +6,28 @@ Project operating instructions for AI assistants working in this repository.
 
 The owner chose this GitHub repository for the Unreal remaster on7Nov2026. `DinkRemasterUE/` contains the UE5.8.4 project, source art/audio and imported assets in Git LFS; read its AGENTS.md before changes. The original engine remains at the repository root and is not replaced. Unreal extraction defaults discover this parent repo; standalone sibling layouts also work. Never commit Engine, generated worlds, builds, caches or local credentials.
 
+## Remaster art review (19 December 2026)
+
+The [art route checks](DinkRemasterUE/Docs/Verification/ArtReview_19Dec2026/README.md) cover Stonebrook, the Goodheart hall, the AlkTree, the church, cabins, six town blocks, arrows, the snow castle, cave shafts, three hidden pine entrances, both pushable boulders, the Windemere bomb sites, underground rooms, the Koka fish crossing, damaged floors, the Stonebrook roof fire, the pigpen, the Koka arena, Cast camp, the Windemere bridge, the Darklands briar, the Murkwood fire gate, the northern snow ledge, the mainland escarpment and the granite outcrops. From the Unreal project run `Scripts/build.sh`, then `Scripts/test.sh 'Dink.Art+Dink.Movement.Landforms.Holes+Dink.Gameplay.Push+Dink.Gameplay.Probe'`. Run rendered routes one at a time because they write the same capture log. Use the scoped regeneration command in the review to avoid moving older structures fitted at a different world scale. Regenerate the town blocks separately with `python3 -I Scripts/assemble_town_houses.py`. Run `Scripts/PhotorealQA/secret_pines.txt` in the game and `python3 -I Scripts/PhotorealQA/check_secret_pines.py` before the next capture. A successful `load_screen` consumes the previous stride to avoid reaching the new room’s exit immediately. Art coverage measures bindings. Check the views and interaction routes separately before accepting artwork.
+
+The terrain review now includes `headlands.txt`, `scarps.txt` and `sheet_copies.txt`. Run the checks in the art review after changing terrain, the church yard, the 253 teleporter or the duplicated placements between 153 and 154.
+
+The placed body route in `DinkRemasterUE/Scripts/PhotorealQA/placed_bodies.txt` covers the outdoor pool contact, the story return to 58 and the Joppa death on 419. Run `check_placed_bodies.py` before the next capture replaces the log.
+
+The Hellfire route in `DinkRemasterUE/Scripts/PhotorealQA/hellfire.txt` checks the crossing between 85 and 86, both shaft warps, the Stonebrook dragon and Milder at story stages 14 and 15. Run `check_hellfire.py` before the next capture.
+
+For the room floors and exits run `room_edges.txt` followed by `check_room_edges.py` under `DinkRemasterUE/Scripts/PhotorealQA`. Check the passage between 289 and 290 separately with `room_join.txt` and `check_room_edges.py --join`. Keep the original East Wilds warp on the north side of the passage.
+
+For snow and ice, run `winter.txt` and `winter_banks.txt` under `DinkRemasterUE/Scripts/PhotorealQA`. Run `check_winter.py` after the first capture and `check_winter.py --banks` after the second. The second includes both drawbridge walks.
+
+The coast and Joppa routes under `DinkRemasterUE/Scripts/PhotorealQA` are `water_banks.txt` and `joppa.txt`. Run each matching checker before starting the next capture. Keep screen scripts on for Joppa and test the twelve walk masks with `Scripts/check_player_blockers.py Saved/Joppa`.
+
+The Darklands route in `DinkRemasterUE/Scripts/PhotorealQA/darklands.txt` checks the chasm banks, the lock on 156, both shaft trips and the coast. Run `check_darklands.py` against the same capture log.
+
+The Stonebrook feed and outdoor dirt checks use `DinkRemasterUE/Scripts/PhotorealQA/dirt.txt` and `check_dirt.py`. Keep the feed throw above the yard on 407.
+
+The 20 December [granite and hedge routes](DinkRemasterUE/Docs/Verification/ArtReview_19Dec2026/README.md#open-granite-windemere-walls-and-thorn-hedges-20-december) check the 17 open stone beds, the Windemere rear walls and the thorn damage line. Regenerate the fitted Blender meshes after changing the terrain underneath.
+
 ## Unreal movement and scenery (15 December 2026)
 
 Run the four packaged routes from the Unreal project. Use `python3 -I Scripts/perf/check_scenery.py --path-ahead <output-dir>` for the house, village and forest. Add `--dense` for repeated nine-prop riverbank crossings, `--first-visit` for cuts into uncached areas followed immediately by walking, or `--teleport` for quick returns. Keep scripts enabled. The tests check that details load beyond the previous 182 m prediction, that the draw radius fills before walking and that crossings avoid synchronous package loads. The maximum request extends to 214 m at speed. Include the optional `--max-frame-ms 50` to enforce a per-frame ceiling on a controlled run. A missed ceiling must be reported separately from readiness. For GPU pass averages use the final Unreal CSV header and include earlier data rows with fewer columns. Record GPU percentiles separately from frame times and check the sky on the first outdoor frame after a room. Include cold landings when reporting frame times and use `DINK_CPUS=0-3` for the four-core comparison. See the [travel measurements](DinkRemasterUE/Docs/Verification/Scenery_15Dec2026/README.md) and `DinkRemasterUE/AGENTS.md` for the preload settings, test filters and screen numbers.

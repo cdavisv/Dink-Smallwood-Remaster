@@ -1,0 +1,67 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.ScreenScripts 1
+dink.Goto 149 350 382
+dink.View -120 -12
+wait 3.5
+dink.Player
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/SnowLedge/149.jsonl
+shot <PROJECT>/Saved/SnowLedge/arrival.png
+dink.CalAnchor
+dink.CalCam 0 200 450 -965 -1710 255 79
+wait 1.2
+shot <PROJECT>/Saved/SnowLedge/house.png
+dink.CalCam -1090 -1250 230 -470 -1940 150 74
+wait 1.2
+shot <PROJECT>/Saved/SnowLedge/door.png
+dink.CalCam 468 -993 268 161 -1373 220 52
+wait 1.2
+shot <PROJECT>/Saved/SnowLedge/guard.png
+dink.CalCam -250 -162 278 -630 -500 221 51
+wait 1.2
+shot <PROJECT>/Saved/SnowLedge/walker.png
+dink.CalCam 421 -1774 275 -29 -1864 224 52
+wait 1.3
+shot <PROJECT>/Saved/SnowLedge/east.png
+dink.CalCam -207 -1473 240 -249 -1900 221 51
+wait 1.3
+shot <PROJECT>/Saved/SnowLedge/front.png
+dink.CalCam -42 -1753 265 161 -1373 215 52
+wait 1.3
+shot <PROJECT>/Saved/SnowLedge/axe.png
+dink.CalCam -886 -846 235 -630 -500 228 52
+wait 1.3
+shot <PROJECT>/Saved/SnowLedge/visor.png
+dink.CalCam 334 -1218 1105 -600 -2380 855 60
+wait 1.2
+shot <PROJECT>/Saved/SnowLedge/roof.png
+dink.CalCam -1184 -3362 1063 -535 -2275 805 63
+wait 1.2
+shot <PROJECT>/Saved/SnowLedge/rear.png
+dink.CalCam 199 -1260 235 142 -1388 218 55
+wait 1.2
+shot <PROJECT>/Saved/SnowLedge/grip.png
+dink.CalCam -650 -1150 3550 -649 -1160 0 84
+wait 1.2
+shot <PROJECT>/Saved/SnowLedge/above.png
+dink.CalCam 1530 -1840 590 3800 -2330 516 72
+wait 1.2
+shot <PROJECT>/Saved/SnowLedge/willow.png
+dink.ParkedPlacements 0
+wait 1
+dink.SceneAudit <PROJECT>/Saved/SnowLedge/unparked.jsonl
+shot <PROJECT>/Saved/SnowLedge/unparked.png
+dink.ParkedPlacements 1
+wait 1
+dink.SceneAudit <PROJECT>/Saved/SnowLedge/parked.jsonl
+shot <PROJECT>/Saved/SnowLedge/hidden.png
+dink.CalCam off
+quit

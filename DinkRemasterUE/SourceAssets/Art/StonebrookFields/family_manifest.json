@@ -1,0 +1,15 @@
+{
+  "assets": {
+    "SM_Pine_Stonebrook_V3": {
+      "content_path": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3",
+      "families": [
+        "tree_pine_large"
+      ],
+      "example_origins": [
+        "S471_P02",
+        "S471_P03",
+        "S471_P04"
+      ]
+    }
+  }
+}

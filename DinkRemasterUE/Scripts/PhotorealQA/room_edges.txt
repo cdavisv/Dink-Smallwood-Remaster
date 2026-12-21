@@ -1,0 +1,723 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 33 304 260
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d033.jsonl
+shot <PROJECT>/Saved/RoomEdges/d033.png
+dink.CalAnchor
+dink.CalCam 188 90 149 -60 530 130 68
+wait 1.2
+shot <PROJECT>/Saved/RoomEdges/d033d.png
+dink.CalCam off
+dink.Goto 2 294 290
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d002.jsonl
+shot <PROJECT>/Saved/RoomEdges/d002.png
+dink.Goto 5 304 260
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d005.jsonl
+shot <PROJECT>/Saved/RoomEdges/d005.png
+dink.Goto 6 449 265
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d006.jsonl
+shot <PROJECT>/Saved/RoomEdges/d006.png
+dink.CalAnchor
+dink.CalCam 188 90 149 -60 530 130 68
+wait 1.2
+shot <PROJECT>/Saved/RoomEdges/d006d.png
+dink.CalCam off
+dink.Goto 34 304 281
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d034.jsonl
+shot <PROJECT>/Saved/RoomEdges/d034.png
+dink.Goto 35 304 260
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d035.jsonl
+shot <PROJECT>/Saved/RoomEdges/d035.png
+dink.Goto 36 301 262
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d036.jsonl
+shot <PROJECT>/Saved/RoomEdges/d036.png
+dink.Goto 38 238 280
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d038.jsonl
+shot <PROJECT>/Saved/RoomEdges/d038.png
+dink.CalAnchor
+dink.CalCam 188 90 149 -60 530 130 68
+wait 1.2
+shot <PROJECT>/Saved/RoomEdges/d038d.png
+dink.CalCam off
+dink.Goto 65 307 280
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d065.jsonl
+shot <PROJECT>/Saved/RoomEdges/d065.png
+dink.Goto 66 304 293
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d066.jsonl
+shot <PROJECT>/Saved/RoomEdges/d066.png
+dink.Goto 67 305 256
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d067.jsonl
+shot <PROJECT>/Saved/RoomEdges/d067.png
+dink.Goto 68 307 280
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d068.jsonl
+shot <PROJECT>/Saved/RoomEdges/d068.png
+dink.Goto 97 299 257
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d097.jsonl
+shot <PROJECT>/Saved/RoomEdges/d097.png
+dink.Goto 129 305 256
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d129.jsonl
+shot <PROJECT>/Saved/RoomEdges/d129.png
+dink.Goto 130 305 256
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d130.jsonl
+shot <PROJECT>/Saved/RoomEdges/d130.png
+dink.Goto 161 293 266
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d161.jsonl
+shot <PROJECT>/Saved/RoomEdges/d161.png
+dink.Goto 162 293 266
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d162.jsonl
+shot <PROJECT>/Saved/RoomEdges/d162.png
+dink.Goto 163 305 243
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d163.jsonl
+shot <PROJECT>/Saved/RoomEdges/d163.png
+dink.CalAnchor
+dink.CalCam 188 90 149 -60 530 130 68
+wait 1.2
+shot <PROJECT>/Saved/RoomEdges/d163d.png
+dink.CalCam off
+dink.Goto 193 173 197
+dink.View 180 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d193.jsonl
+shot <PROJECT>/Saved/RoomEdges/d193.png
+dink.Goto 194 293 253
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d194.jsonl
+shot <PROJECT>/Saved/RoomEdges/d194.png
+dink.Goto 195 304 260
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d195.jsonl
+shot <PROJECT>/Saved/RoomEdges/d195.png
+dink.Goto 196 293 266
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d196.jsonl
+shot <PROJECT>/Saved/RoomEdges/d196.png
+dink.Goto 225 304 260
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d225.jsonl
+shot <PROJECT>/Saved/RoomEdges/d225.png
+dink.Goto 226 304 260
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d226.jsonl
+shot <PROJECT>/Saved/RoomEdges/d226.png
+dink.Goto 228 293 266
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d228.jsonl
+shot <PROJECT>/Saved/RoomEdges/d228.png
+dink.Goto 260 125 277
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d260.jsonl
+shot <PROJECT>/Saved/RoomEdges/d260.png
+dink.Goto 261 293 266
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d261.jsonl
+shot <PROJECT>/Saved/RoomEdges/d261.png
+dink.Goto 289 455 150
+dink.View 0 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d289.jsonl
+shot <PROJECT>/Saved/RoomEdges/d289.png
+dink.CalAnchor
+dink.CalCam -75 140 155 520 -60 126 68
+wait 1.2
+shot <PROJECT>/Saved/RoomEdges/d289d.png
+dink.CalCam off
+dink.Goto 290 299 259
+dink.View 90 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d290.jsonl
+shot <PROJECT>/Saved/RoomEdges/d290.png
+dink.Goto 3 135 175
+dink.View 180 -7
+wait 2.0
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/d003.jsonl
+shot <PROJECT>/Saved/RoomEdges/d003.png
+dink.CalAnchor
+dink.CalCam 75 160 134 -590 -20 142 61
+wait 1.2
+shot <PROJECT>/Saved/RoomEdges/d003d.png
+dink.CalCam off
+dink.Goto 33 300 240
+dink.View 180 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/033.jsonl
+shot <PROJECT>/Saved/RoomEdges/033.png
+dink.CalAnchor
+dink.CalCam 0 -215 1680 0 -200 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/033h.png
+dink.CalCam off
+dink.Goto 2 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/002.jsonl
+shot <PROJECT>/Saved/RoomEdges/002.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/002h.png
+dink.CalCam off
+dink.Goto 34 300 230
+dink.View 62 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/034.jsonl
+shot <PROJECT>/Saved/RoomEdges/034.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/034h.png
+dink.CalCam off
+dink.Goto 35 310 230
+dink.View 30 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/035.jsonl
+shot <PROJECT>/Saved/RoomEdges/035.png
+dink.CalAnchor
+dink.CalCam -50 -165 1680 -50 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/035h.png
+dink.CalCam off
+dink.Goto 67 300 230
+dink.View 22 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/067.jsonl
+shot <PROJECT>/Saved/RoomEdges/067.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/067h.png
+dink.CalCam off
+dink.Goto 68 300 230
+dink.View -96 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/068.jsonl
+shot <PROJECT>/Saved/RoomEdges/068.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/068h.png
+dink.CalCam off
+dink.Goto 163 300 230
+dink.View 58 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/163.jsonl
+shot <PROJECT>/Saved/RoomEdges/163.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/163h.png
+dink.CalCam off
+dink.Goto 133 300 200
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/133.jsonl
+shot <PROJECT>/Saved/RoomEdges/133.png
+dink.CalAnchor
+dink.CalCam 0 -15 1680 0 0 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/133h.png
+dink.CalCam off
+dink.Goto 145 300 200
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/145.jsonl
+shot <PROJECT>/Saved/RoomEdges/145.png
+dink.CalAnchor
+dink.CalCam 0 -15 1680 0 0 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/145h.png
+dink.CalCam off
+dink.Goto 197 300 200
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/197.jsonl
+shot <PROJECT>/Saved/RoomEdges/197.png
+dink.CalAnchor
+dink.CalCam 0 -15 1680 0 0 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/197h.png
+dink.CalCam off
+dink.Goto 256 300 90
+dink.View 90 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/256.jsonl
+shot <PROJECT>/Saved/RoomEdges/256.png
+dink.CalAnchor
+dink.CalCam 0 535 1680 0 550 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/256h.png
+dink.CalCam off
+dink.Goto 579 290 230
+dink.View -122 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/579.jsonl
+shot <PROJECT>/Saved/RoomEdges/579.png
+dink.CalAnchor
+dink.CalCam 50 -165 1680 50 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/579h.png
+dink.CalCam off
+dink.Goto 260 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/260.jsonl
+shot <PROJECT>/Saved/RoomEdges/260.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/260h.png
+dink.CalCam off
+dink.Goto 1 300 190
+dink.View -113 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/001.jsonl
+shot <PROJECT>/Saved/RoomEdges/001.png
+dink.CalAnchor
+dink.CalCam 0 35 1680 0 50 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/001h.png
+dink.CalCam off
+dink.Goto 3 270 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/003.jsonl
+shot <PROJECT>/Saved/RoomEdges/003.png
+dink.CalAnchor
+dink.CalCam 150 -165 1680 150 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/003h.png
+dink.CalCam off
+dink.Goto 4 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/004.jsonl
+shot <PROJECT>/Saved/RoomEdges/004.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/004h.png
+dink.CalCam off
+dink.Goto 5 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/005.jsonl
+shot <PROJECT>/Saved/RoomEdges/005.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/005h.png
+dink.CalCam off
+dink.Goto 6 300 260
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/006.jsonl
+shot <PROJECT>/Saved/RoomEdges/006.png
+dink.CalAnchor
+dink.CalCam 0 -315 1680 0 -300 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/006h.png
+dink.CalCam off
+dink.Goto 36 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/036.jsonl
+shot <PROJECT>/Saved/RoomEdges/036.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/036h.png
+dink.CalCam off
+dink.Goto 37 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/037.jsonl
+shot <PROJECT>/Saved/RoomEdges/037.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/037h.png
+dink.CalCam off
+dink.Goto 38 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/038.jsonl
+shot <PROJECT>/Saved/RoomEdges/038.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/038h.png
+dink.CalCam off
+dink.Goto 65 300 250
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/065.jsonl
+shot <PROJECT>/Saved/RoomEdges/065.png
+dink.CalAnchor
+dink.CalCam 0 -265 1680 0 -250 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/065h.png
+dink.CalCam off
+dink.Goto 66 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/066.jsonl
+shot <PROJECT>/Saved/RoomEdges/066.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/066h.png
+dink.CalCam off
+dink.Goto 97 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/097.jsonl
+shot <PROJECT>/Saved/RoomEdges/097.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/097h.png
+dink.CalCam off
+dink.Goto 129 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/129.jsonl
+shot <PROJECT>/Saved/RoomEdges/129.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/129h.png
+dink.CalCam off
+dink.Goto 130 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/130.jsonl
+shot <PROJECT>/Saved/RoomEdges/130.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/130h.png
+dink.CalCam off
+dink.Goto 161 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/161.jsonl
+shot <PROJECT>/Saved/RoomEdges/161.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/161h.png
+dink.CalCam off
+dink.Goto 162 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/162.jsonl
+shot <PROJECT>/Saved/RoomEdges/162.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/162h.png
+dink.CalCam off
+dink.Goto 193 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/193.jsonl
+shot <PROJECT>/Saved/RoomEdges/193.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/193h.png
+dink.CalCam off
+dink.Goto 194 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/194.jsonl
+shot <PROJECT>/Saved/RoomEdges/194.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/194h.png
+dink.CalCam off
+dink.Goto 195 300 240
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/195.jsonl
+shot <PROJECT>/Saved/RoomEdges/195.png
+dink.CalAnchor
+dink.CalCam 0 -215 1680 0 -200 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/195h.png
+dink.CalCam off
+dink.Goto 196 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/196.jsonl
+shot <PROJECT>/Saved/RoomEdges/196.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/196h.png
+dink.CalCam off
+dink.Goto 225 300 240
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/225.jsonl
+shot <PROJECT>/Saved/RoomEdges/225.png
+dink.CalAnchor
+dink.CalCam 0 -215 1680 0 -200 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/225h.png
+dink.CalCam off
+dink.Goto 226 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/226.jsonl
+shot <PROJECT>/Saved/RoomEdges/226.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/226h.png
+dink.CalCam off
+dink.Goto 228 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/228.jsonl
+shot <PROJECT>/Saved/RoomEdges/228.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/228h.png
+dink.CalCam off
+dink.Goto 261 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/261.jsonl
+shot <PROJECT>/Saved/RoomEdges/261.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/261h.png
+dink.CalCam off
+dink.Goto 289 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/289.jsonl
+shot <PROJECT>/Saved/RoomEdges/289.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/289h.png
+dink.CalCam off
+dink.Goto 290 300 230
+dink.View -144 -19
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/RoomEdges/290.jsonl
+shot <PROJECT>/Saved/RoomEdges/290.png
+dink.CalAnchor
+dink.CalCam 0 -165 1680 0 -150 0 92
+wait 1.3
+shot <PROJECT>/Saved/RoomEdges/290h.png
+dink.CalCam off
+dink.Goto 145 305 345
+dink.View 180 -14
+wait 1.8
+shot <PROJECT>/Saved/RoomEdges/shore.png
+dink.Goto 144 546 248
+dink.View 0 -10
+wait 2
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/v144_546.png
+dink.Goto 177 255 103
+dink.View -90 -10
+wait 2
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/v177_255.png
+dink.Goto 177 415 30
+dink.View -86 -10
+wait 2
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/v177_415.png
+dink.Goto 33 302 248
+dink.View 90 -7
+wait 2.0
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w033.png
+dink.WalkTo 302 371 4
+wait 4.8
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w033out.png
+dink.Goto 6 450 245
+dink.View 90 -7
+wait 2.0
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w006.png
+dink.WalkTo 450 378 4
+wait 4.8
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w006out.png
+dink.Goto 260 116 268
+dink.View 90 -7
+wait 2.0
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w260.png
+dink.WalkTo 116 380 4
+wait 4.8
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w260out.png
+dink.Goto 3 158 175
+dink.View 180 -7
+wait 2.0
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w003.png
+dink.WalkTo 40 175 4
+wait 4.8
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w003out.png
+dink.Goto 193 195 192
+dink.View 180 -7
+wait 2.0
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w193.png
+dink.WalkTo 70 192 4
+wait 4.8
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w193out.png
+dink.Goto 289 425 151
+dink.View 0 -7
+wait 2.0
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w289.png
+dink.WalkTo 565 151 4
+wait 4.8
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w289out.png
+dink.Goto 36 506 166
+dink.View -90 -7
+wait 2.0
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w036.png
+dink.WalkTo 506 40 4
+wait 4.8
+dink.Player
+shot <PROJECT>/Saved/RoomEdges/w036out.png
+quit

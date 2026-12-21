@@ -2665,7 +2665,9 @@
         777.1428571428571,
         250
       ],
-      "exposure_bias": -2.0
+      "exposure_bias": -1.05,
+      "shadow_contrast": 0.4,
+      "highlight_contrast": 0.42
     }
   ]
 }

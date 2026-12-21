@@ -38,6 +38,10 @@ def kit_manifest():
         for part in m.get('parts', []):
             assets.append({'name': part['name'], 'class': 'weapon part', 'fbx': part['fbx'], 'materials': m['materials'], 'dimensions_m': [round(float(v), 3) for v in part['dimensions_m']],
                            'collision_hulls': 0, 'families': m['families'], 'folder': os.path.relpath(os.path.dirname(path), REPO).replace(os.sep, '/') + '/Parts', 'part_of': m['name'], 'origin_cm': part['origin_cm']})
+            # Rigid draw segments reuse the parent's UVs and material exactly.
+            # Keep its bake documentation when exporting them as separate assets.
+            if m.get('material_exception'):
+                assets[-1]['material_exception'] = m['material_exception']
     out = {'schema': 'dink-props/1', 'root': 'DinkRemasterUE/SourceAssets/Art/PhotorealPass/HeroWeapons', 'generated_by': 'HeroWeapons/tools/build_weapons.py --manifest (do not edit by hand)',
            'summary': '%d meshes of the hero\'s weapons: six hand-held weapons, the arrow and the quiver with one baked opaque set each (BC / N OpenGL / ORM, E for the light sword), and the two bows cut into rigid parts for the draw (their bow\'s material). Pivot at the grip centre, +X to the tip.' % len(assets),
            'assets': assets, 'flipbooks': [], 'not_imported': [],
@@ -463,7 +467,10 @@ def build(name, mode):
     extra = {'grip': grip_note, 'pivot': 'grip centre at the origin; +X to the tip; flats of the blade on +Z / -Z (see tools/build_weapons.py)'}
     if sp.get('nits'):
         extra['emissive_nits'] = sp['nits']
-    L.finish_static(asset, 'weapon', lo, hi, outdir, sp['px'], families=['hero weapon ' + sp['item']], origin={}, dresses=sp['dresses'], extrude=0.0012, maxdist=0.004, third_party=['weathered_brown_planks (render floor)'],
+    families = ['hero weapon ' + sp['item']]
+    if name == 'Arrow':
+        families.append('25 effects/arrow/arrow- (placed arrows in Kernsin and Windemere)')
+    L.finish_static(asset, 'weapon', lo, hi, outdir, sp['px'], families=families, origin={}, dresses=sp['dresses'], extrude=0.0012, maxdist=0.004, third_party=['weathered_brown_planks (render floor)'],
                     script=SCRIPT + ' ' + name + ' final', ss=1, weaknesses=sp['weak'], collision=False, extra=extra, emissive=bool(sp['emis']), emissive_strength=sp['emis'], keep_hi=False)
     shots([lo], 'render', outdir); L.save_blend()
 

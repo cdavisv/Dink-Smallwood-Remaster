@@ -1,0 +1,100 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Fact story 14
+dink.Vision 410 1
+dink.Goto 410 264 312
+dink.View -90 -9
+wait 2.35
+dink.Player
+dink.TimeDilation .05
+dink.SceneAudit <PROJECT>/Saved/Armour/soldier.jsonl
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -18 166 144 0 0 128 49
+wait .84
+shot <PROJECT>/Saved/Armour/soldier-front.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 18 -155 159 0 0 136 47
+wait .84
+shot <PROJECT>/Saved/Armour/soldier-back.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 118 16 157 0 0 134 49
+wait .84
+shot <PROJECT>/Saved/Armour/soldier-e.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -119 14 160 0 0 134 50
+wait .84
+shot <PROJECT>/Saved/Armour/soldier-w.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -29 100 143 0 0 138 41
+wait .84
+shot <PROJECT>/Saved/Armour/soldier-front-seam.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 26 -102 153 0 0 139 41
+wait .84
+shot <PROJECT>/Saved/Armour/soldier-back-seam.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -96 -66 160 0 0 140 43
+wait .84
+shot <PROJECT>/Saved/Armour/soldier-shoulder.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam 94 -57 171 0 0 133 48
+wait .84
+shot <PROJECT>/Saved/Armour/soldier-plate.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -30 101 109 0 0 100 43
+wait .84
+shot <PROJECT>/Saved/Armour/soldier-belt.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -71 99 49 0 0 36 44
+wait .84
+shot <PROJECT>/Saved/Armour/soldier-boot.png
+r.SkeletalMeshLODBias 0
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -18 190 132 0 0 120 57
+wait .89
+shot <PROJECT>/Saved/Armour/soldier-lod0.png
+r.SkeletalMeshLODBias 1
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -18 190 132 0 0 120 57
+wait .89
+shot <PROJECT>/Saved/Armour/soldier-lod1.png
+r.SkeletalMeshLODBias 2
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -18 190 132 0 0 120 57
+wait .89
+shot <PROJECT>/Saved/Armour/soldier-lod2.png
+r.SkeletalMeshLODBias 3
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -18 190 132 0 0 120 57
+wait .89
+shot <PROJECT>/Saved/Armour/soldier-lod3.png
+r.SkeletalMeshLODBias 0
+dink.TimeDilation 1
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -24 132 143 0 0 129 49
+wait .61
+shot <PROJECT>/Saved/Armour/soldier-move0.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -24 132 143 0 0 129 49
+wait .61
+shot <PROJECT>/Saved/Armour/soldier-move1.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -24 132 143 0 0 129 49
+wait .61
+shot <PROJECT>/Saved/Armour/soldier-move2.png
+dink.CalAnchorOrigin S410_P07
+dink.CalCam -24 132 143 0 0 129 49
+wait .61
+shot <PROJECT>/Saved/Armour/soldier-move3.png
+dink.CalCam off
+quit

@@ -1,0 +1,510 @@
+{
+ "schema": "dink-structures/1",
+ "source_blend": "RockBeds.blend",
+ "modules": [
+  {
+   "name": "SM_RockBed_058",
+   "fbx": "SM_RockBed_058.fbx",
+   "screen": 58,
+   "px": [
+    460,
+    200
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    23.464,
+    10.277,
+    1.3274
+   ],
+   "stones": 104,
+   "fit_sha256": "b4f5ef4f6678a05ae89b3debc8659101064abaf701e3c6464d61d7d1db57b99b",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2152,
+   "lod2_triangles": 810
+  },
+  {
+   "name": "SM_RockBed_059",
+   "fbx": "SM_RockBed_059.fbx",
+   "screen": 59,
+   "px": [
+    170,
+    280
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    4.3079,
+    3.1399,
+    0.5069
+   ],
+   "stones": 32,
+   "fit_sha256": "7938927795d5848beb922ae51f4e843bfaa7e2aecb62d662562c9bd6997c685b",
+   "class": "kit_piece",
+   "lod0_triangles": 1180,
+   "lod1_triangles": 844,
+   "lod2_triangles": 318
+  },
+  {
+   "name": "SM_RockBed_092",
+   "fbx": "SM_RockBed_092.fbx",
+   "screen": 92,
+   "px": [
+    80,
+    270
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    5.2654,
+    5.4058,
+    0.576
+   ],
+   "stones": 79,
+   "fit_sha256": "35cdec876c38c1525e8184759942eb14d6eaa745ec3d0faea557a8f2f388219d",
+   "class": "kit_piece",
+   "lod0_triangles": 2976,
+   "lod1_triangles": 2120,
+   "lod2_triangles": 800
+  },
+  {
+   "name": "SM_RockBed_122",
+   "fbx": "SM_RockBed_122.fbx",
+   "screen": 122,
+   "px": [
+    430,
+    120
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    18.1899,
+    9.3236,
+    0.9958
+   ],
+   "stones": 108,
+   "fit_sha256": "967ca5c3b79cfae8b042da87f76b9b05eb9f92edab5e0e1c00ae9381a2fb87f0",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2152,
+   "lod2_triangles": 818
+  },
+  {
+   "name": "SM_RockBed_124",
+   "fbx": "SM_RockBed_124.fbx",
+   "screen": 124,
+   "px": [
+    450,
+    320
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    17.9407,
+    9.6796,
+    0.9437
+   ],
+   "stones": 105,
+   "fit_sha256": "a43bc8ba7a6c2d6ebc92c7131e8ab78afec6f6667555a50ebe6132ff2efeb0a0",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2168,
+   "lod2_triangles": 808
+  },
+  {
+   "name": "SM_RockBed_160",
+   "fbx": "SM_RockBed_160.fbx",
+   "screen": 160,
+   "px": [
+    230,
+    170
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    3.9195,
+    4.8508,
+    0.5226
+   ],
+   "stones": 43,
+   "fit_sha256": "83bd7ee0b5091d2e565ae662f09592c8a5e2f7e54c554094811b19f4cbcfb757",
+   "class": "kit_piece",
+   "lod0_triangles": 1612,
+   "lod1_triangles": 1152,
+   "lod2_triangles": 428
+  },
+  {
+   "name": "SM_RockBed_276",
+   "fbx": "SM_RockBed_276.fbx",
+   "screen": 276,
+   "px": [
+    550,
+    330
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    11.1782,
+    5.3216,
+    0.7775
+   ],
+   "stones": 92,
+   "fit_sha256": "5f2c663126d3f6a80b8529344ff9aa4a8c8dd101370d1fb03083f25d443b7eab",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2128,
+   "lod2_triangles": 796
+  },
+  {
+   "name": "SM_RockBed_277",
+   "fbx": "SM_RockBed_277.fbx",
+   "screen": 277,
+   "px": [
+    40,
+    320
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    10.1644,
+    5.5604,
+    0.8284
+   ],
+   "stones": 76,
+   "fit_sha256": "5686ae1f0d64c8d5aa02b803afeecb2ec24488fea9896b3392054340d34e9253",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2148,
+   "lod2_triangles": 800
+  },
+  {
+   "name": "SM_RockBed_348",
+   "fbx": "SM_RockBed_348.fbx",
+   "screen": 348,
+   "px": [
+    530,
+    160
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    15.1703,
+    9.7846,
+    1.7709
+   ],
+   "stones": 95,
+   "fit_sha256": "efaf567c0b5f2dd0fb1a212670dd330c17face42722f6b47ed29be4090372529",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2140,
+   "lod2_triangles": 802
+  },
+  {
+   "name": "SM_RockBed_349",
+   "fbx": "SM_RockBed_349.fbx",
+   "screen": 349,
+   "px": [
+    40,
+    150
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    10.7744,
+    10.6068,
+    1.1363
+   ],
+   "stones": 89,
+   "fit_sha256": "2d6f9d0392b3b90addef29047469313491bbdf003d30e1165adb60b0258ad43a",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2136,
+   "lod2_triangles": 804
+  },
+  {
+   "name": "SM_RockBed_377",
+   "fbx": "SM_RockBed_377.fbx",
+   "screen": 377,
+   "px": [
+    430,
+    300
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    29.6715,
+    12.1024,
+    1.261
+   ],
+   "stones": 127,
+   "fit_sha256": "8d9f655dd6ed2ac56b25535f5eb7fc7b0f9c7f0cdbfd40639e44579c4c58561a",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2184,
+   "lod2_triangles": 852
+  },
+  {
+   "name": "SM_RockBed_505",
+   "fbx": "SM_RockBed_505.fbx",
+   "screen": 505,
+   "px": [
+    410,
+    180
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    13.3683,
+    15.462,
+    0.4825
+   ],
+   "stones": 94,
+   "fit_sha256": "54370c228ef04f2a59843f849abbbf60a0123a76015a1a889ef70c75434e4f7c",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2116,
+   "lod2_triangles": 808
+  },
+  {
+   "name": "SM_RockBed_523",
+   "fbx": "SM_RockBed_523.fbx",
+   "screen": 523,
+   "px": [
+    240,
+    250
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    28.4062,
+    13.245,
+    1.5706
+   ],
+   "stones": 109,
+   "fit_sha256": "6583df3534d6b4ac2209cfc9d0b82627eea58a256b7e54ba31b7674b0845186c",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2168,
+   "lod2_triangles": 824
+  },
+  {
+   "name": "SM_RockBed_573",
+   "fbx": "SM_RockBed_573.fbx",
+   "screen": 573,
+   "px": [
+    190,
+    260
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    22.7244,
+    11.4976,
+    2.0492
+   ],
+   "stones": 117,
+   "fit_sha256": "a44a3d35a7ab26d52bbc14a4c22f8f284b91d6dbcc42e80eee00deab028154e3",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2180,
+   "lod2_triangles": 838
+  },
+  {
+   "name": "SM_RockBed_735",
+   "fbx": "SM_RockBed_735.fbx",
+   "screen": 735,
+   "px": [
+    240,
+    330
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Granite"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    18.4131,
+    12.1214,
+    1.331
+   ],
+   "stones": 115,
+   "fit_sha256": "61f62ef7beff655b32b24bd55959d6dfb05fd4bdfa313e7eba6865ba1e228e96",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2164,
+   "lod2_triangles": 824
+  },
+  {
+   "name": "SM_RockBed_765",
+   "fbx": "SM_RockBed_765.fbx",
+   "screen": 765,
+   "px": [
+    560,
+    350
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    8.8176,
+    9.8209,
+    1.0413
+   ],
+   "stones": 81,
+   "fit_sha256": "2077dc3fd0eaff16859139599a15abdcd4e3d54aacdf0d63443bc844f5911876",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2164,
+   "lod2_triangles": 804
+  },
+  {
+   "name": "SM_RockBed_766",
+   "fbx": "SM_RockBed_766.fbx",
+   "screen": 766,
+   "px": [
+    230,
+    280
+   ],
+   "source_blend": "RockBeds.blend",
+   "families": [
+    "rock_mass"
+   ],
+   "materials": [
+    "MI_Outcrop_Lichen"
+   ],
+   "open_edges": 0,
+   "collision_hulls": 0,
+   "dimensions_m": [
+    51.4137,
+    29.0102,
+    4.0601
+   ],
+   "stones": 132,
+   "fit_sha256": "2bc295a4ac129ea935f0378b63d4d76dbc30dfe86191b331ac560afad307e565",
+   "class": "kit_piece",
+   "lod0_triangles": 3000,
+   "lod1_triangles": 2216,
+   "lod2_triangles": 890
+  }
+ ],
+ "integration": {
+  "materials": {
+   "MI_Outcrop_Granite": {
+    "existing": true
+   },
+   "MI_Outcrop_Lichen": {
+    "existing": true
+   }
+  }
+ },
+ "source": "Granite and lichen materials of Outcrops. See Structures/Sets/FieldBoulder/set.json for attribution."
+}

@@ -94,6 +94,21 @@ UPrimitiveComponent* DinkPlayerBlockers::Add(AActor& Owner, USceneComponent& Att
 	return AddShape(Owner, AttachTo, Relative, *S, Mesh);
 }
 
+void DinkPlayerBlockers::AddWallSections(AActor& Owner, USceneComponent& AttachTo, const FTransform& Relative,
+	const UStaticMesh* Mesh, const TArray<TArray<FVector2D>>& HullsCm)
+{
+	if (!Mesh || CVarDinkPlayerBlockers.GetValueOnGameThread() == 0) return;
+	FDinkPlayerBlockerShape Section;
+	Section.Mesh = Mesh->GetPathName();
+	Section.ZLowCm = -8.;
+	Section.ZHighCm = 175.;
+	for (const auto& Hull : HullsCm)
+	{
+		Section.HullCm = Hull;
+		AddShape(Owner, AttachTo, Relative, Section, Mesh);
+	}
+}
+
 UPrimitiveComponent* DinkPlayerBlockers::AddShape(AActor& Owner, USceneComponent& AttachTo, const FTransform& Relative, const FDinkPlayerBlockerShape& Shape,
 	const UStaticMesh* Mesh)
 {

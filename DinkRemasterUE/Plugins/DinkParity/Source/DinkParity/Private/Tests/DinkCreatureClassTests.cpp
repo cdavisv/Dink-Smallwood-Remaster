@@ -253,7 +253,8 @@ bool FDinkCreatureClassDressTest::RunTest(const FString&)
 		ADinkPlaceholderActor* OriginBound = SpawnPlacement(World, 438, 3, TEXT("pillbug"), 131, TEXT("en-pill"), Plane);
 		ADinkPlaceholderActor* Proxy = SpawnPlacement(World, 527, 5, TEXT("pillbug"), 131, NAME_None, Plane);
 		Proxy->PlacementKind = TEXT("hardness_only");
-		ADinkPlaceholderActor* Other = SpawnPlacement(World, 527, 6, TEXT("fish"), 434, NAME_None, Plane);
+		ADinkPlaceholderActor* Other = SpawnPlacement(World, 527, 6, TEXT("fish_flopping"), 439, NAME_None, Plane);
+		ADinkPlaceholderActor* Trout = SpawnPlacement(World, 634, 1, TEXT("fish"), 434, TEXT("fish1"), Plane);
 		First->SetActorLocation(FVector(1000, 0, 0));
 		Second->SetActorLocation(FVector(90000, 0, 0));
 		const TArray<FName> TagsBefore = First->Tags;
@@ -273,7 +274,13 @@ bool FDinkCreatureClassDressTest::RunTest(const FString&)
 			TestNotNull(Label + TEXT("the origin row still animates its pillbug"), OriginBound->FindComponentByClass<UDinkCreatureComponent>());
 			continue;
 		}
-		TestEqual(Label + TEXT("two placements dressed"), Creatures->GetClassPlacementCount(), 2);
+		TestEqual(Label + TEXT("two pillbugs and the live trout"), Creatures->GetClassPlacementCount(), 3);
+		UDinkCreatureClassComponent* Fish = UDinkCreatureSubsystem::FindClassBody(Trout);
+		if (TestNotNull(Label + TEXT("434 gets the fish body"), Fish))
+		{
+			TestFalse(Label + TEXT("trout waits underwater until fish1 starts the sequence"), Fish->IsVisible());
+			TestTrue(Label + TEXT("the original picture stays hidden"), Trout->Card->bHiddenInGame);
+		}
 		for (ADinkPlaceholderActor* Actor : { First, Second })
 		{
 			UDinkCreatureClassComponent* Body = UDinkCreatureSubsystem::FindClassBody(Actor);

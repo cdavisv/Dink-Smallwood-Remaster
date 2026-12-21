@@ -164,10 +164,31 @@ def CliffRock():
     m1 = np.clip(cover(fbm(92, 0.5, 0.05, 1.3), 0.34, 0.35) + np.clip((bx[None, :] + by[:, None]) * 1.6 + 0.35 * wob - 0.25, 0, 1), 0, 1)
     s = hblend(a, c, m1, 0.9, 0.35)
     s = hblend(s, b, cover(fbm(93, 0.45, 0.05, 1.3), 0.28, 0.35), 0.9, 0.35)
-    grade(s, (98, 82, 64), hue=0.75, mean_luma=92, sat=0.8, contrast=1.1)
-    return write_set('CliffRock', s, T, ['cliff_face', 'rock_mass'], seed=9,
-                     note='Poly Haven rock_face_03 with its two straight through-going joints located and covered by a turned, enlarged copy of itself, plus patches of Poly Haven rock_face at a non-commensurate scale; large-scale brightness drift removed; graded to the dark grey-brown of the original cliffs',
-                     weaknesses='no bedding direction, so it does not read as layered strata; relief of 8 cm needs parallax or tessellation to show on a flat cliff mesh')
+    # Periodic, fractured sandstone beds. Tilt and offset adjacent stacks,
+    # breaking each seam before it can draw an unbroken stripe at distance.
+    y,x = np.indices((N,N), dtype=np.float32)/N
+    warp = fbm(319,.45,.014,1.65,aniso=(1.7,.9))
+    grain = fbm(321,.033,.002,1.18,aniso=(1.55,.82))
+    cut = fbm(323,.39,.013,1.84,aniso=(.73,1.55))
+    slip = smooth(-.06,.06,cut)
+    phase = 7*y+x+.13*warp+.022*grain+.31*slip
+    dist = np.abs(phase-np.floor(phase+.5))
+    depth = (.22+.78*smooth(-1.1,.8,fbm(325,.39,.04,1.56,aniso=(2.,1.))))
+    joint = (1.-smooth(.01,.115,dist))*depth
+    lip = smooth(.063,.17,dist)*(1.-smooth(.17,.31,dist))*depth
+    fault = (1.-smooth(.012,.10,np.abs(cut)))*smooth(-.8,.9,warp)
+    bed = .46*warp+.39*fbm(327,.184,.011,1.45,aniso=(3.,.7))+.21*grain
+    relief = gblur(.005*bed+.006*lip-.022*joint-.013*fault,1.35)
+    s['h'] += relief
+    slopes = normal_from_height(relief,T/N,.79)
+    s['n'][...,:2] += slopes[...,:2]
+    s['n'][...,2] *= slopes[...,2]
+    s['bc'] *= np.clip(1.+.17*bed-.58*joint-.47*fault+.27*lip,.19,1.59)[...,None]
+    s['ao'] *= np.clip(1.-.49*joint-.38*fault,.28,1.)
+    grade(s, (86, 72, 60), hue=.75, mean_luma=80, sat=.86, contrast=1.18)
+    return write_set('CliffRock',s,T,['cliff_face','rock_mass'],seed=9,
+                     note='Poly Haven rock_face_03 and rock_face, height blended with interrupted beds and offset cross joints. The erosion profile drives colour, normals, height and occlusion together.',
+                     weaknesses='At grazing angles the silhouettes come from the landform grid and fitted sandstone ledges.')
 
 
 @recipe
@@ -399,36 +420,33 @@ def PlasterWallBroken():
 # ------------------------------------------------------------------ snow, lava
 @recipe
 def Snow():
-    T = 3.0
+    T = 6.0
     s = fit(load('Snow008A', 2.0), T, (0.2, 0.1))
-    fine_n = s['n'].copy()
-    f = fbm(171, 0.55, 0.02, 1.75, aniso=(0.28, 1.0))                # wind along U: long ridges
-    f = f + 0.35 * fbm(172, 0.12, 0.012, 1.3, aniso=(0.4, 1.0))
-    t = f * 1.6
-    k = np.floor(t); fr = t - k
-    ter = k + smooth(0.0, 0.22, fr)                                     # wind-cut terraces with sharp undercut risers
-    sas = (0.62 * ter + 0.38 * t) * 0.0045
-    dune = fbm(173, 1.0, 0.25, 2.0) * 0.005
-    crust = fbm(174, 0.02, 0.003, 0.8) * 0.0006                         # sintered surface grain
-    h = sas + dune + crust
+    # A broad wind swell carries smaller, asymmetric lips of deposited
+    # snow. Smooth their lee sides so there are no terraced dark risers.
+    swell = fbm(173, .94, .25, 1.9, aniso=(1., .78))
+    wind = fbm(171, .42, .075, 1.9, aniso=(1., .49))
+    ripples = fbm(172, .095, .022, 1.52, aniso=(1., .58))
+    crust = fbm(174, .009, .002, .95)
+    crest = smooth(-.25, 1.35, wind + .16*ripples)
+    h = .026*swell + .024*crest + .005*wind + .0017*ripples + .00028*crust
     s['h'] = h
-    s['n'] = normal_from_height(h, T / N) + (fine_n - UP) * 0.5
-    s['n'] = s['n'] / (np.linalg.norm(s['n'], axis=-1, keepdims=True) + 1e-9)
-    cav = gblur(h, 14) - h
-    s['ao'] = np.clip(1 - np.clip(cav / 0.003, 0, 1) * 0.5, 0, 1)
-    riser = smooth(0.0, 0.22, fr) * (1 - smooth(0.22, 0.5, fr))         # the freshly cut faces
-    packed = smooth(-0.3, 0.8, f)                                       # windward crests are wind-packed and glazed
-    l = luma(s['bc'])
-    s['bc'] = (s['bc'] / l.mean()) * 0 + np.float32(0.72) * (1 + 0.03 * fbm(175, 0.3, 0.01, 1.2)[..., None] - 0.035 * riser[..., None] + 0.02 * packed[..., None]) * np.array([0.975, 0.995, 1.02], np.float32)
-    rough = 0.80 - 0.32 * packed + 0.08 * riser
-    r = np.random.default_rng(176)
-    sp = gblur((r.uniform(size=(N, N)) > 0.988).astype(np.float32), 0.55) * 4.0      # sparse sun-facing crystal faces
-    s['rough'] = np.clip(rough - np.clip(sp, 0, 1) * 0.45, 0.12, 1)
+    normal = normal_from_height(h, T / N) + (s['n'] - UP) * .16
+    s['n'] = normal / (np.linalg.norm(normal, axis=-1, keepdims=True) + 1e-9)
+    # Cool occlusion in the lee of each drift with a clean sunlit crest.
+    hollow = smooth(-.034, .024, gblur(h, 240) - h)
+    s['ao'] = 1. - .072*hollow
+    grain = np.clip(.009*crust + .014*ripples, -.05, .05)
+    base = srgb2lin(np.array([237, 242, 245], np.float32) / 255.)
+    blue = srgb2lin(np.array([182, 205, 227], np.float32) / 255.)
+    s['bc'] = (base + (blue - base)*hollow[...,None]*.73) * (1.+grain[...,None])
+    crystals = np.random.default_rng(176).uniform(size=(N,N)) > .987
+    glints = np.clip(gblur(crystals.astype(np.float32), .55)*4., 0., 1.)
+    s['rough'] = np.clip(.86 - .14*crest - .32*glints, .3, 1.)
     s['used'] = [('Snow008A', 'ambientcg', round(T / 2.0, 2))]
-    grade(s, PAL['snow'], hue=0.8, mean_luma=226, sat=0.8, contrast=1.0)
     return write_set('Snow', s, T, ['snow', 'ice'], seed=17,
-                     note='wind-sculpted fresh snow built here: sastrugi as wind-aligned terraced ridges with undercut risers over low drift swells (synthesised height, 3 m period), fine crust normal from ambientCG Snow008A, glazed wind-packed crests and sparse crystal glints in roughness. No tracks. Wind runs along U',
-                     weaknesses='sastrugi are synthesised, not scanned; direction is fixed along U; albedo is capped at 240 so subsurface and sparkle bloom must come from the Unreal material')
+                     note='Wind-shaped snow with rounded swells, low ripples, cool hollows and a fine crust from ambientCG Snow008A. The 6 m field keeps the crests continuous across the tile.',
+                     weaknesses='The material represents the small drifts through surface normals and colour. It has no deforming footprints.')
 
 
 @recipe
@@ -523,3 +541,64 @@ def TimberBeam():
     grade(a, (150, 92, 48), hue=0.7, mean_luma=96, sat=0.95, contrast=1.05)
     return write_set('TimberBeam', a, 1.8, ['structure_facade', 'wood_floor'], seed=34,
                      note='Poly Haven weathered_brown_planks (broad sawn boards, grain along U), graded to the orange-brown of the original exterior timbers; beams map inside single boards', weaknesses='sawn, not hewn: adze marks come only from the beam geometry')
+
+
+def broken_stones(seed, tile_m):
+    """Periodic scree height in metres. Clip each flake with five to eight fracture planes."""
+    rng = np.random.default_rng(seed)
+    h = np.zeros((N,N),np.float32)
+    tone = np.ones_like(h)
+    density = fbm(seed+1,.56,.055,1.58)
+    for i in range(1750):
+        cy,cx = rng.integers(0,N,2)
+        if density[cy,cx]<rng.uniform(-1.55,.5):
+            continue
+        radius = rng.uniform(.061,.18) if i<175 else rng.uniform(.012,.057)
+        r = radius*N/tile_m
+        b = int(1.55*r+1)
+        y,x = np.mgrid[-b:b+1,-b:b+1].astype(np.float32)/r
+        angle = rng.uniform(0,2*np.pi)
+        u = x*np.cos(angle)+y*np.sin(angle)
+        v = (y*np.cos(angle)-x*np.sin(angle))*rng.uniform(1.03,2.45)
+        d = np.ones_like(x)
+        count = rng.integers(5,9)
+        for a in (np.arange(count)+rng.uniform(-.24,.24,count))*(2*np.pi/count):
+            d = np.minimum(d,rng.uniform(.63,.94)-u*np.cos(a)-v*np.sin(a))
+        cap = .68+rng.uniform(-.34,.34)*u+rng.uniform(-.17,.17)*v
+        z = radius*rng.uniform(.27,.54)*np.maximum(0,np.minimum(2.6*d,cap))
+        patch = np.ix_(np.arange(cy-b,cy+b+1)%N,np.arange(cx-b,cx+b+1)%N)
+        tone[patch] = np.where(z>h[patch],rng.uniform(.68,1.52),tone[patch])
+        h[patch] = np.maximum(z,h[patch])
+    return gblur(h,1.5),tone
+
+
+@recipe
+def GraniteScree():
+    T = 3.65
+    grit = flatten(one('rock_ground',T))
+    face = flatten(one('rock_face_04',T))
+    granite = flatten(one('rock_face',T))
+    for s,colour,value,sigma in ((grit,(95,90,80),90,.006),(face,(93,90,84),87,.013),
+                                 (granite,(123,119,109),113,.004)):
+        grade(s,colour,hue=.84,mean_luma=value,sat=.7,contrast=1.15)
+        s['h'] *= sigma/(s['h'].std()+1e-9)
+    bed = hblend(grit,face,cover(fbm(481,.49,.073,1.52,aniso=(1.8,1.)),.39,.42),.54,.37)
+    # The source scans have a discontinuity in roughness at the tile seam.
+    # Carry a shifted, intact patch across that seam on all five channels.
+    # Break the inner boundary with noise before adding the periodic flakes.
+    y,x = np.ogrid[:N,:N]
+    rim = np.minimum(np.minimum(x,N-1-x),np.minimum(y,N-1-y))
+    edge = 1.-smooth(.004,.034,rim/N + .008*fbm(482,.06,.006,1.6)*smooth(0.,30.,rim))
+    bed = hblend(bed,rep(bed,1,(.37,.52)),edge,.25,.53)
+    granite = hblend(granite,rep(granite,1,(.39,.46)),edge,.25,.53)
+    h,tone = broken_stones(483,T)
+    # Expose the mineral surface on the chips, darken only the recessed gravel.
+    chips = smooth(.0004,.004,h)
+    rock = hblend(bed,granite,chips,.14,.57)
+    foot = np.clip((gblur(h,7)-h)*98,0,1)
+    rock['ao'] *= 1.-.57*foot
+    rock['bc'] *= ((1.-.36*foot)*(1.+chips*(tone-1.)))[...,None]
+    add_relief(rock,h,T)
+    return write_set('GraniteScree',rock,T,['rock_mass'],seed=483,
+                     note='Granite flakes with tilted caps and fractured edges on a gravel bed. Poly Haven rock_ground, rock_face_04 and rock_face.',
+                     weaknesses='Small chips use normal and height detail. Larger stones use the Outcrops meshes.')

@@ -1,0 +1,58 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 153 431 187
+dink.CalAnchor
+dink.CalCam 1833.4 1369.5 1829.9 1237.4 -220.1 442 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SheetCopies/before.jsonl
+shot <PROJECT>/Saved/SheetCopies/before.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam 1389 1322 840 2752 -136 122 65
+wait 1.6
+shot <PROJECT>/Saved/SheetCopies/before_sea.png
+dink.CalCam off
+dink.Goto 154 200 136
+dink.CalAnchor
+dink.CalCam -1512.2 1388.3 1794.2 -902.3 -238.5 372 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SheetCopies/statues.jsonl
+shot <PROJECT>/Saved/SheetCopies/statues.png
+dink.CalCam off
+dink.Goto 154 310 232
+dink.View -151 -12
+wait 2.2
+dink.Player
+shot <PROJECT>/Saved/SheetCopies/shrine.png
+dink.SceneAudit <PROJECT>/Saved/SheetCopies/shrine.jsonl
+dink.CalAnchor
+dink.CalCam -1140 -953 2070 -1410 -88 100 79
+wait 2
+shot <PROJECT>/Saved/SheetCopies/overhead.png
+dink.CalCam off
+dink.Goto 153 431 187
+dink.CalAnchor
+dink.CalCam 1833.4 1369.5 1829.9 1237.4 -220.1 442 83
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SheetCopies/after.jsonl
+shot <PROJECT>/Saved/SheetCopies/after.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam 1389 1322 840 2752 -136 122 65
+wait 1.6
+shot <PROJECT>/Saved/SheetCopies/after_sea.png
+dink.CalCam off
+quit

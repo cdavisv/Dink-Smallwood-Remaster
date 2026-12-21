@@ -1,0 +1,195 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 244 300 271
+dink.View 90 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b244_300.jsonl
+shot <PROJECT>/Saved/WaterBanks/b244_300.png
+dink.CalAnchor
+dink.CalCam -6 1096 1830 -6 1166 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b244_300h.png
+dink.CalCam off
+dink.Goto 276 384 133
+dink.View -126 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b276_384.jsonl
+shot <PROJECT>/Saved/WaterBanks/b276_384.png
+dink.CalAnchor
+dink.CalCam -891 -1281 1930 -891 -1211 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b276_384h.png
+dink.CalCam off
+dink.Goto 385 92 142
+dink.View -123 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b385_92.jsonl
+shot <PROJECT>/Saved/WaterBanks/b385_92.png
+dink.CalAnchor
+dink.CalCam -1058 -1703 3020 -1058 -1633 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b385_92h.png
+dink.CalCam off
+dink.Goto 385 354 129
+dink.View -78 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b385_354.jsonl
+shot <PROJECT>/Saved/WaterBanks/b385_354.png
+dink.CalAnchor
+dink.CalCam 242 -1243 2280 242 -1173 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b385_354h.png
+dink.CalCam off
+dink.Goto 438 379 233
+dink.View 72 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b438_379.jsonl
+shot <PROJECT>/Saved/WaterBanks/b438_379.png
+dink.CalAnchor
+dink.CalCam 248 694 1240 248 764 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b438_379h.png
+dink.CalCam off
+dink.Goto 465 90 156
+dink.View 133 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b465_90.jsonl
+shot <PROJECT>/Saved/WaterBanks/b465_90.png
+dink.CalAnchor
+dink.CalCam -1019 1005 2440 -1019 1075 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b465_90h.png
+dink.CalCam off
+dink.Goto 464 531 152
+dink.View 55 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b464_531.jsonl
+shot <PROJECT>/Saved/WaterBanks/b464_531.png
+dink.CalAnchor
+dink.CalCam 778 1048 2310 778 1118 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b464_531h.png
+dink.CalCam off
+dink.Goto 465 513 300
+dink.View -41 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b465_513.jsonl
+shot <PROJECT>/Saved/WaterBanks/b465_513.png
+dink.CalAnchor
+dink.CalCam 985 -929 1630 985 -859 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b465_513h.png
+dink.CalCam off
+dink.Goto 494 249 250
+dink.View 4 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b494_249.jsonl
+shot <PROJECT>/Saved/WaterBanks/b494_249.png
+dink.CalAnchor
+dink.CalCam 839 -14 1240 839 56 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b494_249h.png
+dink.CalCam off
+dink.Goto 633 477 247
+dink.View 50 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b633_477.jsonl
+shot <PROJECT>/Saved/WaterBanks/b633_477.png
+dink.CalAnchor
+dink.CalCam 1050 1201 2650 1050 1271 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b633_477h.png
+dink.CalCam off
+dink.Goto 665 215 80
+dink.View -11 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b665_215.jsonl
+shot <PROJECT>/Saved/WaterBanks/b665_215.png
+dink.CalAnchor
+dink.CalCam 4067 -832 2150 4067 -762 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b665_215h.png
+dink.CalCam off
+dink.Goto 736 452 114
+dink.View -8 -19
+wait 2.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/WaterBanks/b736_452.jsonl
+shot <PROJECT>/Saved/WaterBanks/b736_452.png
+dink.CalAnchor
+dink.CalCam 1114 -236 2190 1114 -166 0 85
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/b736_452h.png
+dink.CalCam off
+dink.Goto 385 354 129
+dink.View -90 -14
+wait 1.7
+dink.Player
+shot <PROJECT>/Saved/WaterBanks/o_line_play.png
+dink.CalAnchor
+dink.CalCam 299 -1533 2910 299 -1483 0 80
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/o_line.png
+dink.CalCam off
+dink.Goto 736 452 114
+dink.View -8 -14
+wait 1.7
+dink.Player
+shot <PROJECT>/Saved/WaterBanks/o_beach_play.png
+dink.CalAnchor
+dink.CalCam 1339 -126 2550 1339 -76 0 80
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/o_beach.png
+dink.CalCam off
+dink.Goto 640 328 205
+dink.View -3 -14
+wait 1.7
+dink.Player
+shot <PROJECT>/Saved/WaterBanks/o_east_play.png
+dink.CalAnchor
+dink.CalCam 2481 -669 3770 2481 -619 0 80
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/o_east.png
+dink.CalCam off
+dink.Goto 385 354 129
+dink.View -90 -14
+wait 1.7
+dink.Player
+shot <PROJECT>/Saved/WaterBanks/o_oblique_play.png
+dink.CalAnchor
+dink.CalCam 299 617 1000 299 -1483 0 80
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/o_oblique.png
+dink.CalCam off
+dink.Goto 385 354 129
+dink.View -90 -14
+wait 1.7
+dink.Player
+shot <PROJECT>/Saved/WaterBanks/o_gate_play.png
+dink.CalAnchor
+dink.CalCam 299 -383 1900 299 -333 0 80
+wait 1.4
+shot <PROJECT>/Saved/WaterBanks/o_gate.png
+dink.CalCam off
+quit

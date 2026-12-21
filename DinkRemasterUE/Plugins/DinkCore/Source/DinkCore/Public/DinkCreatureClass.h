@@ -172,6 +172,9 @@ struct DINKCORE_API FDinkCreatureClassBinding
 	/** Pitch, yaw, roll added to the facing (degrees), as the origin rows' rotation_deg. */
 	FVector RotationDeg = FVector::ZeroVector;
 	double Scale = 1.0;
+	/** A scripted breach is visible only during its one-shot sequence. The actor and hit box stay put. */
+	double BreachDurationS = 0.;
+	FVector2D LandingOffsetPx = FVector2D::ZeroVector;
 	/** Optional material pulse (see FDinkCreatureFlash). */
 	FDinkCreatureFlash Flash;
 	/** Below this measured speed the creature stands (idle clip only), cm/s. */

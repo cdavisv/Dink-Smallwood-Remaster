@@ -1,0 +1,120 @@
+{
+ "schema": "dink-fish/1",
+ "source_blend": "../SK_Fish_PR.blend",
+ "export": "Unclaimed/tools/export_fish_ue.py",
+ "files": [
+  "SK_Fish_PR_LOD0.fbx",
+  "SK_Fish_PR_LOD1.fbx",
+  "SK_Fish_PR_LOD2.fbx",
+  "A_Fish_Breach.fbx"
+ ],
+ "props": [
+  {
+   "name": "SM_Trout_Silver_PR",
+   "class": "prop",
+   "lod0_triangles": 1800,
+   "triangles_per_lod": [
+    1800,
+    900,
+    450
+   ],
+   "materials": [
+    "MI_Fish_PR"
+   ],
+   "families": [
+    "fish_flopping"
+   ],
+   "dimensions_m": [
+    0.51931,
+    0.21554,
+    0.08542
+   ],
+   "lod_fbx": [
+    "SM_Trout_Silver_PR_LOD0.fbx",
+    "SM_Trout_Silver_PR_LOD1.fbx",
+    "SM_Trout_Silver_PR_LOD2.fbx"
+   ],
+   "source_blend": "../SK_Fish_PR.blend",
+   "open_edges": 0
+  },
+  {
+   "name": "SM_Trout_Gold_PR",
+   "class": "prop",
+   "lod0_triangles": 1800,
+   "triangles_per_lod": [
+    1800,
+    900,
+    450
+   ],
+   "materials": [
+    "MI_Fish_Gold_PR"
+   ],
+   "families": [
+    "fish_flopping"
+   ],
+   "dimensions_m": [
+    0.52521,
+    0.2842,
+    0.08538
+   ],
+   "lod_fbx": [
+    "SM_Trout_Gold_PR_LOD0.fbx",
+    "SM_Trout_Gold_PR_LOD1.fbx",
+    "SM_Trout_Gold_PR_LOD2.fbx"
+   ],
+   "source_blend": "../SK_Fish_PR.blend",
+   "open_edges": 0
+  }
+ ],
+ "spray": [
+  {
+   "name": "SM_TroutSplash_1_PR",
+   "class": "prop",
+   "lod0_triangles": 2228,
+   "materials": [
+    "M_TroutFoam_PR"
+   ],
+   "families": [
+    "433 effects/splash"
+   ],
+   "fbx": "SM_TroutSplash_1_PR.fbx",
+   "source": "export_fish_ue.py",
+   "open_edges": 0
+  },
+  {
+   "name": "SM_TroutSplash_2_PR",
+   "class": "prop",
+   "lod0_triangles": 2228,
+   "materials": [
+    "M_TroutFoam_PR"
+   ],
+   "families": [
+    "433 effects/splash"
+   ],
+   "fbx": "SM_TroutSplash_2_PR.fbx",
+   "source": "export_fish_ue.py",
+   "open_edges": 0
+  },
+  {
+   "name": "SM_TroutSplash_3_PR",
+   "class": "prop",
+   "lod0_triangles": 2208,
+   "materials": [
+    "M_TroutFoam_PR"
+   ],
+   "families": [
+    "433 effects/splash"
+   ],
+   "fbx": "SM_TroutSplash_3_PR.fbx",
+   "source": "export_fish_ue.py",
+   "open_edges": 0
+  }
+ ],
+ "clip": {
+  "name": "Breach",
+  "frames": 22,
+  "fps": 30,
+  "duration_s": 0.7,
+  "loop": false
+ }
+}

@@ -118,6 +118,15 @@ int32 DinkEnvMeshSwap::Apply(UStaticMeshComponent* Component, const FOptions& Op
 	// the new mesh stands on its own base centre; the old one may have been scaled to a sprite: keep world scale 1 (authored);
 	// a context element's scale is the manifest's placement and stays (A207)
 	Visual->SetUsingAbsoluteScale(!Options.bKeepElementScale);
+	// PigPen/generate_layout.py fits a 4.18 m collision rail to each run.
+	// The replacement's posts stand at +/-2 m. Preserve their spacing, not
+	// the outer tips of the lashings, which lap past the neighbouring rail.
+	if (!Options.bKeepElementScale && Component->GetOwner()->ActorHasTag(TEXT("DinkArtScreen_407"))
+		&& Component->GetStaticMesh()->GetFName() == TEXT("SM_Fence_SplitRail_4m_01")
+		&& Mesh->GetFName() == TEXT("SM_Fence_SplitRail_4m_PR"))
+	{
+		Visual->SetRelativeScale3D(FVector(Component->GetComponentScale().X * (4.18 / 4.0), 1., 1.));
+	}
 	Visual->SetRelativeLocation(FVector::ZeroVector);
 	Component->GetOwner()->AddInstanceComponent(Visual);
 	Visual->RegisterComponent();
@@ -132,6 +141,67 @@ int32 DinkEnvMeshSwap::Apply(UStaticMeshComponent* Component, const FOptions& Op
 	Component->bAffectDynamicIndirectLighting = false;
 	Component->MarkRenderStateDirty();
 	return 1;
+}
+
+// Some authored props answer attack sweeps on the visible card itself. Keep its
+// collision, visibility flags and transform intact, suppress only its drawing.
+static const FName AuthoredBarrelTag(TEXT("DinkAuthoredBarrel"));
+static const FName SmashedName(TEXT("SmashedBarrelVisual"));
+
+static void DressAuthoredProp(UStaticMeshComponent& Card, const FJsonObject& Row)
+{
+	FString Path, BrokenPath;
+	if (!FApp::CanEverRender() || !CVarDinkEnvMeshSwaps.GetValueOnGameThread() ||
+		!Row.TryGetStringField(TEXT("visual_mesh"), Path)) return;
+	const bool bBarrel = Row.TryGetStringField(TEXT("smashed_mesh"), BrokenPath);
+	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Path);
+	UStaticMesh* Broken = bBarrel ? LoadObject<UStaticMesh>(nullptr, *BrokenPath) : nullptr;
+	if (!Mesh || (bBarrel && !Broken)) return; // retain the original kit if either model is missing
+
+	AActor* Owner = Card.GetOwner();
+	auto AddVisual = [&](UStaticMesh* Model, FName Name, bool bWhole)
+	{
+		UStaticMeshComponent* Visual = NewObject<UStaticMeshComponent>(Owner, Name);
+		Visual->SetMobility(Card.Mobility);
+		Visual->SetupAttachment(&Card);
+		Visual->SetStaticMesh(Model);
+		Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Visual->SetGenerateOverlapEvents(false);
+		Visual->SetCanEverAffectNavigation(false);
+		if (bWhole)
+		{
+			const FBox Original = Card.GetStaticMesh()->GetBoundingBox();
+			const FBox Source = Model->GetBoundingBox();
+			const FVector Scale = Original.GetSize() / Source.GetSize();
+			Visual->SetRelativeScale3D(Scale);
+			Visual->SetRelativeLocation(Original.GetCenter() - Source.GetCenter() * Scale);
+		}
+		Visual->SetHiddenInGame(!bWhole);
+		Owner->AddInstanceComponent(Visual);
+		Visual->RegisterComponent();
+	};
+	AddVisual(Mesh, DinkEnvMeshSwap::VisualName, true);
+	if (Broken)
+	{
+		AddVisual(Broken, SmashedName, false);
+		Owner->Tags.AddUnique(AuthoredBarrelTag);
+	}
+	Card.SetRenderInMainPass(false);
+	Card.SetRenderInDepthPass(false);
+	Card.SetVisibleInRayTracing(false);
+	Card.SetCastShadow(false);
+	Card.SetAffectDistanceFieldLighting(false);
+	Card.SetAffectDynamicIndirectLighting(false);
+}
+
+void DinkEnvMeshSwap::ShowBarrelPicture(AActor& Actor, int32 Sequence, int32 Frame)
+{
+	if (!Actor.ActorHasTag(AuthoredBarrelTag)) return;
+	const bool bBroken = Sequence == 173 && Frame == 6;
+	if (auto* Whole = FindObjectFast<UStaticMeshComponent>(&Actor, VisualName))
+		Whole->SetHiddenInGame(bBroken);
+	if (auto* Broken = FindObjectFast<UStaticMeshComponent>(&Actor, SmashedName))
+		Broken->SetHiddenInGame(!bBroken);
 }
 
 static TAutoConsoleVariable<int32> CVarDinkPhotorealNPCs(TEXT("dink.PhotorealNPCs"), 1,
@@ -179,16 +249,16 @@ static void DinkApplyEnvironmentMaterials(UStaticMeshComponent* Component)
 			{
 				Cached = LoadObject<UMaterialInterface>(nullptr, *(FString(Row.Value) + TEXT(".") + FPackageName::GetShortName(FString(Row.Value))));
 			}
-			// The pig pen is trodden mud: plain earth there, without the grass patches of the worn-earth instance.
+			// The pen and its gate share a single worn outline across 31 overlapping strips.
 			const AActor* EarthOwner = Component->GetOwner();
-			const bool bPlainEarth = FCString::Strstr(Row.Value, TEXT("EarthWorn")) && EarthOwner && EarthOwner->ActorHasTag(TEXT("DinkArtScreen_407"));
-			if (bPlainEarth)
+			if (FCString::Strstr(Row.Value, TEXT("EarthWorn")) && EarthOwner && EarthOwner->ActorHasTag(TEXT("DinkArtScreen_407"))
+				&& Component->GetStaticMesh() && Component->GetStaticMesh()->GetFName() == TEXT("SM_Path_Earth_8m_01"))
 			{
-				static TWeakObjectPtr<UMaterialInterface> Plain;
-				if (!Plain.IsValid()) Plain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Dink/Materials/Environment/MI_Env_Terrain_EarthPath.MI_Env_Terrain_EarthPath"));
-				if (Plain.IsValid()) Component->SetMaterial(Slot, Plain.Get());
+				static TWeakObjectPtr<UMaterialInterface> Soil;
+				if (!Soil.IsValid()) Soil = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Dink/Materials/Environment/M_Env_Terrain_EarthPen.M_Env_Terrain_EarthPen"));
+				if (Soil.IsValid()) { Component->SetMaterial(Slot, Soil.Get()); break; }
 			}
-			else if (Cached.IsValid())
+			if (Cached.IsValid())
 			{
 				// Single-layer water is not a Nanite shading model; draw the pond surface as a regular mesh. The flag is set
 				// BEFORE the material: SetMaterial audits the component's Nanite materials at once (PSO precache), and with
@@ -411,6 +481,7 @@ void UDinkArtSubsystem::ApplyManifest(UWorld& World, const TSharedPtr<FJsonObjec
 			A->Card->SetRelativeTransform(RowTransform(Row, TEXT("offset_cm")));
 			A->Card->SetCollisionProfileName(TEXT("BlockAll"));
 			A->Card->SetGenerateOverlapEvents(false);
+			DressAuthoredProp(*A->Card, *Row);
 			Replaced++;
 		}
 	}
@@ -574,7 +645,21 @@ void UDinkArtSubsystem::ApplyManifest(UWorld& World, const TSharedPtr<FJsonObjec
 			PP->bUnbound = false;
 			PP->BlendRadius = 100.f;
 			PP->BlendWeight = 1.f;
-			PP->Priority = 10.f;
+			// The room owner disables this volume on exit. While active its window
+			// lighting takes precedence over the general indoor settings (priority 20).
+			PP->Priority = 30.f;
+			auto& Settings = PP->Settings;
+			double Contrast;
+			if (Row->TryGetNumberField(TEXT("shadow_contrast"), Contrast))
+			{
+				Settings.bOverride_LocalExposureShadowContrastScale = true;
+				Settings.LocalExposureShadowContrastScale = FMath::Clamp(Contrast, 0.0, 1.0);
+			}
+			if (Row->TryGetNumberField(TEXT("highlight_contrast"), Contrast))
+			{
+				Settings.bOverride_LocalExposureHighlightContrastScale = true;
+				Settings.LocalExposureHighlightContrastScale = FMath::Clamp(Contrast, 0.0, 1.0);
+			}
 			PP->Settings.bOverride_AutoExposureBias = true;
 			PP->Settings.AutoExposureBias = Row->GetNumberField(TEXT("exposure_bias"));
 			PP->Settings.bOverride_BloomIntensity = true;

@@ -55,6 +55,39 @@ namespace
 	}
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkDetachedCopyTest, "Dink.Art.Family.Duplicates.DetachedCopy", DINK_TEST_FLAGS)
+bool FDinkDetachedCopyTest::RunTest(const FString&)
+{
+	FDinkFamilyBinding Statue;
+	Statue.Family = TEXT("dragon_statue");
+	FDinkFamilyCopy Edge = Copy(TEXT("S153_P03"), 153, &Statue, 656., 187., 140., 6);
+	FDinkFamilyCopy Owner = Copy(TEXT("S154_P01"), 154, &Statue, 56., 187., 140., 6);
+	Edge.AnchorPx = FVector2D(709., 187.);
+	Owner.AnchorPx = FVector2D(109., 187.);
+	Edge.GroundCm.Y += 100000.;
+	TestTrue(TEXT("Ordinary distant actors stay distinct"), Resolved({Edge,Owner}).IsEmpty());
+	Edge.DetachedOwner = 154;
+	TSet<FString> Detached;
+	TMap<FString,FString> Dropped;
+	DinkFamilyDuplicates::Resolve({Owner, Edge}, Dropped, &Detached);
+	TestTrue(TEXT("The owner alone controls picture changes"), Detached.Num() == 1 && Detached.Contains(Edge.Origin));
+	TestEqual(TEXT("Only the off-map statue is dropped"), Resolved({Edge,Owner}).FindRef(Edge.Origin), Owner.Origin);
+	TestEqual(TEXT("Independent of load order"), Resolved({Owner,Edge}).FindRef(Edge.Origin), Owner.Origin);
+	TestTrue(TEXT("Never drop without an owner"), Resolved({Edge}).IsEmpty());
+	FDinkFamilyCopy Changed = Owner;
+	Changed.Script = TEXT("different");
+	TestTrue(TEXT("Keep different scripts"), Resolved({Edge,Changed}).IsEmpty());
+	Changed = Owner;
+	Changed.AnchorPx = FVector2D(110.,187.);
+	TestTrue(TEXT("A different pixel is not a copy"), Resolved({Edge,Changed}).IsEmpty());
+	Changed = Owner;
+	Changed.SizePx -= 2.;
+	TestTrue(TEXT("Keep different scales"), Resolved({Edge,Changed}).IsEmpty());
+	Edge.MapPx.X = 596.;
+	TestTrue(TEXT("Keep an overlapping centre"), Resolved({Edge,Owner}).IsEmpty());
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkFamilyDuplicatesRuleTest, "Dink.Art.Family.Duplicates.Rule", DINK_TEST_FLAGS)
 bool FDinkFamilyDuplicatesRuleTest::RunTest(const FString&)
 {
@@ -147,8 +180,11 @@ namespace
 		FDinkScreenCorners C;
 		C.NW = NW;
 		C.NE = NW + FVector2D(60.0, 0.0);
-		C.SW = NW + FVector2D(0.0, 40.0);
-		C.SE = NW + FVector2D(60.0, 40.0);
+		// The southern screen has shorter north-south pixels. Extrapolating
+		// the upper copy would separate the two pines by 1.5 metres.
+		const double Height = Screen == 209 ? 28.0 : 40.0;
+		C.SW = NW + FVector2D(0.0, Height);
+		C.SE = NW + FVector2D(60.0, Height);
 		return C;
 	}
 
@@ -243,6 +279,8 @@ bool FDinkFamilyDuplicatesDressOrderTest::RunTest(const FString&)
 		GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
 		ON_SCOPE_EXIT { GEngine->DestroyWorldContext(World); World->DestroyWorld(false); World->MarkObjectsPendingKill(); };
 		const FScratchCopies S = Populate(*World, *Card);
+		// Only an explicitly allowed script is eligible for the family row.
+		S.PineInside->Origin->ScriptName = TEXT("s2-sec2");
 		UDinkArtFamilySubsystem* Family = World->GetSubsystem<UDinkArtFamilySubsystem>();
 		UDinkFamilyDuplicatesSubsystem* Dupes = World->GetSubsystem<UDinkFamilyDuplicatesSubsystem>();
 		if (!TestNotNull(TEXT("family subsystem"), Family) || !TestNotNull(TEXT("duplicates subsystem"), Dupes)) return false;

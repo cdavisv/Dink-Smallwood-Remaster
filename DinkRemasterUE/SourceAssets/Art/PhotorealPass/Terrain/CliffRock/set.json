@@ -11,8 +11,8 @@
  "macro_px": 512,
  "tile_size_m": 2.7,
  "texel_mm_per_px": 1.318,
- "height_range_m": 0.07,
- "height_note": "H 0..65535 spans height_range_m; mid level about 0.488",
+ "height_range_m": 0.089,
+ "height_note": "H 0..65535 spans height_range_m; mid level about 0.510",
  "colour_spaces": {
   "BC": "sRGB",
   "N": "linear, OpenGL (+Y up); flip green on Unreal import",
@@ -26,7 +26,7 @@
   "rock_mass"
  ],
  "status": "finished",
- "method": "Poly Haven rock_face_03 with its two straight through-going joints located and covered by a turned, enlarged copy of itself, plus patches of Poly Haven rock_face at a non-commensurate scale; large-scale brightness drift removed; graded to the dark grey-brown of the original cliffs",
+ "method": "Poly Haven rock_face_03 and rock_face, height blended with interrupted beds and offset cross joints. The erosion profile drives colour, normals, height and occlusion together.",
  "third_party": [
   {
    "source": "polyhaven",
@@ -42,15 +42,15 @@
   }
  ],
  "albedo_luma_srgb": {
-  "min": 33.2,
-  "mean": 90.6,
-  "max": 235.2
+  "min": 31.0,
+  "mean": 78.2,
+  "max": 239.1
  },
  "mean_srgb": [
-  103,
-  88,
-  73
+  90,
+  76,
+  64
  ],
  "roughness_mean": 0.819,
- "known_weaknesses": "no bedding direction, so it does not read as layered strata; relief of 8 cm needs parallax or tessellation to show on a flat cliff mesh"
+ "known_weaknesses": "At grazing angles the silhouettes come from the landform grid and fitted sandstone ledges."
 }

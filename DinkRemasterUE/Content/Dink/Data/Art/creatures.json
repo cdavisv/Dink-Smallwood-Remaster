@@ -828,6 +828,31 @@
   ],
   "classes": [
     {
+      "class": "fish",
+      "mesh": "/Game/Dink/Photoreal/Creatures/Fish/SK_Fish_PR.SK_Fish_PR",
+      "scale": 2.1,
+      "offset_cm": [
+        0,
+        0,
+        -11
+      ],
+      "breach": {
+        "duration_s": 0.7,
+        "dx_px": -30,
+        "dy_px": 1
+      },
+      "roles": {
+        "breach": {
+          "sequences": [
+            434
+          ],
+          "clip": "/Game/Dink/Photoreal/Creatures/Fish/Animations/AN_Fish_Breach.AN_Fish_Breach",
+          "loop": false
+        }
+      },
+      "note": "fish1.c reveals 434 for 700 ms and creates splash 433 thirty pixels west and one south. Keep the hidden waiting periods and the original hit box."
+    },
+    {
       "class": "pillbug",
       "mesh": "/Game/Dink/Photoreal/Creatures/Pillbug/SK_Pillbug_Photoreal.SK_Pillbug_Photoreal",
       "locomotion": {

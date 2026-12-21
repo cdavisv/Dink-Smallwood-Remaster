@@ -84,7 +84,8 @@
  },
  "pivot": "grip centre at the origin; +X to the tip; flats of the blade on +Z / -Z (see tools/build_weapons.py)",
  "families": [
-  "hero weapon item-b1, item-b2, item-b3 (the arrow on the bow)"
+  "hero weapon item-b1, item-b2, item-b3 (the arrow on the bow)",
+  "25 effects/arrow/arrow- (placed arrows in Kernsin and Windemere)"
  ],
  "origin_ids": {},
  "supersedes": "none (placeholder greybox cards)",

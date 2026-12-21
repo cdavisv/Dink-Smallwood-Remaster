@@ -460,8 +460,8 @@
   },
   "vertex_colour": "Grime (linear). Plaster and masonry verts: R damp and hand-height grime, G soot at the top, B fallen-plaster blend. Timber verts: R dark handling and sill, G soot, B limewash (pale plate, posts and rails)",
   "source_blend": "WallKits.blend",
-  "lod0_triangles": 1388,
-  "lod1_triangles": 624,
+  "lod0_triangles": 1480,
+  "lod1_triangles": 666,
   "dimensions_m": [
    2.5,
    0.845,

@@ -1,0 +1,166 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Fact story 14
+dink.Goto 27 555 95
+dink.View 0 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/east27.jsonl
+shot <PROJECT>/Saved/Darklands/east27.png
+dink.WalkTo 625 95 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/across28.jsonl
+shot <PROJECT>/Saved/Darklands/across28.png
+dink.Goto 28 45 95
+dink.View 180 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/west28.jsonl
+shot <PROJECT>/Saved/Darklands/west28.png
+dink.WalkTo -25 95 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/back27.jsonl
+shot <PROJECT>/Saved/Darklands/back27.png
+dink.Goto 92 555 78
+dink.View 0 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/east92.jsonl
+shot <PROJECT>/Saved/Darklands/east92.png
+dink.WalkTo 625 78 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/across93.jsonl
+shot <PROJECT>/Saved/Darklands/across93.png
+dink.Goto 93 45 78
+dink.View 180 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/west93.jsonl
+shot <PROJECT>/Saved/Darklands/west93.png
+dink.WalkTo -25 78 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/back92.jsonl
+shot <PROJECT>/Saved/Darklands/back92.png
+dink.Goto 124 555 190
+dink.View 0 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/east124.jsonl
+shot <PROJECT>/Saved/Darklands/east124.png
+dink.WalkTo 625 190 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/across125.jsonl
+shot <PROJECT>/Saved/Darklands/across125.png
+dink.Goto 125 45 190
+dink.View 180 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/west125.jsonl
+shot <PROJECT>/Saved/Darklands/west125.png
+dink.WalkTo -25 190 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/back124.jsonl
+shot <PROJECT>/Saved/Darklands/back124.png
+dink.Fact level 15
+dink.Fact magic 60
+dink.ScreenScripts 1
+dink.Goto 155 555 270
+dink.View 0 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/east155.jsonl
+shot <PROJECT>/Saved/Darklands/east155.png
+dink.WalkTo 625 270 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/across156.jsonl
+shot <PROJECT>/Saved/Darklands/across156.png
+dink.HurtSprite s7-drag 300
+dink.HurtSprite s7-slay 300
+dink.HurtSprite s7-bong 300
+wait 2
+dink.WalkTo 49 270 2
+wait 2.4
+dink.View 180 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/west156.jsonl
+shot <PROJECT>/Saved/Darklands/west156.png
+dink.WalkTo -25 270 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/back155.jsonl
+shot <PROJECT>/Saved/Darklands/back155.png
+dink.ScreenScripts 0
+dink.Goto 93 270 90
+dink.View 90 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/island.jsonl
+shot <PROJECT>/Saved/Darklands/island.png
+dink.CalAnchor
+dink.CalCam -420 -320 945 210 1180 -460 75
+wait 2
+shot <PROJECT>/Saved/Darklands/shelf.png
+dink.CalCam -1270 520 415 630 1850 125 66
+wait 2
+shot <PROJECT>/Saved/Darklands/pillar.png
+dink.CalCam off
+dink.Goto 125 298 190
+dink.View -90 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/south.jsonl
+shot <PROJECT>/Saved/Darklands/south.png
+dink.Goto 27 320 76
+dink.View -90 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/north.jsonl
+shot <PROJECT>/Saved/Darklands/north.png
+dink.Goto 254 458 234
+dink.View 90 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/edge.jsonl
+shot <PROJECT>/Saved/Darklands/edge.png
+dink.WalkTo 461 286 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/down.jsonl
+shot <PROJECT>/Saved/Darklands/down.png
+dink.Goto 85 188 333
+dink.View 178 -16
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/below.jsonl
+shot <PROJECT>/Saved/Darklands/below.png
+dink.WalkTo 103 332 3
+wait 3.8
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/above.jsonl
+shot <PROJECT>/Saved/Darklands/above.png
+dink.Goto 640 450 264
+dink.View 30 -7
+wait 2.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Darklands/coast.jsonl
+shot <PROJECT>/Saved/Darklands/coast.png
+dink.LandformsAudit 3
+quit

@@ -2,6 +2,7 @@
 // position, scripted moves, timing, collision) is the same with it on and off (DinkLandforms.h).
 #include "DinkTestHelpers.h"
 #include "DinkCollision.h"
+#include "DinkChasm.h"
 #include "DinkLandforms.h"
 #include "Greybox/DinkGreyboxCharacter.h"
 #include "Components/CapsuleComponent.h"
@@ -27,6 +28,25 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Misc/PackageName.h"
 #include "Tests/AutomationEditorCommon.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkLandformsSplitBankTest, "Dink.Art.Landscape.SplitBank", DINK_TEST_FLAGS)
+bool FDinkLandformsSplitBankTest::RunTest(const FString&)
+{
+	const TArray<FVector2D> UVs = {{.01,.01},{.02,.01},{.01,.02},
+		{.7,.3},{.71,.3},{.7,.31},{.9,.8},{.91,.8},{.9,.81}};
+	const TArray<int32> All = {0,2,1,3,5,4,6,8,7};
+	for (int32 Screen : {184,252,275,276,277,278})
+	{
+		TArray<int32> Ground = All, Bank;
+		DinkLandforms::SplitBank(Screen, UVs, Ground, Bank);
+		const int32 Size = Screen == 278 ? 0 : (Screen == 184 || Screen >= 276) ? 6 : 3;
+		TestEqual(TEXT("The secondary material draws only its own side of the channel"), Bank.Num(), Size);
+		TestEqual(TEXT("The second draw retains the whole surface"), Ground.Num() + Bank.Num(), All.Num());
+		Bank.Append(Ground);
+		TestTrue(TEXT("Triangle winding survives the split"), Bank == All);
+	}
+	return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkLandformsDataTest, "Dink.Movement.Landforms.Data", DINK_TEST_FLAGS)
 bool FDinkLandformsDataTest::RunTest(const FString&)
@@ -76,6 +96,83 @@ bool FDinkLandformsDataTest::RunTest(const FString&)
 	}
 	AddInfo(FString::Printf(TEXT("%d screens, %d shared edges, worst edge step %.4f m"), Data.Screens.Num(), Edges, Worst));
 	TestTrue(TEXT("shared edges have the same heights"), Worst < 0.0015f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkChasmTest, "Dink.Art.Landscape.Chasms", DINK_TEST_FLAGS)
+bool FDinkChasmTest::RunTest(const FString&)
+{
+	FDinkLandformsData Data;
+	FString Json, Error;
+	TArray<uint8> Png;
+	const FString Path = DinkLandforms::DefaultPath();
+	if (!FFileHelper::LoadFileToString(Json, *Path) || !FFileHelper::LoadFileToArray(Png, *(FPaths::GetPath(Path) / TEXT("landforms.png"))) ||
+		!Data.Load(Json, Png, Error) || !DinkChasm::Load(Data))
+	{
+		AddError(TEXT("Cannot load installed Darklands relief: ") + Error);
+		return false;
+	}
+	int32 Skipped;
+	if (!FFileHelper::LoadFileToString(Json, *DinkLandforms::HolesPath()) || !Data.LoadHoles(Json, Error, Skipped))
+	{
+		AddError(TEXT("Cannot verify the exit shaft: ") + Error);
+		return false;
+	}
+	TMap<FIntPoint, FVector> Rim;
+	int32 Patches = 0, Shared = 0;
+	double Gap = 0.;
+	for (const auto& Pair : Data.Screens)
+	{
+		const FDinkLandformsScreen& S = Pair.Value;
+		if (S.Chasm.IsEmpty()) continue;
+		++Patches;
+		if (!TestEqual(TEXT("complete fine lattice"), S.Chasm.Num(), 121 * 81)) return false;
+		TArray<FVector> Vertices, Normals;
+		TArray<FProcMeshTangent> Tangents;
+		TArray<FVector2D> UVs;
+		TArray<int32> Ground, Rock;
+		TArray<FLinearColor> Colours;
+		const FVector Pivot = DinkLayout::MapPixelToUnreal(S.Corners, 300, 200);
+		DinkLandforms::BuildSurface(Data, S, true, Vertices, UVs, Normals, Tangents, Ground);
+		const TArray<FVector> Original = Vertices;
+		const int32 Before = Ground.Num();
+		if (S.Screen == 254) TestTrue(TEXT("exit shaft remains cut"), Before < 19200 * 3);
+		DinkChasm::Split(Pivot, S.Chasm, Vertices, Ground, Rock, Colours);
+		TestEqual(TEXT("rock and ground retain the aperture"), Ground.Num() + Rock.Num(), Before);
+		if (Ground.ContainsByPredicate([&](int32 K) { return S.Chasm[K] != 0; }))
+		{
+			AddError(TEXT("stretched terrain on cliff face"));
+			return false;
+		}
+		bool bDeep = false;
+		for (int32 I = 0; I < Vertices.Num(); ++I)
+		{
+			if (!S.Chasm[I] && !Vertices[I].Equals(Original[I], .001))
+			{
+				AddError(TEXT("cut extends beyond marked vertices"));
+				return false;
+			}
+			if (S.Chasm[I] == 255 && Vertices[I].Z == DinkChasm::FloorCm && Colours[I].R == 0.f) bDeep = true;
+			const int32 X = I % 121, Y = I / 121;
+			if (X && Y && X != 120 && Y != 80) continue;
+			const FIntPoint Key((S.Screen - 1) % 32 * 120 + X, (S.Screen - 1) / 32 * 80 + Y);
+			const FVector World = Pivot + Vertices[I];
+			if (const FVector* Other = Rim.Find(Key))
+			{
+				Gap = FMath::Max(Gap, FVector::Distance(*Other, World));
+				++Shared;
+			}
+			else Rim.Add(Key, World);
+		}
+		TestTrue(TEXT("has full falloff to black"), bDeep);
+	}
+	AddInfo(FString::Printf(TEXT("Darklands: %d patches, %d shared rim vertices, largest gap %.6f cm"), Patches, Shared, Gap));
+	TestEqual(TEXT("only Darklands chasm screens"), Patches, 34);
+	TestTrue(TEXT("no splits along rim"), Shared > 2500 && Gap < .01);
+	TestTrue(TEXT("no cuts on other sheets sharing the grid"), Data.Screens.FindChecked(188).Chasm.IsEmpty());
+	const auto& Island = Data.Screens.FindChecked(93);
+	TestFalse(TEXT("ground remains on the island"), DinkChasm::Touches(Island.Chasm, FVector2D(300, 290), 10.));
+	TestTrue(TEXT("no relief rocks in the opening"), DinkChasm::Touches(Island.Chasm, FVector2D(295, 208), 10.));
 	return true;
 }
 

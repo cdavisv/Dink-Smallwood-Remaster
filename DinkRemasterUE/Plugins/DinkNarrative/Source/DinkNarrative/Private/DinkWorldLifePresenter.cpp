@@ -179,19 +179,20 @@ void UDinkWorldLifePresenter::Burst(const FVector& At, bool bBig)
 	Life->Flash(At + FVector(0, 0, 40), FLinearColor(1.f, 0.55f, 0.25f), 220.f * K, 1500.f * K, 0.5f);
 }
 
-void UDinkWorldLifePresenter::BarrelBreak(const FVector& At)
+void UDinkWorldLifePresenter::BarrelBreak(const FVector& At, const AActor* Barrel)
 {
 	UDinkWorldLifeSubsystem* Life = GetWorld()->GetSubsystem<UDinkWorldLifeSubsystem>();
 	if (!Life || !Life->IsActive()) return;
-	const float FloorZ = Life->GroundZ(At, float(At.Z));
+	// At the hit frame the lid can still answer a visibility trace.
+	const float FloorZ = Life->GroundZ(At, float(At.Z), Barrel);
 	for (int32 I = 0; I < 16; ++I)
 	{
 		FDinkLifeParticleSpec P;
 		P.Kind = EDinkLifeParticle::Debris;
 		P.Location = FVector(At.X, At.Y, FloorZ + 30.f + 40.f * Frand());
 		P.Velocity = FVector((Frand() - 0.5f) * 380.f, (Frand() - 0.5f) * 380.f, 150.f + 260.f * Frand());
-		P.Life = 6.f + 3.f * Frand();
-		P.SizeStart = P.SizeEnd = 8.f + 14.f * Frand();
+		P.Life = 2.5f + 1.5f * Frand();
+		P.SizeStart = P.SizeEnd = 5.f + 9.f * Frand();
 		const float W = 0.75f + 0.5f * Frand();
 		P.Colour = FLinearColor(0.34f * W, 0.22f * W, 0.12f * W, 1.f);
 		P.Drag = 0.4f; P.Gravity = 950.f; P.FloorZ = FloorZ;
@@ -383,7 +384,7 @@ void UDinkWorldLifePresenter::Present(float DeltaTime)
 			break;
 		case EDinkLifeSpriteRole::Barrel:
 			// the break starts now (its first frames), not a barrel met mid-sequence on entering the screen
-			if (bNew && Sprite.GetProp(TEXT("frame")) <= 2) BarrelBreak(At);
+			if (bNew && Sprite.GetProp(TEXT("frame")) <= 2) BarrelBreak(At, Actor);
 			break;
 		default:
 			break;

@@ -69,8 +69,8 @@ def build(everything=False):
         'schema': 'dink-props/1',
         'root': ROOT,
         'generated_by': 'Corpses/tools/make_kit_manifest.py (do not edit by hand)',
-        'summary': '%d static meshes of remains, thrown blood and burn holes. Each FBX holds one object named after the asset (LOD0 only, no collision): '
-                   'a body atlas (opaque, or cut-out where it carries hair) and, on a second slot, the alpha-tested ground card with the pool.' % len(assets),
+        'summary': '%d static meshes of remains, thrown blood and burn holes. The FBX files contain render geometry without collision. Posed bodies use '
+                   'a body atlas and a separate ground sheet at each authored level of detail.' % len(assets),
         'assets': assets,
         'not_imported': skipped,
         'integration': {

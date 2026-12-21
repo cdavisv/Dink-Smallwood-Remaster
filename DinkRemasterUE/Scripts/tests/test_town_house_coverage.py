@@ -8,6 +8,7 @@ import unittest
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / 'Scripts'))
 from art_coverage import TOWN_KIT, town_house_cards  # noqa: E402
+from PhotorealQA.check_town_entries import check_fit  # noqa: E402
 
 
 def module(mesh):
@@ -90,14 +91,82 @@ class TownHouseCoverageTests(unittest.TestCase):
         self.assertEqual(town_house_cards({'schema': 'dink-town-houses/2', 'screens': {'506': {'houses': [{'id': 'S506_A1', 'modules': [module('X')], 'hide': ['S506_P01']}]}}},
                                           all_exist)['S506_P01'][0], 'placeholder')
 
+    def test_trade_signs_are_anchored_to_the_correct_door_and_clear_the_player(self):
+        data = json.loads((PROJECT / 'Content/Dink/Data/Art/town_houses.json').read_text())
+        kit = PROJECT / 'SourceAssets/Art/PhotorealPass/ShopSigns'
+        modules = json.loads((kit / 'manifest.json').read_text())['modules']
+        by_frame = {}
+        for m in modules:
+            self.assertEqual((m['open_edges'], m['collision_hulls']), (0, 0))
+            self.assertLess(m['lod2_triangles'], m['lod1_triangles'])
+            self.assertLess(m['lod1_triangles'], m['lod0_triangles'])
+            self.assertLessEqual(m['lod0_triangles'], 6000)
+            self.assertTrue((kit / m['fbx']).is_file())
+            for asset in m['materials'] + [m['name']]:
+                self.assertTrue((PROJECT / 'Content/Dink/Photoreal/Structures' / (asset + '.uasset')).is_file())
+            for f in m['sprite_frames']:
+                by_frame[f] = m['name']
+        inputs = json.loads((PROJECT / 'ImportData/placements.json').read_text())['placements']
+        signs = {p['id']: p for p in inputs if p['seq'] == 458 and p['vision'] == 0}
+        actual = {}
+        for row in data['screens'].values():
+            for h in row['houses']:
+                for i, m in enumerate(h['modules']):
+                    if 'sign' not in m:
+                        continue
+                    leaf = h['modules'][i - 1]
+                    self.assertEqual(leaf['mesh'], 'SM_Town_Door_Studded')
+                    origin = m['sign']
+                    self.assertNotIn(origin, actual)
+                    self.assertEqual(m['mesh'].split('/')[-1], by_frame[signs[origin]['frame']])
+                    self.assertGreaterEqual(m['offset_cm'][2] - 98, 205)
+                    actual[origin] = leaf['origins'][0]
+        self.assertEqual(set(actual), set(signs))
+        self.assertEqual(actual['S498_P13'], 'S498_P11')
+        self.assertEqual(actual['S498_P14'], 'S498_P10')
+
+    def test_assembled_door_openings_meet_their_triggers(self):
+        self.assertEqual(len(check_fit()), 16)
+
+    def test_facades_have_single_owners_and_built_rear_wings(self):
+        data = json.loads((PROJECT / 'Content/Dink/Data/Art/town_houses.json').read_text())
+        hosts = {h['id']: h for row in data['screens'].values() for h in row['houses'] if h['modules']}
+        self.assertCountEqual([hid for b in data['buildings'] for hid in b['houses']], list(hosts))
+        self.assertEqual(sum(h['slant'] != 'R' for h in hosts.values()), 16)
+        for row in data['screens'].values():
+            for h in row['houses']:
+                if not h['modules']:
+                    continue
+                parts = [item for item in row['footprints'] if item['house'] == h['id']]
+                self.assertEqual(len(parts), len(h['houses']))
+                if h['slant'] == 'R':
+                    names = [m['mesh'] for m in h['modules']]
+                    self.assertTrue(any(s.startswith('SM_Town_Roof_Slope') for s in names))
+                    self.assertGreaterEqual(names.count('SM_Town_Wall_GableEnd'), 2)
+                    self.assertIn('SM_Town_Roof_RidgeCap', names)
+
     def test_the_committed_file_accounts_for_every_family_33_placement(self):
         """Data integrity of the committed files: every placement of sequence 33 in the gameplay table is hidden on
-        its own screen and stood for by a house that has modules, and nothing else is hidden."""
+        its own screen and stood for by a house that has modules, and the matching doors and signs are hidden on their own screen."""
         data = json.loads((PROJECT / 'Content/Dink/Data/Art/town_houses.json').read_text())
         with open(PROJECT / 'Content/Dink/Data/Gameplay/placements.csv', newline='', encoding='utf-8') as f:
             family = {r['origin'] for r in csv.DictReader(f) if r['seq'] == '33'}
         cards = town_house_cards(data, all_exist)
-        self.assertEqual(set(cards), family)
+        # Fifteen bays have separate door pictures. One has two mutually
+        # exclusive visions. No cottage or cabin door belongs to this kit.
+        doors = {'S219_P10', 'S418_P16', 'S419_P02', 'S497_P13', 'S497_P15',
+                 'S498_P10', 'S498_P11', 'S499_P07', 'S504_P15', 'S505_P01',
+                 'S506_P20', 'S538_P21', 'S539_P12', 'S585_P13', 'S585_P14', 'S587_P12'}
+        signs = {'S498_P13', 'S498_P14', 'S499_P13', 'S504_P17', 'S506_P16', 'S538_P22', 'S539_P05', 'S585_P17'}
+        self.assertEqual(set(cards), family | doors | signs)
+        leaves = [m for row in data['screens'].values() for h in row['houses']
+                  for m in h['modules'] if m['mesh'] == 'SM_Town_Door_Studded']
+        self.assertEqual(len(leaves), 15)
+        self.assertCountEqual([o for m in leaves for o in m['origins']], doors)
+        self.assertIn(['S497_P13', 'S497_P15'], [m['origins'] for m in leaves])
+        for screen, row in data['screens'].items():
+            self.assertCountEqual([o for h in row['houses'] for o in h['hide']],
+                                  [o for o in cards if int(o[1:4]) == int(screen)])
         self.assertEqual(len(family), 218)
         failed = {h['id'] for row in data['screens'].values() for h in row['houses'] if h.get('review')}
         open_cards = {o for row in data['screens'].values() for o, hid in row['stands_for'].items()
@@ -108,9 +177,7 @@ class TownHouseCoverageTests(unittest.TestCase):
             wall_frames = {r['origin'] for r in csv.DictReader(f) if r['seq'] == '33' and int(r['frame']) not in
                            (7, 8, 9, 10, 12, 13, 24, 25, 26, 27, 29, 30, 31, 32)}
         self.assertEqual(len(wall_frames), 95)
-        # 97 at the 4.0 settlement scale; 111 at the enlarged world scale (4.6, doc/remaster/WORLD_SCALE.md): the 1997
-        # roof pictures lie farther behind the real-depth (8.1 m) houses, so more of them cover open ground
-        self.assertEqual(len(open_cards), 111)
+        self.assertEqual(open_cards, set())
         self.assertFalse(wall_frames & open_cards)
         for row in data['screens'].values():
             for origin in row['stands_for']:

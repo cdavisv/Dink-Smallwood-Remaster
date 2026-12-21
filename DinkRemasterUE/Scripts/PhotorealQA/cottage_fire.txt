@@ -1,0 +1,111 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 439 300 385
+dink.Vision 439 0
+dink.View -90 -3
+wait 2
+dink.SceneAudit <PROJECT>/Saved/CottageFire/ex0.jsonl
+shot <PROJECT>/Saved/CottageFire/ex0.png
+dink.CalAnchor
+dink.CalCam -680 470 1280 -465 -1680 300 77
+wait 2
+shot <PROJECT>/Saved/CottageFire/exTop0.png
+dink.CalCam off
+dink.Vision 439 1
+dink.View -90 -3
+wait 2
+dink.SceneAudit <PROJECT>/Saved/CottageFire/ex1.jsonl
+shot <PROJECT>/Saved/CottageFire/ex1.png
+dink.CalAnchor
+dink.CalCam -680 470 1280 -465 -1680 300 77
+wait 2
+shot <PROJECT>/Saved/CottageFire/exTop1.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam 1490 -800 786 0 -1290 500 74
+wait 2
+shot <PROJECT>/Saved/CottageFire/fire0.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam 60 -2840 1010 -175 -1500 467 82
+wait 2
+shot <PROJECT>/Saved/CottageFire/fire1.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam -390 95 504 -40 -1250 573 75
+wait 2
+shot <PROJECT>/Saved/CottageFire/fire2.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam -1774 -865 757 -105 -1510 531 68
+wait 2
+shot <PROJECT>/Saved/CottageFire/fire3.png
+dink.CalCam off
+dink.Vision 439 2
+dink.View -90 -3
+wait 2
+dink.SceneAudit <PROJECT>/Saved/CottageFire/ex2.jsonl
+shot <PROJECT>/Saved/CottageFire/ex2.png
+dink.CalAnchor
+dink.CalCam -680 470 1280 -465 -1680 300 77
+wait 2
+shot <PROJECT>/Saved/CottageFire/exTop2.png
+dink.CalCam off
+dink.Vision 439 0
+dink.Goto 1 314 161
+dink.Vision 1 0
+dink.View 180 -4
+wait 2
+dink.SceneAudit <PROJECT>/Saved/CottageFire/in0.jsonl
+shot <PROJECT>/Saved/CottageFire/in0.png
+dink.View -60 -6
+wait 2
+shot <PROJECT>/Saved/CottageFire/east0.png
+dink.View 64 -3
+wait 2
+shot <PROJECT>/Saved/CottageFire/bed0.png
+dink.Vision 1 1
+dink.Fact story 3
+dink.Run s1-h1-m main S001_P26
+dink.View 180 -4
+wait 2
+dink.SceneAudit <PROJECT>/Saved/CottageFire/in1.jsonl
+shot <PROJECT>/Saved/CottageFire/in1.png
+dink.View -60 -6
+wait 2
+shot <PROJECT>/Saved/CottageFire/east1.png
+dink.View 64 -3
+wait 2
+shot <PROJECT>/Saved/CottageFire/bed1.png
+dink.Vision 1 2
+dink.Fact story 4
+dink.Run s1-h1-m main S001_P26
+dink.View 180 -4
+wait 2
+dink.SceneAudit <PROJECT>/Saved/CottageFire/in2.jsonl
+shot <PROJECT>/Saved/CottageFire/in2.png
+dink.View -60 -6
+wait 2
+shot <PROJECT>/Saved/CottageFire/east2.png
+dink.View 64 -3
+wait 2
+shot <PROJECT>/Saved/CottageFire/bed2.png
+dink.View -148 -18
+wait 2
+shot <PROJECT>/Saved/CottageFire/black.png
+dink.Vision 1 0
+dink.View 180 -4
+wait 2
+dink.SceneAudit <PROJECT>/Saved/CottageFire/reset.jsonl
+shot <PROJECT>/Saved/CottageFire/reset.png
+quit

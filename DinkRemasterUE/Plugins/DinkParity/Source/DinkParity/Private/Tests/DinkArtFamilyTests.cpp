@@ -64,9 +64,11 @@ bool FDinkArtFamilyPrecedenceTest::RunTest(const FString&)
 	const bool bParsed = DinkArtFamily::ParseFamilies(TEXT(R"({"schema":"dink-art-families/1","families":[
 		{"family":"173 bonuses/barrels/barel-","mesh":"/Game/Dink/Kits/Stonebrook/SM_Barrel_Oak_01","fit":"footprint"},
 		{"family":"barrel_broken","mesh":"/Game/Dink/Test/SM_Broken.SM_Broken","fit":"none","yaw_from_sprite":true,"stands_as":"/Game/Dink/Test/SM_Whole"},
-		{"family":"chair","mesh":"/Game/Dink/Test/SM_Chair","fit":"height","scripted":true}]})"), Bindings, Errors);
+		{"family":"chair","mesh":"/Game/Dink/Test/SM_Chair","fit":"height","scripted":true,"actor_meshes":{"S001_P10":"/Game/Dink/Test/SM_Tall"},"instance_meshes":{"S001_P11":"/Game/Dink/Test/SM_Low"}}]})"), Bindings, Errors);
 	TestTrue(TEXT("test families parse without errors"), bParsed && Errors.IsEmpty());
 	if (!TestEqual(TEXT("three bindings"), Bindings.Num(), 3)) return false;
+	TestEqual(TEXT("a placed model uses the exact origin"), Bindings[2].ActorMeshes.FindRef(TEXT("S001_P10")), FString(TEXT("/Game/Dink/Test/SM_Tall.SM_Tall")));
+	TestFalse(TEXT("no override for its neighbour"), Bindings[2].ActorMeshes.Contains(TEXT("S001_P11")));
 	TestEqual(TEXT("a sequence family keys on its leading number"), Bindings[0].Sequence, 173);
 	TestTrue(TEXT("a sequence family has no class"), Bindings[0].ClassId.IsNone());
 	// "stands_as": a state mesh is placed by its base mesh's bounds (a chest with its lid up stands where the closed one stands)
@@ -74,6 +76,7 @@ bool FDinkArtFamilyPrecedenceTest::RunTest(const FString&)
 	TestTrue(TEXT("a row without stands_as stands by its own bounds"), Bindings[0].StandsAs.IsEmpty());
 	TestEqual(TEXT("a package path gets its object name"), Bindings[0].Mesh, FString(TEXT("/Game/Dink/Kits/Stonebrook/SM_Barrel_Oak_01.SM_Barrel_Oak_01")));
 	TestEqual(TEXT("an object path is kept"), Bindings[1].Mesh, FString(TEXT("/Game/Dink/Test/SM_Broken.SM_Broken")));
+	TestEqual(TEXT("background model is independent of actor models"), Bindings[2].InstanceMeshes.FindRef(TEXT("S001_P11")), FString(TEXT("/Game/Dink/Test/SM_Low.SM_Low")));
 	TestEqual(TEXT("a class family keys on its class id"), Bindings[1].ClassId, FName(TEXT("barrel_broken")));
 	TestTrue(TEXT("fit and flags are read"), Bindings[1].Fit == EDinkFamilyFit::None && Bindings[1].bYawFromSprite && Bindings[2].Fit == EDinkFamilyFit::Height && Bindings[2].bScripted);
 
@@ -215,10 +218,10 @@ bool FDinkArtFamilyPlacedEffectRowTest::RunTest(const FString&)
 	TArray<FString> Errors;
 	TestTrue(TEXT("effect rows parse"), DinkArtFamily::ParseFamilies(TEXT(R"({"schema":"dink-art-families/1","families":[
 		{"family":"sparkle_fx","effect":"/Game/Dink/A/MI_A","effect_size_cm":70,"effect_offset_cm":[77,0,-5]},
-		{"family":"fire_fx","effect":"/Game/Dink/A/MI_B","effect_placed":true,"effect_fit":[0.5,0.25],"effect_sink":0.03,"effect_ground":true,
+		{"family":"fire_fx","effect":"/Game/Dink/A/MI_B","effect_placed":true,"effect_at_offsets_only":true,"effect_fit":[0.5,0.25],"effect_sink":0.03,"effect_ground":true,
 		 "effect_light":[1.0,0.5,0.1,300,600],"effect_light_height":0.4,"effect_light_flicker":0.3,"offset_cm":{"S439_P05":[10,-20,350],"S439_P09":[1,2],"S439_P11":[0,0,500,2.2]},
 		 "effect_plume":{"material":"/Game/Dink/A/MI_Smoke","size_cm":[350,700],"origins":["S439_P05"]},
-		 "effect_layers":[[30,-40,0,1.15,0.8,1],[-25,30,-10,0.7,1.7],[1,2,3]]},
+		 "effect_layers":[[30,-40,0,1.15,0.8,1,-42],[-25,30,-10,0.7,1.7],[1,2,3]]},
 		{"family":"small_fire_fx","effect":"/Game/Dink/A/MI_C","effect_placed":true,"effect_fit":[7,-1],"effect_sink":9,"effect_light":[1,1,1],
 		 "effect_decal":{"size_cm":[120,90],"depth_cm":150,"towards":"down","origins":{"S001_P35":"north","S001_P36":"sideways"}}}]})"), Rows, Errors));
 	TestEqual(TEXT("no errors"), Errors.Num(), 0);
@@ -226,6 +229,10 @@ bool FDinkArtFamilyPlacedEffectRowTest::RunTest(const FString&)
 	TestFalse(TEXT("a plain effect row stays off placed sprites"), Rows[0].bEffectPlaced);
 	TestTrue(TEXT("effect_offset_cm moves a script sprite's card"), Rows[0].EffectOffsetCm.Equals(FVector(77.0, 0.0, -5.0)) && Rows[1].EffectOffsetCm.IsZero());
 	TestTrue(TEXT("effect_placed is read"), Rows[1].bEffectPlaced && Rows[1].Mesh.IsEmpty());
+	TestTrue(TEXT("registered effect offset"), Rows[1].AllowsEffectAt(TEXT("S439_P05")));
+	TestFalse(TEXT("unrelated placement stays with its original surface"), Rows[1].AllowsEffectAt(TEXT("S533_P21")));
+	TestFalse(TEXT("malformed offsets are ineligible"), Rows[1].AllowsEffectAt(TEXT("S439_P09")));
+	TestTrue(TEXT("default rows keep their scope"), Rows[2].AllowsEffectAt(TEXT("S001_P35")));
 	TestEqual(TEXT("effect_fit width"), Rows[1].EffectFit.X, 0.5);
 	TestEqual(TEXT("effect_fit height"), Rows[1].EffectFit.Y, 0.25);
 	TestEqual(TEXT("effect_sink"), Rows[1].EffectSink, 0.03);
@@ -243,6 +250,8 @@ bool FDinkArtFamilyPlacedEffectRowTest::RunTest(const FString&)
 	TestEqual(TEXT("two layers are read"), Rows[1].EffectLayers.Num(), 2);
 	if (Rows[1].EffectLayers.Num() == 2)
 	{
+		TestEqual(TEXT("angled inner flame"), Rows[1].EffectLayers[0].LayerYaw, -42.);
+		TestEqual(TEXT("ordinary layers stay parallel"), Rows[1].EffectLayers[1].LayerYaw, 0.);
 		TestTrue(TEXT("layer offset, size, phase and mirror"), Rows[1].EffectLayers[0].OffsetCm.Equals(FVector(30.0, -40.0, 0.0)) && FMath::IsNearlyEqual(Rows[1].EffectLayers[0].Scale, 1.15) &&
 			FMath::IsNearlyEqual(Rows[1].EffectLayers[0].PhaseSeconds, 0.8) && Rows[1].EffectLayers[0].bMirror && !Rows[1].EffectLayers[1].bMirror);
 	}
@@ -321,6 +330,43 @@ bool FDinkArtFamilyFitTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkArtRoomEdgesTest, "Dink.Art.RoomEdges.FittedWallsAndDoorways", DINK_TEST_FLAGS)
+bool FDinkArtRoomEdgesTest::RunTest(const FString&)
+{
+	// A placement can shorten a repeated run to stop it covering an exit.
+	TArray<FDinkFamilyBinding> Bindings;
+	TArray<FString> Errors;
+	TestTrue(TEXT("placement spans parse"), DinkArtFamily::ParseFamilies(TEXT(R"({"schema":"dink-art-families/1","families":[
+		{"family":"wall","mesh":"/Game/Test/Wall","fit":"none","span":"height","span_cm":{"S003_P13":290}}
+	]})"), Bindings, Errors));
+	if (!TestEqual(TEXT("one fitted family"), Bindings.Num(), 1)) return false;
+	TestEqual(TEXT("only the named run is fitted"), Bindings[0].SpanCm.FindRef(TEXT("S003_P13")), 290.);
+	TestFalse(TEXT("adjacent runs keep their normal width"), Bindings[0].SpanCm.Contains(TEXT("S003_P11")));
+	for (const FString& Fields : {FString(TEXT(R"("span_cm":{"S003_P13":290})")),
+		FString(TEXT(R"("span":"height","span_cm":{"S003_P13":-8})")), FString(TEXT(R"("span":"height","span_cm":[] )"))})
+	{
+		Errors.Reset();
+		Bindings.Reset();
+		const FString Json = FString(TEXT(R"({"schema":"dink-art-families/1","families":[{"family":"wall","mesh":"/Game/Test/Wall","fit":"none",)"))
+			+ Fields + TEXT("}]}");
+		TestFalse(TEXT("reject invalid spans"), DinkArtFamily::ParseFamilies(Json, Bindings, Errors));
+		TestTrue(TEXT("explain invalid spans"), Errors.ContainsByPredicate([](const FString& E) { return E.Contains(TEXT("span_cm")); }));
+	}
+	for (const TCHAR* Style : {TEXT("Oak"), TEXT("Carved"), TEXT("Abbey")})
+	{
+		const FString Path = FString::Printf(TEXT("/Game/Dink/Photoreal/Structures/SM_Threshold_%s.SM_Threshold_%s"), Style, Style);
+		const UStaticMesh* Arch = LoadObject<UStaticMesh>(nullptr, *Path);
+		if (!TestNotNull(*Path, Arch)) continue;
+		TestEqual(TEXT("three authored detail levels"), Arch->GetNumLODs(), 3);
+		const UMaterialInterface* Recess = Arch->GetMaterial(1);
+		TestTrue(TEXT("slot one takes the shadow override"), Recess && Recess->GetName() == TEXT("MI_Shaft_Shadow"));
+		const FBox Bounds = Arch->GetBoundingBox();
+		TestTrue(TEXT("threshold meets the floor and lintel meets the ceiling"),
+			Bounds.Min.Z < 0. && Bounds.Min.Z > -9. && Bounds.Max.Z >= 300. && Bounds.Max.Z < 313.);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkArtFamilyManifestTest, "Dink.Art.Family.ManifestMeshesExist", DINK_TEST_FLAGS)
 bool FDinkArtFamilyManifestTest::RunTest(const FString&)
 {
@@ -341,6 +387,10 @@ bool FDinkArtFamilyManifestTest::RunTest(const FString&)
 			continue;
 		}
 		TestTrue(FString::Printf(TEXT("%s: mesh is project art under /Game/Dink"), *B.Family), B.Mesh.StartsWith(TEXT("/Game/Dink/")) && !B.Mesh.StartsWith(TEXT("/Game/Dink/_Generated/")));
+		for (const auto& Model : B.ActorMeshes)
+		{
+			TestNotNull(*FString::Printf(TEXT("%s actor model loads"), *Model.Key.ToString()), LoadObject<UStaticMesh>(nullptr, *Model.Value));
+		}
 		const FString Package = B.Mesh.Left(B.Mesh.Find(TEXT(".")));
 		const FString File = FPackageName::LongPackageNameToFilename(Package, FPackageName::GetAssetPackageExtension());
 		if (!TestTrue(FString::Printf(TEXT("%s: %s exists"), *B.Family, *File), IFileManager::Get().FileExists(*File))) continue;

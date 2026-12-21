@@ -1,0 +1,23 @@
+{
+ "name": "SM_LedgeRoof_Snow_PR",
+ "fbx": "SM_LedgeRoof_Snow_PR.fbx",
+ "source_blend": "RoofSnow.blend",
+ "class": "kit_piece",
+ "materials": [
+  "MI_Ledge_Snow"
+ ],
+ "families": [
+  "snow_house_roof"
+ ],
+ "dimensions_m": [
+  11.84,
+  11.84,
+  4.405
+ ],
+ "open_edges": 0,
+ "collision_hulls": 0,
+ "material_exception": "Reuses the terrain SnowFresh colour, normal and ORM maps.",
+ "lod0_triangles": 2720,
+ "lod1_triangles": 1440,
+ "lod2_triangles": 864
+}

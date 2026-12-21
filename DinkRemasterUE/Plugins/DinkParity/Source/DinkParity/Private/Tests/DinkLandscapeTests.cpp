@@ -94,24 +94,87 @@ bool FDinkReliefFitTest::RunTest(const FString&)
 	const FBox Bounds(FVector(-35., 10., -18.), FVector(104., 161., 244.));
 	const FVector Site(310., 240., 185.);
 	const double Radius = 96.;
-	for (double Height : {.6, 1.})
-		for (int32 J = 0; J < 12; ++J)
-		{
-			const double Angle = J * UE_TWO_PI / 12.;
-			const FVector N = FVector(.7 * FMath::Sin(Angle), .55 * FMath::Cos(Angle), 1.).GetSafeNormal();
-			const FTransform Fit = DinkTerrainFit::Rock(Bounds, Site, Radius, N, Angle, .12, Height);
-			for (int32 I = 0; I < 8; ++I)
+	for (double Sink : {.12, .435})
+		for (double Height : {.6, 1.})
+			for (int32 J = 0; J < 12; ++J)
 			{
-				const FVector P(I & 1 ? Bounds.Max.X : Bounds.Min.X, I & 2 ? Bounds.Max.Y : Bounds.Min.Y, I & 4 ? Bounds.Max.Z : Bounds.Min.Z);
-				if (FVector::Dist2D(Fit.TransformPosition(P), Site) > Radius + .001)
+				const double Angle = J * UE_TWO_PI / 12.;
+				const FVector N = FVector(.7 * FMath::Sin(Angle), .55 * FMath::Cos(Angle), 1.).GetSafeNormal();
+				const FTransform Fit = DinkTerrainFit::Rock(Bounds, Site, Radius, N, Angle, Sink, Height);
+				for (int32 I = 0; I < 8; ++I)
 				{
-					AddError(TEXT("rock extends into walkable ground"));
-					return false;
+					const FVector P(I & 1 ? Bounds.Max.X : Bounds.Min.X, I & 2 ? Bounds.Max.Y : Bounds.Min.Y, I & 4 ? Bounds.Max.Z : Bounds.Min.Z);
+					if (FVector::Dist2D(Fit.TransformPosition(P), Site) > Radius + .001)
+					{
+						AddError(TEXT("rock extends into walkable ground"));
+						return false;
+					}
 				}
+				const FVector Foot(Bounds.GetCenter().X, Bounds.GetCenter().Y, Bounds.Min.Z);
+				TestTrue(TEXT("base enters the hillside"), FVector::DotProduct(Fit.TransformPosition(Foot) - Site, N) < 0.);
+				TestTrue(TEXT("top is above the hillside"), FVector::DotProduct(Fit.TransformPosition(Foot + FVector::UpVector * Bounds.GetSize().Z) - Site, N) > 0.);
 			}
-			const FVector Foot(Bounds.GetCenter().X, Bounds.GetCenter().Y, Bounds.Min.Z);
-			TestTrue(TEXT("base enters the hillside"), FVector::DotProduct(Fit.TransformPosition(Foot) - Site, N) < 0.);
-			TestTrue(TEXT("top is above the hillside"), FVector::DotProduct(Fit.TransformPosition(Foot + FVector::UpVector * Bounds.GetSize().Z) - Site, N) > 0.);
+	return true;
+}
+
+// Two skewed coastal quads and an inlet. The deep-water extension has
+// to fit the outline exactly and leave the screen surfaces uncovered.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkOpenSeaTest, "Dink.Art.Landscape.OpenSea", DINK_TEST_FLAGS)
+bool FDinkOpenSeaTest::RunTest(const FString&)
+{
+	TArray<FDinkScreenCorners> Screens;
+	auto Add = [&Screens](double X, double Y)
+	{
+		FDinkScreenCorners& C = Screens.AddDefaulted_GetRef();
+		C.NW = {X, Y};
+		C.NE = {X + 30., Y + 1.};
+		C.SE = {X + 32., Y + 21.};
+		C.SW = {X + 2., Y + 20.};
+	};
+	Add(-10., 10.);
+	Add(20., 11.);
+	Add(-8., 30.);
+	TArray<FVector> V;
+	TArray<int32> T;
+	DinkHorizon::BuildSea(Screens, 5., V, T, 3.);
+	if (!TestTrue(TEXT("extension built"), !T.IsEmpty() && T.Num() % 3 == 0)) return false;
+	double Area = 0.;
+	bool bCove = false;
+	for (int32 I = 0; I < T.Num(); I += 3)
+	{
+		const FVector A = V[T[I]], B = V[T[I+1]], C = V[T[I+2]];
+		const double Cross = FVector::CrossProduct(B-A, C-A).Z;
+		if (Cross >= 0. || A.Z != 3. || B.Z != 3. || C.Z != 3.)
+		{
+			AddError(TEXT("bad sea triangle"));
+			return false;
 		}
+		Area -= .5 * Cross;
+		const FVector2D Centre = FVector2D(A+B+C) / 300.;
+		for (const FDinkScreenCorners& S : Screens)
+		{
+			const FVector2D P = Centre - S.NW;
+			const double U = (20.*P.X - 2.*P.Y) / 598.;
+			const double W = (30.*P.Y - P.X) / 598.;
+			if (U > 0. && U < 1. && W > 0. && W < 1.)
+			{
+				AddError(TEXT("open water overlaps a screen"));
+				return false;
+			}
+		}
+		auto Left = [](const FVector& P, const FVector& Q)
+		{
+			return FVector::CrossProduct(Q-P, FVector(3700., 4100., 3.)-P).Z;
+		};
+		bCove |= Left(A,B) <= 0. && Left(B,C) <= 0. && Left(C,A) <= 0.;
+	}
+	TestTrue(TEXT("inner corner flood reaches the inlet"), bCove);
+	TestEqual(TEXT("bounding rectangle less three parallelograms"), Area, (72.*51. - 3.*598.) * 10000., .01);
+	const TArray<int32> SeaIndices = T;
+	DinkHorizon::BuildSea(Screens, 5., V, T, 0.);
+	TestTrue(TEXT("ice follows the same margins"), SeaIndices == T);
+	TestFalse(TEXT("ice is level with the frozen lake"), V.ContainsByPredicate([](const FVector& P) { return P.Z != 0.; }));
+	DinkHorizon::BuildSea({}, 5., V, T, 3.);
+	TestTrue(TEXT("no sea over an empty sheet"), V.IsEmpty() && T.IsEmpty());
 	return true;
 }

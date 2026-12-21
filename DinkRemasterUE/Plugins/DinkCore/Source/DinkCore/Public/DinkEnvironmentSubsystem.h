@@ -13,6 +13,21 @@ class UPostProcessComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
 
+/** Visible timber span, in centimetres along local +X from the shore pivot.
+ *  This is the drawn floor for feet and camera only. Collision stays on the map. */
+struct FDinkDeckProfile
+{
+	double Length = 0., HalfWidth = 0., Base = 0., Rise = 0., Run = 0.;
+
+	bool Sample(const FVector2D& Local, float& OutZ) const
+	{
+		if (Length <= 0. || HalfWidth <= 0. || Run <= 0. ||
+			Local.X < -0.5 || Local.X > Length + 0.5 || FMath::Abs(Local.Y) > HalfWidth) return false;
+		OutZ = float(Base + Rise * FMath::Clamp(Local.X / Run, 0., 1.));
+		return true;
+	}
+};
+
 // Only for rigid accents which have no shader distance controls. The component
 // array below owns the instances. Restore from these transforms on every turn.
 struct FDinkRigidDetail
@@ -51,7 +66,14 @@ struct FDinkIndoorLook
 	FLinearColor FillColour = FLinearColor(1.f, 0.9f, 0.78f);
 	float CeilingCm = 0.f;                  // 0 = no visible ceiling
 	FString CeilingMaterial;                // tiled on one-sided planes facing down (ceiling_tile_cm each)
-	FString CeilingWallClass;               // only interiors that carry placements of this class prefix get the ceiling
+	FString CeilingWallClass;               // original wall class prefix
+	TSet<int32> CeilingScreens;             // additional rooms assembled from several wall modules
+	TMap<int32, TArray<FVector2D>> LanternPositions; // authored map pixels under a cave ceiling
+	TMap<int32, TArray<FVector2D>> LavaPositions; // pools of reflected light on the lava side of a path
+	float LavaIntensity = 0.f;
+	float LavaRadiusCm = 900.f;
+	float LavaRoofCm = 0.f;
+	FLinearColor LavaColour = FLinearColor(1.f, 0.19f, 0.035f);
 	// round 7: a lamp is a capped lantern or a torch below the ceiling. With ceiling_lamp_light false the ceiling planes
 	// sit on lighting channel 1, which only the even fill lights, so no inverse-square disc burns in over the flame
 	bool bCeilingLampLight = true;
@@ -69,7 +91,11 @@ struct FDinkBurnable
 	TObjectPtr<UStaticMeshComponent> Before;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> After;
-	int32 State = 0; // 0 standing (dry), 1 burning or burnt, 2 the script replaced the picture: card only
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Entrance;
+	UPROPERTY(Transient)
+	TObjectPtr<class UMaterialBillboardComponent> Flames;
+	int32 State = -1; // 0 standing, 1 burning, 2 passage, 3 hidden by another layer
 };
 
 /**
@@ -90,10 +116,8 @@ struct FDinkBurnable
  *    inward (no hills or neighbours in view; the camera looks through them from outside), warm shadowed lights at
  *    fire sprites, lamps or wall torches, a dim cool fill, a fixed exposure and, in dungeons, slight local fog.
  *    Built on entering, destroyed on leaving; nothing of it has collision. `dink.IndoorEnv 0` turns it off.
- *  - Burnable pines: the scripted pines listed in environment.json stand as the dry pine; once their DinkC script
- *    plays the burn sequence or swaps the picture (the secret stairs) the burnt pine stands there instead. The
- *    placement's own card stays hidden (it would still show the green pine: placement cards are not redrawn from
- *    the script state); `burnable.show_card` true shows it again from the burn on. Read-only on the script state.
+ *  - The three secret pines follow the script sprite. Sequence 20 burns the trunk, then 89/10
+ *    reveals a timber passage. On re-entry the original pine can be lit again. No collision changes.
  *  - Ground colour: the mean terrain colour under a point (ground_colour.json), for trunk feet.
  *  - Forest: trees on the unwalkable forest-canopy tiles of the screens in view (ground_classes.json `trees`).
  *
@@ -111,6 +135,9 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	virtual void Deinitialize() override;
 	virtual TStatId GetStatId() const override;
+
+	/** Drawn ground for the character over a visible, script-controlled bridge. */
+	bool DeckHeight(const FVector2D& WorldXY, float& OutZ) const;
 
 	/** Shore water for a screen without a water fill. Null for a missing or pre-shoreline mask. */
 	UMaterialInterface* CreateTileWater(int32 ScreenNumber);
@@ -180,6 +207,9 @@ private:
 	TArray<FScreenInfo> Screens;
 	TArray<FBox2D> ScreenBounds;
 	TArray<TWeakObjectPtr<AActor>> Backdrops;
+	TWeakObjectPtr<class UProceduralMeshComponent> DarklandsRange;
+	TArray<TWeakObjectPtr<class UProceduralMeshComponent>> OpenSea;
+	FBox2D DarklandsBounds = FBox2D(ForceInit);
 
 	UPROPERTY(Transient)
 	TObjectPtr<AActor> Holder;
@@ -250,6 +280,16 @@ private:
 	int32 GroundW = 0, GroundH = 0;
 	TMap<int32, TArray<uint8>> GroundColour;
 
+	// Wall axes and landing in map pixels. Only the draw surface changes.
+	struct FRoomEdge
+	{
+		FLinearColor Room, Wing, Door, Portal;
+		bool bStone = false, bEmpty = false, bCarved = false;
+	};
+	TMap<int32, FRoomEdge> RoomEdges;
+	void DressRoomEdge(const FScreenInfo& Screen, const FRoomEdge& Edge);
+	TArray<TWeakObjectPtr<ADinkScreenVolume>> RoomWallRestore;
+	TArray<TPair<TWeakObjectPtr<UStaticMeshComponent>, TWeakObjectPtr<UMaterialInterface>>> RoomFloorRestore;
 	// indoor set
 	UPROPERTY(Transient)
 	TObjectPtr<AActor> IndoorSet;
@@ -261,6 +301,7 @@ private:
 	int32 IndoorScreen = -1;
 	bool bIndoorDungeon = false;
 	TSet<int32> IndoorSkipScreens;
+	TSet<int32> OpenAirRooms;
 	float IndoorCeilingCm = 340.f, IndoorMarginCm = 120.f, IndoorBackdropCm = 2600.f;
 	FDinkIndoorLook InteriorLook, DungeonLook;
 	float FireIntensity = 0.f, FireRadiusCm = 900.f;
@@ -274,6 +315,10 @@ private:
 	TObjectPtr<UStaticMesh> BurnBeforeMesh;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMesh> BurnAfterMesh;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMesh> BurnEntranceMesh;
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInterface> BurnFire;
 	TSet<FName> BurnScripts;
 	FName BurnClass;
 	int32 BurnSequence = 20;
@@ -332,6 +377,9 @@ private:
 		FBox2D WorldBounds = FBox2D(ForceInit);   // already grown by the reach
 		float ReachCm = 40.f;
 	};
+	// Static town props share a batch with buildings. Store only the low
+	// instances that need the same soft grass rim as loose family props.
+	TArray<TPair<FTransform, FBox>> TownGrassProps;
 	TArray<FGrassClear> GrassClears;
 	TMap<uint64, FBox2D> GrassClearBounds;
 	float ClearMaxHeightCm = 110.f;         // grass.clear_max_height_cm: things taller than this stand in the grass (0 = no clearings)
@@ -403,13 +451,34 @@ private:
 	struct FDinkTownModule
 	{
 		FString Mesh;
+		bool bFittedToTerrain = false;
+		bool bClearGrass = false;
+		// Optional convex pieces in local cm for concave or open wall modules.
+		TArray<TArray<FVector2D>> PlayerHullsCm;
 		FVector2D Px = FVector2D::ZeroVector;
 		FVector OffsetCm = FVector::ZeroVector;
 		float Yaw = 0.f;
 		FVector Scale = FVector::OneVector;
 	};
+	// Story variants are batches owned by a single vision-gated placement.
+	struct FDinkTownVariant
+	{
+		int32 Vision = 0;
+		FDinkDeckProfile Deck;
+		TArray<FDinkTownModule> Modules;
+	};
+	struct FVisibleDeck
+	{
+		TWeakObjectPtr<AActor> Owner;
+		FDinkDeckProfile Profile;
+		FTransform WorldToLocal;
+		FBox2D Bounds = FBox2D(ForceInit);
+		float Z = 0.f;
+	};
+	TArray<FVisibleDeck> Decks;
 	struct FDinkTownScreen
 	{
+		TMap<FString, FDinkTownVariant> Variants;
 		TArray<FDinkTownModule> Modules;
 		TSet<FString> Hide;
 		struct FFootprint { FVector2D Px = FVector2D::ZeroVector; float Yaw = 0.f; FBox2D RectCm = FBox2D(ForceInit); };
@@ -440,7 +509,7 @@ private:
 	// cliff-face, rock-mass and cave-wall points of ground_classes.json `relief` where nobody can stand (dink.Relief:
 	// 0 off, 1 tier 1 = the 1997 hardness blocks the disc, 2 also enclosed pockets), and a water sheet over the
 	// `water_tiles` of screens whose collision has no water fill (dink.WaterTiles). ---
-	struct FDinkReliefRock { FVector2D Px = FVector2D::ZeroVector; float ClearPx = 0.f; int32 Tier = 1; };
+	struct FDinkReliefRock { FVector2D Px = FVector2D::ZeroVector; float ClearPx = 0.f; int32 Tier = 1; bool bGranite = false; };
 	void ApplyRelief(int32 ScreenNumber, const FDinkScreenCorners& Corners);
 	/** Whether the walker collision blocks the centre and a ring of RadiusCm round it (relief rock fitting). */
 	bool ReliefDiscBlocked(const FVector& Centre, double RadiusCm) const;
@@ -453,6 +522,11 @@ private:
 	TMap<int32, TArray<float>> WaterTileSea; // ground_classes.json `water_sea_patch` (or `water_sea` nine times): the sea weight (0 pond .. 1 sea) at the sheet's corners, edge middles and centre
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMesh>> ReliefMeshes;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMesh>> GraniteMeshes;
+	// Each fitted surface is baked around the relief grid and has no flat-map counterpart.
+	TArray<TWeakObjectPtr<class UInstancedStaticMeshComponent>> FittedSurfaces;
+	bool bShowFittedSurfaces = true;
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInterface> WaterTileMaterial;
 	// environment.json `water_tiles.fallback_material`: the pre-water-banks rectangle sheets, drawn (with a warning) when a

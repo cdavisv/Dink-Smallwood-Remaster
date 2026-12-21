@@ -1,0 +1,37 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.ScreenScripts 0
+t.MaxFPS 45
+dink.Wind 0
+dink.Goto 97 300 230
+dink.View 180 -13
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ArrowDetail/shop.jsonl
+shot <PROJECT>/Saved/ArrowDetail/shop.png
+dink.CalAnchor
+dink.CalCam -620 178 235 -765 -55 95 70
+wait 2
+shot <PROJECT>/Saved/ArrowDetail/counter.png
+dink.CalCam -745 20 192 -776 -55 101 54
+wait 2
+shot <PROJECT>/Saved/ArrowDetail/fletching.png
+dink.CalCam off
+dink.Goto 663 310 205
+dink.View -85 -16
+wait 4
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/ArrowDetail/field.jsonl
+shot <PROJECT>/Saved/ArrowDetail/field.png
+dink.CalAnchor
+dink.CalCam -380 -110 120 -445 -385 20 64
+wait 2
+shot <PROJECT>/Saved/ArrowDetail/shaft.png
+dink.CalCam off
+wait 1
+quit

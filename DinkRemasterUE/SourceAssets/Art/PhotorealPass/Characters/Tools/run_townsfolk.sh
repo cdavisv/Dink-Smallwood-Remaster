@@ -9,7 +9,7 @@
 #         pack    the hero's clothes without his pack, the hat and the staff, the gear maps (townsfolk_pack.py);
 #                 for a figure in the clothes of its Unclaimed source (body='port') this stage runs BEFORE hair
 #         body    texture sets capped (tex_cap.py), then assemble (dink_06_assemble.py, cfg/assemble.json), then a larger head and a stout build
-#                 (townsfolk_grow.py, row keys head_scale and girth), then a cap (townsfolk_cap.py, row key cap)
+#                 (townsfolk_grow.py, row keys head_scale and girth), then a cap (townsfolk_cap.py, row key cap) and garment fit
 #         export  FBX LOD0-3, export report, manifest
 set -e
 cd "$(dirname "$0")"; CH=$(cd .. && pwd); N=$1; n=$(echo "$N" | tr A-Z a-z); steps=${2:-outfit,head,eyes,skin,hair,pack,body,export}; tag=${3:-t1}
@@ -34,5 +34,8 @@ st body && f blender -b -t 4 --python dink_06_assemble.py -- "$CH/NPC/$N/cfg/ass
 st body && [ -n "$GROW" ] && f blender -b -t 4 "$CH/NPC/$N/SK_${N}_Photoreal.blend" --python townsfolk_grow.py -- "$N"
 CAP=$(row cap 2>/dev/null || true)      # a soft cap over head and hair (the merchant): townsfolk_cap.py
 st body && [ -n "$CAP" ] && f blender -b -t 4 "$CH/NPC/$N/SK_${N}_Photoreal.blend" --python townsfolk_cap.py -- "$N"
+if st body && [[ "$N" == Merchant || "$N" == Peasant ]]; then
+  blender -b -t 4 "$CH/NPC/$N/SK_${N}_Photoreal.blend" --python-exit-code 1 --python townsfolk_fit.py -- "$N"
+fi
 st export && { f blender -b -t 4 "$CH/NPC/$N/SK_${N}_Photoreal.blend" --python export_char.py -- "$CH/NPC/$N/Export" "$CH/NPC/$N/export_report.json" character_hero; f python3 -I townsfolk_manifest.py "$N"; }
 echo "TOWNSFOLK_DONE $N $steps $(date +%T)"

@@ -7,8 +7,8 @@
  ],
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Props/_build/bake/SM_Bench_Oak_PR.blend",
  "lod0_triangles": 160,
- "lod1_triangles": 104,
- "lod2_triangles": 50,
+ "lod1_triangles": 112,
+ "lod2_triangles": 96,
  "dimensions_m": [
   2.303,
   0.302,
