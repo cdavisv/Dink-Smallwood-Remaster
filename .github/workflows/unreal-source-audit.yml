@@ -6,6 +6,7 @@ on:
       - 'Scripts/check_public_paths.py'
       - '.github/workflows/unreal-source-audit.yml'
       - '.github/fixtures/house439-source-lfs.txt'
+      - '.github/fixtures/remaster-art-lfs.txt'
       - 'tools/coord/**'
   push:
     branches: [master]
@@ -14,6 +15,7 @@ on:
       - 'Scripts/check_public_paths.py'
       - '.github/workflows/unreal-source-audit.yml'
       - '.github/fixtures/house439-source-lfs.txt'
+      - '.github/fixtures/remaster-art-lfs.txt'
       - 'tools/coord/**'
 permissions:
   contents: read
@@ -39,8 +41,18 @@ jobs:
         run: |
           house_include=$(paste -sd, .github/fixtures/house439-source-lfs.txt)
           git lfs pull --include="$house_include" --exclude=""
-      - name: Install pinned numeric source-test dependency
-        run: python3 -m pip install 'numpy==2.5.4'
+      - name: Hydrate remaster art fixtures for mesh, material and pixel checks
+        run: |
+          art_include=$(paste -sd, .github/fixtures/remaster-art-lfs.txt)
+          git lfs pull --include="$art_include" --exclude=""
+      - name: Install numeric and image dependencies
+        run: python3 -m pip install 'numpy==2.5.4' 'Pillow==13.0.0'
+      - name: Generate map and collision inputs for the art tests
+        run: |
+          (cd tools/dinkex && python3 -m dinkex extract --data ../../bin/dink --out out)
+          (cd tools/dinkc && python3 -m dinkc build --scripts ../../bin/dink/story --map ../../bin/dink/map.dat --dat ../../bin/dink/dink.dat --out out)
+          (cd tools/analyse && python3 -m analyse build --ir ../dinkex/out --out out)
+          python3 DinkRemasterUE/Scripts/export_import_bundle.py --data "$PWD" --out "$PWD/DinkRemasterUE/ImportData"
       - name: Exercise asset bootstrap and import protections
         run: python3 -m unittest discover -s DinkRemasterUE/Scripts/tests -p 'test_*.py'
       - name: Coordinator tools (private-path check)

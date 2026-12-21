@@ -124,9 +124,11 @@ def sites(root=ROOT):
             continue
         (a,k),(b,l) = entries
         # Unite the two lips at the bisector, including the inside corners.
-        v = np.add(a['normal'],b['normal'])
-        v /= np.linalg.norm(v)
-        a[k] = b[l] = v.tolist()
+        # The fit digest includes these floats. Keep the sum of squares in a
+        # fixed order across BLAS builds, including those with fused dot products.
+        x, y = (u + v for u, v in zip(a['normal'], b['normal']))
+        length = math.sqrt(x*x + y*y)
+        a[k] = b[l] = [x / length, y / length]
         if a['walk_edge'] or b['walk_edge']:
             a[k+'_low'] = b[l+'_low'] = True
     return rows
