@@ -78,6 +78,19 @@ struct FDinkIndoorLook
 	// sit on lighting channel 1, which only the even fill lights, so no inverse-square disc burns in over the flame
 	bool bCeilingLampLight = true;
 	float LampSourceCm = 6.f;               // source radius of the shadowed lamps and fires (larger = softer shadow edges)
+	// 23 Dec 2026, "dress": finishes the rooms whose walls are this look's kit (presentation only, nothing has collision)
+	TMap<FName, TArray<FString>> WallHeads; // wall mesh name -> meshes that stand on it with its transform (up to the ceiling)
+	TArray<FString> OuterWalls;             // 2.5 m wall modules along interior edges with no neighbouring screen (rooms without room_edges)
+	float OuterOutCm = 60.f;                // their centre line beyond the screen edge
+	float DressCeilingCm = 0.f;             // ceiling height of a room with wall heads (0 = CeilingCm)
+	TArray<FString> Beams, Joists;          // ceiling timbers: 5 m along +X, top face on z = 0
+	float BeamSpacingCm = 0.f, JoistSpacingCm = 0.f, BeamScale = 1.f, JoistScale = 1.f, BeamDropCm = 0.f;
+	bool bBeamLampLight = false;            // true = the timbers (and a dressed ceiling) take the lamps' light too
+	TArray<FString> Rubble;                 // low heaps against the foot of a share of the wall modules
+	int32 RubbleShare = 0;                  // one module in this many, 0 = none
+	float DressFogDensity = -1.f;           // fog of a room with wall heads (below 0 = FogDensity)
+	FString FloorMaterial;                  // drawn on the floor of the dressed screens that have no room_edges row
+	TSet<int32> DressSkipScreens;
 };
 
 /** A scripted placement whose look follows its DinkC sprite state (burnable pines). */
@@ -300,6 +313,10 @@ private:
 	TArray<float> IndoorFireBase;
 	int32 IndoorScreen = -1;
 	bool bIndoorDungeon = false;
+	// wall heads stand on family art: the set is rebuilt once when more screens of the interior have been dressed
+	int32 IndoorDressedScreens = 0;
+	float IndoorDressCheck = 0.f;
+	TArray<int32> IndoorSameScreens;
 	TSet<int32> IndoorSkipScreens;
 	TSet<int32> OpenAirRooms;
 	float IndoorCeilingCm = 340.f, IndoorMarginCm = 120.f, IndoorBackdropCm = 2600.f;

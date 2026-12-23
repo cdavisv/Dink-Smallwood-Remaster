@@ -7,7 +7,7 @@
  "lods": [
   {
    "mesh": "SK_Dink_Photoreal_LOD0",
-   "vertices": 38503,
+   "vertices": 38497,
    "Scrawny": {
     "moved_vertices": 17615,
     "max_mm": 39.88,
@@ -21,7 +21,7 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD1",
-   "vertices": 22612,
+   "vertices": 22606,
    "Scrawny": {
     "moved_vertices": 8011,
     "max_mm": 39.9,
@@ -35,7 +35,7 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD2",
-   "vertices": 12845,
+   "vertices": 12839,
    "Scrawny": {
     "moved_vertices": 4474,
     "max_mm": 39.85,
@@ -49,7 +49,7 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD3",
-   "vertices": 7482,
+   "vertices": 7476,
    "Scrawny": {
     "moved_vertices": 2671,
     "max_mm": 39.88,

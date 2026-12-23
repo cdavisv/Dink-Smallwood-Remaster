@@ -39,6 +39,8 @@ BEND_WAVELENGTHS_PX = ((90.0, 0.6), (36.0, 1.0), (18.0, 0.35))   # octaves (wave
 PATCH_VARIATION = 0.5               # weight of a slow octave (PATCH_WAVELENGTH_PX) that varies patch size over a field
 PATCH_WAVELENGTH_PX = 260.0
 STRUCTURED_BEND = 0.25             # cobbles, flagstones, boards, masonry: laid by hand, their edges bend less
+RAGGED_BEND = 1.8                  # stony patches in a meadow (RockyGrass): no edge at all in nature, so the outline bends
+RAGGED_FEATHER_PX = 15.0           # more and fades over a ramp about 38 px (1.7 m) wide; the material frays it (EdgeBreak)
 FEATHER_PX = 8.0                   # blur of the new outline: a blend ramp about 20 px wide (10 to 90 %)
 MAX_SHIFT_PX = 25.0                # the 1997 outline moves at most half a tile
 LINE_RADIUS_PX = 30.0              # a layer is measured against its own peak within this radius (thin lines run on)
@@ -115,8 +117,10 @@ def boundary_distance_px(labels: np.ndarray, cap_cells: int) -> np.ndarray:
 def smooth_fields(raw: dict, origin_px, bend: dict | None = None, vary: dict | None = None, *, sigma_px: float | None = None,
                   amplitude: float | None = None, feather_px: float | None = None, max_shift_px: float | None = None,
                   line_radius_px: float | None = None, peak_floor: float | None = None, connected: bool = True,
-                  region: np.ndarray | None = None, report: dict | None = None, fixed=()) -> dict:
-    """Natural layer weights on a grid of mask cells. `raw`: layer -> 2D weights (the 1997 tile weights; any
+                  region: np.ndarray | None = None, report: dict | None = None, fixed=(), feather: dict | None = None) -> dict:
+    """Natural layer weights on a grid of mask cells. `feather`: layer -> its own feather in px (default feather_px):
+    a layer of scattered patches (RAGGED_FEATHER_PX) fades out over a wider ramp than a path does. A `bend` factor
+    above 1 bends that layer's outline more (RAGGED_BEND); the half-tile shift cap holds either way. `raw`: layer -> 2D weights (the 1997 tile weights; any
     sum, normalised here; cells without weight count as the first layer); `origin_px`: global map pixel of the
     grid's north-west corner; `bend`: layer -> noise factor (default 1). -> layer -> weights (sum 1 per cell),
     on the same cells. Steps 2-5 of the module docstring. The raw weights' own fractions (the colour split of a
@@ -157,6 +161,10 @@ def smooth_fields(raw: dict, origin_px, bend: dict | None = None, vary: dict | N
         f = float((bend or {}).get(k, 1.0))
         if f < 1.0:
             factor = np.where(present[i], np.minimum(factor, f), factor)
+    for i, k in enumerate(names):
+        f = float((bend or {}).get(k, 1.0))
+        if f > 1.0:                                  # never against a laid pattern, which keeps its straighter edge
+            factor = np.where(present[i] & (factor >= 1.0), np.maximum(factor, f), factor)
     norm = sum(a for _, a in BEND_WAVELENGTHS_PX)
     bent = np.empty_like(fields)
     for i, k in enumerate(names):
@@ -182,7 +190,8 @@ def smooth_fields(raw: dict, origin_px, bend: dict | None = None, vary: dict | N
         won = keep_connected(won, labels, len(names), region, report, sources=region_sources(stack, labels))
     # feather: the winners' outline blurred (a partition of one: only layers that win a cell nearby get weight)
     sigma = feather_px / CELL_PX
-    out = np.stack([blur((won == i).astype(np.float64), sigma) for i in range(len(names))])
+    out = np.stack([blur((won == i).astype(np.float64), float((feather or {}).get(k, feather_px)) / CELL_PX if feather else sigma)
+                    for i, k in enumerate(names)])
     out /= np.maximum(out.sum(axis=0, keepdims=True), 1e-6)
     return {k: out[i] for i, k in enumerate(names)}
 
@@ -470,7 +479,8 @@ def screen_window(n: int, raw_by_screen: dict, neighbours: dict, margin: int = M
 
 
 def smooth_screen_layers(n: int, raw_by_screen: dict, neighbours: dict, bend: dict | None = None,
-                         min_weight: float = 0.02, vary: dict | None = None, report: dict | None = None, fixed=()) -> dict:
+                         min_weight: float = 0.02, vary: dict | None = None, report: dict | None = None, fixed=(),
+                         feather: dict | None = None) -> dict:
     """layer -> MASK_H x MASK_W edge-aligned natural weights of screen n (sum 1 per texel), computed in world space
     with its neighbours (screen_window, smooth_fields, edge_aligned). Layers that never reach `min_weight` on the
     screen are left out (and their weight shared out among the rest)."""
@@ -479,7 +489,7 @@ def smooth_screen_layers(n: int, raw_by_screen: dict, neighbours: dict, bend: di
     ox, oy = screen_origin_px(n)
     region = np.zeros((MASK_H + 2 * m, MASK_W + 2 * m), bool)
     region[m:m + MASK_H, m:m + MASK_W] = True
-    fields = smooth_fields(window, (ox - m * CELL_PX, oy - m * CELL_PX), bend, vary, region=region, report=report, fixed=fixed)
+    fields = smooth_fields(window, (ox - m * CELL_PX, oy - m * CELL_PX), bend, vary, region=region, report=report, fixed=fixed, feather=feather)
     sampled = {k: edge_aligned(v, m) for k, v in fields.items()}
     keep = {k: v for k, v in sampled.items() if float(v.max()) >= min_weight}
     if not keep:

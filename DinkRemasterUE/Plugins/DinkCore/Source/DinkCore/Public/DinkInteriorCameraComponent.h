@@ -100,6 +100,27 @@ public:
     UPROPERTY(EditAnywhere, Category="Dink|Camera") float InteriorMaximumClearPitch = -75.f;
     UPROPERTY(EditAnywhere, Category="Dink|Camera") float InteriorMaximumClearLift = 100.f;
     UPROPERTY(EditAnywhere, Category="Dink|Camera") float InteriorHeadClearance = 58.f;
+    /**
+     * 23 Dec 2026: the same rule outdoors. With a wall, boulder or trunk right behind Dink the arm collapsed to nothing and the frame was
+     * drawn from inside his sleeve. It starts later than indoors (the doorway headroom rule owns arms of 70 cm and more) and never runs
+     * while an authored exterior portal caps the arm.
+     */
+    UPROPERTY(EditAnywhere, Category="Dink|Camera") float OutdoorMinimumClearArm = 70.f;
+    /** Outdoors a searched view keeps the eye this much farther from Dink's head than InteriorHeadClearance, so he is in the picture and drawn. */
+    UPROPERTY(EditAnywhere, Category="Dink|Camera") float OutdoorHeadMargin = 25.f;
+    /**
+     * 23 Dec 2026: beside a boulder or a wall the pivot itself (Dink's own axis) can lie inside the camera hull, and then the arm's sweep
+     * is stopped at its start whatever the pitch. The pivot is moved out of the hull first, by at most OutdoorMaximumPivotPush, and eases
+     * back when he steps away. Zero wherever the pivot is clear.
+     */
+    UPROPERTY(EditAnywhere, Category="Dink|Camera") float OutdoorMaximumPivotPush = 80.f;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dink|Camera") FVector OutdoorPivotPush = FVector::ZeroVector;
+    /**
+     * With his back flat against a wall there is no view behind him at any pitch: the pivot also slides away from that wall, by up to
+     * this much as the arm falls below OutdoorMinimumClearArm, so that the clearance rule finds a view down on him from in front of it.
+     */
+    UPROPERTY(EditAnywhere, Category="Dink|Camera") float OutdoorMaximumPivotSlide = 60.f;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dink|Camera") FVector OutdoorPivotSlide = FVector::ZeroVector;
     /** What the clearance rule applies now: pitch (degrees below the player's, <= 0), pivot lift (cm), the clear arm it found (cm). */
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dink|Camera") float InteriorClearPitch = 0.f;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dink|Camera") float InteriorClearLift = 0.f;
@@ -145,6 +166,7 @@ private:
     void RestoreCamera();
     void UpdateFraming(float DeltaTime);
     void UpdateOutdoorHeadroom();
+    void UpdateOutdoorPivotPush(float DeltaTime);
     double FloorPitchLimit = 90.;
     void UpdateInteriorClearance(float DeltaTime);
     void SetHeroHidden(bool bHidden);

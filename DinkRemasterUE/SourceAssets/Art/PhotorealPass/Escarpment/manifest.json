@@ -13,16 +13,17 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    1.7798,
-    0.6677,
-    1.5402
+    1.7684,
+    0.6227,
+    1.6231
    ],
-   "pivot": "Centre of the exposed face at ground level. Lower half metre buried.",
+   "native_length_m": 1.68,
+   "pivot": "Centre of the footprint at ground level. Ledges: lower half metre buried, beds fill z 0-1 (scaled by the placement). Talus: slabs lie on the ground.",
    "collision_hulls": 0,
    "open_edges": 0,
-   "lod0_triangles": 1152,
-   "lod1_triangles": 520,
-   "lod2_triangles": 240
+   "lod0_triangles": 2736,
+   "lod1_triangles": 1520,
+   "lod2_triangles": 704
   },
   {
    "name": "SM_Escarpment_02_PR",
@@ -36,16 +37,17 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    1.7202,
-    0.6538,
-    1.6081
+    1.8638,
+    0.6988,
+    1.5942
    ],
-   "pivot": "Centre of the exposed face at ground level. Lower half metre buried.",
+   "native_length_m": 1.68,
+   "pivot": "Centre of the footprint at ground level. Ledges: lower half metre buried, beds fill z 0-1 (scaled by the placement). Talus: slabs lie on the ground.",
    "collision_hulls": 0,
    "open_edges": 0,
-   "lod0_triangles": 1152,
-   "lod1_triangles": 520,
-   "lod2_triangles": 240
+   "lod0_triangles": 1872,
+   "lod1_triangles": 1040,
+   "lod2_triangles": 484
   },
   {
    "name": "SM_Escarpment_03_PR",
@@ -59,16 +61,17 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    1.7425,
-    0.6867,
-    1.5754
+    1.8371,
+    0.5721,
+    1.6352
    ],
-   "pivot": "Centre of the exposed face at ground level. Lower half metre buried.",
+   "native_length_m": 1.68,
+   "pivot": "Centre of the footprint at ground level. Ledges: lower half metre buried, beds fill z 0-1 (scaled by the placement). Talus: slabs lie on the ground.",
    "collision_hulls": 0,
    "open_edges": 0,
-   "lod0_triangles": 1152,
-   "lod1_triangles": 520,
-   "lod2_triangles": 240
+   "lod0_triangles": 3600,
+   "lod1_triangles": 2000,
+   "lod2_triangles": 924
   },
   {
    "name": "SM_Escarpment_04_PR",
@@ -82,16 +85,17 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    1.7531,
-    0.6634,
-    1.6616
+    0.9411,
+    0.6593,
+    1.6528
    ],
-   "pivot": "Centre of the exposed face at ground level. Lower half metre buried.",
+   "native_length_m": 0.95,
+   "pivot": "Centre of the footprint at ground level. Ledges: lower half metre buried, beds fill z 0-1 (scaled by the placement). Talus: slabs lie on the ground.",
    "collision_hulls": 0,
    "open_edges": 0,
-   "lod0_triangles": 1152,
-   "lod1_triangles": 520,
-   "lod2_triangles": 240
+   "lod0_triangles": 1872,
+   "lod1_triangles": 1040,
+   "lod2_triangles": 484
   },
   {
    "name": "SM_Escarpment_05_PR",
@@ -105,16 +109,161 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    1.7287,
-    0.6566,
-    1.5917
+    1.0507,
+    0.5218,
+    1.5241
    ],
-   "pivot": "Centre of the exposed face at ground level. Lower half metre buried.",
+   "native_length_m": 0.95,
+   "pivot": "Centre of the footprint at ground level. Ledges: lower half metre buried, beds fill z 0-1 (scaled by the placement). Talus: slabs lie on the ground.",
    "collision_hulls": 0,
    "open_edges": 0,
-   "lod0_triangles": 1152,
-   "lod1_triangles": 520,
-   "lod2_triangles": 240
+   "lod0_triangles": 2736,
+   "lod1_triangles": 1520,
+   "lod2_triangles": 704
+  },
+  {
+   "name": "SM_Escarpment_06_PR",
+   "fbx": "SM_Escarpment_06_PR.fbx",
+   "source_blend": "Escarpment.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    2.9554,
+    0.7798,
+    1.6647
+   ],
+   "native_length_m": 2.8,
+   "pivot": "Centre of the footprint at ground level. Ledges: lower half metre buried, beds fill z 0-1 (scaled by the placement). Talus: slabs lie on the ground.",
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 2736,
+   "lod1_triangles": 1520,
+   "lod2_triangles": 704
+  },
+  {
+   "name": "SM_Escarpment_07_PR",
+   "fbx": "SM_Escarpment_07_PR.fbx",
+   "source_blend": "Escarpment.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    2.9099,
+    0.67,
+    1.6643
+   ],
+   "native_length_m": 2.8,
+   "pivot": "Centre of the footprint at ground level. Ledges: lower half metre buried, beds fill z 0-1 (scaled by the placement). Talus: slabs lie on the ground.",
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 3600,
+   "lod1_triangles": 2000,
+   "lod2_triangles": 924
+  },
+  {
+   "name": "SM_Escarpment_08_PR",
+   "fbx": "SM_Escarpment_08_PR.fbx",
+   "source_blend": "Escarpment.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    4.1956,
+    0.7899,
+    1.5929
+   ],
+   "native_length_m": 3.8,
+   "pivot": "Centre of the footprint at ground level. Ledges: lower half metre buried, beds fill z 0-1 (scaled by the placement). Talus: slabs lie on the ground.",
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 2736,
+   "lod1_triangles": 1520,
+   "lod2_triangles": 704
+  },
+  {
+   "name": "SM_Escarpment_Talus_01_PR",
+   "fbx": "SM_Escarpment_Talus_01_PR.fbx",
+   "source_blend": "Escarpment.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    1.3501,
+    0.767,
+    0.2634
+   ],
+   "native_length_m": 1.5,
+   "pivot": "Centre of the footprint at ground level. Ledges: lower half metre buried, beds fill z 0-1 (scaled by the placement). Talus: slabs lie on the ground.",
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 130,
+   "lod1_triangles": 112,
+   "lod2_triangles": 58
+  },
+  {
+   "name": "SM_Escarpment_Talus_02_PR",
+   "fbx": "SM_Escarpment_Talus_02_PR.fbx",
+   "source_blend": "Escarpment.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    0.921,
+    0.6947,
+    0.1816
+   ],
+   "native_length_m": 1.2,
+   "pivot": "Centre of the footprint at ground level. Ledges: lower half metre buried, beds fill z 0-1 (scaled by the placement). Talus: slabs lie on the ground.",
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 82,
+   "lod1_triangles": 70,
+   "lod2_triangles": 38
+  },
+  {
+   "name": "SM_Escarpment_Talus_03_PR",
+   "fbx": "SM_Escarpment_Talus_03_PR.fbx",
+   "source_blend": "Escarpment.blend",
+   "class": "kit_piece",
+   "materials": [
+    "MI_Escarpment_Sandstone"
+   ],
+   "families": [
+    "cliff_face"
+   ],
+   "dimensions_m": [
+    1.5287,
+    0.8676,
+    0.2111
+   ],
+   "native_length_m": 1.9,
+   "pivot": "Centre of the footprint at ground level. Ledges: lower half metre buried, beds fill z 0-1 (scaled by the placement). Talus: slabs lie on the ground.",
+   "collision_hulls": 0,
+   "open_edges": 0,
+   "lod0_triangles": 152,
+   "lod1_triangles": 148,
+   "lod2_triangles": 68
   }
  ],
  "integration": {
@@ -150,7 +299,9 @@
      0.375,
      0.21
     ],
-    "pale_amount": 0.47
+    "pale_amount": 0.47,
+    "world_grime": 0.7,
+    "world_tone": 0.16
    }
   }
  },

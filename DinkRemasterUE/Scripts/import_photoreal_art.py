@@ -24,7 +24,13 @@ BASE = '/Game/Dink/Photoreal'
 ONLY = {s.strip() for s in os.environ.get('DINK_PHOTOREAL_ONLY', 'vegetation,scatter,hero,walls').split(',') if s.strip()}
 WALL_ALLOW = {'SM_Wall_Dungeon_Straight_A', 'SM_Wall_Dungeon_Straight_B', 'SM_Wall_Dungeon_Half', 'SM_Wall_Dungeon_Curve', 'SM_Wall_Dungeon_Arch',
               'SM_Wall_Plaster_Straight_A', 'SM_Wall_Plaster_Straight_B', 'SM_Wall_Plaster_CornerPost_L', 'SM_Wall_Plaster_CornerPost_R',
-              'SM_Wall_Plaster_End_L', 'SM_Wall_Plaster_End_R', 'SM_Wall_Plaster_DoorJamb_L', 'SM_Wall_Plaster_DoorJamb_R', 'SM_Wall_Plaster_DoorHeader'}
+              'SM_Wall_Plaster_End_L', 'SM_Wall_Plaster_End_R', 'SM_Wall_Plaster_DoorJamb_L', 'SM_Wall_Plaster_DoorJamb_R', 'SM_Wall_Plaster_DoorHeader',
+              # interior dressing, 23 Dec 2026 (WallKits/tools/interior_dress_build.py)
+              'SM_Wall_Dungeon_Straight_C', 'SM_Wall_Dungeon_Straight_D', 'SM_Wall_Dungeon_Head', 'SM_Wall_Dungeon_Head_B', 'SM_Wall_Dungeon_Head_Half',
+              'SM_Wall_Dungeon_Head_Curve', 'SM_Wall_Dungeon_Curve_NE', 'SM_Wall_Dungeon_Curve_NW', 'SM_Wall_Dungeon_Curve_SE', 'SM_Wall_Dungeon_Curve_SW',
+              'SM_Wall_Dungeon_Head_Curve_NE', 'SM_Wall_Dungeon_Head_Curve_NW', 'SM_Wall_Dungeon_Head_Curve_SE', 'SM_Wall_Dungeon_Head_Curve_SW',
+              'SM_Dungeon_Rubble_A', 'SM_Dungeon_Rubble_B', 'SM_Dungeon_Rubble_C', 'SM_Wall_Plaster_Straight_C', 'SM_Wall_Plaster_Straight_D',
+              'SM_Ceil_Beam_Oak_A', 'SM_Ceil_Beam_Oak_B', 'SM_Ceil_Joist_Oak_A', 'SM_Ceil_Joist_Oak_B'}
 SCATTER_ALLOW = {'SM_BeachPebbles_A', 'SM_BeachPebbles_B', 'SM_BeachPebbles_C', 'SM_BeachPebbles_D',
                  'SM_Pebbles_A', 'SM_Pebbles_B', 'SM_Pebbles_C'}
 LIB = unreal.EditorAssetLibrary
@@ -1463,7 +1469,15 @@ def refit_costumes(base):
                      for slot in installed.get_editor_property('materials')}
         physics = installed.get_editor_property('physics_asset')
         tag = 'DinkSource' if variant == base else 'DinkVariantOf'
-        mesh = character_geometry(base, source, folder, name, manifest, reference, tag)
+        # A twin may carry a mesh of its own (variants.json row `geometry`: the FBX of each level under NPC/, same
+        # slots, bones and counts as the base; Characters/Tools/maiden_looks.py). Its DinkVariantOf tag stays the
+        # base's stamp, so the full `npcs` import still sees it as a copy of the current base.
+        own = variants.get(variant, {}).get('geometry')
+        if own:
+            mesh = character_geometry(base, root, folder, name, dict(manifest, fbx=own['fbx']), reference)
+            LIB.set_metadata_tag(mesh, 'DinkVariantOf', '|'.join(stamp_of(source / f) for f in manifest['fbx']))
+        else:
+            mesh = character_geometry(base, source, folder, name, manifest, reference, tag)
         if mesh.get_path_name() != folder + '/' + name + '.' + name:
             raise RuntimeError('Unexpected destination for ' + variant)
         slots = list(mesh.get_editor_property('materials'))
@@ -1494,7 +1508,7 @@ def refit_costumes(base):
         save(mesh)
 
 
-for costume in ('Maiden', 'Merchant', 'Peasant', 'Milder', 'Seth'):
+for costume in ('Maiden', 'Merchant', 'Peasant', 'Milder', 'Seth', 'Girl', 'King', 'Knight'):
     if costume.lower() + '_fit' in ONLY:
         refit_costumes(costume)
 
@@ -1507,11 +1521,15 @@ if 'hero_fit' in ONLY:
 if 'npcs' in ONLY:
     NPC = PASS / 'Characters/NPC'
     report['npcs'] = {}
-    for manifest_file in sorted(NPC.glob('*/manifest.json')):
+    # DINK_NPC_VARIANT=GnomeBlue[,..]: only these rows of variants.json are made, and the base characters are left as they are
+    NPC_VARIANT_ONLY = {v.strip() for v in os.environ.get('DINK_NPC_VARIANT', '').split(',') if v.strip()}
+    for manifest_file in ([] if NPC_VARIANT_ONLY else sorted(NPC.glob('*/manifest.json'))):
         npc = manifest_file.parent.name
         mesh = import_character(npc, manifest_file.parent, BASE + '/Characters/NPC/' + npc)
         report['npcs'][npc] = {'mesh': mesh.get_path_name(), 'bounds_cm': [round(v * 2, 1) for v in mesh.get_bounds().box_extent.to_tuple()]}
     for variant, row in json.loads((NPC / 'variants.json').read_text())['variants'].items():
+        if NPC_VARIANT_ONLY and variant not in NPC_VARIANT_ONLY:
+            continue
         source = BASE + '/Characters/' + row['base'] + '/' + row['base_asset']
         folder = BASE + '/Characters/NPC/' + variant
         target = folder + '/SK_' + variant + '_Photoreal'
@@ -1548,6 +1566,38 @@ if 'npcs' in ONLY:
         mesh.set_editor_property('materials', slots)
         save(mesh)
         report['npcs'][variant] = {'mesh': target, 'variant_of': source, 'bounds_cm': [round(v * 2, 1) for v in mesh.get_bounds().box_extent.to_tuple()]}
+
+# DINK_PHOTOREAL_ONLY=npc_looks: only the trims of installed people, no geometry and no textures. For a twin the tint and
+# the scalars of its variants.json rows go onto its own instances; for a base character of Characters/NPC the HAIR_LOOK
+# row goes onto MI_<Name>_PR_Hair. DINK_NPC_LOOKS=MaidenBlue,Girl limits it (default: every twin, no base).
+if 'npc_looks' in ONLY:
+    NPC = PASS / 'Characters/NPC'
+    pick = {s.strip() for s in os.environ.get('DINK_NPC_LOOKS', '').split(',') if s.strip()}
+    rows = json.loads((NPC / 'variants.json').read_text())['variants']
+    report['npc_looks'] = {}
+    def trim(mi, tint, scalars):
+        for k, v in (scalars or {}).items():
+            EDIT.set_material_instance_scalar_parameter_value(mi, k, float(v))
+        if tint:
+            EDIT.set_material_instance_vector_parameter_value(mi, 'Tint', unreal.LinearColor(tint[0], tint[1], tint[2], 1.0))
+        EDIT.update_material_instance(mi)
+        save(mi)
+    for name in sorted(pick or rows):
+        if name in rows:
+            for slot_key, change in rows[name]['materials'].items():
+                path = BASE + '/Characters/NPC/' + name + '/MI_' + name + '_PR_' + slot_key.split('_PR_')[-1]
+                if not LIB.does_asset_exist(path):
+                    raise RuntimeError('npc_looks: missing ' + path)
+                trim(LIB.load_asset(path), change.get('tint'), change.get('scalars'))
+                report['npc_looks'][path] = {'tint': change.get('tint'), 'scalars': change.get('scalars')}
+        elif name in HAIR_LOOK:
+            path = BASE + '/Characters/NPC/' + name + '/MI_' + name + '_PR_Hair'
+            if not LIB.does_asset_exist(path):
+                raise RuntimeError('npc_looks: missing ' + path)
+            trim(LIB.load_asset(path), HAIR_LOOK[name].get('tint'), HAIR_LOOK[name].get('scalars'))
+            report['npc_looks'][path] = HAIR_LOOK[name]
+        else:
+            raise RuntimeError('npc_looks: no row for ' + name)
 
 # ------------------------------------------------------------------------------------------- pillbug (round 6)
 # DINK_PHOTOREAL_ONLY=pillbug: Creatures/Pillbug -> /Game/Dink/Photoreal/Creatures/Pillbug (SK_Pillbug_Photoreal on the
@@ -1987,6 +2037,43 @@ if 'fish' in ONLY:
         assign_slots(drops, AnySlot(foam), row['name'])
         save(drops)
         trout['spray'].append(drops.get_path_name())
+
+# DINK_PHOTOREAL_ONLY=ferryman: Unclaimed/ferryman/Ferryman -> /Game/Dink/Photoreal/Creatures/Ferryman. SK_Ferryman_PR (boat,
+# gallows post, lantern, sweep and the hooded figure on one 15-bone rig of its own) and AN_Ferryman_Row, one stroke of 3.2 s
+# (16 pictures x 200 ms, s7-hell.c). The lantern's holes and the embers come from the E map; the class row `ferryman` in
+# creatures.json binds sequence 426.
+if 'ferryman' in ONLY:
+    fm_source = PASS / 'Unclaimed/ferryman/Ferryman'
+    fm_folder = BASE + '/Creatures/Ferryman'
+    fm_tex = {r: import_texture(fm_source / f'T_Ferryman_PR_{r}.png', fm_folder + '/Textures', 'BC' if r == 'E' else r) for r in ('BC', 'N', 'ORM', 'E')}
+    fm_mat = new_material(fm_folder, 'M_Ferryman_PR')
+    fm_bc = expr(fm_mat, unreal.MaterialExpressionTextureSampleParameter2D, -700, -300, parameter_name='BC', texture=fm_tex['BC'], sampler_type=ST.SAMPLERTYPE_COLOR)
+    fm_n = expr(fm_mat, unreal.MaterialExpressionTextureSampleParameter2D, -700, 0, parameter_name='N', texture=fm_tex['N'], sampler_type=ST.SAMPLERTYPE_NORMAL)
+    fm_orm = expr(fm_mat, unreal.MaterialExpressionTextureSampleParameter2D, -700, 300, parameter_name='ORM', texture=fm_tex['ORM'], sampler_type=ST.SAMPLERTYPE_MASKS)
+    fm_e = expr(fm_mat, unreal.MaterialExpressionTextureSampleParameter2D, -700, 600, parameter_name='E', texture=fm_tex['E'], sampler_type=ST.SAMPLERTYPE_COLOR)
+    fm_gain = expr(fm_mat, unreal.MaterialExpressionScalarParameter, -700, 820, parameter_name='Glow', default_value=14.0)
+    fm_time = expr(fm_mat, unreal.MaterialExpressionTime, -700, 900)
+    # the candle behind the pierced iron: a slow breathing with a quick shiver on top, never below 70 %
+    fm_glow = custom(fm_mat, -400, 600, 'float f = 0.86 + 0.09 * sin(T * 7.3) + 0.05 * sin(T * 23.1 + 1.7) * sin(T * 3.1); return E * G * f;', F3, ['E', 'G', 'T'], 'Candle flicker')
+    link(fm_e, 'RGB', fm_glow, 'E'); link(fm_gain, '', fm_glow, 'G'); link(fm_time, '', fm_glow, 'T')
+    out(fm_bc, 'RGB', MP.MP_BASE_COLOR); out(fm_n, 'RGB', MP.MP_NORMAL)
+    out(fm_orm, 'R', MP.MP_AMBIENT_OCCLUSION); out(fm_orm, 'G', MP.MP_ROUGHNESS); out(fm_orm, 'B', MP.MP_METALLIC)
+    out(fm_glow, '', MP.MP_EMISSIVE_COLOR)
+    EDIT.set_base_material_usage(fm_mat, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH, True)
+    EDIT.recompile_material(fm_mat)
+    save(fm_mat)
+    fm_mi = instance(fm_folder, 'MI_Ferryman_PR', fm_mat, fm_tex)
+    mesh, rig, slots = creature_mesh(fm_source, 'SK_Ferryman_PR', fm_folder, 'SK_Ferryman_PR', None, AnySlot(fm_mi))
+    skeleton = mesh.get_editor_property('skeleton')
+    save(skeleton)
+    save(mesh)
+    clips = creature_clips(fm_source, 'A_Ferryman', fm_folder, 'AN_Ferryman', skeleton, [('Row', True)])
+    if 'Row' not in clips or abs(clips['Row']['duration_s'] - 3.2) > .002:
+        raise RuntimeError(f'Ferryman: the Row clip is missing or not 3.2 s ({clips})')
+    report['ferryman'] = dict(mesh=mesh.get_path_name(), skeleton=skeleton.get_path_name(), bones=len(rig['bones']), slots=slots, clips=clips,
+                              lods=unreal.SkeletalMeshEditorSubsystem.get_lod_count(mesh), bounds_cm=[round(v * 2, 1) for v in mesh.get_bounds().box_extent.to_tuple()])
+    if report['ferryman']['lods'] != 3 or report['ferryman']['bones'] != 15:
+        raise RuntimeError(f"Unexpected ferryman rig or LOD count {report['ferryman']}")
 
 dest = ROOT / 'Saved/PhotorealPass/import_photoreal.json'
 dest.parent.mkdir(parents=True, exist_ok=True)

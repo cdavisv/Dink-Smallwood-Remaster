@@ -22,7 +22,11 @@ class WindemereStones(unittest.TestCase):
         for family in self.rows:
             for origin, mesh in family.get('actor_meshes', {}).items():
                 p = places[origin]
-                self.assertEqual((p['representation'], p['class_id']), ('actor', family['family']))
+                self.assertEqual(p['representation'], 'actor', origin)
+                if 'frame' in family:       # a row of one picture: '<sequence> <graphics path>' and its frame
+                    self.assertEqual((str(p['seq']), p['frame']), (family['family'].split()[0], family['frame']), origin)
+                else:
+                    self.assertEqual(p['class_id'], family['family'], origin)
                 self.assertIn(origin, family['offset_cm'])
                 self.assertTrue((ROOT / 'Content' / (mesh.split('.')[0].removeprefix('/Game/')+'.uasset')).is_file())
                 if mesh.split('.')[-1] in self.modules:

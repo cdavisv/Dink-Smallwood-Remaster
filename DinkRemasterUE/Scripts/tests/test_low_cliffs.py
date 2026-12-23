@@ -36,7 +36,8 @@ class FittedCliffChecks:
             self.assertTrue(all(p%10==0 for p in m['px']))
             self.assertEqual(m['collision_hulls'],0)
             self.assertEqual(m['open_edges'],0)
-            self.assertTrue(0<m['lod2_triangles']<m['lod1_triangles']<m['lod0_triangles']<=3000)
+            self.assertTrue(0<m['lod2_triangles']<m['lod1_triangles']<m['lod0_triangles']<=self.lod0_limit)
+            self.assertLessEqual(m['lod1_triangles'],3000)
             self.assertTrue((self.source/m['fbx']).is_file())
             asset = ROOT/'Content/Dink/Photoreal/Structures'/(m['name']+'.uasset')
             self.assertLessEqual(m['max_shallow_sample_m'],.071)
@@ -67,6 +68,7 @@ class FittedCliffChecks:
 
 class LowCliffs(FittedCliffChecks,unittest.TestCase):
     kind,kit,expected = 'low-cliffs','LowCliffs',83
+    lod0_limit = 16000   # rounded stones on the closest level (23 Dec 2026); the two farther levels keep the 3,000 budget
 
     def profiles(self):
         grids = cliffs.installed_grids(ENV)
@@ -79,6 +81,7 @@ class LowCliffs(FittedCliffChecks,unittest.TestCase):
 
 class Scarps(FittedCliffChecks,unittest.TestCase):
     kind,kit,expected = 'scarps','Scarps',104
+    lod0_limit = 3000
 
     def test_woodland_path_and_rocky_grass_use_separate_parts_of_the_mask(self):
         bundle = ROOT/'ImportData'

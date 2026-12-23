@@ -177,17 +177,28 @@
       ],
       "lamps_at_walls": false,
       "fog_density": 0.0,
-      "fill_intensity": 0.2,
+      "fill_intensity": 0.3,
       "fill_colour": [
-        0.8,
-        0.87,
-        1.0
+        1.0,
+        0.9,
+        0.78
       ],
       "ceiling_lamp_light": false,
       "lamp_source_cm": 14,
       "ceiling_cm": 300,
       "ceiling_material": "/Game/Dink/Photoreal/WallKits/MI_Wall_Timber.MI_Wall_Timber",
-      "ceiling_wall_class": "int_wall"
+      "ceiling_wall_class": "int_wall",
+      "dress": {
+        "note": "23 Dec 2026 (art-rooms). Plaster rooms: tie beams north to south and joists across them under the plank ceiling, lit by the even fill only (a lantern hangs half a metre under them).",
+        "beams": ["/Game/Dink/Photoreal/WallKits/SM_Ceil_Beam_Oak_A.SM_Ceil_Beam_Oak_A", "/Game/Dink/Photoreal/WallKits/SM_Ceil_Beam_Oak_B.SM_Ceil_Beam_Oak_B"],
+        "beam_spacing_cm": 250,
+        "beam_scale": 0.8,
+        "beam_drop_cm": 11,
+        "joists": ["/Game/Dink/Photoreal/WallKits/SM_Ceil_Joist_Oak_A.SM_Ceil_Joist_Oak_A", "/Game/Dink/Photoreal/WallKits/SM_Ceil_Joist_Oak_B.SM_Ceil_Joist_Oak_B"],
+        "joist_spacing_cm": 62,
+        "joist_scale": 0.72,
+        "beam_lamp_light": false
+      }
     },
     "dungeon": {
       "exposure_ev": -2.9,
@@ -219,6 +230,36 @@
       "ceiling_cm": 356,
       "ceiling_material": "/Game/Dink/Photoreal/WallKits/MI_Wall_DungeonMasonry.MI_Wall_DungeonMasonry",
       "ceiling_wall_class": "dungeon_wall",
+      "dress": {
+        "note": "23 Dec 2026 (art-rooms). Masonry rooms (walls of class dungeon_wall*): every wall module carries a head (upper wall, corbel table, plate course) up to a ceiling raised to ceiling_cm; a closing wall of outer_walls stands outer_out_cm beyond every edge of the interior that has no screen of the same interior behind it (screens with a room_edges row keep their own edge); oak tie beams and joists hang under the ceiling; one wall module in rubble_share has a low heap at its foot. All of it is instanced in the indoor set: no collision, not in the walk mask, not in the camera traces. fog_density replaces the look's fog in these rooms (0.02 lit the backdrop grey-blue through the wall gaps).",
+        "wall_heads": {
+          "SM_Wall_Dungeon_Straight_A": ["/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head.SM_Wall_Dungeon_Head", "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head_B.SM_Wall_Dungeon_Head_B"],
+          "SM_Wall_Dungeon_Straight_B": ["/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head.SM_Wall_Dungeon_Head", "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head_B.SM_Wall_Dungeon_Head_B"],
+          "SM_Wall_Dungeon_Straight_C": ["/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head.SM_Wall_Dungeon_Head", "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head_B.SM_Wall_Dungeon_Head_B"],
+          "SM_Wall_Dungeon_Straight_D": ["/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head.SM_Wall_Dungeon_Head", "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head_B.SM_Wall_Dungeon_Head_B"],
+          "SM_Wall_Dungeon_Half": ["/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head_Half.SM_Wall_Dungeon_Head_Half"],
+          "SM_Wall_Dungeon_Curve": ["/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head_Curve.SM_Wall_Dungeon_Head_Curve"],
+          "SM_Wall_Dungeon_Curve_NE": ["/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head_Curve_NE.SM_Wall_Dungeon_Head_Curve_NE"],
+          "SM_Wall_Dungeon_Curve_NW": ["/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head_Curve_NW.SM_Wall_Dungeon_Head_Curve_NW"],
+          "SM_Wall_Dungeon_Curve_SE": ["/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head_Curve_SE.SM_Wall_Dungeon_Head_Curve_SE"],
+          "SM_Wall_Dungeon_Curve_SW": ["/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Head_Curve_SW.SM_Wall_Dungeon_Head_Curve_SW"]
+        },
+        "outer_walls": ["/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_A.SM_Wall_Dungeon_Straight_A", "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_B.SM_Wall_Dungeon_Straight_B", "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_C.SM_Wall_Dungeon_Straight_C", "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_D.SM_Wall_Dungeon_Straight_D"],
+        "outer_out_cm": 60,
+        "ceiling_cm": 500,
+        "beams": ["/Game/Dink/Photoreal/WallKits/SM_Ceil_Beam_Oak_A.SM_Ceil_Beam_Oak_A", "/Game/Dink/Photoreal/WallKits/SM_Ceil_Beam_Oak_B.SM_Ceil_Beam_Oak_B"],
+        "beam_spacing_cm": 450,
+        "beam_scale": 1.35,
+        "beam_drop_cm": 24,
+        "joists": ["/Game/Dink/Photoreal/WallKits/SM_Ceil_Joist_Oak_A.SM_Ceil_Joist_Oak_A", "/Game/Dink/Photoreal/WallKits/SM_Ceil_Joist_Oak_B.SM_Ceil_Joist_Oak_B"],
+        "joist_spacing_cm": 135,
+        "joist_scale": 1.5,
+        "beam_lamp_light": true,
+        "rubble": ["/Game/Dink/Photoreal/WallKits/SM_Dungeon_Rubble_A.SM_Dungeon_Rubble_A", "/Game/Dink/Photoreal/WallKits/SM_Dungeon_Rubble_B.SM_Dungeon_Rubble_B", "/Game/Dink/Photoreal/WallKits/SM_Dungeon_Rubble_C.SM_Dungeon_Rubble_C"],
+        "rubble_share": 5,
+        "fog_density": 0.005,
+        "skip_screens": [70, 102]
+      },
       "ceiling_screens": [69, 70, 98, 99, 100, 101, 102, 131, 132, 164, 165, 166, 198, 227, 229, 257, 258, 259],
       "lava_roof_cm": 1430,
       "lava_intensity": 2.4,

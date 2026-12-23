@@ -70,8 +70,33 @@ class ShoreDressingTests(unittest.TestCase):
             self.assertTrue((PROJECT / "Content" / asset).is_file(), asset)
         for n in ("438", "471"):
             self.assertIn(n, data["screens"])
+        wasted = 0
         for n, points in data["screens"].items():
-            self.assertTrue(ground[n].get("water_surface") or ground[n].get("water_tiles"))
-            self.assertLessEqual(len(points), 100)
+            watered = ground[n].get("water_surface") or ground[n].get("water_tiles")
+            waste = shores.WASTE in ground[n].get("layers", [])
+            self.assertTrue(watered or waste)
+            shore = [p for p in points if p[2] < 6]
+            litter = [p for p in points if p[2] >= 6]
+            # Shore pieces only by water, wasteland litter only on scorched ground, each within its own budget.
+            self.assertTrue(watered or not shore)
+            self.assertTrue(waste or not litter)
+            self.assertLessEqual(len(shore), 100)
+            self.assertLessEqual(len(litter), shores.WASTE_MAX)
+            wasted += bool(litter)
             for x, y, k in points:
                 self.assertTrue(0 <= x < 600 and 0 <= y < 400 and 0 <= k < len(data["meshes"]))
+        self.assertGreaterEqual(wasted, 40)
+
+    def test_wasteland_litter_stays_on_scorched_soil(self):
+        mask = np.zeros((64, 96, 4), np.uint8)
+        mask[:, :, 3] = 255
+        mask[:, :48, 0] = 255                      # west half scorched soil, east half the second layer
+        screen = dict(self.screen, screen=27, ground_layers=[{"name": "ScorchedSoil"}, {"name": "CliffRock"}])
+        points = shores.wasteland_points(screen, mask)
+        self.assertGreater(len(points), 20)
+        self.assertLessEqual(len(points), shores.WASTE_MAX)
+        self.assertEqual(points, shores.wasteland_points(screen, mask))
+        for x, y, k in points:
+            self.assertLessEqual(x, 300)
+            self.assertIn(k, range(6, len(shores.MESHES)))
+        self.assertEqual(shores.wasteland_points(dict(screen, ground_layers=[{"name": "MeadowTurf"}]), mask), [])

@@ -1,0 +1,141 @@
+{
+ "name": "SK_Ferryman_PR",
+ "class": "creature",
+ "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ferryman/Ferryman/Export/SK_Ferryman_PR_LOD0.fbx",
+ "lod_fbx": [
+  "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ferryman/Ferryman/Export/SK_Ferryman_PR_LOD0.fbx",
+  "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ferryman/Ferryman/Export/SK_Ferryman_PR_LOD1.fbx",
+  "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ferryman/Ferryman/Export/SK_Ferryman_PR_LOD2.fbx"
+ ],
+ "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ferryman/Ferryman/SK_Ferryman_PR.blend",
+ "build": "Unclaimed/tools/build_ferryman.py final, then export (through ~/Work/ArtDec23Notes/bl.sh or tools/bl.sh)",
+ "dimensions_m": [
+  8.4648,
+  4.975,
+  4.935
+ ],
+ "bounds_min_m": [
+  -3.9648,
+  -1.1417,
+  -0.375
+ ],
+ "bounds_max_m": [
+  4.5,
+  3.8334,
+  4.56
+ ],
+ "lod0_triangles": 13616,
+ "lod1_triangles": 6808,
+ "lod2_triangles": 3404,
+ "triangle_budget": {
+  "soft": 25000,
+  "hard": 60000,
+  "within_soft": true
+ },
+ "textures": [
+  {
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ferryman/Ferryman/T_Ferryman_PR_BC.png",
+   "size_px": [
+    4096,
+    4096
+   ],
+   "channels": "base colour sRGB"
+  },
+  {
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ferryman/Ferryman/T_Ferryman_PR_N.png",
+   "size_px": [
+    4096,
+    4096
+   ],
+   "channels": "tangent normal, OpenGL (green up; flip green on import)"
+  },
+  {
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ferryman/Ferryman/T_Ferryman_PR_ORM.png",
+   "size_px": [
+    4096,
+    4096
+   ],
+   "channels": "R occlusion, G roughness, B metallic"
+  },
+  {
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ferryman/Ferryman/T_Ferryman_PR_E.png",
+   "size_px": [
+    1024,
+    1024
+   ],
+   "channels": "emissive colour sRGB (lantern holes, embers on the scorched strakes and the blade)"
+  }
+ ],
+ "materials": [
+  "MI_Ferryman_PR"
+ ],
+ "material_exception": "a creature: one baked set for the boat, the lantern and the figure on one rig",
+ "rig": {
+  "root_bone": "root",
+  "bones": [
+   "root",
+   "boat",
+   "lantern",
+   "oar",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "head",
+   "upperarm_l",
+   "lowerarm_l",
+   "hand_l",
+   "upperarm_r",
+   "lowerarm_r",
+   "hand_r"
+  ],
+  "bone_count": 15,
+  "weights": {
+   "method": "by part: rigid parts weigh 1.0 on one bone, the robe, hood and sleeves are blended along the body by height and along each arm",
+   "max_influences": 3,
+   "unweighted_vertices": 0
+  },
+  "rest_pose": "upright at the sweep, mid-drive",
+  "animation": "Row (clips.json): in place, 96 frames at 30 fps, loops",
+  "skeleton": "bespoke (CONVENTIONS.md section 11: one root bone named root)"
+ },
+ "validation": {
+  "non_manifold_edges": 80,
+  "open_edges": 80,
+  "loose_verts": 0,
+  "zero_area_faces": 0,
+  "uv_range": [
+   0.0047,
+   0.9953
+  ],
+  "transforms_applied": true
+ },
+ "bake_stats": {
+  "albedo_luma_srgb": {
+   "p1": 0.0,
+   "mean": 22.2,
+   "p99": 95.9
+  },
+  "roughness": {
+   "p5": 0.0,
+   "mean": 0.485,
+   "p95": 0.89
+  },
+  "metallic_mean": 0.015,
+  "ao_mean": 0.245
+ },
+ "pivot": "the boat's middle on the surface it floats on; the bow on +X, the sweep to port (+Y)",
+ "families": [
+  "426 people/boatman/c12r3-"
+ ],
+ "origin_ids": [],
+ "supersedes": "the 1997 picture card of the script-made sprite",
+ "dresses": "the ferryman of Hell (s7-hell.c on SCR_085): a hooded figure in ash-grey sackcloth rowing a scorched clinker boat with one pale sweep, a pierced iron lantern on a gallows post in the bow",
+ "third_party": [
+  "polyhaven rough_wood (CC0)",
+  "polyhaven hessian_230 (CC0)",
+  "polyhaven burned_ground_01 (CC0, review renders only)"
+ ],
+ "status": "imported: /Game/Dink/Photoreal/Creatures/Ferryman, bound as the creatures.json class row `ferryman`",
+ "known_weaknesses": "The 1997 pictures are cropped renders of a larger scene: the boat aft of the figure, the far side of the hull and the whole stroke between pictures 5 and 8 are read into them, not copied. The figure is cloth over nothing: no face (a black void in the hood), no legs or feet under the robe, hands of four fused fingers that never open; the robe below the hips does not move. One texture set for boat and figure: about 450 px per metre on the hull, so the nail heads and the weave soften at arm's length. The lantern gives no light of its own, only its emissive holes; the flame behind them is a flat glow."
+}

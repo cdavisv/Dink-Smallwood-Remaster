@@ -20,8 +20,8 @@
  "lods": [
   {
    "mesh": "SK_Dink_Photoreal_LOD0",
-   "triangles": 61504,
-   "vertices": 38503,
+   "triangles": 61490,
+   "vertices": 38497,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -32,8 +32,8 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD1",
-   "triangles": 30114,
-   "vertices": 22612,
+   "triangles": 30100,
+   "vertices": 22606,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -44,8 +44,8 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD2",
-   "triangles": 17466,
-   "vertices": 12845,
+   "triangles": 17452,
+   "vertices": 12839,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -56,8 +56,8 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD3",
-   "triangles": 10553,
-   "vertices": 7482,
+   "triangles": 10539,
+   "vertices": 7476,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -67,7 +67,7 @@
    ]
   }
  ],
- "lod0_triangles": 61504,
+ "lod0_triangles": 61490,
  "material_slots": [
   "MI_Dink_PR_Skin",
   "MI_Dink_PR_Eyes",
@@ -281,32 +281,32 @@
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 61504 triangles, target for character_hero is 40000 (hard max 70000)"
+   "LOD0 has 61490 triangles, target for character_hero is 40000 (hard max 70000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12779 non-manifold edges (12778 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "12781 non-manifold edges (12780 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12387 non-manifold edges (12386 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "12389 non-manifold edges (12388 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "6923 non-manifold edges (6922 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "6925 non-manifold edges (6924 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "3738 non-manifold edges (3737 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "3740 non-manifold edges (3739 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (136.3 % of UV area, 4089 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (136.4 % of UV area, 4089 triangles); class character_hero needs unique UVs"
   ],
   [
    "warning",

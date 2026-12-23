@@ -48,6 +48,7 @@ PEOPLE = (
     ('npc_soldier', 'Soldier', 400, 'people/soldier'),
     ('npc_peasant', 'Peasant', 410, 'people/peasant2: straw hat and pole'),
     ('npc_gnome_purple', 'Gnome', 560, 'people/gnome: the wizard Martridge'),
+    ('npc_gnome_blue', 'GnomeBlue', 570, 'people/gnome/blue: the wizard of the Snow Castle (sc-end.c, sc-wiz.c); made by scripts only'),
     # dink.ini loads the green gnome at 581-589, but nothing shows it: Milder's script s7-mil loads Seth's own pictures over
     # them (effects/magic/seth1w, 3w, 7w, 9w and `pose` as 580) before s7-boss gives him walk base 580.
     ('seth', 'Seth', 580, 'effects/magic/seth1w-9w and pose (loaded over 580-589 by s7-mil): Seth, the last enemy (s7-boss, made in Milder\'s scene on SCR_086)'),

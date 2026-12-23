@@ -6,6 +6,7 @@ Use --low-cliffs for the fitted sandstone on the small mainland cliff tiles.
 Use --rock-beds to bind the Blender plates fitted to the walkable granite.
 Use --outcrops to replace only the granite piles inside the original rock outlines.
 Use --escarpment to replace only the sandstone ledges, retaining other sets and their original coordinates.
+Use --pond-footing to add the boulder revetment under the pond wall of the stone house on 465. Use --castle-dressing to add the piers and overlays of 23 Dec 2026 to the published curtain walls, which stay where they are.
 Use --screens=70,187,188,251,270 for a partial refresh when existing sets come from another world scale.
 Generate the full set first so shared buildings still have a single owner.
 
@@ -59,6 +60,7 @@ import collections
 import json
 import math
 import os
+import random
 import sys
 
 import numpy as np
@@ -99,6 +101,12 @@ COTTAGE = {'log_cabin': (CABIN, 7.6, 4.5, -1.4), 'church': (CHURCH, 21.0, 8.4, -
            'cottage_thatched_l_shape': (S + 'SM_Cottage_Thatched_LShape_PR', 9.3, 6.0, None)}
 FENCE_PITCH, LATTICE_PITCH, DECK_LEN, DECK_WIDTH, RAIL_LEN = 4.0, 4.4, 2.5, 1.76, 2.5   # metres of run per module / deck width
 SNAP_PX = 16.0    # fence ends closer than this (map pixels) are one corner
+
+MODES = {'--debug', '--pond-footing', '--castle-dressing', *('--'+k for k in ('escarpment', 'outcrops', 'rock-beds', 'low-cliffs', 'headlands', 'scarps'))}
+if __name__ == '__main__':
+    unknown = [a for a in sys.argv[1:] if a not in MODES and not a.startswith('--screens=')]
+    if unknown:      # an unknown option (--help too) must never fall through to the full rebuild, which rewrites every set
+        sys.exit(f'{__doc__}\nunknown option: {" ".join(unknown)}; known: {" ".join(sorted(MODES))} --screens=<list>')
 
 placements = json.load(open(os.path.join(ROOT, 'ImportData/placements.json')))['placements']
 sys.path.insert(0, os.path.join(ROOT, 'Scripts'))
@@ -167,6 +175,32 @@ def open_rot(screen, hx, hy, sx, sy, cx, cy, W, D, yaw, core=0.25, step=0.25):
 
 
 CASTLE = {'wall': S + 'SM_Castle_Wall_8m', 'tower': S + 'SM_Castle_Tower_Round', 'gate': S + 'SM_Castle_Gatehouse'}
+# 23 Dec 2026: every 8 m of curtain wall was the same module with a hard joint to the next. A pilaster pier now stands over each
+# joint of a run, and overlays dress single modules: a repair patch or a stepped buttress on the field face, a blind arch on the
+# courtyard face (SourceAssets/Art/PhotorealPass/Structures/tools/castle_variants.py). The wall module keeps its name and place.
+CASTLE_PIER, CASTLE_BUTTRESS, CASTLE_PATCH, CASTLE_ARCH = (S + 'SM_Castle_Wall_' + n for n in ('Pier', 'Buttress', 'Patch', 'Arch'))
+
+
+def castle_dressing(rng, count, buttress_ok=lambda i, t: True):
+    """overlays for a run of `count` wall modules -> [(mesh, module index, metres along the wall from that module's middle)];
+    a pier belongs to the joint after its module (offset = half a module, filled in by the caller as None)"""
+    out = [(CASTLE_PIER, i, None) for i in range(count - 1)]
+    last = None
+    for i in range(count):
+        r = rng.random()
+        kind = CASTLE_BUTTRESS if r < 0.28 else CASTLE_PATCH if r < 0.55 else None
+        if kind == last == CASTLE_BUTTRESS:
+            kind = CASTLE_PATCH
+        t = rng.uniform(-1.6, 1.6)
+        if kind == CASTLE_BUTTRESS and not buttress_ok(i, t):
+            kind = None
+        if kind:
+            out.append((kind, i, t))
+        last = kind
+        if rng.random() < 0.38:
+            out.append((CASTLE_ARCH, i, rng.uniform(-1.8, 1.8)))
+    return out
+
 CASTLE_PITCH, CASTLE_WALL_Z, CASTLE_TOWER = 8.0, 1.5, 1.6      # metres of run per wall module; height scale of the walls; scale of the towers
 
 
@@ -217,6 +251,15 @@ def snow_castle():
                 t = (i + 0.5) / count
                 put(CASTLE['wall'], x + t * dx, y + t * dy, yaw,
                     [(length / count + 0.04) / CASTLE_PITCH, 1.0, height], -95)
+            if height < 1.0:                             # the low lake wall keeps its plain face
+                continue
+            rng = random.Random(int(x * 7 + y * 13 + u * 3 + v))
+            # Snow Castle: the survey lines do not say which side the road is on, so no buttress (it projects 42 cm) and no patch
+            for mesh, i, t in castle_dressing(rng, count, lambda i, t: False):
+                if mesh == CASTLE_PATCH:
+                    continue
+                f = (i + 1.0) / count if t is None else (i + 0.5) / count + t / max(length, 1e-6)
+                put(mesh, x + f * dx, y + f * dy, yaw, [1.0, 1.0, height], -95)
 
     # Roadside curtain. End each bay inside its tower or gate pier.
     curtain([(574, 825), (639, 851), (639, 921), (786, 925), (1140, 1102), (1186, 1102),
@@ -392,6 +435,22 @@ def castles():
             length += L
             for m in ms:
                 mods.append((m['px'][0], m['px'][1], m['mesh'], m['yaw'] + (180.0 if turned else 0.0), [m['scale'][0] * 1.012, 1.0, CASTLE_WALL_Z]))      # 1.2 % (10 cm) overlap: the joints showed as dark slits (433)
+            if ms:
+                rng = random.Random(int(a2[0] * 7 + a2[1] * 13 + b2[0] * 3 + b2[1]))
+                tx, ty = ux / L0 / sx, uy / L0 / sy          # map pixels per metre along the run
+                step = L / len(ms)
+
+                def clear(i, t, out=1.4):
+                    # a buttress stands 0.42 m out of the field face: only where that ground is not open to the player
+                    for d in (-0.8, 0.0, 0.8):
+                        qx = ms[i]['px'][0] + (t + d) * tx + out * nx / sx; qy = ms[i]['px'][1] + (t + d) * ty + out * ny / sy
+                        yi, xi = int(round(qy)), int(round(qx))
+                        if 0 <= yi < open_.shape[0] and 0 <= xi < open_.shape[1] and open_[yi, xi]:
+                            return False
+                    return True
+                for mesh, i, t in castle_dressing(rng, len(ms), clear):
+                    t = step / 2 if t is None else t
+                    mods.append((ms[i]['px'][0] + t * tx, ms[i]['px'][1] + t * ty, mesh, ms[i]['yaw'] + (180.0 if turned else 0.0), [1.0, 1.0, CASTLE_WALL_Z]))
             # The wall module has no end faces. Where a run ends beside one that was moved in by another amount, its open end showed
             # as a black slit one sees through (433, and left of the gatehouse of 402). Each end is closed by a 2.5 m piece of the
             # same wall turned across it, standing inside the wall's own thickness (2.6 m), its face 5 cm proud of the end.
@@ -1736,7 +1795,97 @@ dest = os.path.join(ROOT, 'Content/Dink/Data/Art/structure_sets.json')
 generated = out['screens']
 selection = next((arg.split('=', 1)[1] for arg in sys.argv if arg.startswith('--screens=')), None)
 refresh = [kind for kind in ('escarpment','outcrops','rock-beds','low-cliffs','headlands','scarps') if '--'+kind in sys.argv]
-if refresh:
+if '--pond-footing' in sys.argv:
+    # The stone house S465_R2 of Goodheart town stands with its west wall at the head of the pond: the water ran flat into
+    # the masonry (audit of 23 Dec 2026, plain bug 4). The 1997 map lets the player walk there (the pond tiles carry no
+    # hardness), so nothing tall may stand in it: a low stone apron lies along the foot of the wall instead. Deeply buried
+    # grey field boulders show 8 to 12 cm of their crowns, long axis along the wall, and flat slabs of the bank's sandstone
+    # (the escarpment talus, pressed to under 9 cm) slump a step further out. Visual only, added to the published file.
+    if refresh or selection is not None:
+        raise SystemExit('Use one refresh mode at a time')
+    with open(dest) as existing:
+        out = json.load(existing)
+    with open(os.path.join(ROOT, 'Content/Dink/Data/Art/town_houses.json')) as f:
+        run = next(h for h in json.load(f)['screens']['465']['houses'] if h['id'] == 'S465_R2')
+    n = 465; sx, sy = SCREEN_MPP.get(n, (0.1, 0.1))
+    rng = random.Random(465)
+    S_ = '/Game/Dink/Photoreal/Structures/'
+    HEIGHT = {'SM_Boulder_Field_B_PR': 0.854, 'SM_Boulder_Field_C_PR': 0.48}
+    face = run['start_px'][0]                                # the wall's west face in map pixels
+    mods = []; y = run['start_px'][1] + 0.3 / sy
+    while y < run['end_px'][1] - 0.2 / sy:
+        big = rng.random() < 0.55
+        mesh = 'SM_Boulder_Field_B_PR' if big else 'SM_Boulder_Field_C_PR'
+        size = rng.uniform(0.5, 0.7) if big else rng.uniform(0.6, 0.85)
+        length = (1.72 if big else 1.19) * size
+        zs = size * rng.uniform(0.8, 1.0)
+        proud = rng.uniform(8.0, 12.0)                       # centimetres of crown above the ground
+        mods.append({'mesh': S_ + mesh, 'px': [round(face - rng.uniform(0.1, 0.24) / sx, 2), round(y + length / 2 / sy, 2)],
+                     'offset_cm': [0.0, 0.0, round(proud - HEIGHT[mesh] * zs * 100.0, 1)], 'yaw': round(90 + rng.uniform(-12, 12), 1),
+                     'scale': [round(size, 3), round(size * rng.uniform(0.85, 1.05), 3), round(zs, 3)]})
+        if rng.random() < 0.7:                               # a flat slab slumped a step further out
+            k = rng.choice((1, 2, 3)); sc = rng.uniform(0.6, 0.95)
+            mods.append({'mesh': S_ + 'SM_Escarpment_Talus_%02d_PR' % k, 'px': [round(face - rng.uniform(0.55, 1.0) / sx, 2), round(y + rng.uniform(0.2, 0.8) * length / sy, 2)],
+                         'offset_cm': [0.0, 0.0, -1.5], 'yaw': round(rng.uniform(0, 360), 1), 'scale': [round(sc, 3), round(sc, 3), round(rng.uniform(0.3, 0.4), 3)]})
+        y += (length + rng.uniform(0.0, 0.12)) / sy
+    row = out['screens'].setdefault(str(n), {'houses': []})
+    row['houses'] = [h for h in row['houses'] if h['id'] != 'S465_footing']
+    row['houses'].append({'id': 'S465_footing', 'kind': 'footing', 'hide': [], 'modules': mods,
+                          'note': 'Low stone apron at the foot of the stone house wall at the head of the town pond; walkable, under 12 cm.'})
+    print('pond footing: %d stones' % len(mods))
+elif '--castle-dressing' in sys.argv:
+    # The published curtain walls of Goodheart were laid out at an earlier export and reviewed there (the player blockers
+    # follow them): a fresh generation moves every module a few pixels. This mode moves nothing: it reads the published
+    # castle sets, drops any earlier dressing and adds a pier over each joint of two neighbouring wall modules and the
+    # overlays of castle_dressing(). A buttress stands only where the ground 1 to 1.5 m before the field face is solid.
+    if refresh or selection is not None:
+        raise SystemExit('Use one refresh mode at a time')
+    with open(dest) as existing:
+        out = json.load(existing)
+    dressing = (CASTLE_PIER, CASTLE_BUTTRESS, CASTLE_PATCH, CASTLE_ARCH)
+    added = collections.Counter()
+    for key, row in out['screens'].items():
+        n = int(key); sx, sy = SCREEN_MPP.get(n, (0.1, 0.1))
+        solid = np.zeros((400, 600), bool)
+        for k in BLOCKING:
+            for x0, y0, x1, y1 in (COLLISION.get('SCR_%03d' % n) or {}).get(k) or []:
+                solid[max(0, y0):y1, max(0, x0):x1] = True
+        for house in row['houses']:
+            if house['kind'] != 'castle':
+                continue
+            walls = [m for m in house['modules'] if m['mesh'] == CASTLE['wall'] and m['scale'][0] > 0.5 and m['scale'][2] >= 1.0 and not house.get('twin_of')]
+            house['modules'] = [m for m in house['modules'] if m['mesh'] not in dressing]
+            if 'stands for its pictures' in house.get('note', ''):
+                continue
+            rng = random.Random(4099 * n + len(walls))
+            runs = []
+            for m in walls:                                # consecutive modules of one run: same yaw and scale, one module apart
+                prev = runs[-1][-1] if runs else None
+                if prev is not None and abs(prev['yaw'] - m['yaw']) < 0.02 and abs(prev['scale'][0] - m['scale'][0]) < 0.002 and \
+                        abs(math.hypot((m['px'][0] - prev['px'][0]) * sx, (m['px'][1] - prev['px'][1]) * sy) - CASTLE_PITCH * m['scale'][0]) < 0.12 * CASTLE_PITCH:
+                    runs[-1].append(m)
+                else:
+                    runs.append([m])
+            for run in runs:
+                a_ = math.radians(run[0]['yaw']); tx, ty = math.cos(a_) / sx, math.sin(a_) / sy     # map pixels per metre along the wall
+                fx, fy = math.sin(a_) / sx, -math.cos(a_) / sy                                        # ... and out of its field face (-Y)
+                step = CASTLE_PITCH * run[0]['scale'][0] / 1.012
+
+                def clear(i, t):
+                    for d in (-0.8, 0.0, 0.8):
+                        for o in (1.0, 1.5):
+                            xi = int(round(run[i]['px'][0] + (t + d) * tx + o * fx)); yi = int(round(run[i]['px'][1] + (t + d) * ty + o * fy))
+                            if not (0 <= yi < 400 and 0 <= xi < 600 and solid[yi, xi]):
+                                return False
+                    return True
+                for mesh, i, t in castle_dressing(rng, len(run), clear):
+                    t = step / 2 if t is None else t
+                    m = run[i]
+                    house['modules'].append({'mesh': mesh, 'px': [round(m['px'][0] + t * tx, 2), round(m['px'][1] + t * ty, 2)], 'offset_cm': list(m['offset_cm']),
+                                             'yaw': m['yaw'], 'scale': [1.0, 1.0, m['scale'][2]]})
+                    added[mesh.split('_')[-1]] += 1
+    print('castle dressing: ' + ', '.join('%s %d' % kv for kv in sorted(added.items())))
+elif refresh:
     if selection is not None or len(refresh)!=1:
         raise SystemExit('Use one refresh mode at a time')
     kind, = refresh

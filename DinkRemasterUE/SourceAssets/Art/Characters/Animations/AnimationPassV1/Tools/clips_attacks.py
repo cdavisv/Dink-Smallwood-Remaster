@@ -322,6 +322,8 @@ BOW_ROW = dict(location_cm=(7.0, -3.0, 0.5), rotation_deg=(-90.0, 0.0, 90.0))
 BOW_BRACE = 0.153                # grip centre to the string at rest (build_weapons._bow)
 BOW_NOCK_UP = 0.035              # the arrow sits this far up the stave from the grip centre, on the hand
 BOW_DRAW = 0.54                  # the string hand's travel at full draw: 69 cm from the grip, to the cheek
+BOW_ELBOW = (-0.45, -0.80, 0.0)    # the string elbow's pole (out, forward, up). Until 23 Dec 2026 (-0.81, 0.28, 0.51): the elbow stood well above the
+                                 # shoulder line with a cocked wrist (review of 26 Nov); now it lies back along the line of the arrow
 BOW_CANT = D(7)                  # the top limb leans a little to the archer's right, as a held bow does
 STRING_FINGERS = ('index_03_r', 'middle_03_r', 'ring_03_r')   # the last joints of the three hooked fingers (rig.HOOK)
 
@@ -385,7 +387,7 @@ def _draw_keys(rig, report=None):
     up_ = dict(pel_yaw=D(-34), sp_yaw=D(-14), pel_f=0.06, pel_drop=0.015, hd_yaw=D(0), hd_pitch=D(2), hd_follow=0.0, la_curl=0.85, ra_curl=0.62, ra_hook=1.0,
                ra_pron=D(-60), **pole('l', 0.5, -0.2, -0.9), **pole('r', -0.7, -0.2, -0.5))
     full = dict(pel_yaw=D(-56), sp_yaw=D(-26), pel_f=0.10, pel_x=0.0, pel_drop=0.02, sp_roll=D(-2), l_shrug=D(4), r_shrug=D(2), r_protract=D(12), rf_yaw=b['rf_yaw'] + D(48),
-                la_curl=0.85, ra_curl=0.62, ra_hook=1.0, ra_pron=D(-60), **pole('l', 0.6, -0.1, -0.8), **pole('r', -0.81, 0.28, 0.51))
+                la_curl=0.85, ra_curl=0.62, ra_hook=1.0, ra_pron=D(-60), **pole('l', 0.6, -0.1, -0.8), **pole('r', *BOW_ELBOW))
     # At full draw the string fingers lie against the right cheek, 12 cm to the chest side of the middle of the face: there
     # the drawing forearm lies behind the arrow with its elbow a little high. At the middle of the face the hand is inside
     # the head, and under the chin the wrist is so near its own shoulder that the elbow can only go behind the neck.
@@ -412,11 +414,14 @@ def bow_release(rig, name):
     # Loose: the fingers open and the hand springs back along the arrow's line, past the ear; the bow arm holds.
     w = build_pose(rig, apply_steps(dict(drawn), D0.base, D0.steps, 0.5)).pos('hand_r')
     x, f, z = w.x, rig.head['pelvis'].y - w.y, w.z
-    K.add(0.05, ra_curl=0.05, ra_hook=0.0, _world={'r': (x - 0.01, f - 0.07, z)})
-    K.add(0.16, ra_curl=0.15, _world={'r': (x - 0.02, f - 0.10, z - 0.02)})
+    # Follow-through (23 Dec 2026): the hand keeps travelling back past the ear and out behind the shoulder while the elbow
+    # opens, then the arm comes down in an arc. Before, it stopped at the ear and folded onto the shoulder before dropping.
+    K.add(0.05, ra_curl=0.05, ra_hook=0.0, _world={'r': (x - 0.02, f - 0.08, z)}, **pole('r', -0.5, -0.7, -0.3))
+    K.add(0.13, ra_curl=0.12, _world={'r': (x - 0.05, f - 0.14, z - 0.03)}, **pole('r', -0.6, -0.6, -0.5))
+    K.add(0.21, ra_curl=0.18, _world={'r': (x - 0.08, f - 0.16, z - 0.08)}, **pole('r', -0.6, -0.6, -0.4))
     half = {k: 0.5 * (v + K.base[k]) for k, v in K.cur.items()}
     half.update(rf_yaw=K.base['rf_yaw'] + D(48))
-    K.add(0.30, **half)
+    K.add(0.32, **half)
     K.add(0.34, rf_yaw=K.base['rf_yaw'])
     K.rest(0.42)
     K.rest(0.45)

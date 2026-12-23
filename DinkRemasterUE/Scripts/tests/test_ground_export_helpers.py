@@ -362,6 +362,43 @@ class WetBedTests(unittest.TestCase):
         self.assertTrue(np.allclose(out[:, :, 3], rgba[:, :, 3]))                                  # the alpha stays
         self.assertIs(wet_bed_follows_shore(rgba, ['MeadowTurf'], 'WetSand'), rgba)               # no bed layer: as it was
 
+    def test_the_bank_band_varies_in_width_and_never_moves_the_waterline(self):
+        from export_import_bundle import BANK_WIDTH_RANGE, WET_BED_BAND_CM, SHORE_RANGE_CM, bank_width_factor
+        lo, hi = BANK_WIDTH_RANGE
+        west, east = bank_width_factor(465), bank_width_factor(466)
+        self.assertEqual(west.shape, (64, 96))
+        for f in (west, east, bank_width_factor(27), bank_width_factor(701)):
+            self.assertTrue((f >= lo - 1e-9).all() and (f <= hi + 1e-9).all())
+        self.assertTrue(np.allclose(west[:, -1], east[:, 0]))                   # two screens agree on their shared edge
+        self.assertTrue(np.allclose(bank_width_factor(433)[-1], bank_width_factor(465)[0]))
+        self.assertGreater(max(float(f.max() - f.min()) for f in (west, east)), 0.5)   # and it does vary
+        rgba = np.zeros((64, 96, 4)); rgba[:, :, 0] = 1.0
+        rgba[:, :, 3] = np.clip(0.5 + (np.arange(96) - 47.5) * 0.02, 0, 1)[None, :]
+        out = wet_bed_follows_shore(rgba, ['MeadowTurf', 'WetSand'], 'WetSand', west)
+        self.assertTrue(np.allclose(out[:, :, 3], rgba[:, :, 3]))                    # alpha (the waterline) untouched
+        self.assertTrue(np.allclose(out[:, :40, 1], 1.0))                            # under the water: all bed
+        d = (rgba[:, :, 3] - 0.5) * SHORE_RANGE_CM
+        self.assertTrue(np.allclose(out[:, :, 1][d >= WET_BED_BAND_CM * hi], 0.0))   # never wider than the widest band
+        widths = (out[:, :, 1] > 0.5).sum(axis=1)
+        self.assertGreater(int(widths.max() - widths.min()), 0)
+
+
+class ThinGrassTests(unittest.TestCase):
+    def test_stony_patches_carry_a_share_of_the_grass_cover(self):
+        import base64
+        from export_import_bundle import THIN_GRASS, ground_cover
+        pixels = np.zeros((64, 96, 4), np.uint8); pixels[:, :48, 0] = 255; pixels[:, 48:, 1] = 255
+        water = np.zeros((64, 96), bool); water[:8] = True
+        names = ['MeadowTurf', 'RockyGrass']
+        plain = np.frombuffer(base64.b64decode(ground_cover(pixels, names, 'MeadowTurf', water)), np.uint8).reshape(32, 48)
+        thin = np.frombuffer(base64.b64decode(ground_cover(pixels, names, 'MeadowTurf', water, thin=THIN_GRASS)), np.uint8).reshape(32, 48)
+        self.assertTrue((plain[4:, :24] == 255).all() and (plain[:, 24:] == 0).all())
+        self.assertTrue((thin[4:, :24] == 255).all())                                  # the meadow as before
+        self.assertTrue((thin[4:, 24:] == int(255 * THIN_GRASS['RockyGrass'] + 0.5)).all())    # thin grass on the stony ground
+        self.assertTrue((thin[:4] == 0).all())                                         # none in the water
+        self.assertEqual(ground_cover(pixels, ['MeadowTurf', 'EarthPath'], 'MeadowTurf', water, thin=THIN_GRASS),
+                         ground_cover(pixels, ['MeadowTurf', 'EarthPath'], 'MeadowTurf', water))   # a path stays bare
+
 
 class WaterBandTests(unittest.TestCase):
     """Player-only blockers on the drawn water that covers 1997 walkable ground: never a passage closed."""

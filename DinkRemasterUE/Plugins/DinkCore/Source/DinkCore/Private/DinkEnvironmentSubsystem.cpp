@@ -44,6 +44,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
+#include "PhysicsEngine/BodySetup.h"
 #include "Engine/World.h"
 #include "ContentStreaming.h"
 #include "Materials/MaterialInterface.h"
@@ -313,6 +314,38 @@ void UDinkEnvironmentSubsystem::LoadConfig()
 				Colour(*O, TEXT("lava_colour"), L.LavaColour);
 				(*O)->TryGetBoolField(TEXT("ceiling_lamp_light"), L.bCeilingLampLight);
 				Number(*O, TEXT("lamp_source_cm"), L.LampSourceCm);
+				const TSharedPtr<FJsonObject>* Dress = nullptr;
+				if ((*O)->TryGetObjectField(TEXT("dress"), Dress) && Dress)
+				{
+					auto Paths = [](const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, TArray<FString>& Out)
+					{
+						const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+						FString Path;
+						if (Object->TryGetArrayField(Field, List) && List)
+							for (const auto& V : *List) if (V->TryGetString(Path) && Path.StartsWith(TEXT("/Game/")) && FPackageName::DoesPackageExist(Path.Left(Path.Find(TEXT("."))))) Out.Add(Path);
+					};
+					const TSharedPtr<FJsonObject>* Heads = nullptr;
+					if ((*Dress)->TryGetObjectField(TEXT("wall_heads"), Heads) && Heads)
+						for (const auto& Pair : (*Heads)->Values) Paths(*Heads, *Pair.Key, L.WallHeads.FindOrAdd(FName(*Pair.Key)));
+					Paths(*Dress, TEXT("outer_walls"), L.OuterWalls);
+					Paths(*Dress, TEXT("beams"), L.Beams);
+					Paths(*Dress, TEXT("joists"), L.Joists);
+					Paths(*Dress, TEXT("rubble"), L.Rubble);
+					Number(*Dress, TEXT("outer_out_cm"), L.OuterOutCm);
+					Number(*Dress, TEXT("ceiling_cm"), L.DressCeilingCm);
+					Number(*Dress, TEXT("beam_spacing_cm"), L.BeamSpacingCm);
+					Number(*Dress, TEXT("joist_spacing_cm"), L.JoistSpacingCm);
+					Number(*Dress, TEXT("beam_scale"), L.BeamScale);
+					Number(*Dress, TEXT("joist_scale"), L.JoistScale);
+					Number(*Dress, TEXT("beam_drop_cm"), L.BeamDropCm);
+					Number(*Dress, TEXT("fog_density"), L.DressFogDensity);
+					(*Dress)->TryGetBoolField(TEXT("beam_lamp_light"), L.bBeamLampLight);
+					(*Dress)->TryGetStringField(TEXT("floor_material"), L.FloorMaterial);
+					double Share = 0.0;
+					if ((*Dress)->TryGetNumberField(TEXT("rubble_share"), Share)) L.RubbleShare = int32(Share);
+					const TArray<TSharedPtr<FJsonValue>>* SkipDress = nullptr;
+					if ((*Dress)->TryGetArrayField(TEXT("skip_screens"), SkipDress) && SkipDress) for (const auto& V : *SkipDress) L.DressSkipScreens.Add(int32(V->AsNumber()));
+				}
 			};
 			Look(TEXT("interior"), InteriorLook);
 			Look(TEXT("dungeon"), DungeonLook);
@@ -709,6 +742,8 @@ void UDinkEnvironmentSubsystem::ClearIndoor()
 	IndoorSet = nullptr;
 	IndoorFireLights.Reset();
 	IndoorFireBase.Reset();
+	IndoorSameScreens.Reset();
+	IndoorDressedScreens = 0;
 	IndoorScreen = -1;
 }
 
@@ -785,12 +820,13 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 	const FVector Here = DinkLayout::MapPixelToUnreal(Current.Corners, 300.0, 200.0);
 	// the whole interior (every screen of the same set) is one enclosure; lights only near the player
 	FBox2D Bounds(ForceInit);
-	TArray<int32> Lit;
+	TArray<int32> Lit, Same;
 	for (int32 Index = 0; Index < Screens.Num(); ++Index)
 	{
 		const FScreenInfo& S = Screens[Index];
 		const bool bSame = S.Number == Current.ScreenNumber || (S.bIndoor && !Current.InteriorId.IsNone() && S.InteriorId == Current.InteriorId);
 		if (!bSame) continue;
+		Same.Add(Index);
 		Bounds += ScreenBounds[Index];
 		if (FVector::DistSquared2D(S.Centre, Here) < FMath::Square(4500.0)) Lit.Add(Index);
 	}
@@ -850,7 +886,196 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 	// Use one shadow enclosure for the whole lava cavern. A house-height
 	// lid leaves the upper columns in direct sun beyond the entrance.
 	const bool bVault = Lit.ContainsByPredicate([&](int32 Index) { return Look.LavaPositions.Contains(Screens[Index].Number); });
-	const double Top = bVault ? FMath::Max(Look.LavaRoofCm, IndoorCeilingCm) : IndoorCeilingCm, Thick = 80.0, Out = 300.0;
+	// The look whose wall kit stands here: the ceiling and the dressing go by the walls, not by the screen's kind
+	// (a house interior built of dungeon blocks gets the stone ceiling).
+	TSet<int32> LitNumbers;
+	for (const int32 Index : Lit) LitNumbers.Add(Screens[Index].Number);
+	const FDinkIndoorLook* const KitCandidates[] = {&Look, bIndoorDungeon ? &InteriorLook : &DungeonLook};
+	const FDinkIndoorLook* KitLook = nullptr;
+	bool bKitClass = false;
+	for (const FDinkIndoorLook* Candidate : KitCandidates)
+	{
+		if (Candidate->CeilingCm <= 0.f || Candidate->CeilingMaterial.IsEmpty() || !Plane) continue;
+		bool bClass = false;
+		if (!Candidate->CeilingWallClass.IsEmpty())
+		{
+			for (TActorIterator<ADinkPlaceholderActor> It(World); It && !bClass; ++It)
+				bClass = LitNumbers.Contains(It->ScreenNumber) && It->Origin && It->Origin->ClassId.ToString().StartsWith(Candidate->CeilingWallClass);
+			for (TActorIterator<ADinkGreyboxScreen> It(World); It && !bClass; ++It)
+			{
+				if (!LitNumbers.Contains(It->ScreenNumber) || !It->InstanceOrigins) continue;
+				for (const FDinkInstanceOrigin& O : It->InstanceOrigins->Origins) if (O.ClassId.ToString().StartsWith(Candidate->CeilingWallClass)) { bClass = true; break; }
+			}
+		}
+		if (!bClass && !Candidate->CeilingWallClass.IsEmpty() && !Candidate->CeilingScreens.Contains(Current.ScreenNumber)) continue;
+		if (!FPackageName::DoesPackageExist(Candidate->CeilingMaterial.Left(Candidate->CeilingMaterial.Find(TEXT("."))))) continue;
+		KitLook = Candidate;
+		bKitClass = bClass;
+		break;
+	}
+	// 23 Dec 2026, the dressing ("dress" of the look): wall heads up to a raised ceiling, a closing wall along the
+	// interior's open edges, ceiling timbers, wall-foot rubble. Instanced, no collision, never in the walk or the camera traces.
+	const bool bDress = KitLook && bKitClass && !KitLook->DressSkipScreens.Contains(Current.ScreenNumber);
+	const double RoomTop = !KitLook ? 0.0 : bDress && KitLook->DressCeilingCm > 0.f && !KitLook->WallHeads.IsEmpty() ? KitLook->DressCeilingCm : KitLook->CeilingCm;
+	const bool bDressLamps = bDress && KitLook->bBeamLampLight;
+	TMap<UStaticMesh*, UInstancedStaticMeshComponent*> DressParts;
+	TMap<FString, UStaticMesh*> DressAssets;
+	auto DressMesh = [&](const FString& Path, const FTransform& At, bool bShadow, bool bLamps)
+	{
+		UStaticMesh** Known = DressAssets.Find(Path);
+		UStaticMesh* Asset = Known ? *Known : DressAssets.Add(Path, LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet));
+		if (!Asset) return;
+		UInstancedStaticMeshComponent*& C = DressParts.FindOrAdd(Asset);
+		if (!C)
+		{
+			C = NewObject<UInstancedStaticMeshComponent>(IndoorSet);
+			C->SetMobility(EComponentMobility::Movable);
+			C->SetupAttachment(Root);
+			C->SetStaticMesh(Asset);
+			C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			C->SetGenerateOverlapEvents(false);
+			C->SetCanEverAffectNavigation(false);
+			C->SetCastShadow(bShadow);
+			if (!bLamps) C->SetLightingChannels(false, true, false);
+			C->RegisterComponent();
+		}
+		C->AddInstance(At, /*bWorldSpace*/ true);
+	};
+	auto Pick = [](const TArray<FString>& Paths, uint32 Hash) -> const FString& { return Paths[int32(Hash % uint32(Paths.Num()))]; };
+	auto PointHash = [](const FVector& At, uint32 Salt) { return Hash3(uint32(FMath::RoundToInt32(At.X / 10.0)), uint32(FMath::RoundToInt32(At.Y / 10.0)), Salt); };
+	if (bDress)
+	{
+		TSet<int32> SameNumbers;
+		TMap<int32, FVector> SameCentres;
+		for (const int32 Index : Same) { SameNumbers.Add(Screens[Index].Number); SameCentres.Add(Screens[Index].Number, Screens[Index].Centre); }
+		// a heap against the wall foot, on the side that looks at the middle of its screen
+		auto Heap = [&](const FTransform& Wall, const FVector& Centre, uint32 Hash)
+		{
+			if (KitLook->RubbleShare <= 0 || KitLook->Rubble.IsEmpty() || Hash % uint32(KitLook->RubbleShare) != 0u) return;
+			const double Along = 250.0 * (0.2 + 0.6 * double((Hash >> 8) & 255u) / 255.0);
+			const FVector A = Wall.TransformPosition(FVector(Along, -46.0, 0.0)), B = Wall.TransformPosition(FVector(Along, 46.0, 0.0));
+			const bool bFront = FVector::DistSquared2D(A, Centre) < FVector::DistSquared2D(B, Centre);
+			const double Size = 0.85 + 0.4 * double((Hash >> 16) & 255u) / 255.0;
+			DressMesh(Pick(KitLook->Rubble, Hash >> 4), FTransform(Wall.GetRotation() * FRotator(0.0, bFront ? 0.0 : 180.0, 0.0).Quaternion(), bFront ? A : B, FVector(Size)), false, true);
+		};
+		if (!KitLook->WallHeads.IsEmpty())
+		{
+			auto Stand = [&](const UStaticMeshComponent& Part, int32 Screen)
+			{
+				const UStaticMesh* Asset = Part.GetStaticMesh();
+				const TArray<FString>* Heads = Asset && Part.ComponentHasTag(UDinkArtFamilySubsystem::FamilyTag) ? KitLook->WallHeads.Find(Asset->GetFName()) : nullptr;
+				if (!Heads || Heads->IsEmpty()) return;
+				const bool bStraight = Asset->GetName().Contains(TEXT("Straight"));
+				auto One = [&](const FTransform& At)
+				{
+					const uint32 Hash = PointHash(At.GetLocation(), 11u);
+					DressMesh(Pick(*Heads, Hash), At, true, true);
+					if (bStraight) Heap(At, SameCentres.FindRef(Screen), PointHash(At.GetLocation(), 23u));
+				};
+				if (const UInstancedStaticMeshComponent* Many = Cast<UInstancedStaticMeshComponent>(&Part))
+				{
+					FTransform At;
+					for (int32 I = 0; I < Many->GetInstanceCount(); ++I) if (Many->GetInstanceTransform(I, At, /*bWorldSpace*/ true)) One(At);
+				}
+				else One(Part.GetComponentTransform());
+			};
+			for (TActorIterator<ADinkPlaceholderActor> It(World); It; ++It)
+			{
+				if (!SameNumbers.Contains(It->ScreenNumber)) continue;
+				TInlineComponentArray<UStaticMeshComponent*> Parts(*It);
+				for (const UStaticMeshComponent* Part : Parts) Stand(*Part, It->ScreenNumber);
+			}
+			for (TActorIterator<ADinkGreyboxScreen> It(World); It; ++It)
+			{
+				if (!SameNumbers.Contains(It->ScreenNumber)) continue;
+				TInlineComponentArray<UStaticMeshComponent*> Parts(*It);
+				for (const UStaticMeshComponent* Part : Parts) Stand(*Part, It->ScreenNumber);
+			}
+			// family art is dressed screen by screen: UpdateIndoor builds the set again when more of the interior has its walls
+			const UDinkArtFamilySubsystem* Families = World->GetSubsystem<UDinkArtFamilySubsystem>();
+			for (const int32 Index : Same)
+			{
+				IndoorSameScreens.Add(Screens[Index].Number);
+				if (Families && Families->IsScreenApplied(Screens[Index].Number)) ++IndoorDressedScreens;
+			}
+		}
+		// the closing wall: every edge of the interior with no screen of the same interior beyond it
+		if (!KitLook->OuterWalls.IsEmpty())
+		{
+			for (const int32 Index : Same)
+			{
+				const FScreenInfo& S = Screens[Index];
+				if (RoomEdges.Contains(S.Number)) continue;
+				const FBox2D& B = ScreenBounds[Index];
+				const FVector2D Extent = B.GetSize();
+				auto Beyond = [&](double DX, double DY)
+				{
+					const FVector2D Want = B.GetCenter() + FVector2D(DX * Extent.X, DY * Extent.Y);
+					for (const int32 Other : Same) if (Other != Index && FVector2D::DistSquared(ScreenBounds[Other].GetCenter(), Want) < FMath::Square(0.25 * Extent.GetMin())) return true;
+					return false;
+				};
+				const double Out = KitLook->OuterOutCm, Over = Out + 40.0;
+				auto Run = [&](const FVector& From, double Yaw, double Length)
+				{
+					const int32 Count = FMath::Max(1, FMath::RoundToInt32(Length / 250.0));
+					const FQuat Turn = FRotator(0.0, Yaw, 0.0).Quaternion();
+					for (int32 I = 0; I < Count; ++I)
+					{
+						const FTransform At(Turn, From + Turn.RotateVector(FVector(I * Length / Count, 0.0, 0.0)), FVector(Length / (Count * 250.0), 1.0, 1.0));
+						const uint32 Hash = PointHash(At.GetLocation(), 37u);
+						const FString& Wall = Pick(KitLook->OuterWalls, Hash);
+						DressMesh(Wall, At, true, true);
+						FString Name = Wall;
+						int32 Dot = INDEX_NONE;
+						if (Name.FindLastChar(TEXT('.'), Dot)) Name.RightChopInline(Dot + 1);
+						if (const TArray<FString>* Heads = KitLook->WallHeads.Find(FName(*Name)); Heads && !Heads->IsEmpty()) DressMesh(Pick(*Heads, Hash >> 3), At, true, true);
+						Heap(At, S.Centre, PointHash(At.GetLocation(), 41u));
+					}
+				};
+				if (!Beyond(0.0, -1.0)) Run(FVector(B.Min.X - Over, B.Min.Y - Out, 0.0), 0.0, Extent.X + 2.0 * Over);
+				if (!Beyond(0.0, 1.0)) Run(FVector(B.Min.X - Over, B.Max.Y + Out, 0.0), 0.0, Extent.X + 2.0 * Over);
+				if (!Beyond(-1.0, 0.0)) Run(FVector(B.Min.X - Out, B.Min.Y - Over, 0.0), 90.0, Extent.Y + 2.0 * Over);
+				if (!Beyond(1.0, 0.0)) Run(FVector(B.Max.X + Out, B.Min.Y - Over, 0.0), 90.0, Extent.Y + 2.0 * Over);
+			}
+		}
+		// ceiling timbers over the lit screens: tie beams north to south, joists across them, hung under the ceiling plane
+		if (RoomTop > 0.0 && (!KitLook->Beams.IsEmpty() || !KitLook->Joists.IsEmpty()))
+		{
+			for (const int32 Index : Lit)
+			{
+				const FScreenInfo& S = Screens[Index];
+				FBox2D Rect = ScreenBounds[Index];
+				if (const FRoomEdge* Edge = RoomEdges.Find(S.Number))
+				{
+					if (Edge->bEmpty) continue;
+					const FVector A = DinkLayout::MapPixelToUnreal(S.Corners, Edge->Room.R, Edge->Room.G), C = DinkLayout::MapPixelToUnreal(S.Corners, Edge->Room.B, Edge->Room.A);
+					Rect = FBox2D(FVector2D(FMath::Min(A.X, C.X), FMath::Min(A.Y, C.Y)), FVector2D(FMath::Max(A.X, C.X), FMath::Max(A.Y, C.Y)));
+				}
+				Rect = Rect.ExpandBy(12.0);
+				const FVector2D Extent = Rect.GetSize();
+				auto Timbers = [&](const TArray<FString>& Paths, float Spacing, float Section, double Z, bool bAlongY, bool bEnds, uint32 Salt)
+				{
+					if (Paths.IsEmpty() || Spacing < 20.f) return;
+					const double Across = bAlongY ? Extent.X : Extent.Y, Length = bAlongY ? Extent.Y : Extent.X;
+					const int32 Rows = FMath::Max(2, FMath::RoundToInt32(Across / Spacing)), Pieces = FMath::Max(1, FMath::CeilToInt32(Length / 500.0));
+					const FQuat Turn = FRotator(0.0, bAlongY ? 90.0 : 0.0, 0.0).Quaternion();
+					for (int32 Row = bEnds ? 0 : 1; Row < Rows; ++Row)
+					{
+						const double Offset = bEnds ? (Row + 0.5) * Across / Rows : Row * Across / Rows;
+						for (int32 Piece = 0; Piece < Pieces; ++Piece)
+						{
+							const double Step = Piece * Length / Pieces;
+							const FVector At = bAlongY ? FVector(Rect.Min.X + Offset, Rect.Min.Y + Step, Z) : FVector(Rect.Min.X + Step, Rect.Min.Y + Offset, Z);
+							DressMesh(Pick(Paths, PointHash(At, Salt)), FTransform(Turn, At, FVector(Length / (Pieces * 500.0), Section, Section)), false, bDressLamps);
+						}
+					}
+				};
+				Timbers(KitLook->Joists, KitLook->JoistSpacingCm, KitLook->JoistScale, RoomTop, false, true, 53u);
+				Timbers(KitLook->Beams, KitLook->BeamSpacingCm, KitLook->BeamScale, RoomTop - KitLook->BeamDropCm, true, false, 59u);
+			}
+		}
+	}
+	const double Top = FMath::Max(bVault ? FMath::Max(Look.LavaRoofCm, IndoorCeilingCm) : IndoorCeilingCm, float(RoomTop) + 20.f), Thick = 80.0, Out = 300.0;
 	Mesh(Cube, FTransform(FQuat::Identity, FVector(Mid, Top + Thick * 0.5), FVector((Size.X + 2 * Out) / 100.0, (Size.Y + 2 * Out) / 100.0, Thick / 100.0)), true);
 	const double WallH = Top + Thick + 100.0, WallZ = (Top + Thick - 100.0) * 0.5;
 	Mesh(Cube, FTransform(FQuat::Identity, FVector(Min.X - Thick * 0.5, Mid.Y, WallZ), FVector(Thick / 100.0, (Size.Y + 2 * Thick) / 100.0, WallH / 100.0)), true);
@@ -931,50 +1156,30 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 		L->SetLightingChannels(true, true, false);
 		L->RegisterComponent();
 	};
-	TSet<int32> LitNumbers;
 	TMap<int32, FVector> Centres;
-	for (const int32 Index : Lit) LitNumbers.Add(Screens[Index].Number);
 	// a visible ceiling over rooms whose walls are the kit that stops at that height (one-sided planes facing down)
-	// the ceiling goes by the walls that stand there, not by the screen's kind (a house interior built of dungeon blocks gets the stone one)
-	const FDinkIndoorLook* const CeilingCandidates[] = {&Look, bIndoorDungeon ? &InteriorLook : &DungeonLook};
-	for (const FDinkIndoorLook* Candidate : CeilingCandidates)
+	if (UMaterialInterface* CeilingMaterial = KitLook ? LoadObject<UMaterialInterface>(nullptr, *KitLook->CeilingMaterial, nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr)
 	{
-		const FDinkIndoorLook& CeilingLook = *Candidate;
-		if (CeilingLook.CeilingCm <= 0.f || CeilingLook.CeilingMaterial.IsEmpty() || !Plane) continue;
-		bool bWalled = CeilingLook.CeilingWallClass.IsEmpty() || CeilingLook.CeilingScreens.Contains(Current.ScreenNumber);
-		for (TActorIterator<ADinkPlaceholderActor> It(World); It && !bWalled; ++It)
-			bWalled = LitNumbers.Contains(It->ScreenNumber) && It->Origin && It->Origin->ClassId.ToString().StartsWith(CeilingLook.CeilingWallClass);
-		for (TActorIterator<ADinkGreyboxScreen> It(World); It && !bWalled; ++It)
-		{
-			if (!LitNumbers.Contains(It->ScreenNumber) || !It->InstanceOrigins) continue;
-			for (const FDinkInstanceOrigin& O : It->InstanceOrigins->Origins) if (O.ClassId.ToString().StartsWith(CeilingLook.CeilingWallClass)) { bWalled = true; break; }
-		}
-		UMaterialInterface* CeilingMaterial = bWalled && FPackageName::DoesPackageExist(CeilingLook.CeilingMaterial.Left(CeilingLook.CeilingMaterial.Find(TEXT("."))))
-			? LoadObject<UMaterialInterface>(nullptr, *CeilingLook.CeilingMaterial, nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
-		if (CeilingMaterial)
-		{
-			UInstancedStaticMeshComponent* Ceiling = NewObject<UInstancedStaticMeshComponent>(IndoorSet);
-			Ceiling->SetMobility(EComponentMobility::Movable);
-			Ceiling->SetupAttachment(Root);
-			Ceiling->SetStaticMesh(Plane);
-			Ceiling->SetMaterial(0, CeilingMaterial);
-			Ceiling->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			Ceiling->SetGenerateOverlapEvents(false);
-			Ceiling->SetCanEverAffectNavigation(false);
-			Ceiling->SetCastShadow(false);
-			// a lantern's cap and a torch's own body keep their light off the boards right above them: the inverse-square
-			// lamp 0.85 m under the ceiling burnt a white disc into it
-			if (!Look.bCeilingLampLight) Ceiling->SetLightingChannels(false, true, false);
-			Ceiling->RegisterComponent();
-			const double Tile = FMath::Max(double(IndoorCeilingTileCm), 50.0);
-			const int32 NX = FMath::CeilToInt32(Size.X / Tile), NY = FMath::CeilToInt32(Size.Y / Tile);
-			TArray<FTransform> Tiles;
-			for (int32 Y = 0; Y < NY; ++Y)
-				for (int32 X = 0; X < NX; ++X)
-					Tiles.Emplace(FRotator(0.0, (Hash3(uint32(X), uint32(Y), 7u) & 1u) ? 180.0 : 0.0, 180.0), FVector(Min.X + (X + 0.5) * Tile, Min.Y + (Y + 0.5) * Tile, CeilingLook.CeilingCm), FVector(Tile / 100.0, Tile / 100.0, 1.0));
-			Ceiling->AddInstances(Tiles, false, true);
-			break;
-		}
+		UInstancedStaticMeshComponent* Ceiling = NewObject<UInstancedStaticMeshComponent>(IndoorSet);
+		Ceiling->SetMobility(EComponentMobility::Movable);
+		Ceiling->SetupAttachment(Root);
+		Ceiling->SetStaticMesh(Plane);
+		Ceiling->SetMaterial(0, CeilingMaterial);
+		Ceiling->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Ceiling->SetGenerateOverlapEvents(false);
+		Ceiling->SetCanEverAffectNavigation(false);
+		Ceiling->SetCastShadow(false);
+		// a lantern's cap and a torch's own body keep their light off the boards right above them: the inverse-square
+		// lamp 0.85 m under the ceiling burnt a white disc into it (a dressed, raised ceiling may take it: beam_lamp_light)
+		if (!Look.bCeilingLampLight && !bDressLamps) Ceiling->SetLightingChannels(false, true, false);
+		Ceiling->RegisterComponent();
+		const double Tile = FMath::Max(double(IndoorCeilingTileCm), 50.0);
+		const int32 NX = FMath::CeilToInt32(Size.X / Tile), NY = FMath::CeilToInt32(Size.Y / Tile);
+		TArray<FTransform> Tiles;
+		for (int32 Y = 0; Y < NY; ++Y)
+			for (int32 X = 0; X < NX; ++X)
+				Tiles.Emplace(FRotator(0.0, (Hash3(uint32(X), uint32(Y), 7u) & 1u) ? 180.0 : 0.0, 180.0), FVector(Min.X + (X + 0.5) * Tile, Min.Y + (Y + 0.5) * Tile, RoomTop), FVector(Tile / 100.0, Tile / 100.0, 1.0));
+		Ceiling->AddInstances(Tiles, false, true);
 	}
 	for (const int32 Index : Lit)
 	{
@@ -1068,7 +1273,8 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 		}
 	}
 	RelightIndoorCards(LitNumbers);
-	if (Look.FogDensity > 0.f)
+	const float FogDensity = bDress && KitLook->DressFogDensity >= 0.f && !KitLook->WallHeads.IsEmpty() ? KitLook->DressFogDensity : Look.FogDensity;
+	if (FogDensity > 0.f)
 	{
 		ULocalFogVolumeComponent* Fog = NewObject<ULocalFogVolumeComponent>(IndoorSet);
 		Fog->SetMobility(EComponentMobility::Movable);
@@ -1076,8 +1282,8 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 		// the volume is a unit sphere of 5 m radius: scale it over the interior
 		const double Radius = FMath::Max(Size.X, Size.Y) * 0.75;
 		Fog->SetWorldTransform(FTransform(FQuat::Identity, FVector(Mid, 100.0), FVector(Radius / 500.0)));
-		Fog->SetRadialFogExtinction(Look.FogDensity);
-		Fog->SetHeightFogExtinction(Look.FogDensity);
+		Fog->SetRadialFogExtinction(FogDensity);
+		Fog->SetHeightFogExtinction(FogDensity);
 		Fog->SetHeightFogFalloff(200.f);
 		Fog->SetFogAlbedo(FLinearColor(0.75f, 0.8f, 0.9f));
 		Fog->RegisterComponent();
@@ -1103,6 +1309,15 @@ void UDinkEnvironmentSubsystem::UpdateIndoor(const ADinkScreenVolume* Current, f
 	else if (IndoorScreen != Current->ScreenNumber)
 	{
 		BuildIndoor(*Current);
+	}
+	else if (!IndoorSameScreens.IsEmpty() && (IndoorDressCheck -= DeltaTime) <= 0.f)
+	{
+		// wall heads stand on the family art, which is dressed screen by screen: once more of the interior has its walls, build again
+		IndoorDressCheck = 0.5f;
+		const UDinkArtFamilySubsystem* Families = GetWorld()->GetSubsystem<UDinkArtFamilySubsystem>();
+		int32 Dressed = 0;
+		for (const int32 Number : IndoorSameScreens) if (Families && Families->IsScreenApplied(Number)) ++Dressed;
+		if (Dressed != IndoorDressedScreens) BuildIndoor(*Current);
 	}
 	if (InteriorExposure)
 	{
@@ -1557,6 +1772,25 @@ bool UDinkEnvironmentSubsystem::DeckHeight(const FVector2D& WorldXY, float& OutZ
 	return false;
 }
 
+namespace
+{
+	/** A building or castle wall of the structure sets whose mesh has a body the camera boom can stop at. */
+	bool HasCameraBody(const FString& Package, const UStaticMesh& Mesh)
+	{
+		static const TCHAR* const Buildings[] = {
+			TEXT("/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_"), TEXT("/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Half"),
+			TEXT("/Game/Dink/Photoreal/Structures/SM_Castle_Wall_"), TEXT("/Game/Dink/Photoreal/Structures/SM_Castle_Tower_"),
+			TEXT("/Game/Dink/Photoreal/Structures/SM_Castle_Gatehouse"), TEXT("/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_"),
+			TEXT("/Game/Dink/Photoreal/Structures/SM_Cottage_Stonebrook_"), TEXT("/Game/Dink/Photoreal/Structures/SM_Island_Hut_"),
+			TEXT("/Game/Dink/Photoreal/Unclaimed/SM_Church_"), TEXT("/Game/Dink/Photoreal/Unclaimed/SM_Log_Cabin_"),
+			TEXT("/Game/Dink/Photoreal/SnowLedge/SM_Snow_House_"), TEXT("/Game/Dink/Kits/Stonebrook440/SM_House_")};
+		bool bBuilding = false;
+		for (const TCHAR* Prefix : Buildings) bBuilding |= Package.StartsWith(Prefix);
+		const UBodySetup* Body = bBuilding ? Mesh.GetBodySetup() : nullptr;
+		return Body && (Body->AggGeom.GetElementCount() > 0 || Body->GetCollisionTraceFlag() == CTF_UseComplexAsSimple);
+	}
+}
+
 void UDinkEnvironmentSubsystem::ApplyTownHouses(int32 ScreenNumber, const FDinkScreenCorners& Corners)
 {
 	DINK_PERF_SCOPE(Dink_Env_ApplyTownHouses);
@@ -1565,6 +1799,8 @@ void UDinkEnvironmentSubsystem::ApplyTownHouses(int32 ScreenNumber, const FDinkS
 	TownApplied.Add(ScreenNumber);
 	UWorld* World = GetWorld();
 	int32 Missing = 0;
+	const FScreenInfo* const ScreenInfo = Screens.FindByPredicate([ScreenNumber](const FScreenInfo& S) { return S.Number == ScreenNumber; });
+	const bool bOutdoorScreen = ScreenInfo && !ScreenInfo->bIndoor;
 	auto PlaceModules = [&](AActor& Owner, const TArray<FDinkTownModule>& Modules, bool bVariant)
 	{
 		// A mirrored wall needs the opposite winding. Culling is shared by all
@@ -1615,7 +1851,9 @@ void UDinkEnvironmentSubsystem::ApplyTownHouses(int32 ScreenNumber, const FDinkS
 				// camera boom. Keep doorways open and movement on the walk mask.
 				const bool bSolidBay = M.Mesh == TEXT("SM_Town_Wall_Plain") || M.Mesh == TEXT("SM_Town_Wall_GableEnd")
 					|| M.Mesh == TEXT("SM_Town_Wall_Window_L") || M.Mesh == TEXT("SM_Town_Wall_Window_R");
-				if (bSolidBay || Package.StartsWith(TEXT("/Game/Dink/Photoreal/Structures/SM_Outcrop_")) ||
+				// 23 Dec 2026: outdoors the houses and castle walls block the boom too (it ended inside the smithy on 440 and
+				// inside the castle wall on 451). Only a mesh that carries a collision body counts; indoors the room limit rules.
+				if (bSolidBay || (bOutdoorScreen && HasCameraBody(Package, *Mesh)) || Package.StartsWith(TEXT("/Game/Dink/Photoreal/Structures/SM_Outcrop_")) ||
 					Package.StartsWith(TEXT("/Game/Dink/Photoreal/Structures/SM_Basalt_Wall_")) ||
 					Package == TEXT("/Game/Dink/Photoreal/Structures/SM_Basalt_Stack"))
 				{

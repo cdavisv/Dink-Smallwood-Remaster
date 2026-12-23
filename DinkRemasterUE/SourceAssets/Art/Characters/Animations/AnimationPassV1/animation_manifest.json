@@ -68,7 +68,7 @@
    "family": "hero_attack",
    "fbx": "Export/A_Bow_Draw.fbx",
    "asset_name": "AN_Bow_Draw",
-   "sha256": "3ddce60338ad98477efcd17b98f8fd3e99ba6c51a850571761522ff026a8a4e8"
+   "sha256": "55535c81744b014a703d6de1a8eaa705863bc12cfe1dd518807d54f618149a0f"
   },
   "Bow_Release": {
    "frames": 28,
@@ -87,7 +87,7 @@
    "family": "hero_attack",
    "fbx": "Export/A_Bow_Release.fbx",
    "asset_name": "AN_Bow_Release",
-   "sha256": "b5bc658a422cfe6ceb868d15466f8a42387da7c0888cb58f128db6227290a279"
+   "sha256": "8d8b738ecd6236892b47f7d87a345b592d3a6a8024914c0c591d48dc285c9652"
   },
   "Cast": {
    "frames": 43,

@@ -229,7 +229,9 @@
   "alpha_switch": false,
   "alpha_lead": false,
   "alpha_soot": false,
-  "glass_tint": null
+  "glass_tint": null,
+  "world_grime": 1.0,
+  "world_tone": 0.1
  },
  "MI_Island_Bamboo": {
   "set": "OakWeathered",

@@ -4433,7 +4433,9 @@
     "third_party": [
      "rock_wall_08"
     ],
-    "texture_set": "CastleAshlar"
+    "texture_set": "CastleAshlar",
+    "world_grime": 1.0,
+    "world_tone": 0.1
    },
    "MI_Struct_FieldBoulder": {
     "dirt": [

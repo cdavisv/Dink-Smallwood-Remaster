@@ -3089,8 +3089,8 @@
 "grass_rocky": "RockyGrass"
 },
 "layers": [
-"MeadowTurf",
 "ForestFloor",
+"MeadowTurf",
 "RockyGrass",
 "Snow"
 ],
@@ -3543,7 +3543,7 @@
 "neighbour_layers_folded": {
 "RockyGrass": {
 "drawn_as": "MeadowTurf",
-"tiles": 0.1
+"tiles": 0.16
 }
 },
 "outline": "natural",
@@ -10195,7 +10195,7 @@
 "neighbour_layers_folded": {
 "RockyGrass": {
 "drawn_as": "MeadowTurf",
-"tiles": 0.21
+"tiles": 0.34
 }
 },
 "outline": "natural",
@@ -11933,8 +11933,8 @@
 },
 "layers": [
 "MeadowTurf",
-"CliffRock",
-"RockyGrass"
+"RockyGrass",
+"CliffRock"
 ],
 "merged": {},
 "outline": "natural",
@@ -18066,7 +18066,7 @@
 "neighbour_layers_folded": {
 "CliffRock": {
 "drawn_as": "RockyGrass",
-"tiles": 0.02
+"tiles": 0.08
 }
 },
 "outline": "natural",
@@ -20018,7 +20018,7 @@
 "neighbour_layers_folded": {
 "RockyGrass": {
 "drawn_as": "MeadowTurf",
-"tiles": 0.34
+"tiles": 0.59
 }
 },
 "outline": "natural",
@@ -20529,8 +20529,8 @@
 "layers": [
 "MeadowTurf",
 "WetSand",
-"ForestFloor",
-"RockyGrass"
+"RockyGrass",
+"ForestFloor"
 ],
 "merged": {},
 "outline": "natural",
@@ -25029,8 +25029,8 @@
 },
 "layers": [
 "MeadowTurf",
-"WetSand",
-"RockyGrass"
+"RockyGrass",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -25286,7 +25286,8 @@
 },
 "layers": [
 "MeadowTurf",
-"RockyGrass"
+"RockyGrass",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -26133,7 +26134,8 @@
 "layers": [
 "MeadowTurf",
 "RockyGrass",
-"CliffRock"
+"CliffRock",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -29022,8 +29024,8 @@
 },
 "layers": [
 "MeadowTurf",
-"CliffRock",
-"RockyGrass"
+"RockyGrass",
+"CliffRock"
 ],
 "merged": {},
 "outline": "natural",
@@ -29052,8 +29054,8 @@
 "layers": [
 "MeadowTurf",
 "RockyGrass",
-"GraniteScree",
-"WetSand"
+"WetSand",
+"GraniteScree"
 ],
 "merged": {
 "CliffRock": {
@@ -29334,8 +29336,8 @@
 "layers": [
 "MeadowTurf",
 "WetSand",
-"EarthPath",
-"RockyGrass"
+"RockyGrass",
+"EarthPath"
 ],
 "merged": {},
 "outline": "natural",
@@ -29604,7 +29606,8 @@
 },
 "layers": [
 "MeadowTurf",
-"EarthPath"
+"EarthPath",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -30153,7 +30156,8 @@
 "layers": [
 "MeadowTurf",
 "RockyGrass",
-"GraniteScree"
+"GraniteScree",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -31051,8 +31055,8 @@
 },
 "layers": [
 "MeadowTurf",
-"CliffRock",
-"RockyGrass"
+"RockyGrass",
+"CliffRock"
 ],
 "merged": {},
 "outline": "natural",
@@ -33154,8 +33158,8 @@
 },
 "layers": [
 "MeadowTurf",
-"GraniteScree",
-"RockyGrass"
+"RockyGrass",
+"GraniteScree"
 ],
 "merged": {},
 "outline": "natural",
@@ -35525,7 +35529,8 @@
 "layers": [
 "MeadowTurf",
 "RockyGrass",
-"GraniteScree"
+"GraniteScree",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -39669,7 +39674,8 @@
 "layers": [
 "MeadowTurf",
 "EarthPath",
-"RockyGrass"
+"RockyGrass",
+"GraniteScree"
 ],
 "merged": {},
 "outline": "natural",
@@ -40663,7 +40669,7 @@
 "neighbour_layers_folded": {
 "RockyGrass": {
 "drawn_as": "MeadowTurf",
-"tiles": 0.52
+"tiles": 0.75
 }
 },
 "outline": "natural",
@@ -40811,8 +40817,8 @@
 },
 "layers": [
 "MeadowTurf",
-"GraniteScree",
 "RockyGrass",
+"GraniteScree",
 "WetSand"
 ],
 "merged": {},
@@ -45649,7 +45655,8 @@
 "layers": [
 "DrySand",
 "WetSand",
-"MeadowTurf"
+"MeadowTurf",
+"RockyGrass"
 ],
 "merged": {},
 "outline": "natural",
@@ -45908,7 +45915,8 @@
 "layers": [
 "DrySand",
 "MeadowTurf",
-"RockyGrass"
+"RockyGrass",
+"WetSand"
 ],
 "merged": {},
 "outline": "natural",
@@ -49064,8 +49072,8 @@
 },
 "layers": [
 "ForestFloor",
-"MeadowTurf",
 "RockyGrass",
+"MeadowTurf",
 "GraniteScree"
 ],
 "merged": {},

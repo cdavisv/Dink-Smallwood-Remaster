@@ -8,7 +8,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'Scripts'))
-from escarpment import traces  # noqa: E402
+from escarpment import STRATUM_RISE, traces  # noqa: E402
 import export_landforms as lf  # noqa: E402
 
 ART = ROOT/'Content/Dink/Data/Art'
@@ -59,7 +59,7 @@ class Escarpment(unittest.TestCase):
         collision = json.loads((ROOT/'ImportData/collision.json').read_text())['screens']
         actors = json.loads((ROOT/'ImportData/placements.json').read_text())['placements']
         models = {m['name']:m for m in json.loads((KIT/'manifest.json').read_text())['modules']}
-        used, screens = set(),set()
+        used, screens, strata = set(),set(),0
         for key,row in rows.items():
             n = int(key)
             for group in row['houses']:
@@ -71,14 +71,19 @@ class Escarpment(unittest.TestCase):
                 for piece in group['modules']:
                     x,y = piece['px']
                     used.add(piece['mesh'].split('/')[-1])
-                    self.assertTrue(any(l<=x<r and t<=y<b for l,t,r,b in hard), (n,x,y))
+                    # the strata above the trace are flat beds, a hand high at most; everything taller stands on the solid line
+                    if 'Talus' in piece['mesh'] or piece['scale'][2] > STRATUM_RISE:
+                        self.assertTrue(any(l<=x<r and t<=y<b for l,t,r,b in hard), (n,x,y))
+                    else:
+                        strata += 1
                     for p in actors:
                         if p['screen']==n and (p['is_warp'] or p['script']):
                             self.assertGreaterEqual((x-p['map_x'])**2+(y-p['map_y'])**2,34**2,p['id'])
         self.assertEqual(used,set(models))
         self.assertEqual(len(screens),27)
+        self.assertTrue(0 < strata < 200, strata)
         for name,m in models.items():
             self.assertTrue((ROOT/'Content/Dink/Photoreal/Structures'/f'{name}.uasset').is_file())
             self.assertEqual((m['collision_hulls'],m['open_edges']),(0,0))
             a,b,c = (m[f'lod{i}_triangles'] for i in range(3))
-            self.assertTrue(3000>=a>b>c>0)
+            self.assertTrue(4000>=a>b>c>0, name)       # beds of up to 4 m since 23 Dec 2026; the standard caps a kit piece at 10,000

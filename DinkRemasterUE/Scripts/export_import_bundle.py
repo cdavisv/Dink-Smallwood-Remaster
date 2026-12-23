@@ -810,7 +810,27 @@ def blocker_rects(band: np.ndarray):
 WET_BED_BAND_CM = 60.0      # the water bed's layer (WetSand) runs this far up the bank from the drawn waterline (shore-distance cm)
 
 
-def wet_bed_follows_shore(rgba: np.ndarray, names: list, bed: str) -> np.ndarray:
+BANK_WIDTH_RANGE = (0.3, 2.5)   # the band's width over the map: it pinches out to 18 cm and opens into 1.5 m beaches
+BANK_WIDTH_WAVELENGTHS_PX = ((210.0, 0.7), (75.0, 0.3))     # about 9 m and 3 m along the shore
+
+
+def bank_width_factor(n: int) -> np.ndarray:
+    """How wide the bank band is at each texel of screen n's edge-aligned mask, as a factor of WET_BED_BAND_CM
+    (BANK_WIDTH_RANGE). A function of the global map position, so two screens agree where they meet. A band of one
+    width along every step of a shore read as a kerb from above (audit 23 Dec, item 4); presentation only."""
+    from ground_layer_fields import screen_origin_px, value_noise
+    ox, oy = screen_origin_px(n)
+    gy, gx = np.mgrid[0:TERRAIN_MASK_H, 0:TERRAIN_MASK_W].astype(np.float64)
+    gx = ox + gx * (600.0 / (TERRAIN_MASK_W - 1.0))
+    gy = oy + gy * (400.0 / (TERRAIN_MASK_H - 1.0))
+    v = sum(a * value_noise(gx, gy, wl, 4117 + j) for j, (wl, a) in enumerate(BANK_WIDTH_WAVELENGTHS_PX))
+    t = np.clip(0.5 + v * 0.9, 0.0, 1.0)
+    t = t * t * (3.0 - 2.0 * t)
+    lo, hi = BANK_WIDTH_RANGE
+    return lo + (hi - lo) * t * t          # squared: mostly narrow, now and then a beach
+
+
+def wet_bed_follows_shore(rgba: np.ndarray, names: list, bed: str, width=None) -> np.ndarray:
     """The terrain mask (64 x 96 x 4, 0..1: RGB = weights of layers 1-3, the fourth layer what they leave, alpha = the
     shore distance) with the water bed's layer (`bed`, the layer of the water tiles) laid exactly under the drawn
     water and WET_BED_BAND_CM up the bank, fading into the layers already there: the sand under the water ends on the
@@ -821,7 +841,7 @@ def wet_bed_follows_shore(rgba: np.ndarray, names: list, bed: str) -> np.ndarray
     w = np.concatenate([rgba[:, :, :3], 1.0 - rgba[:, :, :3].sum(axis=2, keepdims=True)], axis=2)
     w = np.clip(w, 0.0, 1.0)
     d = (rgba[:, :, 3] - 0.5) * SHORE_RANGE_CM                         # cm from the waterline, + on land
-    t = 1.0 - np.clip(d / WET_BED_BAND_CM, 0.0, 1.0)
+    t = 1.0 - np.clip(d / (WET_BED_BAND_CM * (1.0 if width is None else width)), 0.0, 1.0)
     t = t * t * (3.0 - 2.0 * t)
     one = np.zeros(4); one[k] = 1.0
     w = w * (1.0 - t[:, :, None]) + one[None, None, :] * t[:, :, None]
@@ -949,11 +969,30 @@ def terrain_mask(scr: dict, ground: "Image.Image", tile_classes: dict, cat: dict
     return [layers[n] for n in names], img, cover
 
 
-def ground_cover(pixels: np.ndarray, names: list, material: str, water=None, minimum=0):
-    """Both vegetation masks follow the final terrain blend and exclude drawn water."""
+THIN_GRASS = {"RockyGrass": 0.7}   # share of the meadow's grass cover a stony patch carries: with grass.min_cover 0.5 about a
+                                   # third of the carpet's clumps stand on it, shortened (the runtime's edge taper), so the
+                                   # patch reads as worn stony turf and not as a cut-out in the lawn (audit 23 Dec, item 3)
+
+
+PACKED_CHANNEL_SCREENS = {184}     # a second surface shares the RockyGrass channel there (pack_woodland_path)
+# The stones, plates and ground heights of the Scarps and RockBeds kits are fitted to these screens' masks (fit_sha256 in
+# their manifests; tests test_low_cliffs, test_rock_beds). They keep the plain outlines and the even bank, so the installed
+# rock still lies on its own scree. A screen can leave this list when its kit is fitted and built again.
+FITTED_ROCK_SCREENS = {177, 241, 246, 247, 249, 250, 251, 252, 276, 277, 284, 286, 288, 348, 349, 377, 505, 523, 573, 735, 765, 766}
+
+
+def ground_cover(pixels: np.ndarray, names: list, material: str, water=None, minimum=0, thin=None):
+    """Both vegetation masks follow the final terrain blend and exclude drawn water. `thin`: layer -> share of its
+    weight that counts as cover as well (THIN_GRASS)."""
     import base64
-    layer = names.index(material)
-    cover = pixels[:, :, layer] if layer < 3 else np.maximum(255 - pixels[:, :, :3].astype(int).sum(2), 0)
+
+    def weight(layer):
+        return pixels[:, :, layer].astype(float) if layer < 3 else np.maximum(255 - pixels[:, :, :3].astype(int).sum(2), 0).astype(float)
+    cover = weight(names.index(material))
+    for other, share in (thin or {}).items():
+        if other in names:
+            cover = cover + share * weight(names.index(other))
+    cover = np.minimum(cover, 255.0)
     if water is not None:
         cover = np.where(water, 0, cover)
     h, w = cover.shape
@@ -1006,12 +1045,16 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
     `shore_water_cells`: screen -> the drawn (natural_shore) water on the mask's texels; where a screen has some, the
     water bed follows the drawn waterline (wet_bed_follows_shore) and the grass cover keeps out of it. This is the one
     writer of the masks. -> counts."""
+    from ground_layer_fields import RAGGED_BEND, RAGGED_FEATHER_PX
     from ground_layer_fields import settle_scree, STRUCTURED_BEND, region_sources, connected_weights, connectivity_faults, edge_aligned_own, smooth_screen_layers, share_mask_borders
     layers = cat["resolved_layers"]
     grass = cat.get("grass_layer", "MeadowTurf")
     bed = cat.get("classes", {}).get("water", "WetSand")
     shore_water_cells = shore_water_cells or {}
     bend = {k: STRUCTURED_BEND for k, row in layers.items() if row.get("structured")}
+    # stony meadow patches: a ragged, wide-feathered outline instead of a softened tile block (audit 23 Dec, item 3)
+    ragged = {k: RAGGED_FEATHER_PX for k in THIN_GRASS if k in layers}
+    bend.update({k: RAGGED_BEND for k in ragged})
     # patch size varies over a field for the layers the 1997 map scatters in small patches (not paths, ledges or
     # the ground round them)
     vary = {k: 1.0 for k in ("RockyGrass", "WildGrass", "TransitionDirt") if k in layers}
@@ -1029,8 +1072,13 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
             stats["indoor"] += 1
         else:
             neighbours = {k: m for k, m in world_neighbours(n, corners).items() if m in outdoor}
-            smooth = smooth_screen_layers(n, {m: ground_raw[m]["weights"] for m in [n] + list(neighbours.values())}, neighbours, bend, vary=vary,
-                                          report=stats, fixed={cat.get("classes", {}).get("water", "WetSand")})
+            # 184 packs its path into the RockyGrass channel north of y 160 (pack_woodland_path): there the stony ground
+            # keeps the plain outline that stays clear of that line, and takes no thin grass (PACKED_CHANNEL_SCREENS)
+            plain = n in PACKED_CHANNEL_SCREENS or n in FITTED_ROCK_SCREENS
+            smooth = smooth_screen_layers(n, {m: ground_raw[m]["weights"] for m in [n] + list(neighbours.values())}, neighbours,
+                                          {k: v for k, v in bend.items() if k not in ragged} if plain else bend, vary=vary,
+                                          report=stats, fixed={cat.get("classes", {}).get("water", "WetSand")},
+                                          feather=None if plain else ragged)
             own = raw["weights"]
             if n == 184:
                 # DinkLandforms::SplitBank changes the textures above y=160.
@@ -1091,7 +1139,7 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
             stats["natural"] += 1
         water = shore_water_cells.get(n)
         if water is not None and water.any():
-            rgba = wet_bed_follows_shore(rgba, [r["name"] for r in rec["ground_layers"]], bed)
+            rgba = wet_bed_follows_shore(rgba, [r["name"] for r in rec["ground_layers"]], bed, None if n in FITTED_ROCK_SCREENS else bank_width_factor(n))
         final_masks[n] = (np.clip(rgba, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
 
     # The local connectivity pass and wet bed can change a previously shared edge.
@@ -1112,7 +1160,7 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
         # over the new sand or stop short of the meadow on the other side.
         water = shore_water_cells.get(n, ground_raw[n].get("water"))
         if grass in names:
-            layer_cover[str(n)] = ground_cover(outside[n], names, grass, water)
+            layer_cover[str(n)] = ground_cover(outside[n], names, grass, water, thin=None if n in PACKED_CHANNEL_SCREENS else THIN_GRASS)
         else:
             layer_cover.pop(str(n), None)
         if woodland_cover is not None and "ForestFloor" in names:
