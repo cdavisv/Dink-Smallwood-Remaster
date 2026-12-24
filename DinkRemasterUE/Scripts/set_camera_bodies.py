@@ -1,4 +1,4 @@
-"""Give the houses and castle walls of the structure sets a body the camera boom stops at (23 Dec 2026).
+"""Give the houses, castle walls, big boulders and cave rock walls a body the camera boom stops at (23 Dec 2026).
 
 Their meshes were imported without simple collision, so UDinkEnvironmentSubsystem had nothing to block ECC_Camera with and the
 outdoor camera ended inside them. The drawn triangles serve as the body (a box or hull would span eaves, gates and door recesses).
@@ -13,7 +13,13 @@ S, U, W = '/Game/Dink/Photoreal/Structures/', '/Game/Dink/Photoreal/Unclaimed/',
 MESHES = [S + n for n in ('SM_Castle_Wall_8m', 'SM_Castle_Tower_Round', 'SM_Castle_Gatehouse', 'SM_Cottage_Thatched_Small_PR',
                           'SM_Cottage_Thatched_Large_PR', 'SM_Cottage_Thatched_LShape_PR', 'SM_Cottage_Stonebrook_PR',
                           'SM_Island_Hut_Round_PR', 'SM_Island_Hut_TwoStorey_PR')] + [
-    U + 'SM_Church_PR', U + 'SM_Log_Cabin_PR', W + 'SM_Snow_House_Lower_PR', W + 'SM_Snow_House_Timber_PR', W + 'SM_Snow_House_Roof_PR']
+    U + 'SM_Church_PR', U + 'SM_Log_Cabin_PR', W + 'SM_Snow_House_Lower_PR', W + 'SM_Snow_House_Timber_PR', W + 'SM_Snow_House_Roof_PR'] + [
+    # big boulders (families.json "camera_body")
+    U + 'SM_Boulder_Grey_Tall_PR', U + 'SM_Boulder_Large_PR', U + 'SM_Boulder_Flat_PR', U + 'SM_Boulder_Red_PR', U + 'SM_Boulder_White_Pair_PR',
+    U + 'SM_Monument_Dink_PR', S + 'SM_Boulder_Field_A_PR', S + 'SM_Boulder_Field_B_PR',
+    S + 'SM_MarshStone_PR', S + 'SM_OchreBank_PR', S + 'SM_OchreFault_PR'] + [
+    # the rock walls inside the shale caves
+    S + 'SM_Cave_Shale_' + n for n in 'ABCD']
 FLAG = unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
 
 report = []

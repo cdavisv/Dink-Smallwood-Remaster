@@ -64,7 +64,7 @@ bool FDinkArtFamilyPrecedenceTest::RunTest(const FString&)
 	const bool bParsed = DinkArtFamily::ParseFamilies(TEXT(R"({"schema":"dink-art-families/1","families":[
 		{"family":"173 bonuses/barrels/barel-","mesh":"/Game/Dink/Kits/Stonebrook/SM_Barrel_Oak_01","fit":"footprint"},
 		{"family":"barrel_broken","mesh":"/Game/Dink/Test/SM_Broken.SM_Broken","fit":"none","yaw_from_sprite":true,"stands_as":"/Game/Dink/Test/SM_Whole"},
-		{"family":"chair","mesh":"/Game/Dink/Test/SM_Chair","fit":"height","ground":"pivot","scripted":true,"actor_meshes":{"S001_P10":"/Game/Dink/Test/SM_Tall"},"instance_meshes":{"S001_P11":"/Game/Dink/Test/SM_Low"}}]})"), Bindings, Errors);
+		{"family":"chair","mesh":"/Game/Dink/Test/SM_Chair","fit":"height","ground":"pivot","camera_body":true,"scripted":true,"actor_meshes":{"S001_P10":"/Game/Dink/Test/SM_Tall"},"instance_meshes":{"S001_P11":"/Game/Dink/Test/SM_Low"}}]})"), Bindings, Errors);
 	TestTrue(TEXT("test families parse without errors"), bParsed && Errors.IsEmpty());
 	if (!TestEqual(TEXT("three bindings"), Bindings.Num(), 3)) return false;
 	TestEqual(TEXT("a placed model uses the exact origin"), Bindings[2].ActorMeshes.FindRef(TEXT("S001_P10")), FString(TEXT("/Game/Dink/Test/SM_Tall.SM_Tall")));
@@ -75,6 +75,7 @@ bool FDinkArtFamilyPrecedenceTest::RunTest(const FString&)
 	TestEqual(TEXT("stands_as is read as an object path"), Bindings[1].StandsAs, FString(TEXT("/Game/Dink/Test/SM_Whole.SM_Whole")));
 	TestTrue(TEXT("a row without stands_as stands by its own bounds"), Bindings[0].StandsAs.IsEmpty());
 	TestTrue(TEXT("ground at the pivot is read, and off by default"), Bindings[2].bGroundAtPivot && !Bindings[1].bGroundAtPivot);
+	TestTrue(TEXT("a camera body is read, and off by default"), Bindings[2].bCameraBody && !Bindings[1].bCameraBody);
 	TestEqual(TEXT("a package path gets its object name"), Bindings[0].Mesh, FString(TEXT("/Game/Dink/Kits/Stonebrook/SM_Barrel_Oak_01.SM_Barrel_Oak_01")));
 	TestEqual(TEXT("an object path is kept"), Bindings[1].Mesh, FString(TEXT("/Game/Dink/Test/SM_Broken.SM_Broken")));
 	TestEqual(TEXT("background model is independent of actor models"), Bindings[2].InstanceMeshes.FindRef(TEXT("S001_P11")), FString(TEXT("/Game/Dink/Test/SM_Low.SM_Low")));

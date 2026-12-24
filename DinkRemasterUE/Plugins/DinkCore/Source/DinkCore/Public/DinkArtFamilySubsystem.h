@@ -69,6 +69,10 @@ struct DINKCORE_API FDinkFamilyBinding
 	/** "ground": "pivot": the mesh continues below its pivot on purpose (tree roots, the buried foot of a gravestone), so its
 	 *  pivot height stands on the ground. Without it the lowest vertex does, and the root would lift the whole thing. */
 	bool bGroundAtPivot = false;
+	/** "camera_body": true: a placement at least CameraBodyHeightCm tall stops the outdoor camera (big boulders hid Dink from
+	 *  between him and the eye). The camera channel only; movement stays on the 1997 hardness. Needs a collision body. */
+	bool bCameraBody = false;
+	static constexpr double CameraBodyHeightCm = 150.0;   // the 190 cm boulders of 601 hid Dink too
 	EDinkFamilyFit Fit = EDinkFamilyFit::None;
 	/** true: the mesh front faces the sprite's view (south, the original camera); false: a stable per-origin yaw. */
 	bool bYawFromSprite = false;

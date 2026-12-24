@@ -112,6 +112,10 @@ STAND_IDLE = {'OldMan': '/Game/Dink/Hero/Animations/Pass1/AN_Stoop_Stand.AN_Stoo
 # (DinkCreatureClass.h FDinkCreatureLocomotion) over the shared walk and jog in the gaits' share.
 WALK_POSTURE = {'OldMan': {'weight': 1.0}}
 
+# One figure the 1997 map places twice on one spot, at the edge of one screen and inside the next (the knights by the castle door,
+# 70 over 102): the copy at the edge gets no body, or two figures stand in each other (creatures.json "border_copies").
+BORDER_COPIES = {'npc_knight_blue': ['S070_P13', 'S070_P14']}
+
 
 def row(class_id, name, sequences, scale, yaw, note):
     path = f'/Game/Dink/Photoreal/Characters/NPC/{name}/SK_{name}_Photoreal.SK_{name}_Photoreal'
@@ -148,6 +152,8 @@ def main():
             made['flash'] = dict(FLASH[class_id])
             made['note'] += (f" While the sprite stands on picture {FLASH[class_id]['pseq']} frame {FLASH[class_id]['pframe']} (the cast) the "
                              f"materials' {FLASH[class_id]['parameter']} rises to 1.")
+        if class_id in BORDER_COPIES:
+            made['border_copies'] = list(BORDER_COPIES[class_id])
         rows.append(made)
     for class_id, name, seqs, yaw, note in STILL:
         if name in known:

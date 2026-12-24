@@ -116,6 +116,7 @@
     },
     {
       "family": "boulder_grey_tall",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_Grey_Tall_PR.SM_Boulder_Grey_Tall_PR",
       "fit": "none",
       "anchor": "hardbox",
@@ -210,6 +211,7 @@
     },
     {
       "family": "boulder_large",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_Large_PR.SM_Boulder_Large_PR",
       "fit": "none",
       "yaw_from_sprite": false,
@@ -224,6 +226,7 @@
     },
     {
       "family": "boulder_flat",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_Flat_PR.SM_Boulder_Flat_PR",
       "fit": "none",
       "anchor": "hardbox",
@@ -239,6 +242,7 @@
     },
     {
       "family": "boulder_red",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_Red_PR.SM_Boulder_Red_PR",
       "fit": "none",
       "anchor": "hardbox",
@@ -256,6 +260,7 @@
     },
     {
       "family": "boulder_white",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR.SM_Boulder_Field_B_PR",
       "fit": "none",
       "yaw_from_sprite": false,
@@ -717,8 +722,8 @@
     },
     {
       "family": "dungeon_wall_stone",
-      "offset_cm": {"S260_P12": [-70, 0, 0], "S260_P24": [0, -90, 0], "S260_P25": [0, -90, 0], "S260_P26": [0, -90, 0], "S260_P27": [-92.5, -5, 0], "S260_P28": [142.5, -15, 0]},
-      "span_cm": {"S260_P12": 640, "S260_P27": 315, "S260_P28": 320},
+      "offset_cm": {"S260_P12": [-70, 0, 0], "S260_P24": [0, -90, 0], "S260_P25": [0, -90, 0], "S260_P26": [0, -90, 0], "S260_P27": [-92.5, -5, 0], "S260_P28": [142.5, -15, 0], "S579_P08": [31, 0, 0], "S579_P20": [31, 0, 0]},
+      "span_cm": {"S260_P12": 640, "S260_P27": 315, "S260_P28": 320, "S579_P08": 737, "S579_P20": 737},
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_A.SM_Wall_Dungeon_Straight_A",
       "fit": "none",
       "yaw_from_sprite": true,
@@ -732,8 +737,8 @@
     },
     {
       "family": "dungeon_wall_stone_side",
-      "offset_cm": {"S260_P22": [45, 0, 0], "S260_P23": [45, 82.5, 0]},
-      "span_cm": {"S260_P22": 580, "S260_P23": 585},
+      "offset_cm": {"S260_P22": [45, 0, 0], "S260_P23": [45, 82.5, 0], "S105_P01": [0, -22, 0], "S137_P07": [0, -22, 0]},
+      "span_cm": {"S260_P22": 580, "S260_P23": 585, "S105_P01": 719, "S137_P07": 719},
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_A.SM_Wall_Dungeon_Straight_A",
       "fit": "none",
       "yaw_from_sprite": true,
@@ -896,7 +901,7 @@
     },
     {
       "family": "80 inside/stnwalls/stonw- curve SE",
-      "offset_cm": {"S073_P04": [-32.4, 40.5, 0], "S074_P02": [-32.4, 40.5, 0], "S105_P19": [-32.4, 40.5, 0], "S106_P07": [-32.4, 40.5, 0], "S106_P14": [-32.4, 40.5, 0], "S137_P05": [-32.4, 40.5, 0], "S138_P01": [-32.4, 40.5, 0], "S170_P06": [-32.4, 40.5, 0], "S202_P03": [-32.4, 40.5, 0], "S515_P04": [-32.4, 40.5, 0], "S547_P04": [-32.4, 40.5, 0], "S577_P06": [-32.4, 40.5, 0], "S578_P03": [-32.4, 40.5, 0], "S578_P08": [-32.4, 40.5, 0], "S579_P02": [-32.4, 40.5, 0], "S579_P12": [-32.4, 40.5, 0], "S610_P06": [-32.4, 40.5, 0]},
+      "offset_cm": {"S073_P04": [-32.4, 40.5, 0], "S074_P02": [-32.4, 40.5, 0], "S105_P19": [-32.4, 40.5, 0], "S106_P07": [-32.4, 40.5, 0], "S106_P14": [-32.4, 40.5, 0], "S137_P05": [-32.4, 40.5, 0], "S138_P01": [-32.4, 40.5, 0], "S170_P06": [-32.4, 40.5, 0], "S202_P03": [-32.4, 40.5, 0], "S515_P04": [-32.4, 40.5, 0], "S547_P04": [-32.4, 40.5, 0], "S577_P06": [-32.4, 24.5, 0], "S578_P03": [-32.4, 40.5, 0], "S578_P08": [-32.4, 40.5, 0], "S579_P02": [-32.4, 40.5, 0], "S579_P12": [-32.4, 40.5, 0], "S610_P06": [-32.4, 40.5, 0]},
       "actor_meshes": {"S073_P04": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S074_P02": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S105_P19": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S106_P07": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S106_P14": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S137_P05": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S138_P01": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S170_P06": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S202_P03": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S547_P04": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S577_P06": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S578_P08": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S579_P12": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S610_P06": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE"},
       "instance_meshes": {"S515_P04": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S578_P03": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S579_P02": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE"},
       "frame": 9,
@@ -2213,6 +2218,7 @@
     },
     {
       "family": "boulder_white_pair",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_White_Pair_PR.SM_Boulder_White_Pair_PR",
       "fit": "none",
       "anchor": "hardbox",
@@ -2330,6 +2336,7 @@
     },
     {
       "family": "dink_monument_rock",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Monument_Dink_PR.SM_Monument_Dink_PR",
       "fit": "none",
       "yaw_from_sprite": true,

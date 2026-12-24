@@ -129,6 +129,7 @@ namespace
 			bValid = false;
 		}
 		Row->TryGetStringField(TEXT("note"), B.Note);
+		Row->TryGetStringArrayField(TEXT("border_copies"), B.BorderCopies);
 		B.OffsetCm = ClassVector(*Row, TEXT("offset_cm"), FVector::ZeroVector);
 		B.RotationDeg = ClassVector(*Row, TEXT("rotation_deg"), FVector::ZeroVector);
 		B.Scale = ClassNumber(*Row, TEXT("scale"), 1.0);

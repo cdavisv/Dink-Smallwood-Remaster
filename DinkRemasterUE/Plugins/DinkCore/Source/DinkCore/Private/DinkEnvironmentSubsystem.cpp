@@ -1865,7 +1865,8 @@ void UDinkEnvironmentSubsystem::ApplyTownHouses(int32 ScreenNumber, const FDinkS
 				// inside the castle wall on 451). Only a mesh that carries a collision body counts; indoors the room limit rules.
 				if (bSolidBay || (bOutdoorScreen && HasCameraBody(Package, *Mesh)) || Package.StartsWith(TEXT("/Game/Dink/Photoreal/Structures/SM_Outcrop_")) ||
 					Package.StartsWith(TEXT("/Game/Dink/Photoreal/Structures/SM_Basalt_Wall_")) ||
-					Package == TEXT("/Game/Dink/Photoreal/Structures/SM_Basalt_Stack"))
+					Package == TEXT("/Game/Dink/Photoreal/Structures/SM_Basalt_Stack") ||
+					Package.StartsWith(TEXT("/Game/Dink/Photoreal/Structures/SM_Cave_Shale_")))   // the inner rock walls of the shale caves (257: the eye stood in one)
 				{
 					Component->SetCollisionResponseToAllChannels(ECR_Ignore);
 					Component->SetCollisionResponseToChannel(ECC_Camera, ECR_Block);

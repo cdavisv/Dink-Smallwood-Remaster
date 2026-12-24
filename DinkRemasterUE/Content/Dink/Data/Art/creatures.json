@@ -2224,6 +2224,10 @@
     },
     {
       "class": "npc_knight_blue",
+      "border_copies": [
+        "S070_P13",
+        "S070_P14"
+      ],
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/Knight/SK_Knight_Photoreal.SK_Knight_Photoreal",
       "locomotion": {
         "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Guard_Stand.AN_Guard_Stand",
