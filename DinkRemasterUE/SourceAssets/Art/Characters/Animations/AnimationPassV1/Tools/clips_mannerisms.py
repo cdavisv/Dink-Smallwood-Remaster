@@ -46,30 +46,33 @@ def _hinge(pose, name, tip, angle):
 def posture_pose(rig, kind):
     p = Pose(rig)
     if kind == 'timid':
-        # A rounded upper back, most of it high up, with the neck and head carried forward and
-        # down: he looks at the ground a couple of metres ahead of his feet.
-        p.spine(pitch=D(19), roll=D(1.5), weights=(0.04, 0.10, 0.20, 0.32, 0.34))
-        p.rotate('neck_01', LEFT, D(11))
+        # The slouch of a lad who grew too fast (23 Dec 2026, "scrawny, awkward, dorky, bad posture"; the first version, a
+        # 19 degree stoop, hardly showed from the play camera): the small of the back hangs back a little, the upper back
+        # is a round hump, the neck pokes forward like a turtle's and the chin comes up again so he peers ahead from under
+        # his fringe at the ground some metres off.
+        p.spine(pitch=D(40), roll=D(3), weights=(-0.06, 0.04, 0.26, 0.40, 0.36))
+        p.rotate('neck_01', LEFT, D(14))
         p.rotate('neck_02', LEFT, D(7))
-        p.rotate('head', LEFT, D(7))
-        p.rotate('head', FWD, D(-3))             # a slight tilt: never quite square
+        p.rotate('head', LEFT, D(-30))
+        p.rotate('head', FWD, D(-5))             # a tilt: never quite square
         for side, s in (('l', 1.0), ('r', -1.0)):
-            p.rotate('clavicle_' + side, UP, s * D(13))       # shoulders drawn forward
-            p.rotate('clavicle_' + side, FWD, -s * D(5))      # and a little up towards the ears
+            p.rotate('clavicle_' + side, UP, s * D(19))       # shoulders drawn forward round the hollow chest
+            p.rotate('clavicle_' + side, FWD, s * D(5 if side == 'l' else 1))      # and let fall, the left one lower
             # Arms turned in so the backs of the hands lead, elbows slack, wrists limp.
-            _twist(p, 'upperarm_' + side, 'lowerarm_' + side, s * D(20))
-            _hinge(p, 'lowerarm_' + side, 'hand_' + side, D(9 if side == 'l' else 14))
-            p.rotate_local('hand_' + side, (0.0, 0.0, 1.0), D(-10))
-            p.rotate('foot_' + side, UP, -s * D(7))           # pigeon toes
+            p.rotate('upperarm_' + side, LEFT, D(-13))        # they hang in front of the hips, not behind the bent back
+            _twist(p, 'upperarm_' + side, 'lowerarm_' + side, s * D(26))
+            _hinge(p, 'lowerarm_' + side, 'hand_' + side, D(12 if side == 'l' else 20))
+            p.rotate_local('hand_' + side, (0.0, 0.0, 1.0), D(-14))
+            p.rotate('foot_' + side, UP, -s * D(12))          # pigeon toes
     elif kind == 'confident':
-        # Chest lifted and open, shoulders back and down, chin level, arms carried a touch wide.
-        p.spine(pitch=D(-6), weights=(0.05, 0.15, 0.25, 0.30, 0.25))
-        p.rotate('neck_01', LEFT, D(-1.5))
-        p.rotate('head', LEFT, D(-2.5))
+        # Chest lifted and open, shoulders back and down, chin level with the horizon, arms carried wide of a broad back.
+        p.spine(pitch=D(-10), weights=(0.0, 0.10, 0.25, 0.35, 0.30))
+        p.rotate('neck_01', LEFT, D(2))
+        p.rotate('head', LEFT, D(6))             # gives back most of the lifted chest: he looks ahead, not at the sky
         for side, s in (('l', 1.0), ('r', -1.0)):
-            p.rotate('clavicle_' + side, UP, -s * D(7))
-            p.rotate('clavicle_' + side, FWD, s * D(2.5))
-            _twist(p, 'upperarm_' + side, 'lowerarm_' + side, -s * D(6))
+            p.rotate('clavicle_' + side, UP, -s * D(11))
+            p.rotate('clavicle_' + side, FWD, s * D(2))
+            _twist(p, 'upperarm_' + side, 'lowerarm_' + side, -s * D(8))
             p.rotate('foot_' + side, UP, s * D(2))
     elif kind == 'runarms':
         # The run of someone who was never taught to run: elbows out like wings, forearms
@@ -151,13 +154,13 @@ def trip(rig, name, run):
     K.add(0.0)
     K.add(0.10, pel_f=0.08, pel_drop=0.03, sp_pitch=b['sp_pitch'] + D(18 * big), pel_pitch=b['pel_pitch'] + D(7), lf_pitch=D(-32),
           hd_pitch=D(-10), hd_follow=0.55, l_shrug=D(14), r_shrug=D(10), sp_yaw=D(8),
-          **arm('l', 0.34, 0.30, -0.26, pole=(1.0, -0.4, 0.0), curl=0.05), **arm('r', -0.40, 0.14, -0.18, pole=(-1.0, -0.5, 0.1), curl=0.05))
+          **arm('l', 0.36, 0.32, -0.12, pole=(1.0, -0.4, 0.0), curl=0.05), **arm('r', -0.44, -0.22, -0.08, pole=(-1.0, -0.4, 0.4), curl=0.05))
     K.add(0.24, pel_f=0.18, pel_drop=0.08, sp_pitch=b['sp_pitch'] + D(40 * big), pel_pitch=b['pel_pitch'] + D(12), lf_pitch=D(-46),
           sp_roll=D(-8), pel_yaw=D(9), sp_yaw=D(15), hd_pitch=D(-4), hd_follow=0.7,
-          **arm('l', 0.46, 0.22, -0.02 + 0.10 * big, pole=(0.9, -0.7, 0.3)), **arm('r', -0.46, 0.02, -0.34, pole=(-1.0, -0.4, -0.2)))
+          **arm('l', 0.42, 0.30, 0.10 + 0.10 * big, pole=(0.9, -0.7, 0.3)), **arm('r', -0.48, -0.16, 0.16 + 0.08 * big, pole=(-1.0, -0.6, 0.4)))
     K.add(0.42, pel_f=0.20, pel_drop=0.05, sp_pitch=b['sp_pitch'] + D(20 * big), pel_pitch=b['pel_pitch'] + D(7), lf_pitch=0.0,
           sp_roll=D(6), pel_yaw=D(-8), sp_yaw=D(-13), hd_pitch=D(6), hd_follow=0.4,
-          **arm('l', 0.40, -0.06, -0.30, pole=(1.0, -0.5, -0.2), curl=0.15), **arm('r', -0.34, 0.32, -0.16, pole=(-1.0, -0.2, -0.2), curl=0.15))
+          **arm('l', 0.48, -0.12, 0.02, pole=(1.0, -0.6, 0.2), curl=0.1), **arm('r', -0.38, 0.36, 0.06, pole=(-1.0, -0.4, 0.1), curl=0.1))
     if run:
         K.add(0.60, pel_f=0.10, pel_drop=0.03, sp_pitch=b['sp_pitch'] + D(8), pel_pitch=b['pel_pitch'] + D(3), sp_roll=0.0, pel_yaw=0.0,
               sp_yaw=D(-4), hd_pitch=D(8), hd_follow=0.2, l_shrug=D(6), r_shrug=D(6),
@@ -299,7 +302,7 @@ def fidget_scratch(rig, name):
 def fidget_scuff(rig, name):
     """Eyes down, one hand rubbing the back of his neck, the toe of a boot grinding at the dirt.
 
-    Played by an unsure Dink only, so always UNDER the timid stoop (19 degrees of spine, 25 of neck and head): the clip's
+    Played by an unsure Dink only, so always UNDER the timid stoop (40 degrees of spine, 9 less of neck and head): the clip's
     own nod is small. With the 30 degrees it had, the game (23 Nov 2026) showed him bent double with his head hanging
     at 80 degrees."""
     stand, K = _keys(rig)

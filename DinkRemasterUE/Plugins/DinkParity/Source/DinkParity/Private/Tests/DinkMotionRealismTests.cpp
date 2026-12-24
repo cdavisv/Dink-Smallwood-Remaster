@@ -662,7 +662,9 @@ bool FDinkHeroBearingTest::RunTest(const FString&)
 			}
 			AddInfo(FString::Printf(TEXT("Bearing confidence %.0f speed %.0f: head ahead %.2f cm, pitch mean %.2f peak %.2f deg, yaw span %.2f deg, min wrist side %.2f cm"),
 				Confidence, Speed, Ahead, Pitch, WorstPitch, MaxYaw - MinYaw, MinSide));
-			TestTrue(TEXT("level eye line through locomotion"), FMath::Abs(Pitch) < 9. && WorstPitch < 17.);
+			// The hero looks ahead. The lad looks at the ground some metres in front of him, never at his own feet.
+			if (Confidence > .5f) TestTrue(TEXT("level eye line through locomotion"), FMath::Abs(Pitch) < 9. && WorstPitch < 17.);
+			else TestTrue(TEXT("an unsure Dink keeps his eyes down, but on the way ahead"), Pitch < -8. && Pitch > -22. && WorstPitch < 32.);
 			TestTrue(TEXT("wrists stay on their own side of the trunk"), MinSide > (Speed == 0.f ? 17. : 8.));
 			if (Speed > 0.f)
 			{

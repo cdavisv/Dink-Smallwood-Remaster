@@ -68,7 +68,7 @@
    "family": "hero_attack",
    "fbx": "Export/A_Bow_Draw.fbx",
    "asset_name": "AN_Bow_Draw",
-   "sha256": "55535c81744b014a703d6de1a8eaa705863bc12cfe1dd518807d54f618149a0f"
+   "sha256": "bd2572f449f0e5df2ad1fa4f69583196aee1e99a88daa8dea53bb72d1ca0d3c4"
   },
   "Bow_Release": {
    "frames": 28,
@@ -87,7 +87,7 @@
    "family": "hero_attack",
    "fbx": "Export/A_Bow_Release.fbx",
    "asset_name": "AN_Bow_Release",
-   "sha256": "8d8b738ecd6236892b47f7d87a345b592d3a6a8024914c0c591d48dc285c9652"
+   "sha256": "9be3b8830c3f2e28a1b202160e8961dbb56a9dd1fe060d740169541c420a0b66"
   },
   "Cast": {
    "frames": 43,
@@ -690,7 +690,7 @@
    "note": "additive: bone rotations away from the rest pose",
    "fbx": "Export/A_Posture_Confident.fbx",
    "asset_name": "AN_Posture_Confident",
-   "sha256": "fffc7996abe0f214120fd3b85e0ed6654acf319f02142e1529c56d4809826afb"
+   "sha256": "988d86b9516a9d101c87a513fccc8131dcbd61afd0d33fb774278ac73c68c63f"
   },
   "Posture_Timid": {
    "frames": 2,
@@ -710,7 +710,7 @@
    "note": "additive: bone rotations away from the rest pose",
    "fbx": "Export/A_Posture_Timid.fbx",
    "asset_name": "AN_Posture_Timid",
-   "sha256": "db699799cffbcef09eb1aef734016cc82e295d575239c34043d48266f302ae62"
+   "sha256": "bd1e3c569358f08f16542bf0faa87fdf6879ea1b97c17286ebef90d9357ae121"
   },
   "RunArms_Timid": {
    "frames": 2,
@@ -1018,7 +1018,7 @@
    "family": "hero_mannerism",
    "fbx": "Export/A_Trip_Run.fbx",
    "asset_name": "AN_Trip_Run",
-   "sha256": "1b7b29b7995c10631e006e64babe11f4457ed43c2edce98d95d00151c46cef5f"
+   "sha256": "187430df0d5dd2075cd6c07ed278b439c213b39d63b570efa3827ccc7b99de18"
   },
   "Trip_Walk": {
    "frames": 81,
@@ -1041,7 +1041,7 @@
    "family": "hero_mannerism",
    "fbx": "Export/A_Trip_Walk.fbx",
    "asset_name": "AN_Trip_Walk",
-   "sha256": "03c218171fa6f4ca9e25375bafac0438c4affbe9e177165721fc3d04b45d4e94"
+   "sha256": "c8169aea8080fa0d01030937694cd7d7396c3af9c5d3583e1496f3642a6c82e3"
   },
   "Walk_Confident": {
    "frames": 25,

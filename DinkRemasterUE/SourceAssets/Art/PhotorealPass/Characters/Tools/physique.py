@@ -6,18 +6,19 @@ builds of the same person. The exported mesh is the middle build ("farmhand"); t
 
 A build is a displacement FIELD in rest space, not a sculpt: every vertex of every LOD and of every layer (skin,
 shirt, jerkin, bracers, boots, pack) is moved by the same smooth function of where it is, so layers keep their
-spacing and all LODs get the same build. Offsets are additive (metres along a direction), never a scale, so cloth,
+spacing and all LODs get the same build. The face follows a little (FACE): jaw, chin, cheeks, brow and ears. Offsets are additive (metres along a direction), never a scale, so cloth,
 leather and buckle thickness is unchanged. Skin weights only decide which part of the body a vertex belongs to
-(garment weights were surface-transferred from the body, so layers agree) and switch the head, hair, hands and feet
-off entirely: those do not change with the build.
+(garment weights were surface-transferred from the body, so layers agree) and switch the hands and feet off entirely:
+those do not change with the build, nor do the skull, the eyes and the hair.
 
 numpy only; used by dink_07_physique.py (shape keys) and render_physique.py (review)."""
 import numpy as np
 
 BUILDS = ('Scrawny', 'Brawny')
-# How much of a build's field the shape key carries. The owner's brief (14 Nov 2026): the hero grows "a little
-# stronger, not He-Man". The full Brawny field puts 9 cm on the upper arm and 12 cm on the chest over the clothes.
-KEY_STRENGTH = {'Scrawny': 1.0, 'Brawny': 0.55}
+# How much of a build's field the shape key carries. 14 Nov 2026 the owner wanted the hero "a little stronger, not He-Man"
+# (.55 of the brawny field). 23 Dec 2026: "start out scrawny, awkward, dorky ... then more confident and buff": both ends
+# were redrawn further apart and each key carries its whole field.
+KEY_STRENGTH = {'Scrawny': 1.0, 'Brawny': .92}
 KEY = 'Physique_%s'
 
 def _n(v):
@@ -33,37 +34,51 @@ def _prof(t, pts):
 # Limbs: position 0..1 from the upper joint to the lower one. 'ang' = (front, back, inner, outer) multipliers.
 LIMBS = {
     'Brawny': {
-        'upperarm': {'prof': [(0, .008), (.18, .012), (.45, .015), (.8, .009), (1, .006)], 'ang': (1.25, 1.2, .55, 1.0)},
-        'lowerarm': {'prof': [(0, .006), (.25, .009), (.7, .004), (1, .0015), (1.1, 0)], 'ang': (1.0, 1.0, 1.0, 1.15)},
-        'thigh':    {'prof': [(-.1, .004), (.1, .009), (.35, .015), (.8, .008), (1, .004)], 'ang': (1.3, 1.0, .45, 1.0)},
-        'calf':     {'prof': [(0, .004), (.3, .009), (.65, .003), (.9, 0)], 'ang': (.4, 1.4, .8, 1.0)},
+        'upperarm': {'prof': [(0, .010), (.18, .014), (.45, .0165), (.8, .009), (1, .006)], 'ang': (1.35, 1.1, .25, 1.05)},
+        'lowerarm': {'prof': [(0, .006), (.25, .0105), (.7, .005), (1, .0015), (1.1, 0)], 'ang': (1.0, 1.0, 1.0, 1.15)},
+        'thigh':    {'prof': [(-.1, .003), (.1, .009), (.35, .015), (.8, .008), (1, .004)], 'ang': (1.3, 1.0, .35, 1.0)},
+        'calf':     {'prof': [(0, .004), (.3, .010), (.65, .003), (.9, 0)], 'ang': (.4, 1.4, .8, 1.0)},
     },
     'Scrawny': {
-        'upperarm': {'prof': [(0, -.007), (.18, -.010), (.45, -.011), (.8, -.009), (1, -.007)], 'ang': (1.0, 1.0, .8, 1.0)},
-        'lowerarm': {'prof': [(0, -.007), (.25, -.008), (.7, -.005), (1, -.0015), (1.1, 0)], 'ang': (1.0, 1.0, 1.0, 1.0)},
-        'thigh':    {'prof': [(-.1, -.004), (.1, -.009), (.35, -.013), (.8, -.009), (1, -.006)], 'ang': (1.1, 1.0, .7, 1.0)},
-        'calf':     {'prof': [(0, -.005), (.3, -.007), (.65, -.003), (.9, 0)], 'ang': (.6, 1.2, 1.0, 1.0)},
+        'upperarm': {'prof': [(0, -.006), (.18, -.0125), (.45, -.0155), (.8, -.0125), (1, -.010)], 'ang': (1.0, 1.0, .55, 1.25)},
+        'lowerarm': {'prof': [(0, -.010), (.25, -.0115), (.7, -.007), (1, -.002), (1.1, 0)], 'ang': (1.0, 1.0, 1.0, 1.0)},
+        'thigh':    {'prof': [(-.1, -.006), (.1, -.016), (.35, -.024), (.8, -.017), (1, -.011)], 'ang': (1.1, 1.0, .7, 1.0)},
+        'calf':     {'prof': [(0, -.008), (.3, -.011), (.65, -.005), (.9, 0)], 'ang': (.6, 1.2, 1.0, 1.0)},
     },
 }
 # Trunk: height above the ground (m) -> offset to the side, to the front, to the back.
 TRUNK = {
     'Brawny': {
-        'side':  [(.86, .002), (.93, .004), (1.00, .002), (1.10, .004), (1.22, .013), (1.33, .022), (1.42, .016), (1.48, .007), (1.56, .003)],
-        'front': [(.86, 0), (1.02, 0), (1.12, .004), (1.25, .014), (1.34, .024), (1.42, .014), (1.48, .005), (1.56, 0)],
-        'back':  [(.86, .003), (.93, .006), (1.02, .003), (1.15, .006), (1.30, .013), (1.42, .016), (1.50, .010), (1.56, .004)],
+        'side':  [(.86, .002), (.93, .003), (1.00, .000), (1.10, .003), (1.22, .016), (1.33, .027), (1.42, .020), (1.48, .009), (1.56, .003)],
+        'front': [(.86, 0), (1.02, -.001), (1.12, .003), (1.25, .016), (1.34, .029), (1.42, .018), (1.48, .006), (1.56, 0)],
+        'back':  [(.86, .003), (.93, .006), (1.02, .002), (1.15, .006), (1.30, .015), (1.42, .019), (1.50, .012), (1.56, .004)],
     },
     'Scrawny': {
-        'side':  [(.86, -.003), (.93, -.005), (1.00, -.007), (1.10, -.009), (1.22, -.012), (1.33, -.015), (1.42, -.012), (1.48, -.005), (1.56, -.002)],
-        'front': [(.86, 0), (1.02, -.004), (1.12, -.006), (1.25, -.010), (1.34, -.013), (1.42, -.009), (1.48, -.004), (1.56, 0)],
-        'back':  [(.86, -.003), (.93, -.006), (1.02, -.004), (1.15, -.005), (1.30, -.008), (1.42, -.008), (1.50, -.005), (1.56, -.002)],
+        'side':  [(.86, -.006), (.93, -.010), (1.00, -.012), (1.10, -.015), (1.22, -.017), (1.33, -.017), (1.42, -.013), (1.48, -.007), (1.56, -.002)],
+        'front': [(.86, 0), (1.02, -.004), (1.12, -.009), (1.25, -.017), (1.34, -.022), (1.42, -.015), (1.48, -.006), (1.56, 0)],
+        'back':  [(.86, -.006), (.93, -.011), (1.02, -.006), (1.15, -.007), (1.30, -.010), (1.42, -.010), (1.50, -.006), (1.56, -.002)],
     },
 }
 # Shoulder cap (deltoid): outward bump around the shoulder joint; 'drop' lowers (-) or raises the shoulder point.
-SHOULDER = {'Brawny': {'out': .023, 'radius': .125, 'drop': .003}, 'Scrawny': {'out': -.021, 'radius': .125, 'drop': -.017}}   # narrower, sloping: the lad of the new game
+SHOULDER = {'Brawny': {'out': .025, 'radius': .13, 'drop': .003}, 'Scrawny': {'out': -.013, 'radius': .15, 'drop': -.011}}   # narrower, sloping: the lad of the new game
 # Trapezius: the slope from neck to shoulder, lifted (+) or let fall (-); peak at 'x' from the centre line.
-TRAPS = {'Brawny': {'up': .014, 'x': .075, 'w': .06}, 'Scrawny': {'up': -.010, 'x': .09, 'w': .06}}
-# Neck: radius offset at the base and under the skull.
-NECK = {'Brawny': (.010, .005), 'Scrawny': (-.001, 0.0)}   # the scrawny neck was pencil-thin under a full-size head (14 Nov 2026)
+TRAPS = {'Brawny': {'up': .018, 'x': .075, 'w': .06}, 'Scrawny': {'up': -.013, 'x': .09, 'w': .06}}
+# Neck: radius offset at the base and under the skull. The scrawny neck was pencil-thin under a full-size head on 14 Nov
+# 2026 at about -.008; it stays a little thinner than the farmhand's, no more.
+NECK = {'Brawny': (.014, .008), 'Scrawny': (-.004, -.002)}
+# Face: smooth bumps placed from the eyes and the nose tip (metres: side = away from the centre line, front, up).
+# (side, back from the nose tip, height above the EYE line, radius) -> (side, front, up). The skull, eyes and hair stay.
+FACE = {
+    'Scrawny': [((.056, .085, -.098), .030, (-.0055, 0, .0010)),      # narrow jaw corners
+                ((.000, .030, -.108), .024, (0, -.0045, .0030)),      # a small chin, set back
+                ((.047, .045, -.050), .021, (-.0030, -.0015, 0)),     # hollow cheeks
+                ((.013, .026, .022), .010, (0, 0, .0022))],           # inner brows up: unsure
+    'Brawny':  [((.056, .085, -.098), .030, (.0055, .0010, -.0010)),  # square jaw corners
+                ((.000, .030, -.108), .024, (0, .0040, -.0025)),      # a firm chin
+                ((.050, .045, -.040), .020, (.0010, .0010, 0)),       # cheekbones
+                ((.020, .026, .021), .014, (0, .0018, -.0020))],      # the brow sits lower and heavier
+}
+EAR_OUT = {'Scrawny': .0045, 'Brawny': 0.0}     # the lad's ears stand out
 
 # ---- builds of the other characters (char_07_build.py bakes one into the exported mesh; no shape key).
 # Burly: Milder Flatstomp, the village braggart who became a knight. Heavier than the hero's Brawny everywhere and
@@ -121,7 +136,20 @@ def _limb(co, A, B, spec, inward):
     m = wf * kf + wb * kb + wi * ki + wo * ko + rest
     return rh * (_prof(t, spec['prof']) * m * _ss(r, .004, .016))[:, None]
 
-def field(co, W, heads, build):
+def face_field(co, head_w, eye, nose, build):
+    """Offsets of the face for a build. eye: right eye centre (x > 0), nose: tip of the nose."""
+    out = np.zeros_like(co); ax = np.abs(co[:, 0]); sg = np.sign(co[:, 0])
+    # keep the globes and the lid rims where they are: nothing within 13 mm of the eye centre line, all of it from 19 mm
+    lid = _ss(np.hypot(ax - eye[0], co[:, 2] - eye[2]), .012, .018)
+    for (x, back, up), r, (dx, front, dz) in FACE.get(build, ()):
+        d2 = ((ax - x) / r) ** 2 + ((co[:, 1] - nose[1] - back) / r) ** 2 + ((co[:, 2] - eye[2] - up) / r) ** 2
+        w = np.exp(-d2) * head_w * lid
+        out += np.stack([sg * dx * w, -front * w, dz * w], 1)
+    ear = _ss(ax, .071, .083) * _ss(co[:, 2], eye[2] - .055, eye[2] - .035) * (1 - _ss(co[:, 2], eye[2] + .035, eye[2] + .05)) * _ss(co[:, 1], nose[1] + .075, nose[1] + .10)
+    out[:, 0] += sg * EAR_OUT.get(build, 0) * ear * head_w
+    return out
+
+def field(co, W, heads, build, face=None):
     """co: (N,3) rest positions (m). W: bone name -> (N,) skin weight. heads: bone name -> head position.
     Returns the (N,3) offset of the named build."""
     co = np.asarray(co, float); N = len(co); out = np.zeros((N, 3)); zero = np.zeros(N)
@@ -159,6 +187,7 @@ def field(co, W, heads, build):
     rv = co - (A + np.outer(s, u)); r = np.linalg.norm(rv, axis=1); rh = rv / np.maximum(r, 1e-6)[:, None]
     n0, n1 = NECK[build]
     out += rh * (np.interp(t, [-.3, 0, 1, 1.2], [n0 * .5, n0, n1, 0]) * w('neck_01', 'neck_02') * _ss(r, .005, .02))[:, None]
+    if face: out += face_field(co, np.clip(w('head'), 0, 1), face['eye'], face['nose'], build)
     return out
 
 def weights_of(ob):
