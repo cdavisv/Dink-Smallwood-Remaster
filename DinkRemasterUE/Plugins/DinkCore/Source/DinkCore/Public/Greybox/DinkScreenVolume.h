@@ -130,6 +130,7 @@ public:
 	 * Safe before BeginPlay and for already-created visuals; physical edge walls are untouched. */
 	UFUNCTION(BlueprintCallable, Category = "Dink|Screen")
 	void SetInteriorWallVisualsHidden(bool bHideVisuals);
+	bool AreInteriorWallVisualsHidden() const { return bInteriorWallVisualsHidden; }
 
 	/** Presentation only: show generated indoor walls for the physically occupied
 	 * interior (including its joined layout screens), subject to authored hiding. */

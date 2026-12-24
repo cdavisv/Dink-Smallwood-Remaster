@@ -66,6 +66,9 @@ struct DINKCORE_API FDinkFamilyBinding
 	 *  row, whatever picture the script shows or the save holds (the 1997 scripts open a 177 chest with the pictures of
 	 *  175: the same chest seen from its other side). */
 	FString StandsAs;
+	/** "ground": "pivot": the mesh continues below its pivot on purpose (tree roots, the buried foot of a gravestone), so its
+	 *  pivot height stands on the ground. Without it the lowest vertex does, and the root would lift the whole thing. */
+	bool bGroundAtPivot = false;
 	EDinkFamilyFit Fit = EDinkFamilyFit::None;
 	/** true: the mesh front faces the sprite's view (south, the original camera); false: a stable per-origin yaw. */
 	bool bYawFromSprite = false;
@@ -263,6 +266,9 @@ namespace DinkArtFamily
 	DINKCORE_API void SpanPieces(const FDinkFamilyBinding& Binding, double SpanCm, double ModuleCm, TArray<FSpanPiece>& Out);
 	/** MeshTransform for one span piece: moved along the yawed X axis and scaled along X only. */
 	DINKCORE_API FTransform SpanTransform(const FBox& MeshBounds, const FVector& Ground, double YawDegrees, float Scale, const FSpanPiece& Piece, double PitchDegrees = 0.0);
+
+	/** The bounds a mesh is placed by: cut at the pivot height when it carries a buried root ("ground": "pivot"). */
+	DINKCORE_API FBox SeatBounds(const FBox& MeshBounds, bool bGroundAtPivot);
 
 	/** Places a mesh whose local bounds are MeshBounds so that its horizontal centre and its bottom land on Ground. */
 	DINKCORE_API FTransform MeshTransform(const FBox& MeshBounds, const FVector& Ground, double YawDegrees, float Scale);

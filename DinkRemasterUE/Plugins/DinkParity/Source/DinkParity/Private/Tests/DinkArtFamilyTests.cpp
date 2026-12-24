@@ -64,7 +64,7 @@ bool FDinkArtFamilyPrecedenceTest::RunTest(const FString&)
 	const bool bParsed = DinkArtFamily::ParseFamilies(TEXT(R"({"schema":"dink-art-families/1","families":[
 		{"family":"173 bonuses/barrels/barel-","mesh":"/Game/Dink/Kits/Stonebrook/SM_Barrel_Oak_01","fit":"footprint"},
 		{"family":"barrel_broken","mesh":"/Game/Dink/Test/SM_Broken.SM_Broken","fit":"none","yaw_from_sprite":true,"stands_as":"/Game/Dink/Test/SM_Whole"},
-		{"family":"chair","mesh":"/Game/Dink/Test/SM_Chair","fit":"height","scripted":true,"actor_meshes":{"S001_P10":"/Game/Dink/Test/SM_Tall"},"instance_meshes":{"S001_P11":"/Game/Dink/Test/SM_Low"}}]})"), Bindings, Errors);
+		{"family":"chair","mesh":"/Game/Dink/Test/SM_Chair","fit":"height","ground":"pivot","scripted":true,"actor_meshes":{"S001_P10":"/Game/Dink/Test/SM_Tall"},"instance_meshes":{"S001_P11":"/Game/Dink/Test/SM_Low"}}]})"), Bindings, Errors);
 	TestTrue(TEXT("test families parse without errors"), bParsed && Errors.IsEmpty());
 	if (!TestEqual(TEXT("three bindings"), Bindings.Num(), 3)) return false;
 	TestEqual(TEXT("a placed model uses the exact origin"), Bindings[2].ActorMeshes.FindRef(TEXT("S001_P10")), FString(TEXT("/Game/Dink/Test/SM_Tall.SM_Tall")));
@@ -74,6 +74,7 @@ bool FDinkArtFamilyPrecedenceTest::RunTest(const FString&)
 	// "stands_as": a state mesh is placed by its base mesh's bounds (a chest with its lid up stands where the closed one stands)
 	TestEqual(TEXT("stands_as is read as an object path"), Bindings[1].StandsAs, FString(TEXT("/Game/Dink/Test/SM_Whole.SM_Whole")));
 	TestTrue(TEXT("a row without stands_as stands by its own bounds"), Bindings[0].StandsAs.IsEmpty());
+	TestTrue(TEXT("ground at the pivot is read, and off by default"), Bindings[2].bGroundAtPivot && !Bindings[1].bGroundAtPivot);
 	TestEqual(TEXT("a package path gets its object name"), Bindings[0].Mesh, FString(TEXT("/Game/Dink/Kits/Stonebrook/SM_Barrel_Oak_01.SM_Barrel_Oak_01")));
 	TestEqual(TEXT("an object path is kept"), Bindings[1].Mesh, FString(TEXT("/Game/Dink/Test/SM_Broken.SM_Broken")));
 	TestEqual(TEXT("background model is independent of actor models"), Bindings[2].InstanceMeshes.FindRef(TEXT("S001_P11")), FString(TEXT("/Game/Dink/Test/SM_Low.SM_Low")));
@@ -323,6 +324,11 @@ bool FDinkArtFamilyFitTest::RunTest(const FString&)
 		TestEqual(FString::Printf(TEXT("yaw %.0f: bottom on the ground"), Yaw), Placed.Min.Z, 0.0, 1e-3);
 		TestEqual(FString::Printf(TEXT("yaw %.0f: height scaled"), Yaw), Placed.Max.Z, 200.0, 1e-3);
 	}
+	// "ground": "pivot": the buried root goes below the ground, the pivot height stands on it, the middle does not move.
+	const FTransform Rooted = MeshTransform(SeatBounds(Bounds, true), Ground, 90.0, 2.f), Plain = MeshTransform(Bounds, Ground, 90.0, 2.f);
+	TestEqual(TEXT("a buried root sinks by its own depth"), Bounds.TransformBy(Rooted).Min.Z, -10.0, 1e-3);
+	TestEqual(TEXT("... and only moves down"), Rooted.GetLocation() + FVector(0, 0, 10), Plain.GetLocation(), 1e-3);
+	TestEqual(TEXT("a mesh wholly above its pivot is not moved"), SeatBounds(FBox(FVector(0, 0, 5), FVector(1, 1, 9)), true).Min.Z, 5.0);
 	// Free yaw is a pure function of the origin ID (no random stream).
 	TestEqual(TEXT("stable yaw repeats"), StableYaw(TEXT("S412_P03")), StableYaw(TEXT("S412_P03")));
 	TestTrue(TEXT("stable yaw in range"), StableYaw(TEXT("S412_P03")) >= 0.0 && StableYaw(TEXT("S412_P03")) < 360.0);

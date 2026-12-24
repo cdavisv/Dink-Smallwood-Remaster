@@ -840,6 +840,15 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 	Root->RegisterComponent();
 	for (int32 Index : Lit)
 		if (const FRoomEdge* Edge = RoomEdges.Find(Screens[Index].Number)) DressRoomEdge(Screens[Index], *Edge);
+	// The greybox closes a room's edges with plain grey cubes. They stood in front of the closing walls of the masonry rooms and in the
+	// openings of the caves: the collision stays, the picture goes (the black enclosure or the closing wall is behind it).
+	if (auto* Registry = World->GetSubsystem<UDinkGreyboxSubsystem>())
+		for (const int32 Index : Same)
+			if (ADinkScreenVolume* Volume = Registry->FindScreen(Screens[Index].Number); Volume && !Volume->AreInteriorWallVisualsHidden())
+			{
+				Volume->SetInteriorWallVisualsHidden(true);
+				RoomWallRestore.Add(Volume);
+			}
 	// the outdoor height fog would paint its sky-blue inscatter over the black backdrop: off while inside
 	for (TActorIterator<AExponentialHeightFog> It(World); It; ++It) if (It->GetComponent()) It->GetComponent()->SetVisibility(false);
 	// the volumetric clouds and their shadow map cost 2.5-3 ms of GPU time with no sky in view (15 Nov GPU breakdown)
@@ -1005,7 +1014,8 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 			for (const int32 Index : Same)
 			{
 				const FScreenInfo& S = Screens[Index];
-				if (RoomEdges.Contains(S.Number)) continue;
+				// a room with an edge of its own closes itself, unless that edge lies outside the screen (579): then only the floor is its
+				if (const FRoomEdge* Edge = RoomEdges.Find(S.Number); Edge && !(Edge->Room.R <= 0.f && Edge->Room.G <= 0.f && Edge->Room.B >= 600.f && Edge->Room.A >= 400.f)) continue;
 				const FBox2D& B = ScreenBounds[Index];
 				const FVector2D Extent = B.GetSize();
 				auto Beyond = [&](double DX, double DY)
@@ -1441,7 +1451,7 @@ void UDinkEnvironmentSubsystem::FindBurnables()
 		{
 			UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Actor, Name);
 			C->SetStaticMesh(Mesh);
-			C->SetRelativeTransform(DinkArtFamily::MeshTransform(Mesh->GetBoundingBox(), FVector::ZeroVector, Yaw, 1.f));
+			C->SetRelativeTransform(DinkArtFamily::MeshTransform(DinkArtFamily::SeatBounds(Mesh->GetBoundingBox(), true), FVector::ZeroVector, Yaw, 1.f));
 			Attach(C);
 			return C;
 		};

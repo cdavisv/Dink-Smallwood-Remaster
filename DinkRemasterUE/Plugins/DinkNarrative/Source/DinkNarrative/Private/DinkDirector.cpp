@@ -375,7 +375,7 @@ void UDinkDirector::RegisterCommands()
 		{ TEXT("kill_wait"), S::Recorded, TEXT("AI delay, recorded for the AI layer") },
 		{ TEXT("flying"), S::Implemented, TEXT("crosses low hardness (2): missiles fly over water and fences, walls still stop them (check_if_move_is_legal, D:13428)") },
 		{ TEXT("sound"), S::Recorded, TEXT("looping sprite sound, recorded for the audio layer") },
-		{ TEXT("disabled"), S::Recorded, TEXT("sprite disabled flag, recorded") },
+		{ TEXT("disabled"), S::Implemented, TEXT("not drawn while set (the draw list skips it, D:17216), like nodraw; its hardness stays") },
 		{ TEXT("editor_num"), S::Recorded, TEXT("read-only in practice (placement number); a write is recorded") },
 		{ TEXT("mx"), S::Implemented, TEXT("x pixels per think of the sprite's brain movement (missiles, bounce; changedir sets it from speed and dir)") },
 		{ TEXT("my"), S::Implemented, TEXT("y pixels per think of the sprite's brain movement (missiles, bounce; changedir sets it from speed and dir)") },
@@ -1770,7 +1770,7 @@ namespace
 int32 UDinkDirector::SpriteProperty(FDinkScriptInstance* Instance, FName Prop, int32 Handle, int32 Value)
 {
 	static const FName X(TEXT("x")), Y(TEXT("y")), Dir(TEXT("dir")), EditorNum(TEXT("editor_num")), Hitpoints(TEXT("hitpoints")),
-		Strength(TEXT("strength")), Defense(TEXT("defense")), TouchDamage(TEXT("touch_damage")), NoDraw(TEXT("nodraw")),
+		Strength(TEXT("strength")), Defense(TEXT("defense")), TouchDamage(TEXT("touch_damage")), NoDraw(TEXT("nodraw")), Disabled(TEXT("disabled")),
 		Size(TEXT("size")), Kill(TEXT("kill")), NoTouch(TEXT("notouch")), Seq(TEXT("seq")), Speed(TEXT("speed")), AttackWait(TEXT("attack_wait"));
 	FDinkSprite* Sprite = FindSprite(Handle);
     const bool HardnessProperty=Prop==FName(TEXT("hard"))&&Story&&Story->GetGameplay()&&
@@ -1839,9 +1839,10 @@ int32 UDinkDirector::SpriteProperty(FDinkScriptInstance* Instance, FName Prop, i
 				else { NewStats.TouchDamage = Value; }
 				Stats->SetStats(NewStats);
 			}
-			else if (Prop == NoDraw && Actor && !Sprite->bText)
+			else if ((Prop == NoDraw || Prop == Disabled) && Actor && !Sprite->bText)
 			{
-				Actor->SetActorHiddenInGame(Value != 0);
+				// the toll keeper's invisible block on the bridge (s1-brg2), Dink out of the room in s2-bar
+				Actor->SetActorHiddenInGame(Sprite->GetProp(NoDraw) != 0 || Sprite->GetProp(Disabled) != 0);
 			}
 			else if (Prop == Size && Actor && Value > 0 && Sprite->bSpawned)
 			{
@@ -2514,7 +2515,7 @@ void UDinkDirector::LoadState(const TSharedPtr<FJsonObject>& State)
 				}
 				// Restoring a consumed pickup or dead NPC must not leave its newly authored
 				// collision as an invisible blocker. nodraw intentionally only hides the art.
-				Actor->SetActorHiddenInGame(!bPresent || S.GetProp(TEXT("nodraw")) != 0);
+				Actor->SetActorHiddenInGame(!bPresent || S.GetProp(TEXT("nodraw")) != 0 || S.GetProp(TEXT("disabled")) != 0);
 				Actor->SetActorEnableCollision(bPresent);
                 const TArray<TSharedPtr<FJsonValue>>* Facing = nullptr;
                 if ((Actor->ActorHasTag(TEXT("DinkCreature")) || Actor->ActorHasTag(TEXT("DinkHumanoid"))) &&

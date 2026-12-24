@@ -334,6 +334,7 @@
     },
     {
       "family": "pine_forest_edge_strip",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_PineForestEdge_H_01.SM_Veg_PineForestEdge_H_01",
       "fit": "none",
       "span": "width",
@@ -343,6 +344,7 @@
     },
     {
       "family": "pine_forest_edge_strip_vert",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_PineForestEdge_V_01.SM_Veg_PineForestEdge_V_01",
       "fit": "none",
       "yaw_from_sprite": true,
@@ -358,6 +360,7 @@
     },
     {
       "family": "tree_willow",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Willow_01.SM_Veg_Willow_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -367,6 +370,7 @@
     },
     {
       "family": "tree_willow_large",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Willow_Large_01.SM_Veg_Willow_Large_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -426,6 +430,7 @@
     },
     {
       "family": "tree_stump",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Stump_01.SM_Veg_Stump_01",
       "fit": "none",
       "yaw_from_sprite": false,
@@ -481,6 +486,7 @@
     },
     {
       "family": "tree_pine_large",
+      "ground": "pivot",
       "offset_cm": {
         "S134_P01": [0, 0, 0],
         "S134_P02": [0, 0, 0],
@@ -589,6 +595,7 @@
     },
     {
       "family": "tree_oak_large",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Oak_Large_01.SM_Veg_Oak_Large_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -602,6 +609,7 @@
     },
     {
       "family": "tree_dead_dark",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_DeadTree_Dark_01.SM_Veg_DeadTree_Dark_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -610,6 +618,7 @@
     },
     {
       "family": "tree_dead_dark_tall",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_DeadTree_DarkTall_01.SM_Veg_DeadTree_DarkTall_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -618,6 +627,7 @@
     },
     {
       "family": "tree_dead_frosted",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_DeadTree_Frosted_01.SM_Veg_DeadTree_Frosted_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -1339,8 +1349,90 @@
       "family": "gravestone",
       "mesh": "/Game/Dink/Photoreal/Props/SM_Gravestone_Round_PR.SM_Gravestone_Round_PR",
       "fit": "none",
+      "offset_cm": {
+        "S035_P24": [
+          0,
+          0,
+          -39
+        ],
+        "S129_P21": [
+          0,
+          0,
+          -39
+        ],
+        "S163_P20": [
+          0,
+          0,
+          -39
+        ],
+        "S228_P32": [
+          0,
+          0,
+          -39
+        ],
+        "S229_P02": [
+          0,
+          0,
+          -39
+        ],
+        "S229_P03": [
+          0,
+          0,
+          -39
+        ],
+        "S229_P04": [
+          0,
+          0,
+          -39
+        ],
+        "S229_P05": [
+          0,
+          0,
+          -39
+        ],
+        "S274_P13": [
+          0,
+          0,
+          -53
+        ],
+        "S289_P24": [
+          0,
+          0,
+          -39
+        ],
+        "S290_P24": [
+          0,
+          0,
+          -39
+        ],
+        "S290_P27": [
+          0,
+          0,
+          -39
+        ],
+        "S290_P28": [
+          0,
+          0,
+          -39
+        ],
+        "S585_P15": [
+          0,
+          0,
+          -39
+        ],
+        "S585_P16": [
+          0,
+          0,
+          -39
+        ],
+        "S734_P10": [
+          0,
+          0,
+          -39
+        ]
+      },
       "yaw_from_sprite": true,
-      "note": "Photoreal pass props kit (Props/manifest.json, 12 Nov 2026). Unscripted placements only: scripted ones (pickups, chests, things a script moves or kills) keep their card.",
+      "note": "Photoreal pass props kit (Props/manifest.json, 12 Nov 2026). Unscripted placements only: scripted ones (pickups, chests, things a script moves or kills) keep their card. The stones carry a 37 cm root below the mound: offset_cm sinks it so the mound lies on the soil.",
       "variants": [
         "/Game/Dink/Photoreal/Props/SM_Gravestone_Pointed_PR.SM_Gravestone_Pointed_PR",
         "/Game/Dink/Photoreal/Props/SM_Gravestone_Broken_PR.SM_Gravestone_Broken_PR"

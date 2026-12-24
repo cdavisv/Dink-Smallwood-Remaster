@@ -1861,7 +1861,7 @@ elif '--castle-dressing' in sys.argv:
             runs = []
             for m in walls:                                # consecutive modules of one run: same yaw and scale, one module apart
                 prev = runs[-1][-1] if runs else None
-                if prev is not None and abs(prev['yaw'] - m['yaw']) < 0.02 and abs(prev['scale'][0] - m['scale'][0]) < 0.002 and \
+                if prev is not None and abs(prev['yaw'] - m['yaw']) < 1.5 and abs(prev['scale'][0] - m['scale'][0]) < 0.02 and \
                         abs(math.hypot((m['px'][0] - prev['px'][0]) * sx, (m['px'][1] - prev['px'][1]) * sy) - CASTLE_PITCH * m['scale'][0]) < 0.12 * CASTLE_PITCH:
                     runs[-1].append(m)
                 else:
@@ -1884,6 +1884,37 @@ elif '--castle-dressing' in sys.argv:
                     house['modules'].append({'mesh': mesh, 'px': [round(m['px'][0] + t * tx, 2), round(m['px'][1] + t * ty, 2)], 'offset_cm': list(m['offset_cm']),
                                              'yaw': m['yaw'], 'scale': [1.0, 1.0, m['scale'][2]]})
                     added[mesh.split('_')[-1]] += 1
+    # A corner without a tower or a stub: the two runs meet on their middle lines, and on the outside a wedge as wide as the walls are thick stood
+    # open, a black slit into the hollow modules (the ice castle, seen from 112). A pier across the corner closes it, as wide as the wedge.
+    ends, covers = [], []
+    for key, row in out['screens'].items():
+        for house in row['houses']:
+            if house['kind'] != 'castle' or house.get('twin_of') or 'stands for its pictures' in house.get('note', ''):
+                continue
+            for m in house['modules']:
+                at = _world(int(key), m['px'])
+                if m['mesh'] == CASTLE['wall'] and m['scale'][0] > 0.35:
+                    a_ = math.radians(m['yaw']); half = CASTLE_PITCH * m['scale'][0] / 2.0
+                    for sign in (-1.0, 1.0):
+                        u = (sign * math.cos(a_), sign * math.sin(a_))                # out of the module's end
+                        ends.append(((at[0] + half * u[0], at[1] + half * u[1]), u, house, int(key), m))
+                elif m['mesh'] == CASTLE['wall']:
+                    covers.append((at, 2.5))
+                elif m['mesh'] in (CASTLE['tower'], CASTLE['gate']):
+                    covers.append((at, 3.2 * m['scale'][0]))
+    for i, (p, u, house, n, m) in enumerate(ends):
+        for q, v, _, _, other in ends[i + 1:]:
+            if m is other or math.dist(p, q) > 0.4 or any(math.dist(p, c) < reach for c, reach in covers):
+                continue
+            t_ = (u[0] - v[0], u[1] - v[1])                                          # the direction of the wall through the corner
+            turn = math.degrees(math.acos(max(-1.0, min(1.0, -(u[0] * v[0] + u[1] * v[1])))))
+            if turn < 8.0:
+                continue
+            wide = 2.0 * 1.3 * math.sin(math.radians(turn / 2.0)) + 0.35
+            house['modules'].append({'mesh': CASTLE_PIER, 'px': _px(n, ((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0)), 'offset_cm': list(m['offset_cm']),
+                                     'yaw': round(math.degrees(math.atan2(t_[1], t_[0])) % 360.0, 2), 'scale': [round(max(1.0, wide / 1.2), 3), 1.0, max(m['scale'][2], other['scale'][2])]})
+            added['corner'] += 1
+            covers.append((p, 0.5))
     print('castle dressing: ' + ', '.join('%s %d' % kv for kv in sorted(added.items())))
 elif refresh:
     if selection is not None or len(refresh)!=1:
