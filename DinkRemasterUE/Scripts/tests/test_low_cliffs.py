@@ -68,7 +68,7 @@ class FittedCliffChecks:
 
 class LowCliffs(FittedCliffChecks,unittest.TestCase):
     kind,kit,expected = 'low-cliffs','LowCliffs',83
-    lod0_limit = 16000   # rounded stones on the closest level (23 Dec 2026); the two farther levels keep the 3,000 budget
+    lod0_limit = 10000   # kit_piece hard cap, including rounded shoulders
 
     def profiles(self):
         grids = cliffs.installed_grids(ENV)

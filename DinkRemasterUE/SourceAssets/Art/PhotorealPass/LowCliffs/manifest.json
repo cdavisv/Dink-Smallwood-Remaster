@@ -29,7 +29,7 @@
    "max_shallow_sample_m": 0.06848,
    "fit_sha256": "4c8d9dd5c5abf449e8a1c87585f13533d358c44ddc400e54e60b3b354ba21a9e",
    "class": "kit_piece",
-   "lod0_triangles": 12692,
+   "lod0_triangles": 9956,
    "lod1_triangles": 2036,
    "lod2_triangles": 846
   },
@@ -60,7 +60,7 @@
    "max_shallow_sample_m": 0.06309,
    "fit_sha256": "6b6056ee57eba293a170feae13c2c03926b52007840510409609b8e1b13cf344",
    "class": "kit_piece",
-   "lod0_triangles": 12780,
+   "lod0_triangles": 9960,
    "lod1_triangles": 2348,
    "lod2_triangles": 886
   },
@@ -91,7 +91,7 @@
    "max_shallow_sample_m": 0.05075,
    "fit_sha256": "3c240836cbbf4d967cf5934bb5ca2af8d65209ddca05a0c5ddad44a9ea4c7bc0",
    "class": "kit_piece",
-   "lod0_triangles": 13620,
+   "lod0_triangles": 9972,
    "lod1_triangles": 2336,
    "lod2_triangles": 910
   },
@@ -108,7 +108,7 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    60.6839,
+    60.7091,
     26.2476,
     2.3603
    ],
@@ -122,7 +122,7 @@
    "max_shallow_sample_m": 0.04972,
    "fit_sha256": "d2517ca48d8c5625d8abfc47900a4acd337e0bb2f01d37cc8d8c63bdc74aa96a",
    "class": "kit_piece",
-   "lod0_triangles": 13644,
+   "lod0_triangles": 9996,
    "lod1_triangles": 2328,
    "lod2_triangles": 924
   },
@@ -153,7 +153,7 @@
    "max_shallow_sample_m": 0.05067,
    "fit_sha256": "848873990075ce1685c8a9e8927cc62b7a2e5dcbf9b94252538a09b48e7975a2",
    "class": "kit_piece",
-   "lod0_triangles": 13152,
+   "lod0_triangles": 9984,
    "lod1_triangles": 2176,
    "lod2_triangles": 886
   },
@@ -184,7 +184,7 @@
    "max_shallow_sample_m": 0.05728,
    "fit_sha256": "ed98f045030011cb94b2ca6c1a71df2f7e9948fbaa9e36de4aa11bbfea20c905",
    "class": "kit_piece",
-   "lod0_triangles": 13356,
+   "lod0_triangles": 9996,
    "lod1_triangles": 2232,
    "lod2_triangles": 908
   },
@@ -308,7 +308,7 @@
    "max_shallow_sample_m": 0.05121,
    "fit_sha256": "dbeba14d4df8ea6ac0b0be594e47cf4cda29ae5c8353be12c9589b2f92bbaa8c",
    "class": "kit_piece",
-   "lod0_triangles": 12368,
+   "lod0_triangles": 9968,
    "lod1_triangles": 1892,
    "lod2_triangles": 808
   },
@@ -325,7 +325,7 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    60.0522,
+    60.0685,
     15.0364,
     1.7534
    ],
@@ -339,7 +339,7 @@
    "max_shallow_sample_m": 0.05328,
    "fit_sha256": "32a95c33e415753226eef681d0de93f78953b16147ab02a4043adf549f3642a9",
    "class": "kit_piece",
-   "lod0_triangles": 14580,
+   "lod0_triangles": 9996,
    "lod1_triangles": 2304,
    "lod2_triangles": 964
   },
@@ -370,7 +370,7 @@
    "max_shallow_sample_m": 0.05908,
    "fit_sha256": "365c6c79aed938b0a39505b127c7a024d9aadc48500d54999951c913c521fb95",
    "class": "kit_piece",
-   "lod0_triangles": 12624,
+   "lod0_triangles": 9984,
    "lod1_triangles": 2140,
    "lod2_triangles": 862
   },
@@ -387,8 +387,8 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    60.6098,
-    22.1314,
+    60.613,
+    22.1364,
     1.7533
    ],
    "materials": [
@@ -401,7 +401,7 @@
    "max_shallow_sample_m": 0.05112,
    "fit_sha256": "abc92bb4241a83c6b574ea7044aba863478e71b610308b2fbbcb156e3bd3ddfa",
    "class": "kit_piece",
-   "lod0_triangles": 13692,
+   "lod0_triangles": 9996,
    "lod1_triangles": 2228,
    "lod2_triangles": 916
   },
@@ -432,7 +432,7 @@
    "max_shallow_sample_m": 0.065,
    "fit_sha256": "c0c5cd7ddc3df0c4471c896c340889ab8cf38826dae60ec2e29c057003a85628",
    "class": "kit_piece",
-   "lod0_triangles": 10220,
+   "lod0_triangles": 9980,
    "lod1_triangles": 1556,
    "lod2_triangles": 654
   },
@@ -449,7 +449,7 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    59.0559,
+    59.0599,
     16.8832,
     1.2738
    ],
@@ -463,7 +463,7 @@
    "max_shallow_sample_m": 0.05418,
    "fit_sha256": "1b9aa27da0175871497db752f8f175ad3a805bb42e37b9bf6bf41b86cb188726",
    "class": "kit_piece",
-   "lod0_triangles": 12892,
+   "lod0_triangles": 9996,
    "lod1_triangles": 2048,
    "lod2_triangles": 848
   },
@@ -481,7 +481,7 @@
    ],
    "dimensions_m": [
     58.47,
-    37.2956,
+    37.2975,
     3.0518
    ],
    "materials": [
@@ -494,7 +494,7 @@
    "max_shallow_sample_m": 0.0682,
    "fit_sha256": "a95320c3dc5a9187ce3de4ee23d9326483eb0be4ba44d217cf30a19b7bb6e68f",
    "class": "kit_piece",
-   "lod0_triangles": 13272,
+   "lod0_triangles": 9992,
    "lod1_triangles": 2248,
    "lod2_triangles": 894
   },
@@ -512,7 +512,7 @@
    ],
    "dimensions_m": [
     57.6192,
-    38.2125,
+    38.2152,
     1.7987
    ],
    "materials": [
@@ -522,10 +522,10 @@
    "collision_hulls": 0,
    "open_edges": 0,
    "refitted": 0,
-   "max_shallow_sample_m": 0.05121,
+   "max_shallow_sample_m": 0.05125,
    "fit_sha256": "2e4098bdb41d286cf0f98631580e402dcee9c1be417315fcf865f37c6f88eb3b",
    "class": "kit_piece",
-   "lod0_triangles": 14160,
+   "lod0_triangles": 9972,
    "lod1_triangles": 2304,
    "lod2_triangles": 944
   },
@@ -556,7 +556,7 @@
    "max_shallow_sample_m": 0.06653,
    "fit_sha256": "80c31ef0dd2f94c97ecc0038ae5ff91e932937dc4a453d0a8041162b6bdec31e",
    "class": "kit_piece",
-   "lod0_triangles": 13264,
+   "lod0_triangles": 9984,
    "lod1_triangles": 2244,
    "lod2_triangles": 898
   },
@@ -666,7 +666,7 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    57.7532,
+    57.7701,
     16.6536,
     2.1967
    ],
@@ -680,7 +680,7 @@
    "max_shallow_sample_m": 0.05068,
    "fit_sha256": "9f91c4ba3770a0d397452e4a69e96110ff9be0be6e1ab5a22bdcc8b8ce89cc69",
    "class": "kit_piece",
-   "lod0_triangles": 13008,
+   "lod0_triangles": 9968,
    "lod1_triangles": 2012,
    "lod2_triangles": 834
   },
@@ -804,7 +804,7 @@
    "max_shallow_sample_m": 0.05727,
    "fit_sha256": "5e9d05590f514cc9ba63c68db40e831929b3879a59e1ec1d60ddb9c3688eed84",
    "class": "kit_piece",
-   "lod0_triangles": 11796,
+   "lod0_triangles": 9972,
    "lod1_triangles": 1852,
    "lod2_triangles": 758
   },
@@ -835,7 +835,7 @@
    "max_shallow_sample_m": 0.06955,
    "fit_sha256": "30acb1cda7769396e8489458e7eed8b3ad455617d4fa43c37b8fa81a5bd1d450",
    "class": "kit_piece",
-   "lod0_triangles": 11356,
+   "lod0_triangles": 9996,
    "lod1_triangles": 1692,
    "lod2_triangles": 708
   },
@@ -928,7 +928,7 @@
    "max_shallow_sample_m": 0.06205,
    "fit_sha256": "aa009b30cf561995fe957b607808e5b81fb6dd112e3793fd7da1f8cbdfd221f6",
    "class": "kit_piece",
-   "lod0_triangles": 12960,
+   "lod0_triangles": 9968,
    "lod1_triangles": 2188,
    "lod2_triangles": 874
   },
@@ -959,7 +959,7 @@
    "max_shallow_sample_m": 0.05955,
    "fit_sha256": "9997424a91281eb0a0aaf5f500dda91510651f8a04b843b849fe2c4014041158",
    "class": "kit_piece",
-   "lod0_triangles": 13592,
+   "lod0_triangles": 9976,
    "lod1_triangles": 2044,
    "lod2_triangles": 864
   },
@@ -1052,7 +1052,7 @@
    "max_shallow_sample_m": 0.06377,
    "fit_sha256": "582b4e8608712e88f35a001ffc123e8e3f63ec8726956895368af8efb3f4e42c",
    "class": "kit_piece",
-   "lod0_triangles": 12400,
+   "lod0_triangles": 9996,
    "lod1_triangles": 2220,
    "lod2_triangles": 834
   },
@@ -1069,7 +1069,7 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    52.7452,
+    52.7589,
     31.8058,
     3.2318
    ],
@@ -1083,7 +1083,7 @@
    "max_shallow_sample_m": 0.06937,
    "fit_sha256": "39dcbffadaf6a8276edc533f4f17734a66f2d777ea037dcfef59bfb75b5b6ea9",
    "class": "kit_piece",
-   "lod0_triangles": 13964,
+   "lod0_triangles": 9988,
    "lod1_triangles": 2196,
    "lod2_triangles": 904
   },
@@ -1145,7 +1145,7 @@
    "max_shallow_sample_m": 0.06173,
    "fit_sha256": "7de739f76b3222b44a810e56d03ff4633a92a7aff0233d847c4262704a257793",
    "class": "kit_piece",
-   "lod0_triangles": 12000,
+   "lod0_triangles": 9984,
    "lod1_triangles": 1960,
    "lod2_triangles": 770
   },
@@ -1442,7 +1442,7 @@
    ],
    "dimensions_m": [
     54.2077,
-    32.4007,
+    32.4067,
     2.0081
    ],
    "materials": [
@@ -1455,7 +1455,7 @@
    "max_shallow_sample_m": 0.04723,
    "fit_sha256": "64f3423f61611024c7909db0b82bfb587d814489c20db718acfc6f548a53313b",
    "class": "kit_piece",
-   "lod0_triangles": 12856,
+   "lod0_triangles": 9992,
    "lod1_triangles": 2088,
    "lod2_triangles": 836
   },
@@ -1486,7 +1486,7 @@
    "max_shallow_sample_m": 0.05753,
    "fit_sha256": "fa9b116a801f41ac89264238e7e89fc2edae6ed2db2dcf41f4db494f67f03bc9",
    "class": "kit_piece",
-   "lod0_triangles": 11320,
+   "lod0_triangles": 9976,
    "lod1_triangles": 1896,
    "lod2_triangles": 736
   },
@@ -1503,8 +1503,8 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    56.067,
-    40.5158,
+    56.0791,
+    40.5214,
     4.9551
    ],
    "materials": [
@@ -1517,7 +1517,7 @@
    "max_shallow_sample_m": 0.06724,
    "fit_sha256": "3fe2b4614bbb450e8f81480744594ca49f98f2acdef9419284e87e488b36bb18",
    "class": "kit_piece",
-   "lod0_triangles": 13516,
+   "lod0_triangles": 9964,
    "lod1_triangles": 2172,
    "lod2_triangles": 892
   },
@@ -1535,7 +1535,7 @@
    ],
    "dimensions_m": [
     42.0736,
-    42.2311,
+    42.2346,
     5.0006
    ],
    "materials": [
@@ -1548,7 +1548,7 @@
    "max_shallow_sample_m": 0.06093,
    "fit_sha256": "c48a4007a80c3c8d18e7138160d5514bde53b41c976f6399f7fa62538e3b7fe9",
    "class": "kit_piece",
-   "lod0_triangles": 10452,
+   "lod0_triangles": 9972,
    "lod1_triangles": 1740,
    "lod2_triangles": 708
   },
@@ -1610,7 +1610,7 @@
    "max_shallow_sample_m": 0.06373,
    "fit_sha256": "23835c146247f83923dbc639d3826638003acc494935bf9353515eaa4676b89e",
    "class": "kit_piece",
-   "lod0_triangles": 12436,
+   "lod0_triangles": 9988,
    "lod1_triangles": 1976,
    "lod2_triangles": 790
   },
@@ -1627,7 +1627,7 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    42.853,
+    42.8573,
     41.6175,
     5.7157
    ],
@@ -1641,7 +1641,7 @@
    "max_shallow_sample_m": 0.05627,
    "fit_sha256": "bf438f90cf17e77382a2c18ea2361e0a1a67224bfb46dbea4fbf7f2f840ffd1c",
    "class": "kit_piece",
-   "lod0_triangles": 11412,
+   "lod0_triangles": 9988,
    "lod1_triangles": 1984,
    "lod2_triangles": 744
   },
@@ -1672,7 +1672,7 @@
    "max_shallow_sample_m": 0.05061,
    "fit_sha256": "8f020888eeae58c7b7888553bda8fdb1556a049cd5127e467fe7a419b1f6a6fd",
    "class": "kit_piece",
-   "lod0_triangles": 11188,
+   "lod0_triangles": 9988,
    "lod1_triangles": 1740,
    "lod2_triangles": 732
   },
@@ -1889,7 +1889,7 @@
    "max_shallow_sample_m": 0.05014,
    "fit_sha256": "7ebe30d57fcaca84af9df08d5854a98ade678704995532e06defd94a125126d7",
    "class": "kit_piece",
-   "lod0_triangles": 12428,
+   "lod0_triangles": 9956,
    "lod1_triangles": 2200,
    "lod2_triangles": 836
   },
@@ -1920,7 +1920,7 @@
    "max_shallow_sample_m": 0.05145,
    "fit_sha256": "00c77928c75ce74ff4523a63f70e0c96228031ba576b6729fd8b25d00e0f5089",
    "class": "kit_piece",
-   "lod0_triangles": 11372,
+   "lod0_triangles": 9996,
    "lod1_triangles": 2032,
    "lod2_triangles": 774
   },
@@ -1937,8 +1937,8 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    42.689,
-    44.1218,
+    42.6998,
+    44.1344,
     1.7269
    ],
    "materials": [
@@ -1951,7 +1951,7 @@
    "max_shallow_sample_m": 0.05368,
    "fit_sha256": "9c31e40617731afd34ae5aa6e45d51ce17bee094fce798f0bdb8c2e026e32896",
    "class": "kit_piece",
-   "lod0_triangles": 14460,
+   "lod0_triangles": 9984,
    "lod1_triangles": 2312,
    "lod2_triangles": 954
   },
@@ -1982,7 +1982,7 @@
    "max_shallow_sample_m": 0.05137,
    "fit_sha256": "9d06628975e41e245b309e45a30abcc76830e2578542cc40324cb143e391e102",
    "class": "kit_piece",
-   "lod0_triangles": 12468,
+   "lod0_triangles": 9972,
    "lod1_triangles": 1920,
    "lod2_triangles": 820
   },
@@ -2106,7 +2106,7 @@
    "max_shallow_sample_m": 0.05746,
    "fit_sha256": "77ed359e7410c9455c0cab519d85f4ae46e50d0d9fe7f5a3649c9fa9e23a2b88",
    "class": "kit_piece",
-   "lod0_triangles": 11292,
+   "lod0_triangles": 9996,
    "lod1_triangles": 1712,
    "lod2_triangles": 732
   },
@@ -2261,7 +2261,7 @@
    "max_shallow_sample_m": 0.05768,
    "fit_sha256": "ee8b013f5d0eec20fc99fcf6d39a622e75c8fdaa08614cd9d830744f860998f4",
    "class": "kit_piece",
-   "lod0_triangles": 14688,
+   "lod0_triangles": 9972,
    "lod1_triangles": 2284,
    "lod2_triangles": 958
   },
@@ -2310,7 +2310,7 @@
    ],
    "dimensions_m": [
     41.9671,
-    38.3248,
+    38.3344,
     4.1296
    ],
    "materials": [
@@ -2323,7 +2323,7 @@
    "max_shallow_sample_m": 0.05842,
    "fit_sha256": "0edeab6a95ccc55177578d0b833a96d9c27a64d5fb712bc605ad9d83047c0a8a",
    "class": "kit_piece",
-   "lod0_triangles": 13180,
+   "lod0_triangles": 9980,
    "lod1_triangles": 2028,
    "lod2_triangles": 848
   },
@@ -2340,7 +2340,7 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    42.7129,
+    42.7221,
     21.7062,
     3.5197
    ],
@@ -2354,7 +2354,7 @@
    "max_shallow_sample_m": 0.04861,
    "fit_sha256": "4fe781261939121c81bb95ca391d4dc84dbed93c4923ac0dcf5e12d66c7448b8",
    "class": "kit_piece",
-   "lod0_triangles": 10988,
+   "lod0_triangles": 9980,
    "lod1_triangles": 1772,
    "lod2_triangles": 704
   },
@@ -2385,7 +2385,7 @@
    "max_shallow_sample_m": 0.05982,
    "fit_sha256": "330c6cc08590cbfed20e4e5f72de044b36d88666bef3ea62262eecd67d3a9375",
    "class": "kit_piece",
-   "lod0_triangles": 10684,
+   "lod0_triangles": 9964,
    "lod1_triangles": 1936,
    "lod2_triangles": 704
   },
@@ -2416,7 +2416,7 @@
    "max_shallow_sample_m": 0.05839,
    "fit_sha256": "d085290d2198db1b8af716619c25c6e0696c7085e2568c45a8a57f5556159fa8",
    "class": "kit_piece",
-   "lod0_triangles": 13996,
+   "lod0_triangles": 9980,
    "lod1_triangles": 2228,
    "lod2_triangles": 926
   },
@@ -2447,7 +2447,7 @@
    "max_shallow_sample_m": 0.04898,
    "fit_sha256": "0a09c39f1c62aab4ada3c5c0f78220ad08e03ec5466383fa97c3099dc9795a3c",
    "class": "kit_piece",
-   "lod0_triangles": 12648,
+   "lod0_triangles": 9976,
    "lod1_triangles": 1960,
    "lod2_triangles": 814
   },
@@ -2465,7 +2465,7 @@
    ],
    "dimensions_m": [
     52.1768,
-    38.2663,
+    38.2667,
     6.1521
    ],
    "materials": [
@@ -2478,7 +2478,7 @@
    "max_shallow_sample_m": 0.06518,
    "fit_sha256": "9cdcec0498a176ef0c001be6694a3f6618c04605efeaf5e7b6e68bc4e0065f13",
    "class": "kit_piece",
-   "lod0_triangles": 13312,
+   "lod0_triangles": 10000,
    "lod1_triangles": 2116,
    "lod2_triangles": 860
   },
@@ -2509,7 +2509,7 @@
    "max_shallow_sample_m": 0.06928,
    "fit_sha256": "3eab3297022b5d4435de67432bea1074eccc8f6d62d46c7c62c571173bbea5ed",
    "class": "kit_piece",
-   "lod0_triangles": 14128,
+   "lod0_triangles": 9956,
    "lod1_triangles": 2288,
    "lod2_triangles": 934
   },
