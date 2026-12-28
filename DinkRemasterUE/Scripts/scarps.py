@@ -30,6 +30,15 @@ def chasm_ground(profile,n):
     return ~cells.repeat(5,axis=0).repeat(5,axis=1)
 
 
+def contour_angle(gx, gy):
+    """Return the contour tangent in radians at the height field's precision."""
+    # NumPy's float32 atan2 can differ by one bit between CPU vector paths.
+    # Round a double-precision result before adding the quarter turn. Otherwise
+    # the five-decimal stone angles and survey hashes can depend on the CPU.
+    azimuth = np.arctan2(gy, gx, dtype=np.float64).astype(np.float32)
+    return azimuth + np.float32(np.pi / 2)
+
+
 def profiles(root=ROOT):
     grids = installed_grids(root/'Content/Dink/Data/Environment')
     y,x = np.indices((400,600))
@@ -58,7 +67,7 @@ def profiles(root=ROOT):
             gy,gx = np.gradient(bed)
             # Grain follows contour lines where the slope is legible.
             slope = np.hypot(gx,gy)
-            grain = np.where(slope>.009,np.arctan2(gy,gx)+.5*np.pi,.18*np.sin(.021*x-.009*y+n))
+            grain = np.where(slope>.009,contour_angle(gx,gy),.18*np.sin(.021*x-.009*y+n))
             grain += .13*np.cos(.039*x+.021*y+n)
             seam = .54+.76*np.clip(38*slope,0.,1.)
             if key!='rise':

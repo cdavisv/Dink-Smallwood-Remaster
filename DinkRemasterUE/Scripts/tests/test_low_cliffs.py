@@ -113,6 +113,14 @@ class Scarps(FittedCliffChecks,unittest.TestCase):
             self.assertGreater(band[cut:].max(),.5,n)
             self.assertAlmostEqual(band[cut-2:cut+3].max(),0.,places=12,msg=str(n))
 
+    def test_contour_angles_match_scalar_rounding(self):
+        # Include the shallow eastward gradient at (478, 10) on screen 180.
+        gx, gy = np.mgrid[-6:7, -6:7].astype(np.float32)
+        gx[0, 0], gy[0, 0] = .001981616, .091319084
+        expected = np.array([math.atan2(y, x) for x, y in zip(gx.flat, gy.flat)],
+                            dtype=np.float32).reshape(gx.shape) + np.float32(math.pi / 2)
+        np.testing.assert_array_equal(scarps.contour_angle(gx, gy), expected, strict=True)
+
     def test_chasm_vertices_on_both_sides_of_a_screen_boundary(self):
         profile = np.zeros((641,961),dtype=np.uint8)
         profile[35,120] = 1
