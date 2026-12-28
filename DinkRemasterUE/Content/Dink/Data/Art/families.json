@@ -1437,11 +1437,25 @@
         ]
       },
       "yaw_from_sprite": true,
-      "note": "Photoreal pass props kit (Props/manifest.json, 12 Nov 2026). Unscripted placements only: scripted ones (pickups, chests, things a script moves or kills) keep their card. The stones carry a 37 cm root below the mound: offset_cm sinks it so the mound lies on the soil.",
-      "variants": [
-        "/Game/Dink/Photoreal/Props/SM_Gravestone_Pointed_PR.SM_Gravestone_Pointed_PR",
-        "/Game/Dink/Photoreal/Props/SM_Gravestone_Broken_PR.SM_Gravestone_Broken_PR"
-      ]
+      "note": "Photoreal pass props kit (Props/manifest.json, 12 Nov 2026). Unscripted placements only: scripted ones (pickups, chests, things a script moves or kills) keep their card. The stones carry a 37 cm root below the mound: offset_cm sinks it so the mound lies on the soil. instance_meshes (23 Dec 2026): each grave shows the stone of its 1997 picture (frame 1 round, 2 broken, 3 pointed); graves on floors, paths and sand have bare earth (Scripts/import_bare_graves.py), only 274 lies in turf.",
+      "instance_meshes": {
+        "S035_P24": "/Game/Dink/Photoreal/Props/SM_Gravestone_Pointed_Bare_PR.SM_Gravestone_Pointed_Bare_PR",
+        "S129_P21": "/Game/Dink/Photoreal/Props/SM_Gravestone_Round_Bare_PR.SM_Gravestone_Round_Bare_PR",
+        "S163_P20": "/Game/Dink/Photoreal/Props/SM_Gravestone_Broken_Bare_PR.SM_Gravestone_Broken_Bare_PR",
+        "S228_P32": "/Game/Dink/Photoreal/Props/SM_Gravestone_Pointed_Bare_PR.SM_Gravestone_Pointed_Bare_PR",
+        "S229_P02": "/Game/Dink/Photoreal/Props/SM_Gravestone_Round_Bare_PR.SM_Gravestone_Round_Bare_PR",
+        "S229_P03": "/Game/Dink/Photoreal/Props/SM_Gravestone_Round_Bare_PR.SM_Gravestone_Round_Bare_PR",
+        "S229_P04": "/Game/Dink/Photoreal/Props/SM_Gravestone_Broken_Bare_PR.SM_Gravestone_Broken_Bare_PR",
+        "S229_P05": "/Game/Dink/Photoreal/Props/SM_Gravestone_Pointed_Bare_PR.SM_Gravestone_Pointed_Bare_PR",
+        "S274_P13": "/Game/Dink/Photoreal/Props/SM_Gravestone_Broken_PR.SM_Gravestone_Broken_PR",
+        "S289_P24": "/Game/Dink/Photoreal/Props/SM_Gravestone_Pointed_Bare_PR.SM_Gravestone_Pointed_Bare_PR",
+        "S290_P24": "/Game/Dink/Photoreal/Props/SM_Gravestone_Pointed_Bare_PR.SM_Gravestone_Pointed_Bare_PR",
+        "S290_P27": "/Game/Dink/Photoreal/Props/SM_Gravestone_Round_Bare_PR.SM_Gravestone_Round_Bare_PR",
+        "S290_P28": "/Game/Dink/Photoreal/Props/SM_Gravestone_Broken_Bare_PR.SM_Gravestone_Broken_Bare_PR",
+        "S585_P15": "/Game/Dink/Photoreal/Props/SM_Gravestone_Round_Bare_PR.SM_Gravestone_Round_Bare_PR",
+        "S585_P16": "/Game/Dink/Photoreal/Props/SM_Gravestone_Round_Bare_PR.SM_Gravestone_Round_Bare_PR",
+        "S734_P10": "/Game/Dink/Photoreal/Props/SM_Gravestone_Pointed_Bare_PR.SM_Gravestone_Pointed_Bare_PR"
+      }
     },
     {
       "family": "skull",

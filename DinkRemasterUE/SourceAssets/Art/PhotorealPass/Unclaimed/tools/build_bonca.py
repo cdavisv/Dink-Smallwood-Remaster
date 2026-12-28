@@ -60,10 +60,10 @@ def hide_mat():
 
 
 # linear colours: body, stripe, leg, mouth lining.  531 brown with orange tiger stripes and red-brown legs; 601 grey with
-# near-white stripes; 611 violet with lilac stripes (the 1997 pictures, doc/remaster/fable_packets/ref/VS-04).
+# near-white stripes; 611 plum with dusty lilac stripes (pure violet read as plastic under the lamps) (the 1997 pictures, doc/remaster/fable_packets/ref/VS-04).
 HIDES = {'Gray': ((0.095, 0.100, 0.105), (0.52, 0.54, 0.54), (0.050, 0.052, 0.058), (0.09, 0.02, 0.02)),
          'Brown': ((0.040, 0.021, 0.011), (0.46, 0.150, 0.022), (0.085, 0.020, 0.011), (0.10, 0.018, 0.014)),
-         'Purple': ((0.070, 0.022, 0.150), (0.40, 0.24, 0.62), (0.035, 0.014, 0.075), (0.10, 0.02, 0.05))}
+         'Purple': ((0.060, 0.028, 0.092), (0.35, 0.25, 0.47), (0.030, 0.014, 0.046), (0.10, 0.02, 0.05))}
 PAINT = {}
 
 

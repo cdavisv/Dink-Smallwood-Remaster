@@ -2224,10 +2224,6 @@
     },
     {
       "class": "npc_knight_blue",
-      "border_copies": [
-        "S070_P13",
-        "S070_P14"
-      ],
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/Knight/SK_Knight_Photoreal.SK_Knight_Photoreal",
       "locomotion": {
         "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Guard_Stand.AN_Guard_Stand",
@@ -2261,7 +2257,11 @@
           "locomotion": true
         }
       },
-      "note": "people/knight/blue: the guards of the castle. Walk pictures 281-289: every placement of the class and every sprite a script makes or dresses with them (sp_base_walk 280). The figure on the mannequin skeleton with its walk and jog; it stands as its picture faces. No hit or death clip: 1997 has none, a kill leaves the death picture."
+      "note": "people/knight/blue: the guards of the castle. Walk pictures 281-289: every placement of the class and every sprite a script makes or dresses with them (sp_base_walk 280). The figure on the mannequin skeleton with its walk and jog; it stands as its picture faces. No hit or death clip: 1997 has none, a kill leaves the death picture.",
+      "border_copies": [
+        "S070_P13",
+        "S070_P14"
+      ]
     },
     {
       "class": "npc_knight_silver",
@@ -2669,6 +2669,43 @@
         }
       },
       "note": "people/gnome: the wizard Martridge. Walk pictures 561-569: every placement of the class and every sprite a script makes or dresses with them (sp_base_walk 560). The figure on the mannequin skeleton with its walk and jog; it stands as its picture faces. No hit or death clip: 1997 has none, a kill leaves the death picture."
+    },
+    {
+      "class": "npc_gnome_blue",
+      "mesh": "/Game/Dink/Photoreal/Characters/NPC/GnomeBlue/SK_GnomeBlue_Photoreal.SK_GnomeBlue_Photoreal",
+      "locomotion": {
+        "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+        "gaits": [
+          {
+            "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
+            "speed_cm_s": 146.3,
+            "cycles": 2
+          },
+          {
+            "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd.MF_Unarmed_Jog_Fwd",
+            "speed_cm_s": 321.6,
+            "cycles": 3
+          }
+        ]
+      },
+      "rotation_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "scale": 0.536,
+      "roles": {
+        "walk": {
+          "sequences": [
+            571,
+            573,
+            577,
+            579
+          ],
+          "locomotion": true
+        }
+      },
+      "note": "people/gnome/blue: the wizard of the Snow Castle (sc-end.c, sc-wiz.c); made by scripts only. Walk pictures 571-579: every placement of the class and every sprite a script makes or dresses with them (sp_base_walk 570). The figure on the mannequin skeleton with its walk and jog; it stands as its picture faces. No hit or death clip: 1997 has none, a kill leaves the death picture."
     },
     {
       "class": "seth",

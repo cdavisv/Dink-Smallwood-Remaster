@@ -93,6 +93,8 @@ static TAutoConsoleVariable<float> CVarDinkIndoorEV(TEXT("dink.IndoorEV"), 0.f,
 	TEXT("Added to the configured fixed indoor exposure (EV, review)."));
 static TAutoConsoleVariable<int32> CVarDinkTownHouses(TEXT("dink.TownHouses"), 1,
 	TEXT("1 = town screens show the assembled house kit of town_houses.json instead of their sprite cards (visual only; read when a screen comes into range)."));
+static TAutoConsoleVariable<float> CVarDinkOutdoorMinEV(TEXT("dink.OutdoorMinEV"), -.3f,
+	TEXT("Darkest scene brightness (EV) the outdoor exposure adapts to: deep forest shade stays shade instead of being lifted to white. -8 = no floor."));
 static TAutoConsoleVariable<float> CVarDinkSnowExposure(TEXT("dink.SnowExposure"), 1.f,
 	TEXT("Multiplier of the exposure compensation on screens of snow and ice (environment.json `snow_exposure`; 0 = off). The automatic exposure meters a white screen down to middle grey; the compensation keeps snow white."));
 static TAutoConsoleVariable<int32> CVarDinkWoodland(TEXT("dink.Woodland"), 1,
@@ -4493,7 +4495,11 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 		// Leave the snow and the interior overrides alone.
 		OutdoorExposure->Settings.bOverride_LocalExposureHighlightContrastScale = Bias < 0.f;
 		OutdoorExposure->Settings.LocalExposureHighlightContrastScale = FMath::Lerp(.9f, .56f, FMath::Clamp(-Bias / .9f, 0.f, 1.f));
-		OutdoorExposure->bEnabled = !FMath::IsNearlyZero(Bias, 0.005f);
+		// the floor holds in the open only: rooms, and the open-air ones, meter for themselves
+		const bool bFloor = LightingScreen && !LightingScreen->bIndoor && !bGlade;
+		OutdoorExposure->Settings.bOverride_AutoExposureMinBrightness = bFloor;
+		OutdoorExposure->Settings.AutoExposureMinBrightness = CVarDinkOutdoorMinEV.GetValueOnGameThread();
+		OutdoorExposure->bEnabled = bFloor || !FMath::IsNearlyZero(Bias, 0.005f);
 	}
 
 	// Authored screens hide their greybox ground: the carpet asks the meadow meshes there instead of the tile mask.

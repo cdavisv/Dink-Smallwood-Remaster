@@ -218,7 +218,7 @@
         0.2
       ],
       "lamps_at_walls": true,
-      "fog_density": 0.02,
+      "fog_density": 0.004,
       "fill_intensity": 0.3,
       "fill_colour": [
         0.8,
