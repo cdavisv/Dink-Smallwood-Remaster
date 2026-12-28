@@ -1,0 +1,10 @@
+{
+ "Row": {
+  "loop": true,
+  "frames": 96,
+  "fps": 30,
+  "duration_s": 3.2,
+  "action": "Ferryman_Row",
+  "what": "one stroke of the sweep: 16 pictures x 200 ms (s7-hell.c sp_frame_delay 200)"
+ }
+}

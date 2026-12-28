@@ -17,7 +17,14 @@ from PIL import Image
 # Preserve indices when a mesh is absent. Stone pivots are at the base and plant pivots at the root.
 MESHES = ("Scatter/SM_BeachPebbles_B", "Scatter/SM_BeachPebbles_C", "Scatter/SM_BeachPebbles_D",
           "Vegetation/SM_Veg_Grass_Meadow_02", "Vegetation/SM_Veg_Grass_Meadow_03",
-          "Vegetation/SM_Veg_Fern_02")
+          "Vegetation/SM_Veg_Fern_02",
+          # Wasteland litter (23 Dec 2026). The runtime treats every index from 5 up as an upright piece at 0.68 to 1.18
+          # of its size, which suits stones, twigs and bones lying on the flat Darklands ground.
+          "Scatter/SM_Pebbles_A", "Scatter/SM_Pebbles_B", "Scatter/SM_Pebbles_C",
+          "Vegetation/SM_Veg_TwigCluster_01", "Vegetation/SM_Veg_GrassPatch_Dry_01", "Props/SM_Bones_Scatter_PR")
+WASTE = "ScorchedSoil"
+WASTE_STONES, WASTE_TWIGS, WASTE_TUSSOCK, WASTE_BONES = (6, 7, 8), 9, 10, 11
+WASTE_MAX = 110       # pieces per screen: with the shore's 100 the same order as before, inside the meadow's instance budget
 BANK = {"MeadowTurf", "RockyGrass", "ForestFloor"}
 SAND = {"DrySand", "WetSand", "ShingleBeach", "BeachPebbles"}
 
@@ -76,6 +83,58 @@ def shore_points(screen: dict, mask: np.ndarray) -> list[list[int]]:
     return points[:100]
 
 
+def wasteland_points(screen: dict, mask: np.ndarray) -> list[list[int]]:
+    """Litter on the scorched Darklands ground: loose groups of stones with wide bare gaps between them, here and there
+    dead twigs or a dry tussock, rarely bones. Only where the mask is scorched soil through and through (not on the
+    chasm lip, a path or a bank), so the wasteland stays bleak and open. Visual only: no collision, and the runtime
+    keeps the pieces clear of props and worn ground like the grass."""
+    h, w, _ = mask.shape
+    layers = [layer["name"] for layer in screen["ground_layers"]]
+    if WASTE not in layers:
+        return []
+    i = layers.index(WASTE)
+    rgb = mask[:, :, :3].astype(int)
+    soil = (rgb[:, :, i] if i < 3 else 255 - rgb.sum(axis=2)) >= 235
+    soil &= mask[:, :, 3] >= 250
+    sites = np.argwhere(soil)
+    if len(sites) < 40:
+        return []
+    rng = random.Random(0xA5 + 7919 * screen["screen"])
+    order = list(range(len(sites)))
+    rng.shuffle(order)
+    corners = screen["corners"]
+    mx = math.dist(corners["nw"], corners["ne"]) / 600
+    my = math.dist(corners["nw"], corners["sw"]) / 400
+    anchors, points = [], []
+    for index in order:
+        row, col = sites[index]
+        x, y = col * 600 / (w - 1), row * 400 / (h - 1)          # the mask is edge-aligned
+        if any(((x - a) * mx) ** 2 + ((y - b) * my) ** 2 < 3.0 ** 2 for a, b in anchors):
+            continue
+        anchors.append((x, y))
+        roll = rng.random()
+        if roll < .38:                      # bare ground: most of a wasteland is nothing
+            continue
+        if roll < .80:
+            kinds, count, spread = WASTE_STONES, rng.randint(3, 8), rng.choice((.35, .55, .9))
+        elif roll < .90:
+            kinds, count, spread = (WASTE_TWIGS,), rng.randint(1, 2), .5
+        elif roll < .97:
+            kinds, count, spread = (WASTE_TUSSOCK, WASTE_TUSSOCK, WASTE_TWIGS), rng.randint(2, 4), .45
+        else:
+            kinds, count, spread = (WASTE_BONES,), 1, .1
+        for _ in range(count):
+            px = round(x + rng.gauss(0, spread) / mx)
+            py = round(y + rng.gauss(0, spread * .8) / my)
+            if not (2 <= px < 598 and 2 <= py < 398) or not soil[round(py * (h - 1) / 400), round(px * (w - 1) / 600)]:
+                continue
+            if all(((px - a) * mx) ** 2 + ((py - b) * my) ** 2 > .2 ** 2 for a, b, _ in points):
+                points.append([px, py, rng.choice(kinds)])
+        if len(points) >= WASTE_MAX:
+            break
+    return points[:WASTE_MAX]
+
+
 def write_shores(bundle: Path, screens: list[dict], ground: dict, destination: Path) -> None:
     rows = {}
     for s in screens:
@@ -83,10 +142,13 @@ def write_shores(bundle: Path, screens: list[dict], ground: dict, destination: P
         info = ground.get(n, {})
         if s.get("indoor") or not s.get("ground_mask") or not s.get("ground_layers"):
             continue
-        if not (info.get("water_surface") or info.get("water_tiles")):
+        watered = info.get("water_surface") or info.get("water_tiles")
+        wasted = WASTE in [layer["name"] for layer in s["ground_layers"]]
+        if not (watered or wasted):
             continue
         with Image.open(bundle / s["ground_mask"]) as image:
-            points = shore_points(s, np.asarray(image.convert("RGBA")))
+            mask = np.asarray(image.convert("RGBA"))
+        points = (shore_points(s, mask) if watered else []) + (wasteland_points(s, mask) if wasted else [])
         if points:
             rows[n] = points
     paths = ["/Game/Dink/Photoreal/" + m + "." + m.split("/")[-1] for m in MESHES]

@@ -458,7 +458,7 @@ void UDinkBodyAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 			// back straightens. At rest retain the authored recovery steps and look down.
 			const float Progress = S.Time / Length;
 			const float Recover = FMath::SmoothStep(.29f, .69f, Progress);
-			A.ArmWeight = FMath::Lerp(.62f, .26f, Recover * MoveAlpha);
+			A.ArmWeight = FMath::Lerp(.9f, .26f, Recover * MoveAlpha);
 			A.Weight *= 1.f - MoveAlpha * .70f * FMath::SmoothStep(.42f, .85f, Progress);
 		}
 		if (S.bLand)
@@ -935,10 +935,10 @@ bool FDinkBodyAnimProxy::Evaluate(FPoseContext& Output)
 		{
 			// The trunk rocks over each step, unevenly; the head rolls against it and nods at a run.
 			const float Roll = FDinkMannerMaths::GaitRoll(M.Phase, M.Gait, M.MoveAlpha, M.RunAlpha);
-			Lean.Y += .64f * Roll;
+			Lean.Y += .95f * Roll;
 			const float A = 2.f * UE_PI * M.Phase;
-			RotateInMeshSpace(Out, HeadBone, FQuat(FVector::YAxisVector, FMath::DegreesToRadians(-.42f * Roll + 1.f * Wings * FMath::Sin(A + .9f))) *
-				FQuat(FVector::XAxisVector, FMath::DegreesToRadians(.9f * Wings * FMath::Cos(2.f * A))));
+			RotateInMeshSpace(Out, HeadBone, FQuat(FVector::YAxisVector, FMath::DegreesToRadians(-.5f * Roll + 1.8f * Wings * FMath::Sin(A + .9f))) *
+				FQuat(FVector::XAxisVector, FMath::DegreesToRadians(1.6f * Wings * FMath::Cos(2.f * A))));
 		}
 	}
 	if (!Frame.Posture.IsNearlyZero3(.01f) || FMath::Abs(Frame.Posture.W) > .01f)
@@ -1077,7 +1077,7 @@ void FDinkBodyAnimProxy::BalanceHero(FCompactPose& Out)
 		// pulls a bent arm back through the hip, particularly in the confident run.
 		const double Forward = Hand.Y - Waist.Y;
 		const double Front = FMath::SmoothStep(8., 39., Forward);
-		const double MinSide = 22. - M.MoveAlpha * Front * FMath::Lerp(4., 9., double(M.RunAlpha));
+		const double MinSide = FMath::Lerp(20.5, 22.5, double(M.Confidence)) - M.MoveAlpha * Front * FMath::Lerp(4., 9., double(M.RunAlpha));
 		const double Radius = Reach.Size();
 		if (Radius < 1.) continue;
 		FVector Aim = Reach;
@@ -1105,15 +1105,18 @@ void FDinkBodyAnimProxy::BalanceHero(FCompactPose& Out)
 	// relative to its bind pose, independent of the skeleton's local bone axes.
 	const FVector View = ComponentSpace(Out, HeadBone).GetRotation().RotateVector(HeadForward);
 	const float Pitch = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(float(View.Z), -1.f, 1.f)));
-	const float Neutral = FMath::Lerp(-1.7f, -.5f, M.Confidence) - 1.25f * M.RunAlpha;
+	// The lad peers at the ground a few metres ahead from under his fringe; his eyes come up as he grows, and the hero
+	// looks at the horizon. (At -1.7 degrees for everybody the correction took the slouch out of the authored posture.)
+	const float Slouch = FMath::Square(1.f - M.Confidence) * M.PostureWeight;
+	const float Neutral = FMath::Lerp(-.5f, -14.f, Slouch) - 1.25f * M.RunAlpha;
 	const float Lift = FMath::Clamp((Neutral - Pitch) * .9f, -14.f, 25.f);
 	// Look-at applies a relative rotation on top of this neutral pitch. Suppress only
 	// the voluntary glances while aiming so an explicit target keeps the same limits.
 	const float Spontaneous = 1.f - Frame.Look.Weight;
 	const FQuat Gaze = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians((M.Turn + M.Glance) * Spontaneous - TorsoTurn)) *
 		FQuat(FVector::XAxisVector, FMath::DegreesToRadians(Lift + .7f * M.Breath * Spontaneous));
-	RotateInMeshSpace(Out, NeckBone, FQuat::Slerp(FQuat::Identity, Gaze, M.Free * .55f));
-	RotateInMeshSpace(Out, HeadBone, FQuat::Slerp(FQuat::Identity, Gaze, M.Free * .45f));
+	RotateInMeshSpace(Out, NeckBone, FQuat::Slerp(FQuat::Identity, Gaze, M.Free * FMath::Lerp(.55f, .15f, Slouch)));	// his neck stays poked forward: only the chin comes up
+	RotateInMeshSpace(Out, HeadBone, FQuat::Slerp(FQuat::Identity, Gaze, M.Free * FMath::Lerp(.45f, .85f, Slouch)));
 }
 
 float FDinkBodyAnimProxy::LyingLegShare(const FCompactPose& Pose) const
@@ -1207,7 +1210,7 @@ void FDinkBodyAnimProxy::ApplyLegs(FCompactPose& Out)
 		const float Side = S == 0 ? 1.f : -1.f;
 		FVector F = FootCS[S].GetLocation();
 		F.Y = F.Y * L.StrideScale * StrideWarp + Side * L.Style.Uneven * L.StepCycleCm * .25f * L.MoveAlpha / Scale;
-		F.X += Side * L.Style.WidthCm / Scale;
+		F.X += Side * FMath::Lerp(L.Style.StandWidthCm, L.Style.WidthCm, FMath::Clamp(L.MoveAlpha, 0.f, 1.f)) / Scale;
 		Desired[S] = F;
 		DesiredYaw[S] = YawOf(C2W.TransformVectorNoScale(FootCS[S].GetRotation().RotateVector(FootForward[S])));
 	}

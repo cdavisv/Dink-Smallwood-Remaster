@@ -88,14 +88,14 @@ public:
 	 * of them at level 1) flat on his face. It falls with confidence to nothing for the hero
 	 * (FDinkHeroPhysicality::BotchChance). Cosmetic: the capsule and the controls are untouched. */
 	UPROPERTY(EditAnywhere, Category="Dink|Physicality", meta=(ClampMin="0", ClampMax="1"))
-	float LandingStumbleChance = .3f;
-	/** Level-1 rate of catching a toe while running flat out (about once in two minutes of
-	 * running; fades with confidence). A catch-step he recovers from, never a fall. */
+	float LandingStumbleChance = .38f;
+	/** Level-1 rate of catching a toe while running flat out (about once in a minute of
+	 * running: "he trips", 23 Dec 2026; fades with confidence). A catch-step he recovers from, never a fall. */
 	UPROPERTY(EditAnywhere, Category="Dink|Physicality", meta=(ClampMin="0", ClampMax="1"))
-	float RunTripsPerSecond = .008f;
-	/** The same at a walk (about once in three minutes of walking at level 1). */
+	float RunTripsPerSecond = .016f;
+	/** The same at a walk (about once in a hundred seconds of walking at level 1). */
 	UPROPERTY(EditAnywhere, Category="Dink|Physicality", meta=(ClampMin="0", ClampMax="1"))
-	float WalkTripsPerSecond = .006f;
+	float WalkTripsPerSecond = .01f;
 	/** Review tool behind dink.Hero.Mannerism: plays one of the clumsy moments now, whatever the dice say. */
 	bool ForceMannerism(FName Kind);
 	/** Launch speed and air control of a timid (level 1) and a fully confident Dink. */

@@ -38,7 +38,28 @@ def traces(tiles, solids, avoid):
             yield run
 
 
+# Native lengths (metres) of the bedded ledges of SourceAssets/Art/PhotorealPass/Escarpment/build_escarpment.py and its talus groups.
+LEDGE_MESHES = {.95: (4, 5), 1.68: (1, 2, 3), 2.8: (6, 7), 3.8: (8,)}
+TALUS_MESHES = ('Talus_01', 'Talus_02', 'Talus_03')
+MESH = '/Game/Dink/Photoreal/Structures/SM_Escarpment_%s_PR'
+STRATUM_RISE = .14          # the thin beds on the rising ground above the trace stand at most this proud (scale of a 1 m bed)
+
+
 def ledges(repo, screens, collisions, placements, world):
+    """Bedded ledges of mixed length along the solid trace, with gaps, talus and thin beds cropping out of the face above.
+
+    23 Dec 2026: the first pass laid one loaf per 1-3 m end to end, which read as a wall of sandbags. A run is now cut into
+    ledges of 0.6 to 4 m (each drawn by the mesh whose native length is nearest, so none is stretched by more than a third),
+    short gaps where the bed has broken out and slumped into talus, and a second, smaller bed stacked behind some of them.
+    Everything still stands on the solid trace: the gaps are visual, the 1997 line still stops the player. Above the trace,
+    where the ground rises, thin beds (at most 14 cm proud) crop out along the face as strata. Visual only."""
+    import sys
+    sys.path.insert(0, str(Path(repo)/'DinkRemasterUE/Scripts'))
+    try:
+        from export_landforms import installed_grids
+        grids = installed_grids(Path(repo)/'DinkRemasterUE/Content/Dink/Data/Environment')
+    except Exception:                                   # no installed landforms: no strata, the ledges alone
+        grids = {}
     groups = {}
     for n,s in sorted(screens.items()):
         if s.get('excluded') or s['indoor'] or s['kind'] in ('dungeon','settlement','interior'):
@@ -50,12 +71,52 @@ def ledges(repo, screens, collisions, placements, world):
                  for p in placements if p['screen']==n and (p['script'] or p['is_warp'])]
         runs = traces(tiles,collisions[f'SCR_{n:03d}']['solid'],avoid)
         rng = random.Random(26481+n)
+        grid = grids.get(n)
         pieces = []
+        hard = np.zeros((400,600),bool)
+        for x,y,u,v in collisions[f'SCR_{n:03d}']['solid']:
+            hard[y:v,x:u] = True
+        solid = np.argwhere(hard)
+
+        def ground(x, y):
+            return float(grid[min(40,max(0,round(y/10))),min(60,max(0,round(x/10)))]) if grid is not None else 0.
+
+        def put(name, at, span, native, depth, rise, heading, burial):
+            # Whatever stands higher than a stratum keeps its pivot on a solid pixel: the scatter off the trace is a few
+            # pixels at most, and the nearest solid pixel takes it back.
+            at = (round(at[0],2),round(at[1],2))
+            if (name in TALUS_MESHES or rise > STRATUM_RISE) and not hard[int(at[1]),int(at[0])]:
+                k = int(np.argmin((solid[:,1]-at[0])**2+(solid[:,0]-at[1])**2))
+                at = (int(solid[k,1])+.5,int(solid[k,0])+.5)
+            pieces.append(dict(mesh=MESH%name,px=list(at),offset_cm=[0.,0.,-burial],yaw=round(heading,3),
+                               scale=[round(span/native,4),round(depth,4),round(rise,4)]))
+
+        def ledge(at, span, depth, rise, heading, burial):
+            native = min(LEDGE_MESHES,key=lambda v:abs(v-span))
+            put('%02d'%rng.choice(LEDGE_MESHES[native]),at,span,native,depth,rise,heading,burial)
+
         for run in runs:
+            if len(run) < 14:
+                continue
+            a,b = world(n,run[0]),world(n,run[-1])
+            mpp = math.dist(a,b)/max(1,len(run)-1) or .1          # metres per pixel along this run
             i = 0 if run[0][0] == 0 else 3
             last = len(run)-1 if run[-1][0] == 599 else len(run)-4
+            gap_before = True
             while last-i >= 6:
-                j = min(last,i+rng.randint(10,28))
+                # a gap where the bed has broken out: never at a screen edge (the next screen's ledge meets this one), never twice
+                edge = i < 40 and run[0][0] == 0 or last-i < 60 and run[-1][0] == 599
+                if not gap_before and not edge and rng.random() < .24:
+                    j = min(last,i+max(4,round(rng.uniform(.5,1.7)/mpp)))
+                    gap_before = True
+                    if rng.random() < .8:                              # its talus: slabs lying where they slid, on the trace
+                        x,y = run[(i+j)//2]
+                        put(rng.choice(TALUS_MESHES),(x+rng.uniform(-2,2),y+rng.uniform(0,2.5)),1.,1.,rng.uniform(.75,1.2),rng.uniform(.6,1.1),rng.uniform(0,360),rng.randrange(0,5))
+                    i = j
+                    continue
+                gap_before = False
+                want = rng.choice((.6,.9,.9,1.4,1.7,1.7,2.2,2.8,2.8,3.4,3.9))*rng.uniform(.85,1.15)
+                j = min(last,i+max(5,round(want/mpp)))
                 if last-j<6:
                     j = last
                 x,y = run[(i+j)//2]
@@ -65,24 +126,37 @@ def ledges(repo, screens, collisions, placements, world):
                 # Taper the ledge into natural channels and vary the hard beds together.
                 end = min(i if run[0][0] else 80,last-j if run[-1][0]!=599 else 80)
                 weather = .62+.41*math.cos(.034*x+n)+.24*math.sin(.102*x+3*n)
-                height = max(.16,weather*rng.uniform(.73,1.27)*min(1.,.42+end*.025))
+                height = max(.18,weather*rng.uniform(.73,1.27)*min(1.,.42+end*.025))
                 height = min(height,1.20)
-
-                def rock(at, span, depth, rise, heading, burial):
-                    part = rng.randrange(1,6)
-                    pieces.append(dict(mesh=f'/Game/Dink/Photoreal/Structures/SM_Escarpment_{part:02d}_PR',
-                                       px=list(at),offset_cm=[0.,0.,-burial],yaw=round(heading,3),
-                                       scale=[round(span/1.68,4),round(depth,4),round(rise,4)]))
-
-                # A projecting shelf erodes into flat slabs, then into short scree.
-                # Keep each exposed crown on the hard trace and break up the rhythm.
-                rock((x,y),length*rng.uniform(.82,1.22),rng.uniform(.94,1.34),height,
-                     yaw+rng.uniform(-6.,6.),rng.randrange(6,15))
-                if height > .72 and rng.random() < .71:
-                    at = run[rng.randint(i,j)]
-                    rock(at,rng.uniform(.57,1.31),rng.uniform(1.29,1.91),
-                         height*rng.uniform(.26,.54),yaw+rng.uniform(-32.,32.),7)
+                # the ledge covers its stretch of the trace with a little to spare, turned a few degrees off the line
+                ledge((x,y+rng.uniform(-1.5,1.5)),length*rng.uniform(.96,1.16),rng.uniform(.95,1.5),height,
+                      yaw+rng.uniform(-7.,7.),rng.randrange(6,15))
+                if height > .5 and length > 1.3 and rng.random() < .5:
+                    # a second, shorter bed standing on the back of the first
+                    k = rng.randint(i,j)
+                    ledge((run[k][0],run[k][1]-rng.uniform(1.5,3.5)),length*rng.uniform(.35,.7),rng.uniform(.8,1.1),
+                          min(1.45,height*rng.uniform(1.15,1.4)),yaw+rng.uniform(-10.,10.),rng.randrange(4,10))
+                if rng.random() < .3:
+                    # a fallen slab or two at the foot, still on the solid line
+                    k = rng.randint(i,j)
+                    put(rng.choice(TALUS_MESHES),(run[k][0],run[k][1]+rng.uniform(1.5,3.)),1.,1.,rng.uniform(.5,.85),rng.uniform(.45,.8),rng.uniform(0,360),rng.randrange(2,7))
                 i = j
+            # strata: thin beds cropping out of the rising ground above the trace, in one or two broken lines
+            if grid is None:
+                continue
+            for lo,hi,chance in ((9,20,.5),(24,42,.34)):
+                i = rng.randint(4,30)
+                while i < len(run)-12:
+                    want = rng.choice((1.4,1.7,2.4,2.8,3.4,3.8))
+                    j = min(len(run)-1,i+max(6,round(want/mpp)))
+                    x,y = run[(i+j)//2]
+                    up = y-rng.uniform(lo,hi)
+                    if rng.random() < chance and up > 4 and ground(x,up) > ground(x,y)+.12 and ground(x,up-6) >= ground(x,up) \
+                            and not any((x-ax)**2+(up-ay)**2 < r*r for ax,ay,r in avoid):
+                        a,b = world(n,run[i]),world(n,run[j])
+                        ledge((x,up),math.dist(a,b)*rng.uniform(.8,1.05),rng.uniform(.9,1.6),rng.uniform(.07,.14),
+                              math.degrees(math.atan2(b[1]-a[1],b[0]-a[0]))+rng.uniform(-9.,9.),rng.randrange(1,4))
+                    i = j+rng.randint(6,40)
         if pieces:
             groups[n] = pieces
     return groups

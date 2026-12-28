@@ -538,8 +538,10 @@ def tear(ob, src):
         cnt = {}
         for v in f.verts: cnt[piece_v[v.index]] = cnt.get(piece_v[v.index], 0) + 1
         f[tag] = max(cnt, key=cnt.get)
+    rim = bm.edges.layers.int.new('rim')                      # the wing skins are single sheets: their own free edges are not tears and get no flesh
+    for e in bm.edges: e[rim] = 1 if e.is_boundary else 0
     bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if len(e.link_faces) == 2 and e.link_faces[0][tag] != e.link_faces[1][tag]])
-    old = set(bm.faces); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+    old = set(bm.faces); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary and not e[rim]], sides=0)
     for f in bm.faces:
         if f in old: continue
         nb = next((lf for e in f.edges for lf in e.link_faces if lf in old), None)

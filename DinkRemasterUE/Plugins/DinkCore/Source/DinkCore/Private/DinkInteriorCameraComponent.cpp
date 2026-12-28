@@ -142,7 +142,7 @@ void UDinkInteriorCameraComponent::AddZoomInput(float Steps)
 void UDinkInteriorCameraComponent::RestoreCamera()
 {
     ReleaseInteriorClearance();
-    FloorPitchLimit=90.;
+    FloorPitchLimit=90.; OutdoorPivotPush=OutdoorPivotSlide=FVector::ZeroVector;
     OutdoorHeadroomLift=0.f; OutdoorPortalArmCap=0.f; bOutdoorPortalFramingFeasible=true; OutdoorPortalOwner.Reset(); OutdoorPortalMeshSHA.Reset(); UncappedOutdoorArm=OutdoorArm;
     FloorFramingShift=FVector::ZeroVector; bFloorFramingAvailable=false; bFloorFramingFeasible=true;
     if (Arm) { Arm->TargetArmLength=OutdoorArm; Arm->TargetOffset=OutdoorPivot; Arm->SocketOffset=OutdoorSocket; }
@@ -425,7 +425,7 @@ void UDinkInteriorCameraComponent::UpdateInteriorClearance(float DeltaTime)
     };
     const double Own=Clear(ControlPitch,0.);
     double BestPitch=ControlPitch,BestLift=0.,Best=Own;
-    if (Own<InteriorMinimumClearArm)
+    if (Own<(bInteriorMode ? InteriorMinimumClearArm : OutdoorMinimumClearArm))
     {
         // least change first (a steeper pitch, then a higher pivot) that clears the minimum arm; else the eye farthest from his head
         const double OwnHead=FVector::Dist(EyeAt(ControlPitch,0.,Own),Head);
@@ -439,8 +439,9 @@ void UDinkInteriorCameraComponent::UpdateInteriorClearance(float DeltaTime)
                 for (double Pitch=FMath::Min(ControlPitch,0.)-5.; Pitch>=InteriorMaximumClearPitch-.01 && !bFound; Pitch-=5.)
                 {
                     const double Got=Clear(Pitch,Lift);
-                    if (Got>=InteriorMinimumClearArm) { Best=Got; BestPitch=Pitch; BestLift=Lift; bFound=true; break; }
                     const double ToHead=FVector::Dist(EyeAt(Pitch,Lift,Got),Head);
+                    // outdoors the pivot may have slid off a wall, so a long enough arm can still end right over his head: that view does not count
+                    if (Got>=InteriorMinimumClearArm && (bInteriorMode || ToHead>=InteriorHeadClearance+OutdoorHeadMargin)) { Best=Got; BestPitch=Pitch; BestLift=Lift; bFound=true; break; }
                     if (Got>0. && ToHead>BestHead) { BestHead=ToHead; Best=Got; BestPitch=Pitch; BestLift=Lift; }
                 }
             }
@@ -591,10 +592,64 @@ double UDinkInteriorCameraComponent::RoomReach(const FVector& Pivot,const FRotat
     return 0.;
 }
 
+void UDinkInteriorCameraComponent::UpdateOutdoorPivotPush(float DeltaTime)
+{
+    if (!Arm->bDoCollisionTest || Arm->ProbeSize<=0 || OutdoorMaximumPivotPush<=0.f) { OutdoorPivotPush=OutdoorPivotSlide=FVector::ZeroVector; return; }
+    const FVector Base=Arm->GetComponentLocation()+OutdoorPivot;
+    const FCollisionShape Shape=FCollisionShape::MakeSphere(Arm->ProbeSize);
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(DinkOutdoorPivotPush),false,GetOwner());
+    // the way out of whatever the probe sphere stands in at this point (false: it is clear)
+    auto Inside=[&](const FVector& At,FVector& Out)
+    {
+        FHitResult Hit;
+        if (!GetWorld()->SweepSingleByChannel(Hit,At,At+FVector(0,0,.1),FQuat::Identity,Arm->ProbeChannel,Shape,Params) || !Hit.bStartPenetrating) return false;
+        Out=Hit.Normal*(Hit.PenetrationDepth+1.);
+        return true;
+    };
+    FVector Need=FVector::ZeroVector,Step;
+    bool bClear=false;
+    for (int32 Attempt=0; Attempt<4; ++Attempt)
+    {
+        if (!Inside(Base+Need,Step)) { bClear=true; break; }
+        Need+=Step;
+        if (Need.SizeSquared()>FMath::Square(double(OutdoorMaximumPivotPush))) break;
+    }
+    if (!bClear) { OutdoorPivotPush=OutdoorPivotSlide=FVector::ZeroVector; return; }   // no near way out: the old view, never a guess across a wall
+    if (Need.IsZero() && !OutdoorPivotPush.IsZero() && !bSnapClearance)
+    {
+        // he has stepped clear: ease home, but not back through the hull he left
+        const FVector Eased=FMath::VInterpTo(OutdoorPivotPush,FVector::ZeroVector,DeltaTime,8.f);
+        if (Eased.SizeSquared()>.25 && !Inside(Base+Eased,Step)) Need=Eased;
+    }
+    OutdoorPivotPush=Need;
+    // a wall right behind him: slide the pivot off it (eased; measured from the unslid pivot, so the answer does not chase itself)
+    FVector Slide=FVector::ZeroVector;
+    const FVector From=Base+Need;
+    const FRotator View=Arm->GetTargetRotation();
+    FHitResult Back;
+    if (OutdoorMaximumPivotSlide>0.f && OutdoorMinimumClearArm>0.f && Arm->TargetArmLength>0 &&
+        GetWorld()->SweepSingleByChannel(Back,From,From-View.Vector()*Arm->TargetArmLength,FQuat::Identity,Arm->ProbeChannel,Shape,Params) &&
+        !Back.bStartPenetrating && Back.Distance<OutdoorMinimumClearArm)
+    {
+        const FVector Away=FVector(Back.ImpactNormal.X,Back.ImpactNormal.Y,0.).GetSafeNormal();
+        Slide=Away*OutdoorMaximumPivotSlide*(1.-Back.Distance/OutdoorMinimumClearArm);
+    }
+    OutdoorPivotSlide=bSnapClearance ? Slide : FMath::VInterpTo(OutdoorPivotSlide,Slide,DeltaTime,8.f);
+    if (Slide.IsZero() && OutdoorPivotSlide.SizeSquared()<.25) OutdoorPivotSlide=FVector::ZeroVector;
+    // never through what stands in front of him
+    if (!OutdoorPivotSlide.IsZero())
+    {
+        FHitResult Front;
+        if (GetWorld()->SweepSingleByChannel(Front,From,From+OutdoorPivotSlide,FQuat::Identity,Arm->ProbeChannel,Shape,Params))
+            OutdoorPivotSlide*=FMath::Max(0.,Front.Time-.05);
+    }
+}
+
 void UDinkInteriorCameraComponent::UpdateOutdoorHeadroom()
 {
     OutdoorHeadroomLift=0.f; OutdoorPortalArmCap=0.f; bOutdoorPortalFramingFeasible=true; OutdoorPortalOwner.Reset(); OutdoorPortalMeshSHA.Reset();
-    Arm->TargetOffset=OutdoorPivot;
+    const FVector Own=OutdoorPivot+OutdoorPivotPush+OutdoorPivotSlide;
+    Arm->TargetOffset=Own;
     // Match the native spring-arm sweep rather than extending through a blocker.
     // Lag/custom camera-local offsets need a different trajectory; leave their policy alone.
     if (!Arm->bDoCollisionTest || Arm->TargetArmLength<=0 || Arm->ProbeSize<=0 ||
@@ -606,7 +661,7 @@ void UDinkInteriorCameraComponent::UpdateOutdoorHeadroom()
     int32 Width=0,Height=0; if (PC) PC->GetViewportSize(Width,Height);
     if (!Capsule || Width<=0 || Height<=0) return;
     const FRotator Rotation=Arm->GetTargetRotation();
-    const FVector Pivot=Arm->GetComponentLocation()+OutdoorPivot;
+    const FVector Pivot=Arm->GetComponentLocation()+Own;
     FVector Desired=Pivot-Rotation.Vector()*Arm->TargetArmLength+Rotation.RotateVector(Arm->SocketOffset);
     const FCollisionShape Shape=FCollisionShape::MakeSphere(Arm->ProbeSize);
     FCollisionQueryParams Params(SCENE_QUERY_STAT(DinkOutdoorHeadroom),false,GetOwner());
@@ -661,7 +716,7 @@ void UDinkInteriorCameraComponent::UpdateOutdoorHeadroom()
         {
             const bool Readable=FVector::DotProduct(Top-Eye,Forward)>Near+1.e-4;
             if(PortalActive&&(!Portal.Outside(Eye)||!Readable)){bOutdoorPortalFramingFeasible=false;return;}
-            if (Lift>0) { OutdoorHeadroomLift=Lift; Arm->TargetOffset=OutdoorPivot+FVector(0,0,Lift); }
+            if (Lift>0) { OutdoorHeadroomLift=Lift; Arm->TargetOffset=Own+FVector(0,0,Lift); }
             return;
         }
         Lift+=More+.25; // Numerical clearance, still inside the capsule-derived bound.
@@ -689,7 +744,7 @@ void UDinkInteriorCameraComponent::TickComponent(float DeltaTime, ELevelTick Tic
     const APawn* Pawn=Cast<APawn>(GetOwner());
     if (!Pawn || !Pawn->IsLocallyControlled() || Pawn->GetController()!=GetWorld()->GetFirstPlayerController())
     {
-        if (bInteriorMode || !Arm->bUsePawnControlRotation || !Occluders.IsEmpty() || OutdoorHeadroomLift>0 || OutdoorPortalArmCap>0 || !bOutdoorPortalFramingFeasible) SelectScreen(nullptr);
+        if (bInteriorMode || !Arm->bUsePawnControlRotation || !Occluders.IsEmpty() || OutdoorHeadroomLift>0 || OutdoorPortalArmCap>0 || !bOutdoorPortalFramingFeasible || !OutdoorPivotPush.IsZero() || !OutdoorPivotSlide.IsZero()) SelectScreen(nullptr);
         if (!FoliageFades.IsEmpty()) RestoreFoliage();
         return;
     }
@@ -722,14 +777,24 @@ void UDinkInteriorCameraComponent::TickComponent(float DeltaTime, ELevelTick Tic
     // from the floor still acts on this frame. Warps do not inherit a previous slope.
     FloorPitchLimit=(Limit<=FloorPitchLimit || CutFramesLeft>0) ? Limit :
         FMath::Lerp(FloorPitchLimit,Limit,1.-FMath::Exp(-14.*DeltaTime));
-    if (!bInteriorMode) ReleaseInteriorClearance();
+    // outdoors the exterior sweep below starts from the player's own view; the clearance rule then adds to it again, eased
+    if (!bInteriorMode) Arm->bUsePawnControlRotation=true;
     if (Control.Pitch>FloorPitchLimit)
     {
         Arm->bUsePawnControlRotation=false;
         Arm->SetWorldRotation(FRotator(FloorPitchLimit,Control.Yaw,0.));
     }
-    if (bInteriorMode) { OutdoorHeadroomLift=0.f; UpdateRoom(); UpdateFraming(DeltaTime); UpdateInteriorClearance(DeltaTime); }
-    else { UpdateOutdoorHeadroom(); bInteriorRoomKnown=false; RoomPixels.Reset(); RoomScreen.Reset(); }
+    if (bInteriorMode) { OutdoorHeadroomLift=0.f; OutdoorPivotPush=OutdoorPivotSlide=FVector::ZeroVector; UpdateRoom(); UpdateFraming(DeltaTime); UpdateInteriorClearance(DeltaTime); }
+    else
+    {
+        bInteriorRoomKnown=false; RoomPixels.Reset(); RoomScreen.Reset();
+        UpdateOutdoorPivotPush(DeltaTime);
+        UpdateOutdoorHeadroom();
+        // the exterior rule has set the pivot anew, so nothing of last tick's lift is left in it; an authored portal keeps its own view
+        InteriorClearAppliedOffset=FVector(TNumericLimits<float>::Max());
+        if (OutdoorPortalArmCap>0 || !bOutdoorPortalFramingFeasible) { ReleaseInteriorClearance(); if (Control.Pitch>FloorPitchLimit) { Arm->bUsePawnControlRotation=false; Arm->SetWorldRotation(FRotator(FloorPitchLimit,Control.Yaw,0.)); } }
+        else UpdateInteriorClearance(DeltaTime);
+    }
     UpdateFoliage(DeltaTime);
     if (Occluders.IsEmpty()) return;
     const FRotator Rotation=Arm->GetTargetRotation();

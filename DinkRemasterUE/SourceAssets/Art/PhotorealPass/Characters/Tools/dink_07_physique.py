@@ -8,14 +8,44 @@ import physique as PH
 a = args(); blend = OUT / (a[0] if a else 'Dink/SK_Dink_Photoreal.blend')
 bpy.ops.wm.open_mainfile(filepath=str(blend))
 arm = bpy.data.objects['Armature']; heads = {b.name: list(b.head_local) for b in arm.data.bones}
+FACE = None
+if blend.name == 'SK_Dink_Photoreal.blend':     # the hero's face follows his build a little (physique.FACE)
+    eye = json.loads((blend.parent / 'Work/dink_head.blend.json').read_text())['eyes']['1'][0]
+    _o = next(o for o in bpy.data.objects if o.type == 'MESH' and o.name.endswith('_LOD0')); _c = co_np(_o.data)
+    _skin = np.unique([i for f in _o.data.polygons if _o.material_slots[f.material_index].material.name.endswith('_Skin') for i in f.vertices])
+    _m = _c[_skin]; _m = _m[(np.abs(_m[:, 0]) < .008) & (_m[:, 2] > 1.5)]
+    FACE = {'eye': np.array(eye), 'nose': _m[np.argmin(_m[:, 1])]}; log('FACE', {k: v.round(4).tolist() for k, v in FACE.items()})
+def pack_parts(me, co):
+    """(vertices of the backpack with its flap and clasps, vertices of its straps): the pieces check_hero_pack_poses.py names."""
+    from garment_fit import pieces
+    bag, strap = [], []
+    for slot, vs in pieces(me):
+        i = np.array([v.index for v in vs]); low, top = co[i, 2].min(), co[i, 2].max()
+        if slot != 'Gear' or top <= 1.16 or np.abs(co[i, 0]).min() >= .26 or low < 1.0: continue
+        if top > 1.5: strap.append(i)
+        elif low < 1.28 and top > 1.32: bag.append(i)
+    return (np.concatenate(bag), np.concatenate(strap)) if bag and strap else (None, None)
+def carry_pack(co, d, bag, strap, lift=0.):
+    """The pack is a box: it rides out or in with the back as one piece; its straps follow the body and meet it."""
+    if bag is None: return d
+    d = d.copy(); front = bag[co[bag, 1] <= np.quantile(co[bag, 1], .3)]
+    ride = np.array([0, d[front, 1].max(), np.median(d[front, 2])]); d[bag] = ride
+    kd = KDTree(len(bag))
+    for n, i in enumerate(bag): kd.insert(co[i], n)
+    kd.balance(); near = np.array([kd.find(co[i])[2] for i in strap])
+    w = 1 - PH._ss(near, .003, .02); back = np.maximum(d[strap, 1], ride[1])     # never less far out than the vest under them
+    d[strap, 1] = d[strap, 1] * (1 - w) + back * w; d[strap, 2] = d[strap, 2] * (1 - w) + ride[2] * w
+    # off the chest and the back by a hair (never sideways: the big arm swings past there)
+    d[strap, 1] += lift * np.sign(co[strap, 1] - .02) * (1 - w)
+    return d
 report = {'schema': 'dink-hero-physique/1', 'keys': [PH.KEY % b for b in PH.BUILDS], 'lods': [], 'tape_cm': {}}
 for lod in range(4):
     ob = next(o for o in bpy.data.objects if o.type == 'MESH' and o.name.endswith('_LOD%d' % lod)); me = ob.data
     if me.shape_keys:
         for k in list(me.shape_keys.key_blocks)[::-1]: ob.shape_key_remove(k)
-    co = co_np(me); W = PH.weights_of(ob); ob.shape_key_add(name='Basis', from_mix=False); row = {'mesh': ob.name, 'vertices': len(co)}
+    co = co_np(me); W = PH.weights_of(ob); BAG = pack_parts(me, co) if FACE else (None, None); ob.shape_key_add(name='Basis', from_mix=False); row = {'mesh': ob.name, 'vertices': len(co)}
     for b in PH.BUILDS:
-        d = PH.field(co, W, heads, b) * PH.KEY_STRENGTH.get(b, 1.0); k = ob.shape_key_add(name=PH.KEY % b, from_mix=False)
+        d = PH.field(co, W, heads, b, FACE) * PH.KEY_STRENGTH.get(b, 1.0); d = carry_pack(co, d, *BAG, lift=.002 if b == 'Brawny' else 0.); k = ob.shape_key_add(name=PH.KEY % b, from_mix=False)
         k.data.foreach_set('co', np.asarray(co + d, np.float32).ravel()); k.value = 0.0; k.slider_min = 0.0; k.slider_max = 1.0
         mag = np.linalg.norm(d, axis=1)
         row[b] = {'moved_vertices': int((mag > 1e-5).sum()), 'max_mm': round(float(mag.max()) * 1000, 2), 'mean_mm': round(float(mag[mag > 1e-5].mean()) * 1000, 2)}
@@ -42,6 +72,7 @@ for lod in range(4):
                 report['tape_cm']['Farmhand'] = tape(co)
             report['tape_cm'][b] = tape(co + d)
     report['lods'].append(row)
+    if BAG[0] is not None: log('pack', len(BAG[0]), 'straps', len(BAG[1]))
     log('LOD%d' % lod, json.dumps(row))
 report['tape_note'] = 'Measured over the clothes on LOD0 in the rest pose (convex girths in cm; the pack is left out). Farmhand is the exported mesh.'
 (OUT / 'Dink/physique_report.json').write_text(json.dumps(report, indent=1) + '\n')

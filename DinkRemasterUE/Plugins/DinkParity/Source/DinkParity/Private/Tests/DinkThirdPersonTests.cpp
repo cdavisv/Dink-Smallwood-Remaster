@@ -203,8 +203,8 @@ bool FDinkHeroGrowthTest::RunTest(const FString&)
         PreviousBuild=Build;
     }
     TestTrue(TEXT("the build changes over several levels, not at one"),bPartScrawny && bPartBrawny);
-    TestTrue(TEXT("a mesh with build shapes is only a touch smaller, in proportion"),
-        Timid.GetBuildScale().Equals(FVector(.975)) && Hero.GetBuildScale().Equals(FVector::OneVector));
+    TestTrue(TEXT("a mesh with build shapes is a little smaller, in proportion: he grows taller too"),
+        Timid.GetBuildScale().Equals(FVector(.95)) && Hero.GetBuildScale().Equals(FVector::OneVector));
     TestTrue(TEXT("bad input shows the starting build"),FDinkHeroPhysicality::BuildFor(NAN).Equals(FVector2f(1.f,0.f)));
     TestTrue(TEXT("landing stumbles become rare"),FMath::IsNearlyEqual(Hero.ScaleChance(.45f,.08f),.036f,1e-4f)
         && FMath::IsNearlyEqual(Timid.ScaleChance(.45f,.08f),.45f));
@@ -583,7 +583,7 @@ public:
             Test->TestEqual(TEXT("the lad has nothing brawny"),H->GetMesh()->GetMorphTarget(ADinkGreyboxCharacter::BrawnyShape),0.f);
             const FVector Scale=H->GetMesh()->GetRelativeScale3D();
             Test->TestTrue(TEXT("with build shapes the lad is 2.5% smaller in proportion, not narrowed"),
-                FMath::IsNearlyEqual(Scale.X,FullWidth*.975,1e-4) && FMath::IsNearlyEqual(Scale.Z/Scale.X,FullZ/FullWidth,1e-4));
+                FMath::IsNearlyEqual(Scale.X,FullWidth*.95,1e-4) && FMath::IsNearlyEqual(Scale.Z/Scale.X,FullZ/FullWidth,1e-4));
             if (IConsoleVariable* Forced=IConsoleManager::Get().FindConsoleVariable(TEXT("dink.HeroConfidence"))) Forced->Set(.45f);
             At=W->GetTimeSeconds(); Phase=16; return false;
         }

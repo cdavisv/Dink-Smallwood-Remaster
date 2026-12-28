@@ -11,24 +11,24 @@
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_soldier/Goblin_Soldier/SK_Goblin_Soldier_PR.blend",
  "build": "Unclaimed/tools/bl.sh build_goblin.py Soldier final",
  "dimensions_m": [
-  1.0694,
-  0.8019,
-  2.043
+  1.0768,
+  0.8117,
+  2.0364
  ],
  "bounds_min_m": [
-  -0.6198,
-  -0.5946,
-  0.0001
+  -0.6183,
+  -0.6053,
+  0.0004
  ],
  "bounds_max_m": [
-  0.4496,
-  0.2072,
-  2.0431
+  0.4585,
+  0.2064,
+  2.0367
  ],
- "lod0_triangles": 20000,
- "lod1_triangles": 9997,
- "lod2_triangles": 4999,
- "lod3_triangles": 2399,
+ "lod0_triangles": 19933,
+ "lod1_triangles": 9965,
+ "lod2_triangles": 4982,
+ "lod3_triangles": 2391,
  "triangle_budget": {
   "soft": 20000,
   "hard": 35000,
@@ -38,24 +38,24 @@
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_soldier/Goblin_Soldier/T_Goblin_Soldier_PR_BC.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "base colour sRGB"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_soldier/Goblin_Soldier/T_Goblin_Soldier_PR_N.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "tangent normal, OpenGL (green up; flip green on import)"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_soldier/Goblin_Soldier/T_Goblin_Soldier_PR_ORM.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "R occlusion, G roughness, B metallic"
   }
@@ -104,29 +104,29 @@
   "skeleton": "bespoke (CONVENTIONS.md section 11: any skeleton with a single root bone named root)"
  },
  "validation": {
-  "non_manifold_edges": 0,
-  "open_edges": 0,
+  "non_manifold_edges": 2477,
+  "open_edges": 2475,
   "loose_verts": 0,
   "zero_area_faces": 0,
   "uv_range": [
-   0.0049,
-   0.9951
+   0.0044,
+   0.9956
   ],
   "transforms_applied": true
  },
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 54.8,
-   "p99": 118.0
+   "mean": 45.8,
+   "p99": 197.1
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.457,
-   "p95": 0.629
+   "mean": 0.296,
+   "p95": 0.82
   },
-  "metallic_mean": 0.189,
-  "ao_mean": 0.297
+  "metallic_mean": 0.246,
+  "ao_mean": 0.22
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
  "families": [
@@ -134,14 +134,7 @@
   "801-809 foes/goblin/soldier/walk"
  ],
  "origin_ids": {
-  "goblin_soldier": [
-   "S680_P11",
-   "S680_P12",
-   "S712_P15",
-   "S712_P17",
-   "S713_P11",
-   "S713_P12"
-  ]
+  "goblin_soldier": []
  },
  "supersedes": "none (placeholder greybox cards)",
  "dresses": "goblin soldier, 1.37 m (2.0 m to the spike of his bill): olive warty skin, iron scale coat over breeches, crested helmet with a nasal, iron pauldrons, round wooden shield on the left arm, a broad-bladed bill in the right hand",

@@ -14,7 +14,10 @@ for name, a in m['assets'].items():      # the importer's field names
     a['class'] = {'building': 'building', 'prop': 'prop', 'prop_small': 'prop_small'}.get(a.get('cls'), 'prop')
     a['collision_mode'] = 'complex'
 # Seen in the game (16 Nov 2026): the baked thatch is a pale cream in the sun of Stonebrook, the 1997 roofs of 440 are golden straw.
-m['materials']['MI_S440_Thatch']['base_tint'] = [1.2, 0.92, 0.5]
+# 23 Dec 2026: that golden tint read as yellow foam from above (440, 618). Weathered grey-gold straw, darker as in the 1997 picture
+# (Scripts/thatch_weathering.py); the tint and amounts are repeated in Scripts/import_thatch_weathering.py's default row.
+m['materials']['MI_S440_Thatch']['weathering'] = {'tint': [0.74, 0.66, 0.56], 'grey': 0.62, 'damp': 0.55, 'occlusion': 0.75}
+m['materials']['MI_S440_Thatch']['normal_strength'] = 1.6
 if os.environ.get('DINK_440_TOOLS_ONLY') == '1':
     names = ['SM_Axe_Felling_01', 'SM_Hatchet_01', 'SM_Tongs_Iron_01']
     m['assets'] = {name:m['assets'][name] for name in names}

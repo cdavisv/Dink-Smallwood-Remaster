@@ -479,6 +479,11 @@ void UDinkCreatureSubsystem::BindClasses(UWorld& World, const FJsonObject& Manif
 		const bool bHasPicture = Actor->PlacementKind != TEXT("hardness_only") && Actor->Card->GetStaticMesh() != nullptr && !Actor->Card->bHiddenInGame;
 		const FDinkCreatureClassBinding* Binding = nullptr;
 		if (DinkCreatureClass::Decide(ClassBindings, Actor->Origin->ClassId, Origin, Precedence.Origins, bHasPicture, Binding) != EDinkCreatureClassDecision::Bound) continue;
+		if (Binding->BorderCopies.Contains(Origin))
+		{
+			Actor->Card->SetHiddenInGame(true); // the same figure stands here from the neighbour screen: one body, not two in one spot
+			continue;
+		}
 		const int32 Index = int32(Binding - ClassBindings.GetData());
 		const int32* Size = Sizes.Find(Origin);
 		// The placement's picture is one facing of its walk (131 faces south-west): the body stands so until the sprite turns.

@@ -10,6 +10,20 @@ import bpy
 from terrain_fit import ground, position
 
 
+ROUNDED = False   # build(..., rounded=True): the closest level of every stone gets cut corners and a domed top
+
+
+def chaikin(ring):
+    """One round of corner cutting on a closed ring of (u,v,z,dirt). Every new point lies on an old edge,
+    so the footprint and the heights stay inside the fitted shell."""
+    out = []
+    for k,p in enumerate(ring):
+        q = ring[(k+1)%len(ring)]
+        out.append(tuple(.75*a+.25*b for a,b in zip(p,q)))
+        out.append(tuple(.25*a+.75*b for a,b in zip(p,q)))
+    return out
+
+
 def shape(stone,lod):
     """Return an irregular ring mesh in local map pixels with heights relative to the ground."""
     x,y,a,b,theta,h,edges,seed = stone
@@ -45,14 +59,24 @@ def shape(stone,lod):
         rise = h*(.62+dip*u-.45*v+rng.uniform(-.071,.071))
         cap = max(.11*h,min(.99*h,rise)) if tall else min(.97*h,rise)-max(0.,v-.3)*.047
         if lod==2:
-            rings[0].append(vertex(.93*u,.93*v,.62*cap,.32))
+            rings[0].append((.93*u,.93*v,.62*cap,.32))
             continue
-        rings[0].append(vertex(u,v,min(.22*cap-.007,cap-.015),.49))
+        rings[0].append((u,v,min(.22*cap-.007,cap-.015),.49))
         if tall and lod==0:
-            rings[1].append(vertex(.92*u,.92*v,.55*cap,.61))
+            rings[1].append((.92*u,.92*v,.55*cap,.61))
         factor = rng.uniform(.70,.91)
-        rings[-1].append(vertex(factor*u,factor*v,cap,.075))
-    crown = vertex(.24*dip,-.12,h,.0)
+        rings[-1].append((factor*u,factor*v,cap,.075))
+    top = (.24*dip,-.12,h,.0)
+    if ROUNDED and lod==0:
+        # A ring of four to nine straight edges under one apex is a pyramid: from above a row of them read as
+        # triangular shards (audit of 23 Dec 2026). Cut the corners of every ring, twice on the small stones, and put
+        # a shoulder ring between the rim and the apex so the top is a worn dome.
+        for _ in range(2 if n<6 else 1):
+            rings = [chaikin(ring) for ring in rings]
+        n = len(rings[0])
+        rings.append([(u+(top[0]-u)*.5,v+(top[1]-v)*.5,z+(top[2]-z)*.8,.04) for u,v,z,_ in rings[-1]])
+    rings = [[vertex(*point) for point in ring] for ring in rings]
+    crown = vertex(*top)
     heel = vertex(0.,0.,-.21-.014*a,.75)
     for k in range(n):
         faces.append([heel,rings[0][k-1],rings[0][k]])
@@ -185,7 +209,7 @@ def export(n,info,root,source,prefix,material,slot):
     bpy.context.view_layer.objects.active=levels[0]
     bpy.context.view_layer.update()
     tris=[len(ob.data.loop_triangles) for ob in levels]
-    assert 0<tris[2]<tris[1]<tris[0]<=3000
+    assert 0<tris[2]<tris[1]<tris[0]<=(16000 if ROUNDED else 3000),tris
     size=[]
     for i in range(3):
         values=[p[i] for ob in levels for p in ob.bound_box]
@@ -209,7 +233,9 @@ def export(n,info,root,source,prefix,material,slot):
 
 
 
-def build(root,prefix,description,default_material=None):
+def build(root,prefix,description,default_material=None,rounded=False):
+    global ROUNDED
+    ROUNDED = rounded
     source = root.name+'.blend'
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0

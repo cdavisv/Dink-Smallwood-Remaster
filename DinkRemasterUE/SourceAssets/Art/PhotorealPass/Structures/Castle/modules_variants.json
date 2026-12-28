@@ -1,0 +1,161 @@
+[
+ {
+  "name": "SM_Castle_Wall_Patch",
+  "class": "building",
+  "fbx": "SM_Castle_Wall_Patch.fbx",
+  "materials": [
+   "MI_Struct_CastleAshlar"
+  ],
+  "source_blend": "CastleVariants.blend",
+  "lod0_triangles": 572,
+  "lod1_triangles": 256,
+  "lod2_triangles": 114,
+  "dimensions_m": [
+   3.852,
+   0.156,
+   2.421
+  ],
+  "bounds_min_m": [
+   -1.905,
+   -0.968,
+   0.612
+  ],
+  "bounds_max_m": [
+   1.947,
+   -0.812,
+   3.033
+  ],
+  "open_edges": 0,
+  "collision_hulls": 1,
+  "families": [
+   "castle_wall_diag"
+  ],
+  "sprite_family": "67 struct/castle/castl-",
+  "sprite_frames": "none (kit piece)",
+  "supersedes": "none (a variant of SM_Castle_Wall_8m)",
+  "dresses": "repair of larger pale blocks at the foot of the field face, 3.9 m long, four courses",
+  "fit": {
+   "pivot": "ground centre of the wall thickness of the module it dresses; same yaw as that wall, moved along it",
+   "note": "overlay: stands on a face of SM_Castle_Wall_8m, which stays under it"
+  }
+ },
+ {
+  "name": "SM_Castle_Wall_Buttress",
+  "class": "building",
+  "fbx": "SM_Castle_Wall_Buttress.fbx",
+  "materials": [
+   "MI_Struct_CastleAshlar"
+  ],
+  "source_blend": "CastleVariants.blend",
+  "lod0_triangles": 1408,
+  "lod1_triangles": 632,
+  "lod2_triangles": 280,
+  "dimensions_m": [
+   1.571,
+   0.552,
+   5.817
+  ],
+  "bounds_min_m": [
+   -0.785,
+   -1.373,
+   0.0
+  ],
+  "bounds_max_m": [
+   0.786,
+   -0.82,
+   5.817
+  ],
+  "open_edges": 0,
+  "collision_hulls": 1,
+  "families": [
+   "castle_wall_diag"
+  ],
+  "sprite_family": "67 struct/castle/castl-",
+  "sprite_frames": "none (kit piece)",
+  "supersedes": "none (a variant of SM_Castle_Wall_8m)",
+  "dresses": "stepped buttress on the field face, 1.5 m wide, 0.42 m proud at the foot, two set-offs, 5.8 m high",
+  "fit": {
+   "pivot": "ground centre of the wall thickness of the module it dresses; same yaw as that wall, moved along it",
+   "note": "overlay: stands on a face of SM_Castle_Wall_8m, which stays under it"
+  }
+ },
+ {
+  "name": "SM_Castle_Wall_Arch",
+  "class": "building",
+  "fbx": "SM_Castle_Wall_Arch.fbx",
+  "materials": [
+   "MI_Struct_CastleAshlar"
+  ],
+  "source_blend": "CastleVariants.blend",
+  "lod0_triangles": 1320,
+  "lod1_triangles": 594,
+  "lod2_triangles": 264,
+  "dimensions_m": [
+   3.125,
+   0.148,
+   2.147
+  ],
+  "bounds_min_m": [
+   -1.567,
+   0.811,
+   0.607
+  ],
+  "bounds_max_m": [
+   1.558,
+   0.959,
+   2.754
+  ],
+  "open_edges": 0,
+  "collision_hulls": 1,
+  "families": [
+   "castle_wall_diag"
+  ],
+  "sprite_family": "67 struct/castle/castl-",
+  "sprite_frames": "none (kit piece)",
+  "supersedes": "none (a variant of SM_Castle_Wall_8m)",
+  "dresses": "blind relieving arch on the courtyard face, 2.7 m span, walled up",
+  "fit": {
+   "pivot": "ground centre of the wall thickness of the module it dresses; same yaw as that wall, moved along it",
+   "note": "overlay: stands on a face of SM_Castle_Wall_8m, which stays under it"
+  }
+ },
+ {
+  "name": "SM_Castle_Wall_Pier",
+  "class": "building",
+  "fbx": "SM_Castle_Wall_Pier.fbx",
+  "materials": [
+   "MI_Struct_CastleAshlar"
+  ],
+  "source_blend": "CastleVariants.blend",
+  "lod0_triangles": 1936,
+  "lod1_triangles": 870,
+  "lod2_triangles": 386,
+  "dimensions_m": [
+   1.198,
+   2.512,
+   6.932
+  ],
+  "bounds_min_m": [
+   -0.6,
+   -1.261,
+   0.0
+  ],
+  "bounds_max_m": [
+   0.597,
+   1.25,
+   6.932
+  ],
+  "open_edges": 0,
+  "collision_hulls": 1,
+  "families": [
+   "castle_wall_diag"
+  ],
+  "sprite_family": "67 struct/castle/castl-",
+  "sprite_frames": "none (kit piece)",
+  "supersedes": "none (a variant of SM_Castle_Wall_8m)",
+  "dresses": "pilaster strip over a wall joint: 0.95 m wide, 0.22 m proud of both faces, plinth to corbel table on the field face and to the kerb inside",
+  "fit": {
+   "pivot": "ground centre of the wall thickness; stands across the joint of two wall modules, same yaw as the wall"
+  }
+ }
+]

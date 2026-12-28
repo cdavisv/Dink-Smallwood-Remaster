@@ -54,34 +54,73 @@ def hide_mat():
 
 
 def membrane_mat():
-    """wing skin from its own UV (u from the leading finger to the trailing one, v from the wrist to the edge): green, veined, torn and reddened towards the trailing edge"""
-    t = NT('membrane'); uv = t.sep(t.uv); u = uv[0]; v = uv[1]; n = t.noise(1.0, 5, 0.65, vec=t.comb(t.math('MULTIPLY', u, 6.0), t.math('MULTIPLY', v, 9.0), 0.0)); n2 = t.noise(120, 3, 0.6)
-    base = t.ramp(n, [(0.25, (0.090, 0.130, 0.075)), (0.55, (0.185, 0.245, 0.140)), (0.85, (0.34, 0.39, 0.23))])
-    vein = t.ramp(t.voronoi(1.0, vec=t.comb(t.math('MULTIPLY', u, 9.0), t.math('MULTIPLY', v, 5.0), 0.0), feature='DISTANCE_TO_EDGE'), [(0.0, 1.0), (0.05, 0.0)])
-    ray = t.ramp(t.math('ABSOLUTE', t.math('SUBTRACT', t.math('FRACT', t.math('MULTIPLY', u, 5.0)), 0.5)), [(0.0, 1.0), (0.06, 0.0)])
-    base = t.mix(t.math('MULTIPLY', t.math('MAXIMUM', vein, ray), 0.6), base, (0.055, 0.075, 0.035))
-    red = t.maprange(t.math('ADD', v, t.math('MULTIPLY', t.math('SUBTRACT', n, 0.5), 0.3)), 0.70, 1.02, 0.0, 1.0, interp='SMOOTHSTEP'); base = t.mix(t.math('MULTIPLY', red, 0.55), base, t.mix(n2, (0.16, 0.085, 0.040), (0.30, 0.17, 0.075)))
-    t.set(base=base, rough=t.mixf(n, 0.4, 0.62), normal=t.bump(t.math('ADD', t.math('MAXIMUM', vein, ray), t.math('MULTIPLY', n2, 0.3)), 0.5, 0.003), sss=0.1, sss_scale=0.02); return t.mat
+    """Wing skin from its own UV (u from the leading finger to the trailing one, v from the wrist to the free edge). 204: thin green skin
+    that goes pink and red towards the trailing edge. Thin skin shows what runs in it: a few thick vessels fan out from the wrist and
+    fork, a fine net lies between them, and the skin itself is stretched leather with creases along the pull."""
+    t = NT('membrane'); uv = t.sep(t.uv); u = uv[0]; v = uv[1]; n = t.noise(1.0, 5, 0.65, vec=t.comb(t.math('MULTIPLY', u, 5.0), t.math('MULTIPLY', v, 8.0), 0.0)); n2 = t.noise(90, 3, 0.6)
+    wob = t.math('MULTIPLY', t.math('SUBTRACT', t.noise(1.0, 3, 0.5, vec=t.comb(t.math('MULTIPLY', u, 2.5), t.math('MULTIPLY', v, 5.0), 3.0)), 0.5), 0.10)
+    # main vessels: lines of constant u that wander and fork (a second family at twice the count starts half way out)
+    uu = t.math('ADD', u, t.math('MULTIPLY', wob, t.math('ADD', 0.3, v)))
+    ray1 = t.ramp(t.math('ABSOLUTE', t.math('SUBTRACT', t.math('FRACT', t.math('MULTIPLY', uu, 4.0)), 0.5)), [(0.0, 1.0), (0.035, 0.75), (0.085, 0.0)])
+    ray2 = t.math('MULTIPLY', t.ramp(t.math('ABSOLUTE', t.math('SUBTRACT', t.math('FRACT', t.math('ADD', t.math('MULTIPLY', uu, 8.0), 0.25)), 0.5)), [(0.0, 1.0), (0.05, 0.6), (0.11, 0.0)]), t.maprange(v, 0.35, 0.6, 0.0, 0.8))
+    net = t.ramp(t.voronoi(1.0, vec=t.comb(t.math('MULTIPLY', uu, 16.0), t.math('MULTIPLY', v, 11.0), 0.0), feature='DISTANCE_TO_EDGE'), [(0.0, 1.0), (0.045, 0.0)])
+    fine = t.ramp(t.voronoi(1.0, vec=t.comb(t.math('MULTIPLY', uu, 46.0), t.math('MULTIPLY', v, 30.0), 1.0), feature='DISTANCE_TO_EDGE'), [(0.0, 1.0), (0.06, 0.0)])
+    vein = t.math('MAXIMUM', t.math('MAXIMUM', ray1, ray2), t.math('MAXIMUM', t.math('MULTIPLY', net, 0.75), t.math('MULTIPLY', fine, 0.28)))
+    base = t.ramp(n, [(0.25, (0.075, 0.125, 0.060)), (0.55, (0.150, 0.230, 0.110)), (0.85, (0.270, 0.340, 0.170))])
+    red = t.maprange(t.math('ADD', v, t.math('MULTIPLY', t.math('SUBTRACT', n, 0.5), 0.35)), 0.52, 1.0, 0.0, 1.0, interp='SMOOTHSTEP')
+    base = t.mix(t.math('MULTIPLY', red, 0.85), base, t.mix(n2, (0.300, 0.110, 0.085), (0.520, 0.200, 0.150)))                                        # pink, then raw red at the edge
+    base = t.mix(t.maprange(v, 0.93, 1.0, 0.0, 0.7), base, (0.230, 0.040, 0.030))
+    base = t.mix(t.math('MULTIPLY', vein, 0.72), base, t.mix(red, (0.030, 0.050, 0.022), (0.110, 0.022, 0.020)))                                      # vessels: dark green in the green, dark red in the pink
+    spar = t.ramp(t.math('MINIMUM', u, t.math('SUBTRACT', 1.0, u)), [(0.0, 1.0), (0.05, 0.0)]); base = t.mix(t.math('MULTIPLY', spar, 0.7), base, (0.060, 0.034, 0.016))  # the skin thickens and browns onto the finger
+    crease = t.noise(1.0, 3, 0.6, vec=t.comb(t.math('MULTIPLY', uu, 70.0), t.math('MULTIPLY', v, 3.0), 0.0)); pore = t.noise(700, 2, 0.5, vec=t.comb(t.math('MULTIPLY', u, 1.0), t.math('MULTIPLY', v, 1.6), 0.0))
+    h = t.math('ADD', t.math('ADD', t.math('MULTIPLY', t.math('MAXIMUM', ray1, ray2), 1.6), t.math('MULTIPLY', net, 0.8)), t.math('ADD', t.math('MULTIPLY', crease, 0.7), t.math('MULTIPLY', pore, 0.2)))
+    t.set(base=base, rough=t.mixf(t.math('MULTIPLY', vein, 0.6), t.mixf(n, 0.42, 0.60), 0.34), normal=t.bump(h, 0.7, 0.004), sss=0.15, sss_scale=0.03); return t.mat
 
 
-MEMBRANE_THICK = 0.006
+MEMBRANE_THICK = 0.004
 
 
-def membrane(name, a0, a1, b0, b1, c, hi, sag=0.20, thick=None):
-    """skin stretched between two spars (a0 -> a1 and b0 -> b1), scalloped at the free edge; a thin closed shell"""
-    a0, a1, b0, b1 = (np.array(p, float) for p in (a0, a1, b0, b1)); nu, nv = (40, 40) if hi else (7, 7)
+def membrane(name, a0, a1, b0, b1, c, hi, sag=0.24, thick=None, sign=1.0):
+    """Skin stretched between two spars (a0 -> a1 and b0 -> b1). It is not a flat sheet: the free edge is drawn back in a scallop between
+    the finger tips, the panel bellies like a sail (out of its own plane, most in the middle), and it creases along the pull near the edge.
+    hi: a thin closed shell for the bake. Game mesh: ONE surface (the material is two-sided), so nothing can cut through itself."""
+    a0, a1, b0, b1 = (np.array(p, float) for p in (a0, a1, b0, b1)); nu, nv = (72, 72) if hi else (14, 12)
+    nrm = np.cross(a1 - a0 + b1 - b0, (b0 + b1) - (a0 + a1)); nrm /= np.linalg.norm(nrm) + 1e-9
+    if nrm[1] < 0: nrm = -nrm                                                       # bellies backwards (the dragon faces -Y: the wings cup the air in front)
 
     def fn(U, V):
         A = a0[None] * (1 - V[:, None]) + a1[None] * V[:, None]; Bp = b0[None] * (1 - V[:, None]) + b1[None] * V[:, None]; P = A * (1 - U[:, None]) + Bp * U[:, None]
-        pull = sag * np.sin(np.pi * U) * V ** 1.5                                   # the free edge sags back towards the wrist
-        d = (a0 + b0) / 2 - P; d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; span = np.linalg.norm(a1 - b1)
-        P = P + d * (pull * span)[:, None]; P[:, 2] -= 0.04 * span * np.sin(np.pi * U) * V                                  # and bellies down a little
+        pull = sag * np.sin(np.pi * U) ** 0.8 * V ** 1.6                              # the free edge sags back towards the wrist
+        d = (a0 + b0) / 2 - P; d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; span = np.linalg.norm(a1 - b1); wide = np.linalg.norm(A - Bp, axis=1)
+        P = P + d * (pull * span)[:, None]
+        belly = 0.20 * wide * np.sin(np.pi * U) ** 1.2 * (0.35 + 0.65 * np.sin(np.pi * np.clip(V, 0, 1) ** 0.8))            # a sail between two spars
+        fold = 0.012 * span * np.sin(np.pi * U) * V ** 2 * np.sin(U * 31.0 + 2.0 * np.sin(V * 5.0))                              # slack creases towards the edge
+        P = P + nrm[None] * (belly + fold)[:, None]; P[:, 2] -= 0.03 * span * np.sin(np.pi * U) * V
         return P
-    ob = L.grid_surface(name, fn, nu, nv, c, closed_u=False); L.mod(ob, 'SOLIDIFY', thickness=thick or MEMBRANE_THICK, offset=0.0); L.apply_mods(ob); L.fix_normals(ob); return ob
+    ob = L.grid_surface(name, fn, nu, nv, c, closed_u=False)
+    if hi: L.mod(ob, 'SOLIDIFY', thickness=thick or MEMBRANE_THICK, offset=0.0); L.apply_mods(ob)
+    L.fix_normals(ob); return ob
 
 
-def build_hi(c, hi=True):
-    body = C.graph_body('body', J, E, R, c, voxel=0.016, smooth=12); L.subsurf(body, 1)
+def ridged(ob, base, tip, n):
+    """horn growth: rings round the core, crowded and deep at the base, fading to a smooth tip, and long grooves down its length"""
+    b = np.array(base, float); ax = np.array(tip, float) - b; ln = np.linalg.norm(ax); ax /= ln; P = L.co(ob); t = np.clip((P - b) @ ax / ln, 0, 1); rad = P - (b + np.outer(t * ln, ax)); r = np.linalg.norm(rad, axis=1) + 1e-9
+    ang = np.arctan2(rad @ np.cross(ax, [0.3, 0.5, 0.8]), rad @ np.cross(ax, np.cross(ax, [0.3, 0.5, 0.8])))
+    k = 1.0 + (1 - t) ** 1.5 * (0.085 * np.sin(n * 6.283 * t ** 0.7 + 0.6 * np.sin(ang * 2)) ** 3 + 0.03 * np.sin(ang * 9 + 4 * t)); L.set_co(ob, b + np.outer(t * ln, ax) + rad * k[:, None])
+
+
+def build_hi(c, hi=True, sheets=None, lc=None):
+    Jk = dict(J); Rk = dict(R); Ek = []
+    for a_, b_ in E:                                              # wing fingers are bones under skin: a knuckle a third and two thirds along, a swollen wrist
+        if a_.startswith('wwrist_') and b_[:2] in ('f1', 'f2', 'f3'):
+            pa, pb = np.array(J[a_]), np.array(J[b_]); prev = a_
+            for k, tt in enumerate((0.36, 0.70)):
+                nm = '%s_k%d' % (b_, k); Jk[nm] = tuple(pa * (1 - tt) + pb * tt + np.array([0, 0, 0.035 * (1 - tt)])); Rk[nm] = (0.050, 0.036)[k]; Ek.append((prev, nm)); prev = nm
+            Ek.append((prev, b_))
+        else:
+            Ek.append((a_, b_))
+    for s in 'lr': Rk['wwrist_' + s] = 0.078; Rk['welbow_' + s] = 0.098
+    body = C.graph_body('body', Jk, Ek, Rk, c, voxel=0.016, smooth=12); L.subsurf(body, 1)
     P = L.co(body); N = L.vnormals(body); x, y, z = P[:, 0], P[:, 1], P[:, 2]
     # belly scutes: broad overlapping plates down the front of neck, chest and belly, and under the tail
     front = smoothstep(0.25, 0.75, -N[:, 1] * 0.8 - N[:, 2] * 0.45 + 0.15) * smoothstep(0.34, 0.2, np.abs(x)) * smoothstep(0.9, 1.2, z) * (1 - smoothstep(-1.2, -1.35, y))
@@ -93,7 +132,7 @@ def build_hi(c, hi=True):
     for s, sx in (('l', 1), ('r', -1)):
         hit = C.surface_hit(body, (0.5 * sx, -1.36, 3.19), (-sx, 0, 0)); ex = (hit[0][0] if hit else 0.14 * sx) - 0.02 * sx
         e = C.ball('eye', (ex, -1.36, 3.19), 0.036, c, squash=(0.8, 1, 0.85)); e.data.materials.append(em); obs.append(e)
-        hn = C.cone('horn', (0.10 * sx, -1.10, 3.27), (0.22 * sx, -0.62, 3.62), 0.06, c, bend=(0.03 * sx, 0.05, 0.10), nu=12, nv=12); hn.data.materials.append(hm); obs.append(hn)
+        hn = C.cone('horn', (0.10 * sx, -1.10, 3.27), (0.22 * sx, -0.62, 3.62), 0.06, c, bend=(0.03 * sx, 0.05, 0.10), nu=24, nv=64); ridged(hn, (0.10 * sx, -1.10, 3.27), (0.22 * sx, -0.62, 3.62), 22); hn.data.materials.append(hm); obs.append(hn)
         for k, (tx, ty) in enumerate(((0.36, -0.52), (0.51, -0.58), (0.66, -0.50))):
             d = np.array([tx - 0.50, ty + 0.28, 0]); d /= np.linalg.norm(d)
             cl = C.cone('claw', (tx * sx, ty - 0.01, 0.07), ((tx + d[0] * 0.17) * sx, ty + d[1] * 0.2, 0.008), 0.046, c, bend=(0, 0, 0.06)); cl.data.materials.append(hm); obs.append(cl)
@@ -104,7 +143,9 @@ def build_hi(c, hi=True):
         for nm, a0, a1, b0, b1 in (('m1', ww, f1, ww, f2), ('m2', ww, f2, ww, f3), ('m3', ww * 0.5 + el_ * 0.5, f3, rt * 0.6 + el_ * 0.4, body_pt), ('m4', ww, f3, ww * 0.5 + el_ * 0.5, f3 * 0.999 + 0.001 * ww)):
             if nm == 'm4':
                 continue
-            m_ = membrane('%s_%s' % (nm, s), a0 + (a1 - a0) * (0.02 if nm != 'm3' else 0), a1, b0 + (b1 - b0) * (0.02 if nm != 'm3' else 0), b1, c, hi); m_.data.materials.append(mm); obs.append(m_)
+            args = (a0 + (a1 - a0) * (0.02 if nm != 'm3' else 0), a1, b0 + (b1 - b0) * (0.02 if nm != 'm3' else 0), b1)
+            m_ = membrane('%s_%s' % (nm, s), *args, c, hi); m_.data.materials.append(mm); obs.append(m_)
+            if sheets is not None: sheets.append(membrane('%s_%s_g' % (nm, s), *args, lc or c, False))
         tc = C.cone('wclaw', tuple(ww), tuple(ww + np.array([0.08 * sx, -0.22, 0.2])), 0.04, c, bend=(0, -0.05, 0.05)); tc.data.materials.append(hm); obs.append(tc)
     for k in range(16):                                            # ridge of spines from the crown down the neck and back
         t_ = k / 15; pts = [J['head'], J['neck3'], J['neck2'], J['neck1'], J['chest'], J['belly'], J['pelvis'], J['tail1']]; f = t_ * (len(pts) - 1); i = min(int(f), len(pts) - 2); p = np.array(pts[i]) * (1 - (f - i)) + np.array(pts[i + 1]) * (f - i)
@@ -112,7 +153,7 @@ def build_hi(c, hi=True):
         if not hit:
             continue
         b0 = hit[0] - hit[1] * 0.03; ln = 0.10 + 0.10 * math.sin(math.pi * t_)
-        s_ = C.cone('spine', tuple(b0), tuple(b0 + hit[1] * ln + np.array([0, 0.5 * ln, 0])), 0.04, c, nu=8, nv=6); s_.data.materials.append(hm); obs.append(s_)
+        s_ = C.cone('spine', tuple(b0), tuple(b0 + hit[1] * ln + np.array([0, 0.5 * ln, 0])), 0.04, c, nu=14, nv=24); ridged(s_, tuple(b0), tuple(b0 + hit[1] * ln + np.array([0, 0.5 * ln, 0])), 7); s_.data.materials.append(hm); obs.append(s_)
     for k in range(8):
         for sx in (1, -1):
             ty = -1.50 - k * 0.032; tz = 3.0 - k * 0.012; hit = C.surface_hit(body, (0.4 * sx, ty, tz), (-sx, 0, 0)); tx = (hit[0][0] if hit else 0.08 * sx) - 0.01 * sx
@@ -131,7 +172,7 @@ WEAK = ('NOT photoreal at 1 m: a lit maquette. Anatomy is a joint-graph blob wit
 
 
 def main(mode):
-    L.reset(); asset = 'SK_Dragon_PR'; outdir = os.path.join(L.UNC, 'dragon', 'Dragon'); hi = build_hi(L.coll('Source_Hi'))
+    L.reset(); asset = 'SK_Dragon_PR'; outdir = os.path.join(L.UNC, 'dragon', 'Dragon'); sheets = []; hi = build_hi(L.coll('Source_Hi'), sheets=sheets, lc=L.coll('Game_Parts'))
     R_ = L.review_setup(ground='forrest_ground_01', ground_scale=0.35, exposure=-5.0, ground_size=60)
 
     def shots(obs, tag, d):
@@ -139,9 +180,19 @@ def main(mode):
         L.shot(R_, os.path.join(d, '%s_close.png' % tag), center=(0, -1.2, 3.0), radius=0.9, az=48, el=2, fill=0.9, lens=85, res=(1000, 800), spp=192, fstop=8)
         L.shot(R_, os.path.join(d, '%s_back.png' % tag), obs, az=205, el=14, fill=1.1, lens=50, res=(1000, 750), spp=128, dz=-0.2)
     if mode == 'review':
+        for o in sheets: o.hide_render = True
         shots(hi, 'Dragon_hi', L.REVIEW); return
-    lo = L.make_lo(hi, 24000, asset, L.coll(asset), angle=72, margin=0.003); arm = C.make_armature(asset + '_Armature', J, BONES, L.coll(asset)); ids = L.origin_ids(['dragon'])
-    C.finish_creature(asset, 'creature', lo, hi, arm, outdir, 2048, families=['dragon', '202-208 foes/dragon/f2-w'], origin=ids,
+    # the game mesh: everything but the wing skins thinned as before; the skins are their own single sheets (membrane), joined in whole
+    solid = [o for o in hi if not o.name.startswith(('m1_', 'm2_', 'm3_'))]; lo = L.make_lo(solid, 24000 - sum(L.tri_count(o) for o in sheets), asset, L.coll(asset), angle=72, margin=0.003)
+    for o in sheets:
+        for l in list(o.data.uv_layers): o.data.uv_layers.remove(l)
+    lo = L.join([lo] + sheets, asset); lo.name = asset; lo.data.name = asset
+    for l in list(lo.data.uv_layers): lo.data.uv_layers.remove(l)
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(lo.data); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(lo.data); bm.free()
+    lo.data.polygons.foreach_set('use_smooth', [True] * len(lo.data.polygons)); L.smart_uv(lo, angle=72, margin=0.003); L.pack_uv(lo, margin=0.003); print('GAME MESH', L.tri_count(lo))
+    PX = int(os.environ.get('DINK_DRAGON_PX', '4096')); arm = C.make_armature(asset + '_Armature', J, BONES, L.coll(asset)); ids = L.origin_ids(['dragon'])
+    C.finish_creature(asset, 'creature', lo, hi, arm, outdir, PX, families=['dragon', '202-208 foes/dragon/f2-w'], origin=ids,
                       dresses='dragon standing upright on its hind legs, 3.4 m at the head with a 6.7 m wingspan: orange-brown scaled hide with a dark back and pale belly plates, long neck, horned head, green veined wing membranes reddening to the trailing edge, long tail, dorsal spines',
                       weaknesses=WEAK, script=SCRIPT + ' final', extrude=0.02, maxdist=0.05, extra={'contact_crop': 0.95})
     shots([lo], 'render', outdir)

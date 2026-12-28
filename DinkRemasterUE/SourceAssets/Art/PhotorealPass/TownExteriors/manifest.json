@@ -251,7 +251,9 @@
     "third_party": [
      "roof_slates_02"
     ],
-    "texture_set": "RoofShingle"
+    "texture_set": "RoofShingle",
+    "world_moss": 1.0,
+    "world_tone": 0.12
    },
    "MI_Town_DoorPlanks": {
     "dirt": [

@@ -202,6 +202,13 @@ namespace
 			Director->SpriteProperty(nullptr, TEXT("nodraw"), HeapHandle, 1);
 			Test->TestTrue(TEXT("sp_nodraw hides the actor with its mesh"), Heap->IsHidden());
 			Director->SpriteProperty(nullptr, TEXT("nodraw"), HeapHandle, 0);
+			// so does disabled (the 1997 draw list skips the sprite), and neither undoes the other
+			Director->SpriteProperty(nullptr, TEXT("disabled"), HeapHandle, 1);
+			Test->TestTrue(TEXT("sp_disabled hides the actor with its mesh"), Heap->IsHidden());
+			Director->SpriteProperty(nullptr, TEXT("nodraw"), HeapHandle, 0);
+			Test->TestTrue(TEXT("nodraw 0 does not show a disabled sprite"), Heap->IsHidden());
+			Director->SpriteProperty(nullptr, TEXT("disabled"), HeapHandle, 0);
+			Test->TestFalse(TEXT("sp_disabled 0 shows it again"), Heap->IsHidden());
 
 			ADinkScriptSpriteActor* Plain = Create(360, FreeSeq, FreeFrame);
 			if (Test->TestNotNull(TEXT("create_sprite of an unbound picture spawns"), Plain))

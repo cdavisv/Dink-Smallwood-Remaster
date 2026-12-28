@@ -536,5 +536,1012 @@
   ],
   "open_edges": 0,
   "collision_hulls": 3
+ },
+ {
+  "name": "SM_Wall_Dungeon_Straight_C",
+  "class": "kit_wall",
+  "fbx": "SM_Wall_Dungeon_Straight_C.fbx",
+  "pivot": "grid_wall (left end x=0, thickness centred on y=0, floor z=0, runs +X, front faces -Y)",
+  "module_length_m": 2.5,
+  "height_m": 3.0,
+  "thickness_m": 0.75,
+  "families": [
+   "dungeon_wall_stone"
+  ],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "frames 1-4 (third face)",
+  "dresses": "third face of the straight run: other coping, plinth and quoin stones, dry foot, soot down to 2 m",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.436,
+   0.0
+  ],
+  "bounds_max_m": [
+   2.5,
+   0.437,
+   3.0
+  ],
+  "lod0_triangles": 1932,
+  "lod1_triangles": 868,
+  "dimensions_m": [
+   2.5,
+   0.874,
+   3.0
+  ],
+  "open_edges": 0,
+  "collision_hulls": 1,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Straight_D",
+  "class": "kit_wall",
+  "fbx": "SM_Wall_Dungeon_Straight_D.fbx",
+  "pivot": "grid_wall (left end x=0, thickness centred on y=0, floor z=0, runs +X, front faces -Y)",
+  "module_length_m": 2.5,
+  "height_m": 3.0,
+  "thickness_m": 0.75,
+  "families": [
+   "dungeon_wall_stone"
+  ],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "frames 1-4 (fourth face)",
+  "dresses": "fourth face: damp risen over two metres in uneven tongues",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.427,
+   0.0
+  ],
+  "bounds_max_m": [
+   2.5,
+   0.428,
+   3.0
+  ],
+  "lod0_triangles": 1976,
+  "lod1_triangles": 888,
+  "dimensions_m": [
+   2.5,
+   0.855,
+   3.0
+  ],
+  "open_edges": 0,
+  "collision_hulls": 1,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Dungeon_Rubble_A",
+  "class": "kit_piece",
+  "fbx": "SM_Dungeon_Rubble_A.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 1.5,
+  "height_m": 0.35,
+  "thickness_m": 0.75,
+  "families": [],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "none",
+  "dresses": "wall-foot rubble A for the indoor set: fallen stones on a dust mound, at most 0.3 m high, the wall side at y = 0; visual only, no collision",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   -0.732,
+   -0.06,
+   -0.026
+  ],
+  "bounds_max_m": [
+   0.736,
+   0.656,
+   0.153
+  ],
+  "lod0_triangles": 450,
+  "lod1_triangles": 202,
+  "dimensions_m": [
+   1.468,
+   0.716,
+   0.179
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Dungeon_Rubble_B",
+  "class": "kit_piece",
+  "fbx": "SM_Dungeon_Rubble_B.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 2.1,
+  "height_m": 0.35,
+  "thickness_m": 0.75,
+  "families": [],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "none",
+  "dresses": "wall-foot rubble B for the indoor set: fallen stones on a dust mound, at most 0.3 m high, the wall side at y = 0; visual only, no collision",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   -1.1,
+   -0.095,
+   -0.021
+  ],
+  "bounds_max_m": [
+   1.089,
+   0.829,
+   0.185
+  ],
+  "lod0_triangles": 670,
+  "lod1_triangles": 300,
+  "dimensions_m": [
+   2.189,
+   0.923,
+   0.206
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Dungeon_Rubble_C",
+  "class": "kit_piece",
+  "fbx": "SM_Dungeon_Rubble_C.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 1.1,
+  "height_m": 0.35,
+  "thickness_m": 0.75,
+  "families": [],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "none",
+  "dresses": "wall-foot rubble C for the indoor set: fallen stones on a dust mound, at most 0.3 m high, the wall side at y = 0; visual only, no collision",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   -0.569,
+   -0.02,
+   -0.016
+  ],
+  "bounds_max_m": [
+   0.511,
+   0.582,
+   0.211
+  ],
+  "lod0_triangles": 318,
+  "lod1_triangles": 142,
+  "dimensions_m": [
+   1.081,
+   0.602,
+   0.227
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Plaster_Straight_C",
+  "class": "kit_wall",
+  "fbx": "SM_Wall_Plaster_Straight_C.fbx",
+  "pivot": "grid_wall (left end x=0, thickness centred on y=0, floor z=0, runs +X, front faces -Y)",
+  "module_length_m": 2.5,
+  "height_m": 3.0,
+  "thickness_m": 0.19,
+  "families": [
+   "int_wall_plaster"
+  ],
+  "sprite_family": "31 inside/innwalls/walls/inn-",
+  "sprite_frames": "frames 26-30 (third face)",
+  "dresses": "third face of the plain run: damp risen to a metre, a fallen patch at the foot of the right bay and one under the plate, heavier soot",
+  "materials": [
+   "MI_Wall_Plaster",
+   "MI_Wall_Timber"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.109,
+   0.0
+  ],
+  "bounds_max_m": [
+   2.5,
+   0.1,
+   3.0
+  ],
+  "lod0_triangles": 2072,
+  "lod1_triangles": 932,
+  "dimensions_m": [
+   2.5,
+   0.209,
+   3.0
+  ],
+  "open_edges": 0,
+  "collision_hulls": 1,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Plaster_Straight_D",
+  "class": "kit_wall",
+  "fbx": "SM_Wall_Plaster_Straight_D.fbx",
+  "pivot": "grid_wall (left end x=0, thickness centred on y=0, floor z=0, runs +X, front faces -Y)",
+  "module_length_m": 2.5,
+  "height_m": 3.0,
+  "thickness_m": 0.19,
+  "families": [
+   "int_wall_plaster"
+  ],
+  "sprite_family": "31 inside/innwalls/walls/inn-",
+  "sprite_frames": "frames 26-30 (authored: the 1997 walls have no windows)",
+  "dresses": "plain run with a small shuttered window in the right bay (0.8 m opening, sill 1.18 m): rails, jamb studs, two ledged board leaves, closed, on both faces",
+  "materials": [
+   "MI_Wall_Plaster",
+   "MI_Wall_Timber"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.101,
+   0.0
+  ],
+  "bounds_max_m": [
+   2.5,
+   0.101,
+   3.0
+  ],
+  "lod0_triangles": 3588,
+  "lod1_triangles": 1614,
+  "dimensions_m": [
+   2.5,
+   0.202,
+   3.0
+  ],
+  "open_edges": 0,
+  "collision_hulls": 1,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Ceil_Beam_Oak_A",
+  "class": "kit_piece",
+  "fbx": "SM_Ceil_Beam_Oak_A.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 5.0,
+  "height_m": 0.3,
+  "thickness_m": 0.257,
+  "families": [],
+  "sprite_family": "none",
+  "sprite_frames": "none: the 1997 picture has no ceiling",
+  "dresses": "ceiling tie beam for the indoor set: hewn oak, 24 x 30 cm, 5 m long along +X from the pivot, top face on z = 0 (hung under the ceiling plane, scaled along X to the span); dark, sooted, no limewash",
+  "materials": [
+   "MI_Wall_Timber"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.124,
+   -0.306
+  ],
+  "bounds_max_m": [
+   5.0,
+   0.133,
+   0.012
+  ],
+  "lod0_triangles": 236,
+  "lod1_triangles": 106,
+  "dimensions_m": [
+   5.0,
+   0.257,
+   0.318
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Ceil_Beam_Oak_B",
+  "class": "kit_piece",
+  "fbx": "SM_Ceil_Beam_Oak_B.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 5.0,
+  "height_m": 0.3,
+  "thickness_m": 0.262,
+  "families": [],
+  "sprite_family": "none",
+  "sprite_frames": "none: the 1997 picture has no ceiling",
+  "dresses": "ceiling tie beam for the indoor set: hewn oak, 24 x 30 cm, 5 m long along +X from the pivot, top face on z = 0 (hung under the ceiling plane, scaled along X to the span); dark, sooted, no limewash",
+  "materials": [
+   "MI_Wall_Timber"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.13,
+   -0.311
+  ],
+  "bounds_max_m": [
+   5.0,
+   0.133,
+   0.006
+  ],
+  "lod0_triangles": 236,
+  "lod1_triangles": 106,
+  "dimensions_m": [
+   5.0,
+   0.262,
+   0.317
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Ceil_Joist_Oak_A",
+  "class": "kit_piece",
+  "fbx": "SM_Ceil_Joist_Oak_A.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 5.0,
+  "height_m": 0.16,
+  "thickness_m": 0.118,
+  "families": [],
+  "sprite_family": "none",
+  "sprite_frames": "none: the 1997 picture has no ceiling",
+  "dresses": "ceiling joist for the indoor set: hewn oak, 11 x 16 cm, 5 m long along +X from the pivot, top face on z = 0 (hung under the ceiling plane, scaled along X to the span); dark, sooted, no limewash",
+  "materials": [
+   "MI_Wall_Timber"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.061,
+   -0.172
+  ],
+  "bounds_max_m": [
+   5.0,
+   0.057,
+   0.003
+  ],
+  "lod0_triangles": 236,
+  "lod1_triangles": 106,
+  "dimensions_m": [
+   5.0,
+   0.118,
+   0.175
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Ceil_Joist_Oak_B",
+  "class": "kit_piece",
+  "fbx": "SM_Ceil_Joist_Oak_B.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 5.0,
+  "height_m": 0.16,
+  "thickness_m": 0.12,
+  "families": [],
+  "sprite_family": "none",
+  "sprite_frames": "none: the 1997 picture has no ceiling",
+  "dresses": "ceiling joist for the indoor set: hewn oak, 11 x 16 cm, 5 m long along +X from the pivot, top face on z = 0 (hung under the ceiling plane, scaled along X to the span); dark, sooted, no limewash",
+  "materials": [
+   "MI_Wall_Timber"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.059,
+   -0.167
+  ],
+  "bounds_max_m": [
+   5.0,
+   0.061,
+   0.004
+  ],
+  "lod0_triangles": 236,
+  "lod1_triangles": 106,
+  "dimensions_m": [
+   5.0,
+   0.12,
+   0.17
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Head",
+  "class": "kit_wall",
+  "fbx": "SM_Wall_Dungeon_Head.fbx",
+  "pivot": "grid_wall (left end x=0, thickness centred on y=0, floor z=0, runs +X, front faces -Y)",
+  "module_length_m": 2.5,
+  "height_m": 5.06,
+  "thickness_m": 0.75,
+  "families": [],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "none: the 1997 picture has no ceiling",
+  "dresses": "wall head for the indoor set: stands on a straight module (same pivot, z 3.0 to 5.06 m): upper wall, corbel table and wall plate course that meet the 5 m ceiling of the masonry rooms",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.639,
+   2.97
+  ],
+  "bounds_max_m": [
+   2.5,
+   0.639,
+   5.06
+  ],
+  "lod0_triangles": 1316,
+  "lod1_triangles": 592,
+  "dimensions_m": [
+   2.5,
+   1.278,
+   2.09
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Head_B",
+  "class": "kit_wall",
+  "fbx": "SM_Wall_Dungeon_Head_B.fbx",
+  "pivot": "grid_wall (left end x=0, thickness centred on y=0, floor z=0, runs +X, front faces -Y)",
+  "module_length_m": 2.5,
+  "height_m": 5.06,
+  "thickness_m": 0.75,
+  "families": [],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "none",
+  "dresses": "second wall head (other corbels and plate stones)",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.632,
+   2.97
+  ],
+  "bounds_max_m": [
+   2.5,
+   0.637,
+   5.06
+  ],
+  "lod0_triangles": 1360,
+  "lod1_triangles": 612,
+  "dimensions_m": [
+   2.5,
+   1.269,
+   2.09
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Head_Half",
+  "class": "kit_wall",
+  "fbx": "SM_Wall_Dungeon_Head_Half.fbx",
+  "pivot": "grid_wall (left end x=0, thickness centred on y=0, floor z=0, runs +X, front faces -Y)",
+  "module_length_m": 1.25,
+  "height_m": 5.06,
+  "thickness_m": 0.75,
+  "families": [],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "none",
+  "dresses": "wall head over the 1.25 m half run",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.639,
+   2.97
+  ],
+  "bounds_max_m": [
+   1.25,
+   0.632,
+   5.06
+  ],
+  "lod0_triangles": 672,
+  "lod1_triangles": 302,
+  "dimensions_m": [
+   1.25,
+   1.27,
+   2.09
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Head_Curve",
+  "class": "kit_piece",
+  "fbx": "SM_Wall_Dungeon_Head_Curve.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 3.927,
+  "height_m": 5.06,
+  "thickness_m": 0.75,
+  "families": [],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "none",
+  "dresses": "wall head over SM_Wall_Dungeon_Curve (same bend, same pivot)",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -0.639,
+   2.97
+  ],
+  "bounds_max_m": [
+   3.126,
+   2.501,
+   5.072
+  ],
+  "lod0_triangles": 2036,
+  "lod1_triangles": 916,
+  "dimensions_m": [
+   3.126,
+   3.14,
+   2.102
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Curve_NE",
+  "class": "kit_piece",
+  "fbx": "SM_Wall_Dungeon_Curve_NE.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 7.307,
+  "height_m": 3.0,
+  "thickness_m": 0.75,
+  "families": [
+   "dungeon_wall_stone_curve"
+  ],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "frame 7 at the indoor layout scale (0.0675 m per pixel)",
+  "dresses": "quarter-ellipse wall on the 1997 footprint of the NE corner: centre line 5.77 m east-west by 3.38 m north-south, 0.75 m thick, built turned back by the yaw_offset of the family row (frame 7: -90, 8: 180, 10: 90 degrees) so that it stands in place. Bound per origin (actor_meshes / instance_meshes) on the indoor dungeon screens",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -6.173,
+   -0.016
+  ],
+  "bounds_max_m": [
+   3.781,
+   -0.0,
+   3.043
+  ],
+  "lod0_triangles": 4744,
+  "lod1_triangles": 2134,
+  "dimensions_m": [
+   3.781,
+   6.173,
+   3.059
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Head_Curve_NE",
+  "class": "kit_piece",
+  "fbx": "SM_Wall_Dungeon_Head_Curve_NE.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 7.307,
+  "height_m": 5.06,
+  "thickness_m": 0.75,
+  "families": [],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "none",
+  "dresses": "wall head over SM_Wall_Dungeon_Curve_NE",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -6.41,
+   2.97
+  ],
+  "bounds_max_m": [
+   3.995,
+   -0.0,
+   5.077
+  ],
+  "lod0_triangles": 3948,
+  "lod1_triangles": 1776,
+  "dimensions_m": [
+   3.995,
+   6.41,
+   2.107
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Curve_NW",
+  "class": "kit_piece",
+  "fbx": "SM_Wall_Dungeon_Curve_NW.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 7.248,
+  "height_m": 3.0,
+  "thickness_m": 0.75,
+  "families": [
+   "dungeon_wall_stone_curve"
+  ],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "frame 8 at the indoor layout scale (0.0675 m per pixel)",
+  "dresses": "quarter-ellipse wall on the 1997 footprint of the NW corner: centre line 5.70 m east-west by 3.38 m north-south, 0.75 m thick, built turned back by the yaw_offset of the family row (frame 7: -90, 8: 180, 10: 90 degrees) so that it stands in place. Bound per origin (actor_meshes / instance_meshes) on the indoor dungeon screens",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -3.784,
+   -0.01
+  ],
+  "bounds_max_m": [
+   6.111,
+   -0.0,
+   3.051
+  ],
+  "lod0_triangles": 4964,
+  "lod1_triangles": 2232,
+  "dimensions_m": [
+   6.111,
+   3.784,
+   3.061
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Head_Curve_NW",
+  "class": "kit_piece",
+  "fbx": "SM_Wall_Dungeon_Head_Curve_NW.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 7.248,
+  "height_m": 5.06,
+  "thickness_m": 0.75,
+  "families": [],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "none",
+  "dresses": "wall head over SM_Wall_Dungeon_Curve_NW",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -3.998,
+   2.97
+  ],
+  "bounds_max_m": [
+   6.336,
+   -0.0,
+   5.071
+  ],
+  "lod0_triangles": 3904,
+  "lod1_triangles": 1756,
+  "dimensions_m": [
+   6.336,
+   3.998,
+   2.101
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Curve_SE",
+  "class": "kit_piece",
+  "fbx": "SM_Wall_Dungeon_Curve_SE.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 7.861,
+  "height_m": 3.0,
+  "thickness_m": 0.75,
+  "families": [
+   "dungeon_wall_stone_curve"
+  ],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "frame 9 at the indoor layout scale (0.0675 m per pixel)",
+  "dresses": "quarter-ellipse wall on the 1997 footprint of the SE corner: centre line 5.70 m east-west by 4.25 m north-south, 0.75 m thick, built turned back by the yaw_offset of the family row (frame 7: -90, 8: 180, 10: 90 degrees) so that it stands in place. Bound per origin (actor_meshes / instance_meshes) on the indoor dungeon screens",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -4.658,
+   -0.017
+  ],
+  "bounds_max_m": [
+   6.102,
+   -0.0,
+   3.062
+  ],
+  "lod0_triangles": 5140,
+  "lod1_triangles": 2312,
+  "dimensions_m": [
+   6.102,
+   4.658,
+   3.08
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Head_Curve_SE",
+  "class": "kit_piece",
+  "fbx": "SM_Wall_Dungeon_Head_Curve_SE.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 7.861,
+  "height_m": 5.06,
+  "thickness_m": 0.75,
+  "families": [],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "none",
+  "dresses": "wall head over SM_Wall_Dungeon_Curve_SE",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -4.886,
+   2.97
+  ],
+  "bounds_max_m": [
+   6.328,
+   -0.0,
+   5.075
+  ],
+  "lod0_triangles": 4188,
+  "lod1_triangles": 1884,
+  "dimensions_m": [
+   6.328,
+   4.886,
+   2.105
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Curve_SW",
+  "class": "kit_piece",
+  "fbx": "SM_Wall_Dungeon_Curve_SW.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 7.861,
+  "height_m": 3.0,
+  "thickness_m": 0.75,
+  "families": [
+   "dungeon_wall_stone_curve"
+  ],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "frame 10 at the indoor layout scale (0.0675 m per pixel)",
+  "dresses": "quarter-ellipse wall on the 1997 footprint of the SW corner: centre line 5.70 m east-west by 4.25 m north-south, 0.75 m thick, built turned back by the yaw_offset of the family row (frame 7: -90, 8: 180, 10: 90 degrees) so that it stands in place. Bound per origin (actor_meshes / instance_meshes) on the indoor dungeon screens",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -6.116,
+   -0.015
+  ],
+  "bounds_max_m": [
+   4.655,
+   -0.0,
+   3.049
+  ],
+  "lod0_triangles": 5316,
+  "lod1_triangles": 2392,
+  "dimensions_m": [
+   4.655,
+   6.116,
+   3.065
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
+ },
+ {
+  "name": "SM_Wall_Dungeon_Head_Curve_SW",
+  "class": "kit_piece",
+  "fbx": "SM_Wall_Dungeon_Head_Curve_SW.fbx",
+  "pivot": "see dresses",
+  "module_length_m": 7.861,
+  "height_m": 5.06,
+  "thickness_m": 0.75,
+  "families": [],
+  "sprite_family": "80 inside/stnwalls/stonw-",
+  "sprite_frames": "none",
+  "dresses": "wall head over SM_Wall_Dungeon_Curve_SW",
+  "materials": [
+   "MI_Wall_DungeonMasonry"
+  ],
+  "uv_channels": {
+   "0": "as the kit: world-planar tiling per set, timbers and dressed stones mapped inside one board or block",
+   "1": "UVGrime as the kit"
+  },
+  "vertex_colour": "Grime (linear), as the kit",
+  "source_blend": "InteriorDress.blend",
+  "bounds_min_m": [
+   0.0,
+   -6.334,
+   2.97
+  ],
+  "bounds_max_m": [
+   4.886,
+   -0.0,
+   5.072
+  ],
+  "lod0_triangles": 4144,
+  "lod1_triangles": 1864,
+  "dimensions_m": [
+   4.886,
+   6.334,
+   2.102
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "status": "finished",
+  "known_weaknesses": "added 23 Dec 2026 for the indoor set; judged in the game at the play camera only"
  }
 ]

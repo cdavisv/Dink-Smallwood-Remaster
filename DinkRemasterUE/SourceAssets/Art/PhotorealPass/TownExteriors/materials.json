@@ -129,7 +129,9 @@
   "alpha_switch": false,
   "alpha_lead": false,
   "alpha_soot": false,
-  "glass_tint": null
+  "glass_tint": null,
+  "world_moss": 1.0,
+  "world_tone": 0.12
  },
  "MI_Town_DoorPlanks": {
   "set": "DoorPlanks",

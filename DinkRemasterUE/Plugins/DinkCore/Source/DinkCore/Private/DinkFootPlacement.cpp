@@ -181,6 +181,7 @@ FDinkGaitStyle FDinkGaitStyle::Lerp(const FDinkGaitStyle& A, const FDinkGaitStyl
 	FDinkGaitStyle R;
 	R.Stride = FMath::Lerp(A.Stride, B.Stride, T);
 	R.WidthCm = FMath::Lerp(A.WidthCm, B.WidthCm, T);
+	R.StandWidthCm = FMath::Lerp(A.StandWidthCm, B.StandWidthCm, T);
 	R.Uneven = FMath::Lerp(A.Uneven, B.Uneven, T);
 	R.StepTime = FMath::Lerp(A.StepTime, B.StepTime, T);
 	R.ChestSwing = FMath::Lerp(A.ChestSwing, B.ChestSwing, T);
@@ -207,6 +208,7 @@ namespace
 		double N = 0;
 		if (O->TryGetNumberField(TEXT("stride"), N)) S.Stride = FMath::Clamp(float(N), .6f, 1.4f);
 		if (O->TryGetNumberField(TEXT("width_cm"), N)) S.WidthCm = FMath::Clamp(float(N), -8.f, 12.f);
+		S.StandWidthCm = O->TryGetNumberField(TEXT("stand_width_cm"), N) ? FMath::Clamp(float(N), -10.f, 12.f) : S.WidthCm;
 		if (O->TryGetNumberField(TEXT("uneven"), N)) S.Uneven = FMath::Clamp(float(N), 0.f, .15f);
 		if (O->TryGetNumberField(TEXT("step_time"), N)) S.StepTime = FMath::Clamp(float(N), .5f, 2.f);
 		if (O->TryGetNumberField(TEXT("chest_swing"), N)) S.ChestSwing = FMath::Clamp(float(N), 0.f, 3.f);

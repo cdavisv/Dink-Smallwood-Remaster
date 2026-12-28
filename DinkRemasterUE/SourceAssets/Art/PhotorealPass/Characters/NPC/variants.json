@@ -18,10 +18,16 @@
     },
     "MI_Maiden_PR_Hair": {
      "tint": [
-      1.25,
-      1.12,
-      0.85
-     ]
+      1.22,
+      1.1,
+      0.8
+     ],
+     "scalars": {
+      "RootShade": 0.82,
+      "TipLight": 1.1,
+      "StrandVariation": 0.2,
+      "CardShadow": 0.5
+     }
     },
     "MI_Maiden_PR_Skin": {
      "tint": [
@@ -30,6 +36,16 @@
       0.72
      ]
     }
+   },
+   "geometry": {
+    "fbx": [
+     "MaidenBlue/Export/SK_MaidenBlue_Photoreal_LOD0.fbx",
+     "MaidenBlue/Export/SK_MaidenBlue_Photoreal_LOD1.fbx",
+     "MaidenBlue/Export/SK_MaidenBlue_Photoreal_LOD2.fbx",
+     "MaidenBlue/Export/SK_MaidenBlue_Photoreal_LOD3.fbx"
+    ],
+    "source_blend": "NPC/MaidenBlue/SK_MaidenBlue_Photoreal.blend",
+    "build": "Characters/Tools/run_maiden.sh looks"
    },
    "walk_bases": [
     250
@@ -55,15 +71,31 @@
       1.0,
       0.5,
       0.28
-     ]
+     ],
+     "scalars": {
+      "RootShade": 0.8,
+      "TipLight": 1.1,
+      "StrandVariation": 0.25,
+      "CardShadow": 0.0
+     }
     },
     "MI_Maiden_PR_Skin": {
      "tint": [
-      0.8,
-      0.75,
-      0.72
+      0.78,
+      0.7,
+      0.64
      ]
     }
+   },
+   "geometry": {
+    "fbx": [
+     "MaidenBrown/Export/SK_MaidenBrown_Photoreal_LOD0.fbx",
+     "MaidenBrown/Export/SK_MaidenBrown_Photoreal_LOD1.fbx",
+     "MaidenBrown/Export/SK_MaidenBrown_Photoreal_LOD2.fbx",
+     "MaidenBrown/Export/SK_MaidenBrown_Photoreal_LOD3.fbx"
+    ],
+    "source_blend": "NPC/MaidenBrown/SK_MaidenBrown_Photoreal.blend",
+    "build": "Characters/Tools/run_maiden.sh looks"
    },
    "walk_bases": [
     240
@@ -86,18 +118,35 @@
     },
     "MI_Maiden_PR_Hair": {
      "tint": [
-      1.25,
-      1.12,
-      0.85
-     ]
+      1.32,
+      1.08,
+      0.66
+     ],
+     "scalars": {
+      "RootShade": 0.8,
+      "TipLight": 1.12,
+      "StrandVariation": 0.22,
+      "DepthShade": 0.72,
+      "CardShadow": 1.0
+     }
     },
     "MI_Maiden_PR_Skin": {
      "tint": [
-      0.8,
-      0.75,
-      0.72
+      0.83,
+      0.77,
+      0.75
      ]
     }
+   },
+   "geometry": {
+    "fbx": [
+     "MaidenRed/Export/SK_MaidenRed_Photoreal_LOD0.fbx",
+     "MaidenRed/Export/SK_MaidenRed_Photoreal_LOD1.fbx",
+     "MaidenRed/Export/SK_MaidenRed_Photoreal_LOD2.fbx",
+     "MaidenRed/Export/SK_MaidenRed_Photoreal_LOD3.fbx"
+    ],
+    "source_blend": "NPC/MaidenRed/SK_MaidenRed_Photoreal.blend",
+    "build": "Characters/Tools/run_maiden.sh looks"
    },
    "walk_bases": [
     220
@@ -280,6 +329,30 @@
    "walk_bases": [
     270
    ]
+  },
+  "GnomeBlue": {
+   "base": "NPC/Gnome",
+   "base_asset": "SK_Gnome_Photoreal",
+   "animation_set": "NpcM",
+   "families": [],
+   "what": "the blue gnome of pictures 571-579 (people/gnome/blue): the wizard of the Snow Castle, made by sc-end.c; steel-blue hat with gold stars, navy cloak, tan sleeves",
+   "placement_scale": 0.536,
+   "materials": {
+    "MI_Gnome_PR_Outfit": {
+     "textures": {
+      "BC": "GnomeBlue/Textures/T_GnomeBlue_PR_Outfit_BC.png"
+     }
+    },
+    "MI_Gnome_PR_Gear": {
+     "textures": {
+      "BC": "GnomeBlue/Textures/T_GnomeBlue_PR_Outfit_BC.png"
+     }
+    }
+   },
+   "walk_bases": [
+    570
+   ],
+   "build": "Characters/Tools/gnome_blue.py"
   }
  }
 }

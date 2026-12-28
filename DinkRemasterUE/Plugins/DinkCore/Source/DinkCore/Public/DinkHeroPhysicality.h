@@ -52,7 +52,7 @@ struct FDinkHeroPhysicality
     FVector2f GetBuild() const { return BuildFor(Confidence); }
     /** Overall size that goes with the build shapes: the lad is a touch smaller all over, in
      * proportion (nothing is squeezed, unlike GetPhysiqueScale). */
-    FVector GetBuildScale() const { return FVector(FMath::Lerp(.975f, 1.f, Confidence)); }
+    FVector GetBuildScale() const { return FVector(FMath::Lerp(.95f, 1.f, Confidence)); }
 
     /** Fallback for a hero mesh WITHOUT the build shapes: a narrower frame that fills out with
      * confidence; X/Y width, Z height. It narrows the head and hands too, which is why the

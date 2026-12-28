@@ -20,7 +20,8 @@ elif pose != 'rest':
 CAM = {'front': ((0.0, -5.4, 1.2), (0, 0, .93), 85), 'threeq': ((3.3, -4.0, 1.35), (0, 0, .93), 85), 'back': ((-0.3, 5.4, 1.25), (0, 0, .93), 85),
        'side': ((5.4, 0.0, 1.2), (0, 0, .93), 85), 'game': ((1.7, -2.6, 2.1), (0, 0, .95), 38),
        'torso': ((0.0, -2.6, 1.3), (0, 0, 1.28), 85), 'torsoq': ((1.7, -2.0, 1.4), (0, 0, 1.28), 85), 'torsob': ((-0.9, 2.5, 1.4), (0, 0, 1.28), 85),
-       'legs': ((0.6, -2.7, .8), (0, 0, .62), 85), 'hip': ((2.4, -1.2, 1.0), (0, 0, .95), 85)}
+       'legs': ((0.6, -2.7, .8), (0, 0, .62), 85), 'hip': ((2.4, -1.2, 1.0), (0, 0, .95), 85),
+       'face': ((0.0, -1.9, 1.66), (0, -.04, 1.63), 105), 'faceq': ((1.1, -1.5, 1.68), (0, -.04, 1.63), 105)}
 keys = mesh.data.shape_keys.key_blocks
 def montage(files, out):
     ims = [bpy.data.images.load(str(f)) for f in files]; w = sum(i.size[0] for i in ims); h = max(i.size[1] for i in ims)
@@ -35,6 +36,6 @@ for v in views:
     loc, tgt, lens = CAM[v]; fs = []
     for name, s, b in STAGES:
         keys[PH.KEY % 'Scrawny'].value = s; keys[PH.KEY % 'Brawny'].value = b; bpy.context.view_layer.update()
-        f = outdir / ('%s_%s_%s.png' % (tag, v, name)); shoot(f, loc, tgt, lens=lens, res=(700, 760) if v in ('torso', 'torsoq', 'torsob', 'legs', 'hip') else (560, 1000)); fs.append(f)
+        f = outdir / ('%s_%s_%s.png' % (tag, v, name)); shoot(f, loc, tgt, lens=lens, res=(700, 760) if v in ('torso', 'torsoq', 'torsob', 'legs', 'hip', 'face', 'faceq') else (560, 1000)); fs.append(f)
     montage(fs, outdir / ('%s_%s.png' % (tag, v)))
 log('PHYSIQUE RENDERS DONE')

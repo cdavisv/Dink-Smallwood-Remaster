@@ -13,7 +13,7 @@
  "dimensions_m": [
   1.3158698081970215,
   0.7919981479644775,
-  1.8485854864120483
+  1.8502298593521118
  ],
  "bone_count": 89,
  "root_bone": "root",
@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Girl_Photoreal_LOD0",
-   "triangles": 34880,
-   "vertices": 24265,
+   "triangles": 33992,
+   "vertices": 23053,
    "max_influences": 5,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD1",
-   "triangles": 24775,
-   "vertices": 19187,
+   "triangles": 23368,
+   "vertices": 17730,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD2",
-   "triangles": 19008,
-   "vertices": 15939,
+   "triangles": 17312,
+   "vertices": 14330,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Girl_Photoreal_LOD3",
-   "triangles": 12707,
-   "vertices": 10734,
+   "triangles": 11260,
+   "vertices": 9443,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 34880,
+ "lod0_triangles": 33992,
  "material_slots": [
   "MI_Girl_PR_Skin",
   "MI_Girl_PR_Eyes",
@@ -120,43 +120,63 @@
   "assets": 1,
   "assets_passed": 0,
   "errors": 1,
-  "warnings": 24
+  "warnings": 28
  },
  "validator_findings": [
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 34880 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 33992 triangles, target for character_humanoid is 20000 (hard max 35000)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "6 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12002 non-manifold edges (11992 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "10506 non-manifold edges (10496 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "10 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11951 non-manifold edges (11941 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "10478 non-manifold edges (10468 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "10 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11382 non-manifold edges (11372 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "9894 non-manifold edges (9884 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "10 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7773 non-manifold edges (7763 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "6672 non-manifold edges (6662 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (285.4 % of UV area, 3725 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (293.1 % of UV area, 3886 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "897 triangles are collapsed in UV space"
+   "909 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -251,7 +271,7 @@
   [
    "warning",
    "SKIN_INFLUENCES",
-   "16 vertices have more than 4 influences (limit weights to 4 for the Deck)"
+   "11 vertices have more than 4 influences (limit weights to 4 for the Deck)"
   ]
  ],
  "known_weaknesses": [

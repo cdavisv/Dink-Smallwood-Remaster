@@ -4,6 +4,7 @@ Imports the authored Blender kit with the legacy FBX factory (explicitly selecte
 validates metre/centimetre scale, assigns PBR texture channels, and atomically
 publishes the runtime dressing manifest only after all imports succeed.
 """
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -174,7 +175,13 @@ for name, data in SPEC['materials'].items():
             EDIT.connect_material_expressions(panner, '', node, 'Coordinates')
         channels[suffix] = node
     if 'BC' in channels:
-        if data.get('base_tint'):
+        if data.get('weathering'):
+            # a straw set weathered in the material (Scripts/thatch_weathering.py): the two-storey house of 440 and 618
+            _tw_spec = importlib.util.spec_from_file_location('dink_thatch_weathering', ROOT / 'Scripts/thatch_weathering.py')
+            _tw = importlib.util.module_from_spec(_tw_spec)
+            _tw_spec.loader.exec_module(_tw)
+            EDIT.connect_material_property(_tw.colour(mat, channels['BC'], channels.get('ORM'), data['weathering'], expression), '', unreal.MaterialProperty.MP_BASE_COLOR)
+        elif data.get('base_tint'):
             # optional colour trim of a baked set (linear RGB multiplier), decided in the game: the 440 kit's thatch
             tint = expression(mat, unreal.MaterialExpressionConstant3Vector, -350, -160, constant=unreal.LinearColor(*[float(v) for v in data['base_tint']], 1.0))
             tinted = expression(mat, unreal.MaterialExpressionMultiply, -150, -80)

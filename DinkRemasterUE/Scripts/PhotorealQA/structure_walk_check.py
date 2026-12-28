@@ -37,6 +37,9 @@ FOOT = {'SM_Cottage_Thatched_Small_PR': ('rect', -3.5, -2.75, 3.5, 2.75), 'SM_Co
 
 
 # The authored cover spans -18 to +114 cm in Unreal Y at all three detail levels.
+# 23 Dec 2026: the pier over a curtain-wall joint and the buttress on its field face (the patch and the arch are 7 cm proud: no body)
+FOOT['SM_Castle_Wall_Pier'] = ('rect', -0.475, -1.12, 0.475, 1.12)
+FOOT['SM_Castle_Wall_Buttress'] = ('rect', -0.75, -1.32, 0.75, -0.84)
 for letter in 'ABCD':
     FOOT['SM_Cave_Shale_' + letter] = ('rect', -3.0, -0.18, 3.0, 1.14)
 

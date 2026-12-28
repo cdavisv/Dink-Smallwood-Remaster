@@ -117,14 +117,26 @@ def custom(mat, x, y, code, output_type, inputs, description):
 
 # The contract's weights, shared by the three custom nodes (colour, roughness, normal flattening).
 WEIGHTS = '''
+// World-space weathering (23 Dec 2026): W = three world-anchored noise fields (moss, streak, tone). With WMoss the moss, the
+// bleaching and the dirt of a roof follow the world instead of the module's vertex paint, so no two slopes of a street match;
+// with WGrime runoff streaks and damp blotches cross the joints of a wall. Both 0: the contract's graph, unchanged.
+float gG = lerp(V.g, 0.47 + 2.3 * (W.x - 0.5), 0.8 * WMoss);
 float fd = saturate(V.r * (1.15 - 0.5 * H));
-float fb = saturate(V.b * saturate(0.9 * H + 0.35));
-float fm = saturate(4.0 * ((V.g + 0.5 * Macro.b) - (0.55 * H + 0.62))) * (V.g > 0.02 ? 1.0 : 0.0);
+fd = saturate(fd * lerp(1.0, 0.35 + 1.5 * W.y, WMoss) + WGrime * saturate(2.4 * (W.y - 0.52)) * (0.55 + 0.6 * H));
+float fb = saturate(V.b * saturate(0.9 * H + 0.35)) * lerp(1.0, saturate(0.2 + 1.7 * W.z), WMoss);
+float fm = saturate(4.0 * ((gG + 0.5 * Macro.b) - (0.55 * H + 0.62))) * (V.g > 0.02 ? 1.0 : 0.0);
 float lead = (Switch > 0.5 && Lead > 0.5 && VA < 0.875) ? 1.0 : 0.0;
 float iron = (Switch > 0.5 && VA < (Lead > 0.5 ? 0.625 : 0.75)) ? 1.0 : 0.0;
 float glass = (Switch > 0.5 && VA < 0.25) ? 1.0 : 0.0;
 float fs = Soot > 0.5 ? saturate((1.0 - VA) * (0.7 * Macro.g + 1.0)) : 0.0;
 '''
+WORLD_UV = '''
+// roofs and floors read the fields in plan; walls read them along the wall and up it (streaks run down)
+float3 n = normalize(Parameters.TangentToWorld[2]);
+float2 plan = WP.xy;
+float2 face = float2(0.8 * WP.x + 0.6 * WP.y, WP.z);
+float2 q = lerp(face, plan, smoothstep(0.35, 0.6, abs(n.z)));
+return q * Scale.xy + Scale.zw;'''
 
 
 def town_master(defaults):
@@ -150,12 +162,32 @@ def town_master(defaults):
     tint, dirt, moss, pale, glass = vec('Tint', 900, (1, 1, 1)), vec('Dirt', 1100, (0.3, 0.25, 0.2)), vec('Moss', 1300, (0.045, 0.058, 0.02)), vec('Pale', 1500, (0.5, 0.47, 0.4)), vec('GlassTint', 1700, (0.035, 0.05, 0.065))
     scalars = {n: sca(n, 1900 + i * 80, d) for i, (n, d) in enumerate((('DirtAmount', 0.85), ('DirtMix', 0.0), ('MossRoughness', 0.95), ('PaleAmount', 0.55),
                                                                         ('MacroAmount', 0.22), ('AlphaSwitch', 0.0), ('AlphaSoot', 0.0), ('AlphaLead', 1.0)))}
-    common = ['V', 'VA', 'H', 'Macro', 'Switch', 'Soot', 'Lead']
+    wp = expr(mat, unreal.MaterialExpressionWorldPosition, -1900, 2900)
+    def field(y, sx, sy, ox, oy, channel):
+        # one world-anchored sample of the Macro map: 1 / sx and 1 / sy are the centimetres of one repeat along and across (or up) the surface
+        scale = expr(mat, unreal.MaterialExpressionConstant4Vector, -1900, y, constant=unreal.LinearColor(sx, sy, ox, oy))
+        coords = custom(mat, -1650, y, WORLD_UV, unreal.CustomMaterialOutputType.CMOT_FLOAT2, ['WP', 'Scale'], 'World weathering coordinates')
+        link(wp, '', coords, 'WP'); link(scale, '', coords, 'Scale')
+        sample = expr(mat, unreal.MaterialExpressionTextureSampleParameter2D, -1350, y, parameter_name='Macro', texture=defaults['Macro'], sampler_type=ST.SAMPLERTYPE_MASKS)
+        link(coords, '', sample, 'UVs')
+        return sample, channel
+    fields = [field(3000, 1 / 2300.0, 1 / 2300.0, 0.13, 0.71, 'R'), field(3250, 1 / 610.0, 1 / 610.0, 0.57, 0.29, 'G'), field(3500, 1 / 230.0, 1 / 230.0, 0.31, 0.83, 'B'),
+              field(3750, 1 / 260.0, 1 / 3100.0, 0.41, 0.17, 'G'), field(4000, 1 / 1500.0, 1 / 1900.0, 0.77, 0.43, 'R'), field(4250, 1 / 4100.0, 1 / 4100.0, 0.23, 0.61, 'R')]
+    world = custom(mat, -900, 3300, '''
+float moss = 0.5 * A + 0.32 * B + 0.18 * C;      // blotches 23 m, 6 m and 2.3 m across
+float streak = 0.55 * D + 0.45 * E;              // streaks 2.6 m wide and 31 m long, over 15 m damp patches
+return float3(moss, streak, Ft);''', F3, ['A', 'B', 'C', 'D', 'E', 'Ft'], 'World weathering fields (moss, streak, tone)')
+    for (sample, channel), pin in zip(fields, ('A', 'B', 'C', 'D', 'E', 'Ft')):
+        link(sample, channel, world, pin)
+    wmoss, wgrime, wtone = sca('WorldMoss', 2600, 0.0), sca('WorldGrime', 2680, 0.0), sca('WorldTone', 2760, 0.0)
+    common = ['V', 'VA', 'H', 'Macro', 'Switch', 'Soot', 'Lead', 'W', 'WMoss', 'WGrime']
     def wire(node):
         link(vc, '', node, 'V'); link(vc, 'A', node, 'VA'); link(h, 'R', node, 'H'); link(macro, 'RGB', node, 'Macro')
+        link(world, '', node, 'W'); link(wmoss, '', node, 'WMoss'); link(wgrime, '', node, 'WGrime')
         link(scalars['AlphaSwitch'], '', node, 'Switch'); link(scalars['AlphaSoot'], '', node, 'Soot'); link(scalars['AlphaLead'], '', node, 'Lead')
     colour = custom(mat, -400, -600, WEIGHTS + '''
 float3 base = BC * Tint * (1.0 - MacroAmount + 2.0 * MacroAmount * Macro.r);
+base *= 1.0 + WTone * (2.0 * W.z - 1.0);
 base = lerp(base, base * AO, 0.5);
 float lb = dot(base, float3(0.2126, 0.7152, 0.0722));
 float3 c = DirtMix > 0.5 ? lerp(base, Dirt * (3.0 * lb + 0.35), fd * DirtAmount) : lerp(base, base * Dirt, fd * DirtAmount);
@@ -164,8 +196,9 @@ c = lerp(c, Moss * (0.9 * Macro.g + 0.55), fm);
 c = lerp(c, float3(0.15, 0.16, 0.17) * (0.7 * Macro.g + 0.65), lead);
 c = lerp(c, float3(0.016, 0.015, 0.014), iron);
 c = lerp(c, GlassTint, glass);
-return lerp(c, float3(0.012, 0.011, 0.010), fs);''', F3, common + ['BC', 'AO', 'Tint', 'Dirt', 'Moss', 'Pale', 'GlassTint', 'DirtAmount', 'DirtMix', 'PaleAmount', 'MacroAmount'], 'Town surface colour (integration contract)')
+return lerp(c, float3(0.012, 0.011, 0.010), fs);''', F3, common + ['BC', 'AO', 'Tint', 'Dirt', 'Moss', 'Pale', 'GlassTint', 'DirtAmount', 'DirtMix', 'PaleAmount', 'MacroAmount', 'WTone'], 'Town surface colour (integration contract)')
     wire(colour)
+    link(wtone, '', colour, 'WTone')
     link(bc, 'RGB', colour, 'BC'); link(orm, 'R', colour, 'AO'); link(tint, '', colour, 'Tint'); link(dirt, '', colour, 'Dirt'); link(moss, '', colour, 'Moss')
     link(pale, '', colour, 'Pale'); link(glass, '', colour, 'GlassTint')
     for n in ('DirtAmount', 'DirtMix', 'PaleAmount', 'MacroAmount'):
@@ -821,7 +854,8 @@ for mat_name, row in integration['materials'].items():
         parent = town_master(tex)
     scalars = {'DirtAmount': row.get('dirt_amount', 0.0), 'DirtMix': 1.0 if row.get('dirt_mode') == 'mix' else 0.0, 'MossRoughness': row.get('moss_roughness', 0.95),
                'PaleAmount': row.get('pale_amount', 0.0), 'MacroAmount': row.get('macro', 0.0), 'AlphaSwitch': 1.0 if row.get('alpha_switch') else 0.0,
-               'AlphaSoot': 1.0 if row.get('alpha_soot') else 0.0, 'AlphaLead': 1.0 if row.get('alpha_lead', True) else 0.0}
+               'AlphaSoot': 1.0 if row.get('alpha_soot') else 0.0, 'AlphaLead': 1.0 if row.get('alpha_lead', True) else 0.0,
+               'WorldMoss': row.get('world_moss', 0.0), 'WorldGrime': row.get('world_grime', 0.0), 'WorldTone': row.get('world_tone', 0.0)}
     vectors = {'Tint': row.get('tint', [1, 1, 1]), 'Dirt': row.get('dirt', [1, 1, 1]), 'Moss': row.get('moss', [0.045, 0.058, 0.02]), 'Pale': row.get('pale', [1, 1, 1])}
     if row.get('glass_tint'):
         vectors['GlassTint'] = row['glass_tint']

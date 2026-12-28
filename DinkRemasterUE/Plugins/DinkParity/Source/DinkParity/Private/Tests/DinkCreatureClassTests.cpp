@@ -255,6 +255,9 @@ bool FDinkCreatureClassDressTest::RunTest(const FString&)
 		Proxy->PlacementKind = TEXT("hardness_only");
 		ADinkPlaceholderActor* Other = SpawnPlacement(World, 527, 6, TEXT("fish_flopping"), 439, NAME_None, Plane);
 		ADinkPlaceholderActor* Trout = SpawnPlacement(World, 634, 1, TEXT("fish"), 434, TEXT("fish1"), Plane);
+		// the blue knight at the castle door is placed twice, at the bottom edge of 70 and inside 102
+		ADinkPlaceholderActor* EdgeKnight = SpawnPlacement(World, 70, 13, TEXT("npc_knight_blue"), 287, NAME_None, Plane);
+		ADinkPlaceholderActor* Knight = SpawnPlacement(World, 102, 14, TEXT("npc_knight_blue"), 287, NAME_None, Plane);
 		First->SetActorLocation(FVector(1000, 0, 0));
 		Second->SetActorLocation(FVector(90000, 0, 0));
 		const TArray<FName> TagsBefore = First->Tags;
@@ -274,7 +277,10 @@ bool FDinkCreatureClassDressTest::RunTest(const FString&)
 			TestNotNull(Label + TEXT("the origin row still animates its pillbug"), OriginBound->FindComponentByClass<UDinkCreatureComponent>());
 			continue;
 		}
-		TestEqual(Label + TEXT("two pillbugs and the live trout"), Creatures->GetClassPlacementCount(), 3);
+		TestEqual(Label + TEXT("two pillbugs, the live trout and one knight"), Creatures->GetClassPlacementCount(), 4);
+		TestNotNull(Label + TEXT("the knight inside its screen has a body"), UDinkCreatureSubsystem::FindClassBody(Knight));
+		TestNull(Label + TEXT("its copy at the neighbour's edge has none"), UDinkCreatureSubsystem::FindClassBody(EdgeKnight));
+		TestTrue(Label + TEXT("and shows no card either"), EdgeKnight->Card->bHiddenInGame);
 		UDinkCreatureClassComponent* Fish = UDinkCreatureSubsystem::FindClassBody(Trout);
 		if (TestNotNull(Label + TEXT("434 gets the fish body"), Fish))
 		{

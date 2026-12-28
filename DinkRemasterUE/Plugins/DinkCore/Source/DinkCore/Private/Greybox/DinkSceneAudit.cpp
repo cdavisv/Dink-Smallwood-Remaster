@@ -203,7 +203,9 @@ static FAutoConsoleCommandWithWorldAndArgs GDinkSceneAuditCommand(
 				const bool bStatic = C->IsA<UStaticMeshComponent>(), bSkel = C->IsA<USkeletalMeshComponent>();
 				if (!bStatic && !bSkel) continue;
 				const FBoxSphereBounds B = C->Bounds;
-				if (!Screen->ContainsWorldLocation(B.Origin))
+				// a room's own walls stand on its edge, with their middle just outside: up to 2 m beyond counts as the room
+				const FVector Inward = B.Origin + (Pawn->GetActorLocation() - B.Origin).GetSafeNormal2D() * 200.0;
+				if (!Screen->ContainsWorldLocation(B.Origin) && !(Screen->bIndoor && Screen->ContainsWorldLocation(Inward)))
 				{
 					if (ExtraMesh.IsNone()) continue;
 					const UStaticMeshComponent* ExtraComponent = Cast<UStaticMeshComponent>(C);

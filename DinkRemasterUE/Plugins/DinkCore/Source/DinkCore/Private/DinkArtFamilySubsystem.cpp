@@ -28,6 +28,7 @@
 #include "Engine/StreamableManager.h"
 #include "Misc/PackageName.h"
 #include "Engine/CollisionProfile.h"
+#include "PhysicsEngine/BodySetup.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "HAL/FileManager.h"
@@ -204,6 +205,17 @@ namespace
 
 namespace
 {
+	/** A family mesh stops the camera boom and nothing else, as the houses do (families.json "camera_body"). */
+	void StopCamera(UStaticMeshComponent& Component, const UStaticMesh& Mesh, double ScaleZ)
+	{
+		const UBodySetup* Body = Mesh.GetBodySetup();
+		if (!Body || Mesh.GetBoundingBox().GetSize().Z * FMath::Abs(ScaleZ) < FDinkFamilyBinding::CameraBodyHeightCm) return;
+		if (Body->AggGeom.GetElementCount() == 0 && Body->GetCollisionTraceFlag() != CTF_UseComplexAsSimple) return;
+		Component.SetCollisionResponseToAllChannels(ECR_Ignore);
+		Component.SetCollisionResponseToChannel(ECC_Camera, ECR_Block);
+		Component.SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	}
+
 	TAutoConsoleVariable<int32> CVarDinkFamilyArt(TEXT("dink.FamilyArt"), 1,
 		TEXT("Dress greybox placements by sprite family from Data/Art/families.json at screen activation (0: keep the cards). The meshes are chosen at play start; set to 0 at run time it hides every family effect (fires, smoke, twinkles, burn decals and their lights) until it is 1 again."));
 
@@ -555,6 +567,17 @@ bool DinkArtFamily::ParseFamilies(const FString& Json, TArray<FDinkFamilyBinding
 				}
 			}
 		}
+		FString GroundAt;
+		if ((*Row)->TryGetStringField(TEXT("ground"), GroundAt))
+		{
+			if (GroundAt != TEXT("pivot"))
+			{
+				Errors.Add(FString::Printf(TEXT("%s: ground must be pivot"), *B.Family));
+				continue;
+			}
+			B.bGroundAtPivot = true;
+		}
+		(*Row)->TryGetBoolField(TEXT("camera_body"), B.bCameraBody);
 		(*Row)->TryGetBoolField(TEXT("yaw_from_sprite"), B.bYawFromSprite);
 		(*Row)->TryGetBoolField(TEXT("scripted"), B.bScripted);
 		(*Row)->TryGetBoolField(TEXT("shrink_on_pickup"), B.bShrinkOnPickup);
@@ -734,6 +757,13 @@ float DinkArtFamily::FitScale(EDinkFamilyFit Fit, double SpriteWidthCm, double S
 	}
 	}
 	return float(FMath::Clamp(Scale, double(MinScale), double(MaxScale)));
+}
+
+FBox DinkArtFamily::SeatBounds(const FBox& MeshBounds, bool bGroundAtPivot)
+{
+	FBox Seat = MeshBounds;
+	if (bGroundAtPivot && Seat.Min.Z < 0.0 && Seat.Max.Z > 0.0) Seat.Min.Z = 0.0;
+	return Seat;
 }
 
 FTransform DinkArtFamily::MeshTransform(const FBox& MeshBounds, const FVector& Ground, double YawDegrees, float Scale)
@@ -1260,7 +1290,7 @@ bool UDinkArtFamilySubsystem::DressScriptSprite(AActor* Actor, int32 Sequence, i
 	{
 		Scale *= DinkArtFamily::FitScale(B->Fit, Picture.X * 2.5, Picture.Y * 2.5, Mesh->GetBoundingBox().GetSize(), B->bYawFromSprite);
 	}
-	Shown->SetWorldTransform(DinkArtFamily::MeshTransform(Mesh->GetBoundingBox(), Ground, Yaw, FMath::Max(Scale, DinkArtFamily::MinScale)));
+	Shown->SetWorldTransform(DinkArtFamily::MeshTransform(DinkArtFamily::SeatBounds(Mesh->GetBoundingBox(), B->bGroundAtPivot), Ground, Yaw, FMath::Max(Scale, DinkArtFamily::MinScale)));
 	if (Marker) Marker->SetHiddenInGame(true);
 	return true;
 }
@@ -1578,7 +1608,8 @@ bool UDinkArtFamilySubsystem::DressActor(ADinkPlaceholderActor& Actor)
 		if (B->bShrinkOnPickup && P.bScripted && Pieces.Num() == 1) Part->ComponentTags.Add(PickupMeshTag);
 		Part->SetStaticMesh(PieceMesh);
 		DinkPerf::CacheVegetationShadows(*Part, PieceMesh);   // perf-stutter: wind-swayed trees and bushes keep cached rest-pose shadows
-		Part->SetRelativeTransform(DinkArtFamily::SpanTransform(StandsAs && PieceMesh == Mesh ? PlaceBounds : PieceMesh->GetBoundingBox(), FVector(Stand.X, Stand.Y, Lift), Yaw, Scale, Pieces[Index], B->PitchDegrees.FindRef(FName(*P.Origin))));
+		Part->SetRelativeTransform(DinkArtFamily::SpanTransform(DinkArtFamily::SeatBounds(StandsAs && PieceMesh == Mesh ? PlaceBounds : PieceMesh->GetBoundingBox(), B->bGroundAtPivot), FVector(Stand.X, Stand.Y, Lift), Yaw, Scale, Pieces[Index], B->PitchDegrees.FindRef(FName(*P.Origin))));
+		if (B->bCameraBody) StopCamera(*Part, *PieceMesh, Part->GetRelativeScale3D().Z);
 		Actor.AddInstanceComponent(Part);
 		Part->RegisterComponent();
 		// A drawn solid body larger than the placement's 1997 hardbox stops the player (player only; unscripted placements,
@@ -1852,9 +1883,10 @@ int32 UDinkArtFamilySubsystem::DressInstances(ADinkGreyboxScreen& Screen)
 			}
 			// families.json "offset_cm": this one placement stands elsewhere (hangings on the drawn wall)
 			if (const FVector* Offset = Shared->OffsetCm.Find(FName(*O->OriginId.ToString()))) Ground += Screen.GetActorTransform().InverseTransformVector(*Offset);
-			const FTransform InstanceTransform = DinkArtFamily::SpanTransform(Bounds, Ground, Yaw, Scale, Pieces[PieceIndex],
+			const FTransform InstanceTransform = DinkArtFamily::SpanTransform(DinkArtFamily::SeatBounds(Bounds, Shared->bGroundAtPivot), Ground, Yaw, Scale, Pieces[PieceIndex],
 				Shared->PitchDegrees.FindRef(FName(*O->OriginId.ToString())));
 			Family->AddInstance(InstanceTransform, /*bWorldSpace*/ false);
+			if (Shared->bCameraBody) StopCamera(*Family, *Mesh, InstanceTransform.GetScale3D().Z);
 			// instance transforms are relative to the screen root, as the family component is (player-only blocker, see above)
 			if (O->ScriptName.IsNone()) DinkPlayerBlockers::Add(Screen, *Family, InstanceTransform, Mesh, O->OriginId.ToString());
 			}

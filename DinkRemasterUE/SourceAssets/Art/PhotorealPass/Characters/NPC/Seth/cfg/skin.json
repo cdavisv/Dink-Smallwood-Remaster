@@ -9,8 +9,8 @@
   0.034,
   0.02
  ],
- "freckles": 0.05,
- "redness": 0.6,
+ "freckles": 0.16,
+ "redness": 0.95,
  "age": 1.1,
  "tan": [
   0.86,
@@ -18,16 +18,16 @@
   0.71
  ],
  "grime": 0.25,
- "stubble": 0.8,
+ "stubble": 0.3,
  "seed": 41,
  "hairline": [
   0.62,
   0.2,
   -0.5
  ],
- "capillary": 0.3,
- "sun": 0.3,
- "moles": 0,
+ "capillary": 0.45,
+ "sun": 0.4,
+ "moles": 3,
  "veins": 0.3,
  "glove": [
   0.05,
@@ -36,8 +36,12 @@
  ],
  "micro": 1.2,
  "nrm_k": 0.19,
- "rough_micro": 0.1,
- "rough_meso": 0.05,
- "brow_paint": 0.35,
- "line_k": 1.25
+ "rough_micro": 0.12,
+ "rough_meso": 0.13,
+ "brow_paint": 0.14,
+ "line_k": 1.45,
+ "brow_shadow": 0.14,
+ "fore_k": 0.22,
+ "fore_warp": 5.0,
+ "lip_k": 1.15
 }

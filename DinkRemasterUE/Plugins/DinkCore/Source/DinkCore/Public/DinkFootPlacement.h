@@ -113,6 +113,8 @@ struct DINKCORE_API FDinkGaitStyle
 	float Stride = 1.f;
 	/** Each foot set this much further out (+) or in (-) from the clip's line, cm. */
 	float WidthCm = 0.f;
+	/** The same standing still (`stand_width_cm`; the walk's width when the row does not say). */
+	float StandWidthCm = 0.f;
 	/** One leg's step longer than the other's by this share (an uneven, untrained gait). */
 	float Uneven = 0.f;
 	/** Pivot steps take this much longer (>1) or shorter. */

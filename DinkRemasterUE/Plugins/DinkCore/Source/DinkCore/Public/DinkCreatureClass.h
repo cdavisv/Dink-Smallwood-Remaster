@@ -187,6 +187,8 @@ struct DINKCORE_API FDinkCreatureClassBinding
 	/** Beyond this distance from the camera the mesh is not drawn (and its pose not evaluated), cm. 0 = never culled. */
 	float CullDistanceCm = 15000.f;
 	FString Note;
+	/** Placements at a screen edge whose figure the neighbour screen also places on the same spot: they get no body (creatures.json "border_copies"). */
+	TArray<FString> BorderCopies;
 
 	const FDinkCreatureRole* RoleFor(int32 Sequence) const
 	{

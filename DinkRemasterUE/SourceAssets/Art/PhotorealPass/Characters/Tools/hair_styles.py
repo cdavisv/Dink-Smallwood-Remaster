@@ -147,7 +147,8 @@ STYLES = {
               L_top=.075, L_side=.05, L_nape=.036, L_fringe=.066, el_top=18, el_side=6, el_jit=6, sweep=.95, tousle=.6, jit=.12, gravity=1.2, lift_tip=.003, wander=.05,
               clump=.7, clump_d=.010, noise_d=.0012, frizz_d=.0006, trim_rand=.012, tip_spread=.001,
               strand=dict(melanin=.70, redness=.92, rough=.32, radial=.4, rand_col=.14),
-              albedo=(.064, .029, .016), col_var=.25, brow_melanin=.12, brow=dict(th=.0046, n=640, inner_up=.0022, z0=.0200), brow_dark=.8, card_mat=dict(spec=.005, transl=.8, spec2=20.0), brow_rgb='86,44,24', lash_rgb='46,26,18',
+              albedo=(.064, .029, .016), col_var=.25, brow_melanin=.0, brow=dict(th=.0062, n=560, span=.047, arch=.0068, inner_up=.0018, z0=.0200), brow_dark=1.5, brow_px=3.2,   # 23 Dec 2026: in the game the brow was a thin near-black stroke to the temple; shorter, fuller, auburn like the hair
+              card_mat=dict(spec=.005, transl=.8, spec2=20.0), brow_rgb='86,44,24', lash_rgb='46,26,18',
               fringe_var=.5, fringe_scale=30, cap_tip=(.3, .72),   # the opaque cap stops well short of the tips: the fringe and the outline are free strands on cards
               tile=dict(frizz=.012, wave=.03, clump=1.0, stray=.03, tip_gain=.5, n_dense=700, n_mid=280, n_thin=90, n_wisp=30, n_fly=8, strand_px=2.0, rag_k=1.7),
               shells=narrow_short(1.0, 1.0, lv=(.34, .42), taper=.55, fly=44, wisp=190, over=170)),

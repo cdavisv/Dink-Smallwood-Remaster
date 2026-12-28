@@ -116,6 +116,7 @@
     },
     {
       "family": "boulder_grey_tall",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_Grey_Tall_PR.SM_Boulder_Grey_Tall_PR",
       "fit": "none",
       "anchor": "hardbox",
@@ -210,6 +211,7 @@
     },
     {
       "family": "boulder_large",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_Large_PR.SM_Boulder_Large_PR",
       "fit": "none",
       "yaw_from_sprite": false,
@@ -224,6 +226,7 @@
     },
     {
       "family": "boulder_flat",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_Flat_PR.SM_Boulder_Flat_PR",
       "fit": "none",
       "anchor": "hardbox",
@@ -239,6 +242,7 @@
     },
     {
       "family": "boulder_red",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_Red_PR.SM_Boulder_Red_PR",
       "fit": "none",
       "anchor": "hardbox",
@@ -256,6 +260,7 @@
     },
     {
       "family": "boulder_white",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR.SM_Boulder_Field_B_PR",
       "fit": "none",
       "yaw_from_sprite": false,
@@ -334,6 +339,7 @@
     },
     {
       "family": "pine_forest_edge_strip",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_PineForestEdge_H_01.SM_Veg_PineForestEdge_H_01",
       "fit": "none",
       "span": "width",
@@ -343,6 +349,7 @@
     },
     {
       "family": "pine_forest_edge_strip_vert",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_PineForestEdge_V_01.SM_Veg_PineForestEdge_V_01",
       "fit": "none",
       "yaw_from_sprite": true,
@@ -358,6 +365,7 @@
     },
     {
       "family": "tree_willow",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Willow_01.SM_Veg_Willow_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -367,6 +375,7 @@
     },
     {
       "family": "tree_willow_large",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Willow_Large_01.SM_Veg_Willow_Large_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -426,6 +435,7 @@
     },
     {
       "family": "tree_stump",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Stump_01.SM_Veg_Stump_01",
       "fit": "none",
       "yaw_from_sprite": false,
@@ -481,6 +491,7 @@
     },
     {
       "family": "tree_pine_large",
+      "ground": "pivot",
       "offset_cm": {
         "S134_P01": [0, 0, 0],
         "S134_P02": [0, 0, 0],
@@ -589,6 +600,7 @@
     },
     {
       "family": "tree_oak_large",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Oak_Large_01.SM_Veg_Oak_Large_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -602,6 +614,7 @@
     },
     {
       "family": "tree_dead_dark",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_DeadTree_Dark_01.SM_Veg_DeadTree_Dark_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -610,6 +623,7 @@
     },
     {
       "family": "tree_dead_dark_tall",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_DeadTree_DarkTall_01.SM_Veg_DeadTree_DarkTall_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -618,6 +632,7 @@
     },
     {
       "family": "tree_dead_frosted",
+      "ground": "pivot",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_DeadTree_Frosted_01.SM_Veg_DeadTree_Frosted_01",
       "fit": "none",
       "anchor": "hardbox",
@@ -707,27 +722,34 @@
     },
     {
       "family": "dungeon_wall_stone",
-      "offset_cm": {"S260_P12": [-70, 0, 0], "S260_P24": [0, -90, 0], "S260_P25": [0, -90, 0], "S260_P26": [0, -90, 0], "S260_P27": [-92.5, -5, 0], "S260_P28": [142.5, -15, 0]},
-      "span_cm": {"S260_P12": 640, "S260_P27": 315, "S260_P28": 320},
+      "offset_cm": {"S260_P12": [-70, 0, 0], "S260_P24": [0, -90, 0], "S260_P25": [0, -90, 0], "S260_P26": [0, -90, 0], "S260_P27": [-92.5, -5, 0], "S260_P28": [142.5, -15, 0], "S579_P08": [31, 0, 0], "S579_P20": [31, 0, 0]},
+      "span_cm": {"S260_P12": 640, "S260_P27": 315, "S260_P28": 320, "S579_P08": 737, "S579_P20": 737},
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_A.SM_Wall_Dungeon_Straight_A",
       "fit": "none",
       "yaw_from_sprite": true,
       "span": "width",
       "note": "80 inside/stnwalls/stonw- frames 1-4, 12, 14, 15. Photoreal pass 2.5 m dungeon wall run, 3 m tall, A and B by origin hash; the family layer centres the module on the card ground point (the manifest's -1.25 m pivot offset). Visual only: the placement keeps its hardbox; UCX hulls are dropped on import.",
       "variants": [
-        "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_B.SM_Wall_Dungeon_Straight_B"
+        "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_B.SM_Wall_Dungeon_Straight_B",
+        "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_C.SM_Wall_Dungeon_Straight_C",
+        "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_D.SM_Wall_Dungeon_Straight_D"
       ]
     },
     {
       "family": "dungeon_wall_stone_side",
-      "offset_cm": {"S260_P22": [45, 0, 0], "S260_P23": [45, 82.5, 0]},
-      "span_cm": {"S260_P22": 580, "S260_P23": 585},
+      "offset_cm": {"S260_P22": [45, 0, 0], "S260_P23": [45, 82.5, 0], "S105_P01": [0, -22, 0], "S137_P07": [0, -22, 0]},
+      "span_cm": {"S260_P22": 580, "S260_P23": 585, "S105_P01": 719, "S137_P07": 719},
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_A.SM_Wall_Dungeon_Straight_A",
       "fit": "none",
       "yaw_from_sprite": true,
       "span": "height",
       "note": "80 inside/stnwalls/stonw- frame 5 (edge-on strip, 30x100): the straight module yawed 90 degrees. Frame 6, the half-length strip, has its own sequence-and-frame row.",
-      "yaw_offset": 90
+      "yaw_offset": 90,
+      "variants": [
+        "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_B.SM_Wall_Dungeon_Straight_B",
+        "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_C.SM_Wall_Dungeon_Straight_C",
+        "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Straight_D.SM_Wall_Dungeon_Straight_D"
+      ]
     },
     {
       "family": "dungeon_wall_stone_arch",
@@ -745,7 +767,9 @@
       "span": "width",
       "note": "Photoreal pass timber-framed plaster wall, 2.5 m run, 3 m tall, A and B by origin hash. Visual only.",
       "variants": [
-        "/Game/Dink/Photoreal/WallKits/SM_Wall_Plaster_Straight_B.SM_Wall_Plaster_Straight_B"
+        "/Game/Dink/Photoreal/WallKits/SM_Wall_Plaster_Straight_B.SM_Wall_Plaster_Straight_B",
+        "/Game/Dink/Photoreal/WallKits/SM_Wall_Plaster_Straight_C.SM_Wall_Plaster_Straight_C",
+        "/Game/Dink/Photoreal/WallKits/SM_Wall_Plaster_Straight_D.SM_Wall_Plaster_Straight_D"
       ]
     },
     {
@@ -877,6 +901,9 @@
     },
     {
       "family": "80 inside/stnwalls/stonw- curve SE",
+      "offset_cm": {"S073_P04": [-32.4, 40.5, 0], "S074_P02": [-32.4, 40.5, 0], "S105_P19": [-32.4, 40.5, 0], "S106_P07": [-32.4, 40.5, 0], "S106_P14": [-32.4, 40.5, 0], "S137_P05": [-32.4, 40.5, 0], "S138_P01": [-32.4, 40.5, 0], "S170_P06": [-32.4, 40.5, 0], "S202_P03": [-32.4, 40.5, 0], "S515_P04": [-32.4, 40.5, 0], "S547_P04": [-32.4, 40.5, 0], "S577_P06": [-32.4, 24.5, 0], "S578_P03": [-32.4, 40.5, 0], "S578_P08": [-32.4, 40.5, 0], "S579_P02": [-32.4, 40.5, 0], "S579_P12": [-32.4, 40.5, 0], "S610_P06": [-32.4, 40.5, 0]},
+      "actor_meshes": {"S073_P04": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S074_P02": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S105_P19": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S106_P07": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S106_P14": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S137_P05": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S138_P01": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S170_P06": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S202_P03": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S547_P04": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S577_P06": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S578_P08": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S579_P12": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S610_P06": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE"},
+      "instance_meshes": {"S515_P04": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S578_P03": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE", "S579_P02": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SE.SM_Wall_Dungeon_Curve_SE"},
       "frame": 9,
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve.SM_Wall_Dungeon_Curve",
       "fit": "none",
@@ -887,6 +914,9 @@
     },
     {
       "family": "80 inside/stnwalls/stonw- curve NE",
+      "offset_cm": {"S074_P07": [-32.2, -0.0, 0], "S074_P09": [-32.2, -0.0, 0], "S138_P07": [-32.2, -0.0, 0], "S514_P09": [-32.2, -0.0, 0], "S515_P08": [-32.2, -0.0, 0], "S546_P04": [-32.2, -0.0, 0], "S577_P02": [-32.2, -0.0, 0], "S577_P03": [-32.2, -0.0, 0], "S578_P05": [-32.2, -0.0, 0], "S579_P01": [-32.2, -0.0, 0], "S609_P04": [-32.2, -0.0, 0], "S610_P05": [-32.2, -0.0, 0]},
+      "actor_meshes": {"S074_P07": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE", "S546_P04": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE", "S577_P02": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE", "S579_P01": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE", "S609_P04": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE"},
+      "instance_meshes": {"S074_P09": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE", "S138_P07": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE", "S514_P09": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE", "S515_P08": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE", "S577_P03": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE", "S578_P05": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE", "S610_P05": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NE.SM_Wall_Dungeon_Curve_NE"},
       "frame": 7,
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve.SM_Wall_Dungeon_Curve",
       "fit": "none",
@@ -897,7 +927,9 @@
     },
     {
       "family": "80 inside/stnwalls/stonw- curve NW",
-      "offset_cm": {"S260_P11": [-25, 105, 0]},
+      "offset_cm": {"S260_P11": [-25, 105, 0], "S073_P03": [32.0, -0.0, 0], "S073_P10": [32.0, -0.0, 0], "S105_P03": [32.0, -0.0, 0], "S105_P07": [32.0, -0.0, 0], "S137_P02": [32.0, -0.0, 0], "S138_P12": [32.0, -0.0, 0], "S514_P06": [32.0, -0.0, 0], "S515_P05": [32.0, -0.0, 0], "S546_P01": [32.0, -0.0, 0], "S547_P06": [32.0, -0.0, 0], "S578_P09": [32.0, -0.0, 0]},
+      "actor_meshes": {"S073_P03": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NW.SM_Wall_Dungeon_Curve_NW", "S105_P03": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NW.SM_Wall_Dungeon_Curve_NW", "S105_P07": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NW.SM_Wall_Dungeon_Curve_NW", "S137_P02": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NW.SM_Wall_Dungeon_Curve_NW", "S546_P01": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NW.SM_Wall_Dungeon_Curve_NW", "S547_P06": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NW.SM_Wall_Dungeon_Curve_NW", "S578_P09": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NW.SM_Wall_Dungeon_Curve_NW"},
+      "instance_meshes": {"S073_P10": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NW.SM_Wall_Dungeon_Curve_NW", "S138_P12": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NW.SM_Wall_Dungeon_Curve_NW", "S514_P06": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NW.SM_Wall_Dungeon_Curve_NW", "S515_P05": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_NW.SM_Wall_Dungeon_Curve_NW"},
       "frame": 8,
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve.SM_Wall_Dungeon_Curve",
       "fit": "none",
@@ -908,7 +940,9 @@
     },
     {
       "family": "80 inside/stnwalls/stonw- curve SW",
-      "offset_cm": {"S260_P21": [-25, 20, 0]},
+      "offset_cm": {"S260_P21": [-25, 20, 0], "S073_P13": [31.7, 40.2, 0], "S137_P01": [31.7, 40.2, 0], "S169_P07": [31.7, 40.2, 0], "S169_P16": [31.7, 40.2, 0], "S202_P01": [31.7, 40.2, 0], "S514_P01": [31.7, 40.2, 0], "S546_P06": [31.7, 40.2, 0], "S577_P01": [31.7, 40.2, 0], "S577_P04": [31.7, 40.2, 0], "S578_P04": [31.7, 40.2, 0], "S579_P03": [31.7, 40.2, 0], "S609_P03": [31.7, 40.2, 0], "S610_P04": [31.7, 40.2, 0]},
+      "actor_meshes": {"S073_P13": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW", "S137_P01": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW", "S169_P07": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW", "S169_P16": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW", "S202_P01": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW", "S546_P06": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW", "S579_P03": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW", "S609_P03": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW"},
+      "instance_meshes": {"S514_P01": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW", "S577_P01": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW", "S577_P04": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW", "S578_P04": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW", "S610_P04": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve_SW.SM_Wall_Dungeon_Curve_SW"},
       "frame": 10,
       "mesh": "/Game/Dink/Photoreal/WallKits/SM_Wall_Dungeon_Curve.SM_Wall_Dungeon_Curve",
       "fit": "none",
@@ -1320,8 +1354,90 @@
       "family": "gravestone",
       "mesh": "/Game/Dink/Photoreal/Props/SM_Gravestone_Round_PR.SM_Gravestone_Round_PR",
       "fit": "none",
+      "offset_cm": {
+        "S035_P24": [
+          0,
+          0,
+          -39
+        ],
+        "S129_P21": [
+          0,
+          0,
+          -39
+        ],
+        "S163_P20": [
+          0,
+          0,
+          -39
+        ],
+        "S228_P32": [
+          0,
+          0,
+          -39
+        ],
+        "S229_P02": [
+          0,
+          0,
+          -39
+        ],
+        "S229_P03": [
+          0,
+          0,
+          -39
+        ],
+        "S229_P04": [
+          0,
+          0,
+          -39
+        ],
+        "S229_P05": [
+          0,
+          0,
+          -39
+        ],
+        "S274_P13": [
+          0,
+          0,
+          -53
+        ],
+        "S289_P24": [
+          0,
+          0,
+          -39
+        ],
+        "S290_P24": [
+          0,
+          0,
+          -39
+        ],
+        "S290_P27": [
+          0,
+          0,
+          -39
+        ],
+        "S290_P28": [
+          0,
+          0,
+          -39
+        ],
+        "S585_P15": [
+          0,
+          0,
+          -39
+        ],
+        "S585_P16": [
+          0,
+          0,
+          -39
+        ],
+        "S734_P10": [
+          0,
+          0,
+          -39
+        ]
+      },
       "yaw_from_sprite": true,
-      "note": "Photoreal pass props kit (Props/manifest.json, 12 Nov 2026). Unscripted placements only: scripted ones (pickups, chests, things a script moves or kills) keep their card.",
+      "note": "Photoreal pass props kit (Props/manifest.json, 12 Nov 2026). Unscripted placements only: scripted ones (pickups, chests, things a script moves or kills) keep their card. The stones carry a 37 cm root below the mound: offset_cm sinks it so the mound lies on the soil.",
       "variants": [
         "/Game/Dink/Photoreal/Props/SM_Gravestone_Pointed_PR.SM_Gravestone_Pointed_PR",
         "/Game/Dink/Photoreal/Props/SM_Gravestone_Broken_PR.SM_Gravestone_Broken_PR"
@@ -1676,6 +1792,7 @@
       "frame": 1,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Ham_Leg_PR.SM_Ham_Leg_PR",
       "fit": "none",
+      "scale": 1.5,
       "yaw_from_sprite": true,
       "yaw_offset": -24,
       "placements_only": true,
@@ -1686,17 +1803,17 @@
       "frame": 11,
       "mesh": "/Game/Dink/Photoreal/Props/SM_Pie_Rustic_PR.SM_Pie_Rustic_PR",
       "fit": "none",
-      "scale": 0.78,
+      "scale": 1.17,
       "placements_only": true,
       "offset_cm": {"S070_P24": [-29, 117, 100.8], "S070_P25": [70, 111, 100.8]},
-      "note": "The original opening-house pie belongs to its authored screen. Leave scripted food to its owner."
+      "note": "The original opening-house pie belongs to its authored screen. Leave scripted food to its owner. 23 Dec 2026 (review follow-up of #287): 1.5 times larger; true to life it was a speck on the long counter at the play camera."
     },
     {
       "family": "421 items/food/food- cabbage on the east counter",
       "frame": 27,
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Cabbage_01.SM_Veg_Cabbage_01",
       "fit": "none",
-      "scale": 0.57,
+      "scale": 0.86,
       "placements_only": true,
       "offset_cm": {"S070_P27": [97, 161, 100.8]}
     },
@@ -1705,7 +1822,7 @@
       "frame": 28,
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Cabbage_01.SM_Veg_Cabbage_01",
       "fit": "none",
-      "scale": 0.4,
+      "scale": 0.6,
       "placements_only": true,
       "offset_cm": {"S070_P28": [0, 202, 100.8], "S070_P29": [43, 143, 100.8], "S070_P34": [0, 165, 100.8]}
     },
@@ -1714,6 +1831,7 @@
       "frame": 19,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Pepper_Green_PR.SM_Pepper_Green_PR",
       "fit": "none",
+      "scale": 1.5,
       "yaw_from_sprite": false,
       "placements_only": true,
       "offset_cm": {
@@ -1723,13 +1841,14 @@
           101
         ]
       },
-      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card. 23 Dec 2026 (review follow-up of #287): 1.5 times larger; true to life it was a speck on the long counter at the play camera."
     },
     {
       "family": "421 items/food/food- orange fruit on the table",
       "frame": 21,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Pumpkin_PR.SM_Pumpkin_PR",
       "fit": "none",
+      "scale": 1.5,
       "yaw_from_sprite": false,
       "placements_only": true,
       "offset_cm": {
@@ -1739,13 +1858,14 @@
           101
         ]
       },
-      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card. 23 Dec 2026 (review follow-up of #287): 1.5 times larger; true to life it was a speck on the long counter at the play camera."
     },
     {
       "family": "421 items/food/food- red fruit on the table",
       "frame": 22,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Tomato_PR.SM_Tomato_PR",
       "fit": "none",
+      "scale": 1.5,
       "yaw_from_sprite": false,
       "placements_only": true,
       "offset_cm": {
@@ -1755,13 +1875,14 @@
           101
         ]
       },
-      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card. 23 Dec 2026 (review follow-up of #287): 1.5 times larger; true to life it was a speck on the long counter at the play camera."
     },
     {
       "family": "421 items/food/food- purple fruit on the table",
       "frame": 25,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Aubergine_PR.SM_Aubergine_PR",
       "fit": "none",
+      "scale": 1.5,
       "yaw_from_sprite": false,
       "placements_only": true,
       "offset_cm": {
@@ -1771,13 +1892,14 @@
           101
         ]
       },
-      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card. 23 Dec 2026 (review follow-up of #287): 1.5 times larger; true to life it was a speck on the long counter at the play camera."
     },
     {
       "family": "421 items/food/food- cheese on the table",
       "frame": 9,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Cheese_Wheel_PR.SM_Cheese_Wheel_PR",
       "fit": "none",
+      "scale": 1.5,
       "yaw_from_sprite": false,
       "placements_only": true,
       "offset_cm": {
@@ -1787,13 +1909,14 @@
           101
         ]
       },
-      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card. 23 Dec 2026 (review follow-up of #287): 1.5 times larger; true to life it was a speck on the long counter at the play camera."
     },
     {
       "family": "421 items/food/food- grapes on the table",
       "frame": 14,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Grapes_PR.SM_Grapes_PR",
       "fit": "none",
+      "scale": 1.5,
       "yaw_from_sprite": false,
       "placements_only": true,
       "offset_cm": {
@@ -1803,13 +1926,14 @@
           101
         ]
       },
-      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card. 23 Dec 2026 (review follow-up of #287): 1.5 times larger; true to life it was a speck on the long counter at the play camera."
     },
     {
       "family": "421 items/food/food- steak on the table",
       "frame": 3,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Steak_TBone_PR.SM_Steak_TBone_PR",
       "fit": "none",
+      "scale": 1.5,
       "yaw_from_sprite": false,
       "placements_only": true,
       "offset_cm": {
@@ -1819,13 +1943,14 @@
           101
         ]
       },
-      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card. 23 Dec 2026 (review follow-up of #287): 1.5 times larger; true to life it was a speck on the long counter at the play camera."
     },
     {
       "family": "421 items/food/food- bread on the table",
       "frame": 7,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Bread_Braided_PR.SM_Bread_Braided_PR",
       "fit": "none",
+      "scale": 1.5,
       "yaw_from_sprite": false,
       "placements_only": true,
       "offset_cm": {
@@ -1835,7 +1960,7 @@
           101
         ]
       },
-      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card."
+      "note": "A209 (30 Nov 2026): on the 1997 table of screen 70 (the castle hall). offset_cm moves the mesh from the floor under the card onto the top of the counter that dresses that table (SM_Counter_Oak_PR, 391 x 85 cm, top 100.7 cm; survey dink.SceneAudit of master): x kept (clamped 15-20 cm inside the counter's ends), y = the counter's centre line plus the picture's depth spread (at most 20 cm), z 101. placements_only: food a script creates keeps its 1997 card. 23 Dec 2026 (review follow-up of #287): 1.5 times larger; true to life it was a speck on the long counter at the play camera."
     },
     {
       "family": "420 items/bomb/bomb- on the shop shelf",
@@ -1868,6 +1993,7 @@
       "frame": 3,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Notice_Hark_PR.SM_Notice_Hark_PR",
       "fit": "none",
+      "scale": 1.4,
       "yaw_from_sprite": true,
       "placements_only": true,
       "scripted_scripts": [
@@ -1876,32 +2002,33 @@
       "offset_cm": {
         "S033_P30": [
           0,
-          73.4,
-          125
+          74.6,
+          150
         ],
         "S195_P30": [
           0,
-          73.4,
-          125
+          74.6,
+          150
         ],
         "S225_P30": [
           0,
-          73.4,
-          125
+          74.6,
+          150
         ],
         "S226_P30": [
           0,
-          73.4,
-          125
+          74.6,
+          150
         ]
       },
-      "note": "A209 (30 Nov 2026): the notice hangs on the drawn north wall: offset_cm moves it from the 1997 point (in the wall band of the picture) to the plaster wall's inner face (+3.3 cm: half its 5.6 cm board and a gap), its bottom 1.25 m up (centre about 1.57 m). Talking still uses the placement. placements_only. FOR FABLE: which face of the board is printed and so which way it must face (yaw_from_sprite, yaw 0). Script poster only talks."
+      "note": "A209 (30 Nov 2026): the notice hangs on the drawn north wall: offset_cm moves it from the 1997 point (in the wall band of the picture) to the plaster wall's inner face (+3.3 cm: half its 5.6 cm board and a gap), its bottom 1.25 m up (centre about 1.57 m). Talking still uses the placement. placements_only. FOR FABLE: which face of the board is printed and so which way it must face (yaw_from_sprite, yaw 0). Script poster only talks. 23 Dec 2026 (review follow-up of #287): 1.4 times larger and higher, its bottom 1.5 m up so the middle is above head height, as the 1997 placard hangs; 1.2 cm further from the wall for the thicker board."
     },
     {
       "family": "462 inner/poster \"Wanted\" poster",
       "frame": 2,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Notice_Wanted_PR.SM_Notice_Wanted_PR",
       "fit": "none",
+      "scale": 1.4,
       "yaw_from_sprite": true,
       "placements_only": true,
       "scripted_scripts": [
@@ -1910,11 +2037,11 @@
       "offset_cm": {
         "S035_P27": [
           0,
-          103.5,
-          125
+          104.7,
+          150
         ]
       },
-      "note": "A209 (30 Nov 2026): the notice hangs on the drawn north wall: offset_cm moves it from the 1997 point (in the wall band of the picture) to the plaster wall's inner face (+3.3 cm: half its 5.6 cm board and a gap), its bottom 1.25 m up (centre about 1.57 m). Talking still uses the placement. placements_only. FOR FABLE: which face of the board is printed and so which way it must face (yaw_from_sprite, yaw 0). Script s2-want only talks."
+      "note": "A209 (30 Nov 2026): the notice hangs on the drawn north wall: offset_cm moves it from the 1997 point (in the wall band of the picture) to the plaster wall's inner face (+3.3 cm: half its 5.6 cm board and a gap), its bottom 1.25 m up (centre about 1.57 m). Talking still uses the placement. placements_only. FOR FABLE: which face of the board is printed and so which way it must face (yaw_from_sprite, yaw 0). Script s2-want only talks. 23 Dec 2026 (review follow-up of #287): 1.4 times larger and higher, its bottom 1.5 m up so the middle is above head height, as the 1997 placard hangs; 1.2 cm further from the wall for the thicker board."
     },
     {
       "family": "159 struct/stone/mdink/monum- dragon statue facing left",
@@ -2091,6 +2218,7 @@
     },
     {
       "family": "boulder_white_pair",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Boulder_White_Pair_PR.SM_Boulder_White_Pair_PR",
       "fit": "none",
       "anchor": "hardbox",
@@ -2208,6 +2336,7 @@
     },
     {
       "family": "dink_monument_rock",
+      "camera_body": true,
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Monument_Dink_PR.SM_Monument_Dink_PR",
       "fit": "none",
       "yaw_from_sprite": true,
