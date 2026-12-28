@@ -280,7 +280,7 @@ food_mesh = SPEC.get('food_mesh')
 if food_mesh:
     if not LIB.does_asset_exist(food_mesh): raise RuntimeError('Import PigPen feed scatter before publishing its reference')
     for placement in runtime['placements']:
-        placement.update(food_mesh=food_mesh,food_mesh_offset_cm=SPEC.get('food_mesh_offset_cm',[0,0,-59.4]))
+        placement.update(food_mesh=food_mesh,food_mesh_offset_cm=SPEC.get('food_mesh_offset_cm',[0,0,-59.46]))
 runtime = merge_runtime(PREVIOUS_RUNTIME, runtime)
 target = RUNTIME_TARGET
 temporary = target.with_suffix('.tmp'); temporary.write_text(json.dumps(runtime,indent=2)+'\n'); os.replace(temporary,target)

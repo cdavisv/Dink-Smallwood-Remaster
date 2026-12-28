@@ -16,6 +16,31 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def check_feed(prims, thrown):
+    """Check both fixed spills on meadow and, after the throw, one live grain actor on earth."""
+    wheat = [p for p in prims if p['mesh'].endswith('.SM_FeedScatter_Wheat_01')]
+    ground = [p for p in prims if p['mesh'].endswith(('.SM_Path_Earth_8m_01', '.SM_Ground_Meadow_20m_01'))]
+    fixed = []
+    for p in wheat:
+        live = p['a'] == 'DinkScriptSpriteActor'
+        require(live or p['a'] == 'StaticMeshActor', 'unexpected grain actor')
+        require(len(p['mats']) == 1 and p['mats'][0]['m'].endswith('.MI_PigPen_Wheat'), 'wrong wheat material')
+        require(p['t'] == 1280 and not p.get('nanite'), 'wrong wheat mesh')
+        center = tuple((a+b)*.5 for a,b in zip(p['min'][:2],p['max'][:2]))
+        under = [g for g in ground if all(g['min'][i] <= v <= g['max'][i] for i,v in enumerate(center))]
+        require(under, 'grain outside the pen surfaces')
+        surface = max(under, key=lambda g:g['max'][2])
+        gap = p['min'][2] - surface['max'][2]
+        # SceneAudit rounds elevations to a millimetre. Unreal tests check finer clearance.
+        if live:
+            require(surface['mesh'].endswith('.SM_Path_Earth_8m_01') and 0 <= gap <= .15, 'check thrown grain contact')
+        else:
+            require(surface['mesh'].endswith('.SM_Ground_Meadow_20m_01') and abs(gap) < .05, 'check fixed grain contact')
+            fixed.append(center)
+    require(len(set(fixed)) == 2 and len(fixed) == 2 and len(wheat) == 2+int(thrown), 'wrong spill count')
+    return sorted(fixed)
+
+
 def check(directory, log):
     data = ROOT / 'Content/Dink/Data'
     ground = json.loads((data / 'Environment/ground_classes.json').read_text())['screens']
@@ -31,7 +56,7 @@ def check(directory, log):
         prims = scene['prims']
         require(not any(p.get('default') for p in prims), name + ' default material')
         if name in ('inside', 'feed'):
-            scatter[name] = [p['min'][2] for p in prims if p['mesh'].endswith('.SM_FeedScatter_Wheat_01')]
+            scatter[name] = check_feed(prims, name == 'feed')
         soil = [p for p in prims if any(m['m'].endswith('.M_Env_Terrain_EarthPen') for m in p['mats'])]
         if n == 407:
             require(len(soil) == 31, name + ' missing soil')
@@ -44,8 +69,7 @@ def check(directory, log):
         if n in (407, 694) and name in VIEWS:
             require(sum(p['mesh'].endswith('.SK_Pig_Photoreal') for p in prims) == (5 if n == 407 else 3),
                     name + ' wrong pig count')
-    require(len(scatter['feed']) == len(scatter['inside']) + 1, 'no new grain after throw')
-    require(min(scatter['feed']) > max(p['world_cm'][2] for p in paths), 'buried grain')
+    require(scatter['inside'] == scatter['feed'], 'fixed spills moved after throw')
     frames = [k + suffix for k in VIEWS for suffix in ('', '_bed', '_low', '_back')]
     for name in frames + ['outside', 'inside', 'sack', 'feed', 'milder']:
         with Image.open(directory / (name + '.png')) as im:
@@ -55,7 +79,7 @@ def check(directory, log):
     require('Error: ' not in text and 'Failed to compile Material' not in text, 'check renderer log')
     require('dink.Arm item-pig: armed' in text and 'dink.Attack: used the armed item' in text, 'check feed pickup and use')
     require(re.search(r'DINK WALK: arrived; now on screen 407 ', text), 'gate blocked')
-    require('DINK SCRIPT CHARACTER ART OK: s1-bul ' in text and 'story = 1' in text, 'Milder did not arrive')
+    require('DINK SCRIPT CHARACTER ART OK: s1-bul ' in text and re.search(r'(?im)\bstory = 1$', text), 'Milder did not arrive')
     print('Checked all three outdoor dirt areas, 31 soil strips, 29 frames, gate passage and use of the feed.')
 
 

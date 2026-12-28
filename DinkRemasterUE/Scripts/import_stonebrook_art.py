@@ -236,7 +236,7 @@ for name, data in SPEC['assets'].items():
     opts.set_editor_property('combine_meshes', True)
     opts.set_editor_property('import_mesh_lods', False)
     opts.set_editor_property('remove_degenerates', True)
-    if data['class'] == 'foliage':
+    if data['class'] == 'foliage' or data.get('import_normals', False):
         # Source LODs have validated per-corner normals. Preserve them: averaging
         # coincident, two-sided leaf/branch vertices can cancel normals in UE.
         opts.set_editor_property('normal_import_method', unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)
@@ -379,6 +379,11 @@ if LAYOUT_SCREEN == 1:
                                'shadow_contrast': 0.4, 'highlight_contrast': 0.42}]
 dest = ROOT / ('Content/Dink/Data/Art/' + OUTPUT_NAME + '.json')
 dest.parent.mkdir(parents=True, exist_ok=True)
+if OUTPUT_NAME == 'pigpen' and dest.exists() and os.environ.get('DINK_ART_FEED_ONLY') == '1':
+    import sys
+    sys.path.insert(0, str(ROOT / 'Scripts'))
+    from pigpen_feed import refit_feed
+    runtime = refit_feed(json.loads(dest.read_text()), runtime)
 tmp = dest.with_suffix('.tmp')
 tmp.write_text(json.dumps(runtime, indent=2) + '\n')
 os.replace(tmp, dest)

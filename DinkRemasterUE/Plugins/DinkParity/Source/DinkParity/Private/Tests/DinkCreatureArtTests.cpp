@@ -116,27 +116,48 @@ bool FDinkPigPenFeedAssetTest::RunTest(const FString&)
     if (!TestNotNull(TEXT("original loose wheat mesh loads"), Mesh)) return false;
     FAssetCompilingManager::Get().FinishAllCompilation();
     TestTrue(TEXT("grain has real25x18cm dimensions without opaque backing"), (Mesh->GetBounds().BoxExtent * 2).Equals(FVector(25,18,.309383), .1));
-    // Compare delivered surface bounds, not merely a guessed presentation offset.
+    // Fixed spills lie west of the dirt. Only the thrown feed can land on any strip.
     UStaticMesh* Soil = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01"));
-    if (TestNotNull(TEXT("reused soil mesh loads"), Soil))
+    UStaticMesh* Meadow = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Dink/Kits/StonebrookExterior/SM_Ground_Meadow_20m_01.SM_Ground_Meadow_20m_01"));
+    if (TestNotNull(TEXT("reused soil mesh loads"), Soil) && TestNotNull(TEXT("meadow loads"), Meadow))
     {
+        auto Bounds = [](const TSharedPtr<FJsonObject>& Row, const UStaticMesh* Asset)
+        {
+            auto Triple = [&Row](const TCHAR* Field)
+            {
+                const auto& V = Row->GetArrayField(Field);
+                return FVector(V[0]->AsNumber(), V[1]->AsNumber(), V[2]->AsNumber());
+            };
+            const FVector Angles = Triple(TEXT("rotation_deg"));
+            const FTransform Placement(FRotator(Angles.X, Angles.Y, Angles.Z), Triple(TEXT("world_cm")), Triple(TEXT("scale")));
+            return Asset->GetBoundingBox().TransformBy(Placement);
+        };
+        TArray<FBox> Surfaces, Spills;
         double HighestSoil = -DBL_MAX;
         for (const auto& Value : Manifest->GetArrayField(TEXT("elements")))
         {
             const auto Row = Value->AsObject();
-            if (!Row->GetStringField(TEXT("mesh")).Contains(TEXT("SM_Path_Earth_8m_01"))) continue;
-            const double Z=Row->GetArrayField(TEXT("world_cm"))[2]->AsNumber();
-            const double ScaleZ=Row->GetArrayField(TEXT("scale"))[2]->AsNumber();
-            HighestSoil=FMath::Max(HighestSoil,Z+(Soil->GetBounds().Origin.Z+Soil->GetBounds().BoxExtent.Z)*ScaleZ);
+            const FString Name = Row->GetStringField(TEXT("mesh"));
+            if (Name == Path) Spills.Add(Bounds(Row, Mesh));
+            else if (Name.Contains(TEXT("SM_Ground_Meadow_20m_01"))) Surfaces.Add(Bounds(Row, Meadow));
+            else if (Name.Contains(TEXT("SM_Path_Earth_8m_01")))
+            {
+                const FBox Strip = Bounds(Row, Soil);
+                Surfaces.Add(Strip);
+                HighestSoil = FMath::Max(HighestSoil, Strip.Max.Z);
+            }
         }
-        TestTrue(TEXT("soil surface measured from delivered patches"), HighestSoil>-100.);
-        const double KernelBottom=Mesh->GetBounds().Origin.Z-Mesh->GetBounds().BoxExtent.Z;
-        for (const auto& Value : Manifest->GetArrayField(TEXT("elements")))
+        TestTrue(TEXT("soil surface measured from delivered patches"), HighestSoil > -100.);
+        TestEqual(TEXT("both original spills present"), Spills.Num(), 2);
+        for (const FBox& Spill : Spills)
         {
-            const auto Row=Value->AsObject();
-            if (Row->GetStringField(TEXT("mesh"))==Path)
-                TestTrue(TEXT("static kernels remain above the soil"), Row->GetArrayField(TEXT("world_cm"))[2]->AsNumber()+KernelBottom>HighestSoil+.03);
+            double Support = -DBL_MAX;
+            for (const FBox& Surface : Surfaces)
+                if (Surface.IntersectXY(Spill)) Support = FMath::Max(Support, Surface.Max.Z);
+            const double Gap = Spill.Min.Z - Support;
+            TestTrue(TEXT("static grain clears its own surface by at most 0.2 mm"), Gap > 0. && Gap <= .02);
         }
+        const double KernelBottom = Mesh->GetBoundingBox().Min.Z;
         FString CreaturesText;
         TSharedPtr<FJsonObject> Creatures;
         const bool bRead=FFileHelper::LoadFileToString(CreaturesText,*(FPaths::ProjectContentDir()/TEXT("Dink/Data/Art/creatures.json")));
@@ -146,7 +167,10 @@ bool FDinkPigPenFeedAssetTest::RunTest(const FString&)
                 const auto Row=Value->AsObject();
                 FString FoodPath;
                 if (Row->TryGetStringField(TEXT("food_mesh"), FoodPath) && FoodPath==Path)
-                    TestTrue(TEXT("transient kernels remain above the soil while actor root stays60cm"),60.+Row->GetArrayField(TEXT("food_mesh_offset_cm"))[2]->AsNumber()+KernelBottom>HighestSoil+.03);
+                {
+                    const double Gap = 60. + Row->GetArrayField(TEXT("food_mesh_offset_cm"))[2]->AsNumber() + KernelBottom - HighestSoil;
+                    TestTrue(TEXT("thrown grain clears the highest dirt by 0.3 to 0.5 mm"), Gap > .03 && Gap < .05);
+                }
             }
     }
     TestEqual(TEXT("three loaded grain LODs"), Mesh->GetNumLODs(), 3);

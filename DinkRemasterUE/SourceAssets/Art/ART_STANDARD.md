@@ -23,6 +23,7 @@ Static meshes (props, kit modules, foliage, buildings, doors, weapons) use mater
 
 | Material | Use | Defined in |
 |---|---|---|
+| `MI_PigPen_Wheat` | Loose wheat for static grain spills and thrown feed. One 512 px BC/N/ORM atlas with paired islands for each kernel. | `PigPen/art_manifest.json` |
 | `MI_S440_HandTools` | Reusable ash grain, leather binding, forged iron, rivets and honed bevels for the felling axe, hatchet and tongs. 512 px BC/N/ORM trim sheet. | `Stonebrook440/art_manifest.json` and `Stonebrook440/tool_surfaces.py` |
 | `MI_Stonebrook_Oak` | oak timber: planks, beams, furniture, staves, fence rails, bark | `Stonebrook/art_manifest.json` |
 | `MI_Stonebrook_Limewash` | limewashed plaster and timber walls | `Stonebrook/art_manifest.json` |

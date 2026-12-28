@@ -244,7 +244,7 @@
   "food_mesh_offset_cm": [
     0,
     0,
-    -59.4
+    -59.46
   ],
   "appearance_revision": "skin-muzzle-linear-half-v2",
   "appearance_notes": "Skin/Muzzle linear albedo0.5 vs originalv1; geometry,rig,UV,eye/horn colors,normal,roughness unchanged; noSSS change."

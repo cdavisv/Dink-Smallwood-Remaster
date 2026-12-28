@@ -1591,3 +1591,15 @@ can still show several blades bending together.
 One farm launch failed with SIGSEGV on the opening screen before any
 farm commands ran. The log supplied no symbolic stack. The same package
 passed all 28 farm views on retry. The cause remains unconfirmed.
+
+## Wheat and feeding on 407, 28 December
+
+Use the [pig pen rebuild instructions](../../../SourceAssets/Art/PigPen/README.md) when changing the kernel mesh or maps. Check the two fixed spills against meadow and the thrown actor against the soil. The route compares all three levels of detail, restores automatic selection, collects the sack, enters through the west gate and checks that feeding brings Milder and advances the story to 1.
+
+```bash
+python3 -m unittest discover -s Scripts/tests -p test_pigpen_feed.py
+Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/grain.txt"
+python3 -I Scripts/PhotorealQA/check_grain.py Saved/Grain --log Saved/PhotorealPass/lighting/tools/capture.log
+```
+
+The Linux Development capture at 2560 × 1440 showed both spills and a drop in warm pixel coverage at each lower level. The dirt route also checked 31 soil strips across 407, 694 and 713. Scene bounds verify the thrown actor independently of the direction of the throw.

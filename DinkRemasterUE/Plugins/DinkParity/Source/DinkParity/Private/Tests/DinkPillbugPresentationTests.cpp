@@ -203,7 +203,7 @@ bool FDinkPillbugPresentationTest::RunTest(const FString&)
     if (TestNotNull(TEXT("actual spawned grain retains mixed-manifest adapter"), Grain))
     {
         Grain->UpdateBounds();
-        TestTrue(TEXT("nonfeeding rows cannot reset grain bottom0.6cm"), FMath::IsNearlyEqual(Grain->Bounds.GetBox().Min.Z, .6, .02));
+        TestTrue(TEXT("nonfeeding rows preserve the 5.4 mm grain elevation"), FMath::IsNearlyEqual(Grain->Bounds.GetBox().Min.Z, .54, .005));
         TestTrue(TEXT("legacy dynamic grain actor remainsZ60"), FMath::IsNearlyEqual(Grain->GetOwner()->GetActorLocation().Z, 60., .02));
     }
     return true;

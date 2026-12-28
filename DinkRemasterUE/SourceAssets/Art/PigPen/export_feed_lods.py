@@ -8,7 +8,7 @@ import bpy,json,sys
 from pathlib import Path
 from types import SimpleNamespace
 ROOT=Path(__file__).resolve().parents[3]
-sys.path.insert(0,str(ROOT.parent/'Dink-Smallwood-Remaster/tools/blender'))
+sys.path.insert(0,str(ROOT.parent/'tools/blender'))
 from dinkasset import common,export_ue,fbxparse
 ART=ROOT/'SourceAssets/Art/PigPen'
 bpy.ops.wm.open_mainfile(filepath=str(ART/'KIT_PigPen.blend'))
@@ -17,7 +17,7 @@ report=[]
 for asset in common.find_assets():
     if asset.name!='SM_FeedScatter_Wheat_01':continue
     validation=export_ue.validate.validate_scene(only=[asset.name])
-    if validation['summary']['errors']:raise RuntimeError(f'Foliage validation failed: {asset.name}')
+    if validation['summary']['errors']:raise RuntimeError(f'Grain validation failed: {asset.name}')
     folder=ART/'Export/Game/Dink/Props/PigPen';folder.mkdir(parents=True,exist_ok=True)
     files=[]
     with export_ue.unhidden(asset.all_objects()),common.at_origin(asset):

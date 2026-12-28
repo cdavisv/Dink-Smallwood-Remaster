@@ -2,6 +2,7 @@
 
 See [the art review](Docs/Verification/ArtReview_19Dec2026/README.md) for regeneration and rendered checks. The original placements, hardness, warps and scripts remain authoritative.
 
+- For feed on 407 follow `SourceAssets/Art/PigPen/README.md`. Keep the fitted gate by using `generate_layout.py --feed-only` and the default pigpen import. Run `grain.txt` and `check_grain.py` under `Scripts/PhotorealQA` to verify the two spills, the throw and Milder.
 - For meadow grass run Blender on `SourceAssets/Art/PhotorealPass/Vegetation/src/refit_meadow.py` and use `DINK_PHOTOREAL_ONLY=meadow` in the installed project. Keep the six patches on one atlas. Only the meadow scatter instance enables `UprightBlades`. Check `meadow.txt` with `check_meadow.py` at 16:9 and repeat the Stonebrook farm route.
 - For Dink's gear start from the packed source. Pass Dink's `cfg/assemble.json` to `dink_06_assemble.py` before physique and blink. Run `check_hero_pack_poses.py` on the assembled source in Blender. Use `DINK_PHOTOREAL_ONLY=hero_fit` on the installed hero and check `hero_pack.txt` with `check_hero_pack.py`. The scene audit on 438 covers the surroundings. Check the player activation log, import report and rendered pack too.
 - For Seth run `check_seth_lods.py` and `check_seth_pose.py` on the fitted source in Blender. Import the mesh with `DINK_PHOTOREAL_ONLY=seth_fit` and the pose with `DINK_ANIM_ONLY=Seth_Pose`. Use `seth.txt` and `check_seth.py` for the dialogue on 86. The script creates a creature. Keep the calibrated ground anchor for the detail cameras.

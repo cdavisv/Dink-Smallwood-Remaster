@@ -1,7 +1,20 @@
 """Deterministic screen407 source dressing using existing validated environment kits."""
-import json,math,random
+import json,math,random,sys
 from pathlib import Path
 ART=Path(__file__).resolve().parent;ROOT=ART.parents[2]
+FEED_HEIGHT_CM = .21
+# Keep the reviewed fence transforms from the world-scale pass. A full layout
+# reconstruction also changes the gate, rail count and authored collision.
+if '--feed-only' in sys.argv:
+ path=ART/'pigpen_layout.json'
+ retained=json.loads(path.read_text())
+ spills=[e for e in retained['elements'] if e['mesh']=='SM_FeedScatter_Wheat_01']
+ if sorted(e['name'] for e in spills)!=['S407_P37_Feed','S407_P59_Feed']:
+  raise ValueError('Expected both fixed grain placements on screen 407')
+ for spill in spills:
+  spill['height_cm']=FEED_HEIGHT_CM
+ path.write_text(json.dumps(retained,indent=2)+'\n')
+ sys.exit(0)
 screen=next(s for s in json.loads((ROOT/'ImportData/screens.json').read_text())['screens'] if s['screen']==407)
 placements=[p for p in json.loads((ROOT/'ImportData/placements.json').read_text())['placements'] if p['screen']==407]
 c=screen['corners'];nw,ne,se,sw=[c[k] for k in ['nw','ne','se','sw']]
@@ -49,7 +62,9 @@ for p in placements:
   k=rng.uniform(.10,.22);add(p['id']+'_Pebble','SM_Boulder_Fieldstone_01',xy,yaw=rng.uniform(0,360),scale=(k,k,rng.uniform(.06,.12)))
  elif p['category']=='flora_grass':
   k=rng.uniform(.65,1.05);add(p['id']+'_Grass','SM_Grass_Meadow_01',xy,yaw=rng.uniform(0,360),scale=(k,k,k))
- elif p['class_id']=='seed_scatter':add(p['id']+'_Feed','SM_FeedScatter_Wheat_01',xy,z=.6,yaw=rng.uniform(0,360))
+ elif p['class_id']=='seed_scatter':
+  # Both placed spills lie on the 2 mm meadow, west of the raised soil strips.
+  add(p['id']+'_Feed','SM_FeedScatter_Wheat_01',xy,z=FEED_HEIGHT_CM,yaw=rng.uniform(0,360))
 # Restrained meadow accents around the outer fence; keep west gate, feeding box and
 # Milder's eastern approach clear. All accents are nonblocking.
 for i in range(50):

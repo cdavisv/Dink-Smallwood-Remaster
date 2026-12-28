@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "generator": "tools/blender/dinkasset/export_ue.py",
-  "blender": "5.2.2 LTS",
-  "generated_utc": "2026-11-07T08:11:09Z",
+  "blender": "5.3.0",
+  "generated_utc": "2026-12-28T15:56:26Z",
   "units": {
     "blender_unit": "metre",
     "unreal_unit": "centimetre",
@@ -26,9 +26,9 @@
       },
       "source": {
         "blend": "PigPen/KIT_PigPen.blend",
-        "sha256": "4b4c4cb27231a50d5e0f78da115f0d394af86e6282bb04cac8f9904b842c577e",
+        "sha256": "a70b03abbeb62887f4ff51bc506a56ff0740158c4dfef1a1d7e602900c4848d7",
         "collection": "SM_FeedScatter_Wheat_01",
-        "note": "Original project wheat kernels; procedural source seed407431, CC0 project-authored."
+        "note": "Project-authored wheat and hull textures, seed 407431."
       },
       "tris": {
         "LOD0": 1280,
@@ -45,12 +45,12 @@
         "blender_max_cm": [
           12.5,
           9.0,
-          0.309
+          0.31
         ],
         "size_cm": [
           25.0,
           18.0,
-          0.309
+          0.31
         ],
         "unreal_min_cm": [
           -12.5,
@@ -60,7 +60,7 @@
         "unreal_max_cm": [
           12.5,
           9.0,
-          0.309
+          0.31
         ]
       },
       "pivot_rule": "base_center",
@@ -70,7 +70,41 @@
       "material_slots": [
         "MI_PigPen_Wheat"
       ],
-      "textures": [],
+      "textures": [
+        {
+          "name": "T_Farm_Wheat_BC",
+          "file": "Game/Dink/Props/PigPen/Textures/T_Farm_Wheat_BC.png",
+          "role": "BC",
+          "size": [
+            512,
+            512
+          ],
+          "srgb": true,
+          "normal_green_flip": false
+        },
+        {
+          "name": "T_Farm_Wheat_N",
+          "file": "Game/Dink/Props/PigPen/Textures/T_Farm_Wheat_N.png",
+          "role": "N",
+          "size": [
+            512,
+            512
+          ],
+          "srgb": false,
+          "normal_green_flip": true
+        },
+        {
+          "name": "T_Farm_Wheat_ORM",
+          "file": "Game/Dink/Props/PigPen/Textures/T_Farm_Wheat_ORM.png",
+          "role": "ORM",
+          "size": [
+            512,
+            512
+          ],
+          "srgb": false,
+          "normal_green_flip": false
+        }
+      ],
       "skeleton": null,
       "sockets": [],
       "validation": {

@@ -9,7 +9,7 @@
       "dimensions_m": [
         0.25,
         0.18000000715255737,
-        0.003093831706792116
+        0.003096464555710554
       ],
       "materials": [
         "MI_PigPen_Wheat"
@@ -18,6 +18,7 @@
       "blend_collection": "SM_FeedScatter_Wheat_01",
       "pivot": "base_center; groundZ0; centred25x18cm footprint",
       "triangles": 1280,
+      "import_normals": true,
       "expected_lods": 3,
       "collision": false,
       "nanite": false,
@@ -31,19 +32,19 @@
   },
   "materials": {
     "MI_PigPen_Wheat": {
-      "base_color": [
-        0.48,
-        0.31,
-        0.12
-      ],
-      "roughness": 0.84,
-      "metallic": 0,
-      "textures": {}
+      "textures": {
+        "BC": "Textures/T_Farm_Wheat_BC.png",
+        "N": "Textures/T_Farm_Wheat_N.png",
+        "ORM": "Textures/T_Farm_Wheat_ORM.png"
+      },
+      "normal_flip_green": true,
+      "normal_strength": 0.82,
+      "specular": 0.24
     }
   },
   "notes": [
-    "Original authored grain, informed by source431_04.png.",
-    "80individual7-9mm loose kernels; no opaque backing disc or collision geometry.",
-    "Uses one constant rough PBR material; no downloaded textures."
+    "Original loose feed informed by sprite 431/04.",
+    "80 separate 7\u20139 mm kernels without backing or collision.",
+    "Shared 512 px farm wheat atlas with a crease, brush and germ. Each retained grain keeps both UV islands."
   ]
 }

@@ -1,8 +1,8 @@
 {
   "tool": "validate",
   "schema_version": 1,
-  "blender": "5.2.2 LTS",
-  "file": "<HOME>/Repos/Dink-Smallwood/DinkRemasterUE/SourceAssets/Art/PigPen/KIT_PigPen.blend",
+  "blender": "5.3.0",
+  "file": "DinkRemasterUE/SourceAssets/Art/PigPen/KIT_PigPen.blend",
   "strict": false,
   "passed": true,
   "summary": {
@@ -31,12 +31,12 @@
         "blender_max_cm": [
           12.5,
           9.0,
-          0.309
+          0.31
         ],
         "size_cm": [
           25.0,
           18.0,
-          0.309
+          0.31
         ],
         "unreal_min_cm": [
           -12.5,
@@ -46,20 +46,12 @@
         "unreal_max_cm": [
           12.5,
           9.0,
-          0.309
+          0.31
         ]
       },
       "errors": 0,
       "warnings": 0,
-      "findings": [
-        {
-          "code": "NAME_MESHDATA",
-          "severity": "info",
-          "asset": "SM_FeedScatter_Wheat_01",
-          "message": "mesh data 'SM_FeedScatter_Wheat_01' differs from object name 'SM_FeedScatter_Wheat_01_LOD0'",
-          "object": "SM_FeedScatter_Wheat_01_LOD0"
-        }
-      ],
+      "findings": [],
       "passed": true
     }
   ]

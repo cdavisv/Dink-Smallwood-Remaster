@@ -92,7 +92,7 @@ row={'fbx':'Export/SK_Pig_LOD0.fbx','lod_fbx':['Export/SK_Pig_LOD%d.fbx'%i for i
      'forward':'+X','source_blend':'SK_Pig.blend','body_boxes':body_boxes,'body_boxes_note':'Measured rest-surface AABBs of major trunk and head, excluding decorative tail/ears;1cm padding, actor-forward UEcm.'}
 manifest={'schema':'dink-creature-art/1','assets':{'SK_Pig':row},'materials':materials,'animations':animations,'source':'Original project-authored pig anatomy, procedural materials, quadruped rig and actions; no third-party geometry/textures.',
           'export_units':'Source metres; temporary mesh/edit-bone/action-location coordinates100x, scene.01 and FBXheader1 centimetres; identityroot, noleafbones.',
-          'food_mesh':'/Game/Dink/Kits/PigPen/SM_FeedScatter_Wheat_01.SM_FeedScatter_Wheat_01','food_mesh_offset_cm':[0,0,-59.4],
+          'food_mesh':'/Game/Dink/Kits/PigPen/SM_FeedScatter_Wheat_01.SM_FeedScatter_Wheat_01','food_mesh_offset_cm':[0,0,-59.46],
           'appearance_revision':materials.get('MI_Pig_Skin',{}).get('appearance_revision','original-v1'),
           'origins':['S407_P02','S407_P05','S407_P06','S407_P07','S407_P11'],'status':'candidate'}
 (ROOT/'pig_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
