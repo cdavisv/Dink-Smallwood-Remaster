@@ -4,6 +4,28 @@ Original Blender source art for screen 440 in Stonebrook, east of Dink's cottage
 notes said this screen "needs a taller house, tools and Quackers". This folder holds the house and the
 tools. Quackers (S440_P02, `s1-oldd`, vision 2) is built by a separate agent; this layout leaves the duck live and does not change it.
 
+## Firewood rack, 28 December 2026
+
+The 102 billets now rest on the bearer poles and each other. Wood covers 76% of
+the end elevation between the posts, up from 63%. The rack keeps its footprint,
+depth variation, UVs and triangle counts. The same poses apply at all three
+detail levels. The GLB and loose export maps use the current bark and end grain.
+
+Run from the Unreal project with Blender and `uv` on PATH. The Blender pass reads
+the original vertex positions from `rack_rest` in the assembled kit. It invokes
+`settle_firewood.py` with pinned dependencies and increases the original billet
+diameters by 5% once, even across repeat runs. It checks for support and overlap
+before publishing. The scoped import requires the existing woodpile material.
+
+```sh
+blender -b --factory-startup -t 3 --python-exit-code 1 -P SourceAssets/Art/Stonebrook440/finish_firewood.py
+python3 -m unittest discover -s Scripts/tests -p 'test_firewood.py'
+DINK_440_WOODPILE_ONLY=1 Scripts/import_stonebrook440.sh
+```
+
+Inspect `logs.png` and `split.png` on the farm route below for gaps under logs,
+intersecting cut ends and alignment with both posts.
+
 ## Runtime update, 20 December 2026
 
 The two-storey house and yard props are installed through `Scripts/import_stonebrook440.sh`.

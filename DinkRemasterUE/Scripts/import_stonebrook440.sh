@@ -18,7 +18,14 @@ for name, a in m['assets'].items():      # the importer's field names
 # (Scripts/thatch_weathering.py); the tint and amounts are repeated in Scripts/import_thatch_weathering.py's default row.
 m['materials']['MI_S440_Thatch']['weathering'] = {'tint': [0.74, 0.66, 0.56], 'grey': 0.62, 'damp': 0.55, 'occlusion': 0.75}
 m['materials']['MI_S440_Thatch']['normal_strength'] = 1.6
-if os.environ.get('DINK_440_TOOLS_ONLY') == '1':
+if os.environ.get('DINK_440_WOODPILE_ONLY') == '1':
+    if os.environ.get('DINK_440_TOOLS_ONLY') == '1':
+        raise ValueError('Choose only one 440 subset')
+    name = 'SM_Woodpile_Split_01'
+    m['assets'] = {name: m['assets'][name]}
+    material, = m['assets'][name]['materials']
+    m['materials'] = {material: dict(m['materials'][material], reuse_existing=True)}
+elif os.environ.get('DINK_440_TOOLS_ONLY') == '1':
     names = ['SM_Axe_Felling_01', 'SM_Hatchet_01', 'SM_Tongs_Iron_01']
     m['assets'] = {name:m['assets'][name] for name in names}
     m['materials'] = {'MI_S440_HandTools':m['materials']['MI_S440_HandTools']}

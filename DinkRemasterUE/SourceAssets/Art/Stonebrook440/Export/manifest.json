@@ -1575,7 +1575,7 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "adc7b6d545de8bdf60d3d5a2379e78ef93ea85f849e6fad673899d9db0c86427",
         "collection": "SM_Woodpile_Split_01",
         "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; stacked split firewood on bearers between stakes"
       },
@@ -1623,8 +1623,8 @@
       ],
       "textures": [
         {
-          "name": "T_S440_Woodpile_Split_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_BC.png.png",
+          "name": "T_S440_Woodpile_Split_01_BC",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_BC.png",
           "role": "BC",
           "size": [
             2048,
@@ -1634,8 +1634,8 @@
           "normal_green_flip": false
         },
         {
-          "name": "T_S440_Woodpile_Split_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_N.png.png",
+          "name": "T_S440_Woodpile_Split_01_N",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_N.png",
           "role": "N",
           "size": [
             2048,
@@ -1645,8 +1645,8 @@
           "normal_green_flip": true
         },
         {
-          "name": "T_S440_Woodpile_Split_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_ORM.png.png",
+          "name": "T_S440_Woodpile_Split_01_ORM",
+          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_ORM.png",
           "role": "ORM",
           "size": [
             2048,
@@ -1660,7 +1660,7 @@
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 3,
+        "warnings": 0,
         "forced": false
       },
       "import_hints": {

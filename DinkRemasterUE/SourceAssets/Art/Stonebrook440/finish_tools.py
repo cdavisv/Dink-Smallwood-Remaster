@@ -118,9 +118,14 @@ def assemble():
         )
         for s in manifest['notes']
     ]
+    publish(manifest, assets, blend)
+
+
+def publish(manifest, assets, blend):
+    """Validate the assembled kit and replace only the selected exports."""
     bpy.context.view_layer.update()
     checks = validate.validate_scene()
-    print('TOOLS KIT', checks['summary'], flush=True)
+    print('440 KIT', checks['summary'], flush=True)
     if not checks['passed']:
         raise ValueError(checks['assets'])
     bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
@@ -155,7 +160,7 @@ def assemble():
     write('Export/manifest.json', combined)
     write('fbx_lod_export.json', lods)
     write('validation.json', checks)
-    print('HAND TOOLS EXPORTED', flush=True)
+    print('EXPORTED', [a.name for a in assets], flush=True)
 
 
 if __name__ == '__main__':

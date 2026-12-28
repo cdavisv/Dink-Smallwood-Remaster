@@ -9,7 +9,7 @@
     "assets": 13,
     "assets_passed": 13,
     "errors": 0,
-    "warnings": 52
+    "warnings": 49
   },
   "scene_findings": [],
   "assets": [
@@ -660,26 +660,8 @@
         ]
       },
       "errors": 0,
-      "warnings": 3,
+      "warnings": 0,
       "findings": [
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Woodpile_Split_01",
-          "message": "image 'T_S440_Woodpile_Split_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Woodpile_Split_01",
-          "message": "image 'T_S440_Woodpile_Split_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Woodpile_Split_01",
-          "message": "image 'T_S440_Woodpile_Split_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
         {
           "code": "LOD_UNEXPECTED",
           "severity": "info",

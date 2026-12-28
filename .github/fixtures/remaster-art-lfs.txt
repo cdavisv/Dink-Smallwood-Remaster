@@ -476,9 +476,16 @@ DinkRemasterUE/SourceAssets/Art/PigPen/Textures/T_Farm_Wheat_ORM.png
 DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/Game/Dink/Props/Stonebrook440/SM_Axe_Felling_01.glb
 DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/Game/Dink/Props/Stonebrook440/SM_Hatchet_01.glb
 DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/Game/Dink/Props/Stonebrook440/SM_Tongs_Iron_01.glb
+DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/Game/Dink/Props/Stonebrook440/SM_Woodpile_Split_01.glb
 DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_BC.png
 DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_N.png
 DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/Game/Dink/Props/Stonebrook440/Textures/T_S440_HandTools_ORM.png
+DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_BC.png
+DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_N.png
+DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_ORM.png
+DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/LODs/SM_Woodpile_Split_01_LOD0.fbx
+DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/LODs/SM_Woodpile_Split_01_LOD1.fbx
+DinkRemasterUE/SourceAssets/Art/Stonebrook440/Export/LODs/SM_Woodpile_Split_01_LOD2.fbx
 DinkRemasterUE/SourceAssets/Art/Stonebrook440/Textures/T_S440_ChoppingBlock_Axe_01_BC.png
 DinkRemasterUE/SourceAssets/Art/Stonebrook440/Textures/T_S440_ChoppingBlock_Axe_01_N.png
 DinkRemasterUE/SourceAssets/Art/Stonebrook440/Textures/T_S440_ChoppingBlock_Axe_01_ORM.png
