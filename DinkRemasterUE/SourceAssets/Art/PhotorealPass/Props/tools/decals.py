@@ -77,10 +77,10 @@ def burn(rng):
     r = np.hypot(x - cx, y - cy); th = np.arctan2(y - cy, x - cx)
     lob = sum(rng.uniform(0.05, 0.16) * np.cos(k * th + rng.uniform(0, 6.28)) for k in (2, 3, 5)); R0 = rng.uniform(80, 100)
     spikes = np.zeros_like(r)
-    for _ in range(int(rng.integers(9, 15))):                                   # soot thrown out along rays: narrow, tapering
-        a0 = rng.uniform(0, 6.28); w = rng.uniform(0.05, 0.14); ln = rng.uniform(0.22, 0.72)
+    for _ in range(int(rng.integers(9, 15))):                                   # soot thrown out along rays: broad and short, blurred (long thin ones read as spilt ink)
+        a0 = rng.uniform(0, 6.28); w = rng.uniform(0.12, 0.34); ln = rng.uniform(0.04, 0.20)
         d = np.abs(np.angle(np.exp(1j * (th - a0)))); spikes = np.maximum(spikes, ln * np.clip(1 - (d / w) ** 1.6, 0, 1))
-    edge = R0 * (1 + lob + spikes) + 22 * (fbm(rng, C, 7) - 0.5) + 9 * (fbm(rng, C, 28) - 0.5)
+    edge = R0 * (1 + lob + spikes) + 46 * (fbm(rng, C, 7) - 0.5) + 16 * (fbm(rng, C, 28) - 0.5)
     return (edge - r) / R0
 
 
@@ -93,7 +93,7 @@ def burn_set(rng):
         for i in range(2):
             D[j * C:(j + 1) * C, i * C:(i + 1) * C] = burn(rng)
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32); f1 = fbm(rng, n, 20); f2 = fbm(rng, n, 80); f3 = fbm(rng, n, 220, oct=2)
-    heart = ss(D + 0.25 * (f1 - 0.5), 0.0, 0.22)                                 # solid black
+    heart = ss(D + 0.9 * (f1 - 0.5) + 0.5 * (f2 - 0.5), -0.25, 0.75)                                 # solid black
     soot = ss(D + 0.5 * (f2 - 0.5), -0.34, 0.02)                                 # the singed rim, torn by fine noise
     char = np.array([0.006, 0.0055, 0.005]); singe = np.array([0.020, 0.011, 0.005]); ash = np.array([0.055, 0.052, 0.048])
     col = singe[None, None] * (0.7 + 0.6 * f1)[..., None]
@@ -102,7 +102,9 @@ def burn_set(rng):
     fleck = ss(f3 + 0.35 * f2, 1.02, 1.12) * heart * 0.55                        # sparse fine ash
     col = col + (ash - col) * np.clip(fleck, 0, 1)[..., None]
     edge = ss(np.minimum(np.minimum(xx % C, C - 1 - xx % C), np.minimum(yy % C, C - 1 - yy % C)), 2, 30)
-    alpha = np.clip(np.maximum(heart, soot * (0.55 + 0.6 * f2)), 0, 1) * edge
+    # smoke stain: soot thins out over more than a radius, so the burn sits in the wall or the ground instead of on it
+    halo = ss(D + 0.45 * (f1 - 0.5) + 0.25 * (f2 - 0.5), -1.25, 0.25) ** 1.5 * 0.88
+    alpha = np.clip(np.maximum(np.maximum(heart * 0.96, soot * (0.40 + 0.6 * f2)), halo), 0, 1) * edge
     h = -0.25 * ss(D, -0.05, 0.5) + 0.10 * f3 * heart                             # a shallow hollow, fine grain
     rough = np.ones_like(D)
     ao = 1 - 0.2 * heart

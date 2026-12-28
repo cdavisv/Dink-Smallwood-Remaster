@@ -464,7 +464,10 @@ rough = expr(mat, unreal.MaterialExpressionComponentMask, -650, 860, r=False, g=
 link(orm, '', ao, ''); link(orm, '', rough, '')
 out(ao, '', MP.MP_AMBIENT_OCCLUSION)
 out(rough, '', MP.MP_ROUGHNESS)
-spec = custom(mat, -650, 960, 'return lerp(lerp(0.2 * lerp(0.5, 1.0, AO), 0.3, Wet), 0.5, Gl);', F1, ['AO', 'Wet', 'Gl'], 'Cavity specular')
+# Dry soil and turf shade themselves: a flat plane with an ordinary dielectric sheen turned the whole field chalk white
+# towards the low sun. Snow keeps its sheen, wet ground and ice theirs.
+spec = custom(mat, -650, 960, 'return lerp(lerp(lerp(Dry, 0.2, Snow) * lerp(0.5, 1.0, AO), 0.3, Wet), 0.5, Gl);', F1, ['AO', 'Wet', 'Gl', 'Dry', 'Snow'], 'Cavity specular')
+link(scalar_param(mat, 'DrySpecular', 0.05, -900, 1040), '', spec, 'Dry'); link(snow_w, '', spec, 'Snow')
 link(ao, '', spec, 'AO'); link(wet, '', spec, 'Wet'); link(gloss, '', spec, 'Gl')
 out(spec, '', MP.MP_SPECULAR)
 # Emissive layers (lava crust): the set's E mask glows in the catalogue's lava colour.

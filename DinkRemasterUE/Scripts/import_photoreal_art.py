@@ -1083,12 +1083,12 @@ if 'vegetation' in ONLY:
             # the Tall / Short / Dry field patches (round 5): the Dry mesh carries the straw, so no painted dry patches here
             tinted(instance(folder, source + '_Scatter', parents[True], sets[source][1],
                             {'AlphaClip': 0.33, 'ScatterFade': 1.0, 'FadeNearCm': 1200.0, 'FadeFarCm': 3700.0, 'GroundMatch': 1.0, 'Translucency': 0.10,
-                             'Specular': 0.10, 'CrownShade': 1.0, 'CrownAO': 1.0, 'RootShade': 0.55, 'TipLight': 1.25, 'DryPatches': 0.25}), colour)
+                             'Specular': 0.03, 'CrownShade': 1.0, 'CrownAO': 1.0, 'RootShade': 0.55, 'TipLight': 1.25, 'DryPatches': 0.25}), colour)
             light_meadow(LIB.load_asset(folder + '/MI_Veg_MeadowGrass_Scatter'))
         elif source in sets:
             tinted(instance(folder, source + '_Scatter', parents[True], sets[source][1],
                             {'AlphaClip': 0.33, 'ScatterFade': 1.0, 'FadeNearCm': 1200.0, 'FadeFarCm': 3700.0, 'GroundMatch': 1.0, 'Translucency': 0.10,
-                             'Specular': 0.10, 'CrownShade': 1.0, 'CrownAO': 1.0, 'RootShade': 0.55, 'TipLight': 1.25, 'DryPatches': 0.7}), colour)
+                             'Specular': 0.03, 'CrownShade': 1.0, 'CrownAO': 1.0, 'RootShade': 0.55, 'TipLight': 1.25, 'DryPatches': 0.7}), colour)
     for asset in manifest['assets']:
         import_vegetation_mesh(asset,folder,materials)
 
