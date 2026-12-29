@@ -11,9 +11,9 @@
   "Export/SK_Knight_Photoreal_LOD3.fbx"
  ],
  "dimensions_m": [
-  1.152684211730957,
-  0.46218645572662354,
-  2.231983184814453
+  1.1264684200286865,
+  0.46299076080322266,
+  2.2320199012756348
  ],
  "bone_count": 89,
  "root_bone": "root",
@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Knight_Photoreal_LOD0",
-   "triangles": 21086,
-   "vertices": 11023,
+   "triangles": 25504,
+   "vertices": 13314,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD1",
-   "triangles": 11432,
-   "vertices": 6196,
+   "triangles": 13642,
+   "vertices": 7383,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD2",
-   "triangles": 6606,
-   "vertices": 3783,
+   "triangles": 7710,
+   "vertices": 4417,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD3",
-   "triangles": 4096,
-   "vertices": 2528,
+   "triangles": 4626,
+   "vertices": 2875,
    "max_influences": 2,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 21086,
+ "lod0_triangles": 25504,
  "material_slots": [
   "MI_Knight_PR_Outfit"
  ],
@@ -67,32 +67,32 @@
   "height_ratio": 0.9974,
   "lods": [
    {
-    "vertices": 9963,
-    "pole_vertices": 426,
-    "min_z": -0.0275,
-    "max_z": 2.2045
+    "vertices": 12254,
+    "pole_vertices": 458,
+    "min_z": -0.0277,
+    "max_z": 2.2043
    },
    {
-    "vertices": 5136,
-    "pole_vertices": 149,
-    "min_z": -0.0279,
-    "max_z": 2.2045
+    "vertices": 6323,
+    "pole_vertices": 159,
+    "min_z": -0.0282,
+    "max_z": 2.2042
    },
    {
-    "vertices": 2723,
-    "pole_vertices": 78,
-    "min_z": -0.0268,
-    "max_z": 2.2055
+    "vertices": 3357,
+    "pole_vertices": 82,
+    "min_z": -0.0282,
+    "max_z": 2.2053
    },
    {
-    "vertices": 1468,
-    "pole_vertices": 45,
-    "min_z": -0.0293,
-    "max_z": 2.2055
+    "vertices": 1815,
+    "pole_vertices": 46,
+    "min_z": -0.0287,
+    "max_z": 2.2053
    }
   ],
   "body_quads_per_lod": 890,
-  "lift_m": 0.0275
+  "lift_m": 0.0277
  },
  "placement_scale": 1.003,
  "animation_set": "NpcM",
@@ -109,7 +109,7 @@
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 21086 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 25504 triangles, target for character_humanoid is 20000 (hard max 35000)"
   ],
   [
    "warning",
@@ -134,7 +134,7 @@
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (3429.9 % of UV area, 1780 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (3840.9 % of UV area, 1787 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "info",

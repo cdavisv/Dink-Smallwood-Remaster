@@ -10,12 +10,12 @@
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 34754 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 34728 triangles, target for character_humanoid is 20000 (hard max 35000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11956 non-manifold edges (11946 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11924 non-manifold edges (11924 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
@@ -25,7 +25,7 @@
   [
    "warning",
    "NON_MANIFOLD",
-   "11894 non-manifold edges (11884 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11862 non-manifold edges (11862 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
@@ -35,7 +35,7 @@
   [
    "warning",
    "NON_MANIFOLD",
-   "11325 non-manifold edges (11315 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11293 non-manifold edges (11293 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
@@ -45,12 +45,12 @@
   [
    "warning",
    "NON_MANIFOLD",
-   "7716 non-manifold edges (7706 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "7684 non-manifold edges (7684 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (259.1 % of UV area, 3529 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (258.3 % of UV area, 3618 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
@@ -159,7 +159,7 @@
   },
   {
    "mesh": "SK_MaidenBrown_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 6
+   "flat_faces_for_cancelled_normals": 0
   },
   {
    "mesh": "SK_MaidenBrown_Photoreal_LOD3",
@@ -169,29 +169,29 @@
  "lods": [
   {
    "mesh": "SK_MaidenBrown_Photoreal_LOD0",
-   "triangles": 34754,
-   "vertices": 24128,
+   "triangles": 34728,
+   "vertices": 24106,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_MaidenBrown_Photoreal_LOD1",
-   "triangles": 24094,
-   "vertices": 18767,
+   "triangles": 24068,
+   "vertices": 18745,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_MaidenBrown_Photoreal_LOD2",
-   "triangles": 18327,
-   "vertices": 15519,
+   "triangles": 18301,
+   "vertices": 15497,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_MaidenBrown_Photoreal_LOD3",
-   "triangles": 12026,
-   "vertices": 10314,
+   "triangles": 12000,
+   "vertices": 10292,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -302,10 +302,10 @@
  ],
  "uv_per_slot": {
   "MI_Maiden_PR_Skin": {
-   "uv_area": 0.5639,
-   "texels_used_1k": 522375,
-   "texels_overlapping_1k": 243,
-   "overlap_fraction": 0.0005,
+   "uv_area": 0.5637,
+   "texels_used_1k": 522357,
+   "texels_overlapping_1k": 0,
+   "overlap_fraction": 0.0,
    "outside_0_1": 0
   },
   "MI_Maiden_PR_Eyes": {
@@ -316,7 +316,7 @@
    "outside_0_1": 0
   },
   "MI_Maiden_PR_Hair": {
-   "uv_area": 9.2937,
+   "uv_area": 9.2709,
    "texels_used_1k": 589477,
    "texels_overlapping_1k": 343173,
    "overlap_fraction": 0.5822,

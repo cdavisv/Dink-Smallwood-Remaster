@@ -7,7 +7,7 @@
  "dimensions_m": [
   3.6,
   3.6,
-  0.4818
+  0.5164
  ],
  "bounds_min_m": [
   -1.8,
@@ -17,9 +17,9 @@
  "bounds_max_m": [
   1.8,
   1.8,
-  0.48177
+  0.51639
  ],
- "lod0_triangles": 19499,
+ "lod0_triangles": 19486,
  "textures": [
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Peasant/T_Corpse_Peasant_PR_BC.png",
@@ -92,7 +92,7 @@
   },
   {
    "name": "MI_Corpse_Peasant_Pool",
-   "kind": "masked",
+   "kind": "soak",
    "files": {
     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Peasant/T_Corpse_Peasant_Pool_BC.png",
     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Peasant/T_Corpse_Peasant_Pool_N.png",
@@ -112,52 +112,54 @@
   "MakeHuman CC0 base mesh, skin, eyes and hair (Art/Characters/ThirdParty/MakeHuman), through the source character",
   "park_dirt (render ground)"
  ],
- "known_weaknesses": "The body is the rigged peasant of PhotorealPass/Unclaimed posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. The pool and drops share a flat cutout at local Z = 4 mm. Ground contact depends on the underlying surface. Static.",
+ "known_weaknesses": "The body is the rigged peasant of PhotorealPass/Characters posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. The pool and drops share a flat cutout at local Z = 4 mm. Ground contact depends on the underlying surface. Static.",
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 72.4,
-   "p99": 181.9
+   "mean": 34.7,
+   "p99": 136.4
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.452,
-   "p95": 0.866
+   "mean": 0.423,
+   "p95": 0.943
   },
-  "metallic_mean": 0.011,
-  "ao_mean": 0.566
+  "metallic_mean": 0.002,
+  "ao_mean": 0.504
  },
- "derived_from": "Unclaimed/npc_peasant/Peasant (SK_Peasant_PR LOD0), posed dead, opened, bloodied and baked again",
+ "derived_from": "Characters/NPC/Peasant/SK_Peasant_Photoreal (LOD0), posed dead, opened, bloodied and baked again",
  "sprite_footprint_m": 2.85,
  "body_scale": 1.0,
- "pool_extent_m": 2.88,
- "pool_area_m2": 2.44,
+ "pool_extent_m": 2.739,
+ "pool_area_m2": 2.498,
  "sprite_red_area_m2": 0.66,
  "gore_in_mesh": "opened body with flesh rims, ribs and entrails as the picture shows, severed parts with stumps, blood round the wounds; pool card with drops and a soaked fringe (no companion decal)",
  "pool_card_m": 3.6,
  "lods": [
   {
    "lod": 0,
-   "triangles": 19499,
-   "flat_faces_for_cancelled_normals": 0,
+   "triangles": 19486,
+   "flat_faces_for_cancelled_normals": 6,
    "tangent_repairs": 0,
    "body_bounds_change_cm": 0.0
   },
   {
    "lod": 1,
-   "triangles": 9949,
-   "flat_faces_for_cancelled_normals": 0,
-   "tangent_repairs": 0,
+   "triangles": 9950,
+   "flat_faces_for_cancelled_normals": 2,
+   "tangent_repairs": 3,
    "body_bounds_change_cm": 0.0
   },
   {
    "lod": 2,
-   "triangles": 5399,
-   "flat_faces_for_cancelled_normals": 0,
-   "tangent_repairs": 1,
+   "triangles": 5400,
+   "flat_faces_for_cancelled_normals": 10,
+   "tangent_repairs": 0,
    "body_bounds_change_cm": 0.0
   }
  ],
- "source_triangles": 30006,
- "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Peasant"
+ "source_triangles": 54368,
+ "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Peasant",
+ "body_uv_area": 0.46032,
+ "pool_sheen": 1
 }

@@ -42,7 +42,7 @@ TOWNSFOLK = {
     # people/oldman, pictures 231-239 (Ethel of SCR_002 is drawn with it): a stooped figure in a brown hooded habit, long grey hair
     # and beard, a cane
     'OldMan': dict(
-        body='port', src=('npc_old_man/Old_Man', 'Old_Man_PR'), families=['npc_old_man'], animation_set='NpcM', placement_scale=0.87, iris='118,126,132', eye_seed=23,
+        body='port', skirt={}, src=('npc_old_man/Old_Man', 'Old_Man_PR'), families=['npc_old_man'], animation_set='NpcM', placement_scale=0.87, iris='118,126,132', eye_seed=23,
         drop=[(-0.11, 0.11, -0.21, 0.0, 1.38, 1.63)], gear=[(-0.25, 0.25, -0.25, 0.10, -0.01, 0.20), (-0.40, -0.28, -0.12, -0.02, -0.01, 1.35)],
         undersleeve=dict(over=0.012, length=0.085, r0=0.033, r1=0.039),      # a forearm's worth of under-sleeve inside each wide sleeve (the hero's skin ends at the wrist)
         what='the old man of pictures 231-239 (people/oldman): brown habit, grey hair and beard, a cane',
@@ -53,8 +53,9 @@ TOWNSFOLK = {
               'The face is sculpted with the kit\'s face operations (cfg/head.json): an old man of no particular likeness.']),
     # people/gnome/purple, pictures 561-569 (Martridge of SCR_006): a squat little man with a head as big as a grown man's, a long
     # grey beard to the belt, a tall pointed hat with stars, a tunic with yellow sleeves, a belt, brown boots
-    'Gnome': dict(
-        body='port', src=('npc_gnome_purple/Gnome_Wizard', 'Gnome_Wizard_PR'), families=['npc_gnome_purple'], animation_set='NpcM', placement_scale=0.536, iris='92,112,128', eye_seed=561,
+    'Gnome': dict(cloth=dict(belt=1.12, keep=1.05, free=.86), trousers_cut=(.34, .78),      # the join of the new skirt lies under his belt
+       
+        body='port', skirt={}, src=('npc_gnome_purple/Gnome_Wizard', 'Gnome_Wizard_PR'), families=['npc_gnome_purple'], animation_set='NpcM', placement_scale=0.536, iris='92,112,128', eye_seed=561,
         drop=[(-0.14, 0.14, -0.28, -0.01, 1.28, 1.64)], gear=[(-0.26, 0.26, -0.27, 0.14, -0.02, 0.47)],
         # The port scales him 1.8 times onto the rig and the placement brings him back: a head of the hero's size would be half a
         # man's. townsfolk_grow.py grows head, hair and beard about the base of the neck (as seth_build.py does for Seth) and
@@ -88,7 +89,15 @@ TOWNSFOLK = {
         cap=dict(centre=(0.0, -0.005, 1.700), rim=(1.7365, -0.196), uv=(0.36, 0.705, 0.088), margin=0.006, puff=0.006, band=0.005, top=0.008),
         what='the merchant of pictures 371-379 (people/merchant/blue): belted coat to the knee, a mantle on the shoulders, tall boots',
         weak=['The coat, the mantle, the belt with its pouch, the trousers and the boots are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.',
-              'The mantle uses painted fur on a folded shell. It has no individual guard hairs.',
-              'The cap of the blue, green and purple figures (townsfolk_cap.py) is a smooth soft shape drawn over the hull of head and hair, rigid on the head bone, its cloth a disc of the coat\'s skirt: no seams, no folds of its own. The red twin hides it by the alpha of his Gear map.',
+              'The mantle is painted fur on a folded shell under short cards of the hair atlas (townsfolk_fur.py); at LOD3 only the paint is left.',
+              'The cap of the blue, green and purple figures (townsfolk_cap.py) is a smooth soft shape drawn over the hull of head and hair, rigid on the head bone, its cloth a disc of the coat\'s skirt, gathered into the band. The red twin hides it by the alpha of his Gear map.',
               'The face is sculpted with the kit\'s face operations (cfg/head.json): a townsman of no particular likeness.']),
+    # items/food, picture 421-31: King Daniel on his throne: a tall gold crown, a dark grizzled beard, a purple cloak closed at the throat,
+    # scarlet doublet with three gold buttons, scarlet hose, green boots. He is made standing here and seated by king_seated.py.
+    'King': dict(
+        body='port', src=('king_on_throne/King', 'King_PR'), families=['king_on_throne'], animation_set='NpcM', placement_scale=1.0, iris='74,58,40', eye_seed=421,
+        gear=[(-0.24, 0.24, -0.25, 0.13, -0.02, 0.46)], fabric='velvet',
+        extra=('Cloak', 'Throne'),      # joined on by king_seated.py
+        what='King Daniel of picture 421-31 (items/food): crowned and cloaked on his throne',
+        weak=['King Daniel seated on his throne is one frozen piece on the root bone (throne, footstool, cloak and king): he does not move, breathe or turn his head.']),
 }

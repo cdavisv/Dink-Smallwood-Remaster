@@ -4,43 +4,58 @@
   "assets": 1,
   "assets_passed": 0,
   "errors": 3,
-  "warnings": 18
+  "warnings": 21
  },
  "findings": [
   [
    "error",
    "SCALE_RANGE",
-   "longest dimension 2.383 m is outside the character_hero range 1.40-2.20 m."
+   "longest dimension 2.381 m is outside the character_hero range 1.40-2.20 m."
   ],
   [
    "error",
    "SCALE_RANGE",
-   "height 2.383 m outside 1.40-2.20 m for character_hero"
+   "height 2.381 m outside 1.40-2.20 m for character_hero"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "40 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9235 non-manifold edges (9235 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9397 non-manifold edges (9397 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "8 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9200 non-manifold edges (9200 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9320 non-manifold edges (9320 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "3 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "8030 non-manifold edges (8030 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "8129 non-manifold edges (8129 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7117 non-manifold edges (7117 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "7212 non-manifold edges (7212 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (271.9 % of UV area, 4338 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (282.2 % of UV area, 4277 triangles); class character_hero needs unique UVs"
   ],
   [
    "info",
@@ -139,29 +154,29 @@
  "lods": [
   {
    "mesh": "SK_Gnome_Photoreal_LOD0",
-   "triangles": 29411,
-   "vertices": 20457,
+   "triangles": 32351,
+   "vertices": 22008,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD1",
-   "triangles": 18412,
-   "vertices": 14940,
+   "triangles": 19882,
+   "vertices": 15735,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD2",
-   "triangles": 13244,
-   "vertices": 11584,
+   "triangles": 14125,
+   "vertices": 12074,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD3",
-   "triangles": 10251,
-   "vertices": 9497,
+   "triangles": 10806,
+   "vertices": 9822,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -260,8 +275,8 @@
  "bone_count": 89,
  "dimensions_m": [
   1.187530517578125,
-  1.0239075422286987,
-  2.3826022148132324
+  1.0197572708129883,
+  2.3805646896362305
  ],
  "materials": [
   "MI_Gnome_PR_Skin",
@@ -293,10 +308,10 @@
    "outside_0_1": 0
   },
   "MI_Gnome_PR_Outfit": {
-   "uv_area": 0.5411,
-   "texels_used_1k": 501356,
-   "texels_overlapping_1k": 0,
-   "overlap_fraction": 0.0,
+   "uv_area": 0.4503,
+   "texels_used_1k": 413128,
+   "texels_overlapping_1k": 4699,
+   "overlap_fraction": 0.0114,
    "outside_0_1": 0
   },
   "MI_Gnome_PR_Gear": {

@@ -3,54 +3,129 @@
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 1,
-  "warnings": 7
+  "errors": 2,
+  "warnings": 17
  },
  "findings": [
   [
+   "info",
+   "NAME_MESHDATA",
+   "mesh data 'SK_King_Photoreal_LOD0.001' differs from object name 'SK_King_Photoreal_LOD0'"
+  ],
+  [
+   "info",
+   "NAME_MESHDATA",
+   "mesh data 'SK_King_Photoreal_LOD1.001' differs from object name 'SK_King_Photoreal_LOD1'"
+  ],
+  [
+   "info",
+   "NAME_MESHDATA",
+   "mesh data 'SK_King_Photoreal_LOD2.001' differs from object name 'SK_King_Photoreal_LOD2'"
+  ],
+  [
+   "info",
+   "NAME_MESHDATA",
+   "mesh data 'SK_King_Photoreal_LOD3.001' differs from object name 'SK_King_Photoreal_LOD3'"
+  ],
+  [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 20392 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 46426 triangles, target for character_hero is 40000 (hard max 70000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "905 non-manifold edges (904 open boundary, 1 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "14282 non-manifold edges (14282 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "690 non-manifold edges (689 open boundary, 1 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
-  ],
-  [
-   "warning",
-   "LOOSE_GEOMETRY",
-   "0 loose vertices, 2 loose (wire) edges"
+   "13883 non-manifold edges (13883 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "519 non-manifold edges (516 open boundary, 1 >2 faces, 2 wire); acceptable for character_humanoid only if intentional (cards)"
-  ],
-  [
-   "warning",
-   "LOOSE_GEOMETRY",
-   "0 loose vertices, 3 loose (wire) edges"
+   "12401 non-manifold edges (12401 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "359 non-manifold edges (355 open boundary, 1 >2 faces, 3 wire); acceptable for character_humanoid only if intentional (cards)"
+   "9412 non-manifold edges (9412 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (40.3 % of UV area, 8915 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (245.2 % of UV area, 4021 triangles); class character_hero needs unique UVs"
+  ],
+  [
+   "warning",
+   "UV_DEGENERATE",
+   "72 triangles are collapsed in UV space"
   ],
   [
    "info",
    "UV_OVERLAP",
    "UV overlap test truncated (very dense UVs); result is a lower bound"
+  ],
+  [
+   "error",
+   "SLOTS_OVER",
+   "7 material slots, limit for character_hero is 6"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Skin_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Skin_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Skin_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Skin_SSS.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Eyes_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Eyes_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Eyes_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Hair_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Hair_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Hair_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Hair_FLOW.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ]
  ],
  "normals": [
@@ -64,39 +139,39 @@
   },
   {
    "mesh": "SK_King_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 22
+   "flat_faces_for_cancelled_normals": 36
   },
   {
    "mesh": "SK_King_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 30
+   "flat_faces_for_cancelled_normals": 60
   }
  ],
  "lods": [
   {
    "mesh": "SK_King_Photoreal_LOD0",
-   "triangles": 20392,
-   "vertices": 10771,
+   "triangles": 46426,
+   "vertices": 32228,
    "max_influences": 1,
    "unweighted": 0
   },
   {
    "mesh": "SK_King_Photoreal_LOD1",
-   "triangles": 10195,
-   "vertices": 5565,
+   "triangles": 29105,
+   "vertices": 23368,
    "max_influences": 1,
    "unweighted": 0
   },
   {
    "mesh": "SK_King_Photoreal_LOD2",
-   "triangles": 5098,
-   "vertices": 2932,
+   "triangles": 20455,
+   "vertices": 18081,
    "max_influences": 1,
    "unweighted": 0
   },
   {
    "mesh": "SK_King_Photoreal_LOD3",
-   "triangles": 2447,
-   "vertices": 1527,
+   "triangles": 14158,
+   "vertices": 13075,
    "max_influences": 1,
    "unweighted": 0
   }
@@ -194,51 +269,67 @@
  ],
  "bone_count": 89,
  "dimensions_m": [
-  2.1539676189422607,
-  1.1867668628692627,
-  1.8099756240844727
+  1.2204625606536865,
+  1.0215829610824585,
+  1.9728955030441284
  ],
  "materials": [
   "MI_King_PR_Skin",
   "MI_King_PR_Eyes",
   "MI_King_PR_Hair",
   "MI_King_PR_Outfit",
+  "MI_King_PR_Gear",
+  "MI_King_PR_Cloak",
   "MI_King_PR_Throne"
  ],
  "uv_per_slot": {
   "MI_King_PR_Skin": {
-   "uv_area": 0.2512,
-   "texels_used_1k": 232638,
-   "texels_overlapping_1k": 1,
+   "uv_area": 0.4974,
+   "texels_used_1k": 461127,
+   "texels_overlapping_1k": 0,
    "overlap_fraction": 0.0,
    "outside_0_1": 0
   },
   "MI_King_PR_Eyes": {
-   "uv_area": 0.4803,
-   "texels_used_1k": 444958,
+   "uv_area": 1.5143,
+   "texels_used_1k": 714875,
+   "texels_overlapping_1k": 686837,
+   "overlap_fraction": 0.9608,
+   "outside_0_1": 0
+  },
+  "MI_King_PR_Hair": {
+   "uv_area": 18.786,
+   "texels_used_1k": 620739,
+   "texels_overlapping_1k": 363262,
+   "overlap_fraction": 0.5852,
+   "outside_0_1": 0
+  },
+  "MI_King_PR_Outfit": {
+   "uv_area": 0.5561,
+   "texels_used_1k": 514980,
    "texels_overlapping_1k": 0,
    "overlap_fraction": 0.0,
    "outside_0_1": 0
   },
-  "MI_King_PR_Hair": {
-   "uv_area": 0.3284,
-   "texels_used_1k": 303931,
-   "texels_overlapping_1k": 217,
-   "overlap_fraction": 0.0007,
+  "MI_King_PR_Gear": {
+   "uv_area": 0.1452,
+   "texels_used_1k": 134557,
+   "texels_overlapping_1k": 4,
+   "overlap_fraction": 0.0,
    "outside_0_1": 0
   },
-  "MI_King_PR_Outfit": {
-   "uv_area": 0.6777,
-   "texels_used_1k": 627733,
-   "texels_overlapping_1k": 8,
+  "MI_King_PR_Cloak": {
+   "uv_area": 0.323,
+   "texels_used_1k": 299237,
+   "texels_overlapping_1k": 0,
    "overlap_fraction": 0.0,
    "outside_0_1": 0
   },
   "MI_King_PR_Throne": {
-   "uv_area": 0.6655,
-   "texels_used_1k": 485313,
-   "texels_overlapping_1k": 0,
-   "overlap_fraction": 0.0,
+   "uv_area": 0.6981,
+   "texels_used_1k": 520351,
+   "texels_overlapping_1k": 5749,
+   "overlap_fraction": 0.011,
    "outside_0_1": 0
   }
  }

@@ -1082,6 +1082,26 @@
    "fbx": "Export/A_Walk_Timid.fbx",
    "asset_name": "AN_Walk_Timid",
    "sha256": "600b8beea1a18624050512ca0503080f7e5272ff6500a1a2656020b717cb40cb"
+  },
+  "Woman_Stand": {
+   "frames": 301,
+   "fps": 30,
+   "duration_s": 10.0,
+   "speed_m_s": 0.0,
+   "stride_m": 0.0,
+   "planted_samples": 1200,
+   "planted_drift_cm_per_frame_max": 0.0,
+   "planted_drift_cm_per_frame_mean": 0.0,
+   "planted_slide_cm_per_s_max": 0.0,
+   "ik_clamps": 0,
+   "lowest_sole_m": -0.0004,
+   "loop_seam_m": 0.0,
+   "loop": true,
+   "family": "people_pose",
+   "note": "a woman standing at ease, upright, hands beside her skirt (the maidens, the matrons, the girl, Mother)",
+   "fbx": "Export/A_Woman_Stand.fbx",
+   "asset_name": "AN_Woman_Stand",
+   "sha256": "e418bec81992ca01d7bca551f1a71e9e66944dfdeddde04a3b81f87d9f08ca53"
   }
  }
 }

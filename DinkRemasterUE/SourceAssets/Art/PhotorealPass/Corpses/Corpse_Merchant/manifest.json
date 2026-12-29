@@ -7,7 +7,7 @@
  "dimensions_m": [
   2.6,
   2.6,
-  0.378
+  0.4107
  ],
  "bounds_min_m": [
   -1.3,
@@ -17,9 +17,9 @@
  "bounds_max_m": [
   1.3,
   1.3,
-  0.37805
+  0.41074
  ],
- "lod0_triangles": 19499,
+ "lod0_triangles": 19487,
  "textures": [
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant/T_Corpse_Merchant_PR_BC.png",
@@ -92,7 +92,7 @@
   },
   {
    "name": "MI_Corpse_Merchant_Pool",
-   "kind": "masked",
+   "kind": "soak",
    "files": {
     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant/T_Corpse_Merchant_Pool_BC.png",
     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant/T_Corpse_Merchant_Pool_N.png",
@@ -112,34 +112,34 @@
   "MakeHuman CC0 base mesh, skin, eyes and hair (Art/Characters/ThirdParty/MakeHuman), through the source character",
   "park_dirt (render ground)"
  ],
- "known_weaknesses": "The body is the rigged merchant of PhotorealPass/Unclaimed posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. The pool and drops share a flat cutout at local Z = 4 mm. Ground contact depends on the underlying surface. Static.",
+ "known_weaknesses": "The body is the rigged merchant of PhotorealPass/Characters posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. The pool and drops share a flat cutout at local Z = 4 mm. Ground contact depends on the underlying surface. Static.",
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 50.9,
-   "p99": 170.5
+   "mean": 39.5,
+   "p99": 146.2
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.474,
+   "mean": 0.442,
    "p95": 0.875
   },
   "metallic_mean": 0.0,
-  "ao_mean": 0.532
+  "ao_mean": 0.471
  },
- "derived_from": "Unclaimed/npc_merchant_blue/Merchant (SK_Merchant_PR LOD0), posed dead, opened, bloodied and baked again",
+ "derived_from": "Characters/NPC/Merchant/SK_Merchant_Photoreal (LOD0), posed dead, opened, bloodied and baked again",
  "sprite_footprint_m": 1.85,
  "body_scale": 1.0,
- "pool_extent_m": 2.33,
- "pool_area_m2": 1.97,
+ "pool_extent_m": 2.195,
+ "pool_area_m2": 1.984,
  "sprite_red_area_m2": 0.63,
  "gore_in_mesh": "opened body with flesh rims, ribs and entrails as the picture shows, severed parts with stumps, blood round the wounds; pool card with drops and a soaked fringe (no companion decal)",
  "pool_card_m": 2.6,
  "lods": [
   {
    "lod": 0,
-   "triangles": 19499,
-   "flat_faces_for_cancelled_normals": 0,
+   "triangles": 19487,
+   "flat_faces_for_cancelled_normals": 2,
    "tangent_repairs": 0,
    "body_bounds_change_cm": 0.0
   },
@@ -153,11 +153,13 @@
   {
    "lod": 2,
    "triangles": 5400,
-   "flat_faces_for_cancelled_normals": 0,
+   "flat_faces_for_cancelled_normals": 4,
    "tangent_repairs": 1,
    "body_bounds_change_cm": 0.0
   }
  ],
- "source_triangles": 33442,
- "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Merchant"
+ "source_triangles": 131245,
+ "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Merchant",
+ "body_uv_area": 0.47328,
+ "pool_sheen": 1
 }

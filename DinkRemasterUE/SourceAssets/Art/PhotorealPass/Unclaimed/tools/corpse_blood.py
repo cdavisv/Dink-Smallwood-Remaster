@@ -10,9 +10,9 @@ animal's forward): a lobed pool that reaches past the body on every side, runs a
 dozens of thrown drops and streaks out to a body-width beyond it, in the saturated red of the 1997 pictures. The game
 projects it on the ground and the grass as the class row's corpse decal.
 
-    python3 -I corpse_blood.py            writes T_<Name>_PR_Corpse_BC.png, T_<Name>_PR_Corpse_ORM.png and T_<Name>_PR_BloodPool_BC.png
+    python3 -I corpse_blood.py [Name ...]  writes T_<Name>_PR_Corpse_BC.png, T_<Name>_PR_Corpse_ORM.png and T_<Name>_PR_BloodPool_BC.png
 """
-import os
+import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -104,7 +104,9 @@ def grit(size, seed):
     return np.dstack([rgb, a])
 
 
+ONLY = [n for n in sys.argv[1:] if not n.startswith('-')]      # names, none = all
 for fam, name, seq, cover, wears in WHO:
+    if ONLY and name not in ONLY: continue
     d = os.path.join(UNC, fam, name)
     if not os.path.exists(os.path.join(d, wears)): continue
     bc = np.asarray(Image.open(os.path.join(d, wears)).convert('RGB'), np.float32) / 255.0

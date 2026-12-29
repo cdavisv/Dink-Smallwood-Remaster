@@ -10,7 +10,7 @@
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 21086 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 25504 triangles, target for character_humanoid is 20000 (hard max 35000)"
   ],
   [
    "warning",
@@ -35,7 +35,7 @@
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (3429.9 % of UV area, 1780 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (3840.9 % of UV area, 1787 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "info",
@@ -58,35 +58,35 @@
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 46
+   "flat_faces_for_cancelled_normals": 32
   }
  ],
  "lods": [
   {
    "mesh": "SK_Knight_Photoreal_LOD0",
-   "triangles": 21086,
-   "vertices": 11023,
+   "triangles": 25504,
+   "vertices": 13314,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD1",
-   "triangles": 11432,
-   "vertices": 6196,
+   "triangles": 13642,
+   "vertices": 7383,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD2",
-   "triangles": 6606,
-   "vertices": 3783,
+   "triangles": 7710,
+   "vertices": 4417,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD3",
-   "triangles": 4096,
-   "vertices": 2528,
+   "triangles": 4626,
+   "vertices": 2875,
    "max_influences": 2,
    "unweighted": 0
   }
@@ -184,19 +184,19 @@
  ],
  "bone_count": 89,
  "dimensions_m": [
-  1.152684211730957,
-  0.46218645572662354,
-  2.231983184814453
+  1.1264684200286865,
+  0.46299076080322266,
+  2.2320199012756348
  ],
  "materials": [
   "MI_Knight_PR_Outfit"
  ],
  "uv_per_slot": {
   "MI_Knight_PR_Outfit": {
-   "uv_area": 2.9247,
-   "texels_used_1k": 305829,
-   "texels_overlapping_1k": 2832,
-   "overlap_fraction": 0.0093,
+   "uv_area": 2.8579,
+   "texels_used_1k": 245037,
+   "texels_overlapping_1k": 2808,
+   "overlap_fraction": 0.0115,
    "outside_0_1": 0
   }
  }

@@ -11,24 +11,24 @@
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_hammer/Goblin_Hammer/SK_Goblin_Hammer_PR.blend",
  "build": "Unclaimed/tools/bl.sh build_goblin.py Hammer final",
  "dimensions_m": [
-  0.8359,
-  0.6596,
-  1.395
+  0.8317,
+  0.6587,
+  1.3892
  ],
  "bounds_min_m": [
-  -0.42,
+  -0.4201,
   -0.4524,
-  0.0001
+  -0.0002
  ],
  "bounds_max_m": [
-  0.4158,
-  0.2072,
-  1.3951
+  0.4116,
+  0.2063,
+  1.389
  ],
- "lod0_triangles": 20000,
- "lod1_triangles": 9998,
- "lod2_triangles": 4998,
- "lod3_triangles": 2398,
+ "lod0_triangles": 19924,
+ "lod1_triangles": 9961,
+ "lod2_triangles": 4980,
+ "lod3_triangles": 2389,
  "triangle_budget": {
   "soft": 20000,
   "hard": 35000,
@@ -38,24 +38,24 @@
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_hammer/Goblin_Hammer/T_Goblin_Hammer_PR_BC.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "base colour sRGB"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_hammer/Goblin_Hammer/T_Goblin_Hammer_PR_N.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "tangent normal, OpenGL (green up; flip green on import)"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_hammer/Goblin_Hammer/T_Goblin_Hammer_PR_ORM.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "R occlusion, G roughness, B metallic"
   }
@@ -104,29 +104,29 @@
   "skeleton": "bespoke (CONVENTIONS.md section 11: any skeleton with a single root bone named root)"
  },
  "validation": {
-  "non_manifold_edges": 0,
-  "open_edges": 0,
+  "non_manifold_edges": 2008,
+  "open_edges": 2008,
   "loose_verts": 0,
   "zero_area_faces": 0,
   "uv_range": [
-   0.0048,
-   0.9952
+   0.0043,
+   0.9958
   ],
   "transforms_applied": true
  },
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 46.8,
-   "p99": 115.3
+   "mean": 50.2,
+   "p99": 183.8
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.475,
-   "p95": 0.601
+   "mean": 0.38,
+   "p95": 0.837
   },
-  "metallic_mean": 0.027,
-  "ao_mean": 0.3
+  "metallic_mean": 0.193,
+  "ao_mean": 0.303
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
  "families": [
@@ -134,12 +134,7 @@
   "761-769 foes/goblin/hammer/walk"
  ],
  "origin_ids": {
-  "goblin_hammer": [
-   "S680_P13",
-   "S680_P14",
-   "S712_P12",
-   "S748_P03"
-  ]
+  "goblin_hammer": []
  },
  "supersedes": "none (placeholder greybox cards)",
  "dresses": "goblin with a war hammer, 1.37 m: olive warty skin, studded leather jerkin, breeches, boots, iron skullcap, a square-headed iron hammer on a 1.1 m shaft in the right hand",

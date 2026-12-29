@@ -10,17 +10,17 @@
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/dragon/Dragon/SK_Dragon_PR.blend",
  "build": "Unclaimed/tools/bl.sh build_dragon.py final",
  "dimensions_m": [
-  6.712,
-  5.7589,
+  6.71,
+  5.7623,
   4.052
  ],
  "bounds_min_m": [
-  -3.3539,
-  -1.8254,
+  -3.3526,
+  -1.8288,
   -0.0014
  ],
  "bounds_max_m": [
-  3.3581,
+  3.3574,
   3.9335,
   4.0507
  ],
@@ -36,24 +36,24 @@
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/dragon/Dragon/T_Dragon_PR_BC.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "base colour sRGB"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/dragon/Dragon/T_Dragon_PR_N.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "tangent normal, OpenGL (green up; flip green on import)"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/dragon/Dragon/T_Dragon_PR_ORM.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "R occlusion, G roughness, B metallic"
   }
@@ -114,8 +114,8 @@
   "skeleton": "bespoke (CONVENTIONS.md section 11: any skeleton with a single root bone named root)"
  },
  "validation": {
-  "non_manifold_edges": 0,
-  "open_edges": 0,
+  "non_manifold_edges": 288,
+  "open_edges": 288,
   "loose_verts": 0,
   "zero_area_faces": 0,
   "uv_range": [
@@ -127,16 +127,16 @@
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 77.4,
-   "p99": 150.9
+   "mean": 46.2,
+   "p99": 145.8
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.459,
-   "p95": 0.619
+   "mean": 0.324,
+   "p95": 0.639
   },
   "metallic_mean": 0.0,
-  "ao_mean": 0.638
+  "ao_mean": 0.446
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
  "families": [
@@ -144,24 +144,7 @@
   "202-208 foes/dragon/f2-w"
  ],
  "origin_ids": {
-  "dragon": [
-   "S074_P21",
-   "S074_P22",
-   "S123_P07",
-   "S124_P03",
-   "S124_P04",
-   "S127_P07",
-   "S127_P08",
-   "S127_P09",
-   "S127_P10",
-   "S156_P08",
-   "S159_P06",
-   "S159_P07",
-   "S159_P08",
-   "S159_P09",
-   "S160_P06",
-   "S191_P11"
-  ]
+  "dragon": []
  },
  "supersedes": "none (placeholder greybox cards)",
  "dresses": "dragon standing upright on its hind legs, 3.4 m at the head with a 6.7 m wingspan: orange-brown scaled hide with a dark back and pale belly plates, long neck, horned head, green veined wing membranes reddening to the trailing edge, long tail, dorsal spines",

@@ -230,7 +230,7 @@ def worn_steel(mat, bc_path):
     return mat
 
 
-def bloody(mat, centres, ground=0.10, amount=1.0, spatter=0.62, keep_metal=False, drench=0.0, use_link=False, runs=None, char=0.0, vivid=None):
+def bloody(mat, centres, ground=0.10, amount=1.0, spatter=0.62, keep_metal=False, drench=0.0, use_link=False, runs=None, char=0.0, vivid=None, living=False):
     """soak a baked material in blood: around each (xyz, radius) centre, wherever it comes near the ground, and in spatters elsewhere.
     Rewires base colour, roughness and metallic of its Principled BSDF; the base colour is taken straight from the BC map (no AO multiply)."""
     nt = mat.node_tree; Lk = nt.links; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); bc = next((n for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.upper().split('.')[0].endswith('_BC')), None)
@@ -252,6 +252,8 @@ def bloody(mat, centres, ground=0.10, amount=1.0, spatter=0.62, keep_metal=False
             else:
                 Lk.new(v, n.inputs[i])
         return n.outputs[0]
+    if mat.get('dink_tint') and base_src is not None:       # hair atlases are neutral: the game multiplies them by the figure's colour (HAIR_LOOK)
+        tn = node('ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); tn.inputs[0].default_value = 1.0; Lk.new(base_src, tn.inputs[6]); tn.inputs[7].default_value = tuple(float(x) for x in mat['dink_tint']) + (1,); base_src = tn.outputs[2]
     geo = node('ShaderNodeNewGeometry'); sep = node('ShaderNodeSeparateXYZ'); Lk.new(geo.outputs['Position'], sep.inputs[0]); near = None
     for c, r in centres:
         d = node('ShaderNodeVectorMath', operation='DISTANCE'); Lk.new(geo.outputs['Position'], d.inputs[0]); d.inputs[1].default_value = tuple(float(x) for x in c)
@@ -273,13 +275,26 @@ def bloody(mat, centres, ground=0.10, amount=1.0, spatter=0.62, keep_metal=False
     soak = mth('MULTIPLY', mth('SUBTRACT', field, 0.30), 5.0, clamp=True); spat = mth('MULTIPLY', mth('SUBTRACT', spk.outputs['Fac'], spatter), 14.0, clamp=True)
     mask = mth('MULTIPLY', mth('MAXIMUM', soak, mth('MULTIPLY', spat, 0.85)), 0.96 * amount, clamp=True)
     dark = node('ShaderNodeMix', data_type='RGBA'); Lk.new(noi.outputs['Fac'], dark.inputs[0]); dark.inputs[6].default_value = (tuple(vivid[0]) if vivid else BLOOD_DARK) + (1,); dark.inputs[7].default_value = (tuple(vivid[1]) + (1,)) if vivid else (0.075, 0.003, 0.003, 1)      # vivid: fresh blood as bright as the 1997 picture (15 Nov 2026 look pass)
+    wet_ = 0.22
+    if living:                                      # 28 Dec 2026: one even lacquer read as red plastic. A smeared film lets skin and weave through, blood lies thick and dark between, clots go dull
+        fn = node('ShaderNodeTexNoise'); fn.inputs['Scale'].default_value = 19.0; fn.inputs['Detail'].default_value = 5.0; fn.inputs['Roughness'].default_value = 0.62; Lk.new(geo.outputs['Position'], fn.inputs['Vector'])
+        amt = mth('ADD', mth('MULTIPLY', mth('SUBTRACT', field, 0.30), 0.55, clamp=True), mth('MULTIPLY', mth('SUBTRACT', fn.outputs['Fac'], 0.5), 1.9))
+        thick = mth('MULTIPLY', mth('SUBTRACT', amt, 0.10), 3.4, clamp=True); clot = mth('MULTIPLY', mth('SUBTRACT', amt, 0.62), 4.0, clamp=True)
+        film = node('ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); film.inputs[0].default_value = 1.0; film.inputs[7].default_value = (0.46, 0.055, 0.035, 1)
+        if base_src is not None:
+            Lk.new(base_src, film.inputs[6])
+        else:
+            film.inputs[6].default_value = base_def
+        body_ = node('ShaderNodeMix', data_type='RGBA'); Lk.new(thick, body_.inputs[0]); Lk.new(film.outputs[2], body_.inputs[6]); Lk.new(dark.outputs[2], body_.inputs[7])
+        dk = node('ShaderNodeMix', data_type='RGBA'); Lk.new(clot, dk.inputs[0]); Lk.new(body_.outputs[2], dk.inputs[6]); dk.inputs[7].default_value = (0.011, 0.0017, 0.0015, 1); dark = dk
+        wet_ = mth('ADD', mth('SUBTRACT', 0.50, mth('MULTIPLY', thick, 0.20)), mth('ADD', mth('MULTIPLY', clot, 0.26), mth('MULTIPLY', mth('SUBTRACT', spk.outputs['Fac'], 0.5), 0.3)))
     mix = node('ShaderNodeMix', data_type='RGBA'); Lk.new(mask, mix.inputs[0])
     if base_src is not None:
         Lk.new(base_src, mix.inputs[6])
     else:
         mix.inputs[6].default_value = base_def
     Lk.new(dark.outputs[2], mix.inputs[7]); Lk.new(mix.outputs[2], b.inputs['Base Color'])
-    for ch, wet in (('Roughness', 0.22), ('Metallic', None if keep_metal else 0.0)):
+    for ch, wet in (('Roughness', wet_), ('Metallic', None if keep_metal else 0.0)):
         if wet is None:
             continue
         s = b.inputs[ch]; m2 = node('ShaderNodeMix', data_type='FLOAT'); Lk.new(mth('MULTIPLY', mask, 0.85), m2.inputs[0])
@@ -287,7 +302,11 @@ def bloody(mat, centres, ground=0.10, amount=1.0, spatter=0.62, keep_metal=False
             Lk.new(s.links[0].from_socket, m2.inputs[2])
         else:
             m2.inputs[2].default_value = s.default_value
-        m2.inputs[3].default_value = wet; Lk.new(m2.outputs[0], s)
+        if isinstance(wet, (int, float)):
+            m2.inputs[3].default_value = wet
+        else:
+            Lk.new(wet, m2.inputs[3])
+        Lk.new(m2.outputs[0], s)
     if char:                                        # sprite 355: the body lay in the burning house: charred black in patches over the red, dry and cracked
         cn = node('ShaderNodeTexNoise'); cn.inputs['Scale'].default_value = 5.5; cn.inputs['Detail'].default_value = 7.0; cn.inputs['Roughness'].default_value = 0.75; Lk.new(geo.outputs['Position'], cn.inputs['Vector'])
         vor = node('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); vor.inputs['Scale'].default_value = 85.0; Lk.new(geo.outputs['Position'], vor.inputs['Vector'])
@@ -673,11 +692,11 @@ CHAR_TEX = ('Mother', 'Milder', 'Dink')
 # open: (along the body from its middle, across, half length, half width, turn against the body axis, what shows: 'ribs', 'gut' or both)
 # sever: (bone name prefixes, side, moved along the body, moved across, turned)
 PEOPLE = {
-    'Corpse_Girl': dict(rig=('npc_girl', 'Girl', 'SK_Girl_PR'), who='girl', fams=['corpse_girl', '335 people/girl/death-'], head=150, spr='335_01', seed=335, turn=-40, flat=(0.09, 0.3),
+    'Corpse_Girl': dict(rig=('..', 'Characters/NPC/Girl', 'SK_Girl_Photoreal'), hair=(1.3, 1.03, 1.0), who='girl', fams=['corpse_girl', '335 people/girl/death-'], head=150, spr='335_01', seed=335, turn=-40, flat=(0.09, 0.3), lay=[('hand_l', 78, -0.42, 0.46, 0.5), ('hand_r', 'flat', 0.30, -0.42, 0.9)],
                         arms=(((0.95, -0.3), (0.2, 0.98)), ((0.55, -0.83), (0.85, -0.5))), legs=(((0.30, -0.95), (-0.05, -1.0)), ((0.12, -0.99), (0.3, -0.95))),
                         open=[(0.02, 0.0, 0.17, 0.085, 0.15, 'ribs gut')], sever=[(('calf', 'foot', 'ball'), 'l', -0.10, 0.16, 0.7), (('lowerarm', 'hand'), 'r', 0.05, -0.14, -0.9)],
                         dresses='the village girl torn open: belly and chest laid open over ribs and entrails, a leg and a forearm torn off beside her, in her blood'),
-    'Corpse_Maiden': dict(rig=('npc_maiden_red', 'Maiden_Red', 'SK_Maiden_Red_PR'), who='woman in the crimson dress', fams=['corpse_maiden', '245 people/maiden/red/death-'], head=205, spr='245_01', seed=245, turn=35, skirt=0.3,
+    'Corpse_Maiden': dict(rig=('..', 'Characters/NPC/MaidenRed', 'SK_MaidenRed_Photoreal'), swap=('Outfit', 'Textures/T_MaidenRed_PR_Outfit_BC.png'), hair=(1.3, 1.03, 1.0), who='woman in the crimson dress', fams=['corpse_maiden', '245 people/maiden/red/death-'], head=205, spr='245_01', seed=245, turn=35, skirt=0.3,
                           arms=(((0.8, -0.6), (0.9, 0.4)), ((0.9, -0.42), (0.35, -0.93))), legs=(((0.14, -0.99), (0.0, -1.0)), ((0.26, -0.96), (-0.1, -1.0))),
                           open=[(0.10, 0.0, 0.24, 0.10, -0.1, 'ribs gut')], sever=[],
                           dresses='the woman in the crimson dress torn open from throat to belly, ribs bare, entrails pulled out onto the ground, in her blood'),
@@ -697,19 +716,19 @@ PEOPLE = {
                       pool_rgb=dict(thin=(196, 18, 11), mid=(162, 10, 7), deep=(108, 5, 4), dried=(112, 18, 11), smear=(160, 16, 10)), pool_under=True, pool_fill=3,
                       open=[(0.20, 0.0, 0.13, 0.040, 0.5, 'ribs')], sever=[],
                       dresses='a dead young man in the hero\'s clothes on his back, the chest split, his head and shoulders in a wide pool of blood'),
-    'Corpse_Merchant': dict(rig=('npc_merchant_blue', 'Merchant', 'SK_Merchant_PR'), who='merchant', fams=['corpse_merchant', '345 people/merchant/death-'], head=205, spr='345_01', seed=345, turn=-30,
+    'Corpse_Merchant': dict(rig=('..', 'Characters/NPC/Merchant', 'SK_Merchant_Photoreal'), hair=(2.2, 1.4, 0.92), who='merchant', fams=['corpse_merchant', '345 people/merchant/death-'], head=205, spr='345_01', seed=345, turn=-30,
                             arms=(((0.9, -0.42), (0.6, 0.8)), ((0.6, -0.8), (0.9, -0.4))), legs=(((0.2, -0.98), (0.02, -1.0)), ((0.34, -0.94), (-0.12, -1.0))),
-                            open=[(0.20, 0.0, 0.20, 0.040, 0.7, 'ribs'), (-0.02, 0.02, 0.17, 0.050, -0.55, 'gut')], sever=[(('lowerarm', 'hand'), 'l', 0.12, 0.20, 1.1)],
+                            open=[(0.10, 0.0, 0.20, 0.040, 0.7, 'ribs'), (-0.05, 0.02, 0.17, 0.050, -0.55, 'gut')], sever=[(('lowerarm', 'hand'), 'l', 0.12, 0.20, 1.1)],
                             dresses='the merchant (blue) hacked down: the chest split to the ribs, the belly cut open with entrails out, a forearm struck off, in his blood'),
-    'Corpse_Merchant_Green': dict(rig=('npc_merchant_blue', 'Merchant', 'SK_Merchant_PR'), who='merchant', fams=['corpse_merchant', '385 people/merchant/green/death-'], head=335, spr='385_01', seed=385, turn=40, swap=('Outfit', 'T_Merchant_PR_Outfit_Green_BC.png'),
+    'Corpse_Merchant_Green': dict(rig=('..', 'Characters/NPC/Merchant', 'SK_Merchant_Photoreal'), hair=(2.2, 1.4, 0.92), who='merchant', fams=['corpse_merchant', '385 people/merchant/green/death-'], head=335, spr='385_01', seed=385, turn=40, swap=('Outfit', '../MerchantGreen/Textures/T_MerchantGreen_PR_Outfit_BC.png'),
                                   arms=(((0.7, -0.7), (0.95, -0.3)), ((0.95, -0.3), (0.3, 0.95))), legs=(((0.36, -0.93), (-0.15, -1.0)), ((0.16, -0.99), (0.05, -1.0))),
-                                  open=[(0.0, 0.0, 0.21, 0.055, 1.25, 'gut'), (0.24, -0.03, 0.15, 0.035, -0.5, 'ribs')], sever=[],
+                                  open=[(-0.05, 0.0, 0.21, 0.055, 1.25, 'gut'), (0.12, -0.03, 0.15, 0.035, -0.5, 'ribs')], sever=[],
                                   dresses='the merchant in green hacked down: the belly cut across with entrails out, the shoulder and chest split to the ribs, in his blood'),
-    'Corpse_Peasant': dict(rig=('npc_peasant', 'Peasant', 'SK_Peasant_PR'), who='peasant', fams=['corpse_peasant', '415 people/peasant2/death-'], head=120, spr='415_01', seed=415, turn=-35, pole=True, drop_tool=True,
+    'Corpse_Peasant': dict(rig=('..', 'Characters/NPC/Peasant', 'SK_Peasant_Photoreal'), hair=(1.9, 1.5, 1.2), who='peasant', fams=['corpse_peasant', '415 people/peasant2/death-'], head=120, spr='415_01', seed=415, turn=-35, lay=[('root', 'flat', -0.05, 0.62, 0.06)],
                            arms=(((0.6, -0.8), (0.3, 0.95)), ((0.95, -0.3), (0.7, -0.7))), legs=(((0.18, -0.98), (0.0, -1.0)), ((0.30, -0.95), (-0.1, -1.0))),
                            open=[(0.18, 0.0, 0.22, 0.045, -0.75, 'ribs'), (-0.05, 0.0, 0.16, 0.05, 0.6, 'gut')], sever=[],
-                           dresses='the peasant hacked down: the chest split to the ribs, the belly cut open, his long-handled sickle beside him, in his blood'),
-    'Corpse_Soldier': dict(rig=('npc_soldier', 'Soldier', 'SK_Soldier_PR'), who='soldier (Milder)', fams=['corpse_soldier', '405 people/soldier/death-'], head=215, spr='405_01', seed=405, turn=30, drench=0.24, vivid=((0.028, 0.0015, 0.0015), (0.20, 0.009, 0.006)), pool_rgb=dict(thin=(150, 12, 8), mid=(108, 6, 5), deep=(58, 3, 3), dried=(92, 16, 10), smear=(122, 14, 9)),
+                           dresses='the peasant hacked down: the chest split to the ribs, the belly cut open, his scythe beside him, in his blood'),
+    'Corpse_Soldier': dict(rig=('..', 'Characters/Milder', 'SK_Milder_Photoreal'), swap=('Outfit', '../NPC/Soldier/Textures/T_Soldier_PR_Outfit_BC.png'), hair=(0.85, 0.8, 0.75), who='soldier (Milder)', fams=['corpse_soldier', '405 people/soldier/death-'], head=215, spr='405_01', seed=405, turn=30, drench=0.24, vivid=((0.028, 0.0015, 0.0015), (0.20, 0.009, 0.006)), pool_rgb=dict(thin=(150, 12, 8), mid=(108, 6, 5), deep=(58, 3, 3), dried=(92, 16, 10), smear=(122, 14, 9)),
                            arms=(((0.9, -0.42), (0.95, 0.3)), ((0.7, -0.7), (0.5, -0.87))), legs=(((0.22, -0.97), (0.0, -1.0)), ((0.34, -0.94), (-0.14, -1.0))),
                            open=[(0.0, 0.0, 0.20, 0.055, 0.9, 'gut'), (0.22, 0.02, 0.16, 0.035, -0.4, 'ribs')], sever=[],
                            dresses='the soldier hacked through jerkin and mail: the belly cut across with entrails out, the chest split to the ribs, in his blood'),
@@ -731,7 +750,16 @@ def boundary_centre(ob):
 
 def person2(name, prev=False, refit=None):
     v = PEOPLE[name]; asset = 'SM_%s_PR' % name; outdir = os.path.join(CORP, name); foot_m = FOOT[name]
-    arm, d = open_src(v['rig'][:2], v['rig'][2] + '.blend'); relink([d] + [os.path.join(L.PP, 'Characters', b, 'Textures') for b in CHAR_TEX]); src = bpy.data.objects[v['rig'][2] + '_LOD0']
+    arm, d = open_src(v['rig'][:2], v['rig'][2] + '.blend'); relink([d, os.path.join(d, 'Textures')] + [os.path.join(L.PP, 'Characters', b, 'Textures') for b in CHAR_TEX]); src = bpy.data.objects[v['rig'][2] + '_LOD0']
+    props = []
+    for k_, (bone_, how, da, dp, yaw) in enumerate(v.get('lay', ())):       # what the living figure holds or stands beside: taken off before the pose, laid on the ground after it (28 Dec 2026)
+        gi = [g.index for g in src.vertex_groups if g.name == bone_]; ms = {i for i, m in enumerate(src.data.materials) if m and 'Gear' in m.name}; own = np.zeros(len(src.data.vertices), bool)
+        for p in src.data.polygons:
+            if p.material_index in ms:
+                own[list(p.vertices)] = True
+        own &= np.array([sum(g.weight for g in vx.groups if g.group in gi) > 0.5 for vx in src.data.vertices])
+        if own.any():
+            o = split_verts(src, own, 'prop_%d' % k_); o.vertex_groups.clear(); o.modifiers.clear(); props.append((o, how, da, dp, yaw))
     if v.get('drop_tool'):                           # a long tool skinned to a hand (the peasant's scythe) would stand in the air: his sickle is laid beside him instead
         lab, k = islands(src); P0 = L.co(src); names = [g.name for g in src.vertex_groups]; hands = [names.index(n) for n in ('hand_l', 'hand_r') if n in names]
         hw = np.array([max([g.weight for g in vx.groups if g.group in hands] or [0.0]) for vx in src.data.vertices]); tool = np.zeros(len(P0), bool)
@@ -748,7 +776,7 @@ def person2(name, prev=False, refit=None):
             x, y, z = (d_[0], 0.0, d_[1]) if len(d_) == 2 else d_       # (x, z) lies in the plane of the back; (x, y, z) with y < 0 lifts the limb off the ground (knees drawn up)
             aim(arm, b + side, (sx * x, y, z))
     world_rot(arm, 'head', 'Z', v.get('turn', 30)); world_rot(arm, 'neck_01', 'Y', v.get('turn', 30) * 0.3)
-    body, W = posed_copy(src, name.lower()); drop_everything_but([body]); body.hide_render = False; body.hide_viewport = False
+    body, W = posed_copy(src, name.lower()); drop_everything_but([body] + [p_[0] for p_ in props]); body.hide_render = False; body.hide_viewport = False
     for w in list(bpy.data.worlds):
         bpy.data.worlds.remove(w)
     if v.get('swap'):
@@ -814,6 +842,14 @@ def person2(name, prev=False, refit=None):
             both(lambda dense, q=q, r=r, j=j: lump('stump_%d_%d_%s' % (len(parts), j, dense), q, (r * 1.2, r * 1.2, r), v['seed'] + j, 4 if dense else 2, amp=0.4, freq=3.0, flat=0.003), flesh)
             dq = (q - (pc if j == 0 else pc + mv)); dq[2] = 0; dq = dq / max(np.linalg.norm(dq), 1e-6) * (-1 if j == 0 else 1)       # out of the stump
             both(lambda dense, q=q, dq=dq, j=j: L.tube('stumpbone_%d_%d_%s' % (len(parts), j, dense), np.array([q - dq * 0.02, q + dq * 0.035]), 0.010 * s, sides=10 if dense else 5), bone)
+    for o, how, da, dp, yaw in props:
+        Q = L.co(o); Q = (Q - (Q.min(0) + Q.max(0)) / 2) * s
+        if how == 'flat':                            # its longest line along the ground, its thinnest side up
+            e = np.linalg.svd(Q - Q.mean(0), full_matrices=False)[2]; e[2] = np.cross(e[0], e[1]); Q = Q @ e.T
+        else:                                        # tipped over on its side by so many degrees
+            t_ = math.radians(how); Q = Q @ np.array([[1, 0, 0], [0, math.cos(t_), -math.sin(t_)], [0, math.sin(t_), math.cos(t_)]]).T
+        cy, sy = math.cos(a + yaw), math.sin(a + yaw); Q = Q @ np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]]).T; Q[:, 2] -= Q[:, 2].min() - 0.003
+        Q[:, :2] += c[:2] + (axis * da + perp * (1 if perp[1] < 0 else -1) * dp) * s; o.matrix_world.identity(); L.set_co(o, Q); o.hide_render = False; o.hide_viewport = False; parts.append(o); hi.append(o)       # dp > 0: towards the camera
     # ---- the body opened: the front cut away over a ragged patch, the edge turned in as raw flesh, and what lies inside
     bvh = bvh_of(body); body.data.materials.append(flesh); slot = len(body.data.materials) - 1
     for i, (ta, tp, ha, hb, turn, inside) in enumerate(v.get('open', ())):
@@ -848,15 +884,31 @@ def person2(name, prev=False, refit=None):
                     rr = 0.0115 * s * (1 + 0.18 * np.sin(u * 50 + ph)); zz = np.maximum(ztop * 0.85 * (1 - np.clip(u * 2.4, 0, 1)) ** 2, 0.0) + rr + 0.004 * np.sin(u * 37 + ph)
                     for k_ in range(m_):                # ride over the body where it is still under the path
                         hsurf = drop_on(bvh, path[k_, 0], path[k_, 1]); zz[k_] = max(zz[k_], (float(hsurf[0][2]) + rr[k_] * 0.8) if (hsurf is not None and u[k_] > 0.12) else 0.0)
+                    st_ = np.append(0.0, np.linalg.norm(np.diff(path, axis=0), axis=1))
+                    for k_ in range(1, m_):             # it slides down the flank, it does not drop from it like a pole
+                        zz[k_] = max(zz[k_], zz[k_ - 1] - 1.7 * st_[k_])
                     out.append(L.tube('gut_%d_%d_%s' % (i, j, dense), np.column_stack([path, zz]), rr, sides=12 if dense else 6))
                 return out
             both(guts, gut)
+    lab_, n_ = islands(body); Pb = L.co(body); cnt = np.bincount(lab_, minlength=n_); cloth = np.zeros(len(Pb), int); ms = {i: 40 if 'Outfit' in m.name else 160 for i, m in enumerate(body.data.materials) if m and ('Outfit' in m.name or 'Skin' in m.name)}      # a pouch or button of the outfit stays
+    for p in body.data.polygons:
+        if p.material_index in ms:
+            cloth[list(p.vertices)] = ms[p.material_index]
+    scrap = np.zeros(len(Pb), bool)                  # a shred of cloth cut free by the opening would hang in the air
+    for i in np.nonzero(cnt < 160)[0]:
+        m_ = lab_ == i; q = Pb[m_].mean(0)
+        if cnt[i] < cloth[m_].min() and any(np.linalg.norm(q - w_) < r_ + 0.06 for w_, r_ in wounds):
+            scrap |= m_
+    if scrap.any():
+        bpy.data.objects.remove(split_verts(body, scrap, 'scrap')); print('SCRAPS', name, int(scrap.sum()), 'vertices')
     torn_rim(body, 0.016 * s, slot, seed=v['seed'])
     # ---- blood round the wounds, soaked in where the body lies in the pool, a few thrown spots: the clothes keep their colour
     for m in list(body.data.materials) + [p.data.materials[0] for p in parts if p.data.materials]:
         ensure_principled(m)
+        if v.get('hair') and '_Hair' in m.name:
+            m['dink_tint'] = list(v['hair'])
         if any(n.type == 'TEX_IMAGE' and n.image and n.image.name.upper().split('.')[0].endswith('_BC') for n in m.node_tree.nodes) and not m.get('dink_bloodied') and 'Eyes' not in m.name:
-            bloody(m, wounds or [(np.array([c[0], c[1], 0.1]), 0.2)], ground=0.07 * s, amount=1.0, spatter=0.63, drench=v.get('drench', 0.17), char=v.get('char', 0.0), vivid=v.get('vivid')); m['dink_bloodied'] = True      # soaked in patches, as the pictures are red in patches
+            bloody(m, wounds or [(np.array([c[0], c[1], 0.1]), 0.2)], ground=0.07 * s, amount=1.0, spatter=0.63, drench=v.get('drench', 0.17), char=v.get('char', 0.0), vivid=v.get('vivid'), living=True); m['dink_bloodied'] = True      # soaked in patches, as the pictures are red in patches
     extra_pts = None
     if v.get('pole'):
         side = perp * (1 if perp[1] < 0 else -1); p0 = c[:2] + axis * 0.80 * s + side * 0.34 * s; p1 = c[:2] - axis * 0.90 * s + side * 0.42 * s; wood = m_pole('pole_' + name)

@@ -7,58 +7,58 @@
  "lods": [
   {
    "mesh": "SK_Dink_Photoreal_LOD0",
-   "vertices": 38497,
+   "vertices": 39533,
    "Scrawny": {
-    "moved_vertices": 22347,
+    "moved_vertices": 23427,
     "max_mm": 30.03,
-    "mean_mm": 8.31
+    "mean_mm": 8.56
    },
    "Brawny": {
-    "moved_vertices": 19661,
+    "moved_vertices": 20751,
     "max_mm": 35.22,
-    "mean_mm": 8.53
+    "mean_mm": 8.7
    }
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD1",
-   "vertices": 22606,
+   "vertices": 23099,
    "Scrawny": {
-    "moved_vertices": 11384,
+    "moved_vertices": 11921,
     "max_mm": 29.86,
-    "mean_mm": 8.04
+    "mean_mm": 8.29
    },
    "Brawny": {
-    "moved_vertices": 8591,
+    "moved_vertices": 9138,
     "max_mm": 34.98,
-    "mean_mm": 9.51
+    "mean_mm": 9.59
    }
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD2",
-   "vertices": 12839,
+   "vertices": 13131,
    "Scrawny": {
-    "moved_vertices": 6299,
+    "moved_vertices": 6721,
     "max_mm": 29.33,
-    "mean_mm": 8.04
+    "mean_mm": 8.21
    },
    "Brawny": {
-    "moved_vertices": 4857,
+    "moved_vertices": 5187,
     "max_mm": 34.46,
-    "mean_mm": 9.32
+    "mean_mm": 9.39
    }
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD3",
-   "vertices": 7476,
+   "vertices": 7668,
    "Scrawny": {
-    "moved_vertices": 3730,
+    "moved_vertices": 3954,
     "max_mm": 27.77,
-    "mean_mm": 8.12
+    "mean_mm": 8.41
    },
    "Brawny": {
-    "moved_vertices": 2962,
+    "moved_vertices": 3183,
     "max_mm": 34.11,
-    "mean_mm": 9.68
+    "mean_mm": 9.74
    }
   }
  ],
@@ -72,7 +72,7 @@
    "forearm_girth": 31.5,
    "thigh_girth": 58.5,
    "calf_girth": 40.4,
-   "height": 182.0
+   "height": 181.6
   },
   "Scrawny": {
    "shoulder_width": 51.5,
@@ -83,7 +83,7 @@
    "forearm_girth": 24.4,
    "thigh_girth": 50.0,
    "calf_girth": 34.2,
-   "height": 182.0
+   "height": 181.6
   },
   "Brawny": {
    "shoulder_width": 59.1,
@@ -94,8 +94,8 @@
    "forearm_girth": 37.6,
    "thigh_girth": 63.5,
    "calf_girth": 45.5,
-   "height": 182.0
+   "height": 181.6
   }
  },
- "tape_note": "Measured over the clothes on LOD0 in the rest pose (convex girths in cm; the pack is left out). Farmhand is the exported mesh."
+ "tape_note": "Measured over the clothes on LOD0 in the rest pose (convex girths in cm; the pack and the armband are left out). Farmhand is the exported mesh."
 }

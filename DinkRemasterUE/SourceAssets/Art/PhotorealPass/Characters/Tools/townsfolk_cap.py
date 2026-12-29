@@ -50,6 +50,19 @@ if np.isnan(R).any():      # a direction with nothing in its cone takes its neig
 for _ in range(CAP.get('smooth', 3)):      # the hull must not dip between two locks: smooth, and never go under the measured one
     S = (np.roll(R, 1, 0) + np.roll(R, -1, 0) + np.pad(R, ((0, 0), (1, 0)), mode='edge')[:, :-1] + np.pad(R, ((0, 0), (0, 1)), mode='edge')[:, 1:] + 2 * R) / 6
     R = np.maximum(R, S)
+# Three passes left every lock's bump in the cloth: a lumpy, faceted beret (28 Dec 2026). The cloth is the hull made really smooth,
+# lifted, again smoothly, wherever the hair would come through.
+def soft(A, n):
+    for _ in range(n): A = (np.roll(A, 1, 0) + np.roll(A, -1, 0) + np.pad(A, ((0, 0), (1, 0)), mode='edge')[:, :-1] + np.pad(A, ((0, 0), (0, 1)), mode='edge')[:, 1:] + 2 * A) / 6
+    return A
+# below the rim nothing counts (the hair flares over the ears and pushed the cloth out like a mushroom): each direction keeps its rim value
+rz, rs = CAP['rim']
+for i in range(NA):
+    z = C[2] + R[i] * np.sin(el) - rz - rs * (C[1] + R[i] * np.cos(el) * math.sin(az[i])); j = int(np.argmax(z > 0)); R[i, :j] = R[i, j]
+base = soft(R, 60); lack = np.maximum(R - base, 0)
+for _ in range(3): lack = np.maximum.reduce([lack, np.roll(lack, 1, 0), np.roll(lack, -1, 0), np.pad(lack, ((0, 0), (1, 0)), mode='edge')[:, :-1], np.pad(lack, ((0, 0), (0, 1)), mode='edge')[:, 1:]])
+R = np.maximum(base + soft(lack, 14), R)
+pole = R[:, -1].mean(); w = np.clip((el - math.radians(58)) / math.radians(32), 0, 1) ** 2; R = R * (1 - w) + pole * w      # one height at the crown, not one per direction (it came to a peak)
 R += CAP.get('margin', 0.007)
 
 
@@ -81,20 +94,20 @@ def build(ns, nr):
     """rings from under the rim to the apex: 0 = the edge turned in under the hair, 1 = the rim, 2..3 the rolled band, then the crown"""
     verts = []; uvs = []; faces = []
     uc, ur = CAP['uv'][:2], CAP['uv'][2]; puff = CAP.get('puff', 0.012); band = CAP.get('band', 0.006); top = CAP.get('top', 0.010)
-    rings = [(-0.5, 0)] + [(k / nr, 1) for k in range(nr)]      # (t, kind); the apex is one vertex
-    for t, kind in rings:
+    # the profile from under the rim to the crown: (t along the elevation above the rim, growth over the hull, degrees below the rim)
+    roll = [(-.022, 3.2), (-.008, 3.0), (-.001, 2.2)] if ns > 40 else [(-.022, 3.0)]; crown = [((k + .35) / nr) ** 1.25 for k in range(nr)]
+    rings = [(None, g, dn) for g, dn in roll] + [(t, 0, 0) for t in crown]
+    for t, g0, dn in rings:
         for j in range(ns):
             a = 2 * math.pi * j / ns; e0 = rim_elev(a)
-            if kind == 0:      # turned in: a little under the rim plane and INSIDE the hull
-                p = point(a, e0 - math.radians(3), -0.022)
+            if t is None: p = point(a, e0 - math.radians(dn), g0); rho = 1.05
             else:
-                e = e0 + (math.pi / 2 - e0) * t
-                g = puff * math.sin(math.pi * min(t * 1.15, 1.0)) ** 0.8 + top * t ** 2
-                g += band * max(0.0, 1.0 - abs(t - 1.2 / nr) * nr / 1.6)      # the rolled band just above the rim
-                p = point(a, e, g)
-            verts.append(tuple(p)); rho = 1.0 - max(t, 0.0) if kind else 1.05
-            uvs.append((uc[0] + ur * rho * math.cos(a), uc[1] + ur * rho * math.sin(a)))
-    apex = point(0.0, math.pi / 2, top + puff * 0.2); verts.append(tuple(apex)); uvs.append(tuple(uc))
+                e = e0 + (math.pi / 2 - e0) * t; hoop = math.exp(-((t - .035) / .045) ** 2)      # the band: a soft roll just over the rim, then the cloth swells out of it
+                g = band * hoop + puff * math.sin(math.pi * min(1.0, t * 1.05) ** .75) ** .9 * (1 - .4 * t) + top * t ** 2
+                pl = sum(w * math.cos(f * a + q) for w, f, q in ((.5, 17, .3), (.35, 23, 1.9), (.25, 9, 4.0)))      # gathers: drawn into the band, dying out towards the crown; the crown slumps a little to one side
+                g += CAP.get('pleat', .0022) * pl * max(0.0, min(1.0, (t - .07) / .10)) * (1 - t) ** 1.3 + .003 * math.sin(math.pi * t) * math.cos(a - 2.4) + .0014 * math.sin(3 * a + 5 * t) * math.sin(math.pi * t); p = point(a, e, g); rho = 1.0 - t
+            verts.append(tuple(p)); uvs.append((uc[0] + ur * rho * math.cos(a), uc[1] + ur * rho * math.sin(a)))
+    apex = point(0.0, math.pi / 2, top); verts.append(tuple(apex)); uvs.append(tuple(uc))
     n = len(rings)
     for k in range(n - 1):
         for j in range(ns):
@@ -103,7 +116,7 @@ def build(ns, nr):
     return verts, uvs, faces
 
 
-RES = [(40, 9), (28, 7), (20, 5), (12, 4)]
+RES = [(88, 16), (44, 9), (24, 6), (12, 4)]
 for o, (ns, nr) in zip(lods, RES):
     verts, uvs, faces = build(ns, nr)
     m = bpy.data.meshes.new('Cap'); m.from_pydata(verts, [], faces); m.update()

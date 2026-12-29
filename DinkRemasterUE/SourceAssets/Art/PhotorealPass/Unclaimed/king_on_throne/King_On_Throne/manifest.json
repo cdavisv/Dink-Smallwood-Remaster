@@ -8,7 +8,7 @@
  "dimensions_m": [
   2.154,
   1.1868,
-  1.81
+  1.8423
  ],
  "bounds_min_m": [
   -1.077,
@@ -18,7 +18,7 @@
  "bounds_max_m": [
   1.077,
   0.5934,
-  1.81
+  1.8423
  ],
  "lod0_triangles": 20392,
  "triangle_budget": {
@@ -67,16 +67,16 @@
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 74.3,
-   "p99": 221.8
+   "mean": 72.4,
+   "p99": 221.7
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.552,
+   "mean": 0.541,
    "p95": 0.787
   },
-  "metallic_mean": 0.095,
-  "ao_mean": 0.416
+  "metallic_mean": 0.092,
+  "ao_mean": 0.4
  },
  "material_exception": "unique BC/N/ORM bake private to this asset for the throne, cloak, collar and footstool",
  "pivot": "base centre on the floor, front on -Y",
@@ -85,9 +85,7 @@
   "421 items/food/food- frame 31"
  ],
  "origin_ids": {
-  "king_on_throne": [
-   "S070_P03"
-  ]
+  "king_on_throne": []
  },
  "supersedes": "none (placeholder greybox cards)",
  "dresses": "King Daniel seated on his throne: crowned, bearded, in crimson with gold buttons, a purple cloak with a blue lining and red and blue borders spilling over the arm rests to the floor, ermine collar, feet on a green footstool; dark wood throne with gold rail, studs, finials and a sun crest",

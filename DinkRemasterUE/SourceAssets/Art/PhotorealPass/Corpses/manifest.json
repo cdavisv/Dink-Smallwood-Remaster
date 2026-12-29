@@ -91,7 +91,7 @@
    "dimensions_m": [
     2.2,
     2.2,
-    0.297
+    0.404
    ],
    "collision_hulls": 0,
    "families": [
@@ -131,7 +131,7 @@
    "dimensions_m": [
     2.3,
     2.3,
-    0.209
+    0.261
    ],
    "collision_hulls": 0,
    "families": [
@@ -151,7 +151,7 @@
    "dimensions_m": [
     2.6,
     2.6,
-    0.378
+    0.411
    ],
    "collision_hulls": 0,
    "families": [
@@ -171,7 +171,7 @@
    "dimensions_m": [
     2.6,
     2.6,
-    0.371
+    0.411
    ],
    "collision_hulls": 0,
    "families": [
@@ -230,7 +230,7 @@
    "dimensions_m": [
     3.6,
     3.6,
-    0.482
+    0.516
    ],
    "collision_hulls": 0,
    "families": [
@@ -250,7 +250,7 @@
    "dimensions_m": [
     2.6,
     2.6,
-    0.448
+    0.477
    ],
    "collision_hulls": 0,
    "families": [
@@ -270,7 +270,7 @@
    "dimensions_m": [
     5.2,
     5.2,
-    0.506
+    0.503
    ],
    "collision_hulls": 0,
    "families": [
@@ -372,7 +372,7 @@
    },
    "MI_Corpse_Girl_Pool": {
     "baked": true,
-    "kind": "masked",
+    "kind": "soak",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Girl/T_Corpse_Girl_Pool_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Girl/T_Corpse_Girl_Pool_N.png",
@@ -408,7 +408,7 @@
    },
    "MI_Corpse_Maiden_Pool": {
     "baked": true,
-    "kind": "masked",
+    "kind": "soak",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Maiden/T_Corpse_Maiden_Pool_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Maiden/T_Corpse_Maiden_Pool_N.png",
@@ -426,7 +426,7 @@
    },
    "MI_Corpse_Merchant_Pool": {
     "baked": true,
-    "kind": "masked",
+    "kind": "soak",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant/T_Corpse_Merchant_Pool_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant/T_Corpse_Merchant_Pool_N.png",
@@ -444,7 +444,7 @@
    },
    "MI_Corpse_Merchant_Green_Pool": {
     "baked": true,
-    "kind": "masked",
+    "kind": "soak",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant_Green/T_Corpse_Merchant_Green_Pool_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant_Green/T_Corpse_Merchant_Green_Pool_N.png",
@@ -462,7 +462,7 @@
    },
    "MI_Corpse_Mother_Pool": {
     "baked": true,
-    "kind": "masked",
+    "kind": "soak",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Mother/T_Corpse_Mother_Pool_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Mother/T_Corpse_Mother_Pool_N.png",
@@ -480,7 +480,7 @@
    },
    "MI_Corpse_Mother_Joppa_Pool": {
     "baked": true,
-    "kind": "masked",
+    "kind": "soak",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Mother_Joppa/T_Corpse_Mother_Joppa_Pool_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Mother_Joppa/T_Corpse_Mother_Joppa_Pool_N.png",
@@ -498,7 +498,7 @@
    },
    "MI_Corpse_Peasant_Pool": {
     "baked": true,
-    "kind": "masked",
+    "kind": "soak",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Peasant/T_Corpse_Peasant_Pool_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Peasant/T_Corpse_Peasant_Pool_N.png",
@@ -516,7 +516,7 @@
    },
    "MI_Corpse_Soldier_Pool": {
     "baked": true,
-    "kind": "masked",
+    "kind": "soak",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Soldier/T_Corpse_Soldier_Pool_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Soldier/T_Corpse_Soldier_Pool_N.png",

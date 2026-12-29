@@ -49982,7 +49982,8 @@
 },
 "layers": [
 "LavaCrust",
-"MeadowTurf"
+"MeadowTurf",
+"ScorchedSoil"
 ],
 "merged": {},
 "painted_ground": false,
@@ -50003,7 +50004,8 @@
 },
 "layers": [
 "MeadowTurf",
-"LavaCrust"
+"LavaCrust",
+"ScorchedSoil"
 ],
 "merged": {},
 "painted_ground": false,

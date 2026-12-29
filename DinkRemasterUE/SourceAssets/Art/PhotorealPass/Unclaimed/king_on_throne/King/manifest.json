@@ -12,23 +12,23 @@
  "build": "Unclaimed/tools/bl.sh build_people.py King final",
  "dimensions_m": [
   1.0278,
-  0.4735,
-  1.7089
+  0.4488,
+  1.6822
  ],
  "bounds_min_m": [
   -0.5139,
   -0.3215,
-  -0.0057
+  -0.0006
  ],
  "bounds_max_m": [
   0.5139,
-  0.152,
-  1.7032
+  0.1274,
+  1.6815
  ],
- "lod0_triangles": 30614,
- "lod1_triangles": 15307,
- "lod2_triangles": 7652,
- "lod3_triangles": 3672,
+ "lod0_triangles": 27058,
+ "lod1_triangles": 13528,
+ "lod2_triangles": 6763,
+ "lod3_triangles": 3246,
  "triangle_budget": {
   "soft": 20000,
   "hard": 35000,
@@ -166,8 +166,8 @@
  },
  "validation": {
   "uv_range": [
-   0.0036,
-   0.9964
+   0.0023,
+   0.9977
   ],
   "transforms_applied": true
  },
@@ -175,30 +175,30 @@
   "skin": {
    "albedo_luma_srgb": {
     "p1": 0.0,
-    "mean": 50.4,
+    "mean": 50.8,
     "p99": 194.4
    },
    "roughness": {
     "p5": 0.0,
-    "mean": 0.155,
+    "mean": 0.156,
     "p95": 0.511
    },
    "metallic_mean": 0.0,
-   "ao_mean": 0.25
+   "ao_mean": 0.252
   },
   "outfit": {
    "albedo_luma_srgb": {
     "p1": 0.0,
-    "mean": 63.5,
-    "p99": 195.4
+    "mean": 42.4,
+    "p99": 79.7
    },
    "roughness": {
     "p5": 0.0,
-    "mean": 0.521,
-    "p95": 0.881
+    "mean": 0.504,
+    "p95": 0.882
    },
-   "metallic_mean": 0.095,
-   "ao_mean": 0.593
+   "metallic_mean": 0.009,
+   "ao_mean": 0.58
   }
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
@@ -207,12 +207,10 @@
   "421 items/food/food- frame 31"
  ],
  "origin_ids": {
-  "king_on_throne": [
-   "S070_P03"
-  ]
+  "king_on_throne": []
  },
  "supersedes": "none (placeholder greybox cards)",
- "dresses": "King Daniel: crimson tunic with gold buttons, hem and belt, crimson hose, green boots, gold crown set with rubies, greying beard",
+ "dresses": "King Daniel: scarlet doublet with three gold buttons, scarlet hose, green boots (crown, cloak, beard and throne: Characters/Tools/king_seated.py)",
  "third_party": [
   "MakeHuman CC0 base mesh, skin, eyes, eyebrows, eyelashes and hair (Art/Characters/ThirdParty/MakeHuman)",
   "forrest_ground_01 (render ground)"

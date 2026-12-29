@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Maiden_Photoreal_LOD0",
-   "triangles": 34754,
-   "vertices": 24128,
+   "triangles": 34736,
+   "vertices": 24116,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Maiden_Photoreal_LOD1",
-   "triangles": 24094,
-   "vertices": 18767,
+   "triangles": 24076,
+   "vertices": 18755,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Maiden_Photoreal_LOD2",
-   "triangles": 18327,
-   "vertices": 15519,
+   "triangles": 18309,
+   "vertices": 15507,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Maiden_Photoreal_LOD3",
-   "triangles": 12026,
-   "vertices": 10314,
+   "triangles": 12008,
+   "vertices": 10302,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 34754,
+ "lod0_triangles": 34736,
  "material_slots": [
   "MI_Maiden_PR_Skin",
   "MI_Maiden_PR_Eyes",
@@ -123,32 +123,32 @@
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 34754 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 34736 triangles, target for character_humanoid is 20000 (hard max 35000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11956 non-manifold edges (11946 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11934 non-manifold edges (11934 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11894 non-manifold edges (11884 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11872 non-manifold edges (11872 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11325 non-manifold edges (11315 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11303 non-manifold edges (11303 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7716 non-manifold edges (7706 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "7694 non-manifold edges (7694 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (259.1 % of UV area, 3529 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (259.4 % of UV area, 3592 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",

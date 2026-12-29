@@ -2038,7 +2038,7 @@
       "class": "npc_maiden_red",
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/MaidenRed/SK_MaidenRed_Photoreal.SK_MaidenRed_Photoreal",
       "locomotion": {
-        "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+        "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
         "gaits": [
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
@@ -2050,7 +2050,10 @@
             "speed_cm_s": 540.0,
             "cycles": 3
           }
-        ]
+        ],
+        "posture": {
+          "weight": 0.7
+        }
       },
       "rotation_deg": [
         0,
@@ -2115,7 +2118,7 @@
       "class": "npc_maiden_brown",
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/MaidenBrown/SK_MaidenBrown_Photoreal.SK_MaidenBrown_Photoreal",
       "locomotion": {
-        "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+        "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
         "gaits": [
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
@@ -2127,7 +2130,10 @@
             "speed_cm_s": 540.0,
             "cycles": 3
           }
-        ]
+        ],
+        "posture": {
+          "weight": 0.7
+        }
       },
       "rotation_deg": [
         0,
@@ -2152,7 +2158,7 @@
       "class": "npc_maiden_blue",
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/MaidenBlue/SK_MaidenBlue_Photoreal.SK_MaidenBlue_Photoreal",
       "locomotion": {
-        "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+        "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
         "gaits": [
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
@@ -2164,7 +2170,10 @@
             "speed_cm_s": 540.0,
             "cycles": 3
           }
-        ]
+        ],
+        "posture": {
+          "weight": 0.7
+        }
       },
       "rotation_deg": [
         0,
@@ -2341,7 +2350,7 @@
       "class": "npc_girl",
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/Girl/SK_Girl_Photoreal.SK_Girl_Photoreal",
       "locomotion": {
-        "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+        "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
         "gaits": [
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
@@ -2353,7 +2362,10 @@
             "speed_cm_s": 396.0,
             "cycles": 3
           }
-        ]
+        ],
+        "posture": {
+          "weight": 0.7
+        }
       },
       "rotation_deg": [
         0,
@@ -2415,7 +2427,7 @@
       "class": "npc_matron_green",
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/MatronGreen/SK_MatronGreen_Photoreal.SK_MatronGreen_Photoreal",
       "locomotion": {
-        "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+        "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
         "gaits": [
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
@@ -2427,7 +2439,10 @@
             "speed_cm_s": 540.0,
             "cycles": 3
           }
-        ]
+        ],
+        "posture": {
+          "weight": 0.7
+        }
       },
       "rotation_deg": [
         0,

@@ -12,8 +12,8 @@
  ],
  "dimensions_m": [
   1.187530517578125,
-  1.0239075422286987,
-  2.3826022148132324
+  1.0197572708129883,
+  2.3805646896362305
  ],
  "bone_count": 89,
  "root_bone": "root",
@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Gnome_Photoreal_LOD0",
-   "triangles": 29411,
-   "vertices": 20457,
+   "triangles": 32351,
+   "vertices": 22008,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD1",
-   "triangles": 18412,
-   "vertices": 14940,
+   "triangles": 19882,
+   "vertices": 15735,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD2",
-   "triangles": 13244,
-   "vertices": 11584,
+   "triangles": 14125,
+   "vertices": 12074,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD3",
-   "triangles": 10251,
-   "vertices": 9497,
+   "triangles": 10806,
+   "vertices": 9822,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 29411,
+ "lod0_triangles": 32351,
  "material_slots": [
   "MI_Gnome_PR_Skin",
   "MI_Gnome_PR_Eyes",
@@ -87,7 +87,7 @@
    "anisotropy": "FLOW.rg = strand direction in UV space, encoded 0.5 + 0.5 * d (root to tip): world tangent = normalize(d.x * dP/du + d.y * dP/dv); use it as the hair tangent / anisotropy direction so highlights run along the hair. Baked from the strand groom (cap rect) and from the strand clumps (card tiles). N is the strand-relief normal (OpenGL), ORM.r = strand depth occlusion, ORM.g = roughness.",
    "masks": "FLOW.b = back-light mask (0 on the opaque cap shell, 1 on cards: scale back-scatter / two-sided transmission by it). MSK.r = strand depth, MSK.g = per-strand id (use for per-strand colour / roughness jitter), MSK.b = root-to-tip gradient (0 root, 1 tip; the BC already carries a root-dark to tip-light gradient).",
    "atlas_layout": "uv: cap texture u 0-0.5, v 0.5-1 (whole groom projected about the head centre, opaque under-fill inside the hairline); 32 narrow lock tiles u 0.5-1, v 0.25-1 (root at top); 4 wide tiles u 0-0.5, v 0.25-0.5; brow groom band u 0-0.5, v 0-0.25; lash band u 0.5-1, v 0-0.25",
-   "shell_order": "vertex attribute hl (also the build order, inner first): 1 = cap shell (opaque, never drop, casts the shadow), 2 = mid lock cards, 3 = outer lock cards, 4 = brows and lashes, 5 = hairline wisps and flyaways. LOD1 keeps all, LOD2 drops 5, LOD3 keeps 1, 3, 4. Custom split normals are scalp-blended and exported in the FBX: import normals, do not recompute."
+   "shell_order": "vertex attribute hl (also the build order, inner first): 1 = cap shell (opaque, never drop, casts the shadow), 2 = mid lock cards, 3 = outer lock cards, 4 = brows and lashes, 5 = hairline wisps and flyaways. LOD1 keeps all, LOD2 keeps 1, 3, 4 and LOD3 keeps 1, 4 and every other whole outer lock. Custom split normals are scalp-blended and exported in the FBX: import normals, do not recompute."
   },
   "MI_Gnome_PR_Outfit": {
    "textures": {
@@ -116,43 +116,58 @@
   "assets": 1,
   "assets_passed": 0,
   "errors": 3,
-  "warnings": 18
+  "warnings": 21
  },
  "validator_findings": [
   [
    "error",
    "SCALE_RANGE",
-   "longest dimension 2.383 m is outside the character_hero range 1.40-2.20 m."
+   "longest dimension 2.381 m is outside the character_hero range 1.40-2.20 m."
   ],
   [
    "error",
    "SCALE_RANGE",
-   "height 2.383 m outside 1.40-2.20 m for character_hero"
+   "height 2.381 m outside 1.40-2.20 m for character_hero"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "40 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9235 non-manifold edges (9235 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9397 non-manifold edges (9397 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "8 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9200 non-manifold edges (9200 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9320 non-manifold edges (9320 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "3 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "8030 non-manifold edges (8030 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "8129 non-manifold edges (8129 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7117 non-manifold edges (7117 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "7212 non-manifold edges (7212 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (271.9 % of UV area, 4338 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (282.2 % of UV area, 4277 triangles); class character_hero needs unique UVs"
   ],
   [
    "info",

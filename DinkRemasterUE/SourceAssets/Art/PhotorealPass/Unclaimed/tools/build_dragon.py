@@ -50,7 +50,16 @@ def hide_mat():
     ao = t.ao(0.07, 12); base = t.mix(t.math('MULTIPLY', t.ramp(ao, [(0.35, 1.0), (0.8, 0.0)]), 0.7), base, (0.02, 0.012, 0.008)); base = t.mix(t.math('MULTIPLY', edge, 0.55), base, (0.018, 0.01, 0.006))
     rough = t.mixf(n2, 0.36, 0.56); rough = t.math('ADD', rough, t.math('MULTIPLY', edge, 0.3))
     h = t.math('ADD', t.math('MULTIPLY', t.ramp(cell, [(0.0, 0.0), (0.3, 1.0)]), 0.8), t.math('MULTIPLY', t.noise(300, 3, 0.6), 0.2))
+    mouth = t.attr('mouth'); base = t.mix(t.math('MULTIPLY', mouth, 0.95), base, t.mix(n2, (0.050, 0.006, 0.006), (0.150, 0.024, 0.020))); rough = t.mixf(mouth, rough, 0.22)
     t.set(base=base, rough=rough, normal=t.bump(t.noise(40, 4, 0.65, distortion=0.8), 0.3, 0.008, normal=t.bump(h, 0.9, 0.004)), spec=0.6); return t.mat
+
+
+def eye_mat():
+    """a reptile's eye: ember iris, darker at its rim, with an upright slit (the balls look to the sides: the slit lies in the normal's y)"""
+    t = NT('dragon_eye'); q = t.sep(t.gnormal); n = t.noise(160, 3, 0.7); ax = t.math('ABSOLUTE', q[0]); ay = t.math('ABSOLUTE', t.math('ADD', q[1], 0.12))
+    iris = t.mix(n, (0.62, 0.17, 0.015), (0.42, 0.035, 0.008)); base = t.mix(t.ramp(ax, [(0.62, 0.0), (0.74, 1.0)]), (0.035, 0.008, 0.006), iris)
+    slit = t.math('MULTIPLY', t.ramp(t.math('ADD', ay, t.math('MULTIPLY', t.math('ABSOLUTE', q[2]), 0.16)), [(0.10, 1.0), (0.15, 0.0)]), t.ramp(ax, [(0.70, 0.0), (0.76, 1.0)])); base = t.mix(slit, base, (0.002, 0.002, 0.002))
+    t.set(base=base, rough=0.06, coat=1.0, coat_rough=0.02); return t.mat
 
 
 def membrane_mat():
@@ -80,20 +89,25 @@ def membrane_mat():
 MEMBRANE_THICK = 0.004
 
 
-def membrane(name, a0, a1, b0, b1, c, hi, sag=0.24, thick=None, sign=1.0):
+def membrane(name, a0, a1, b0, b1, c, hi, sag=0.24, thick=None, sign=1.0, via=None):
     """Skin stretched between two spars (a0 -> a1 and b0 -> b1). It is not a flat sheet: the free edge is drawn back in a scallop between
     the finger tips, the panel bellies like a sail (out of its own plane, most in the middle), and it creases along the pull near the edge.
-    hi: a thin closed shell for the bake. Game mesh: ONE surface (the material is two-sided), so nothing can cut through itself."""
+    hi: a thin closed shell for the bake. Game mesh: ONE surface (the material is two-sided), so nothing can cut through itself.
+    via: a joint the upper edge bends round (the elbow, for the skin between arm, last finger and flank: it hangs from the whole arm)."""
     a0, a1, b0, b1 = (np.array(p, float) for p in (a0, a1, b0, b1)); nu, nv = (72, 72) if hi else (14, 12)
     nrm = np.cross(a1 - a0 + b1 - b0, (b0 + b1) - (a0 + a1)); nrm /= np.linalg.norm(nrm) + 1e-9
     if nrm[1] < 0: nrm = -nrm                                                       # bellies backwards (the dragon faces -Y: the wings cup the air in front)
 
+    if via is not None: via = np.array(via, float); ue = np.linalg.norm(via - a0) / (np.linalg.norm(via - a0) + np.linalg.norm(b0 - via)); bend = via - (a0 * (1 - ue) + b0 * ue)
+
     def fn(U, V):
         A = a0[None] * (1 - V[:, None]) + a1[None] * V[:, None]; Bp = b0[None] * (1 - V[:, None]) + b1[None] * V[:, None]; P = A * (1 - U[:, None]) + Bp * U[:, None]
+        if via is not None: P = P + bend[None] * (np.where(U < ue, U / ue, (1 - U) / (1 - ue)) * (1 - V) ** 2)[:, None]
         pull = sag * np.sin(np.pi * U) ** 0.8 * V ** 1.6                              # the free edge sags back towards the wrist
         d = (a0 + b0) / 2 - P; d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; span = np.linalg.norm(a1 - b1); wide = np.linalg.norm(A - Bp, axis=1)
         P = P + d * (pull * span)[:, None]
         belly = 0.20 * wide * np.sin(np.pi * U) ** 1.2 * (0.35 + 0.65 * np.sin(np.pi * np.clip(V, 0, 1) ** 0.8))            # a sail between two spars
+        if via is not None: belly = 0.55 * belly * np.clip(V / 0.2, 0, 1) ** 0.7                                                   # wide, and sewn to the arm along its upper edge
         fold = 0.012 * span * np.sin(np.pi * U) * V ** 2 * np.sin(U * 31.0 + 2.0 * np.sin(V * 5.0))                              # slack creases towards the edge
         P = P + nrm[None] * (belly + fold)[:, None]; P[:, 2] -= 0.03 * span * np.sin(np.pi * U) * V
         return P
@@ -106,7 +120,7 @@ def ridged(ob, base, tip, n):
     """horn growth: rings round the core, crowded and deep at the base, fading to a smooth tip, and long grooves down its length"""
     b = np.array(base, float); ax = np.array(tip, float) - b; ln = np.linalg.norm(ax); ax /= ln; P = L.co(ob); t = np.clip((P - b) @ ax / ln, 0, 1); rad = P - (b + np.outer(t * ln, ax)); r = np.linalg.norm(rad, axis=1) + 1e-9
     ang = np.arctan2(rad @ np.cross(ax, [0.3, 0.5, 0.8]), rad @ np.cross(ax, np.cross(ax, [0.3, 0.5, 0.8])))
-    k = 1.0 + (1 - t) ** 1.5 * (0.085 * np.sin(n * 6.283 * t ** 0.7 + 0.6 * np.sin(ang * 2)) ** 3 + 0.03 * np.sin(ang * 9 + 4 * t)); L.set_co(ob, b + np.outer(t * ln, ax) + rad * k[:, None])
+    k = 1.0 + (1 - t) ** 1.5 * (0.085 * np.sin(n * 6.283 * t ** 0.7 + 0.6 * np.sin(ang * 2)) ** 3 + 0.03 * np.sin(ang * 9 + 4 * t)); assert np.isfinite(k).all(), 'ridged: not a number'; L.set_co(ob, b + np.outer(t * ln, ax) + rad * k[:, None])
 
 
 def build_hi(c, hi=True, sheets=None, lc=None):
@@ -127,8 +141,19 @@ def build_hi(c, hi=True, sheets=None, lc=None):
     under = smoothstep(0.3, 0.8, -N[:, 2]) * smoothstep(0.6, 0.9, y) * smoothstep(0.25, 0.12, np.abs(x)); s_ = z + 0.6 * y; saw = (s_ / 0.11) % 1.0; saw2 = (y / 0.12) % 1.0
     scute = np.clip(front + under, 0, 1); step = front * (saw ** 1.5) + under * (saw2 ** 1.5)
     lump = 0.010 * fbm(P, 11, 5, 3) - 0.007 * (1 - np.abs(fbm(P, 13, 12, 3))) ** 3 + 0.002 * np.abs(fbm(P, 17, 50, 2))
-    L.set_co(body, P + N * (step * 0.022 + lump * (1 - 0.6 * scute))[:, None]); C.set_attr(body, 'scute', scute); body.data.materials.append(hide_mat())
-    obs = [body]; hm = S.horn_mat(); em = S.eye_mat(); tm = B.tooth_mat(); mm = membrane_mat()
+    # the face (28 Dec 2026): a heavy brow over the eye, lids round it, the bone under the eye, the jaw muscle, raised nostrils with holes
+    side = smoothstep(0.02, 0.05, np.abs(x)); face = np.zeros(len(P))
+    def seg(p0, p1, r):
+        q0, q1 = np.array(p0, float), np.array(p1, float); d = q1 - q0; q = P[:, 1:] - q0; t = np.clip(q @ d / (d @ d), 0, 1); return np.exp(-(((q - t[:, None] * d) ** 2).sum(1)) / (r * r)) * np.sin(np.pi * (0.2 + 0.6 * t))
+    face += 0.036 * seg((-1.24, 3.262), (-1.47, 3.205), 0.026) * side + 0.016 * seg((-1.30, 3.135), (-1.66, 3.02), 0.028) * side + 0.026 * seg((-1.17, 3.10), (-1.32, 3.00), 0.055) * side
+    de = np.hypot(y + 1.36, z - 3.19); face += side * (0.013 * np.exp(-((de - 0.043) / 0.012) ** 2) - 0.010 * smoothstep(0.036, 0.024, de))
+    dn = np.hypot(np.hypot(y + 1.775, z - 2.990), 0.8 * (np.abs(x) - 0.048)); face += 0.012 * np.exp(-((dn - 0.026) / 0.011) ** 2) - 0.022 * smoothstep(0.018, 0.006, dn)
+    # the mouth is cut back to the last tooth: a wedge that closes at the corner under the eye, a lip on either side, raw flesh inside
+    mt = np.clip((-1.39 - y) / 0.25, 0, 1.2); mz = 2.968 - 0.33 * (-1.39 - y); half = 0.004 + 0.030 * mt; dz_ = np.abs(z - mz); on = smoothstep(-1.385, -1.41, y) * smoothstep(-1.73, -1.66, y) * smoothstep(0.03, 0.05, np.abs(x)) * smoothstep(0.35, 0.65, np.abs(N[:, 0]) + 0.35 * mt)
+    gape = on * smoothstep(half + 0.005, half - 0.005, dz_); face += -0.050 * gape * (0.35 + 0.65 * mt) + 0.009 * on * np.exp(-((dz_ - half - 0.013) / 0.009) ** 2)
+    lump = lump * (1 - 0.5 * smoothstep(-1.15, -1.30, y)) * (1 - gape)
+    L.set_co(body, P + N * (step * 0.022 + lump * (1 - 0.6 * scute) + face)[:, None]); C.set_attr(body, 'scute', scute); C.set_attr(body, 'mouth', gape); body.data.materials.append(hide_mat())
+    obs = [body]; hm = S.horn_mat(); em = eye_mat(); tm = B.tooth_mat(); mm = membrane_mat()
     for s, sx in (('l', 1), ('r', -1)):
         hit = C.surface_hit(body, (0.5 * sx, -1.36, 3.19), (-sx, 0, 0)); ex = (hit[0][0] if hit else 0.14 * sx) - 0.02 * sx
         e = C.ball('eye', (ex, -1.36, 3.19), 0.036, c, squash=(0.8, 1, 0.85)); e.data.materials.append(em); obs.append(e)
@@ -140,12 +165,12 @@ def build_hi(c, hi=True, sheets=None, lc=None):
         for k, off in enumerate(((0.05, -0.12, -0.1), (0.0, -0.16, -0.06), (-0.06, -0.13, -0.1))):
             cl = C.cone('fclaw', tuple(w + np.array([off[0] * sx * 0.3, -0.03, -0.02])), tuple(w + np.array([off[0] * sx, off[1], off[2]])), 0.028, c, bend=(0, -0.03, 0.03)); cl.data.materials.append(hm); obs.append(cl)
         ww = np.array(J['wwrist_' + s]); f1, f2, f3 = (np.array(J['f%d_%s' % (i, s)]) for i in (1, 2, 3)); body_pt = np.array([0.30 * sx, 0.50, 1.55]); el_ = np.array(J['welbow_' + s]); rt = np.array(J['wroot_' + s])
-        for nm, a0, a1, b0, b1 in (('m1', ww, f1, ww, f2), ('m2', ww, f2, ww, f3), ('m3', ww * 0.5 + el_ * 0.5, f3, rt * 0.6 + el_ * 0.4, body_pt), ('m4', ww, f3, ww * 0.5 + el_ * 0.5, f3 * 0.999 + 0.001 * ww)):
-            if nm == 'm4':
-                continue
+        for nm, a0, a1, b0, b1 in (('m1', ww, f1, ww, f2), ('m2', ww, f2, ww, f3), ('m3', ww, f3, rt, body_pt)):
+            # until 28 Dec 2026 m3 began half way down the forearm: a three-cornered hole stood open between it and the last finger
+            via = el_ if nm == 'm3' else None
             args = (a0 + (a1 - a0) * (0.02 if nm != 'm3' else 0), a1, b0 + (b1 - b0) * (0.02 if nm != 'm3' else 0), b1)
-            m_ = membrane('%s_%s' % (nm, s), *args, c, hi); m_.data.materials.append(mm); obs.append(m_)
-            if sheets is not None: sheets.append(membrane('%s_%s_g' % (nm, s), *args, lc or c, False))
+            m_ = membrane('%s_%s' % (nm, s), *args, c, hi, via=via); m_.data.materials.append(mm); obs.append(m_)
+            if sheets is not None: sheets.append(membrane('%s_%s_g' % (nm, s), *args, lc or c, False, via=via))
         tc = C.cone('wclaw', tuple(ww), tuple(ww + np.array([0.08 * sx, -0.22, 0.2])), 0.04, c, bend=(0, -0.05, 0.05)); tc.data.materials.append(hm); obs.append(tc)
     for k in range(16):                                            # ridge of spines from the crown down the neck and back
         t_ = k / 15; pts = [J['head'], J['neck3'], J['neck2'], J['neck1'], J['chest'], J['belly'], J['pelvis'], J['tail1']]; f = t_ * (len(pts) - 1); i = min(int(f), len(pts) - 2); p = np.array(pts[i]) * (1 - (f - i)) + np.array(pts[i + 1]) * (f - i)
@@ -156,11 +181,11 @@ def build_hi(c, hi=True, sheets=None, lc=None):
         s_ = C.cone('spine', tuple(b0), tuple(b0 + hit[1] * ln + np.array([0, 0.5 * ln, 0])), 0.04, c, nu=14, nv=24); ridged(s_, tuple(b0), tuple(b0 + hit[1] * ln + np.array([0, 0.5 * ln, 0])), 7); s_.data.materials.append(hm); obs.append(s_)
     for k in range(8):
         for sx in (1, -1):
-            ty = -1.50 - k * 0.032; tz = 3.0 - k * 0.012; hit = C.surface_hit(body, (0.4 * sx, ty, tz), (-sx, 0, 0)); tx = (hit[0][0] if hit else 0.08 * sx) - 0.01 * sx
+            ty = -1.50 - k * 0.032; tz = 3.0 - k * 0.012 - 0.024 * float(smoothstep(-1.67, -1.58, np.array([ty]))[0]); hit = C.surface_hit(body, (0.4 * sx, ty, tz), (-sx, 0, 0)); tx = (hit[0][0] if hit else 0.08 * sx) - 0.01 * sx
             tt = C.cone('tooth', (tx, ty, tz), (tx * 1.03, ty - 0.004, tz - 0.05), 0.011, c, nu=6, nv=5); tt.data.materials.append(tm); obs.append(tt)
     for k in range(6):                                             # the lower jaw hangs open: its own row of teeth
         for sx in (1, -1):
-            ty = -1.52 - k * 0.032; tz = 2.875 - k * 0.011; hit = C.surface_hit(body, (0.4 * sx, ty, tz), (-sx, 0, 0)); tx = (hit[0][0] if hit else 0.07 * sx) - 0.01 * sx
+            ty = -1.52 - k * 0.032; tz = 2.875 - k * 0.011 + 0.010 * float(smoothstep(-1.67, -1.58, np.array([ty]))[0]); hit = C.surface_hit(body, (0.4 * sx, ty, tz), (-sx, 0, 0)); tx = (hit[0][0] if hit else 0.07 * sx) - 0.01 * sx
             tt = C.cone('tooth', (tx, ty, tz - 0.005), (tx * 1.03, ty - 0.004, tz + 0.04), 0.010, c, nu=6, nv=5); tt.data.materials.append(tm); obs.append(tt)
     return obs
 

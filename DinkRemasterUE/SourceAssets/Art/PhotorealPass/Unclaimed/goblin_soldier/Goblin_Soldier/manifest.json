@@ -11,24 +11,24 @@
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_soldier/Goblin_Soldier/SK_Goblin_Soldier_PR.blend",
  "build": "Unclaimed/tools/bl.sh build_goblin.py Soldier final",
  "dimensions_m": [
-  1.0768,
-  0.8117,
-  2.0364
+  1.0767,
+  0.8174,
+  2.0368
  ],
  "bounds_min_m": [
   -0.6183,
-  -0.6053,
-  0.0004
+  -0.611,
+  -0.0002
  ],
  "bounds_max_m": [
-  0.4585,
+  0.4584,
   0.2064,
   2.0367
  ],
- "lod0_triangles": 19933,
- "lod1_triangles": 9965,
- "lod2_triangles": 4982,
- "lod3_triangles": 2391,
+ "lod0_triangles": 19950,
+ "lod1_triangles": 9975,
+ "lod2_triangles": 4986,
+ "lod3_triangles": 2394,
  "triangle_budget": {
   "soft": 20000,
   "hard": 35000,
@@ -104,8 +104,8 @@
   "skeleton": "bespoke (CONVENTIONS.md section 11: any skeleton with a single root bone named root)"
  },
  "validation": {
-  "non_manifold_edges": 2477,
-  "open_edges": 2475,
+  "non_manifold_edges": 2254,
+  "open_edges": 2254,
   "loose_verts": 0,
   "zero_area_faces": 0,
   "uv_range": [
@@ -117,16 +117,16 @@
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 45.8,
-   "p99": 197.1
+   "mean": 50.0,
+   "p99": 198.5
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.296,
+   "mean": 0.324,
    "p95": 0.82
   },
-  "metallic_mean": 0.246,
-  "ao_mean": 0.22
+  "metallic_mean": 0.215,
+  "ao_mean": 0.259
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
  "families": [
