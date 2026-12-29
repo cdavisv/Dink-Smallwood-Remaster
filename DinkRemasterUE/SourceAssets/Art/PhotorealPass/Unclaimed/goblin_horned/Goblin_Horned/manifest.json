@@ -11,24 +11,24 @@
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_horned/Goblin_Horned/SK_Goblin_Horned_PR.blend",
  "build": "Unclaimed/tools/bl.sh build_goblin.py Horned final",
  "dimensions_m": [
-  0.8846,
-  0.5806,
-  1.4826
+  0.8809,
+  0.5824,
+  1.4768
  ],
  "bounds_min_m": [
-  -0.4688,
-  -0.3755,
-  0.0001
+  -0.4693,
+  -0.376,
+  -0.0002
  ],
  "bounds_max_m": [
-  0.4158,
-  0.2051,
-  1.4827
+  0.4116,
+  0.2064,
+  1.4766
  ],
- "lod0_triangles": 20000,
- "lod1_triangles": 9998,
- "lod2_triangles": 4998,
- "lod3_triangles": 2398,
+ "lod0_triangles": 19908,
+ "lod1_triangles": 9953,
+ "lod2_triangles": 4976,
+ "lod3_triangles": 2388,
  "triangle_budget": {
   "soft": 20000,
   "hard": 35000,
@@ -38,24 +38,24 @@
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_horned/Goblin_Horned/T_Goblin_Horned_PR_BC.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "base colour sRGB"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_horned/Goblin_Horned/T_Goblin_Horned_PR_N.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "tangent normal, OpenGL (green up; flip green on import)"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_horned/Goblin_Horned/T_Goblin_Horned_PR_ORM.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "R occlusion, G roughness, B metallic"
   }
@@ -104,29 +104,29 @@
   "skeleton": "bespoke (CONVENTIONS.md section 11: any skeleton with a single root bone named root)"
  },
  "validation": {
-  "non_manifold_edges": 0,
-  "open_edges": 0,
+  "non_manifold_edges": 1902,
+  "open_edges": 1902,
   "loose_verts": 0,
   "zero_area_faces": 0,
   "uv_range": [
-   0.0051,
-   0.9949
+   0.0044,
+   0.9956
   ],
   "transforms_applied": true
  },
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 49.3,
-   "p99": 183.8
+   "mean": 62.7,
+   "p99": 204.6
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.452,
-   "p95": 0.602
+   "mean": 0.341,
+   "p95": 0.82
   },
-  "metallic_mean": 0.052,
-  "ao_mean": 0.282
+  "metallic_mean": 0.183,
+  "ao_mean": 0.275
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
  "families": [

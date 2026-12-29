@@ -280,13 +280,23 @@ def dress_gnome(P):
 
 
 def dress_king(P):
-    k = P.k; zJ = P.zJ; hem = zJ('l-knee') + 0.2 * k; col = (0.3, 0.014, 0.018)
-    P.piece('hose', 'helper-tights', lambda Q: Q[2] < zJ('spine-3') - 0.005 * k, 0.003, Pp.cloth_mat('hose', (0.26, 0.012, 0.016), weave=0.6, dirt=0.1, hem_z=0.1), thick=0.002, folds=Pp.fold_fn(k, drape=0.0015), under=True)
-    waist, body, b = robe_parts(P, col, hem, trim=(0.7, 0.5, 0.1), belt='gold', flare=1.15, dirt=0.05); gm = Pp.gold_mat('buttons'); Q = L.co(body)
-    for i in range(5):
-        z = waist + 0.05 * k + i * 0.065 * k; q = Q[(np.abs(Q[:, 0]) < 0.02 * k) & (np.abs(Q[:, 2] - z) < 0.02 * k) & (Q[:, 1] < P.J['pelvis'][1])]; y = float(q[:, 1].min())
-        hi = L.icosphere('button%d_hi' % i, 0.011 * k, 3, P.hi, scale=(1, 0.5, 1)); place(hi, Matrix.Translation((0, y - 0.002 * k, z))); lo = L.icosphere('button%d' % i, 0.011 * k, 1, P.lo, scale=(1, 0.5, 1)); place(lo, Matrix.Translation((0, y - 0.002 * k, z))); P.solid(lo, hi, gm)
-    shoes(P, zJ('l-knee') - 0.12 * k, (0.025, 0.05, 0.025)); crown(P); beard(P, 0.07 * k, (0.13, 0.12, 0.115)); bare(P, zJ('neck') - 0.015 * k)
+    """The 1997 picture (421 items/food, frame 31): a scarlet doublet closed with three big gold buttons over scarlet hose, soft green boots. No belt and
+    no skirt: the skirt this figure wore until 28 Dec 2026 folded flat against his belly when he sat down and left its gold hem hanging in the air."""
+    k = P.k; zJ = P.zJ; hem = zJ('pelvis') - 0.055 * k; waist = zJ('spine-3') + 0.015 * k; col = (0.3, 0.014, 0.018)
+    bt = zJ('l-knee') - 0.12 * k      # the hose ends inside the boot: down at the sole it came out through the leather
+    P.piece('hose', 'helper-tights', lambda Q: bt - 0.035 * k < Q[2] < zJ('spine-3') - 0.005 * k, 0.003, Pp.cloth_mat('hose', (0.26, 0.012, 0.016), weave=0.6, dirt=0.1, hem_z=0.1), thick=0.002, folds=Pp.fold_fn(k, drape=0.0015), under=True)
+    body = P.piece('tunic', 'helper-tights', lambda Q: Q[2] > hem, lambda Q: 0.013 + 0.010 * smoothstep(0.20 * k, 0.26 * k, np.abs(Q[:, 0])), Pp.cloth_mat('tunic', col, hem_z=hem, dirt=0.05, sheen=0.7), smooth=5, folds=Pp.fold_fn(k, belt=waist, gather=0.003, sleeves=0.004))
+    gm = Pp.gold_mat('buttons'); Q = L.co(body)
+    for i in range(3):
+        z = waist - 0.03 * k + i * 0.115 * k; q = Q[(np.abs(Q[:, 0]) < 0.03 * k) & (np.abs(Q[:, 2] - z) < 0.03 * k) & (Q[:, 1] < P.J['pelvis'][1])]; y = float(q[:, 1].min())
+        prof = [(0.0, 0.010), (0.007, 0.0095), (0.0135, 0.007), (0.0175, 0.0035), (0.019, 0.0), (0.0165, -0.003), (0.0, -0.004)]
+        for nm, seg, c in (('button%d_hi' % i, 48, P.hi), ('button%d' % i, 14, P.lo)):
+            o = L.lathe(nm, [(r * k, h * k) for r, h in prof], seg=seg, c=c); place(o, Matrix.Translation((0, y - 0.003 * k, z)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
+            if c is P.hi:
+                L.subsurf(o, 1); hi = o
+            else:
+                P.solid(o, hi, gm)
+    shoes(P, bt, (0.025, 0.05, 0.025)); bare(P, zJ('neck') - 0.015 * k)
 
 
 # ---------------------------------------------------------------------------------------------- catalogue
@@ -321,7 +331,7 @@ SPECS = {
                          dress=dress_gnome, dresses='gnome wizard (1.1 m with a large head): purple robe sewn with gold dots, gold sleeves and hem, bent pointed hat with gold stars, long grey beard, belt, brown boots',
                          weak=W_COMMON + ' The stars are round embroidered dots, not five-pointed stars. Gnome proportions come from scaling the human base.'),
     'King': dict(fam='king_on_throne', fams=['king_on_throne', '421 items/food/food- frame 31'], build=dict(male=1.0, girth=1.12, belly=0.022), skin=dict(tex=SKIN_M, age=0.5, beard=((0.2, 0.19, 0.18), 0.5)), hair='short02', hair_col=(0.2, 0.19, 0.18), eye='brown',
-                 dress=dress_king, dresses='King Daniel: crimson tunic with gold buttons, hem and belt, crimson hose, green boots, gold crown set with rubies, greying beard', weak=W_COMMON),
+                 dress=dress_king, dresses='King Daniel: scarlet doublet with three gold buttons, scarlet hose, green boots (crown, cloak, beard and throne: Characters/Tools/king_seated.py)', weak=W_COMMON),
 }
 
 

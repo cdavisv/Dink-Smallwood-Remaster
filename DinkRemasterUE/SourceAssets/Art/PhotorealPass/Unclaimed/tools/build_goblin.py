@@ -17,6 +17,7 @@ import creature as C
 import build_tools as T
 import build_bonca as B
 from pplib import NT, smoothstep, fbm
+from goblin_weights import reweight
 
 SCRIPT = 'build_goblin.py'
 J = {'pelvis': (0, 0.02, 0.62), 'spine_01': (0, 0.025, 0.70), 'spine_02': (0, 0.03, 0.78), 'spine_03': (0, 0.015, 0.86), 'spine_04': (0, -0.005, 0.94), 'spine_05': (0, -0.02, 1.01), 'neck_01': (0, -0.045, 1.07), 'neck_02': (0, -0.065, 1.12),
@@ -102,7 +103,7 @@ def scale_mat():
     t.set(base=col, rough=t.mixf(mask, 0.85, t.mixf(lip, t.mixf(n2, 0.34, 0.50), 0.25)), metal=t.math('MULTIPLY', mask, t.mixf(rust, 1.0, 0.3)), normal=t.bump(h, 0.9, 0.0028)); return t.mat
 
 
-def _relax_border(bm, rings=3, it=14):
+def _relax_border(bm, rings=5, it=22, loop=110):
     """the cut of a garment follows the body mesh in steps: drop the corners that hang by a point, relax the rows next to the border, then
     the border loop along itself"""
     import bmesh
@@ -129,7 +130,7 @@ def _relax_border(bm, rings=3, it=14):
     for _ in range(it):
         bmesh.ops.smooth_vert(bm, verts=list(near), factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bv = [v for v in bm.verts if v.is_boundary]
-    for _ in range(40):
+    for _ in range(loop):
         new = {}
         for v in bv:
             nb = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
@@ -137,7 +138,7 @@ def _relax_border(bm, rings=3, it=14):
         for v, p in new.items(): v.co = p
 
 
-def _lip(bm, off, bead, rings=3):
+def _lip(bm, off, bead, rings=3, deep=1.0):
     """A rolled edge all round the cut: the border is drawn out over a raised bead and turned in until it meets the skin, so a hem, a plate
     rim or a cuff has thickness and nothing shows between the garment and the body."""
     import bmesh
@@ -165,25 +166,59 @@ def _lip(bm, off, bead, rings=3):
         for v in nv:
             o = bypos.get(key(v))
             if o is None: continue
-            p0, d, n = info[o]; src[v] = o; v.co = p0 + d * (a * bead) + n * (b_ * bead if b_ >= 0 else -(off + 0.005))
+            p0, d, n = info[o]; src[v] = o; v.co = p0 + d * (a * bead) + n * (b_ * bead if b_ >= 0 else -min(off + 0.005, deep))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 
 
-def shell(body, name, mask, offset, c, mat, wrinkle=0.0035, relax=5, bead=0.004, tris=None, lo_c=None):
+def _isocut(body, m):
+    """The part of the surface where m > 0.5, cut through the triangles along the line m = 0.5 itself. Dropping whole vertices left a stepped
+    edge, and relaxing those steps folded the triangles next to it: every armhole ended in a frill. -> (points, normals, triangles)"""
+    P = L.co(body).astype(np.float64); N = L.vnormals(body).astype(np.float64); body.data.calc_loop_triangles(); T_ = np.zeros(len(body.data.loop_triangles) * 3, np.int32); body.data.loop_triangles.foreach_get('vertices', T_); T_ = T_.reshape(-1, 3); m = np.asarray(m, np.float64) - 0.5
+    E_ = np.unique(np.sort(np.concatenate([T_[:, [0, 1]], T_[:, [1, 2]], T_[:, [2, 0]]]), 1), axis=0); hit = (m[E_[:, 0]] * m[E_[:, 1]]) < 0; X = E_[hit]; t = m[X[:, 0]] / (m[X[:, 0]] - m[X[:, 1]])
+    best = {}                                                                     # a cut that passes close to a vertex takes the vertex along: no slivers
+    for (a, b), tt in zip(X.tolist(), t.tolist()):
+        v, w, q = (a, b, tt) if tt < 0.5 else (b, a, 1 - tt)
+        if q < 0.22 and (v not in best or q < best[v][0]): best[v] = (q, w)
+    P0 = P.copy(); N0 = N.copy()
+    for v, (q, w) in best.items(): P[v] = P0[v] * (1 - q) + P0[w] * q; N[v] = N0[v] * (1 - q) + N0[w] * q; m[v] = 0.0
+    new = {}; Pn = []; Nn = []; F = []
+
+    def cut(a, b):
+        k = (a, b) if a < b else (b, a)
+        if k not in new: q = m[k[0]] / (m[k[0]] - m[k[1]]); new[k] = len(P) + len(Pn); Pn.append(P[k[0]] * (1 - q) + P[k[1]] * q); Nn.append(N[k[0]] * (1 - q) + N[k[1]] * q)
+        return new[k]
+    M_ = m[T_]; full = (M_ >= 0).all(1) & (M_ > 0).any(1); F = T_[full].tolist()
+    for tri in T_[(M_ > 0).any(1) & (M_ < 0).any(1)].tolist():
+        poly = []
+        for i in range(3):
+            a, b = tri[i], tri[(i + 1) % 3]
+            if m[a] >= 0: poly.append(a)
+            if m[a] * m[b] < 0: poly.append(cut(a, b))
+        F += [[poly[0], poly[i], poly[i + 1]] for i in range(1, len(poly) - 1)]
+    A = np.concatenate([P, np.array(Pn).reshape(-1, 3)]); B_ = np.concatenate([N, np.array(Nn).reshape(-1, 3)]); F = np.array(F); u, inv = np.unique(F, return_inverse=True); nn = B_[u]; return A[u], nn / np.maximum(1e-9, np.linalg.norm(nn, axis=1))[:, None], inv.reshape(-1, 3)
+
+
+def shell(body, name, mask, offset, c, mat, wrinkle=0.0035, relax=5, bead=0.004, tris=None, lo_c=None, deep=1.0, fit=None):
     """A garment: the part of the body surface where mask > 0.5, lifted off the skin by `offset`, its cut relaxed into a clean line and
     rolled in to the skin (_lip). mask is per body vertex. Returns (source, game part): the game part is the same surface thinned to
     about `tris` triangles before its lip is made, so the rim survives."""
     import bmesh
-    o = L.dup(body, name, c); o.data.materials.clear(); bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if mask[v.index] < 0.5], context='VERTS'); _relax_border(bm); bm.to_mesh(o.data); bm.free(); o.data.update()
-    P = L.co(o); N = L.vnormals(o); L.set_co(o, P + N * (offset + wrinkle * np.sin(P[:, 2] * 60 + 3 * np.sin(P[:, 0] * 22) + 2 * np.sin(P[:, 1] * 17)) + 0.002 * fbm(P, 9, 14, 3))[:, None])
-    L.mod(o, 'SMOOTH', factor=0.5, iterations=relax); L.apply_mods(o)                    # a garment hangs: it does not show every muscle under it
+    # the masks are steps on a voxel mesh: cut there, a coat had a frayed armhole, notches and small holes. The cut follows the mask blurred over the surface.
+    ed = np.zeros(len(body.data.edges) * 2, np.int32); body.data.edges.foreach_get('vertices', ed); ed = ed.reshape(-1, 2); mask = np.asarray(mask, np.float64); deg = np.bincount(ed.ravel(), minlength=len(mask))
+    for _ in range(8): mask = 0.5 * mask + 0.5 * (np.bincount(ed[:, 0], mask[ed[:, 1]], len(mask)) + np.bincount(ed[:, 1], mask[ed[:, 0]], len(mask))) / np.maximum(deg, 1)
+    P, N, F = _isocut(body, mask); P = P + N * (offset + wrinkle * np.sin(P[:, 2] * 60 + 3 * np.sin(P[:, 0] * 22) + 2 * np.sin(P[:, 1] * 17)) + 0.002 * min(1.0, wrinkle / 0.0015) * fbm(P, 9, 14, 3))[:, None]
+    import bpy
+    me = bpy.data.meshes.new(name); me.from_pydata(P.tolist(), [], F.tolist()); me.update(); o = bpy.data.objects.new(name, me); c.objects.link(o)
+    bm = bmesh.new(); bm.from_mesh(me); _relax_border(bm, rings=3, it=3, loop=14); bm.to_mesh(me); bm.free(); me.update()
+    L.mod(o, 'SMOOTH', factor=0.5, iterations=relax); L.apply_mods(o)
+    if fit: L.set_co(o, fit(L.co(o)))
+    # a garment hangs: it does not show every muscle under it
     lo = None
     if tris:
         lo = L.dup(o, name + '_lo', lo_c or c); cut = max(200, int(tris * 0.72))
         if L.tri_count(lo) > cut: L.mod(lo, 'DECIMATE', ratio=cut / L.tri_count(lo)); L.apply_mods(lo)
-        bm = bmesh.new(); bm.from_mesh(lo.data); _lip(bm, offset, bead, rings=2); bm.to_mesh(lo.data); bm.free(); lo.data.update()
-    bm = bmesh.new(); bm.from_mesh(o.data); _lip(bm, offset, bead, rings=3); bm.to_mesh(o.data); bm.free(); o.data.update(); o.data.materials.append(mat)
+        bm = bmesh.new(); bm.from_mesh(lo.data); _lip(bm, offset, bead, rings=2, deep=deep); bm.to_mesh(lo.data); bm.free(); lo.data.update()
+    bm = bmesh.new(); bm.from_mesh(o.data); _lip(bm, offset, bead, rings=3, deep=deep); bm.to_mesh(o.data); bm.free(); o.data.update(); o.data.materials.append(mat)
     o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); return o, lo
 
 
@@ -239,9 +274,39 @@ def dome(name, r, h, c, lames=0, seg=40, thick=0.007):
     return obs
 
 
+def over(o, M, under, zin, rmax, clear=0.006, lift=(-0.012, 0.075), w=None):
+    """Lay a plate made about its own z axis over what is under it (`under`: objects in world space), then place it by the matrix M. Seen down
+    its axis every point of the plate's inner side, zin(r), must clear the surface below by `clear`: the plate is raised (or let down a
+    little) by a smooth field, both sides alike, so it keeps its thickness. Free-standing domes were pierced by the shoulder they cover."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    trees = []
+    for u in under:
+        u.data.calc_loop_triangles(); trees.append(BVHTree.FromPolygons([v.co[:] for v in u.data.vertices], [tuple(q.vertices) for q in u.data.loop_triangles], all_triangles=True))
+    NT_, NR = 64, 18; F = np.full((NT_, NR), np.nan); Mi = M.inverted(); rs = np.linspace(0, rmax, NR); down = (M.to_3x3() @ Vector((0, 0, -1))).normalized()
+    for i in range(NT_):
+        a = 2 * math.pi * i / NT_
+        for j, r in enumerate(rs):
+            o0 = M @ Vector((r * math.cos(a), r * math.sin(a), zin(r) + lift[1] + 0.02)); best = None
+            for tr in trees:
+                hit = tr.ray_cast(o0, down, 0.40)
+                if hit[0] is not None: z_ = (Mi @ hit[0]).z; best = z_ if best is None else max(best, z_)
+            if best is not None: F[i, j] = np.clip(best + clear - zin(r), *lift)
+    F[np.isnan(F)] = lift[0]; pad = lambda A: np.concatenate([np.roll(A[:, 1:2], NT_ // 2, 0), A, A[:, -1:]], 1)
+
+    def blur(A, k):
+        for _ in range(k): Q = pad(A); A = (np.roll(A, 1, 0) + np.roll(A, -1, 0) + Q[:, :-2] + Q[:, 2:] + 2 * A) / 6
+        return A
+    G = F.copy()
+    for _ in range(12): G = blur(np.maximum(G, F), 5)                              # a smooth field that lies over the needed one
+    G += max(0.0, float(np.percentile(F - G, 97))); P = L.co(o); r = np.hypot(P[:, 0], P[:, 1]); a = np.arctan2(P[:, 1], P[:, 0]) % (2 * math.pi); fi = a / (2 * math.pi) * NT_; i0 = fi.astype(int) % NT_; ti = fi - np.floor(fi)
+    fj = np.clip(r / rmax * (NR - 1), 0, NR - 1.001); j0 = fj.astype(int); tj = fj - j0; i1 = (i0 + 1) % NT_
+    d = (G[i0, j0] * (1 - tj) + G[i0, j0 + 1] * tj) * (1 - ti) + (G[i1, j0] * (1 - tj) + G[i1, j0 + 1] * tj) * ti; P[:, 2] += d * (1.0 if w is None else w(r)); L.set_co(o, P); L.xform(o, M); L.fix_normals(o); return o
+
+
 def goblin(kind, c, lc=None):
     """-> (source parts, game parts): game parts = [(object, weight)] made part by part (see game_mesh)."""
-    from mathutils import Matrix
+    from mathutils import Matrix, Vector
     GEAR.clear(); soldier = kind == 'Soldier'; horned = kind == 'Horned'; plate = not soldier
     Rb = dict(R)
     for s in 'lr': Rb['hand_' + s] = (0.034, 0.034, 0.046)                                                     # the fists are their own meshes (hand)
@@ -253,10 +318,15 @@ def goblin(kind, c, lc=None):
     L.set_co(body, Pq + N * (-0.014 * mouth - 0.016 * eye - 0.007 * nost + 0.004 * lid + 0.003 * fbm(Pq, 5, 26, 3) + 0.004 * fbm(Pq, 7, 9, 2))[:, None])
     C.set_attr(body, 'mouth', np.clip(mouth + 0.8 * nost, 0, 1)); body.data.materials.append(skin_mat())
     ax = np.abs(x); arm = smoothstep(0.245, 0.27, ax - 0.05 * smoothstep(0.92, 1.0, z))                       # 1 on the arms (outside the trunk)
-    top = 1.075 - 0.25 * np.maximum(0, 0.12 - ax)
-    coat = (z > 0.598) & (z < top) & (arm < 0.5); hose = (z > 0.19) & (z < 0.625) & (arm < 0.5); boots = z < 0.235; bracer = (arm > 0.5) & (z > 0.485) & (z < 0.665)
-    greave = (z > 0.105) & (z < 0.335) & (arm < 0.5)
-    im = T.iron_mat('iron', rust=0.5, seed={'Soldier': 5.0, 'Hammer': 9.0, 'Horned': 13.0}[kind]); hm = B.tooth_mat(); wm = T.wood_mat('shaft', axis=2, light=(0.24, 0.14, 0.06), dark=(0.085, 0.045, 0.02))
+    # what each garment covers, as signed distances (metres, > 0 inside), so that its cut is a clean line. The armhole runs where the arm leaves the trunk, not
+    # along an upright plane (that left a flap of breastplate down the inside of the arm); the neck opening lies square to the neck, which leans forward.
+    sh = np.array(J['shoulder_l']); el = np.array(J['elbow_l']); Pa = np.stack([ax, y, z], 1); ta = np.clip((Pa - sh) @ (el - sh) / float((el - sh) @ (el - sh)), 0, 1); d_arm = np.linalg.norm(Pa - (sh + ta[:, None] * (el - sh)), axis=1) - (R['shoulder_l'] + (R['elbow_l'] - R['shoulder_l']) * ta)
+    lv = ['pelvis'] + ['spine_%02d' % i for i in range(1, 6)]; zz = [J[k][2] for k in lv]; rx = np.interp(z, zz, [R[k][0] for k in lv]); ry = np.interp(z, zz, [R[k][1] for k in lv]); cy = np.interp(z, zz, [J[k][1] for k in lv])
+    d_trunk = (np.sqrt((x / rx) ** 2 + ((y - cy) / ry) ** 2) - 1) * rx; armhole = np.where(z > 0.70, d_arm - d_trunk + 0.012, 0.257 - ax); neck = (y + 0.02) * -0.38 + (z - 1.01) * 0.92
+    F_ = dict(coat=np.minimum.reduce([z - 0.598, 0.074 + 0.62 * np.maximum(0, ax - 0.10) - neck, armhole]), hose=np.minimum.reduce([z - 0.19, 0.625 - z, 0.257 - ax]), boots=0.235 - z, bracer=np.minimum.reduce([ax - 0.257, z - 0.485, 0.665 - z]),
+              greave=np.minimum.reduce([z - 0.105, 0.335 - z, 0.257 - ax]))      # closed all round (an open back left the calf in a round hole and the heel in an arch)
+    coat, hose, boots, bracer, greave = (np.clip(0.5 + F_[k] / 0.03, 0, 1) for k in ('coat', 'hose', 'boots', 'bracer', 'greave'))
+    im = T.iron_mat('iron', rust=0.5, seed={'Soldier': 5.0, 'Hammer': 9.0, 'Horned': 13.0}[kind]); hm = B.tooth_mat(); rope_m = leather_mat('cord', (0.30, 0.24, 0.14), (0.56, 0.47, 0.30)); wm = T.wood_mat('shaft', axis=2, light=(0.24, 0.14, 0.06), dark=(0.085, 0.045, 0.02))
     boot_m = leather_mat('boot', (0.020, 0.012, 0.007), (0.060, 0.036, 0.018)); belt_m = leather_mat('belt', (0.030, 0.016, 0.008), (0.085, 0.048, 0.022))
     hose_m = cloth_mat('hose', (0.016, 0.034, 0.012), (0.040, 0.078, 0.028)) if not soldier else cloth_mat('hose', (0.034, 0.036, 0.014), (0.080, 0.080, 0.032))
     # 761-769: heavy dark plate, a yellow gorget, green hose.  781-789 (Mog): bright steel.  801-809: near-black coat, steel helmet and greaves
@@ -267,13 +337,19 @@ def goblin(kind, c, lc=None):
 
     def garment(name, mask, offset, mat, share, **kw):
         o, g = shell(body, name, mask, offset, c, mat, tris=int(share * 190), lo_c=lc, **kw); hi.append(o); lo.append((g, None)); return o
+    def waist(Q):
+        """tuck the foot of the coat under the belt and the skirt: its hips stood out through both"""
+        k = np.hypot(Q[:, 0] / 0.247, (Q[:, 1] - 0.018) / 0.156); lim = 1.0 + 1.6 * np.maximum(0, Q[:, 2] - 0.652) / 0.05; f = np.where(k > lim, lim / np.maximum(k, 1e-6), 1.0)
+        Q = Q.copy(); Q[:, 0] *= f; Q[:, 1] = (Q[:, 1] - 0.018) * f + 0.018; return Q
     garment('hose', hose, 0.005, hose_m, 7.0, wrinkle=0.003, bead=0.003)
-    garment('coat', coat, 0.022 if plate else 0.018, body_m, 17.0, wrinkle=0.0006 if plate else 0.0015, relax=26 if plate else 8, bead=0.006 if plate else 0.0045)
+    coat_o = garment('coat', coat, 0.028 if plate else 0.018, body_m, 17.0, wrinkle=0.0003 if plate else 0.0015, relax=150 if plate else 14, bead=0.006 if plate else 0.0045, deep=0.015 if plate else 1.0, fit=waist)
     garment('boots', boots, 0.010, boot_m, 9.0, wrinkle=0.0015, bead=0.005)
     garment('bracers', bracer, 0.008, leather_mat('bracer', (0.022, 0.013, 0.007), (0.070, 0.040, 0.018)), 4.0, wrinkle=0.001, bead=0.004)
-    if soldier: garment('greaves', greave & (y < np.where(z > 0.2, 0.02, 0.06)), 0.017, plate_mat('greave', STEEL, seed=4.0, rust=0.25), 5.0, wrinkle=0.0003, relax=20, bead=0.005)
+    if soldier: garment('greaves', greave, 0.017, plate_mat('greave', STEEL, seed=4.0, rust=0.5), 5.0, wrinkle=0.0003, relax=20, bead=0.005)
+    if soldier:      # the two straps that hold them
+        for zs in (0.165, 0.275): garment('greave_strap', np.clip(0.5 + np.minimum.reduce([z - zs + 0.013, zs + 0.013 - z, 0.257 - ax]) / 0.03, 0, 1), 0.0225, belt_m, 1.6, wrinkle=0.0006, relax=20, bead=0.0025)
     # skin that no one can see is not in the game mesh: everything well inside a garment
-    cov = (hose | coat | boots | bracer).astype(np.float32); ed = np.zeros(len(body.data.edges) * 2, np.int32); body.data.edges.foreach_get('vertices', ed); ed = ed.reshape(-1, 2)
+    cov = (np.maximum.reduce([hose, coat, boots, bracer]) > 0.5).astype(np.float32); ed = np.zeros(len(body.data.edges) * 2, np.int32); body.data.edges.foreach_get('vertices', ed); ed = ed.reshape(-1, 2)
     for _ in range(9):
         m2 = cov.copy(); np.minimum.at(m2, ed[:, 0], cov[ed[:, 1]]); np.minimum.at(m2, ed[:, 1], cov[ed[:, 0]]); cov = m2
     import bmesh
@@ -295,33 +371,42 @@ def goblin(kind, c, lc=None):
         part(o, trim_m, 0.12)
     # gorget: a collar plate round the neck that sits on the coat and closes its neck opening; tipped forward under the hanging jaw
     gp = [(0.117, 0.078), (0.123, 0.086), (0.131, 0.084), (0.134, 0.076), (0.135, 0.030), (0.150, 0.012), (0.205, -0.022), (0.232, -0.044), (0.243, -0.047), (0.247, -0.056), (0.238, -0.062), (0.200, -0.036), (0.146, -0.002), (0.126, 0.024), (0.124, 0.070), (0.117, 0.078)]
-    g = L.lathe('gorget', gp, seg=56, c=c, cap0=False, cap1=False); L.xform(g, Matrix.Translation((0, -0.022, 1.050)) @ Matrix.Rotation(math.radians(-14), 4, 'X') @ Matrix.Diagonal((1.0, 0.80, 1.0, 1.0))); L.fix_normals(g); part(g, trim_m, 3.0)
+    g = L.lathe('gorget', gp, seg=56, c=c, cap0=False, cap1=False); GM = Matrix.Translation((0, -0.026, 1.040)) @ Matrix.Rotation(math.radians(9), 4, 'X') @ Matrix.Diagonal((1.0, 0.80, 1.0, 1.0))
+    over(g, GM, [coat_o], lambda r: float(np.interp(r, (0.126, 0.146, 0.200, 0.238), (0.024, -0.002, -0.036, -0.062))), 0.247, clear=0.005, lift=(-0.060, 0.110), w=lambda r: smoothstep(0.134, 0.160, r)); part(g, trim_m, 5.0)
     t = NT('eye'); nrm = t.sep(t.gnormal); t.set(base=t.mix(t.ramp(t.math('MULTIPLY', nrm[1], -1.0), [(0.86, 0.0), (0.9, 1.0)]), (0.55, 0.30, 0.03), (0.01, 0.008, 0.005)), rough=0.06, coat=1.0, coat_rough=0.03)
     for sx in (1, -1):
         hit = C.surface_hit(body, (0.052 * sx, -1.0, 1.213), (0, 1, 0)); ey = (hit[0][1] if hit else -0.22) + 0.0085; part(C.ball('eye', (0.052 * sx, ey, 1.213), 0.0185, c, seg=14, squash=(1, 0.8, 0.85)), t.mat, 0.45)
-        hit = C.surface_hit(body, (0.05 * sx, -1.0, 1.112), (0, 1, 0)); ty = (hit[0][1] if hit else -0.22) + 0.008; part(C.cone('tusk', (0.05 * sx, ty, 1.106), (0.056 * sx, ty - 0.014, 1.152), 0.0095, c, nu=8, nv=5), hm, 0.3)
+        face = lambda z_, x_=0.05: next((h_[0][1] for h_ in (C.surface_hit(body, (x_ * sx, -1.0, z_), (0, 1, 0)),) if h_), -0.22); ty = face(1.112) + 0.008
+        # the tusk leans out far enough to pass in front of the upper lip (28 Dec 2026: its tip ran into the lip and came out above it)
+        lean = max([0.30] + [(ty - face(z_, 0.053) + 0.0105 - 0.006 * (z_ - 1.106) / 0.040) / (z_ - 1.106) for z_ in (1.122, 1.130, 1.138, 1.146)]); rise = 0.040 / max(1.0, lean / 0.9); log_tusk = round(lean, 2); print('TUSK', kind, sx, 'lean', log_tusk, 'rise', round(rise, 3))
+        part(C.cone('tusk', (0.05 * sx, ty, 1.106), (0.056 * sx, ty - lean * rise, 1.106 + rise), 0.0095, c, nu=8, nv=5), hm, 0.3)
         # pauldrons: a domed cap over the shoulder with two lames down the upper arm, tipped outwards; they hide the armhole of the coat
         M = Matrix.Translation((0.262 * sx, -0.012, 1.040)) @ Matrix.Rotation(math.radians(38 * sx), 4, 'Y') @ Matrix.Diagonal((1.0, 0.94, 1.0, 1.0))
-        for k, o in enumerate(dome('pauldron', 0.128, 0.062, c, lames=0)):
-            L.xform(o, M); L.fix_normals(o); part(o, pauld_m, 2.4)
-        for k in range(2):
+        under = [body, coat_o]; zi = lambda R_, h: (lambda r: (h - 0.007) * max(0.0, 1 - (r / (R_ * 1.02)) ** 2) ** 0.45)      # the lowest lame first, each next one over it, the cap over all
+        for k in (1, 0):
             M2 = Matrix.Translation(((0.292 + 0.022 * k) * sx, -0.014, 0.985 - 0.048 * k)) @ Matrix.Rotation(math.radians((58 + 12 * k) * sx), 4, 'Y') @ Matrix.Diagonal((1.0, 0.92, 1.0, 1.0))
-            o = dome('lame', 0.112 - 0.006 * k, 0.044, c)[0]; L.xform(o, M2); L.fix_normals(o); part(o, pauld_m, 1.6)
+            o = dome('lame', 0.112 - 0.006 * k, 0.044, c, seg=56)[0]; over(o, M2, under, zi(0.112 - 0.006 * k, 0.044), 0.118 - 0.006 * k); part(o, pauld_m, 2.6); under.append(o)
+        o = dome('pauldron', 0.128, 0.062, c, lames=0, seg=64)[0]; over(o, M, under, zi(0.128, 0.062), 0.134, clear=0.004); part(o, pauld_m, 4.2); cap_o = o
         if horned:
             for k, a in enumerate((-40, 0, 40)):
-                d = np.array([math.sin(math.radians(a)) * 0.4 + 0.75 * sx, 0, 1.0]); d[1] = math.sin(math.radians(a)) * 0.6; d /= np.linalg.norm(d); b0 = np.array([0.262 * sx, -0.012, 1.040]) + d * np.array([0.11, 0.11, 0.07])
+                d = np.array([math.sin(math.radians(a)) * 0.4 + 0.75 * sx, 0, 1.0]); d[1] = math.sin(math.radians(a)) * 0.6; d /= np.linalg.norm(d); b0 = np.array([0.262 * sx, -0.012, 1.040]) + d * np.array([0.11, 0.11, 0.07]); hit = C.surface_hit(cap_o, tuple(b0 + d * 0.2), tuple(-d)); b0 = hit[0] - d * 0.012 if hit else b0
                 part(C.cone('pspike', tuple(b0), tuple(b0 + d * 0.085), 0.018, c, nu=8, nv=5), pauld_m, 0.25)
     hr = np.array(J['hand_r']); hl = np.array(J['hand_l']); hy = J['head'][1]; helm_m = plate_mat('helm', STEEL if (soldier or horned) else IRON, seed=11.0, rust=0.3)
 
     def gear(o, mat, bone, share=1.0):
         return part(o, mat, share, bone)
     if soldier:
-        gear(L.sweep('helm', [(0, hy, 1.25, 0.136, 0.152, 2.2), (0, hy, 1.295, 0.138, 0.154, 2.2), (0, hy, 1.35, 0.110, 0.125, 2.1), (0, hy, 1.39, 0.05, 0.06, 2.0)], nu=48, nv=30, c=c, up=(0, 1, 0), cap=0.5), helm_m, 'head', 4.2)
-        gear(band('helm_rim', 1.238, 1.262, 0.138, 0.154, hy, 0.005, c, seg=48), helm_m, 'head', 1.2)
-        gear(L.sweep('crest', [(0, hy + 0.14, 1.30, 0.008, 0.02, 3), (0, hy + 0.10, 1.40, 0.009, 0.03, 3), (0, hy, 1.44, 0.009, 0.035, 3), (0, hy - 0.10, 1.40, 0.008, 0.025, 3), (0, hy - 0.14, 1.33, 0.006, 0.014, 3)], nu=20, nv=40, c=c, up=(1, 0, 0), cap=0.4), helm_m, 'head', 1.3)
-        gear(L.sweep('nasal', [(0, hy - 0.145, 1.29, 0.014, 0.005, 4), (0, hy - 0.192, 1.22, 0.012, 0.005, 4), (0, hy - 0.205, 1.17, 0.009, 0.004, 4)], nu=16, nv=16, c=c, up=(0, 1, 0), cap=0.5), helm_m, 'head', 0.6)
+        gear(L.sweep('helm', [(0, hy, 1.25, 0.136, 0.152, 2.2), (0, hy, 1.295, 0.138, 0.154, 2.2), (0, hy, 1.350, 0.110, 0.125, 2.1), (0, hy, 1.380, 0.072, 0.083, 2.0), (0, hy, 1.392, 0.030, 0.036, 2.0), (0, hy, 1.394, 0.006, 0.007, 2.0)], nu=56, nv=36, c=c, up=(0, 1, 0), cap=0.5), helm_m, 'head', 10.0)
+        gear(band('helm_rim', 1.236, 1.276, 0.1385, 0.1545, hy, 0.006, c, seg=48), helm_m, 'head', 1.6)
+        gear(C.cone('finial', (0, hy, 1.372), (0, hy + 0.004, 1.468), 0.030, c, nu=16, nv=14, sharp=1.9), helm_m, 'head', 0.9)      # the point of the 1997 helmet (801), on a low comb from brow to neck; a crest stood off the bowl like a handle here
+        by = [(0.157, 1.298), (0.151, 1.318), (0.140, 1.338), (0.125, 1.356), (0.104, 1.373), (0.078, 1.387), (0.042, 1.396)]      # the bowl's own outline, front and back
+        gear(L.sweep('crest', [(0, hy + y_, z_, 0.0065, 0.009, 3) for y_, z_ in by] + [(0, hy, 1.399, 0.0065, 0.009, 3)] + [(0, hy - y_, z_, 0.0065, 0.009, 3) for y_, z_ in by[::-1]], nu=16, nv=70, c=c, up=(1, 0, 0), cap=0.4), helm_m, 'head', 2.0)
+        # the nose guard follows the bridge in front of it and ends above the tip (28 Dec 2026: it ran through the nose and came out below)
+        face = lambda z_: min(h_[0][1] for h_ in [C.surface_hit(body, (x_, -1.0, z_), (0, 1, 0)) for x_ in (-0.010, 0, 0.010)] if h_); path = [(0, hy - 0.158, 1.285, 0.015, 0.0045, 4)]
+        for z_, w_ in ((1.250, 0.015), (1.228, 0.0145), (1.208, 0.0135), (1.190, 0.0115)): path.append((0, min(face(z_) - 0.0075, path[-1][1] + 0.004), z_, w_, 0.0045, 4))
+        print('NASAL', [round(p_[1], 3) for p_ in path]); gear(L.sweep('nasal', path, nu=16, nv=20, c=c, up=(0, 1, 0), cap=0.5), helm_m, 'head', 0.8)
         shield = L.lathe('shield', [(0, 0.0), (0.07, 0.004), (0.09, 0.03), (0.3, 0.055), (0.335, 0.06), (0.335, 0.075), (0.3, 0.07), (0.09, 0.05), (0.06, 0.075), (0, 0.085)], seg=64, c=c, cap0=False, cap1=False); L.subsurf(shield, 1)
-        SM = Matrix.Translation((hl[0] + 0.1, hl[1] - 0.02, hl[2] + 0.2)) @ Matrix.Rotation(math.radians(-80), 4, 'Y') @ Matrix.Rotation(math.radians(8), 4, 'X'); L.xform(shield, SM)
+        SM = Matrix.Translation((hl[0] + 0.152, hl[1] - 0.02, hl[2] + 0.2)) @ Matrix.Rotation(math.radians(-80), 4, 'Y') @ Matrix.Rotation(math.radians(8), 4, 'X'); L.xform(shield, SM)
         sm = NT('shield'); n = sm.noise(40, 5, 0.65); gr = sm.noise(1.0, 5, 0.65, vec=sm.mapping(scale=(50, 50, 2.5))); pl = sm.wave(11.0, distortion=0.4, detail=1.0, direction='Y'); seam = sm.ramp(pl, [(0.0, 1.0), (0.06, 0.0)])
         col = sm.mix(gr, (0.05, 0.03, 0.014), (0.16, 0.09, 0.04)); col = sm.mix(seam, col, (0.012, 0.008, 0.005)); sm.set(base=col, rough=sm.mixf(n, 0.5, 0.75), normal=sm.bump(sm.math('SUBTRACT', gr, sm.math('MULTIPLY', seam, 3.0)), 0.5, 0.001))
         gear(shield, sm.mat, 'lowerarm_l', 3.6)
@@ -331,16 +416,23 @@ def goblin(kind, c, lc=None):
         gear(L.sweep('blade', [(hr[0] + 0.005, hr[1] - 0.01, 1.52, 0.006, 0.05, 4), (hr[0] - 0.09, hr[1] - 0.01, 1.56, 0.005, 0.13, 3.4), (hr[0] - 0.21, hr[1] - 0.01, 1.62, 0.0012, 0.17, 3)], nu=30, nv=30, c=c, up=(0, 0, 1), cap=0.3), im, 'hand_r', 1.8)
         gear(L.sweep('spike', [(hr[0], hr[1] - 0.01, 1.74, 0.014, 0.014, 4), (hr[0], hr[1] - 0.01, 1.86, 0.009, 0.009, 4), (hr[0], hr[1] - 0.01, 2.02, 0.001, 0.001, 3)], nu=20, nv=24, c=c, up=(0, 1, 0), cap=0.3), im, 'hand_r', 0.6)
         for zc in (1.50, 1.70):                                    # the bill is socketed and banded to its pole
-            gear(band('ferrule', zc - 0.02, zc + 0.02, 0.016, 0.016, hr[1] - 0.01, 0.004, c, seg=20), im, 'hand_r', 0.25)
-            Pf = L.co(hi[-1]); Pf[:, 0] += hr[0]; L.set_co(hi[-1], Pf)
+            # five turns of pale cord, as in the 1997 picture; the game version is drawn, not thinned (the bands that stood here came out torn)
+            ro = L.join([L.ring('w', 0.0185, 0.0048, c, seg=40, sides=10, z=(q - 2) * 0.0088) for q in range(5)], 'lashing%d' % int(zc * 10)); L.displace_np(ro, lambda Q: 0.0009 * np.sin(np.arctan2(Q[:, 1], Q[:, 0]) * 14 + Q[:, 2] * 900))
+            prof = [(0.0145, -0.0225)] + [(rr_, (q - 2) * 0.0088 + dz_) for q in range(5) for rr_, dz_ in ((0.0232, -0.0012), (0.0232, 0.0012), (0.0195, 0.0044))] + [(0.0145, 0.0225)]
+            rl = L.lathe('lash_lo', prof, seg=12, c=c, cap0=False, cap1=False); ML = Matrix.Translation((hr[0], hr[1] - 0.01, zc)) @ Matrix.Rotation(math.radians(6), 4, 'Y'); L.xform(ro, ML); L.xform(rl, ML)
+            ro.data.materials.append(rope_m); hi.append(ro); lo.append((rl, None)); GEAR[ro.name] = 'hand_r'
     else:
-        gear(L.sweep('cap', [(0, hy, 1.235, 0.134, 0.149, 2.2), (0, hy, 1.29, 0.132, 0.147, 2.2), (0, hy, 1.34, 0.097, 0.112, 2.1), (0, hy, 1.365, 0.03, 0.04, 2.0)], nu=48, nv=30, c=c, up=(0, 1, 0), cap=0.5), helm_m, 'head', 4.2)
-        gear(band('helm_rim', 1.224, 1.248, 0.136, 0.151, hy, 0.005, c, seg=48), helm_m, 'head', 1.2)
+        gear(L.sweep('cap', [(0, hy, 1.235, 0.134, 0.149, 2.2), (0, hy, 1.29, 0.132, 0.147, 2.2), (0, hy, 1.335, 0.104, 0.119, 2.1), (0, hy, 1.359, 0.070, 0.082, 2.0), (0, hy, 1.369, 0.030, 0.036, 2.0), (0, hy, 1.371, 0.006, 0.007, 2.0)], nu=56, nv=36, c=c, up=(0, 1, 0), cap=0.5), helm_m, 'head', 10.0)
+        gear(band('helm_rim', 1.222, 1.262, 0.1355, 0.1505, hy, 0.006, c, seg=48), helm_m, 'head', 1.6)      # laps over the cap's rounded edge: a dark slit stood between them
         if horned:                                                 # Mog (781): bull horns on the helmet, a spiked club
             for sx in (1, -1):
                 gear(C.cone('horn', (0.105 * sx, hy, 1.305), (0.27 * sx, hy - 0.05, 1.46), 0.036, c, bend=(0.07 * sx, 0.0, -0.035), nu=12, nv=12), hm, 'head', 1.0)
-                gear(band('horn_socket', 1.30, 1.325, 0.040, 0.040, 0.0, 0.006, c, seg=20), helm_m, 'head', 0.3); Pf = L.co(hi[-1]); Pf -= np.array([0, 0, 1.3125]); Rm = np.array(Matrix.Rotation(math.radians(-48 * sx), 3, 'Y')); Pf = Pf @ Rm.T + np.array([0.118 * sx, hy - 0.004, 1.318]); L.set_co(hi[-1], Pf)
-            gear(L.sweep('club', [(hr[0], hr[1] - 0.01, 0.16, 0.019, 0.019, 2.2), (hr[0], hr[1] - 0.01, 0.62, 0.023, 0.023, 2.2), (hr[0], hr[1] - 0.01, 0.98, 0.045, 0.045, 2.2), (hr[0], hr[1] - 0.01, 1.22, 0.07, 0.07, 2.3), (hr[0], hr[1] - 0.01, 1.30, 0.05, 0.05, 2.2)], nu=30, nv=60, c=c, up=(0, 1, 0), cap=0.8), wm, 'hand_r', 2.6)
+                # the socket sits on the horn's own axis, where it leaves the helmet; its game version is drawn, not thinned (28 Dec 2026: the ring lay across the horn and was thinned to a torn strip)
+                ax_ = Vector((0.1525 * sx, -0.025, 0.0425)).normalized(); Mx = Matrix.Translation(Vector((0.105 * sx, hy, 1.305)) + ax_ * 0.004) @ ax_.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+                prof = [(0.050, 0.0), (0.0495, 0.012), (0.044, 0.021), (0.0405, 0.032), (0.0415, 0.038), (0.0405, 0.043), (0.036, 0.0445), (0.030, 0.042)]
+                sh = L.lathe('horn_socket', prof, seg=48, c=c); L.xform(sh, Mx); L.subsurf(sh, 1); L.apply_mods(sh); sl = L.lathe('horn_socket_lo', prof, seg=16, c=c); L.xform(sl, Mx)
+                sh.data.materials.append(helm_m); hi.append(sh); lo.append((sl, None)); GEAR['horn_socket'] = 'head'
+            gear(L.sweep('club', [(hr[0], hr[1] - 0.01, 0.16, 0.019, 0.019, 2.2), (hr[0], hr[1] - 0.01, 0.62, 0.023, 0.023, 2.2), (hr[0], hr[1] - 0.01, 0.98, 0.045, 0.045, 2.2), (hr[0], hr[1] - 0.01, 1.22, 0.07, 0.07, 2.3), (hr[0], hr[1] - 0.01, 1.30, 0.05, 0.05, 2.2)], nu=30, nv=60, c=c, up=(0, 1, 0), cap=0.8), wm, 'hand_r', 4.0)
             for k in range(14):
                 a = k * 2.4; zc = 1.02 + 0.2 * (k % 7) / 6.0; rr = 0.05 + 0.02 * ((zc - 1.0) / 0.22); d = np.array([math.cos(a), math.sin(a), 0.15]); b0 = np.array([hr[0], hr[1] - 0.01, zc]) + d * rr * 0.8
                 gear(C.cone('cspike', tuple(b0), tuple(b0 + d * 0.085), 0.016, c, nu=8, nv=5), im, 'hand_r', 0.22)
@@ -392,7 +484,7 @@ def rigid_gear(lods, hi, arm, outdir, asset):
             if best[1]:
                 for g in o.vertex_groups: g.remove([v.index])
                 o.vertex_groups[best[1]].add([v.index], 1.0, 'REPLACE'); n += 1
-        print('RIGID', o.name, n, 'of', len(o.data.vertices)); C.export_skeletal(os.path.join(outdir, '%s_LOD%d.fbx' % (asset, i)), arm, o)
+        print('RIGID', o.name, n, 'of', len(o.data.vertices)); reweight(o); C.export_skeletal(os.path.join(outdir, '%s_LOD%d.fbx' % (asset, i)), arm, o)
 
 
 WEAK = ('NOT photoreal at 1 m. The body is a joint-graph sculpt (no modelled muscle, hands are mittens round the weapon, the face is pressed-in eyes and mouth with ball eyes and two tusks, no lids or nostrils). '
@@ -405,6 +497,9 @@ KITS = {'Soldier': dict(fam='goblin_soldier', seq='801-809 foes/goblin/soldier/w
 
 def main(kind, mode):
     L.reset(); asset = 'SK_Goblin_%s_PR' % kind; kt = KITS[kind]; outdir = os.path.join(L.UNC, kt['fam'], 'Goblin_' + kind); hi, lop = goblin(kind, L.coll('Source_Hi'), L.coll('Game_Parts'))
+    if mode == 'finish':      # the bake is done and saved: gear weights, export and pictures from the saved figure (the parts above only fill GEAR)
+        bpy.ops.wm.open_mainfile(filepath=os.path.join(outdir, asset + '.blend')); hi = list(bpy.data.collections['Source_Hi'].objects)
+        for o in list(bpy.data.collections['Review'].objects): bpy.data.objects.remove(o, do_unlink=True)
     R_ = L.review_setup(ground='forrest_ground_01', ground_scale=0.5, exposure=-5.0)
 
     def shots(obs, tag, d, more=True):
@@ -417,12 +512,17 @@ def main(kind, mode):
         for o, w in lop:
             if o not in hi: o.hide_render = True
         shots(hi, 'Goblin_%s_hi' % kind, L.REVIEW); return
-    px = int(os.environ.get('DINK_GOBLIN_PX', '4096'))
-    lo = game_mesh(lop, 19900, asset, L.coll(asset)); arm = C.make_armature(asset + '_Armature', J, BONES, L.coll(asset)); ids = L.origin_ids([kt['fam']]) if kind != 'Horned' else {}
-    man, lods, files, vfiles = C.finish_creature(asset, 'character_humanoid', lo, hi, arm, outdir, px, families=[kt['fam'], kt['seq']], origin=ids, dresses=kt['dresses'], weaknesses=WEAK, script=SCRIPT + ' ' + kind + ' final', extrude=0.007, maxdist=0.016,
-                      lod_ratios=(0.5, 0.25, 0.12), third_party=['rusty_metal_02'], extra={'contact_crop': 0.95, 'skeleton_note': 'bone names and hierarchy of the project humanoid core set (CONVENTIONS.md section 11), goblin proportions'})
+    if mode == 'finish':
+        lods = [bpy.data.objects['%s_LOD%d' % (asset, i)] for i in range(4)]; lo = lods[0]; arm = bpy.data.objects[asset + '_Armature']
+    else:
+        px = int(os.environ.get('DINK_GOBLIN_PX', '4096'))
+        lo = game_mesh(lop, 19900, asset, L.coll(asset)); arm = C.make_armature(asset + '_Armature', J, BONES, L.coll(asset)); ids = L.origin_ids([kt['fam']]) if kind != 'Horned' else {}
+        man, lods, files, vfiles = C.finish_creature(asset, 'character_humanoid', lo, hi, arm, outdir, px, families=[kt['fam'], kt['seq']], origin=ids, dresses=kt['dresses'], weaknesses=WEAK, script=SCRIPT + ' ' + kind + ' final', extrude=0.007, maxdist=0.016,
+                          lod_ratios=(0.5, 0.25, 0.12), third_party=['rusty_metal_02'], extra={'contact_crop': 0.95, 'skeleton_note': 'bone names and hierarchy of the project humanoid core set (CONVENTIONS.md section 11), goblin proportions'})
     rigid_gear(lods, hi, arm, outdir, asset)
-    shots([lo], 'render', outdir if mode == 'final' else L.REVIEW, more=False)
+    for o in bpy.data.collections['Game_Parts'].objects:
+        if o is not lo: o.hide_render = True      # skin_lo stood in the pictures behind the posed figure
+    shots([lo], 'render', outdir if mode in ('final', 'finish') else L.REVIEW, more=False)
     C.pose(arm, {'upperarm_l': (0, 0, -30), 'lowerarm_l': (-35, 0, 0), 'thigh_l': (-28, 0, 0), 'calf_l': (30, 0, 0), 'thigh_r': (14, 0, 0), 'head': (0, 0, 22), 'spine_03': (0, 0, 8)})
     L.shot(R_, os.path.join(outdir, 'render_pose.png'), [lo], az=30, el=8, fill=1.15, lens=70, res=(750, 1000), spp=96, dz=0.05); C.pose(arm, {}); L.save_blend()
 

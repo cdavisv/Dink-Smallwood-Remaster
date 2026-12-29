@@ -86,10 +86,11 @@ def horn_mat():
 
 
 def eye_mat():
-    """the white eye of the pictures: a pale, wet ball with a small dark pupil looking forward (-Y) and a dark rim"""
-    t = NT('eye'); nrm = t.sep(t.gnormal); fwd = t.math('MULTIPLY', nrm[1], -1.0); pupil = t.ramp(fwd, [(0.80, 0.0), (0.88, 1.0)])
-    vein = t.noise(9.0, 3, 0.6); white = t.mix(vein, (0.50, 0.47, 0.38), (0.72, 0.70, 0.60)); rim = t.ramp(fwd, [(0.25, 1.0), (0.5, 0.0)])
-    base = t.mix(rim, white, (0.05, 0.02, 0.015)); base = t.mix(pupil, base, (0.004, 0.004, 0.004)); t.set(base=base, rough=0.05, spec=0.8, coat=1.0, coat_rough=0.02); return t.mat
+    """the big white eye of the pictures: a wet, veined ball, a thin yellow-brown iris round a dark pupil, dark where it meets the lids. `gaze` = 1 where the eye looks"""
+    t = NT('eye'); g = t.attr('gaze'); vein = t.noise(26.0, 5, 0.7, distortion=1.2); fine = t.ramp(vein, [(0.50, 0.0), (0.56, 1.0), (0.62, 0.0)]); far = t.ramp(g, [(0.35, 1.0), (0.80, 0.0)])
+    white = t.mix(t.noise(9.0, 3, 0.6), (0.52, 0.49, 0.40), (0.70, 0.68, 0.58)); white = t.mix(t.math('MULTIPLY', fine, t.math('MULTIPLY', far, 0.8)), white, (0.36, 0.05, 0.03)); white = t.mix(t.ramp(g, [(0.10, 1.0), (0.42, 0.0)]), white, (0.08, 0.025, 0.018))
+    fib = t.noise(60.0, 3, 0.6); iris = t.mix(fib, (0.16, 0.085, 0.012), (0.42, 0.26, 0.045)); iris = t.mix(t.ramp(g, [(0.868, 0.0), (0.880, 1.0), (0.892, 0.0)]), iris, (0.03, 0.015, 0.006))
+    base = t.mix(t.ramp(g, [(0.868, 0.0), (0.876, 1.0)]), white, iris); base = t.mix(t.ramp(g, [(0.940, 0.0), (0.948, 1.0)]), base, (0.003, 0.003, 0.003)); t.set(base=base, rough=0.05, spec=0.8, coat=1.0, coat_rough=0.02); return t.mat
 
 
 def tooth_mat():
@@ -100,7 +101,7 @@ def build_hi(c):
     body = C.graph_body('body', J, E, R, c, voxel=0.011, smooth=14); L.subsurf(body, 1)
     P = L.co(body); N = L.vnormals(body); x, y, z = P[:, 0], P[:, 1], P[:, 2]
     # mouth: a wide slit low in the face, corners pulled up and back
-    zm = 0.675 - 0.9 * x * x; mouth = np.exp(-((z - zm) / 0.014) ** 2) * smoothstep(-0.56, -0.68, y) * (1 - smoothstep(0.17, 0.21, np.abs(x)))
+    zm = 0.672 - 0.55 * x * x + 0.030 * smoothstep(0.12, 0.20, np.abs(x)); mouth = np.exp(-((z - zm) / 0.017) ** 2) * smoothstep(-0.56, -0.68, y) * (1 - smoothstep(0.17, 0.21, np.abs(x)))
     # folds: thick bands of hide wrapping the trunk and tail across the spine, warped; rings on the legs
     w = fbm(P, 3, 1.6, 3); w2 = fbm(P, 5, 4.5, 2); s_trunk = y + 0.33 * z + 0.34 * w + 0.06 * w2; s_leg = z + 0.10 * w
     legm = smoothstep(0.62, 0.50, z) * smoothstep(0.12, 0.2, np.abs(x)) * smoothstep(0.28, 0.1, y)
@@ -109,7 +110,18 @@ def build_hi(c):
     fold = (band ** 0.7) * (1 - legm) + (bandl ** 0.7) * legm
     amp = (0.004 + 0.011 * smoothstep(-0.3, 0.5, N[:, 2])) * (1 - 0.6 * legm) * (1 - smoothstep(-0.55, -0.7, y) * 0.8) * (1 - smoothstep(1.2, 1.6, y) * 0.7)
     lump = 0.007 * fbm(P, 11, 9, 3) + 0.004 * (1 - np.abs(fbm(P, 13, 26, 3))) ** 3 * -1 + 0.0015 * np.abs(fbm(P, 17, 90, 2))
-    L.set_co(body, P + N * ((fold - 0.5) * 2 * amp + lump - 0.028 * mouth)[:, None])
+    L.set_co(body, P + N * ((fold - 0.5) * 2 * amp + lump - 0.048 * mouth)[:, None])
+    # the face (28 Dec 2026; before it had two white beads and a slit): sockets, lid folds, a heavy brow, crow's feet, nostrils, lips
+    P = L.co(body); N = L.vnormals(body); face = np.zeros(len(P)); dark = np.zeros(len(P)); eyes = []
+    for sx in (1, -1):
+        d = np.array([-0.80 * sx, 0.60, -0.02]); d /= np.linalg.norm(d); a0 = np.array([0.155 * sx, -0.70, 0.850]) - d * 0.8; hit = C.surface_hit(body, tuple(a0), tuple(d)); E_ = np.array(hit[0]) + d * 0.024; eyes.append((sx, E_, -d))
+        v = P - E_; up = np.array([0, 0, 1.0]); q = v - np.outer(v @ -d, -d); r = np.linalg.norm(q, axis=1); el = (q @ up) / np.maximum(r, 1e-6); near = (r < 0.22) & (v @ -d > -0.08)
+        f = -0.022 * np.exp(-(r / 0.040) ** 2) + 0.020 * np.exp(-((r - 0.066) / 0.016) ** 2) * (0.55 + 0.75 * np.clip(el, 0, 1)) - 0.008 * np.exp(-((r - 0.091) / 0.008) ** 2) * (0.6 + 0.4 * np.abs(el))
+        f += 0.022 * np.exp(-((r - 0.108) / 0.026) ** 2) * smoothstep(0.35, 0.95, el) + 0.0055 * np.sin(2 * np.pi * r / 0.021) * smoothstep(0.085, 0.11, r) * (1 - smoothstep(0.13, 0.19, r)) * (1 - smoothstep(0.1, 0.6, el)); face += f * near
+        nx = np.array([0.050 * sx, 0, 0.765]); h2 = C.surface_hit(body, (nx[0], -1.6, nx[2]), (0, 1, 0)); n_ = np.array(h2[0]); w_ = P - n_; w_[:, 0] -= 0.5 * sx * (P[:, 2] - n_[2]); rn = np.sqrt((w_[:, 0] / 0.9) ** 2 + (w_[:, 2] / 1.3) ** 2 + (w_[:, 1] * 0.5) ** 2)
+        face += -0.026 * np.exp(-(rn / 0.013) ** 2) + 0.009 * np.exp(-((rn - 0.026) / 0.010) ** 2); dark = np.maximum(dark, np.exp(-(rn / 0.013) ** 4))
+    lip = np.exp(-((z - zm - 0.030) / 0.014) ** 2) + 0.9 * np.exp(-((z - zm + 0.032) / 0.015) ** 2); face += 0.011 * lip * smoothstep(-0.56, -0.66, y) * (1 - smoothstep(0.18, 0.23, np.abs(x))) * (1 + 0.35 * np.sin(x * 210 + 3 * fbm(P, 31, 8, 2)))
+    L.set_co(body, P + N * face[:, None]); fold = np.clip(fold + face * 14, 0, 1); mouth = np.maximum(mouth, dark * 0.8)
     # tiger stripes: broad bands across the back and tail, forking and breaking, fading out on the belly, the face and the legs
     ws = fbm(P, 21, 1.1, 3); ws2 = fbm(P, 23, 3.2, 2); s_st = y + 0.42 * z + 0.46 * ws + 0.10 * ws2 + 0.16 * np.abs(x)
     sb = 0.5 + 0.5 * np.sin(2 * np.pi * s_st / 0.215); stripe = smoothstep(0.56 + 0.16 * ws2, 0.80 + 0.16 * ws2, sb) * smoothstep(-0.45, 0.10, N[:, 2]) * (0.35 + 0.65 * smoothstep(-0.35, 0.15, fbm(P, 29, 2.2, 2)))
@@ -117,19 +129,32 @@ def build_hi(c):
     C.set_attr(body, 'fold', fold); C.set_attr(body, 'mouth', np.clip(mouth * 1.3, 0, 1)); C.set_attr(body, 'stripe', np.clip(stripe, 0, 1)); C.set_attr(body, 'legm', legm)
     body.data.materials.append(hide_mat())
     obs = [body]; hm = horn_mat(); em = eye_mat(); tm = tooth_mat()
+    for sx, E_, out in eyes:
+        gz = out + np.array([-0.10 * sx, -0.32, -0.04]); gz /= np.linalg.norm(gz); e = C.ball('eye', tuple(E_), 0.050, c); L.subsurf(e, 1); n_ = L.co(e) - E_; n_ /= np.linalg.norm(n_, axis=1)[:, None]; C.set_attr(e, 'gaze', n_ @ gz); e.data.materials.append(em); obs.append(e)
+        side = np.cross([0, 0, 1.0], out); side /= np.linalg.norm(side); upv = np.cross(out, side)
+        for part in (1, -1):      # the lids: two folds of hide round the ball, the upper one heavy
+            nu, nv = 25, 13; V = []
+            for a in np.linspace(0, 1, nv):
+                for t_ in np.radians(np.linspace(-84, 84, nu)):
+                    s_ = math.sin(t_); lim = (0.36 - 0.62 * s_ ** 2) if part > 0 else (-0.50 + 0.40 * s_ ** 2); ang = lim + (part * 1.75 - lim) * a ** 1.3; edge = math.exp(-(a / 0.10) ** 2)
+                    V.append(tuple(E_ + 0.0530 * (1 + 0.060 * edge + 0.022 * math.sin(abs(ang - lim) * 24) * (1 - edge) + 0.05 * a) * (math.cos(ang) * math.cos(t_) * out + s_ * side + math.sin(ang) * math.cos(t_) * upv)))
+            o = L.new_obj('lid', V, [(q * nu + k, q * nu + k + 1, (q + 1) * nu + k + 1, (q + 1) * nu + k) for q in range(nv - 1) for k in range(nu - 1)], c); L.fix_normals(o); v_ = L.co(o) - E_
+            if float((L.vnormals(o) * v_).sum()) < 0: o.data.flip_normals(); o.data.update()
+            L.mod(o, 'SOLIDIFY', thickness=0.006, offset=-1.0); L.subsurf(o, 1); L.apply_mods(o)
+            C.set_attr(o, 'fold', np.full(len(o.data.vertices), 0.45)); [C.set_attr(o, k_, np.zeros(len(o.data.vertices))) for k_ in ('mouth', 'stripe', 'legm')]; o.data.materials.append(body.data.materials[0]); obs.append(o)
     for sx in (1, -1):
-        hit = C.surface_hit(body, (0.135 * sx, -1.5, 0.842), (0, 1, 0)); ey = (hit[0][1] if hit else -0.86) + 0.031            # sunk into the socket: only a shallow dome shows
-        e = C.ball('eye', (0.135 * sx, ey, 0.842), 0.034, c, squash=(1, 0.9, 0.8)); e.data.materials.append(em); obs.append(e)
         for k, (tx, ty) in enumerate(((0.21, -0.47), (0.31, -0.50), (0.41, -0.45))):
             d = np.array([tx - 0.30, ty + 0.30, 0]); d /= np.linalg.norm(d)
             cl = C.cone('claw', (tx * sx, ty - 0.01, 0.045), ((tx + d[0] * 0.10) * sx, ty + d[1] * 0.11, 0.006), 0.027, c, bend=(0, 0, 0.035)); cl.data.materials.append(hm); obs.append(cl)
         sp = C.cone('spur', (0.29 * sx, 0.01, 0.05), (0.29 * sx, 0.085, 0.008), 0.03, c, bend=(0, 0, 0.03)); sp.data.materials.append(hm); obs.append(sp)
-    for k in range(1, 8):                                         # peg teeth seated on the lower lip
-        tx = (k - 4) * 0.036; zt = 0.675 - 0.9 * tx * tx - 0.008; hit = C.surface_hit(body, (tx, -1.6, zt), (0, 1, 0))
-        if not hit:
-            continue
-        yt = hit[0][1]
-        th = C.cone('tooth', (tx, yt + 0.016, zt - 0.006), (tx * 1.02, yt + 0.002, zt + 0.018 + 0.006 * (k % 2)), 0.0085, c, nu=8, nv=6); th.data.materials.append(tm); obs.append(th)
+    rng = np.random.default_rng(7)
+    for row in (1, -1):                                           # two rows of worn peg teeth: the grin of the pictures. Upper ones hang behind the lip, lower ones stand between them
+        for k in range(-5, 6):
+            tx = (k + (0.0 if row > 0 else 0.5)) * 0.031 + rng.uniform(-0.004, 0.004)
+            if abs(tx) > 0.142: continue
+            zc = 0.672 - 0.55 * tx * tx + 0.030 * float(smoothstep(0.12, 0.20, abs(tx))); hit = C.surface_hit(body, (tx, -1.6, zc + row * 0.018), (0, 1, 0))
+            if not hit: continue
+            yt = hit[0][1] + 0.016; ln = (0.034 if k % 5 else 0.044) * rng.uniform(0.8, 1.1); th = C.cone('tooth', (tx, yt + 0.004, zc + row * 0.022), (tx + rng.uniform(-0.004, 0.004), yt - 0.004, zc + row * (0.022 - ln)), 0.0125, c, nu=10, nv=7); th.data.materials.append(tm); obs.append(th)
     return obs
 
 
@@ -138,7 +163,7 @@ def tint(bc, col, keep=0.3):
 
 
 WEAK = ('NOT photoreal at 1 m: it reads as a carefully lit maquette, smooth and rubbery, and passes only at gameplay distance. Anatomy is invented from 90-pixel sprites: a blob of a trunk on a joint graph, with no modelled musculature, knees or ankle tendons; folds are a sine band pattern, not sculpted. '
-        'The face is two amber eye domes, a displaced slit and nine peg teeth; no lids, nostrils, gums or tongue, and the mouth cannot open (no jaw bone). '
+        'The mouth cannot open (no jaw bone); no tongue. '
         'The game mesh is a decimation of the remeshed source, so it has no edge loops at the joints: it will crease when the legs and tail bend far. '
         'Skin weights are inverse-distance to the bones (bone heat did not solve on the multi-shell mesh), checked in one test pose only (render_pose.png). No animation clips, no Physics Asset. Smart-projected UVs: many islands, so mip seams are possible. '
         'The three hides are painted from one baked code (detail, stripe, leg): same stripe layout on all three.')
@@ -160,7 +185,7 @@ def main(mode):
     arm = C.make_armature(asset + '_Armature', J, BONES, L.coll(asset))
     fams = {'bonca_gray': 'Gray', 'bonca_brown': 'Brown', 'bonca_purple': 'Purple'}; ids = L.origin_ids(list(fams))
     man, lods, files, vfiles = C.finish_creature(
-        asset, 'creature', lo, hi, arm, outdir, 2048, families=list(fams) + ['601-609 foes/bonca/gray/walk', '592-598 foes/bonca/gray/attack', '531-544 foes/bonca', '613-628 foes/bonca/purple'], origin=ids,
+        asset, 'creature', lo, hi, arm, outdir, 4096, families=list(fams) + ['601-609 foes/bonca/gray/walk', '592-598 foes/bonca/gray/attack', '531-544 foes/bonca', '613-628 foes/bonca/purple'], origin=ids,
         dresses='bonca: a hunched, neckless biped about 1.45 m at the hump and 2.5 m nose to tail tip; dark hide with tiger stripes across the back and tail (grey with near-white stripes, brown with orange, violet with lilac), a white eye low in the front of the trunk, wide slit mouth with peg teeth, three-clawed feet with a rear spur, thick tail',
         weaknesses=WEAK, script=SCRIPT + ' final', extrude=0.012, maxdist=0.035, ss=1,
         post=paint_hides, variants={'Brown': lambda bc: L.lin2srgb(PAINT['Brown'][::-1]), 'Purple': lambda bc: L.lin2srgb(PAINT['Purple'][::-1])},

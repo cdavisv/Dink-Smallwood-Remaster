@@ -11,28 +11,28 @@
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/SK_Knight_PR.blend",
  "build": "Unclaimed/tools/bl.sh build_knight.py final",
  "dimensions_m": [
-  0.8873,
-  0.4617,
-  2.2088
+  0.8837,
+  0.4618,
+  2.2086
  ],
  "bounds_min_m": [
-  -0.5112,
-  -0.2971,
+  -0.5055,
+  -0.2972,
   0.0015
  ],
  "bounds_max_m": [
-  0.3762,
+  0.3783,
   0.1646,
-  2.2103
+  2.21
  ],
- "lod0_triangles": 19306,
- "lod1_triangles": 9652,
- "lod2_triangles": 4826,
- "lod3_triangles": 2316,
+ "lod0_triangles": 23724,
+ "lod1_triangles": 11862,
+ "lod2_triangles": 5930,
+ "lod3_triangles": 2846,
  "triangle_budget": {
   "soft": 20000,
   "hard": 35000,
-  "within_soft": true
+  "within_soft": false
  },
  "textures": [
   {
@@ -127,24 +127,24 @@
   "loose_verts": 0,
   "zero_area_faces": 0,
   "uv_range": [
-   0.0055,
-   0.9945
+   0.0056,
+   0.9944
   ],
   "transforms_applied": true
  },
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 75.2,
-   "p99": 159.7
+   "mean": 77.6,
+   "p99": 160.1
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.411,
-   "p95": 0.698
+   "mean": 0.418,
+   "p95": 0.697
   },
-  "metallic_mean": 0.461,
-  "ao_mean": 0.367
+  "metallic_mean": 0.457,
+  "ao_mean": 0.363
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
  "families": [
@@ -170,7 +170,7 @@
  "dresses": "castle guard in full plate, 1.85 m, with a 2.2 m pole axe (two bits) in the right hand: sallet with pointed visor and bevor, globose cuirass, three-lame pauldrons and fauld, mail skirt, tassets, winged couters and poleyns, greaves, pointed sabatons; blue painted steel worn to bare metal",
  "third_party": [],
  "status": "source delivered; not imported into Unreal, not bound to any placement",
- "known_weaknesses": "NOT photoreal at 1 m. The harness is forty clean swept solids: the lips, rivets, straps and buckles are simple solids baked into the normal map (no hinges, no strap holes), the helm has a painted-dark sight and breaths rather than cut ones, and there are no fingers, only a mitten gauntlet. Nobody is inside: no arming doublet at the joints, no mail at the armpit or neck, so gaps between plates look into empty space when the limbs bend. The pole axe is merged into the mesh on hand_r rather than delivered as a separate weapon with a grip socket. Rest pose is a standing guard pose with the arms down, not the A pose of the Manny skeleton, so retargeted clips need a pose offset. Rigid one-bone skinning (correct for plate, wrong for the mail skirt and belt). No animation clips, no Physics Asset. The red and silver sets recolour only the blue paint of the base colour map.",
+ "known_weaknesses": "NOT photoreal at 1 m. The harness is forty clean swept solids: the lips, rivets, straps and buckles are simple solids baked into the normal map (no hinges, no strap holes), the helm has a painted-dark sight and breaths rather than cut ones, and the gauntlets' fingers are frozen half closed. Nobody is inside: no arming doublet at the joints, no mail at the armpit or neck, so gaps between plates look into empty space when the limbs bend. The pole axe is merged into the mesh on hand_r rather than delivered as a separate weapon with a grip socket. Rest pose is a standing guard pose with the arms down, not the A pose of the Manny skeleton, so retargeted clips need a pose offset. Rigid one-bone skinning (correct for plate, wrong for the mail skirt and belt). No animation clips, no Physics Asset. The red and silver sets recolour only the blue paint of the base colour map.",
  "colour_families": {
   "npc_knight_blue": "T_Knight_PR_BC.png",
   "npc_knight_red": "T_Knight_PR_Red_BC.png",

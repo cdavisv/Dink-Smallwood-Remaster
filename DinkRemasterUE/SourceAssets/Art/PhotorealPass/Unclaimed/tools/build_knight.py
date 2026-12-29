@@ -54,10 +54,16 @@ def steel_mat(name, slit=False, seed=0.0):
 
 
 def mail_mat():
-    t = NT('mail'); sp = t.sep(t.obj); ang = t.math('ARCTAN2', sp[1], sp[0]); v = t.comb(t.math('MULTIPLY', ang, 30.0), t.math('MULTIPLY', sp[2], 190.0), 0.0)
-    ring = t.voronoi(1.0, vec=v, feature='DISTANCE_TO_EDGE'); r = t.ramp(ring, [(0.0, 0.0), (0.2, 1.0)]); n = t.noise(40, 3, 0.6)
-    base = t.mix(r, (0.006, 0.006, 0.007), t.mix(n, (0.10, 0.10, 0.11), (0.30, 0.30, 0.31))); rust = t.ramp(t.noise(15, 4, 0.7), [(0.6, 0.0), (0.72, 1.0)]); base = t.mix(t.math('MULTIPLY', rust, 0.7), base, (0.11, 0.045, 0.016))
-    t.set(base=base, rough=t.mixf(r, 0.9, t.mixf(n, 0.32, 0.5)), metal=t.mixf(rust, t.mixf(r, 0.2, 0.95), 0.1), normal=t.bump(r, 0.9, 0.003)); return t.mat
+    """riveted mail, ring by ring (Characters/Tools/mail_tex.py), wrapped round the hips: 10 mm rings, rust in the hollows"""
+    import subprocess, tempfile
+    d = tempfile.mkdtemp(prefix='mail_'); subprocess.run([sys.executable if 'python' in os.path.basename(sys.executable) else 'python3', '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Characters', 'Tools', 'mail_tex.py'), d], check=True)
+    t = NT('mail'); sp = t.sep(t.obj); ang = t.math('ARCTAN2', sp[1], sp[0]); uv = t.comb(t.math('MULTIPLY', ang, 14.0 / (2 * math.pi)), t.math('MULTIPLY', sp[2], 1 / 0.0744), 0.0)
+
+    def img(f, data):
+        n = t.node('ShaderNodeTexImage'); n.image = bpy.data.images.load(os.path.join(d, f)); n.image.pack(); n.image.colorspace_settings.name = 'Non-Color' if data else 'sRGB'; t._in(n.inputs[0], uv); return n.outputs[0]
+    c = img('mail_diff.png', True); h = t.sep(c)[1]; ring = t.maprange(h, 0.2, 0.6, 0.0, 1.0); n = t.noise(40, 3, 0.6); steel = t.mix(t.maprange(h, 0.55, 0.9, 0.0, 1.0), (0.12, 0.12, 0.125), (0.42, 0.42, 0.43)); base = t.mix(ring, (0.010, 0.009, 0.008), steel)
+    rust = t.math('MULTIPLY', t.ramp(t.noise(15, 4, 0.7), [(0.56, 0.0), (0.74, 1.0)]), 0.45); base = t.mix(rust, base, t.mix(ring, (0.02, 0.010, 0.005), (0.12, 0.052, 0.020)))
+    t.set(base=base, rough=t.mixf(ring, 0.9, t.mixf(n, 0.30, 0.46)), metal=t.mixf(rust, t.mixf(ring, 0.1, 1.0), 0.2), normal=t.bump(h, 1.0, 0.003)); return t.mat
 
 
 def leather_mat():
@@ -86,6 +92,25 @@ def surf(row, phi):
     return (x + a_ * math.copysign(abs(s_) ** e, s_), y - b_ * math.copysign(abs(c_) ** e, c_), z)
 
 
+CUIRASS = [(0, 0.0, 1.085, 0.150, 0.118, 2.5), (0, -0.004, 1.13, 0.146, 0.116, 2.4), (0, -0.022, 1.26, 0.192, 0.150, 2.3), (0, -0.026, 1.36, 0.205, 0.158, 2.3), (0, -0.012, 1.44, 0.185, 0.132, 2.4), (0, -0.002, 1.50, 0.13, 0.105, 2.4)]
+
+
+def cuirass_y(x, z, front):
+    """where the surface of the cuirass is at height z, x off the middle"""
+    r = [float(np.interp(z, [q[2] for q in CUIRASS], [q[i] for q in CUIRASS])) for i in range(6)]; d = r[4] * max(0.0, 1 - (abs(x) / r[3]) ** r[5]) ** (1 / r[5]); return r[1] - d if front else r[1] + d
+
+
+def cuirass_relief(Q):
+    """the armourer's work on the breastplate: a keel down the middle, flutes that fan out from the waist, and the plackart, a second plate
+    whose edge climbs to a point on the keel; a hollow down the spine behind"""
+    x, z = Q[:, 0], Q[:, 2]; up = L.smoothstep(1.11, 1.17, z) * (1 - L.smoothstep(1.41, 1.47, z))
+    front = 1 - L.smoothstep(-0.075, -0.02, Q[:, 1]); d = 0.0085 * np.exp(-(np.abs(x) / 0.013) ** 1.4) * front * up
+    ph = np.arctan2(x, z - 1.02); fl = np.cos(ph * 26) * 0.5 + 0.5; edge = 1.325 - 0.62 * np.abs(x) ** 0.72 + 0.010 * np.cos(np.clip(np.abs(x) / 0.05, 0, 3) * math.pi)
+    low = 1 - L.smoothstep(edge - 0.0015, edge + 0.0015, z); roll = np.exp(-((z - edge + 0.004) / 0.0035) ** 2)
+    d = d + front * up * (0.0032 * low + 0.0022 * roll + 0.0030 * (fl ** 0.6 - 0.6) * (1 - low) * L.smoothstep(0.03, 0.07, np.abs(x)) * (1 - L.smoothstep(0.55, 0.8, np.abs(ph))) * (1 - L.smoothstep(1.37, 1.43, z)))
+    return d - 0.007 * np.exp(-(x / 0.022) ** 2) * L.smoothstep(0.03, 0.08, Q[:, 1]) * up
+
+
 def rivet(name, p, c, r=0.0042):
     return C.ball(name, tuple(p), r, c, seg=8)
 
@@ -104,8 +129,8 @@ def limb_trim(a, name, bone, p0, p1, r0, r1, c, q, flare0=1.0, flare1=1.0, flat=
             r = (r0 * (1 - t) + r1 * t) * f; a((ring('%s_roll%d' % (name, k), p0 + ax * t, r, r * flat, n, c, q, ax=ax), bone, 'steel'))
     for k, t in enumerate(straps):
         r = (r0 * (1 - t) + r1 * t) * (1 + (mid - 1) * (1 - abs(t - 0.5) * 2)); pc = p0 + ax * t
-        a((ring('%s_strap%d' % (name, k), pc + bk * 0.007, r + 0.0005, r * flat + 0.0005, n, c, q, w=0.011, th=0.0022, ax=ax, flat=True), bone, 'leather'))
-        a((buckle('%s_buckle%d' % (name, k), pc + bk * (r * flat + 0.0085), bk, c, q), bone, 'steel'))
+        a((ring('%s_strap%d' % (name, k), pc, r + 0.0016, r * flat + 0.0016, n, c, q, w=0.011, th=0.0024, ax=ax, flat=True), bone, 'leather'))
+        a((buckle('%s_buckle%d' % (name, k), pc + bk * (r * flat + 0.005), bk, c, q), bone, 'steel'))
 
 
 def build(q, c):
@@ -129,8 +154,13 @@ def build(q, c):
     a((ring('bevor_roll', (0, -0.034, 1.622), 0.090, 0.100, 2.4, c, q, w=0.006, th=0.004), 'neck_01', 'steel'))
     a((ring('gorget_roll', (0, -0.003, 1.497), 0.133, 0.107, 2.4, c, q, w=0.006, th=0.004), 'spine_03', 'steel'))
     # ---- trunk: globose breastplate, backplate in one, waist lames, mail skirt, belt
-    a((L.sweep('cuirass', [(0, 0.0, 1.085, 0.150, 0.118, 2.5), (0, -0.004, 1.13, 0.146, 0.116, 2.4), (0, -0.022, 1.26, 0.192, 0.150, 2.3), (0, -0.026, 1.36, 0.205, 0.158, 2.3), (0, -0.012, 1.44, 0.185, 0.132, 2.4), (0, -0.002, 1.50, 0.13, 0.105, 2.4)],
-               nu=24 * q, nv=16 * q, c=c, up=UP, cap=0.8), 'spine_03', 'steel'))
+    cu = L.sweep('cuirass', CUIRASS, nu=24 * q, nv=16 * q, c=c, up=UP, cap=0.8)
+    if q > 1:
+        L.subsurf(cu, 2)
+    L.displace_np(cu, cuirass_relief); a((cu, 'spine_03', 'steel'))
+    for k, (z0, z1, w0, w1) in enumerate(((1.462, 1.505, 0.158, 0.128), (1.488, 1.535, 0.134, 0.106))):      # the gorget's lames: nothing but dark showed between the bevor and the cuirass
+        a((L.sweep('gorget%d' % k, [(0, -0.006, z0, w0, w0 * 0.80, 2.4), (0, -0.008, (z0 + z1) / 2, (w0 + w1) / 2 + 0.003, (w0 + w1) / 2 * 0.82, 2.4), (0, -0.010, z1, w1, w1 * 0.92, 2.4)], nu=24 * q, nv=5 * q, c=c, up=UP, cap=0.9), 'spine_05', 'steel'))
+        a((ring('gorget%d_roll' % k, (0, -0.006, z0 + 0.004), w0 + 0.001, (w0 + 0.001) * 0.80, 2.4, c, q, w=0.005, th=0.003, nu=24), 'spine_05', 'steel'))
     for k, (z0, z1, w0, w1) in enumerate(((1.035, 1.10, 0.168, 0.155), (0.985, 1.05, 0.182, 0.168), (0.935, 1.0, 0.196, 0.182))):
         a((L.sweep('fauld%d' % k, [(0, 0, z0, w0, w0 * 0.80, 2.4), (0, 0, (z0 + z1) / 2, (w0 + w1) / 2 + 0.004, (w0 + w1) / 2 * 0.80, 2.4), (0, 0, z1, w1, w1 * 0.80, 2.4)], nu=24 * q, nv=5 * q, c=c, up=UP, cap=0.9), 'pelvis', 'steel'))
         a((ring('fauld%d_roll' % k, (0, 0, z0 + 0.007), w0 + 0.001, (w0 + 0.001) * 0.80, 2.4, c, q, w=0.005, th=0.003, nu=24), 'pelvis', 'steel'))
@@ -141,9 +171,10 @@ def build(q, c):
     a((L.sweep('buckle', [(0, -0.133, 1.058, 0.022, 0.006, 5), (0, -0.136, 1.08, 0.024, 0.007, 5), (0, -0.133, 1.102, 0.022, 0.006, 5)], nu=10 * q, nv=4 * q, c=c, up=UP, cap=0.8), 'spine_01', 'steel'))
     for s, sx in (('l', 1), ('r', -1)):
         x = 0.085 * sx      # the strap that hangs the breastplate from the backplate, buckled in front
-        a((L.sweep('shoulder_strap_' + s, [(x, -0.140, 1.385, 0.0030, 0.013, 4), (x, -0.139, 1.44, 0.0030, 0.013, 4), (x, -0.097, 1.497, 0.0030, 0.013, 4), (x, -0.045, 1.522, 0.0030, 0.013, 4), (x, 0.040, 1.522, 0.0030, 0.013, 4),
-                                           (x, 0.090, 1.497, 0.0030, 0.013, 4), (x, 0.117, 1.44, 0.0030, 0.013, 4), (x, 0.119, 1.385, 0.0030, 0.013, 4)], nu=8 * q, nv=16 * q, c=c, up=(1, 0, 0), cap=0.8), 'spine_03', 'leather'))
-        a((buckle('shoulder_buckle_' + s, (x, -0.1435, 1.425), (0, -1, 0), c, q, h=0.012, w=0.0125), 'spine_03', 'steel'))
+        rows = [(x, cuirass_y(x, z, True) - 0.0056, z, 0.0030, 0.0135, 4) for z in (1.350, 1.385, 1.42, 1.45, 1.475)] + [(x, y, z, 0.0026, 0.0135, 4) for y, z in ((-0.070, 1.514), (-0.030, 1.527), (0.030, 1.527), (0.068, 1.514))] + \
+               [(x, cuirass_y(x, z, False) + 0.0022, z, 0.0026, 0.0135, 4) for z in (1.475, 1.45, 1.42, 1.385)]
+        a((L.sweep('shoulder_strap_' + s, rows, nu=8 * q, nv=24 * q, c=c, up=(1, 0, 0), cap=0.8), 'spine_03', 'leather'))
+        a((buckle('shoulder_buckle_' + s, (x, cuirass_y(x, 1.405, True) - 0.0095, 1.405), (0, -1, 0.1), c, q, h=0.013, w=0.0155), 'spine_03', 'steel')); a((rivet('shoulder_rivet_' + s, (x, cuirass_y(x, 1.362, True) - 0.0082, 1.362), c), 'spine_03', 'steel'))
         sh = np.array(J['shoulder_' + s]); el = np.array(J['elbow_' + s]); wr = np.array(J['wrist_' + s]); he = np.array(J['hand_end_' + s])
         hp = np.array(J['hip_' + s]); kn = np.array(J['knee_' + s]); an = np.array(J['ankle_' + s]); bl = np.array(J['ball_' + s]); toe = np.array(J['toe_' + s])
         # pauldron: three lames lapping down over the shoulder
@@ -161,8 +192,33 @@ def build(q, c):
         limb_trim(a, 'vambrace_' + s, 'lowerarm_' + s, el + (wr - el) * 0.12, el + (wr - el) * 0.93, 0.054, 0.042, c, q, flare0=1.06, flare1=1.1, mid=1.04, straps=(0.3, 0.72))
         a((limb('cuff_' + s, wr + (wr - el) * -0.02, wr + (he - wr) * 0.3, 0.056, 0.047, c, q, flare0=1.12, n=2.4), 'hand_' + s, 'steel'))
         limb_trim(a, 'cuff_' + s, 'hand_' + s, wr + (wr - el) * -0.02, wr + (he - wr) * 0.3, 0.056, 0.047, c, q, flare0=1.12, n=2.4, rolls=(True, False))
-        a((L.sweep('gauntlet_' + s, [tuple(wr + (he - wr) * 0.25) + (0.046, 0.030, 3.0), tuple(wr + (he - wr) * 0.7) + (0.050, 0.032, 3.0), tuple(wr + (he - wr) * 1.15) + (0.046, 0.034, 3.0), tuple(wr + (he - wr) * 1.5) + (0.036, 0.03, 3.0)],
-                   nu=12 * q, nv=8 * q, c=c, up=(sx, 0, 0), cap=0.6), 'hand_' + s, 'steel'))
+        # the gauntlet: a back plate with lames over the knuckles, four fingers and a thumb of small plates, half closed (a mitten until 28 Dec 2026)
+        ln = float(np.linalg.norm(he - wr)); dn = (he - wr) / ln; pm = np.array([-sx, 0, 0.0]); pm = pm - dn * float(pm @ dn); pm /= np.linalg.norm(pm); wd = np.cross(dn, pm); wd *= -np.sign(wd[1]); k0 = wr + dn * 0.088      # wd: towards the thumb (forwards)
+        if s == 'r':
+            # the right gauntlet is closed round the haft: the back of the hand behind it, four fingers of three plates round its outside to the front, the thumb round the inside
+            zc = he[2] + 0.012; rr = 0.0175 + 0.0108; gx, gy = he[0] - 0.004, he[1] - 0.034
+            a((L.sweep('gauntlet_r', [tuple(wr + dn * 0.022) + (0.043, 0.027, 3.0), (gx, gy + 0.049, zc + 0.052, 0.043, 0.023, 3.0), (gx, gy + 0.046, zc, 0.044, 0.021, 3.0), (gx, gy + 0.045, zc - 0.044, 0.041, 0.018, 3.0)], nu=12 * q, nv=10 * q, c=c, up=(1, 0, 0), cap=0.7), 'hand_r', 'steel'))
+            for f, dz in enumerate((0.0345, 0.0115, -0.0115, -0.0345)):
+                rw = (0.0112, 0.0116, 0.0113, 0.0104)[f]; arc = [math.radians(v_) for v_ in (112, 172, 236, 292 - 8 * abs(f - 1))]
+                a((L.sweep('knuckle_%d' % f, [(gx - 0.030, gy + 0.060, zc + dz, 0.0130, rw * 1.08, 2.6), (gx - 0.041, gy + 0.034, zc + dz, 0.0125, rw * 1.08, 2.6)], nu=8 * q, nv=4 * q, c=c, up=UP, cap=0.6), 'hand_r', 'steel'))
+                for g in range(3):
+                    p_, e_ = (np.array([gx + rr * math.cos(v_), gy + rr * math.sin(v_), zc + dz]) for v_ in (arc[g], arc[g + 1])); mv = (arc[g] + arc[g + 1]) / 2; m_ = np.array([gx + rr * 1.10 * math.cos(mv), gy + rr * 1.10 * math.sin(mv), zc + dz]); k_ = 1.0 - 0.06 * g
+                    a((L.sweep('finger_r%d%d' % (f, g), [tuple(p_) + (rw * 1.06 * k_, rw * 1.05 * k_, 2.6), tuple(m_) + (rw * k_, rw * k_, 2.5), tuple(e_) + (rw * 0.94 * k_, rw * 0.94 * k_, 2.4)], nu=8 * q, nv=6 * q, c=c, up=UP, cap=0.6), 'hand_r', 'steel'))
+            for g, (v0, v1, z0, z1) in enumerate(((68, -4, 0.050, 0.047), (-4, -78, 0.047, 0.036))):
+                v0, v1 = math.radians(v0), math.radians(v1); p_, m_, e_ = (np.array([gx + rr * k_ * math.cos(v_), gy + rr * k_ * math.sin(v_), zc + z_]) for v_, z_, k_ in ((v0, z0, 1.1), ((v0 + v1) / 2, (z0 + z1) / 2, 1.16), (v1, z1, 1.04))); rw = 0.0138 - 0.0014 * g
+                a((L.sweep('thumb_r%d' % g, [tuple(p_) + (rw * 1.05, rw * 1.05, 2.5), tuple(m_) + (rw, rw, 2.5), tuple(e_) + (rw * 0.9, rw * 0.9, 2.4)], nu=8 * q, nv=6 * q, c=c, up=UP, cap=0.6), 'hand_r', 'steel'))
+        else:
+            a((L.sweep('gauntlet_' + s, [tuple(wr + dn * 0.022) + (0.043, 0.026, 3.0), tuple(wr + dn * 0.055 - pm * 0.002) + (0.047, 0.025, 3.0), tuple(k0 - pm * 0.001) + (0.048, 0.021, 3.0)], nu=12 * q, nv=8 * q, c=c, up=(sx, 0, 0), cap=0.7), 'hand_' + s, 'steel'))
+            for k, tt in enumerate((0.046, 0.066, 0.086)):
+                a((ring('gauntlet_%s_lame%d' % (s, k), wr + dn * tt - pm * 0.0015, 0.0478, 0.0252 - 0.0018 * k, 3.0, c, q, w=0.005, th=0.0024, ax=dn, up=(sx, 0, 0)), 'hand_' + s, 'steel'))
+            for f, (off, ls) in enumerate(((0.034, 0.96), (0.0115, 1.05), (-0.0115, 1.0), (-0.034, 0.82))):
+                p_ = k0 + wd * off + dn * (0.004 - 0.004 * abs(f - 1.3)); an_ = 0.0
+                for g, (sl, bend, rw) in enumerate(((0.040, 28, 0.0118), (0.028, 52, 0.0110), (0.023, 38, 0.0100))):
+                    an_ += math.radians(bend); v = dn * math.cos(an_) + pm * math.sin(an_); e_ = p_ + v * sl * ls; upf = pm * math.cos(an_) - dn * math.sin(an_)
+                    a((L.sweep('finger_%s%d%d' % (s, f, g), [tuple(p_ - v * 0.004) + (rw * 1.04, rw * 1.10, 2.6), tuple((p_ + e_) / 2) + (rw, rw, 2.5), tuple(e_) + (rw * 0.93, rw * 0.93, 2.4)], nu=8 * q, nv=6 * q, c=c, up=tuple(upf), cap=0.6), 'hand_' + s, 'steel')); p_ = e_
+            p_ = wr + dn * 0.038 + wd * 0.040 + pm * 0.006
+            for g, (sl, v, rw) in enumerate(((0.038, dn * 0.72 + wd * 0.42 + pm * 0.42, 0.0138), (0.032, dn * 0.80 - wd * 0.05 + pm * 0.60, 0.0122))):
+                v = v / np.linalg.norm(v); e_ = p_ + v * sl; a((L.sweep('thumb_%s%d' % (s, g), [tuple(p_ - v * 0.004) + (rw * 1.05, rw * 1.05, 2.5), tuple((p_ + e_) / 2) + (rw, rw, 2.5), tuple(e_) + (rw * 0.9, rw * 0.9, 2.4)], nu=8 * q, nv=6 * q, c=c, up=tuple(np.cross(v, wd)), cap=0.6), 'hand_' + s, 'steel')); p_ = e_
         # legs: tasset, cuisse, poleyn with a side wing, greave, sabaton
         a((L.sweep('tasset_' + s, [(hp[0] + 0.012 * sx, -0.118, 0.955, 0.070, 0.012, 3.5), (hp[0] + 0.014 * sx, -0.128, 0.86, 0.078, 0.014, 3.5), (hp[0] + 0.016 * sx, -0.122, 0.775, 0.060, 0.011, 3.0)], nu=10 * q, nv=8 * q, c=c, up=UP, cap=0.7), 'thigh_' + s, 'steel'))
         a((limb('cuisse_' + s, hp + (kn - hp) * 0.08, hp + (kn - hp) * 0.9, 0.102, 0.076, c, q, mid=1.06, flare1=1.05), 'thigh_' + s, 'steel'))
@@ -173,9 +229,9 @@ def build(q, c):
         a((L.sweep('greave_' + s, [tuple(kn + (an - kn) * 0.12) + (0.062, 0.066, 2.2), tuple(kn + (an - kn) * 0.35 + np.array([0, 0.012, 0])) + (0.066, 0.074, 2.2), tuple(kn + (an - kn) * 0.7) + (0.052, 0.056, 2.2), tuple(kn + (an - kn) * 0.97) + (0.046, 0.05, 2.2),
                                    tuple(an + np.array([0, -0.005, -0.03])) + (0.052, 0.058, 2.3)], nu=12 * q, nv=10 * q, c=c, up=UP, cap=0.75), 'calf_' + s, 'steel'))
         for k, (t, ga, gb, gy) in enumerate(((0.33, 0.0655, 0.0735, 0.011), (0.72, 0.0515, 0.0555, 0.0))):
-            pc = kn + (an - kn) * t + np.array([0, gy + 0.007, 0])
-            a((ring('greave_%s_strap%d' % (s, k), pc, ga + 0.0005, gb + 0.0005, 2.2, c, q, w=0.011, th=0.0022, ax=an - kn, flat=True), 'calf_' + s, 'leather'))
-            a((buckle('greave_%s_buckle%d' % (s, k), pc + np.array([0, gb + 0.0015, 0]), (0, 1, 0), c, q), 'calf_' + s, 'steel'))
+            pc = kn + (an - kn) * t + np.array([0, gy, 0])
+            a((ring('greave_%s_strap%d' % (s, k), pc, ga + 0.0016, gb + 0.0016, 2.2, c, q, w=0.011, th=0.0024, ax=an - kn, flat=True), 'calf_' + s, 'leather'))
+            a((buckle('greave_%s_buckle%d' % (s, k), pc + np.array([0, gb + 0.005, 0]), (0, 1, 0), c, q), 'calf_' + s, 'steel'))
         a((ring('greave_%s_roll' % s, kn + (an - kn) * 0.14, 0.0625, 0.0665, 2.2, c, q, ax=an - kn), 'calf_' + s, 'steel'))
         a((L.sweep('tasset_%s_roll' % s, [(hp[0] + 0.016 * sx - 0.05, -0.1225, 0.781, 0.0048, 0.0048, 2.2), (hp[0] + 0.016 * sx, -0.1235, 0.777, 0.0052, 0.0052, 2.2), (hp[0] + 0.016 * sx + 0.05, -0.1225, 0.781, 0.0048, 0.0048, 2.2)], nu=8 * q, nv=8 * q, c=c, up=(0, 0, 1), cap=0.6), 'thigh_' + s, 'steel'))
         for j, dx in enumerate((-0.036, 0.036)):
@@ -184,7 +240,7 @@ def build(q, c):
         a((L.sweep('sabaton_' + s, [(an[0], an[1] + 0.055, 0.045, 0.045, 0.042, 2.6), (an[0], an[1] - 0.02, 0.055, 0.05, 0.052, 2.4), (bl[0], bl[1] + 0.02, 0.045, 0.052, 0.042, 2.4), (bl[0], bl[1] - 0.04, 0.036, 0.047, 0.033, 2.4),
                                     (toe[0], toe[1] - 0.02, 0.026, 0.026, 0.022, 2.2), (toe[0], toe[1] - 0.06, 0.018, 0.008, 0.008, 2.0)], nu=12 * q, nv=12 * q, c=c, up=(0, 0, 1), cap=0.4), 'foot_' + s, 'steel'))
     # ---- halberd in the right hand, butt on the ground
-    hx, hy = J['hand_end_r'][0] - 0.01, J['hand_end_r'][1] - 0.012
+    hx, hy = J['hand_end_r'][0] - 0.004, J['hand_end_r'][1] - 0.034
     a((L.sweep('shaft', [(hx, hy, 0.09, 0.0165, 0.0165, 2.2), (hx, hy, 0.6, 0.0175, 0.0175, 2.2), (hx, hy, 1.4, 0.0175, 0.0175, 2.2), (hx, hy, 2.02, 0.016, 0.016, 2.2)], nu=10 * q, nv=20 * q, c=c, up=UP, cap=0.7), 'hand_r', 'wood'))
     a((L.sweep('socket', [(hx, hy, 1.86, 0.021, 0.021, 2.4), (hx, hy, 1.96, 0.021, 0.021, 2.6), (hx, hy, 2.06, 0.019, 0.019, 3.0)], nu=10 * q, nv=6 * q, c=c, up=UP, cap=0.8), 'hand_r', 'iron'))
     # the 1997 pole axe (all four colours carry it): two flaring bits left and right of the haft, a short top spike, an iron shoe with a point at the butt
@@ -202,7 +258,7 @@ def tint(bc, col, keep, sat_gate=0.0):
     return bc * (1 - blue) + blue * (bc * keep + (lum[..., None] ** 0.85) * np.array(col, np.float32) * 2.6 * (1 - keep))
 
 
-WEAK = ('NOT photoreal at 1 m. The harness is forty clean swept solids: the lips, rivets, straps and buckles are simple solids baked into the normal map (no hinges, no strap holes), the helm has a painted-dark sight and breaths rather than cut ones, and there are no fingers, only a mitten gauntlet. '
+WEAK = ('NOT photoreal at 1 m. The harness is forty clean swept solids: the lips, rivets, straps and buckles are simple solids baked into the normal map (no hinges, no strap holes), the helm has a painted-dark sight and breaths rather than cut ones, and the gauntlets\' fingers are frozen half closed. '
         'Nobody is inside: no arming doublet at the joints, no mail at the armpit or neck, so gaps between plates look into empty space when the limbs bend. '
         'The pole axe is merged into the mesh on hand_r rather than delivered as a separate weapon with a grip socket. Rest pose is a standing guard pose with the arms down, not the A pose of the Manny skeleton, so retargeted clips need a pose offset. '
         'Rigid one-bone skinning (correct for plate, wrong for the mail skirt and belt). No animation clips, no Physics Asset. The red and silver sets recolour only the blue paint of the base colour map.')
@@ -223,13 +279,13 @@ def main(mode):
         L.shot(R_, os.path.join(d, '%s_back.png' % tag), obs, az=200, el=10, fill=1.15, lens=70, res=(750, 1000), spp=128, dz=0.05)
     if mode == 'review':
         shots(hi, 'Knight_hi', L.REVIEW); return
-    lo = C.rigid_lo([(o, b) for o, b, m in parts], 16000, asset, L.coll(asset)); arm = C.make_armature(asset + '_Armature', J, BONES, L.coll(asset))
+    lo = C.rigid_lo([(o, b) for o, b, m in parts], 19000, asset, L.coll(asset)); arm = C.make_armature(asset + '_Armature', J, BONES, L.coll(asset))
     fams = ['npc_knight_blue', 'npc_knight_red', 'npc_knight_silver', 'npc_knight_red_attacking']; ids = L.origin_ids(fams)
     man, lods, files, vfiles = C.finish_creature(
         asset, 'character_humanoid', lo, hi, arm, outdir, 2048, families=fams + ['281-289 people/knight/blue', '271-279 people/knight/red', '291-299 people/knight/silver', '712 people/knight/red/attack'], origin=ids,
         dresses='castle guard in full plate, 1.85 m, with a 2.2 m pole axe (two bits) in the right hand: sallet with pointed visor and bevor, globose cuirass, three-lame pauldrons and fauld, mail skirt, tassets, winged couters and poleyns, greaves, pointed sabatons; blue painted steel worn to bare metal',
         weaknesses=WEAK, script=SCRIPT + ' final', extrude=0.006, maxdist=0.015, lod_ratios=(0.5, 0.25, 0.12), rigid=True,
-        variants={'Red': lambda bc: tint(bc, (0.50, 0.06, 0.04), 0.15), 'Silver': lambda bc: tint(bc, (0.40, 0.41, 0.42), 0.1)},
+        variants={'Red': lambda bc: tint(bc, (0.50, 0.06, 0.04), 0.15), 'Silver': lambda bc: tint(bc, (0.60, 0.61, 0.62), 0.1)},
         extra={'colour_families': {'npc_knight_blue': 'T_Knight_PR_BC.png', 'npc_knight_red': 'T_Knight_PR_Red_BC.png', 'npc_knight_silver': 'T_Knight_PR_Silver_BC.png', 'npc_knight_red_attacking': 'T_Knight_PR_Red_BC.png (the attack is a clip, not a mesh; no clip is delivered)'},
                'skeleton_note': 'bone names and hierarchy of the project humanoid (CONVENTIONS.md section 11 core set: root, pelvis, spine_01..05, neck_01..02, head, clavicle/upperarm/lowerarm/hand/thigh/calf/foot/ball _l/_r)', 'contact_crop': 0.95})
     man_p = os.path.join(outdir, 'manifest.json')

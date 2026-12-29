@@ -60,5 +60,6 @@
   0.23549595475196838,
   0.4368896782398224
  ],
- "high_triangles": 224000
+ "high_triangles": 224000,
+ "ao_lifted_2026_12_28": "T_Duck_Atlas_ORM red (occlusion) = 0.61 + 0.39 x the bake: head and neck were dark grey between the feather cards. Do not run it twice."
 }

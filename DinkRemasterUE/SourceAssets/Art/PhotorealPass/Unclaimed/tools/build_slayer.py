@@ -39,12 +39,12 @@ for s, sx in (('l', 1), ('r', -1)):
 
 
 def hide_mat():
-    """wet chitin: teal-green plates with dark seams, rust-brown saddle blotches and limb ends (641), pale bone where the
+    """wet chitin: dark moss-olive plates with dark seams, rust-brown saddle blotches and limb ends (641), pale bone where the
     shell is stretched over the ribs and the spine; glossy on the plates, dull in the seams"""
     t = NT('hide'); rib = t.attr('rib'); n1 = t.noise(6, 5, 0.65); n2 = t.noise(34, 4, 0.6, distortion=0.6); nz = t.sep(t.gnormal)[2]
     cell = t.voronoi(230, feature='DISTANCE_TO_EDGE'); cellv = t.sep(t.voronoi(230, out='Color'))[0]; edge = t.ramp(cell, [(0.0, 1.0), (0.1, 0.0)])
     plate = t.voronoi(34, feature='DISTANCE_TO_EDGE', vec=t.mapping(scale=(1.0, 0.55, 1.0))); seam = t.ramp(plate, [(0.0, 1.0), (0.045, 0.0)]); platev = t.sep(t.voronoi(34, out='Color', vec=t.mapping(scale=(1.0, 0.55, 1.0))))[0]
-    base = t.ramp(n1, [(0.25, (0.008, 0.050, 0.045)), (0.55, (0.018, 0.115, 0.095)), (0.85, (0.040, 0.21, 0.16))]); base = t.hsv(base, v=t.math('MULTIPLY', t.maprange(cellv, 0, 1, 0.8, 1.2), t.maprange(platev, 0, 1, 0.7, 1.25)))
+    base = t.ramp(n1, [(0.25, (0.020, 0.023, 0.011)), (0.55, (0.046, 0.052, 0.024)), (0.85, (0.060, 0.082, 0.098))]); base = t.hsv(base, v=t.math('MULTIPLY', t.maprange(cellv, 0, 1, 0.8, 1.2), t.maprange(platev, 0, 1, 0.7, 1.25)))
     blot = t.ramp(t.noise(3.4, 4, 0.6, vec=t.mapping(loc=(2, 5, 3))), [(0.47, 0.0), (0.58, 1.0)]); base = t.mix(t.math('MULTIPLY', blot, 0.9), base, t.mix(n2, (0.075, 0.028, 0.010), (0.21, 0.085, 0.028)))
     sore = t.ramp(t.noise(7, 4, 0.7, vec=t.mapping(loc=(7, 1, 4))), [(0.66, 0.0), (0.71, 1.0)]); base = t.mix(t.math('MULTIPLY', sore, 0.8), base, t.mix(n2, (0.10, 0.012, 0.010), (0.30, 0.035, 0.022)))
     belly = t.maprange(nz, -0.8, -0.2, 1.0, 0.0, interp='SMOOTHSTEP'); base = t.mix(t.math('MULTIPLY', belly, 0.75), base, t.mix(n2, (0.11, 0.10, 0.050), (0.23, 0.21, 0.11)))
