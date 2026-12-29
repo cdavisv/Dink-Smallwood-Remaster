@@ -22,7 +22,7 @@ class Harness(unittest.TestCase):
         self.assertEqual(set(data['material_slots']), set(wardrobe('Milder')))
         self.assertEqual(len(data['lods']), 4)
         self.assertEqual(len(data['fbx']), 4)
-        limit = 35001
+        limit = 38001    # 28 Dec 2026: the grown strand hair took the finest mesh from 34,900 to 37,175; the next one is 21,106
         for level, (lod, file) in enumerate(zip(data['lods'], data['fbx'])):
             self.assertEqual(lod['mesh'], f'SK_Milder_Photoreal_LOD{level}')
             self.assertEqual(lod['mesh'], Path(file).stem)

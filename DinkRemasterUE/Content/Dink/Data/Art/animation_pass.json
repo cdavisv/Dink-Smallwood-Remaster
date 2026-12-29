@@ -366,6 +366,12 @@
    "fps": 30,
    "speed_cm_s": 200.0,
    "stride_cm": 146.667
+  },
+  "Woman_Stand": {
+   "asset": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
+   "duration_s": 10.0,
+   "loop": true,
+   "fps": 30
   }
  },
  "gameplay_authority": "Original sp_seq/pending-hit timing; every clip is cosmetic"

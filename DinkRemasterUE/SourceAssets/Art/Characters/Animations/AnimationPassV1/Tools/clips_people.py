@@ -3,7 +3,8 @@
 Seth_Pose: the standing picture of Seth (graphics/effects/magic/pose, loaded as sequence 580 by s7-mil): feet wide
 apart, arms crossed high on the chest, chin up. A loop: he breathes, shifts his weight once and looks his visitor over.
 
-Guard_Stand: a guard (and the countryman) with a pole upright in the right fist. Stoop_Stand: the old man bent over his cane."""
+Guard_Stand: a guard (and the countryman) with a pole upright in the right fist. Stoop_Stand: the old man bent over his cane.
+Woman_Stand: the maidens, the matrons and the girl at ease."""
 import math
 from mathutils import Vector, Matrix
 from rig import Pose, rot, smooth, lerp, keyed, FWD, LEFT, UP
@@ -163,5 +164,42 @@ def stoop_stand(rig, seconds=8.0, fps=30):
                 note='an old man standing bent over his cane, right fist on it (1997 pictures 231-239; the cane stands on the root bone)')
 
 
+# The women and the girl. They stood in the template's soldier idle (MM_Idle: chest rounded, chin a hand's breadth ahead of the
+# shoulders, a hand sunk in the skirt). Upright and at ease: chest open, the head carried back over the shoulders (`neck`: how far
+# the neck is stood up from its forward lean; the head keeps its level), feet close together, the hands beside the skirt, not in it.
+WOMAN_STAND = dict(width=0.060, foot_yaw=D(8), pelvis_drop=0.006, pelvis_tilt=D(3), slouch=D(-5), head_pitch=D(1), shrug=D(-2),
+                   protract=D(-4), abduct=D(19), elbow=D(20), swing=D(4), inward=D(16), curl=0.32, lat=0.0, roll=0.0, yaw=0.0)
+WOMAN_NECK = D(11)
+
+
+def woman_stand(rig, seconds=10.0, fps=30):
+    ch = dict(
+        lat=[(0, 0), (1.8, 0), (3.2, -0.026), (6.6, -0.028), (8.2, 0), (10, 0)],
+        roll=[(0, 0), (1.8, 0), (3.2, D(2.6)), (6.6, D(2.8)), (8.2, 0), (10, 0)],
+        dip=[(0, 0), (1.8, 0), (3.2, 0.005), (6.6, 0.005), (8.2, 0), (10, 0)],
+        head_yaw=[(0, 0), (1.0, 0), (2.4, D(15)), (4.0, D(16)), (5.4, D(-7)), (7.0, D(-8)), (8.6, 0), (10, 0)],
+        head_roll=[(0, 0), (2.4, D(3)), (4.0, D(3)), (5.6, D(-2)), (7.0, D(-2)), (8.6, 0), (10, 0)],
+        head_nod=[(0, 0), (2.4, D(-1)), (5.4, D(3)), (7.0, D(3)), (8.6, 0), (10, 0)],
+        chest_yaw=[(0, 0), (1.4, 0), (2.8, D(4)), (4.2, D(4)), (5.8, D(-2)), (7.0, D(-2)), (8.6, 0), (10, 0)],
+        elbow_l=[(0, 0), (3.4, D(4)), (6.4, D(4)), (8.2, 0), (10, 0)],
+    )
+    n = int(round(seconds * fps))
+    poses = []
+    for i in range(n + 1):
+        t = (i % n) / fps
+        mod = {k: keyed(rows, t) for k, rows in ch.items()}
+        b = math.sin(2 * math.pi * t / 5.0)
+        mod['breath'] = -D(0.9) * b
+        mod['breath_shrug'] = 0.5 * D(0.9) * max(0.0, b)
+        pose = stand_from(rig, WOMAN_STAND, **mod)
+        level = pose.W('head').to_3x3()
+        pose.rotate('neck_01', LEFT, -WOMAN_NECK)
+        pose.set_world_rot('head', level)
+        poses.append(pose.finish())
+    return dict(name='Woman_Stand', fps=fps, poses=poses, loop=True, speed=0.0, stride=0.0, family=PEOPLE, strip_every=40,
+                note='a woman standing at ease, upright, hands beside her skirt (the maidens, the matrons, the girl, Mother)')
+
+
 def makers(rig):
-    return {'Seth_Pose': lambda: seth_pose(rig), 'Guard_Stand': lambda: guard_stand(rig), 'Stoop_Stand': lambda: stoop_stand(rig)}
+    return {'Seth_Pose': lambda: seth_pose(rig), 'Guard_Stand': lambda: guard_stand(rig), 'Stoop_Stand': lambda: stoop_stand(rig),
+            'Woman_Stand': lambda: woman_stand(rig)}

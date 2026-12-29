@@ -33,7 +33,7 @@ class HeroPack(unittest.TestCase):
         self.assertEqual((manifest['root_bone'], manifest['bone_count']), ('root', 89))
         self.assertEqual(len(manifest['lods']), 4)
         self.assertEqual(len(manifest['fbx']), 4)
-        for lod, fbx, cap in zip(manifest['lods'], manifest['fbx'], [70000, 30152, 17783, 10727]):
+        for lod, fbx, cap in zip(manifest['lods'], manifest['fbx'], [70000, 31000, 18200, 10950]):    # 28 Dec 2026: room for the red armband (776 triangles on the second mesh)
             self.assertLessEqual(lod['triangles'], cap)
             self.assertTrue((HERO / fbx).is_file())
             self.assertTrue(set(SHAPES[:3]).issubset(lod['shape_keys']))

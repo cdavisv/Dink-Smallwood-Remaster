@@ -46,7 +46,7 @@
    "loop": false
   },
   "NpcF_Idle": {
-   "asset": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "asset": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
    "loop": true
   },
   "NpcF_Walk": {
@@ -103,16 +103,16 @@
   },
   "NpcF": {
    "timid": [
-    2,
-    2,
-    3,
-    12
+    0,
+    0,
+    0,
+    2
    ],
    "confident": [
-    2,
-    2,
-    3,
-    12
+    0,
+    0,
+    0,
+    2
    ]
   },
   "NpcM": {

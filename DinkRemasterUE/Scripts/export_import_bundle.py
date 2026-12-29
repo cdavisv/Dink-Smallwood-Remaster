@@ -1031,6 +1031,31 @@ def koka_tidepool(alpha: np.ndarray) -> np.ndarray:
     return np.minimum(alpha, 1. - weight * (1. - water))
 
 
+SCORCH_M = (0.5, 2.3)     # width of the burnt band where turf meets lava: solid black soil up to the first, gone at the second
+
+
+def scorched_turf_edge(rgb: np.ndarray, names: list, corners: dict, grass: str) -> np.ndarray:
+    """The turf of the Hellfire cave (85, 86) burns off before it reaches the lava: the 1997 tiles draw a charred lip
+    there. The third channel becomes scorched soil on the turf's side of the edge; the lava keeps its outline, which
+    is what hurts the player. The band wanders with a noise laid in world space, so it meets across the two screens."""
+    h, w = rgb.shape[:2]
+    lava, turf = rgb[:, :, names.index("LavaCrust")], rgb[:, :, names.index(grass)]
+    u, v = np.meshgrid(np.linspace(0, 1, w), np.linspace(0, 1, h))
+    nw, ne, sw = (np.asarray(corners[k][:2], float) for k in ("nw", "ne", "sw"))
+    x, y = (nw[i] + u * (ne[i] - nw[i]) + v * (sw[i] - nw[i]) for i in (0, 1))
+    cell = 0.5 * (np.hypot(*(ne - nw)) / (w - 1) + np.hypot(*(sw - nw)) / (h - 1))         # the texels are square
+    far = distance_cells(lava >= 0.5) * cell
+    wander = (0.5 * np.sin(1.13 * x + 1.7 * np.sin(0.61 * y)) + 0.3 * np.sin(2.31 * y - 1.4 * np.sin(1.9 * x))
+              + 0.2 * np.sin(4.7 * x + 3.9 * y))
+    t = np.clip((far + 0.75 * wander - SCORCH_M[0]) / (SCORCH_M[1] - SCORCH_M[0]), 0.0, 1.0)
+    burnt = 1.0 - t * t * (3.0 - 2.0 * t)
+    out = np.zeros_like(rgb)
+    out[:, :, names.index("LavaCrust")] = lava
+    out[:, :, names.index(grass)] = turf * (1.0 - burnt)
+    out[:, :, 2] = turf * burnt
+    return out
+
+
 def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks: dict, corners: dict, ground_classes: dict,
                             layer_cover: dict, shore_water_cells: dict = None, woodland_cover: dict = None,
                             outcrops: dict | None = None) -> dict:
@@ -1069,6 +1094,17 @@ def naturalise_ground_masks(out: Path, cat: dict, ground_raw: dict, ground_masks
         if raw.get("indoor") or n not in outdoor:
             rgb = edge_aligned_own({c: rgba[:, :, c] for c in range(3)})
             rgba = np.dstack([rgb[0], rgb[1], rgb[2], rgba[:, :, 3]])
+            names = [r["name"] for r in rec["ground_layers"]]
+            if {"LavaCrust", grass} <= set(names) and len(names) == 2:
+                rgba[:, :, :3] = scorched_turf_edge(rgba[:, :, :3], names, corners[n], grass)
+                names = names + ["ScorchedSoil"]
+                rows = [layers[k] for k in names]
+                ground_masks[n] = (img, rows, rec)
+                rec["ground_layers"] = rows
+                if str(n) in ground_classes:
+                    ground_classes[str(n)]["layers"] = names
+                if str(n) in layer_cover:
+                    layer_cover[str(n)] = ground_cover((rgba * 255.0 + 0.5).astype(np.uint8), names, grass)
             stats["indoor"] += 1
         else:
             neighbours = {k: m for k, m in world_neighbours(n, corners).items() if m in outdoor}

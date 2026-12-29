@@ -391,6 +391,8 @@ static FAutoConsoleCommandWithWorldAndArgs GDinkTimeDilationCommand(
 // parameters live so several candidate values fit in one capture session. Review only.
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Animation/SkeletalMeshActor.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMeshActor.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Components/PrimitiveComponent.h"
@@ -443,13 +445,24 @@ static FAutoConsoleCommandWithWorldAndArgs GDinkCalSpawnCommand(
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		if (!World || Args.Num() != 6) return;
-		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Args[0]);
-		if (!Mesh) { UE_LOG(LogDink, Display, TEXT("DINK CAL: no mesh %s"), *Args[0]); return; }
+		UObject* Object = LoadObject<UObject>(nullptr, *Args[0]);
+		UStaticMesh* Mesh = Cast<UStaticMesh>(Object);
+		USkeletalMesh* Figure = Cast<USkeletalMesh>(Object);   // people and creatures that only a script brings (in their rest pose)
+		if (!Mesh && !Figure) { UE_LOG(LogDink, Display, TEXT("DINK CAL: no mesh %s"), *Args[0]); return; }
 		FActorSpawnParameters SP;
 		SP.ObjectFlags |= RF_Transient;
 		const float Scale = FCString::Atof(*Args[5]);
-		AStaticMeshActor* A = World->SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(),
-			FTransform(FRotator(0.0, FCString::Atod(*Args[4]), 0.0), GDinkCalAnchor + FVector(FCString::Atod(*Args[1]), FCString::Atod(*Args[2]), FCString::Atod(*Args[3])), FVector(Scale)), SP);
+		const FTransform At(FRotator(0.0, FCString::Atod(*Args[4]), 0.0), GDinkCalAnchor + FVector(FCString::Atod(*Args[1]), FCString::Atod(*Args[2]), FCString::Atod(*Args[3])), FVector(Scale));
+		if (Figure)
+		{
+			ASkeletalMeshActor* B = World->SpawnActor<ASkeletalMeshActor>(ASkeletalMeshActor::StaticClass(), At, SP);
+			if (!B) return;
+			B->GetSkeletalMeshComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			B->GetSkeletalMeshComponent()->SetSkeletalMesh(Figure);
+			GDinkCalActors.Add(B);
+			return;
+		}
+		AStaticMeshActor* A = World->SpawnActor<AStaticMeshActor>(AStaticMeshActor::StaticClass(), At, SP);
 		if (!A) return;
 		A->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
 		A->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
