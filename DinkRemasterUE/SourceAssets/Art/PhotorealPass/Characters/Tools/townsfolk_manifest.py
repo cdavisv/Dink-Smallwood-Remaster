@@ -37,6 +37,11 @@ for slot, row in hero['materials'].items():
     if part == 'Gear' and ROW.get('cap'):      # townsfolk_cap.py: a bare-headed twin hides the cap by the alpha of its Gear colour map (npc_variants.py)
         row['shading'] = 'default lit, MASKED by BC.a (a colour map without alpha shows everything), two-sided: boots, pouch and the cap; a bare-headed twin sets alpha 0 outside the boots and the pouch'
     materials[slot.replace('MI_Dink_PR_', f'MI_{NAME}_PR_')] = row
+for part in ROW.get('extra', ()):      # a set piece's own slots (king_seated.py: the King's cloak and throne)
+    textures = {role: f'Textures/T_{NAME}_PR_{part}_{role}.png' for role in ('BC', 'N', 'ORM')}
+    for rel in textures.values(): assert (HERE / rel).is_file(), rel
+    materials[f'MI_{NAME}_PR_{part}'] = {'textures': textures, 'shading': 'default lit'}
+if ROW.get('extra'): materials = {k: materials[k] for k in rep['materials']}      # joined in the set piece's own order
 assert list(materials) == rep['materials'], (list(materials), rep['materials'])
 manifest = {
     'schema': 'dink-photoreal-character/1', 'asset': rep['asset'], 'class': 'character_hero',

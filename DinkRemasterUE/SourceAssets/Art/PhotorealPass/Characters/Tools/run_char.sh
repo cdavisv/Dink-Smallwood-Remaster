@@ -11,12 +11,14 @@ run 5 blender -b -t 4 --python dink_05b_skin.py -- "$O/$N/cfg/skin.json"
 run 5 blender -b -t 4 --python hair_groom.py -- $N ${HAIR_STEPS:-atlas,save} $tag
 run 6 blender -b -t 4 --python char_05_bake.py -- $N
 run 7 python3 -I post_tex.py "$O/$N" T_${N}_PR
+run 7 python3 -I fill_gutter.py "$O/$N/Textures"      # no grey between the pieces of a colour map
 run 8 blender -b -t 4 --python dink_06_assemble.py -- "$O/$N/cfg/assemble.json"
 if [ -n "$BUILD" ]; then run 8 blender -b -t 4 --python char_07_build.py -- $N $BUILD; fi   # the body build (cfg/tex.env BUILD="<name> <strength>"); assembling rebuilds the meshes, so it is baked in every time
 if [ "$N" = Milder ] && [ "$from" -le 8 ] && [ "$to" -ge 8 ]; then
     blender -b -t 4 "$O/$N/SK_${N}_Photoreal.blend" --python-exit-code 1 -P milder_fit.py || exit 1
 fi
 run 9 blender -b -t 4 --python render_review.py -- $N/SK_${N}_Photoreal.blend $N/Review $tag $sets $smp
+[ "$N" = Mother ] && { run 10 blender -b -t 4 "$O/$N/SK_${N}_Photoreal.blend" --python skin_layers.py; run 10 blender -b -t 4 "$O/$N/SK_${N}_Photoreal.blend" --python skin_ao_fix.py -- write; }      # the body's double skin on hand and wrist
 run 10 blender -b -t 4 "$O/$N/SK_${N}_Photoreal.blend" --python export_char.py -- "$O/$N/Export" "$O/$N/export_report.json" character_humanoid
 run 10 python3 -I write_manifest.py "$O/$N" $N "$O/$N/manifest_extra.json"
 echo PIPELINE_DONE $N

@@ -10,6 +10,8 @@ from pathlib import Path
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 CHARS = Path(__file__).resolve().parent.parent; NPC = CHARS / 'NPC'; UNC = '../../Unclaimed'
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fill_gutter import gutter      # no grey between the pieces of a colour map
 LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
 PICK = set(sys.argv[1].split(',')) if len(sys.argv) > 1 else None
 def want(name): return PICK is None or name in PICK
@@ -21,6 +23,7 @@ def recolour(src, dst, target, pick, keep=0.12, gain=2.4, size=2048):
     m = np.clip(pick(a), 0, 1)[..., None]; lum = (a @ LUMA)[..., None]
     out = a * (1 - m) + m * (a * keep + (1 - keep) * np.clip(lum * gain, 0, 1.2) * np.array(target, np.float32))
     dst.parent.mkdir(parents=True, exist_ok=True); Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(dst, optimize=True)
+    gutter(dst)
 
 
 def trim(dst, linen=(0.80, 0.77, 0.70), stripe=(0.30, 0.62, 0.74), size=2048):
@@ -53,17 +56,17 @@ DRESS = {   # name: (base, slot stem, colour, pick, gain, hair tint, animation s
     'MaidenBrown': ('Mother', (0.34, 0.23, 0.13), is_red, 3.6, (1.00, 0.52, 0.24), 'NpcF', 'npc_maiden_brown', 'woman in a long brown dress, auburn hair'),
     'MaidenRed': ('Mother', (0.50, 0.03, 0.10), is_red, 3.4, (1.45, 1.15, 0.62), 'NpcF', 'npc_maiden_red', 'woman in a long crimson dress, blonde hair'),
     # the stout woman in the green dress (pictures 361-369: Nadine of Terris, the mother of Joppa): the Mother herself, her own aged skin
-    'MatronGreen': ('Mother', (0.17, 0.24, 0.08), is_red, 3.4, (0.40, 0.36, 0.30), 'NpcF', None, 'older woman in a long green dress, greying brown hair'),
+    'MatronGreen': ('Mother', (0.17, 0.24, 0.08), is_red, 3.4, (0.43, 0.36, 0.33), 'NpcF', None, 'older woman in a long green dress, greying brown hair'),
     # pictures 401-409: a dark slate-blue cloth round the neck over the brown jerkin (brown, 0.22/0.13/0.07, until 30 Nov 2026: it read as a second piece of leather)
     'Soldier': ('Milder', (0.075, 0.10, 0.21), is_blue, 2.4, (0.40, 0.34, 0.28), 'NpcM', 'npc_soldier', 'soldier: Milder\'s harness with a dark blue neck cloth, dark hair'),
 }
 # hair of the maidens as the 1997 pictures have it (221 and 251: bright yellow; 241: orange auburn), as the Tint of the twin's hair material (the maiden's atlas is yellow; HAIR_LOOK 'Maiden' in the importer has the base's)
-MAIDEN_HAIR = {'MaidenBlue': (1.22, 1.10, 0.80), 'MaidenRed': (1.32, 1.08, 0.66), 'MaidenBrown': (1.0, 0.50, 0.28)}
+MAIDEN_HAIR = {'MaidenBlue': (1.32, 1.08, 1.08), 'MaidenRed': (1.36, 0.98, 0.85), 'MaidenBrown': (1.0, 0.54, 0.40)}      # 28 Dec 2026: more blue in all three, without it fair hair is green in the shade
 # 23 Dec 2026: each of the three her own trim of the hair material (darker roots, lighter ends, more difference from strand to
 # strand; CardShadow is how much the cards shade one another) and her own skin tint: flaxen and fair, auburn and ruddy, honey and pale
-MAIDEN_HAIR_TRIM = {'MaidenBlue': {'RootShade': 0.82, 'TipLight': 1.1, 'StrandVariation': 0.2, 'CardShadow': 0.5},
-                    'MaidenBrown': {'RootShade': 0.8, 'TipLight': 1.1, 'StrandVariation': 0.25, 'CardShadow': 0.0},
-                    'MaidenRed': {'RootShade': 0.8, 'TipLight': 1.12, 'StrandVariation': 0.22, 'DepthShade': 0.72, 'CardShadow': 1.0}}
+MAIDEN_HAIR_TRIM = {'MaidenBlue': {'RootShade': 0.82, 'TipLight': 1.1, 'StrandVariation': 0.1, 'CardShadow': 0.0},
+                    'MaidenBrown': {'RootShade': 0.8, 'TipLight': 1.1, 'StrandVariation': 0.12, 'CardShadow': 0.0},
+                    'MaidenRed': {'RootShade': 0.8, 'TipLight': 1.12, 'StrandVariation': 0.1, 'CardShadow': 0.0}}
 MAIDEN_SKIN = {'MaidenBlue': (0.80, 0.75, 0.72), 'MaidenBrown': (0.78, 0.70, 0.64), 'MaidenRed': (0.83, 0.77, 0.75)}
 variants = {}
 for name, (base, colour, pick, gain, hair, aset, fam, what) in DRESS.items():
@@ -135,6 +138,7 @@ def recolour_parts(src, dst, parts, keep=0.12, size=2048):
         m = np.clip(pick(a), 0, 1)[..., None]
         out = out * (1 - m) + m * (a * keep + (1 - keep) * np.clip(lum * gain, 0, 1.2) * np.array(target, np.float32))
     dst.parent.mkdir(parents=True, exist_ok=True); Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(dst, optimize=True)
+    gutter(dst)
 
 
 def is_leather(a): return (a[..., 0] - a[..., 2] - 0.06) * 10.0 * (a[..., 0] > a[..., 1] + 0.015)       # the hero's brown vest

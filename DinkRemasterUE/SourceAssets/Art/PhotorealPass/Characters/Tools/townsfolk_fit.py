@@ -281,6 +281,27 @@ def fold_edges(obj, groups, name, lod):
     print('[PR]', obj.name, len(edges), 'folded edges')
 
 
+def under_hat(obj, rects):
+    """Hair stood out through the crown of the straw hat (28 Dec 2026): on the line from the middle of the head every hair vertex is brought
+    under the straw. The hat's faces are those of the gear whose UVs lie in the rectangles its straw is painted in."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    mesh = obj.data; uv = mesh.uv_layers.active.data; slot = {i: m.name for i, m in enumerate(mesh.materials)}; hat = []
+    for p in mesh.polygons:
+        if 'Gear' not in slot[p.material_index]: continue
+        q = [uv[i].uv for i in p.loop_indices]; u = sum(c.x for c in q) / len(q); v = sum(c.y for c in q) / len(q)
+        if any(a <= u <= c and b <= v <= d for a, b, c, d in rects): hat.append(tuple(p.vertices))
+    hair = {i for p in mesh.polygons if 'Hair' in slot[p.material_index] for i in p.vertices}; assert hat and hair, (len(hat), len(hair))
+    tree = BVHTree.FromPolygons([v.co[:] for v in mesh.vertices], hat); zs = [mesh.vertices[i].co.z for f in hat for i in f]; pts = [mesh.vertices[i].co for f in hat for i in f]; top = max(zs)
+    mid = Vector((sum(p.x for p in pts) / len(pts), sum(p.y for p in pts) / len(pts), top - .150)); n = 0
+    for i in hair:
+        d = mesh.vertices[i].co - mid; ln = d.length
+        if d.z < .02 or ln < 1e-4: continue
+        hit = tree.ray_cast(mid, d / ln)
+        if hit[0] is not None and ln > hit[3] - .007: mesh.vertices[i].co = mid + d / ln * max(.02, hit[3] - .007); n += 1
+    print('[PR]', obj.name, 'hair under the hat', n, 'of', len(hair), 'hat faces', len(hat))
+
+
 def fit(name):
     patterns = {}
     for lod in range(4):
@@ -291,6 +312,9 @@ def fit(name):
         assert not mesh.shape_keys
         groups = sections(obj, name)
         {'Merchant': merchant, 'Peasant': peasant}[name](obj, lod, groups, patterns)
+        if name == 'Peasant':
+            from townsfolk import TOWNSFOLK
+            under_hat(obj, [TOWNSFOLK[name]['props']['hat']['rect']])
         mesh.update()
         fold_edges(obj, groups, name, lod)
         assert all(0 < len(v.groups) <= 4 and abs(sum(g.weight for g in v.groups)-1) < .001

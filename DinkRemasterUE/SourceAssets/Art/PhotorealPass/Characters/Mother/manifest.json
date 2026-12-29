@@ -20,34 +20,34 @@
  "lods": [
   {
    "mesh": "SK_Mother_Photoreal_LOD0",
-   "triangles": 34898,
-   "vertices": 24921,
+   "triangles": 34888,
+   "vertices": 24919,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Mother_Photoreal_LOD1",
-   "triangles": 24359,
-   "vertices": 19619,
+   "triangles": 24349,
+   "vertices": 19617,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Mother_Photoreal_LOD2",
-   "triangles": 18412,
-   "vertices": 16040,
+   "triangles": 18402,
+   "vertices": 16038,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Mother_Photoreal_LOD3",
-   "triangles": 11110,
-   "vertices": 9467,
+   "triangles": 11100,
+   "vertices": 9465,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 34898,
+ "lod0_triangles": 34888,
  "material_slots": [
   "MI_Mother_PR_Skin",
   "MI_Mother_PR_Eyes",
@@ -240,7 +240,7 @@
     4096,
     4096
    ],
-   "mode": "RGBA"
+   "mode": "RGB"
   },
   {
    "file": "Textures/T_Mother_PR_Skin_SSS.png",
@@ -255,38 +255,38 @@
   "assets": 1,
   "assets_passed": 0,
   "errors": 1,
-  "warnings": 23
+  "warnings": 24
  },
  "validator_findings": [
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 34898 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 34888 triangles, target for character_humanoid is 20000 (hard max 35000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12830 non-manifold edges (12820 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "12818 non-manifold edges (12818 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12765 non-manifold edges (12755 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "12753 non-manifold edges (12753 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11834 non-manifold edges (11824 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11822 non-manifold edges (11822 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "6830 non-manifold edges (6820 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "6818 non-manifold edges (6818 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (255.5 % of UV area, 3267 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (256.4 % of UV area, 3267 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
@@ -307,6 +307,11 @@
    "warning",
    "NAME_TEXTURE",
    "image 'T_Mother_PR_Skin_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Skin_ORM.png' has no pixel data (missing file?)"
   ],
   [
    "warning",

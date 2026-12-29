@@ -30,6 +30,7 @@ st hair && HAIR_SHOTS=${HAIR_SHOTS:-sun05} HAIR_SPP=${HAIR_SPP:-40} f blender -b
 [ "$(row body 2>/dev/null)" != port ] && st pack && f blender -b -t 4 --python townsfolk_pack.py -- "$N"
 # textures at the size the play camera can show (tex_cap.py; a stage that bakes at full size is capped again here)
 st body && f python3 -I tex_cap.py "$CH/NPC/$N/Textures" ${TEX_CAPS:-Skin=2048 Hair=2048 Outfit=2048 Gear=2048 Eyes=512}
+st body && python3 -I fill_gutter.py "$CH/NPC/$N/Textures"      # no grey between the pieces of a colour map
 st body && f blender -b -t 4 --python dink_06_assemble.py -- "$CH/NPC/$N/cfg/assemble.json"
 st body && [ -n "$GROW" ] && f blender -b -t 4 "$CH/NPC/$N/SK_${N}_Photoreal.blend" --python townsfolk_grow.py -- "$N"
 CAP=$(row cap 2>/dev/null || true)      # a soft cap over head and hair (the merchant): townsfolk_cap.py
@@ -37,5 +38,7 @@ st body && [ -n "$CAP" ] && f blender -b -t 4 "$CH/NPC/$N/SK_${N}_Photoreal.blen
 if st body && [[ "$N" == Merchant || "$N" == Peasant ]]; then
   blender -b -t 4 "$CH/NPC/$N/SK_${N}_Photoreal.blend" --python-exit-code 1 --python townsfolk_fit.py -- "$N"
 fi
+st body && [ "$N" = Merchant ] && blender -b -t 4 "$CH/NPC/$N/SK_${N}_Photoreal.blend" --python-exit-code 1 --python townsfolk_fur.py -- "$N"      # strands on the mantle
+st body && [ "$N" = Peasant ] && f blender -b -t 4 "$CH/NPC/$N/SK_${N}_Photoreal.blend" --python peasant_scythe.py      # the scythe blade on his pole (its steel: peasant_scythe.py maps, once)
 st export && { f blender -b -t 4 "$CH/NPC/$N/SK_${N}_Photoreal.blend" --python export_char.py -- "$CH/NPC/$N/Export" "$CH/NPC/$N/export_report.json" character_hero; f python3 -I townsfolk_manifest.py "$N"; }
 echo "TOWNSFOLK_DONE $N $steps $(date +%T)"

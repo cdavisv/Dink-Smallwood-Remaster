@@ -56,11 +56,16 @@ for lod in range(4):
                 g = lambda *n: sum((W.get(x, zero) for x in n), zero.copy())
                 up = lambda A, B, t: H(A) + (H(B) - H(A)) * t
                 torso = (g('pelvis', 'spine_01', 'spine_02', 'spine_03', 'spine_04', 'spine_05', 'clavicle_l', 'clavicle_r') > .5) & (co[:, 1] < .12)   # pack left out
+                import re as _re; _t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dink_armband.py')).read(); RX = [int(v) for v in _re.search(r'^RECT = \((\d+), (\d+), (\d+), (\d+)\)', _t, _re.M).groups()]
+                uv_ = me.uv_layers.active.data; bare = np.ones(len(co), bool); g_up = g('upperarm_l', 'upperarm_twist_01_l', 'upperarm_twist_02_l') > .5      # the red cloth round the arm is not arm
+                for l_ in me.loops:
+                    u_, v_ = uv_[l_.index].uv
+                    if RX[0] - 8 < u_ * 4096 < RX[2] + 8 and RX[1] - 8 < (1 - v_) * 4096 < RX[3] + 8 and g_up[l_.vertex_index]: bare[l_.vertex_index] = False
                 def ring(mask, origin, axis, half=.006):
                     u = np.asarray(axis, float); u = u / np.linalg.norm(u); return (mask & (np.abs((co - origin) @ u) < half), np.asarray(origin, float), u)
                 RINGS = {'chest_girth': ring(torso, [0, 0, 1.33], [0, 0, 1]), 'waist_girth': ring(torso, [0, 0, 1.06], [0, 0, 1]),
                          'neck_girth': ring((g('neck_01', 'neck_02') > .15) & (g('head') < .5), up('neck_01', 'head', .45), H('head') - H('neck_01'), .012),
-                         'upper_arm_girth': ring(g('upperarm_l', 'upperarm_twist_01_l', 'upperarm_twist_02_l') > .5, up('upperarm_l', 'lowerarm_l', .45), H('lowerarm_l') - H('upperarm_l')),
+                         'upper_arm_girth': ring((g('upperarm_l', 'upperarm_twist_01_l', 'upperarm_twist_02_l') > .5) & bare, up('upperarm_l', 'lowerarm_l', .45), H('lowerarm_l') - H('upperarm_l')),
                          'forearm_girth': ring(g('lowerarm_l', 'lowerarm_twist_01_l', 'lowerarm_twist_02_l') > .5, up('lowerarm_l', 'hand_l', .25), H('hand_l') - H('lowerarm_l')),
                          'thigh_girth': ring(g('thigh_l', 'thigh_twist_01_l', 'thigh_twist_02_l') > .5, up('thigh_l', 'calf_l', .35), H('calf_l') - H('thigh_l')),
                          'calf_girth': ring(g('calf_l', 'calf_twist_01_l', 'calf_twist_02_l') > .5, up('calf_l', 'foot_l', .3), H('foot_l') - H('calf_l'))}
@@ -74,7 +79,7 @@ for lod in range(4):
     report['lods'].append(row)
     if BAG[0] is not None: log('pack', len(BAG[0]), 'straps', len(BAG[1]))
     log('LOD%d' % lod, json.dumps(row))
-report['tape_note'] = 'Measured over the clothes on LOD0 in the rest pose (convex girths in cm; the pack is left out). Farmhand is the exported mesh.'
+report['tape_note'] = 'Measured over the clothes on LOD0 in the rest pose (convex girths in cm; the pack and the armband are left out). Farmhand is the exported mesh.'
 (OUT / 'Dink/physique_report.json').write_text(json.dumps(report, indent=1) + '\n')
 log('TAPE', json.dumps(report['tape_cm']))
 if blend.name == 'SK_Dink_Photoreal.blend':

@@ -93,14 +93,15 @@ STYLES = {
                 tile=dict(frizz=.006, wave=.02, clump=.6, stray=.012, tip_gain=.4, n_dense=750, n_mid=300, n_thin=100, n_wisp=30, n_fly=8, strand_px=2.0, rag_k=2.0),
                 shells=mane_shells(1.0, 1.0, over=14)),
  # Seth (NPC/Seth, the last enemy): dark brown hair standing in a tall crest from a high forehead (1997 pictures pose and seth1w-9w)
- 'Seth': dict(dir='NPC/Seth', kind='crest', seed=13, hairline=(.62, .20, -.50), guides=1300, density=800000, interp=4, K=12, resample=18,
-              L_side=.048, L_nape=.030, el_side=9, el_jit=4, tousle=.35, jit=.10, gravity=.25, lift_tip=.006, wander=.03,
-              crest_e=(.72, .42), crest_h=.115, crest_back=-.012, crest_sweep=.040, crest_peak=.05, crest_w=.26, crest_l=.62, crest_out=.44, crest_arc=.62, lock_var=.5, crest_x=.012, crest_len=(.82, 1.0),
+# 28 Dec 2026: a full wavy crop as in the pictures (580-589): hair over the ears and at the nape, the top swept up and to the side; the tall flame over shaved sides is gone
+ 'Seth': dict(dir='NPC/Seth', kind='crest', seed=13, hairline=(.62, .08, -.62, -.24, 1.56), guides=1300, density=800000, interp=4, K=12, resample=18,
+              L_side=.058, L_nape=.036, el_side=20, el_jit=7, side_up=.02, tousle=.62, jit=.10, gravity=.45, lift_tip=.011, wander=.06,
+              crest_e=(.66, .34), crest_h=.066, crest_back=.004, crest_sweep=.052, crest_peak=.05, crest_w=.62, crest_l=.74, crest_out=.44, crest_arc=.62, lock_var=.95, crest_x=.020, crest_len=(.82, 1.0),
               clump=.75, clump_d=.012, noise_d=.0014, frizz_d=.0007, trim_rand=.014, tip_spread=.001,
               strand=dict(melanin=.84, redness=.75, rough=.30, radial=.4, rand_col=.12),
               albedo=(.030, .016, .009), col_var=.22, brow_melanin=.10, brow=dict(th=.0056, n=760, inner_up=-.0016, z0=.0180, arch=.0042), brow_dark=.9, card_mat=dict(spec=.006, transl=.7, spec2=20.0), brow_rgb='48,28,18', lash_rgb='34,22,16',
-              cap_tip=(.45, .85), cap_h=.74, cap_hmax=.11, cap_rings=26, cap_segs=52,
-              tile=dict(frizz=.010, wave=.035, clump=1.0, stray=.03, tip_gain=.5, n_dense=700, n_mid=280, n_thin=90, n_wisp=30, n_fly=8, strand_px=2.0, rag_k=1.7),
+              cap_tip=(.45, .85), cap_h=.62, cap_hmax=.075, cap_rings=26, cap_segs=52,
+              tile=dict(frizz=.010, wave=.055, clump=1.0, stray=.03, tip_gain=.5, n_dense=700, n_mid=280, n_thin=90, n_wisp=30, n_fly=8, strand_px=2.0, rag_k=1.7),
               shells=crest_shells()),
  # The countryman (NPC/Peasant, pictures 411-419): dark hair going grey, grown over the ears and the collar, flat on top under his straw hat
  'Peasant': dict(dir='NPC/Peasant', kind='short', seed=41, hairline=(.52, .16, -.5), guides=1100, density=750000, interp=4,
@@ -112,15 +113,15 @@ STYLES = {
                  tile=dict(frizz=.014, wave=.035, clump=1.0, stray=.03, tip_gain=.5, n_dense=700, n_mid=280, n_thin=90, n_wisp=30, n_fly=8, strand_px=2.0, rag_k=1.7),
                  shells=narrow_short(.74, 1.12, lv=(.34, .42), taper=.55, fly=10, wisp=140, over=100)),      # fewer, a little wider cards: the hat hides his crown and he stands with others on a screen
  # The old man (NPC/OldMan, pictures 231-239): thin grey-white hair from a high forehead, grown over the ears, and a full grey beard to the chest
- 'OldMan': dict(dir='NPC/OldMan', kind='short', seed=71, hairline=(.62, .20, -.5), guides=1000, density=600000, interp=4,
-                L_top=.050, L_side=.075, L_nape=.050, L_fringe=.030, el_top=10, el_side=8, el_jit=6, sweep=.4, tousle=.8, jit=.16, gravity=1.4, lift_tip=.003, wander=.06,
+ 'OldMan': dict(dir='NPC/OldMan', kind='short', seed=71, hairline=(.62, .10, -.72, -.26, 1.56), guides=1000, density=600000, interp=4,
+                L_top=.055, L_side=.095, L_nape=.080, L_fringe=.030, el_top=10, el_side=8, el_jit=6, sweep=.4, tousle=.8, jit=.16, gravity=1.4, lift_tip=.003, wander=.06,
                 clump=.75, clump_d=.011, noise_d=.0015, frizz_d=.0010, trim_rand=.02, tip_spread=.001,
                 strand=dict(melanin=.10, redness=.25, rough=.40, radial=.4, rand_col=.10),
                 albedo=(.27, .265, .255), col_var=.16, brow_melanin=.10, brow=dict(th=.0056, n=620, inner_up=-.0006, z0=.0190), brow_dark=.75, card_mat=dict(spec=.006, transl=.8, spec2=14.0), brow_rgb='150,146,140', lash_rgb='70,62,56',
                 fringe_var=.5, fringe_scale=30, cap_tip=(.3, .72),
                 tile=dict(frizz=.016, wave=.04, clump=1.0, stray=.035, tip_gain=.5, n_dense=700, n_mid=280, n_thin=90, n_wisp=30, n_fly=8, strand_px=2.0, rag_k=1.7),
                 shells=narrow_short(.72, 1.12, seg=1, lv=(.34, .42), taper=.55, fly=14, wisp=130, over=100),      # thin hair, and a budget: he stands with others on a screen (LOD0 under 35,000 triangles)
-                beard=dict(n=(190, 210, 70), core=130, L=.17, L_side=.055, L_lip=.050, tip_lift=.018, gravity=1.0, wave=.10, wave_n=9.0, wander=.025, point=.5, seg_len=.036, over='NPC/OldMan/Work/oldman_packed.blend:Robe')),
+                beard=dict(n=(230, 250, 90), core=165, L=.29, L_side=.085, L_lip=.055, tip_lift=.016, gravity=1.0, wave=.10, wave_n=9.0, wander=.025, point=.5, seg_len=.036, over='NPC/OldMan/Work/oldman_packed.blend:Robe')),
  # The gnome (NPC/Gnome, pictures 561-569): grey-white hair out from under his pointed hat over the ears and the collar, and a full
  # grey beard to the belt. townsfolk_grow.py grows head, hair and beard 1.5 times after the assembly: every length here is before that
  # growth, the beard lies over the tunic brought to the same measure (gnome_over.blend), and the hair inside the hat is cut away.
@@ -143,8 +144,19 @@ STYLES = {
                   fringe_var=.5, fringe_scale=30, cap_tip=(.3, .72),
                   tile=dict(frizz=.012, wave=.03, clump=1.0, stray=.03, tip_gain=.5, n_dense=700, n_mid=280, n_thin=90, n_wisp=30, n_fly=8, strand_px=2.0, rag_k=1.7),
                   shells=narrow_short(.80, 1.08, lv=(.34, .42), taper=.55, fly=20, wisp=150, over=120)),
- 'Dink': dict(kind='short', seed=5, hairline=(.50, .14, -.52), guides=1100, density=750000, interp=4,
-              L_top=.075, L_side=.05, L_nape=.036, L_fringe=.066, el_top=18, el_side=6, el_jit=6, sweep=.95, tousle=.6, jit=.12, gravity=1.2, lift_tip=.003, wander=.05,
+ # King Daniel (NPC/King, picture 421-31): thick grizzled hair out from under the crown over the ears, a full dark beard cut to a point on the chest
+ 'King': dict(dir='NPC/King', kind='short', seed=421, hairline=(.54, .18, -.5), guides=1100, density=720000, interp=4,
+              L_top=.034, L_side=.072, L_nape=.085, L_fringe=.022, el_top=8, el_side=11, el_jit=7, sweep=.4, tousle=.7, jit=.16, gravity=1.3, lift_tip=.004, wander=.07,
+              clump=.75, clump_d=.011, noise_d=.0015, frizz_d=.0012, trim_rand=.016, tip_spread=.001,
+              strand=dict(melanin=.55, redness=.30, rough=.36, radial=.4, rand_col=.22),
+              albedo=(.095, .088, .080), col_var=.34, brow_melanin=.25, brow=dict(th=.0060, n=680, inner_up=-.0008, z0=.0192), brow_dark=.8, card_mat=dict(spec=.006, transl=.8, spec2=16.0), brow_rgb='66,58,52', lash_rgb='40,34,30',
+              fringe_var=.5, fringe_scale=30, cap_tip=(.3, .72),
+              tile=dict(frizz=.020, wave=.05, clump=1.0, stray=.035, tip_gain=.5, n_dense=700, n_mid=280, n_thin=90, n_wisp=30, n_fly=8, strand_px=2.0, rag_k=1.7),
+              shells=narrow_short(.78, 1.10, lv=(.34, .42), taper=.55, fly=18, wisp=150, over=120),
+              beard=dict(n=(220, 240, 90), core=150, L=.125, L_side=.050, L_lip=.040, tip_lift=.012, gravity=1.0, wave=.09, wave_n=9.0, wander=.03, point=.62, seg_len=.030, over='NPC/King/Work/king_packed.blend:Robe')),
+ # 28 Dec 2026: in the 1997 pictures (dink/idle, dink/walk) his auburn hair covers the ears and the whole nape down to the collar; until now it ended on one line above the ears (a cap)
+ 'Dink': dict(kind='short', seed=5, hairline=(.50, .06, -.74, -.34, 1.56), guides=1100, density=750000, interp=4,
+              L_top=.078, L_side=.070, L_nape=.056, L_fringe=.066, el_top=18, el_side=6, el_jit=6, sweep=.95, tousle=.6, jit=.12, gravity=1.2, lift_tip=.003, wander=.05,
               clump=.7, clump_d=.010, noise_d=.0012, frizz_d=.0006, trim_rand=.012, tip_spread=.001,
               strand=dict(melanin=.70, redness=.92, rough=.32, radial=.4, rand_col=.14),
               albedo=(.064, .029, .016), col_var=.25, brow_melanin=.0, brow=dict(th=.0062, n=560, span=.047, arch=.0068, inner_up=.0018, z0=.0200), brow_dark=1.5, brow_px=3.2,   # 23 Dec 2026: in the game the brow was a thin near-black stroke to the temple; shorter, fuller, auburn like the hair
@@ -152,13 +164,16 @@ STYLES = {
               fringe_var=.5, fringe_scale=30, cap_tip=(.3, .72),   # the opaque cap stops well short of the tips: the fringe and the outline are free strands on cards
               tile=dict(frizz=.012, wave=.03, clump=1.0, stray=.03, tip_gain=.5, n_dense=700, n_mid=280, n_thin=90, n_wisp=30, n_fly=8, strand_px=2.0, rag_k=1.7),
               shells=narrow_short(1.0, 1.0, lv=(.34, .42), taper=.55, fly=44, wisp=190, over=170)),
- # Milder's cards: many, fine, close to the head (the wide lifted ones read as dark dashes on a pale scalp in the game)
- 'Milder': dict(kind='short', seed=9, hairline=(.47, .16, -.5), fade=.78, edge_short=.6, guides=900, density=700000, interp=4,
-                L_top=.042, L_side=.020, L_nape=.014, L_fringe=.022, el_top=30, el_side=14, sweep=-.5, tousle=.3, jit=.08, gravity=.3, lift_tip=.002, wander=.03,
-                clump=.35, clump_d=.006, noise_d=.0015, frizz_d=.0008, trim_rand=.006,
-                strand=dict(melanin=.58, redness=.8, rough=.3, radial=.4, rand_col=.10),
-                albedo=(.105, .042, .017), col_var=.2, cap_h=.45, brow=dict(th=.0044, n=560, arch=.0064, x0=-.018, inner_up=.0010), brow_dark=.85, brow_px=2.3, brow_melanin=.2, card_mat=dict(spec=.005, spec2=20.0, transl=.8), brow_rgb='70,40,26', lash_rgb='46,28,20',   # g5 (15 Nov 2026): a thinner, arched brow, lifted a little at the nose
-                tile=dict(frizz=.008, wave=.012, clump=.5, stray=.015, tip_gain=.2, n_dense=700, n_mid=280, n_thin=90, n_wisp=30, n_fly=8, strand_px=2.0), shells=narrow_short(1.35, .62, 0, .8, fly=4), edge_narrow=.3, cap_rings=17, cap_segs=38),
+ # 28 Dec 2026: until now a dense crop with clipped sides that ended in a ruled line round a bare temple (a cap, on him and on the soldier in every close-up), and a brow drawn
+ # out to the temple. Now a soldier's short thick hair: longer sides and nape that lie down and end in free, uneven tips, a fuller, shorter brow.
+ 'Milder': dict(kind='short', seed=9, hairline=(.49, .04, -.68, -.28, 1.56), fade=.86, edge_short=.15, guides=1100, density=750000, interp=4,
+                L_top=.050, L_side=.036, L_nape=.032, L_fringe=.034, el_top=20, el_side=8, el_jit=6, sweep=-.5, tousle=.5, jit=.12, gravity=1.1, lift_tip=.0025, wander=.05,
+                clump=.65, clump_d=.009, noise_d=.0013, frizz_d=.0007, trim_rand=.012, tip_spread=.001,
+                strand=dict(melanin=.58, redness=.8, rough=.32, radial=.4, rand_col=.14),
+                albedo=(.105, .042, .017), col_var=.22, brow=dict(th=.0058, n=560, span=.047, arch=.0062, inner_up=.0010, z0=.0200), brow_dark=1.1, brow_px=3.0, brow_melanin=.1, card_mat=dict(spec=.005, spec2=20.0, transl=.8), brow_rgb='70,40,26', lash_rgb='46,28,20',
+                fringe_var=.5, fringe_scale=30, cap_tip=(.3, .72),
+                tile=dict(frizz=.011, wave=.025, clump=.9, stray=.025, tip_gain=.5, n_dense=700, n_mid=280, n_thin=90, n_wisp=30, n_fly=8, strand_px=2.0, rag_k=1.7),
+                shells=narrow_short(1.05, .95, lv=(.32, .40), taper=.52, fly=26, wisp=190, over=150)),
  # The Mother (pictures 351-359: a full golden head of hair to the jaw, a fringe, the ears covered). Until 16 Nov 2026 she wore a tight bun
  # over a painted cap, which read as a helmet with a ruled hair line in every close-up (queue row SP-07): kind 'long' cut to a bob.
  'Mother': dict(kind='long', seed=21, hairline=(.46, .12, -.5), guides=1200, density=700000, interp=4, K=22, resample=26,

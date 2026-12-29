@@ -12,7 +12,7 @@
  "dimensions_m": [
   1.1510167121887207,
   0.5159661769866943,
-  1.8523708581924438
+  1.8472346067428589
  ],
  "bone_count": 89,
  "root_bone": "root",
@@ -20,34 +20,34 @@
  "lods": [
   {
    "mesh": "SK_Milder_Photoreal_LOD0",
-   "triangles": 34905,
-   "vertices": 25081,
+   "triangles": 37175,
+   "vertices": 27000,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD1",
-   "triangles": 19642,
-   "vertices": 17297,
+   "triangles": 21106,
+   "vertices": 18790,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD2",
-   "triangles": 11484,
-   "vertices": 9593,
+   "triangles": 12282,
+   "vertices": 10658,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Milder_Photoreal_LOD3",
-   "triangles": 8446,
-   "vertices": 6045,
+   "triangles": 8316,
+   "vertices": 6148,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 34905,
+ "lod0_triangles": 37175,
  "material_slots": [
   "MI_Milder_PR_Skin",
   "MI_Milder_PR_Eyes",
@@ -157,40 +157,40 @@
   {
    "file": "Textures/T_Milder_PR_Hair_BC.png",
    "size": [
-    4096,
-    4096
+    2048,
+    2048
    ],
    "mode": "RGBA"
   },
   {
    "file": "Textures/T_Milder_PR_Hair_FLOW.png",
    "size": [
-    4096,
-    4096
+    2048,
+    2048
    ],
    "mode": "RGBA"
   },
   {
    "file": "Textures/T_Milder_PR_Hair_MSK.png",
    "size": [
-    4096,
-    4096
+    2048,
+    2048
    ],
    "mode": "RGBA"
   },
   {
    "file": "Textures/T_Milder_PR_Hair_N.png",
    "size": [
-    4096,
-    4096
+    2048,
+    2048
    ],
    "mode": "RGB"
   },
   {
    "file": "Textures/T_Milder_PR_Hair_ORM.png",
    "size": [
-    4096,
-    4096
+    2048,
+    2048
    ],
    "mode": "RGB"
   },
@@ -255,38 +255,33 @@
   "assets": 1,
   "assets_passed": 0,
   "errors": 1,
-  "warnings": 23
+  "warnings": 22
  },
  "validator_findings": [
   [
    "warning",
-   "TRIS_OVER_TARGET",
-   "LOD0 has 34905 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "NON_MANIFOLD",
+   "14155 non-manifold edges (14155 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12393 non-manifold edges (12393 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "13802 non-manifold edges (13802 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12084 non-manifold edges (12084 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "7796 non-manifold edges (7796 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "6510 non-manifold edges (6510 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
-  ],
-  [
-   "warning",
-   "NON_MANIFOLD",
-   "3244 non-manifold edges (3244 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "3568 non-manifold edges (3568 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (4.0 % of UV area, 5584 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (4.3 % of UV area, 5647 triangles); class character_hero needs unique UVs"
   ],
   [
    "warning",

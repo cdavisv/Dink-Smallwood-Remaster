@@ -12,10 +12,8 @@ NPCS = {
     # townsfolk: since 23 Nov 2026 only his habit, shoes and cane come from this port (townsfolk.py body='port'); npc_port.py never exports him
     'OldMan': dict(src='npc_old_man/Old_Man', asset='SK_Old_Man_PR', set='NpcM', families=['npc_old_man'], townsfolk=True,
                    weak=['The staff stands upright beside him on the root bone: his hand does not hold it.']),
-    'King': dict(src='king_on_throne/King_On_Throne', asset='SM_King_On_Throne_PR', set='NpcM', families=['king_on_throne'], static=True,
-                 tex_slots={k: ('king_on_throne/King', 'King_PR') for k in ('Skin', 'Eyes', 'Hair', 'Outfit')},
-                 weak=['King Daniel seated on his throne is one frozen piece on the root bone (throne, footstool and king): he does not move, breathe or turn his head.',
-                       'The cloak is modelled, not draped; plain throne carving.']),
+    # since 28 Dec 2026 only his doublet, hose and boots come from this port (townsfolk.py body='port'); king_seated.py seats him and exports the set piece
+    'King': dict(src='king_on_throne/King', asset='SK_King_PR', set='NpcM', families=['king_on_throne'], townsfolk=True),
     'Gnome': dict(src='npc_gnome_purple/Gnome_Wizard', asset='SK_Gnome_Wizard_PR', set='NpcM', families=['npc_gnome_purple'], townsfolk=True,
                   weak=['A small man carried onto the adult rig and scaled down by the placement.']),
 }

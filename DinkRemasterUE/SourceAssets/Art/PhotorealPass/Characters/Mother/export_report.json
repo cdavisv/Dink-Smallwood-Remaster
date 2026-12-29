@@ -4,38 +4,38 @@
   "assets": 1,
   "assets_passed": 0,
   "errors": 1,
-  "warnings": 23
+  "warnings": 40
  },
  "findings": [
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 34898 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 34888 triangles, target for character_humanoid is 20000 (hard max 35000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12830 non-manifold edges (12820 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "12818 non-manifold edges (12818 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12765 non-manifold edges (12755 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "12753 non-manifold edges (12753 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11834 non-manifold edges (11824 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "11822 non-manifold edges (11822 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "6830 non-manifold edges (6820 open boundary, 10 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "6818 non-manifold edges (6818 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (255.5 % of UV area, 3267 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (256.4 % of UV area, 3267 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
@@ -54,8 +54,18 @@
   ],
   [
    "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Skin_BC.png' has no pixel data (missing file?)"
+  ],
+  [
+   "warning",
    "NAME_TEXTURE",
    "image 'T_Mother_PR_Skin_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Skin_ORM.png' has no pixel data (missing file?)"
   ],
   [
    "warning",
@@ -64,8 +74,18 @@
   ],
   [
    "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Skin_N.png' has no pixel data (missing file?)"
+  ],
+  [
+   "warning",
    "NAME_TEXTURE",
    "image 'T_Mother_PR_Skin_SSS.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Skin_SSS.png' has no pixel data (missing file?)"
   ],
   [
    "warning",
@@ -74,8 +94,18 @@
   ],
   [
    "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Eyes_BC.png' has no pixel data (missing file?)"
+  ],
+  [
+   "warning",
    "NAME_TEXTURE",
    "image 'T_Mother_PR_Eyes_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Eyes_ORM.png' has no pixel data (missing file?)"
   ],
   [
    "warning",
@@ -84,8 +114,18 @@
   ],
   [
    "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Eyes_N.png' has no pixel data (missing file?)"
+  ],
+  [
+   "warning",
    "NAME_TEXTURE",
    "image 'T_Mother_PR_Hair_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Hair_BC.png' has no pixel data (missing file?)"
   ],
   [
    "warning",
@@ -94,8 +134,18 @@
   ],
   [
    "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Hair_ORM.png' has no pixel data (missing file?)"
+  ],
+  [
+   "warning",
    "NAME_TEXTURE",
    "image 'T_Mother_PR_Hair_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Hair_N.png' has no pixel data (missing file?)"
   ],
   [
    "warning",
@@ -104,8 +154,18 @@
   ],
   [
    "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Hair_FLOW.png' has no pixel data (missing file?)"
+  ],
+  [
+   "warning",
    "NAME_TEXTURE",
    "image 'T_Mother_PR_Outfit_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Outfit_BC.png' has no pixel data (missing file?)"
   ],
   [
    "warning",
@@ -114,8 +174,18 @@
   ],
   [
    "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Outfit_ORM.png' has no pixel data (missing file?)"
+  ],
+  [
+   "warning",
    "NAME_TEXTURE",
    "image 'T_Mother_PR_Outfit_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Outfit_N.png' has no pixel data (missing file?)"
   ],
   [
    "warning",
@@ -124,13 +194,28 @@
   ],
   [
    "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Gear_BC.png' has no pixel data (missing file?)"
+  ],
+  [
+   "warning",
    "NAME_TEXTURE",
    "image 'T_Mother_PR_Gear_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ],
   [
    "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Gear_ORM.png' has no pixel data (missing file?)"
+  ],
+  [
+   "warning",
    "NAME_TEXTURE",
    "image 'T_Mother_PR_Gear_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Mother_PR_Gear_N.png' has no pixel data (missing file?)"
   ]
  ],
  "normals": [
@@ -144,7 +229,7 @@
   },
   {
    "mesh": "SK_Mother_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 6
+   "flat_faces_for_cancelled_normals": 0
   },
   {
    "mesh": "SK_Mother_Photoreal_LOD3",
@@ -154,29 +239,29 @@
  "lods": [
   {
    "mesh": "SK_Mother_Photoreal_LOD0",
-   "triangles": 34898,
-   "vertices": 24921,
+   "triangles": 34888,
+   "vertices": 24919,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Mother_Photoreal_LOD1",
-   "triangles": 24359,
-   "vertices": 19619,
+   "triangles": 24349,
+   "vertices": 19617,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Mother_Photoreal_LOD2",
-   "triangles": 18412,
-   "vertices": 16040,
+   "triangles": 18402,
+   "vertices": 16038,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Mother_Photoreal_LOD3",
-   "triangles": 11110,
-   "vertices": 9467,
+   "triangles": 11100,
+   "vertices": 9465,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -275,7 +360,7 @@
  "bone_count": 89,
  "dimensions_m": [
   1.1079223155975342,
-  0.7885163426399231,
+  0.7885000109672546,
   1.8037517070770264
  ],
  "materials": [
@@ -287,10 +372,10 @@
  ],
  "uv_per_slot": {
   "MI_Mother_PR_Skin": {
-   "uv_area": 0.431,
-   "texels_used_1k": 399263,
-   "texels_overlapping_1k": 243,
-   "overlap_fraction": 0.0006,
+   "uv_area": 0.4308,
+   "texels_used_1k": 399245,
+   "texels_overlapping_1k": 0,
+   "overlap_fraction": 0.0,
    "outside_0_1": 0
   },
   "MI_Mother_PR_Eyes": {

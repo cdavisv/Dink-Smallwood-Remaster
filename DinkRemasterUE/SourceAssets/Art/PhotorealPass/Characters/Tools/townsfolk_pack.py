@@ -122,22 +122,25 @@ def lathe(profile, nseg, wobble=None):
     return verts, faces
 
 
-def uv_planar(o, rect, metres, flip):
-    """top-down planar UVs into the square at the bottom-left of rect; flip mirrors x (the underside)"""
+def uv_planar(o, rect, metres, flip, arc=None):
+    """top-down planar UVs into the square at the bottom-left of rect; flip mirrors x (the underside). arc: per vertex, its way along the
+    straw from the middle of the crown; seen from straight above, the upright side of the crown was a smear of stretched straw"""
     u0, v0, side = rect; me = o.data; uvl = me.uv_layers.new(name='UVMap')
     for p in me.polygons:
         for li, vi in zip(p.loop_indices, p.vertices):
-            c = me.vertices[vi].co; uvl.data[li].uv = (u0 + side * (.5 + (-c.x if flip else c.x) / metres), v0 + side * (.5 + c.y / metres))
+            c = me.vertices[vi].co.copy()
+            if arc is not None: h = math.hypot(c.x, c.y); q = arc[vi] / max(h, 1e-6); c.x *= q; c.y *= q
+            uvl.data[li].uv = (u0 + side * (.5 + (-c.x if flip else c.x) / metres), v0 + side * (.5 + c.y / metres))
 
 
 made = []
 if 'hat' in ROW['props']:
-    pr = ROW['props']['hat']; R = pr['radius']; r0 = pr['crown_r']; ch = pr['crown_h']; NS = 40
+    pr = ROW['props']['hat']; R = pr['radius']; r0 = pr['crown_r']; ch = pr['crown_h']; NS = 64      # 40 until 28 Dec 2026: the brim showed its corners
     prof = [(1e-4, ch)] + [(r0 * math.sin(t), ch * (.25 + .75 * math.cos(t) ** .8)) for t in np.linspace(.25, 1.35, 5)] + [(r0, .012), (r0 + .012, 0.0)]
-    nb = 7
+    nb = 9
     for i in range(1, nb + 1):
         t = i / nb; prof.append((r0 + .012 + (R - r0 - .012) * t, -pr['drop'] * t ** 1.6))
-    nring = len(prof)
+    nring = len(prof); way = np.concatenate([[0.0], np.cumsum([math.hypot(prof[k + 1][0] - prof[k][0], prof[k + 1][1] - prof[k][1]) for k in range(nring - 1)])]); arc = np.repeat(way, NS)
     def wob(k, j):
         t = max(0.0, (k - (nring - nb - 1)) / nb); a = 2 * math.pi * j / NS
         dz = t ** 1.5 * (.010 * math.sin(2 * a + 1.3) + .007 * math.sin(3 * a + 4.1) + .004 * math.sin(7 * a))      # an old brim does not lie in one plane
@@ -148,11 +151,11 @@ if 'hat' in ROW['props']:
     und = new_obj('HatUnder', [(x, y, z - .004) for x, y, z in vt], [tuple(reversed(f)) for f in ft])
     # the rim: a strip that joins the two skins
     rim_v = vt[-NS:] + [(x, y, z - .004) for x, y, z in vt[-NS:]]; rim = new_obj('HatRim', rim_v, [(j, j + NS, (j + 1) % NS + NS, (j + 1) % NS) for j in range(NS)])
-    u0, v0, u1, v1 = pr['rect']; side = min(u1 - u0, v1 - v0); span = 2 * (R + .012); small = min(v1 - v0 - side, u1 - u0) if (v1 - v0 - side) > .05 else side * .45
-    uv_planar(top, (u0, v0, side), span, False); uv_planar(rim, (u0, v0, side), span * .985, False)
-    uv_planar(und, (u0, v0 + side, small), span, True)
-    px = int(round(side * SIZE)); col, hgt, rough = straw(px, span, pr, False); b = box(u0, v0, u0 + side, v0 + side); paint((b[0], b[3] - px, b[0] + px, b[3]), col, hgt, rough, 2.2)
-    px2 = int(round(small * SIZE)); col, hgt, rough = straw(px2, span, pr, True); b = box(u0, v0 + side, u0 + small, v0 + side + small); paint((b[0], b[3] - px2, b[0] + px2, b[3]), col[:, ::-1], hgt[:, ::-1], rough[:, ::-1], 1.6)
+    u0, v0, u1, v1 = pr['rect']; side = min(u1 - u0, v1 - v0); span = 2 * (float(way[-1]) + .012); foot = int(np.argmin([abs(q[0] - r0) + abs(q[1] - .012) for q in prof])); spr = dict(pr, radius=float(way[-1]), crown_r=float(way[foot])); small = min(v1 - v0 - side, u1 - u0) if (v1 - v0 - side) > .05 else side * .45
+    uv_planar(top, (u0, v0, side), span, False, arc); uv_planar(rim, (u0, v0, side), span * 1.015, False, np.full(2 * NS, way[-1]))
+    uv_planar(und, (u0, v0 + side, small), span, True, arc)
+    px = int(round(side * SIZE)); col, hgt, rough = straw(px, span, spr, False); b = box(u0, v0, u0 + side, v0 + side); paint((b[0], b[3] - px, b[0] + px, b[3]), col, hgt, rough, 2.2)
+    px2 = int(round(small * SIZE)); col, hgt, rough = straw(px2, span, spr, True); b = box(u0, v0 + side, u0 + small, v0 + side + small); paint((b[0], b[3] - px2, b[0] + px2, b[3]), col[:, ::-1], hgt[:, ::-1], rough[:, ::-1], 1.6)
     for o in (top, und, rim): o.select_set(True)
     bpy.context.view_layer.objects.active = top; bpy.ops.object.join(); hat = top; hat.name = 'Hat'; hat.data.name = 'Hat'
     for o in bpy.context.selected_objects: o.select_set(False)

@@ -15,9 +15,11 @@ st body && { f blender -b -t 4 --python dink_06_assemble.py -- "$M/cfg/assemble.
   blender -b -t 4 "$M/SK_Maiden_Photoreal.blend" --python-exit-code 1 --python maiden_fit.py
   f blender -b -t 4 "$M/SK_Maiden_Photoreal.blend" --python-exit-code 1 --python maiden_looks.py -- Maiden
 }
-st export && { f blender -b -t 4 "$M/SK_Maiden_Photoreal.blend" --python export_char.py -- "$M/Export" "$M/export_report.json" character_humanoid; f python3 -I maiden_manifest.py; }
+st export && { f blender -b -t 4 "$M/SK_Maiden_Photoreal.blend" --python temple_lock.py; f blender -b -t 4 "$M/SK_Maiden_Photoreal.blend" --python skin_layers.py; f blender -b -t 4 "$M/SK_Maiden_Photoreal.blend" --python skin_ao_fix.py -- write      # the body's double skin on hand and wrist
+  f blender -b -t 4 "$M/SK_Maiden_Photoreal.blend" --python export_char.py -- "$M/Export" "$M/export_report.json" character_humanoid; f python3 -I maiden_manifest.py; }
 st looks && for t in MaidenBlue MaidenBrown MaidenRed; do T=$CH/NPC/$t
   f blender -b -t 4 "$M/SK_Maiden_Photoreal.blend" --python-exit-code 1 --python maiden_looks.py -- $t
+  f blender -b -t 4 "$T/SK_${t}_Photoreal.blend" --python temple_lock.py
   f blender -b -t 4 "$T/SK_${t}_Photoreal.blend" --python export_char.py -- "$T/Export" "$T/export_report.json" character_humanoid
 done
 st trim && { f blender -b -t 4 --python maiden_trim.py; f python3 -I npc_variants.py; }

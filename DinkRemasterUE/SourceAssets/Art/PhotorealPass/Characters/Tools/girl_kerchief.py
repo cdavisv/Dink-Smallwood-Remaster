@@ -9,7 +9,7 @@ the long hair, which hangs out below the knot; two short ends. It is built on ea
 rays from outside find the outermost of skull and hair, the cloth lies 4 mm off that, drawn into folds towards the knot.
 Faces of the Gear slot on the head bone (no sixth slot); its texels are a free rectangle of the left half of
 T_Girl_PR_Gear_* (PATCH, painted by `tex`). Hair cards wholly under the cloth are removed, which pays for its triangles
-(the kit's hard budget of 35,000 on LOD0)."""
+(her budget on LOD0: girl_props.py slim_dress)."""
 import sys, math, os
 from pathlib import Path
 import numpy as np
@@ -232,7 +232,7 @@ def build(o, nphi, nth, first):
 
 for o, (nphi, nth) in zip(lods, GRID):
     tris = build(o, nphi, nth, o is lods[0])
-    assert o is not lods[0] or tris <= 35000, tris
+    assert o is not lods[0] or tris <= 41000, tris      # her budget (girl_props.py slim_dress)
     assert all(0 < len(v.groups) for v in o.data.vertices)
 arm['kerchief'] = 1
 bpy.context.preferences.filepaths.save_version = 0

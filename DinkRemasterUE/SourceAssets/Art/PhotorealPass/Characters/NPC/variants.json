@@ -18,15 +18,15 @@
     },
     "MI_Maiden_PR_Hair": {
      "tint": [
-      1.22,
-      1.1,
-      0.8
+      1.32,
+      1.08,
+      1.08
      ],
      "scalars": {
       "RootShade": 0.82,
       "TipLight": 1.1,
-      "StrandVariation": 0.2,
-      "CardShadow": 0.5
+      "StrandVariation": 0.1,
+      "CardShadow": 0.0
      }
     },
     "MI_Maiden_PR_Skin": {
@@ -69,13 +69,13 @@
     "MI_Maiden_PR_Hair": {
      "tint": [
       1.0,
-      0.5,
-      0.28
+      0.54,
+      0.4
      ],
      "scalars": {
       "RootShade": 0.8,
       "TipLight": 1.1,
-      "StrandVariation": 0.25,
+      "StrandVariation": 0.12,
       "CardShadow": 0.0
      }
     },
@@ -118,16 +118,15 @@
     },
     "MI_Maiden_PR_Hair": {
      "tint": [
-      1.32,
-      1.08,
-      0.66
+      1.36,
+      0.98,
+      0.85
      ],
      "scalars": {
       "RootShade": 0.8,
       "TipLight": 1.12,
-      "StrandVariation": 0.22,
-      "DepthShade": 0.72,
-      "CardShadow": 1.0
+      "StrandVariation": 0.1,
+      "CardShadow": 0.0
      }
     },
     "MI_Maiden_PR_Skin": {
@@ -167,9 +166,9 @@
     },
     "MI_Mother_PR_Hair": {
      "tint": [
-      0.4,
+      0.43,
       0.36,
-      0.3
+      0.33
      ]
     }
    },

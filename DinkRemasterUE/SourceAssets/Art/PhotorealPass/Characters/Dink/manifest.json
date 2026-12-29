@@ -12,7 +12,7 @@
  "dimensions_m": [
   1.1003458499908447,
   0.5421596765518188,
-  1.8181192874908447
+  1.814100742340088
  ],
  "bone_count": 89,
  "root_bone": "root",
@@ -20,8 +20,8 @@
  "lods": [
   {
    "mesh": "SK_Dink_Photoreal_LOD0",
-   "triangles": 61490,
-   "vertices": 38497,
+   "triangles": 63346,
+   "vertices": 39533,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -32,8 +32,8 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD1",
-   "triangles": 30100,
-   "vertices": 22606,
+   "triangles": 30928,
+   "vertices": 23099,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -44,8 +44,8 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD2",
-   "triangles": 17452,
-   "vertices": 12839,
+   "triangles": 17912,
+   "vertices": 13131,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -56,8 +56,8 @@
   },
   {
    "mesh": "SK_Dink_Photoreal_LOD3",
-   "triangles": 10539,
-   "vertices": 7476,
+   "triangles": 10829,
+   "vertices": 7668,
    "max_influences": 4,
    "unweighted": 0,
    "shape_keys": [
@@ -67,7 +67,7 @@
    ]
   }
  ],
- "lod0_triangles": 61490,
+ "lod0_triangles": 63346,
  "material_slots": [
   "MI_Dink_PR_Skin",
   "MI_Dink_PR_Eyes",
@@ -274,44 +274,49 @@
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 1,
+  "errors": 2,
   "warnings": 23
  },
  "validator_findings": [
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 61490 triangles, target for character_hero is 40000 (hard max 70000)"
+   "LOD0 has 63346 triangles, target for character_hero is 40000 (hard max 70000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12781 non-manifold edges (12780 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "12987 non-manifold edges (12986 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12389 non-manifold edges (12388 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "12537 non-manifold edges (12536 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "6925 non-manifold edges (6924 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "7039 non-manifold edges (7038 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+  ],
+  [
+   "error",
+   "NORMALS_INCONSISTENT",
+   "22 edges join faces with opposite winding (flipped faces)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "3740 non-manifold edges (3739 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "3826 non-manifold edges (3825 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (136.4 % of UV area, 4089 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (141.4 % of UV area, 4109 triangles); class character_hero needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "3728 triangles are collapsed in UV space"
+   "3784 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -497,7 +502,7 @@
     "forearm_girth": 31.5,
     "thigh_girth": 58.5,
     "calf_girth": 40.4,
-    "height": 182.0
+    "height": 181.6
    },
    "Scrawny": {
     "shoulder_width": 51.5,
@@ -508,7 +513,7 @@
     "forearm_girth": 24.4,
     "thigh_girth": 50.0,
     "calf_girth": 34.2,
-    "height": 182.0
+    "height": 181.6
    },
    "Brawny": {
     "shoulder_width": 59.1,
@@ -519,7 +524,7 @@
     "forearm_girth": 37.6,
     "thigh_girth": 63.5,
     "calf_girth": 45.5,
-    "height": 182.0
+    "height": 181.6
    }
   },
   "tape_note": "Measured over the clothes on LOD0 in the rest pose (convex girths in cm; the pack is left out). Farmhand is the exported mesh.",
