@@ -1,6 +1,6 @@
 """Check source syntax, pinned binary/ledger hashes, layout and approved audio."""
 from pathlib import Path
-import ast, csv, hashlib, json, re, subprocess, sys, tempfile, importlib.util, argparse
+import ast, csv, hashlib, json, os, re, subprocess, sys, tempfile, importlib.util, argparse
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--metadata-only', action='store_true', help='Check staged Git LFS pointer hashes without requiring downloaded binaries; does not prove binary contents')
 args = parser.parse_args()
@@ -11,9 +11,20 @@ python_count = 0
 shell_count = 0
 secret_flags = []
 patterns = [('github_token', re.compile(b'\\bgh[pousr]_[A-Za-z0-9]{30,}\\b')), ('openai_or_elevenlabs_key', re.compile(b'\\bsk[-_][A-Za-z0-9_-]{24,}\\b')), ('private_key', re.compile(b'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----')), ('aws_key', re.compile(b'\\bAKIA[0-9A-Z]{16}\\b'))]
-for p in root.rglob('*'):
-    if not p.is_file() or any((x in p.parts for x in ['.git', 'Binaries', 'Intermediate', 'Saved', '__pycache__'])):
-        continue
+
+
+def source_files(project):
+    # Avoid traversing the cook, capture and shader caches on an active art workstation.
+    excluded = {'.git', 'Binaries', 'Intermediate', 'Saved', '__pycache__'}
+    for folder, dirs, files in os.walk(project):
+        dirs[:] = [name for name in dirs if name not in excluded]
+        for name in files:
+            path = Path(folder) / name
+            if name not in excluded and path.is_file():
+                yield path
+
+
+for p in source_files(root):
     if p.suffix == '.py':
         try:
             ast.parse(p.read_text(), filename=str(p))

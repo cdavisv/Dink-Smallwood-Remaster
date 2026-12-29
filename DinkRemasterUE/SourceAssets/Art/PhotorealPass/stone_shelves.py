@@ -24,7 +24,7 @@ def chaikin(ring):
     return out
 
 
-def shape(stone,lod):
+def shape(stone,lod,extra_cut=False):
     """Return an irregular ring mesh in local map pixels with heights relative to the ground."""
     x,y,a,b,theta,h,edges,seed = stone
     vertices,faces = [],[]
@@ -69,9 +69,9 @@ def shape(stone,lod):
     top = (.24*dip,-.12,h,.0)
     if ROUNDED and lod==0:
         # A ring of four to nine straight edges under one apex is a pyramid: from above a row of them read as
-        # triangular shards (audit of 23 Dec 2026). Cut the corners of every ring, twice on the small stones, and put
+        # triangular shards (audit of 23 Dec 2026). Cut the corners of every ring, twice on selected small stones, and put
         # a shoulder ring between the rim and the apex so the top is a worn dome.
-        for _ in range(2 if n<6 else 1):
+        for _ in range(2 if extra_cut else 1):
             rings = [chaikin(ring) for ring in rings]
         n = len(rings[0])
         rings.append([(u+(top[0]-u)*.5,v+(top[1]-v)*.5,z+(top[2]-z)*.8,.04) for u,v,z,_ in rings[-1]])
@@ -134,13 +134,32 @@ def slabs(stone):
         yield (px,py,a*du/factor,b*dv/factor,theta,h*rng.uniform(.65,1.),count,rng.randrange(1000000))
 
 
+def extra_cuts(stones):
+    """Keep the first rounding and dome on every stone. Spend remaining triangles on broad silhouettes."""
+    if not ROUNDED:
+        return set()
+    # Two triangles per ring edge, including the fans at crown and heel.
+    costs = [4 * edges * (4 if height > .29 else 3) for *_, height, edges, seed in stones]
+    remaining = 10000 - sum(costs)
+    assert remaining >= 0, 'rounded base exceeds the kit piece limit'
+    selected = set()
+    candidates = (i for i, stone in enumerate(stones) if stone[6] < 6)
+    for i in sorted(candidates, key=lambda i: stones[i][2] * stones[i][3], reverse=True):
+        if costs[i] <= remaining:
+            selected.add(i)
+            remaining -= costs[i]
+    return selected
+
+
 def fitted(info):
     levels = [[],[],[]]
     highest = 0.
     changed = 0
-    for stone in (s for site in info['stones'] for s in slabs(site)):
+    stones = [s for site in info['stones'] for s in slabs(site)]
+    cuts = extra_cuts(stones)
+    for index, stone in enumerate(stones):
         x,y = stone[:2]
-        shapes = [shape(stone,lod) for lod in range(3)]
+        shapes = [shape(stone,lod,index in cuts) for lod in range(3)]
         scale = 1.
         while True:
             projected = [lifted(info,x,y,level,scale) for level in shapes]
@@ -209,7 +228,7 @@ def export(n,info,root,source,prefix,material,slot):
     bpy.context.view_layer.objects.active=levels[0]
     bpy.context.view_layer.update()
     tris=[len(ob.data.loop_triangles) for ob in levels]
-    assert 0<tris[2]<tris[1]<tris[0]<=(16000 if ROUNDED else 3000),tris
+    assert 0<tris[2]<tris[1]<tris[0]<=(10000 if ROUNDED else 3000),tris
     size=[]
     for i in range(3):
         values=[p[i] for ob in levels for p in ob.bound_box]

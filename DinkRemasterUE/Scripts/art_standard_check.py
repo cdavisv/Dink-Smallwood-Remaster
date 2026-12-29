@@ -265,6 +265,17 @@ def walk_records(node, parent_key, out):
             walk_records(v, None, out)
 
 
+def variant_records(data):
+    """Only bind a variant's own exported geometry, never the base it recolours."""
+    if not isinstance(data, dict) or data.get('schema') != 'dink-photoreal-npc-variants/1':
+        return
+    for row in data['variants'].values():
+        for path in row.get('geometry', {}).get('fbx', []):
+            stem, ext = os.path.splitext(os.path.basename(path))
+            if ext.lower() == '.fbx' and NAME_RE.fullmatch(stem) and stem.endswith('_LOD0'):
+                yield LOD_RE.sub('', stem), 0, row
+
+
 def load_sources():
     assets = {}
     unnamed = collections.defaultdict(list)  # package -> [tris] from report tops without an asset name
@@ -272,7 +283,7 @@ def load_sources():
     for dirpath, dirnames, filenames in os.walk(ART):
         dirnames.sort()
         for fn in sorted(filenames):
-            if not REPORT_FILE_RE.search(fn):
+            if fn != 'variants.json' and not REPORT_FILE_RE.search(fn):
                 continue
             path = os.path.join(dirpath, fn)
             data = read_json(path)
@@ -282,7 +293,10 @@ def load_sources():
             r = os.path.relpath(path, ART)
             pkg = package_of(r)
             recs = []
-            walk_records(data, None, recs)
+            if fn == 'variants.json':
+                recs.extend(variant_records(data))
+            else:
+                walk_records(data, None, recs)
             for name, lod, record in recs:
                 a = assets.get((pkg, name))
                 if a is None:

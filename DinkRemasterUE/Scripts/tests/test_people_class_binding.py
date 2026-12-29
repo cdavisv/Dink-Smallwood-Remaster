@@ -50,6 +50,17 @@ class PeopleClassBinding(unittest.TestCase):
                 for rel in change.get('textures', {}).values():
                     self.assertTrue((NPC / rel).is_file(), rel)
 
+    def test_exported_variants_declare_their_own_families(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('standards', ROOT / 'Scripts/art_standard_check.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        data = json.loads((NPC / 'variants.json').read_text())
+        declared = {mesh: row['families'] for mesh, _, row in module.variant_records(data)}
+        for colour in ('Red', 'Brown', 'Blue'):
+            self.assertEqual(declared[f'SK_Maiden{colour}_Photoreal'], [f'npc_maiden_{colour.lower()}'])
+        self.assertNotIn('SK_Maiden_Photoreal', declared)
+
     def test_the_bare_headed_merchant_hides_the_cap(self):
         # townsfolk_cap.py puts the cap in the merchant's Gear slot; that slot is masked, and only the red twin's Gear map carries alpha
         m = json.loads((NPC / 'Merchant/manifest.json').read_text())

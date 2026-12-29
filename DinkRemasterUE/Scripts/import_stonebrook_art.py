@@ -137,6 +137,11 @@ for name, data in SPEC['materials'].items():
 materials = {}
 for name, data in SPEC['materials'].items():
     mat = LIB.load_asset(MATS + '/' + name) if LIB.does_asset_exist(MATS + '/' + name) else None
+    if data.get('reuse_existing'):
+        if not isinstance(mat, unreal.Material):
+            raise RuntimeError('Missing installed material for mesh refresh: ' + name)
+        materials[name] = mat
+        continue
     if mat is None:
         mat = TOOLS.create_asset(name, MATS, unreal.Material, unreal.MaterialFactoryNew())
     EDIT.delete_all_material_expressions(mat)
