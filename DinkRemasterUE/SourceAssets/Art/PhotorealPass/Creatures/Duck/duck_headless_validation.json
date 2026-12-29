@@ -1,8 +1,8 @@
 {
   "tool": "validate",
   "schema_version": 1,
-  "blender": "5.2.2 LTS",
-  "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Creatures/Duck/SK_Duck.blend",
+  "blender": "5.3.0",
+  "file": "~/Work/ArtDec23/DinkRemasterUE/SourceAssets/Art/PhotorealPass/Creatures/Duck/SK_Duck.blend",
   "strict": false,
   "passed": false,
   "summary": {
@@ -25,9 +25,9 @@
       "class": "creature",
       "collection": "SK_Duck_Headless",
       "tris_per_lod": {
-        "LOD0": 15413,
-        "LOD1": 7705,
-        "LOD2": 3853
+        "LOD0": 15129,
+        "LOD1": 7411,
+        "LOD2": 3811
       },
       "bounds": {
         "blender_min_cm": [
@@ -104,10 +104,10 @@
           "code": "NON_MANIFOLD",
           "severity": "warning",
           "asset": "SK_Duck_Headless",
-          "message": "12483 non-manifold edges (12483 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
+          "message": "11915 non-manifold edges (11915 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
           "object": "SK_Duck_Headless_LOD0",
           "data": {
-            "boundary": 12483,
+            "boundary": 11915,
             "multi_face": 0,
             "wire": 0
           }
@@ -126,10 +126,10 @@
           "code": "NON_MANIFOLD",
           "severity": "warning",
           "asset": "SK_Duck_Headless",
-          "message": "12221 non-manifold edges (12221 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
+          "message": "11633 non-manifold edges (11633 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
           "object": "SK_Duck_Headless_LOD1",
           "data": {
-            "boundary": 12221,
+            "boundary": 11633,
             "multi_face": 0,
             "wire": 0
           }
@@ -138,10 +138,10 @@
           "code": "NON_MANIFOLD",
           "severity": "warning",
           "asset": "SK_Duck_Headless",
-          "message": "7471 non-manifold edges (7471 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
+          "message": "7387 non-manifold edges (7387 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
           "object": "SK_Duck_Headless_LOD2",
           "data": {
-            "boundary": 7471,
+            "boundary": 7387,
             "multi_face": 0,
             "wire": 0
           }
@@ -150,10 +150,10 @@
           "code": "UV_OVERLAP",
           "severity": "error",
           "asset": "SK_Duck_Headless",
-          "message": "UV0 islands overlap (2358.5 % of UV area, 1453 triangles); class creature needs unique UVs",
+          "message": "UV0 islands overlap (2483.7 % of UV area, 1357 triangles); class creature needs unique UVs",
           "object": "SK_Duck_Headless_LOD0",
           "data": {
-            "overlap_ratio": 23.58524
+            "overlap_ratio": 24.8373
           }
         },
         {
@@ -174,10 +174,10 @@
           "code": "TEXEL_DENSITY",
           "severity": "warning",
           "asset": "SK_Duck_Headless",
-          "message": "texel density 18598 px/m at the declared 2048 px texture; target 512 px/m (accepted 256-1024)",
+          "message": "texel density 18334 px/m at the declared 2048 px texture; target 512 px/m (accepted 256-1024)",
           "object": "SK_Duck_Headless_LOD0",
           "data": {
-            "density_px_per_m": 18597.7,
+            "density_px_per_m": 18334.5,
             "target": 512
           }
         },
