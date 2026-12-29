@@ -1,11 +1,12 @@
-"""Mother's dress, 28 Dec 2026: the neckline at the nape runs as one even curve instead of a torn zigzag, the dents on the shoulders are eased out.
-Positions only: weights, UVs, slots and triangle counts stay.   blender -b SK_Mother_Photoreal.blend --python mother_collar.py -- <out.blend>   (once)"""
-import bpy, sys, numpy as np
+"""The women's dress (Mother, the maidens, the girl: one pattern), 28 Dec 2026: the neckline at the nape runs as one even curve instead of a torn zigzag, the dents on the shoulders are eased out.
+Positions only: weights, UVs, slots and triangle counts stay.   blender -b SK_X_Photoreal.blend --python mother_collar.py -- <out.blend>   (once)"""
+import bpy, re, sys, numpy as np
 from mathutils.bvhtree import BVHTree
 from collections import Counter, defaultdict
 out = sys.argv[sys.argv.index('--') + 1]
-for L in range(4):
-    o = bpy.data.objects[f'SK_Mother_Photoreal_LOD{L}']; me = o.data; so = [m.name for m in me.materials].index('MI_Mother_PR_Outfit'); W = np.array(o.matrix_world); n = len(me.vertices)
+def slot(me, part): return next(i for i, m in enumerate(me.materials) if m.name.endswith('_PR_' + part))
+for o in sorted((o for o in bpy.data.objects if o.type == 'MESH' and re.fullmatch(r'SK_\w+_Photoreal_LOD\d', o.name)), key=lambda o: o.name):
+    L = o.name[3:]; me = o.data; so = slot(me, 'Outfit'); W = np.array(o.matrix_world); n = len(me.vertices)
     P = np.empty(n * 3); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]; Q = P.copy()
     faces = [tuple(p.vertices) for p in me.polygons if p.material_index == so]; vo = np.array(sorted({i for f in faces for i in f}))
     key = {i: tuple(np.round(P[i], 4)) for i in vo}; ids = {k: j for j, k in enumerate(sorted(set(key.values())))}; g = np.array([ids[key[i]] for i in vo]); X = np.array(sorted(ids)); X0 = X.copy()
@@ -27,7 +28,7 @@ for L in range(4):
     z = (abs(abs(X[:, 0]) - .125) < .055) & (X[:, 2] > 1.42) & (X[:, 1] > -.09) & (X[:, 1] < .09); fix = z & ~np.isin(np.arange(len(X)), list(adj)); a = X.copy()
     for it in range(8):
         for lam in (.5, -.52): a[fix] += lam * np.array([a[list(nb[j])].mean(0) - a[j] for j in np.nonzero(fix)[0]]) if fix.any() else 0
-    X = a; sk = [m.name for m in me.materials].index('MI_Mother_PR_Skin'); t = BVHTree.FromPolygons([tuple(p) for p in P], [tuple(p.vertices) for p in me.polygons if p.material_index == sk])
+    X = a; sk = slot(me, 'Skin'); t = BVHTree.FromPolygons([tuple(p) for p in P], [tuple(p.vertices) for p in me.polygons if p.material_index == sk])
     near2 = fix; X2 = X.copy(); tri = [[of[i] for i in f] for f in faces]; tri = [f for f in tri if all(X[j][2] > 1.38 for j in f)]
     for it in range(12):                                # the cloth stays 5 mm clear of the skin, at its corners and in the middle of its faces
         up = np.zeros_like(X); c = np.zeros(len(X))

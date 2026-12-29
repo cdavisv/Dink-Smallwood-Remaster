@@ -1,10 +1,8 @@
 """Mother's maps, 28 Dec 2026: the crown of the hair gets strand and lock relief and a quiet parting instead of a zigzag; the two false ridges on
-the shoulders of the dress go, weave and stitching stay.   python3 mother_maps.py <Textures in> <out dir>   (not on its own output)"""
+the shoulders of the dress go, weave and stitching stay.   python3 mother_maps.py <Textures in> <out dir>   (not on its own output)
+   python3 mother_maps.py --dress <T_X_PR_Outfit_BC.png ...>   the shoulders of the other women's colour maps, in place, once"""
 import sys, pathlib, numpy as np
 from PIL import Image
-I, O = map(pathlib.Path, sys.argv[1:3]); O.mkdir(exist_ok=True); rng = np.random.default_rng(7)
-
-
 def G(a, s):
     r = int(3 * s + 1); k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum()
     for ax in (0, 1):
@@ -19,6 +17,23 @@ def bil(a, x, y):
     return (a[j, i] * (1 - u) + a[j, i + 1] * u) * (1 - v) + (a[j + 1, i] * (1 - u) + a[j + 1, i + 1] * u) * v
 
 
+def shoulders(a, normal):
+    """the two false ridges out of one dress map (any size of the shared pattern); a: float array, changed in place"""
+    f = a.shape[0] / 4096
+    for x0, y0, x1, y1, pts in ((1700, 1660, 2000, 1920, [(1766, 1745), (1762, 1790), (1832, 1748), (1842, 1800), (1862, 1840), (1890, 1868), (1850, 1870)]), (2330, 1770, 2580, 1960, [(2385, 1900), (2400, 1868), (2440, 1838), (2505, 1828), (2392, 1925)])):
+        sl = slice(int(y0 * f), int(y1 * f)), slice(int(x0 * f), int(x1 * f)); p = a[sl]; Y, X = np.mgrid[sl] / f; D = np.full(X.shape, 1e9)
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            if x0 == 1700 and (ax, ay) == (1762, 1790): continue
+            u = np.clip(((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1); D = np.minimum(D, np.hypot(X - ax - u * (bx - ax), Y - ay - u * (by - ay)))
+        keep = 1 - (D < 24).astype(float); base = G(p * keep[..., None], 16 * f) / np.maximum(G(keep, 16 * f), 1e-3)[..., None]; m = np.clip((27 - D) / 8, 0, 1)[..., None]
+        a[sl] = p * (1 - m) + (base + np.clip(p - G(p, 3.2 * f), *((-26, 26) if normal else (-5, 5)))) * m
+
+
+if sys.argv[1] == '--dress':                            # the other women's colour maps
+    for p in map(pathlib.Path, sys.argv[2:]):
+        a = np.array(Image.open(p).convert('RGB'), float); shoulders(a, False); Image.fromarray(np.clip(a, 0, 255).round().astype(np.uint8)).save(p, optimize=True); print(p.name, a.shape[0])
+    sys.exit()
+I, O = map(pathlib.Path, sys.argv[1:3]); O.mkdir(exist_ok=True); rng = np.random.default_rng(7)
 # ---- hair crown
 X0, Y0, X1, Y1 = 300, 150, 1750, 1600; bcI = Image.open(I / 'T_Mother_PR_Hair_BC.png'); bc = np.array(bcI, float); c = bc[Y0:Y1, X0:X1, :3] / 255
 h, w = c.shape[:2]; yy, xx = np.mgrid[:h, :w].astype(float); L = c @ [.3, .59, .11]
@@ -48,12 +63,4 @@ N = np.array(Image.open(I / 'T_Mother_PR_Hair_N.png').convert('RGB'), float); N[
 Image.fromarray(N.round().astype(np.uint8)).save(O / 'T_Mother_PR_Hair_N.png')
 # ---- dress shoulders
 for t in ('BC', 'N', 'ORM'):
-    im = Image.open(I / f'T_Mother_PR_Outfit_{t}.png').convert('RGB'); a = np.array(im, float)
-    for x0, y0, x1, y1, pts in ((1700, 1660, 2000, 1920, [(1766, 1745), (1762, 1790), (1832, 1748), (1842, 1800), (1862, 1840), (1890, 1868), (1850, 1870)]), (2330, 1770, 2580, 1960, [(2385, 1900), (2400, 1868), (2440, 1838), (2505, 1828), (2392, 1925)])):
-        p = a[y0:y1, x0:x1]; Y, X = np.mgrid[y0:y1, x0:x1]; D = np.full(X.shape, 1e9)
-        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-            if x0 == 1700 and (ax, ay) == (1762, 1790): continue
-            u = np.clip(((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1); D = np.minimum(D, np.hypot(X - ax - u * (bx - ax), Y - ay - u * (by - ay)))
-        hole = (D < 24).astype(float); keep = 1 - hole; base = G(p * keep[..., None], 16) / np.maximum(G(keep, 16), 1e-3)[..., None]; m = np.clip((27 - D) / 8, 0, 1)[..., None]
-        det = p - G(p, 3.2); a[y0:y1, x0:x1] = p * (1 - m) + (base + np.clip(det, *((-26, 26) if t == 'N' else (-5, 5)))) * m
-    Image.fromarray(np.clip(a, 0, 255).round().astype(np.uint8)).save(O / f'T_Mother_PR_Outfit_{t}.png')
+    a = np.array(Image.open(I / f'T_Mother_PR_Outfit_{t}.png').convert('RGB'), float); shoulders(a, t == 'N'); Image.fromarray(np.clip(a, 0, 255).round().astype(np.uint8)).save(O / f'T_Mother_PR_Outfit_{t}.png')
