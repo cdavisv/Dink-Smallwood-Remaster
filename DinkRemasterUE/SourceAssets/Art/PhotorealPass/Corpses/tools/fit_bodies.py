@@ -77,16 +77,151 @@ def part(source, mesh_name, target):
     return o
 
 
+# share of the LOD0 triangles and texel weight by what a face is: one even collapse gave the meat hidden in the
+# wound 17,066 of 19,490 triangles and the merchant's face 490 (28 Dec 2026)
+SHARE = (('Skin',.26,1.5),('Eyes',.02,1.6),('Hair',.27,.8),('Outfit',.23,1.),('Gear',.06,1.),('',.16,.85),('Entrails',9.,1.))      # ribs and gut are low meshes already: they stay whole
+
+MORE = {'Corpse_Girl': {'Gear':.15,'Hair':.2}}      # her kerchief, basket and flowers
+
+
+def kind(material):
+    if material is None:
+        return len(SHARE)-1
+    n = material.name
+    return next(i for i,row in enumerate(SHARE) if row[0] in n)
+
+
+def drop_hidden(obj, kinds, rays=72):
+    """Take out the faces no ray leaves the body from; hair cards are see-through and hide nothing."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    m = obj.data
+    pts = [v.co.copy() for v in m.vertices]
+    hair = next(i for i,row in enumerate(SHARE) if row[0]=='Hair')
+    tree = BVHTree.FromPolygons(pts,[tuple(p.vertices) for p in m.polygons if kinds[p.material_index]!=hair])
+    k = np.arange(rays)+.5
+    z,a = 1-2*k/rays,k*2.399963
+    r = np.sqrt(1-z*z)
+    order = np.random.default_rng(3).permutation(rays)
+    dirs = [Vector(d) for d in np.stack([r*np.cos(a),r*np.sin(a),z],1)[order]]
+    gone = []
+    for p in m.polygons:
+        q = [pts[v] for v in p.vertices]
+        c = sum(q,Vector())/len(q)
+        free = False
+        for x in [c]+[c.lerp(v,.6) for v in q]:
+            for d in dirs:
+                if tree.ray_cast(x+d*4e-4,d)[0] is None:
+                    free = True
+                    break
+            if free:
+                break
+        if not free:
+            gone.append(p.index)
+    import bmesh
+    b = bmesh.new()
+    b.from_mesh(m)
+    b.faces.ensure_lookup_table()
+    bmesh.ops.delete(b,geom=[b.faces[i] for i in gone],context='FACES')
+    b.to_mesh(m)
+    b.free()
+    m.update()
+    print('HIDDEN',obj.name,len(gone),'of',len(gone)+len(m.polygons),flush=True)
+
+
+def thin(obj, keep):
+    """Fewer whole strands before any collapse: a strand of two triangles left reads as a shard."""
+    m = obj.data
+    root = list(range(len(m.vertices)))
+    def find(i):
+        while root[i]!=i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+    for p in m.polygons:
+        for v in p.vertices[1:]:
+            root[find(v)] = find(p.vertices[0])
+    cards = {}
+    for p in m.polygons:
+        cards.setdefault(find(p.vertices[0]),[]).append(p.index)
+    rng = np.random.default_rng(7)
+    out = [i for faces in cards.values() if len(faces)<=40 and rng.random()>keep for i in faces]
+    import bmesh
+    b = bmesh.new()
+    b.from_mesh(m)
+    b.faces.ensure_lookup_table()
+    bmesh.ops.delete(b,geom=[b.faces[i] for i in out],context='FACES')
+    b.to_mesh(m)
+    b.free()
+    m.update()
+
+
+def budget(source, name, goal=19490, more={}):
+    """The game mesh of a body: hidden faces out, every kind of surface collapsed to its own share, unwrapped again."""
+    kinds = [kind(m) for m in source.data.materials]
+    drop_hidden(source,kinds)
+    bits,want,have = {},{},{}
+    for i in range(len(SHARE)):
+        if not any(kinds[p.material_index]==i for p in source.data.polygons):
+            continue
+        o = L.dup(source,f'{name}_{i}')
+        import bmesh
+        b = bmesh.new()
+        b.from_mesh(o.data)
+        bmesh.ops.delete(b,geom=[f for f in b.faces if kinds[f.material_index]!=i],context='FACES')
+        b.to_mesh(o.data)
+        b.free()
+        o.data.update()
+        bits[i],have[i] = o,tris(o)
+    left,open_ = goal,set(bits)
+    share = {i: more.get(SHARE[i][0],SHARE[i][1]) for i in bits}
+    while open_:                                    # what a small part does not need goes to the others
+        total = sum(share[i] for i in open_)
+        full = [i for i in open_ if have[i]<=left*share[i]/total]
+        for i in full or open_:
+            want[i] = have[i] if full else int(left*share[i]/total)
+        if not full:
+            break
+        left -= sum(have[i] for i in full)
+        open_ -= set(full)
+    out = []
+    for i,o in bits.items():
+        if want[i]<have[i] and SHARE[i][0]=='Hair':
+            thin(o,(want[i]/have[i])**.5)
+        if want[i]<tris(o):
+            L.mod(o,'DECIMATE',ratio=want[i]/tris(o),use_collapse_triangulate=True)
+            L.apply_mods(o)
+        a = o.data.attributes.new('dink_kind','INT','FACE')
+        a.data.foreach_set('value',[i]*len(o.data.polygons))
+        out.append(o)
+    print('BUDGET',name,{SHARE[i][0] or 'Flesh':(have[i],tris(o)) for i,o in bits.items()},flush=True)
+    obj = L.join(out,name)
+    L.mod(obj,'TRIANGULATE')                        # parts that kept all their faces may still hold quads
+    L.apply_mods(obj)
+    obj.data.materials.clear()
+    L.smart_uv(obj,angle=66,margin=0.)
+    ks = np.array([d.value for d in obj.data.attributes['dink_kind'].data])
+    uv = obj.data.uv_layers.active.data
+    for p in obj.data.polygons:
+        for li in p.loop_indices:
+            uv[li].uv = uv[li].uv*SHARE[ks[p.index]][2]
+    L.activate(obj)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.pack_islands(margin_method='FRACTION',margin=1.4/2048,rotate=True)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    obj.data.attributes.remove(obj.data.attributes['dink_kind'])
+    return obj
+
+
 def bake_pose(name, source, high):
-    import build_gore as gore
+    import build_gore as gore, normals_out
     path = TOOLS.parent/name
     original_count = tris(source)+2
     # The old hair strips include zero-area UVs. Averaging their island
     # scales before repacking collapsed the entire atlas into its border.
-    source.data.materials.clear()
-    L.mod(source,'DECIMATE',ratio=19490/tris(source),use_collapse_triangulate=True)
-    L.apply_mods(source)
-    L.smart_uv(source,angle=66,margin=.00043)
+    source = budget(source,name+'_source',more=MORE.get(name,{}))
     m = source.data
     m.calc_loop_triangles()
     uv = np.array([v.uv[:] for v in m.uv_layers.active.data])
@@ -97,7 +232,7 @@ def bake_pose(name, source, high):
         raise ValueError(f'{name} invalid UVs, coverage {area.sum():.4f}')
     print('UV area',name,area.sum(),flush=True)
     files,stats = L.bake_set(source,list(high),2048,str(path),name+'_PR',
-                             extrude=.005,maxdist=.022,alpha=True,ss=2,spp_ao=32,margin=4,ao_floor=.25)
+                             extrude=.011,maxdist=.034,alpha=True,ss=2,spp_ao=32,margin=4,ao_floor=.25,post=lambda r: normals_out.out(r['n'][...,:3]))
     L.assign(source,L.game_material('MI_'+name+'_PR',files,alpha='CLIP'))
     row = json.loads((path/'manifest.json').read_text())
     images = {k:str(path/('T_'+name+'_Pool_'+k+'.png')) for k in ('BC','N','ORM')}
@@ -175,7 +310,7 @@ def prepare_tangents(obj):
 def build(name):
     path = TOOLS.parent/name
     asset = 'SM_'+name+'_PR'
-    if name in ('Dink_Dead','Corpse_Soldier'):
+    if name not in ('Corpse_Mother','Corpse_Mother_Joppa'):      # posed again from today's figure; the pool sheets stay (tools/pool_finish.py)
         import build_gore as gore
         source,count,bake = gore.person2(name,refit=bake_pose)
     else:
