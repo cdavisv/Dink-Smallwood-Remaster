@@ -1,6 +1,7 @@
 """Mother's maps, 28 Dec 2026: the crown of the hair gets strand and lock relief and a quiet parting instead of a zigzag; the two false ridges on
 the shoulders of the dress go, weave and stitching stay.   python3 mother_maps.py <Textures in> <out dir>   (not on its own output)
-   python3 mother_maps.py --dress <T_X_PR_Outfit_BC.png ...>   the shoulders of the other women's colour maps, in place, once"""
+   python3 mother_maps.py --dress <T_X_PR_Outfit_BC.png ...>   the shoulders of the other women's colour maps, in place, once
+   python3 mother_maps.py --yoke <T_X_PR_Outfit_*.png ...>    the shoulder panels in the tone of the bodice (Mother BC/N/ORM, the girl's BC), in place, once. The maidens and the matron are then made new from Mother's map: npc_variants.py MaidenRed,... (their white trim is painted over it; --yoke on a trimmed map smears it)"""
 import sys, pathlib, numpy as np
 from PIL import Image
 def G(a, s):
@@ -29,6 +30,22 @@ def shoulders(a, normal):
         a[sl] = p * (1 - m) + (base + np.clip(p - G(p, 3.2 * f), *((-26, 26) if normal else (-5, 5)))) * m
 
 
+def yoke(a, normal):
+    """the shoulder panels take the tone of the front and back panels they are sewn to; no false slope along the seams. Once per map"""
+    f = a.shape[0] / 4096; b = lambda y0, y1, x0, x1: (slice(int(y0 * f), int(y1 * f)), slice(int(x0 * f), int(x1 * f)))
+    tone = np.array([127.5, 127.5, 255.]) if normal else a[b(450, 560, 60, 700)].reshape(-1, 3).mean(0)
+    for (y0, y1, x0, x1), soft in (((1500, 2050, 1650, 2720), (0, 0, 14, 0)), ((360, 480, 20, 760), (0, 60, 0, 0)), ((1180, 1300, 20, 760), (0, 60, 0, 0))):
+        sl = b(y0, y1, x0, x1); p = a[sl]; Y, X = np.mgrid[sl] / f; m = np.ones(X.shape)
+        if soft[1]: m *= np.clip((y1 - Y) / soft[1], 0, 1)
+        if soft[2]: m *= np.clip((X - x0) / soft[2], 0, 1)
+        lo = G(p, 9 * f); base = tone if normal or y0 == 1500 else lo * .35 + tone * .65
+        a[sl] = p * (1 - m[..., None]) + (base + np.clip(p - lo, *((-30, 30) if normal else (-14, 14)))) * m[..., None]
+
+
+if sys.argv[1] == '--yoke':                             # any dress map of the pattern, in place, once
+    for p in map(pathlib.Path, sys.argv[2:]):
+        a = np.array(Image.open(p).convert('RGB'), float); yoke(a, p.stem.endswith('_N')); Image.fromarray(np.clip(a, 0, 255).round().astype(np.uint8)).save(p, optimize=True); print(p.name, a.shape[0])
+    sys.exit()
 if sys.argv[1] == '--dress':                            # the other women's colour maps
     for p in map(pathlib.Path, sys.argv[2:]):
         a = np.array(Image.open(p).convert('RGB'), float); shoulders(a, False); Image.fromarray(np.clip(a, 0, 255).round().astype(np.uint8)).save(p, optimize=True); print(p.name, a.shape[0])

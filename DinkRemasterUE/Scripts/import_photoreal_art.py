@@ -1531,7 +1531,7 @@ def refit_costumes(base):
         save(mesh)
 
 
-for costume in ('Maiden', 'Mother', 'Merchant', 'Peasant', 'Milder', 'Seth', 'Girl', 'King', 'Knight'):
+for costume in ('Maiden', 'Mother', 'Merchant', 'Peasant', 'Milder', 'Seth', 'Girl', 'King', 'Knight', 'OldMan'):
     if costume.lower() + '_fit' in ONLY:
         refit_costumes(costume)
 

@@ -3,8 +3,8 @@
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 2,
-  "warnings": 17
+  "errors": 3,
+  "warnings": 16
  },
  "findings": [
   [
@@ -28,34 +28,34 @@
    "mesh data 'SK_King_Photoreal_LOD3.001' differs from object name 'SK_King_Photoreal_LOD3'"
   ],
   [
-   "warning",
-   "TRIS_OVER_TARGET",
-   "LOD0 has 46426 triangles, target for character_hero is 40000 (hard max 70000)"
+   "error",
+   "TRIS_OVER_BUDGET",
+   "LOD0 has 46426 triangles, hard budget for character_humanoid is 35000"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "14282 non-manifold edges (14282 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "14282 non-manifold edges (14282 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "13883 non-manifold edges (13883 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "13883 non-manifold edges (13883 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12401 non-manifold edges (12401 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "12401 non-manifold edges (12401 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9412 non-manifold edges (9412 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9412 non-manifold edges (9412 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (245.2 % of UV area, 4021 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (232.9 % of UV area, 4021 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
@@ -70,7 +70,7 @@
   [
    "error",
    "SLOTS_OVER",
-   "7 material slots, limit for character_hero is 6"
+   "7 material slots, limit for character_humanoid is 5"
   ],
   [
    "warning",
@@ -131,19 +131,19 @@
  "normals": [
   {
    "mesh": "SK_King_Photoreal_LOD0",
-   "flat_faces_for_cancelled_normals": 6
+   "flat_faces_for_cancelled_normals": 0
   },
   {
    "mesh": "SK_King_Photoreal_LOD1",
-   "flat_faces_for_cancelled_normals": 6
+   "flat_faces_for_cancelled_normals": 0
   },
   {
    "mesh": "SK_King_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 36
+   "flat_faces_for_cancelled_normals": 0
   },
   {
    "mesh": "SK_King_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 60
+   "flat_faces_for_cancelled_normals": 3
   }
  ],
  "lods": [
@@ -298,10 +298,10 @@
    "outside_0_1": 0
   },
   "MI_King_PR_Hair": {
-   "uv_area": 18.786,
-   "texels_used_1k": 620739,
-   "texels_overlapping_1k": 363262,
-   "overlap_fraction": 0.5852,
+   "uv_area": 19.9786,
+   "texels_used_1k": 725227,
+   "texels_overlapping_1k": 466532,
+   "overlap_fraction": 0.6433,
    "outside_0_1": 0
   },
   "MI_King_PR_Outfit": {

@@ -3,10 +3,15 @@
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 1,
+  "errors": 2,
   "warnings": 19
  },
  "findings": [
+  [
+   "error",
+   "TRIS_OVER_BUDGET",
+   "LOD0 has 37184 triangles, hard budget for character_humanoid is 35000"
+  ],
   [
    "warning",
    "DUPLICATE_VERTS",
@@ -15,7 +20,7 @@
   [
    "warning",
    "NON_MANIFOLD",
-   "14266 non-manifold edges (14266 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "14266 non-manifold edges (14266 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
@@ -25,7 +30,7 @@
   [
    "warning",
    "NON_MANIFOLD",
-   "14176 non-manifold edges (14176 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "14176 non-manifold edges (14176 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
@@ -35,17 +40,17 @@
   [
    "warning",
    "NON_MANIFOLD",
-   "12909 non-manifold edges (12909 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "12909 non-manifold edges (12909 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "10148 non-manifold edges (10148 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "10148 non-manifold edges (10148 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (195.7 % of UV area, 4134 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (200.1 % of UV area, 4060 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "warning",
@@ -116,19 +121,19 @@
  "normals": [
   {
    "mesh": "SK_OldMan_Photoreal_LOD0",
-   "flat_faces_for_cancelled_normals": 3
+   "flat_faces_for_cancelled_normals": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD1",
-   "flat_faces_for_cancelled_normals": 3
+   "flat_faces_for_cancelled_normals": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 3
+   "flat_faces_for_cancelled_normals": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 3
+   "flat_faces_for_cancelled_normals": 0
   }
  ],
  "lods": [
@@ -281,10 +286,10 @@
    "outside_0_1": 0
   },
   "MI_OldMan_PR_Hair": {
-   "uv_area": 18.0376,
-   "texels_used_1k": 634380,
-   "texels_overlapping_1k": 363803,
-   "overlap_fraction": 0.5735,
+   "uv_area": 19.4988,
+   "texels_used_1k": 740834,
+   "texels_overlapping_1k": 468889,
+   "overlap_fraction": 0.6329,
    "outside_0_1": 0
   },
   "MI_OldMan_PR_Outfit": {
