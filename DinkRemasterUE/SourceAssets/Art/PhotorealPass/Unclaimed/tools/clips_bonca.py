@@ -18,6 +18,8 @@ from mathutils import Matrix, Vector
 
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['build']
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE); sys.dont_write_bytecode = True
+import landing
 DIR = os.path.join(os.path.dirname(HERE), 'bonca_gray', 'Bonca')
 BLEND = os.path.join(DIR, 'SK_Bonca_PR.blend')
 FPS = 30
@@ -118,15 +120,23 @@ def death(arm, t):
     rest = ease((t - .6) / .4)                               # head and tail come down last
     hip = arm.pose.bones['pelvis'].matrix.to_translation().z
     move(arm, 'pelvis', (-.20 * fall, .05 * stagger, -(hip - .36) * fall + .03 * stagger))
-    rot(arm, 'pelvis', 'pitch', -8 * stagger + 4 * fall); rot(arm, 'pelvis', 'roll', -6 * stagger - 78 * fall)
-    for b, k in zip(SPINE, (6, 9, 8)): rot(arm, b, 'pitch', -6 * stagger + k * rest); rot(arm, b, 'yaw', 5 * fall)
+    rot(arm, 'pelvis', 'pitch', -8 * stagger + 4 * fall); rot(arm, 'pelvis', 'roll', -6 * stagger - 97 * fall)
+    for b, k in zip(SPINE, (6, 9, 8)): rot(arm, b, 'pitch', -6 * stagger + .5 * k * rest); rot(arm, b, 'yaw', 2 * fall)
     rot(arm, 'head', 'pitch', -20 * stagger + 14 * rest); rot(arm, 'head', 'yaw', 14 * stagger - 10 * rest)
-    leg(arm, 'l', 26 * fall, .9 * fall); leg(arm, 'r', -14 * fall + 10 * stagger, .45 * fall + .5 * bump(t, .25, .7))
+    leg(arm, 'l', 34 * fall, .55 * fall); leg(arm, 'r', 4 * fall + 10 * stagger, .30 * fall + .5 * bump(t, .25, .7))
     for i, b in enumerate(TAIL):
         rot(arm, b, 'yaw', 10 * stagger * math.sin(TAU * t * 2 - i) * (1 - rest) + 7 * rest)
         rot(arm, b, 'pitch', -4 * stagger + (3 + 2.5 * i) * rest * .4)
+    # the trunk goes down onto the ground, then legs, head and tail by their own weight (until 30 Dec 2026 a leg went 23 cm through it)
+    k = ease((t - .20) / .38); move(arm, 'pelvis', (0, 0, -.015 - (1 - k) * landing.lowest(arm) - k * landing.lowest(arm, LIMBS)))
+    for s, d in (('l', 0), ('r', .10)):
+        w = ease((t - .42 - d) / .32); up = s == 'r'
+        for b, z in (('thigh', .36 if up else .12), ('calf', .27 if up else .08), ('foot', .17 if up else .05)): landing.settle(arm, '%s_%s' % (b, s), z, w)
+    landing.settle(arm, 'head', .12, ease((t - .42) / .26))
+    for i, b in enumerate(TAIL): landing.settle(arm, b, max(.03, .15 - .03 * i), ease((t - .38 - .04 * i) / .28))
 
 
+LIMBS = ('head', 'jaw', 'neck', 'thigh', 'calf', 'foot', 'ball', 'toe', 'tail', 'upperarm', 'lowerarm', 'hand')
 CLIPS = (('Bonca_Idle', idle, 60, True), ('Bonca_Walk', walk, 24, True), ('Bonca_Run', run, 16, True),
          ('Bonca_Attack', attack, 18, False), ('Bonca_Hit', hit, 10, False), ('Bonca_Death', death, 36, False))
 
@@ -204,8 +214,8 @@ def export(arm):
     src = next((o for o in bpy.data.objects if o.type == 'MESH' and o.name.endswith('_LOD0')), None) or max((o for o in bpy.data.objects if o.type == 'MESH' and any(m.type == 'ARMATURE' for m in o.modifiers)), key=lambda o: len(o.data.vertices))
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(src.evaluated_get(dg), depsgraph=dg)
     ob = bpy.data.objects.new('SM_Bonca_Corpse_PR', me); sc.collection.objects.link(ob); ob.matrix_world = src.matrix_world.copy()
-    zmin = min((ob.matrix_world @ v.co).z for v in me.vertices)
-    for v in me.vertices: v.co.z -= zmin - .004
+    zmin = .004                                                            # the clip lays the trunk on the ground; what dips under it is pressed flat and does not lift the body
+    for v in me.vertices: v.co.z = max(v.co.z, .004)
     cx = (max(v.co.x for v in me.vertices) + min(v.co.x for v in me.vertices)) / 2; cy = (max(v.co.y for v in me.vertices) + min(v.co.y for v in me.vertices)) / 2
     for v in me.vertices: v.co.x -= cx; v.co.y -= cy                      # the body lies in the middle of its pool (the ground decal is centred on the kill)
     import json as _json                                                   # for a death one-shot that hands over to this mesh: where it lies against the clip's last frame

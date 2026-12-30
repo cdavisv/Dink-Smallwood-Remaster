@@ -4,8 +4,8 @@ The countryman (NPC/Peasant) is no longer ported: he is a character of his own s
 of the old man only the clothes still come from the port. The girl is no longer ported either: since 30 Nov 2026 she is
 the maiden made a child (girl_build.py, run_girl.sh)."""
 NPCS = {
-    'Knight': dict(src='npc_knight_blue/Knight', asset='SK_Knight_PR', set='NpcM', families=['npc_knight_blue'], pole_xy=(.30, -.10), body=dict(uv=(.193, .369), half=.027, inside=.90),
-                   weak=['Plate harness of swept plates, rigid on one bone each, with rolled lips, rivets and straps baked into the normal map, mitten gauntlets; the body under it is tubes and a lofted trunk in the harness\'s mail (npc_port.py add_body), enough to close the joints, not an anatomy.',
+    'Knight': dict(src='npc_knight_blue/Knight', asset='SK_Knight_PR', set='NpcM', families=['npc_knight_blue'], pole_xy=(.298, -.0726), body=dict(uv=(0.1367, 0.9668), half=0.0195, inside=.90),
+                   weak=['Plate harness, each plate a solid of its own baked apart from the others (30 Dec 2026), rigid on one bone except the shoulders, fingers half closed; the body under it is tubes and a lofted trunk in the harness\'s mail (npc_port.py add_body), enough to close the joints, not an anatomy.',
                          'The pole axe stands upright beside him on the root bone; the idle clip Guard_Stand closes his right fist on it, a walking knight lets go of it.']),
     # townsfolk since 23 Nov 2026 (townsfolk.py body='port'): only their clothes come from this port
     'Merchant': dict(src='npc_merchant_blue/Merchant', asset='SK_Merchant_PR', set='NpcM', families=['npc_merchant_blue'], townsfolk=True),

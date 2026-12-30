@@ -1,9 +1,9 @@
 {
  "mesh": "SM_Bonca_Corpse_PR",
  "death_clip_last_frame_minus_corpse_m": [
-  -0.1708,
-  0.271,
-  -0.2308
+  -0.2526,
+  -0.0086,
+  0.0
  ],
  "axes": "Blender: +X right, -Y forward, +Z up; root-relative",
  "reshaped": false

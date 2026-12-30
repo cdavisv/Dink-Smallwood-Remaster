@@ -1364,11 +1364,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Bonca/Animations/AN_Bonca_Death.AN_Bonca_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -17.1,
-            -27.3,
-            -22.9
-          ],
+          "align_cm": [-25.3, 0.9, 0.0],
           "material_from_corpse": true
         }
       }
@@ -1453,11 +1449,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Bonca/Animations/AN_Bonca_Death.AN_Bonca_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -17.1,
-            -27.3,
-            -22.9
-          ],
+          "align_cm": [-25.3, 0.9, 0.0],
           "material_from_corpse": true
         }
       }
@@ -1542,11 +1534,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Bonca/Animations/AN_Bonca_Death.AN_Bonca_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -17.1,
-            -27.3,
-            -22.9
-          ],
+          "align_cm": [-25.3, 0.9, 0.0],
           "material_from_corpse": true
         }
       }
@@ -1621,11 +1609,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Slayer/Animations/AN_Slayer_Death.AN_Slayer_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -72.1,
-            35.7,
-            4.1
-          ],
+          "align_cm": [-73.3, 48.4, 0.0],
           "material_from_corpse": true
         }
       }
@@ -1700,11 +1684,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/StoneGiant/Animations/AN_Stone_Giant_Death.AN_Stone_Giant_Death",
           "blend_in_s": 0.08,
-          "align_cm": [
-            -3.0,
-            39.2,
-            0.0
-          ]
+          "align_cm": [-19.3, 64.8, 0.0]
         }
       }
     },
@@ -1858,11 +1838,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/GoblinHammer/Animations/AN_Goblin_Hammer_Death.AN_Goblin_Hammer_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -3.4,
-            -63.1,
-            1.8
-          ],
+          "align_cm": [2.5, -17.2, 0.0],
           "material_from_corpse": true
         }
       }
@@ -1940,11 +1916,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/GoblinHorned/Animations/AN_Goblin_Horned_Death.AN_Goblin_Horned_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -2.1,
-            -71.0,
-            1.8
-          ],
+          "align_cm": [0.6, -22.3, 0.0],
           "material_from_corpse": true
         }
       }
@@ -2025,11 +1997,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/GoblinSoldier/Animations/AN_Goblin_Soldier_Death.AN_Goblin_Soldier_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -3.7,
-            -87.5,
-            1.8
-          ],
+          "align_cm": [-38.0, -34.5, 0.0],
           "material_from_corpse": true
         }
       }
