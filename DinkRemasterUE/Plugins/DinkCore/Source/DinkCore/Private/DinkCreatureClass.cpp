@@ -84,6 +84,7 @@ const FDinkCreatureCorpse* FDinkCreatureClassBinding::CorpseFor(int32 BaseDeath,
 		// base_die -1 (dink.cpp:12371-12389): the body picture base_walk + 5 if the creature has one (slayer 645, stone
 		// giant 825, the knights), whatever way it faced; otherwise the generic burst, which is not a corpse of a row.
 		if (BaseWalk <= 0) return nullptr;
+		BaseWalk = OwnSequence(BaseWalk);
 		for (const FDinkCreatureCorpse& Corpse : Corpses)
 		{
 			if (Corpse.Sequences.Contains(BaseWalk + 5)) return &Corpse;
@@ -129,6 +130,9 @@ namespace
 			bValid = false;
 		}
 		Row->TryGetStringField(TEXT("note"), B.Note);
+		const TSharedPtr<FJsonObject>* Borrowed = nullptr;
+		if (Row->TryGetObjectField(TEXT("borrowed_bases"), Borrowed))
+			for (const auto& Pair : (*Borrowed)->Values) B.BorrowedBases.Add(FCString::Atoi(*FString(Pair.Key)), int32(Pair.Value->AsNumber()));
 		Row->TryGetStringArrayField(TEXT("border_copies"), B.BorderCopies);
 		B.OffsetCm = ClassVector(*Row, TEXT("offset_cm"), FVector::ZeroVector);
 		B.RotationDeg = ClassVector(*Row, TEXT("rotation_deg"), FVector::ZeroVector);
@@ -444,8 +448,8 @@ const FDinkCreatureClassBinding* DinkCreatureClass::FindBySprite(const TArray<FD
 
 const FDinkCreatureRole* DinkCreatureClass::RoleForSprite(const FDinkCreatureClassBinding& Binding, const FSpriteView& Sprite)
 {
-	if (const FDinkCreatureRole* Role = Sprite.Seq > 0 ? Binding.RoleFor(Sprite.Seq) : nullptr) return Role;
-	if (const FDinkCreatureRole* Role = Sprite.PSeq > 0 ? Binding.RoleFor(Sprite.PSeq) : nullptr) return Role;
+	if (const FDinkCreatureRole* Role = Sprite.Seq > 0 ? Binding.RoleFor(Binding.OwnSequence(Sprite.Seq)) : nullptr) return Role;
+	if (const FDinkCreatureRole* Role = Sprite.PSeq > 0 ? Binding.RoleFor(Binding.OwnSequence(Sprite.PSeq)) : nullptr) return Role;
 	// A picture the row does not know (a script changed it): the creature keeps standing in its first locomotion role.
 	if (const FDinkCreatureRole* Plain = Binding.Roles.FindByPredicate([](const FDinkCreatureRole& Role) { return Role.bLocomotion && Role.Mesh.IsEmpty(); })) return Plain;
 	return Binding.Roles.FindByPredicate([](const FDinkCreatureRole& Role) { return Role.bLocomotion; });

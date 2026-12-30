@@ -165,8 +165,10 @@ void UDinkCreaturePresenter::Present()
 		// The kill path of UDinkGameplay::ProcessDamage (pill_brain 9, dragon_brain 10): the hit points ran out, `die` ran
 		// and left the brain alone, add_kill_sprite (dink.cpp:12359) removed the sprite. Anything else that removes a
 		// sprite (sp_active, sp_kill, a script's own handling) leaves no corpse, as in the original.
-		const bool bKilled = Sprite && !Sprite->bActive && Last.Hitpoints >= 1 && Sprite->GetProp(C_Hitpoints) < 1 &&
-			(Last.Brain == 9 || Last.Brain == 10) && Sprite->GetProp(C_Brain) == Last.Brain;
+		// The brain is no witness: a goblin (en-gh, en-gs: brain 16) killed by one blow is brain 9 from its `hit`, or 0 from
+		// people_brain, before this step sees it again, and every such goblin vanished without a body (seen 29 Dec 2026, SCR_712).
+		const bool bKilled = Sprite && !Sprite->bActive && Last.Hitpoints >= 1 && Sprite->GetProp(C_Hitpoints) < 1 && (Sprite->bKillSprite ||
+			((Last.Brain == 9 || Last.Brain == 10) && Sprite->GetProp(C_Brain) == Last.Brain));
 		// The port removes the sprite without the direction change the engine makes for the corpse; it is made here.
 		if (bKilled)
 		{
