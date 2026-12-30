@@ -419,6 +419,9 @@ TSharedPtr<const FDinkCreatureLoadedClass> UDinkCreatureSubsystem::LoadClass(con
 		DinkDecalShaders::Prepare(Role.LandedDecal);
 		DinkDecalShaders::Prepare(Role.TrailDecal);
 	}
+	// The remains too: the first dragon to die lay there in the engine's plain grey until its skin was ready (seen 30 Dec 2026).
+	for (UStaticMesh* Mesh : Loaded->CorpseMeshes)
+		if (Mesh) for (const FStaticMaterial& Slot : Mesh->GetStaticMaterials()) DinkDecalShaders::Prepare(Slot.MaterialInterface);
 	for (UStaticMesh* Mesh : { Loaded->BloodDrop, Loaded->BloodBlob, Loaded->Feather })
 		if (Mesh) for (const FStaticMaterial& Slot : Mesh->GetStaticMaterials()) DinkDecalShaders::Prepare(Slot.MaterialInterface);
 	for (UObject* Asset : Assets) ClassAssets.AddUnique(Asset);
@@ -577,6 +580,7 @@ bool UDinkCreatureSubsystem::LeaveCorpse(FName ClassId, int32 BaseDeath, int32 D
 		Decal->SetWorldLocationAndRotation(Ground - FVector(0.0, 0.0, DecalSinkCm), FRotator(-90.0, YawDeg + Corpse->YawOffset, 0.0)); // sunk: the grass tips and soles, not the legs of whoever stands in it
 		CorpseDecals.Add(Decal);
 		UDinkEnvironmentSubsystem::OpenGrassUnder(Decal); // the pool on the ground, as the 1997 death picture draws it, not under the carpet
+		SpreadDecal(*Decal, PoolSpreadS); // the grass opens for the whole pool; the blood runs out to it while the body falls
 	}
 	UE_LOG(LogDink, Display, TEXT("DINK CREATURE CLASS: %s corpse at %s (death sequence base %d, dir %d)"), *ClassId.ToString(), *Ground.ToCompactString(), BaseDeath, Dir);
 	return true;

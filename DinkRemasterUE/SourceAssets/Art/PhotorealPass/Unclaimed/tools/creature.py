@@ -138,6 +138,8 @@ def lod_keep_weights(lo, ratio, name):
             arm = m.object; o.modifiers.remove(m)
     L.mod(o, 'DECIMATE', ratio=ratio, use_collapse_triangulate=True); L.apply_mods(o)
     if arm:
+        if o.vertex_groups:                      # joined points add up their bones: back to the four a vertex may have
+            L.activate(o); bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4); bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
         m = o.modifiers.new('Armature', 'ARMATURE'); m.object = arm; o.parent = arm
     return o
 

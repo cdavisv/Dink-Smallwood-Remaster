@@ -10,27 +10,27 @@
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/dragon/Dragon/SK_Dragon_PR.blend",
  "build": "Unclaimed/tools/bl.sh build_dragon.py final",
  "dimensions_m": [
-  6.71,
-  5.7623,
-  4.052
+  6.7097,
+  6.0647,
+  4.0454
  ],
  "bounds_min_m": [
-  -3.3526,
-  -1.8288,
-  -0.0014
+  -3.3566,
+  -1.8348,
+  0.005
  ],
  "bounds_max_m": [
-  3.3574,
-  3.9335,
-  4.0507
+  3.3531,
+  4.2299,
+  4.0505
  ],
- "lod0_triangles": 24000,
- "lod1_triangles": 12000,
- "lod2_triangles": 6000,
+ "lod0_triangles": 32512,
+ "lod1_triangles": 16255,
+ "lod2_triangles": 8128,
  "triangle_budget": {
   "soft": 25000,
   "hard": 60000,
-  "within_soft": true
+  "within_soft": false
  },
  "textures": [
   {
@@ -55,7 +55,7 @@
     4096,
     4096
    ],
-   "channels": "R occlusion, G roughness, B metallic"
+   "channels": "R occlusion, G roughness, B light let through by the wing skin (not metallic)"
   }
  ],
  "materials": [
@@ -105,7 +105,7 @@
   ],
   "bone_count": 38,
   "weights": {
-   "method": "inverse distance",
+   "method": "distance to the bones in units of limb thickness, spread over the mesh; wing skins follow the spars they are sewn to",
    "max_influences": 4,
    "unweighted_vertices": 0
   },
@@ -114,29 +114,29 @@
   "skeleton": "bespoke (CONVENTIONS.md section 11: any skeleton with a single root bone named root)"
  },
  "validation": {
-  "non_manifold_edges": 288,
-  "open_edges": 288,
+  "non_manifold_edges": 540,
+  "open_edges": 540,
   "loose_verts": 0,
   "zero_area_faces": 0,
   "uv_range": [
-   0.0042,
-   0.9958
+   0.002,
+   0.9981
   ],
   "transforms_applied": true
  },
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 46.2,
-   "p99": 145.8
+   "mean": 64.2,
+   "p99": 184.8
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.324,
-   "p95": 0.639
+   "mean": 0.43,
+   "p95": 0.706
   },
-  "metallic_mean": 0.0,
-  "ao_mean": 0.446
+  "metallic_mean": 0.111,
+  "ao_mean": 0.557
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
  "families": [
@@ -147,9 +147,9 @@
   "dragon": []
  },
  "supersedes": "none (placeholder greybox cards)",
- "dresses": "dragon standing upright on its hind legs, 3.4 m at the head with a 6.7 m wingspan: orange-brown scaled hide with a dark back and pale belly plates, long neck, horned head, green veined wing membranes reddening to the trailing edge, long tail, dorsal spines",
+ "dresses": "dragon standing upright on its hind legs, 3.4 m at the head with a 6.7 m wingspan: rust-brown overlapping scales with dark bands and a pale crest line, plated belly, muscled haunches, long clawed toes, horned head with red eyes, wing skins that go from green through pink to raw red at tip and edge (202-208)",
  "third_party": [],
  "status": "source delivered; not imported into Unreal, not bound to any placement",
- "known_weaknesses": "NOT photoreal at 1 m: a lit maquette. Anatomy is a joint-graph blob with displaced belly plates; no modelled musculature, wing-finger joints, eyelids, nostrils, tongue or mouth lining (the jaw hangs open on its bone, with teeth). Wing membranes are 6 mm solid shells stretched between straight spars: opaque in the game material (no translucency map), with no folds when the wing bends. Game mesh is a decimation of the remeshed source (no edge loops at joints). Inverse-distance skin weights, checked in one pose; membranes follow the nearest finger bone and will stretch badly if the wings fold. No animation clips (the dragon of the game flies, breathes fire and dies: none of that is here), no Physics Asset. Scale is a guess from the sprite: 3.4 m at the head, 6.7 m wingspan.",
+ "known_weaknesses": "Muscle, folds and scales are modelled by rule, not sculpted by hand; no Physics Asset. The scale of the body comes from the sprite: 3.4 m at the head, 6.7 m wingspan.",
  "contact_crop": 0.95
 }

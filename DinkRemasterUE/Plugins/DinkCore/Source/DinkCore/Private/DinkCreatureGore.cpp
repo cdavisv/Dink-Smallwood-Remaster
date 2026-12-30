@@ -126,6 +126,14 @@ void UDinkCreatureSubsystem::EmitBlood(UStaticMesh* DropMesh, const FVector& Fro
 	}
 }
 
+void UDinkCreatureSubsystem::SpreadDecal(UDecalComponent& Decal, float Seconds)
+{
+	SpreadingDecals.RemoveAll([&Decal](const FSpreadingDecal& Each) { return Each.Decal == &Decal; });
+	if (Seconds <= 0.f) return;
+	Decal.SetRelativeScale3D(FVector(1.0, SpreadFrom, SpreadFrom));
+	SpreadingDecals.Add({ &Decal, 0.f, Seconds });
+}
+
 void UDinkCreatureSubsystem::AddBloodDecal(UMaterialInterface* Material, const FVector& Ground, float YawDeg, float SizeCm, float SpreadS)
 {
 	USceneComponent* Root = GoreRoot();
@@ -157,12 +165,7 @@ void UDinkCreatureSubsystem::AddBloodDecal(UMaterialInterface* Material, const F
 	// The box is sunk so that it reaches the grass tips and the soles of whoever stands in it, not up their legs.
 	Decal->SetWorldLocationAndRotation(Ground - FVector(0.0, 0.0, UDinkCreatureSubsystem::DecalSinkCm), FRotator(-90.0, YawDeg, 0.0));
 	Decal->SetRelativeScale3D(FVector::OneVector);
-	SpreadingDecals.RemoveAll([Decal](const FSpreadingDecal& Each) { return Each.Decal == Decal; });
-	if (SpreadS > 0.f)
-	{
-		Decal->SetRelativeScale3D(FVector(1.0, SpreadFrom, SpreadFrom));
-		SpreadingDecals.Add({ Decal, 0.f, SpreadS });
-	}
+	SpreadDecal(*Decal, SpreadS);
 	BloodDecals.Add(Decal);
 }
 

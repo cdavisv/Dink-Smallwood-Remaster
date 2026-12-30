@@ -89,11 +89,19 @@ for fam, name, seq, cover, wears in WHO:
     # Blood on a body is as dark as the pool it lies in, brighter only where it is thin, and it is tacky, not lacquer
     blood = np.stack([0.345 - 0.175 * thick + 0.05 * (noise(size, 24, np.random.default_rng(seq + 11)) - 0.5), 0.050 - 0.024 * thick, 0.042 - 0.018 * thick], -1)   # the pool's own reds (30 Dec)
     out = bc * (1 - 0.94 * m[..., None]) + blood * (0.94 * m[..., None])
-    if name == 'Dragon':                                            # raw flesh for the tear faces: UV (0.010, 0.990) = the top-left corner
-        k = size // 40; rng2 = np.random.default_rng(216); fl = rng2.random((k, k)).astype(np.float32)
-        out[:k, :k] = np.stack([0.50 + 0.18 * fl, 0.030 + 0.03 * fl, 0.028 + 0.02 * fl], -1)
+    fw = None
+    if name == 'Dragon':                                            # a cut through a limb for the wounds: clips_monsters.py FLESH_BOX
+        u0, v0, sd = 0.1475, 0.9425, 0.0535; a0, b0, k = int(u0 * size), int((1 - v0 - sd) * size), int(sd * size); rng2 = np.random.default_rng(216)
+        yy, xx = np.mgrid[0:k, 0:k].astype(np.float32); X = (xx - k / 2) / (k * .48); Y = (k / 2 - yy) / (k * .48); r = np.hypot(X, Y); an = np.arctan2(Y, X)
+        nz = lambda c: noise(k, max(2, int(c * k / 224)), rng2); fib = .5 + .5 * np.sin(an * 26 + 9 * nz(40) + 14 * r); bund = np.clip(np.abs(np.sin(an * 4.5 + 3.2 * nz(70) + 2.2 * r)) * 3.2, 0, 1)
+        mus = np.stack([.40 + .15 * fib + .10 * (nz(18) - .5), .070 + .055 * fib, .060 + .045 * fib], -1); fat = np.stack([.70 + .1 * nz(9), .47 + .1 * nz(9), .33 + 0 * r], -1)
+        mus = mus * bund[..., None] + fat * .75 * (1 - bund[..., None]); rim = np.clip((r - .86 + .10 * (nz(24) - .5)) / .06, 0, 1)[..., None]; mus = mus * (1 - rim * .8) + fat * rim * .8
+        b = np.clip((.205 - r) / .02, 0, 1)[..., None]; mar = np.clip((.105 - r + .03 * (nz(8) - .5)) / .03, 0, 1)[..., None]; bone = np.stack([.74 + .1 * nz(6), .64 + .1 * nz(6), .49 + .08 * nz(6)], -1) * (1 - mar) + np.array([.30, .06, .05]) * mar; fl = mus * (1 - b) + bone * b
+        bl = np.clip((nz(34) * .6 + nz(12) * .4 - .52) / .10, 0, 1)[..., None] * (1 - .6 * b); fl = fl * (1 - .8 * bl) + np.array([.24, .028, .024]) * .8 * bl; fw = (a0, b0, k, .30 + .22 * (1 - bl[..., 0]))
+        out[b0:b0 + k, a0:a0 + k] = fl
     Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(os.path.join(d, 'T_%s_PR_Corpse_BC.png' % name))
     o2 = orm.copy(); o2[..., 1] = orm[..., 1] * (1 - m) + (0.24 + 0.20 * (1 - thick)) * m; o2[..., 2] = orm[..., 2] * (1 - m)
+    if fw: a0, b0, k, ro = fw; o2[b0:b0 + k, a0:a0 + k] = np.stack([np.full((k, k), .85, np.float32), ro, np.zeros((k, k), np.float32)], -1)
     Image.fromarray((np.clip(o2, 0, 1) * 255).astype(np.uint8)).save(os.path.join(d, 'T_%s_PR_Corpse_ORM.png' % name))
     pl = blood_splats.pool(seq, 2048); blood_splats.write(pl, os.path.join(d, 'T_%s_PR_BloodPool_BC.png' % name))
     print('%s: %d px, blood on %.0f%% of the skin texture; pool covers %.0f%% of its picture' % (name, size, 100 * float((m > 0.5).mean()), 100 * float((pl[..., 3] > 0.5).mean())))

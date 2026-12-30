@@ -1,9 +1,9 @@
 {
  "mesh": "SM_Dragon_Corpse_PR",
  "death_clip_last_frame_minus_corpse_m": [
-  -0.5442,
-  0.483,
-  0.1151
+  0.5782,
+  1.3429,
+  -0.5234
  ],
  "axes": "Blender: +X right, -Y forward, +Z up; root-relative",
  "reshaped": true

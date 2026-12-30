@@ -1781,11 +1781,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Dragon/Animations/AN_Dragon_Death.AN_Dragon_Death",
           "blend_in_s": 0.08,
-          "align_cm": [
-            -58.6,
-            -60.0,
-            12.5
-          ],
+          "align_cm": [57.8, -134.3, -52.3],
           "material_from_corpse": true
         }
       }
