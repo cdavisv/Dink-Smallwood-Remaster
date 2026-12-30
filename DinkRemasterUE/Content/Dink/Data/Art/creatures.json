@@ -1683,8 +1683,8 @@
           "decal": {
             "material": "/Game/Dink/Photoreal/Creatures/StoneGiant/M_Stone_Giant_Grit_Decal.M_Stone_Giant_Grit_Decal",
             "size_cm": [
-              620,
-              500
+              500,
+              460
             ],
             "depth_cm": 45
           }
@@ -1701,9 +1701,9 @@
           "clip": "/Game/Dink/Photoreal/Creatures/StoneGiant/Animations/AN_Stone_Giant_Death.AN_Stone_Giant_Death",
           "blend_in_s": 0.08,
           "align_cm": [
-            -5.0,
-            74.1,
-            -4.8
+            -3.0,
+            39.2,
+            0.0
           ]
         }
       }
@@ -2015,7 +2015,11 @@
         }
       ],
       "scale": 1.45,
-      "note": "Goblin soldier (en-gs, s3-gs, s3-gobg; walk 801-809, attack 792-798): scale coat, helmet, shield, bill. A kill leaves 805: sprawled on his back with the bill beside him, the pool the length of the body.",
+      "borrowed_bases": {
+        "750": 790,
+        "760": 800
+      },
+      "note": "Goblin soldier (en-gs, s3-gs, s3-gobg; walk 801-809, attack 792-798): scale coat, helmet, shield, bill. A kill leaves 805: sprawled on his back with the bill beside him, the pool the length of the body. S712_P15 is a soldier under the hammer goblin's script (en-gh: base_walk 760, attack 750): those sequences and picture 765 play on his own body.",
       "one_shots": {
         "hit": {
           "clip": "/Game/Dink/Photoreal/Creatures/GoblinSoldier/Animations/AN_Goblin_Soldier_Hit.AN_Goblin_Soldier_Hit",

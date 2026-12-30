@@ -195,6 +195,17 @@ struct DINKCORE_API FDinkCreatureClassBinding
 		const int32* Index = RoleBySequence.Find(Sequence);
 		return Index ? &Roles[*Index] : nullptr;
 	}
+	/**
+	 * creatures.json "borrowed_bases": a placement of this class whose script gives it another creature's base (S712_P15, a goblin
+	 * soldier under en-gh: base_walk 760, base_attack 750). Those sequences play as this row's own of the same direction. They do not
+	 * claim script-made sprites: a sequence still belongs to one class (FindBySprite).
+	 */
+	TMap<int32, int32> BorrowedBases;
+	int32 OwnSequence(int32 Sequence) const
+	{
+		const int32* Own = Sequence > 0 ? BorrowedBases.Find(Sequence / 10 * 10) : nullptr;
+		return Own ? *Own + Sequence % 10 : Sequence;
+	}
 	/** Burst for a sprite removed while it showed Sequence with Brain; nullptr when the row has none. */
 	const FDinkCreatureBurst* BurstFor(int32 Sequence, int32 Brain) const
 	{

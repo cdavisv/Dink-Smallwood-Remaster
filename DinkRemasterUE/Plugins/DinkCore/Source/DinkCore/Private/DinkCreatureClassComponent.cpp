@@ -297,7 +297,7 @@ void UDinkCreatureClassComponent::ApplySpriteState(const FDinkCreatureSpriteStat
 	{
 		const int32 Index = int32(Role - Class->Binding.Roles.GetData());
 		// The same sequence set again, or wrapped to its first frame: the one-shot plays again.
-		const bool bRestart = !Role->bLocomotion && !Role->bLoop && State.Seq > 0 && Class->Binding.RoleFor(State.Seq) == Role &&
+		const bool bRestart = !Role->bLocomotion && !Role->bLoop && State.Seq > 0 && Class->Binding.RoleFor(Class->Binding.OwnSequence(State.Seq)) == Role &&
 			(State.Seq != LastSeq || State.Frame < LastFrame);
 		if (Class->Binding.BreachDurationS > 0. && (bRestart || !bPlaced) && State.Seq > 0)
 		{

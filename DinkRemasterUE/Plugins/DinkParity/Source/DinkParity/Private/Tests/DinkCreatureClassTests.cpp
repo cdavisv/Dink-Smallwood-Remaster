@@ -661,6 +661,63 @@ bool FDinkCreatureClassParityTest::RunTest(const FString&)
 	return true;
 }
 
+// A peaceful creature (people_brain 16) killed by one blow leaves its body: its `hit` or people_brain changes the brain before the
+// presenter looks again. A sprite a script takes away leaves none.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassOneBlowTest, "Dink.Art.CreatureClass.OneBlowOnAPeacefulCreatureLeavesItsBody", DINK_TEST_FLAGS)
+bool FDinkCreatureClassOneBlowTest::RunTest(const FString&)
+{
+	if (!ShippedRowReady(*this, TEXT("pillbug"))) return true;
+	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	FClassArtMode Art(2);
+	FPillbugScene Scene;
+	Scene.Brain = 16;
+	Scene.Script = NAME_None;
+	if (!TestTrue(TEXT("scene starts"), Scene.Start(Plane))) return false;
+	ON_SCOPE_EXIT { Scene.Stop(); };
+	const float Dt = 1.f / 60.f;
+	for (int32 Frame = 0; Frame < 10; ++Frame) Scene.Step(Dt);
+	for (const int32 Index : { 0, 1, 2 })
+	{
+		Scene.D->FindSprite(Scene.Handles[Index])->Props.Add(TEXT("hitpoints"), 5);
+		Scene.D->FindSprite(Scene.Handles[Index])->Props.Add(TEXT("base_death"), 140);   // the pillbug's, as en-pill sets it
+	}
+	for (int32 Frame = 0; Frame < 5; ++Frame) Scene.Step(Dt);
+	Scene.Game->HurtThing(Scene.Handles[0], 500);
+	Scene.D->FindSprite(Scene.Handles[1])->Props.Add(TEXT("brain"), 9);   // what the goblins' `hit` does in the same blow
+	Scene.Game->HurtThing(Scene.Handles[1], 500);
+	Scene.Game->ProcessDamage();
+	Scene.Story->RunUntilIdle();
+	Scene.D->DeactivateSprite(Scene.Handles[2], 0);
+	for (int32 Frame = 0; Frame < 3; ++Frame) Scene.Step(Dt);
+	TestFalse(TEXT("the blow killed the first"), Scene.D->FindSprite(Scene.Handles[0])->bActive);
+	TestFalse(TEXT("and the second"), Scene.D->FindSprite(Scene.Handles[1])->bActive);
+	TestEqual(TEXT("two bodies, none for the one a script removed"), Scene.Creatures->GetCorpseCount(), 2);
+	return true;
+}
+
+// creatures.json "borrowed_bases": another creature's sequences play on this body, and claim no script-made sprite.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassBorrowedTest, "Dink.Art.CreatureClass.BorrowedBasesPlayOnTheOwnBody", DINK_TEST_FLAGS)
+bool FDinkCreatureClassBorrowedTest::RunTest(const FString&)
+{
+	const TSharedPtr<FJsonObject> Manifest = ParseJson(TEXT(R"({"schema":"dink-creatures/1","classes":[
+		{"class":"soldier","mesh":"/Game/A/SK_S.SK_S","locomotion":{"idle":"/Game/A/I.I","gaits":[{"clip":"/Game/A/W.W","speed_cm_s":60}]},
+		 "borrowed_bases":{"760":800,"750":790},
+		 "roles":{"walk":{"sequences":[801,803],"locomotion":true},"attack":{"sequences":[792],"clip":"/Game/A/T.T"}},
+		 "corpses":[{"sequences":[805],"mesh":"/Game/A/SM_C.SM_C"}]}]})"));
+	TArray<FDinkCreatureClassBinding> Bindings;
+	if (!TestEqual(TEXT("the row is kept"), DinkCreatureClass::ParseBindings(*Manifest, Bindings, nullptr), 1)) return false;
+	const FDinkCreatureClassBinding& B = Bindings[0];
+	DinkCreatureClass::FSpriteView View;
+	View.Seq = 752;
+	const FDinkCreatureRole* Role = DinkCreatureClass::RoleForSprite(B, View);
+	TestTrue(TEXT("the borrowed attack is the own attack"), Role && Role->Name == FName(TEXT("attack")));
+	TestNotNull(TEXT("the borrowed walk base leaves the own body"), B.CorpseFor(-1, 3, 760));
+	TestNotNull(TEXT("so does the own"), B.CorpseFor(-1, 3, 800));
+	TestNull(TEXT("another base does not"), B.CorpseFor(-1, 3, 780));
+	TestNull(TEXT("a script-made sprite with those pictures is not claimed"), DinkCreatureClass::FindBySprite(Bindings, View));
+	return true;
+}
+
 // The duck's gore rows: the fountain of the headless run, the head that flies off, the burst of the second hit.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassGoreRowsTest, "Dink.Art.CreatureClass.GoreRowsParseAndRefuse", DINK_TEST_FLAGS)
 bool FDinkCreatureClassGoreRowsTest::RunTest(const FString&)

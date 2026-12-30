@@ -406,84 +406,6 @@ def review():
         print('[CLIPS] sheet', name)
 
 
-PIECES = {'pelvis': 0, 'spine_01': 0, 'spine_02': 0, 'neck_01': 1, 'head': 1, 'upperarm_l': 2, 'lowerarm_l': 3, 'hand_l': 3, 'upperarm_r': 4, 'lowerarm_r': 5, 'hand_r': 5,
-          'thigh_l': 6, 'calf_l': 7, 'foot_l': 7, 'thigh_r': 8, 'calf_r': 9, 'foot_r': 9}
-
-
-def shatter(ob, src):
-    """Sprite 825: the dead stone giant is a heap of its own stones, not a sleeping ape. Break the posed body at the joints
-    into ten blocks (trunk, head, and two per limb), close each break with a face, and let every block settle a little
-    apart from its neighbours, turned, lying on the ground. No blood: the picture has none."""
-    import bmesh, random
-    rnd = random.Random(825); names = {g.index: g.name for g in src.vertex_groups}; me = ob.data
-    piece_v = []
-    for v in me.vertices:
-        acc = {}
-        for g in v.groups:
-            k = PIECES.get(names.get(g.group, ''), 0); acc[k] = acc.get(k, 0.0) + g.weight
-        piece_v.append(max(acc, key=acc.get) if acc else 0)
-    # picture 212: ONE wing still stands up from the carcass (pale skin, bloodied from the root); the wing the body fell on is the one
-    # that is torn off and lies flat. The upper wing of the death pose therefore stays part of the trunk.
-    wz = {k: [me.vertices[i].co.z for i, q in enumerate(piece_v) if q == k] for k in (2, 3)}
-    up = max((k for k in (2, 3) if wz[k]), key=lambda k: sum(wz[k]) / len(wz[k]), default=None)
-    def core(v):                                              # spine, ribs and tail root: what the carcass rests on (not a leg, not the wing)
-        acc = {}
-        for g in v.groups: acc[names.get(g.group, '')] = g.weight
-        b = max(acc, key=acc.get) if acc else ''
-        return b.startswith(('pelvis', 'spine', 'chest', 'tail_0', 'neck_01'))
-    trunk_i = {i for i, q in enumerate(piece_v) if q == 0 and core(me.vertices[i])}
-    print('[CLIPS] bones', sorted(names.values()), 'core verts', len(trunk_i))
-    wing_i = {i for i, q in enumerate(piece_v) if up and q == up}
-    if up: piece_v = [0 if q == up else q for q in piece_v]
-    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); uv = bm.loops.layers.uv.active; tag = bm.faces.layers.int.new('piece'); vid = bm.verts.layers.int.new('src')
-    for v in bm.verts: v[vid] = 1 if v.index in trunk_i else 0
-    # the standing wing keeps its pale skin: blood runs out from the root and thins towards the tips (212). corpse_blood.py reads the
-    # wing's UV triangles with their distance from the root (0 root .. 1 tip) and soaks the texture accordingly.
-    if wing_i and uv:
-        import json as _json
-        core_c = sum((me.vertices[i].co for i in trunk_i), Vector()) / max(1, len(trunk_i)); wv = [bm.verts[i] for i in wing_i]
-        root = min(wv, key=lambda v: (v.co - core_c).length).co.copy(); far = max((v.co - root).length for v in wv) or 1.0; tris = []
-        for f in bm.faces:
-            if all(v.index in wing_i for v in f.verts):
-                ls = list(f.loops); t = (f.calc_center_median() - root).length / far
-                for k in range(1, len(ls) - 1): tris.append([round(t, 3)] + [round(c, 5) for l in (ls[0], ls[k], ls[k + 1]) for c in l[uv].uv])
-        with open(os.path.join(DIR, 'corpse_wing_uv.json'), 'w') as fh: _json.dump({'about': 'UV triangles of the wing that still stands on the dead dragon: [distance from the wing root 0..1, u0, v0, u1, v1, u2, v2]', 'triangles': tris}, fh)
-        print('[CLIPS] standing wing: %d UV triangles' % len(tris))
-    for f in bm.faces:
-        cnt = {}
-        for v in f.verts: cnt[piece_v[v.index]] = cnt.get(piece_v[v.index], 0) + 1
-        f[tag] = max(cnt, key=cnt.get)
-    cut = [e for e in bm.edges if len(e.link_faces) == 2 and e.link_faces[0][tag] != e.link_faces[1][tag]]
-    bmesh.ops.split_edges(bm, edges=cut)
-    old = set(bm.faces); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
-    for f in bm.faces:                                         # the break faces: stone colour from the rim they close
-        if f in old: continue
-        nb = next((lf for e in f.edges for lf in e.link_faces if lf in old), None)
-        if nb is None: continue
-        f[tag] = nb[tag]; f.smooth = False
-        for l in f.loops:
-            src_l = next((ol for ol in l.vert.link_loops if ol.face in old), None)
-            if src_l is not None and uv: l[uv].uv = src_l[uv].uv
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if f not in old and len(f.verts) > 4])
-    # the trunk LIES on the ground: in the death pose it rests on the wing under it, and with that wing torn off and flattened the
-    # carcass hung 0.9 m in the air (seen in the game on 16 Nov as a piece standing up)
-    tv = list({v for f in bm.faces if f[tag] == 0 for v in f.verts}); zs = sorted(v.co.z for v in tv if v[vid]); z0 = zs[len(zs) // 25] if zs else 0.0      # the belly side sinks a little into the pool
-    for v in tv: v.co.z = max(v.co.z - (z0 - 0.004), 0.004 + 0.02 * rnd.random())                       # a leg under the body is pressed flat
-    centre = sum((v.co for v in bm.verts), Vector()) / max(1, len(bm.verts))
-    for k in range(10):
-        vs = list({v for f in bm.faces if f[tag] == k for v in f.verts})
-        if not vs: continue
-        c = sum((v.co for v in vs), Vector()) / len(vs); out = Vector((c.x - centre.x, c.y - centre.y, 0)); out = out.normalized() if out.length > 1e-3 else Vector((0, 0, 0))
-        R = Matrix.Rotation(math.radians(rnd.uniform(-38, 38)), 4, 'Z') @ Matrix.Rotation(math.radians(rnd.uniform(-20, 20)), 4, 'X') @ Matrix.Rotation(math.radians(rnd.uniform(-20, 20)), 4, 'Y')
-        # a heap, not a sprawl: the limb blocks tumble in towards the trunk (the picture is about 2.6 m across)
-        d = Vector(((centre.x - c.x) * 0.40, (centre.y - c.y) * 0.40, 0)) if k else Vector((0, 0, 0))
-        for v in vs: v.co = c + (R @ (v.co - c)) + d
-        z0 = min(v.co.z for v in vs)                           # every block comes to rest on the ground or on the trunk's flank, never hanging
-        drop = z0 - 0.004 if (k and z0 < 0.45) or not k else z0 - rnd.uniform(0.18, 0.30)
-        for v in vs: v.co.z -= max(0.0, drop)
-    bm.normal_update(); bm.to_mesh(me); bm.free(); me.update()
-
-
 FLESH_UV = (0.010, 0.990)     # corpse_blood.py paints raw flesh into this corner of the dragon's corpse texture
 
 
@@ -591,7 +513,9 @@ def export():
     ob = bpy.data.objects.new('SM_%s_Corpse_PR' % NAME, me); sc.collection.objects.link(ob); ob.matrix_world = src.matrix_world.copy()
     zmin = min((ob.matrix_world @ v.co).z for v in me.vertices)
     for v in me.vertices: v.co.z -= zmin - .004
-    if WHO == 'giant': shatter(ob, src)
+    if WHO == 'giant':                                                     # sprite 825: a heap of its own stones, not a sleeping ape
+        sys.path.insert(0, HERE); sys.dont_write_bytecode = True; import giant_heap
+        me = giant_heap.heap(src, ARM); ob.data = me; zmin = .004          # already lies on the ground the clip ends on
     if WHO == 'dragon': tear(ob, src)
     cx = (max(v.co.x for v in me.vertices) + min(v.co.x for v in me.vertices)) / 2; cy = (max(v.co.y for v in me.vertices) + min(v.co.y for v in me.vertices)) / 2
     for v in me.vertices: v.co.x -= cx; v.co.y -= cy                      # the body lies in the middle of its pool (the ground decal is centred on the kill)

@@ -393,7 +393,12 @@ private:
 		FBox LocalBox = FBox(ForceInit);
 		FBox2D WorldBounds = FBox2D(ForceInit);   // already grown by the reach
 		float ReachCm = 40.f;
+		bool bPool = false;                       // a gore pool: LocalBox holds a ragged ellipse, not a sheet
+		float PoolPhase = 0.f;                    // so two pools do not share an outline
 	};
+	/** The outline of a pool's clearing at an angle: 1 on average, 1 +- PoolRag at most. */
+	static constexpr float PoolRag = 0.2f;
+	static float PoolOutline(float Angle, float Phase);
 	// Static town props share a batch with buildings. Store only the low
 	// instances that need the same soft grass rim as loose family props.
 	TArray<TPair<FTransform, FBox>> TownGrassProps;
