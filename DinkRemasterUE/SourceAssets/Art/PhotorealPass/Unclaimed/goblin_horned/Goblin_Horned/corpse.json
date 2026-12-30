@@ -1,8 +1,8 @@
 {
  "mesh": "SM_Goblin_Horned_Corpse_PR",
  "death_clip_last_frame_minus_corpse_m": [
-  0.0056,
-  0.2231,
+  0.0239,
+  0.2272,
   0.0
  ],
  "axes": "Blender: +X right, -Y forward, +Z up; root-relative",

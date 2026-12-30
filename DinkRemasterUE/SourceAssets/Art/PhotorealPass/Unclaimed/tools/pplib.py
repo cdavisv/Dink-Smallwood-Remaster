@@ -777,6 +777,26 @@ def bake_set(lo, hi_obs, px, outdir, tname, extrude=0.004, maxdist=0.02, alpha=F
             a = a.reshape(px, ss, px, ss, 4).mean((1, 3))
         return a.copy()
 
+    def apart(on):
+        """'xp' (a vector on every point of source and game mesh) moves the pieces away from each other, so that none takes the look of its neighbour;
+        the materials keep reading the place the points had ('rest')."""
+        for o in [lo] + list(hi_obs):
+            me = o.data; k = len(me.vertices) * 3; co = np.zeros(k, np.float32); xp = np.zeros(k, np.float32); me.vertices.foreach_get('co', co); me.attributes['xp'].data.foreach_get('vector', xp)
+            if on and 'rest' not in me.attributes: me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', co)
+            if not on: me.attributes['rest'].data.foreach_get('vector', co); xp *= 0
+            me.vertices.foreach_set('co', co + xp); me.update()
+        for m in himats:
+            nt = m.node_tree
+            if on:
+                a = nt.nodes.new('ShaderNodeAttribute'); a.attribute_name = 'rest'; a.name = 'rest_in'
+                for l in [l for l in nt.links if l.from_node.bl_idname == 'ShaderNodeTexCoord' and l.from_socket.name == 'Object']: nt.links.new(a.outputs['Vector'], l.to_socket)
+            elif 'rest_in' in nt.nodes:
+                a = nt.nodes['rest_in']; tc = [q for q in nt.nodes if q.bl_idname == 'ShaderNodeTexCoord'][0]
+                for l in list(a.outputs['Vector'].links): nt.links.new(tc.outputs['Object'], l.to_socket)
+                nt.nodes.remove(a)
+
+    split = 'xp' in lo.data.attributes and all('xp' in o.data.attributes for o in hi_obs)
+    if split: apart(True)
     t0 = time.time()
     chans = [('bc', 'Base Color', 4), ('rough', 'Roughness', 4), ('metal', 'Metallic', 2)] + ([('alpha', 'Alpha', 4)] if alpha else [])
     for key, ch, spp in chans:
@@ -784,6 +804,7 @@ def bake_set(lo, hi_obs, px, outdir, tname, extrude=0.004, maxdist=0.02, alpha=F
     if emissive:
         u = _emit_swap(himats, 'Emission Color'); res['e'] = run('EMIT', 4); _emit_undo(u)
     res['n'] = run('NORMAL', 8, normal_space='TANGENT')
+    if split: apart(False)      # the shade the pieces throw on each other is baked with everything in its place
     if ao_dist:
         sc.world.light_settings.distance = ao_dist
     res['ao'] = run('AO', spp_ao)

@@ -330,7 +330,10 @@ def kn_attack(t):
     for b in SPN: sw(b, 2.0 * up - 5 * chop); yaw(b, -2 * up + 2 * chop)
     kn_carry(carry)
     sw('upperarm_r', 38 * up - 42 * chop); sw('lowerarm_r', 30 * up + 16 * chop); sw('hand_r', -34 * up - 44 * chop)
-    sw('upperarm_l', 58 * up + 50 * chop); yaw('upperarm_l', -26 * (up + chop)); sw('lowerarm_l', 50 * up + 30 * chop)
+    if WHO == 'goblin_soldier':      # he fights with one hand and holds the shield out before him, the arm nearly straight: bent, the shoulder went through the boards
+        sw('upperarm_l', 44 * up + 30 * chop); yaw('upperarm_l', -6 * (up + chop)); sw('lowerarm_l', 10 * up + 12 * chop)
+    else:
+        sw('upperarm_l', 58 * up + 50 * chop); yaw('upperarm_l', -26 * (up + chop)); sw('lowerarm_l', 50 * up + 30 * chop)
     kn_leg('l', 16 * chop - 4 * up, 0); kn_leg('r', -14 * chop, 0); sw('head', 6 * up - 8 * chop)
 
 
@@ -466,10 +469,14 @@ def review():
     from PIL import Image
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE'; sc.render.resolution_x = 480; sc.render.resolution_y = 360; sc.render.film_transparent = False
+    if os.environ.get('DINK_CPU'): sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 16; sc.cycles.use_denoising = True
     keep = lod0()
     for o in bpy.data.objects:
         if o.type == 'MESH': o.hide_render = o is not keep
     world = sc.world or bpy.data.worlds.new('W'); sc.world = world; world.use_nodes = True
+    for l in list(world.node_tree.links):
+        if l.to_node.name == 'Background': world.node_tree.links.remove(l)      # the sky of the build pictures burnt the sheets out
+    for o in [o for o in bpy.data.objects if o.type == 'LIGHT']: o.hide_render = True
     world.node_tree.nodes['Background'].inputs[0].default_value = (.55, .62, .7, 1); world.node_tree.nodes['Background'].inputs[1].default_value = .6
     sun = bpy.data.objects.new('ReviewSun', bpy.data.lights.new('ReviewSun', 'SUN')); sun.data.energy = 3.0; sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 0.0; sc.view_settings.look = 'None'; sun.rotation_euler = (math.radians(52), 0, math.radians(115)); sc.collection.objects.link(sun)
     bpy.ops.mesh.primitive_plane_add(size=40); ground = bpy.context.active_object
@@ -648,6 +655,6 @@ if 'build' in A:
     build(); ARM.data.pose_position = 'REST'; bpy.ops.wm.save_mainfile(); ARM.data.pose_position = 'POSE'
 if 'review' in A: review()
 if 'review' in A:                       # the review sheets are EEVEE: say which GPU drew them (run with DRI_PRIME=pci-0000_03_00_0: the RX 6800)
-    import gpu; print('[GPU] EEVEE renderer:', gpu.platform.renderer_get())
+    if not os.environ.get('DINK_CPU'): import gpu; print('[GPU] EEVEE renderer:', gpu.platform.renderer_get())
 if 'export' in A:
     bpy.ops.wm.open_mainfile(filepath=BLEND); ARM = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); export()
