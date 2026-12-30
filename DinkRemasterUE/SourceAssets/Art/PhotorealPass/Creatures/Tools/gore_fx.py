@@ -1,7 +1,7 @@
 """Shared gore pieces for the creature layer (the owner's rule: keep all of the 1997 gore, and more of it).
 
   Gore/Export/SM_BloodDrop.fbx          a 1 cm teardrop, +X is the direction of flight; the game instances and stretches it
-  Gore/Textures/T_BloodBurst_BC.png     RGBA, seen from above: a burst with thrown streaks and drops (sprite sequence 164)
+  Gore/Textures/T_BloodBurst_BC.png     RGBA, seen from above: a burst with thrown drops (sprite sequence 164); Props/tools/blood_splats.py paints both
   Gore/Textures/T_BloodPuddle_BC.png    RGBA: a round pool with a few drops (under a severed head; a trail stain)
   Duck/Export/SM_Duck_HeadFlying.fbx    the severed duck head without its pool, centred, for the flight (sequences 121-129)
 
@@ -10,14 +10,14 @@
   Slime/Export/SM_Slime_Splat.fbx       what a killed slime leaves (sequences 661/663, 681/683, 701/703: a splatter of its gel)
   Slime/Textures/T_SlimeSplat_<Colour>_BC.png   RGBA, the splatter seen from above, one per colour
 
-usage: blender -b -t 4 --python gore_fx.py -- [textures] [drop] [duckhead] [slime] [burst]
+usage: blender -b -t 4 --python gore_fx.py -- [drop] [duckhead] [slime] [burst]
 """
 import bpy, sys, os, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from crlib import *
 
-A = args() or ['textures', 'drop', 'duckhead']
+A = args() or ['drop', 'duckhead']
 GORE = OUT / 'Gore'; (GORE / 'Export').mkdir(parents=True, exist_ok=True); (GORE / 'Textures').mkdir(exist_ok=True)
 
 
@@ -74,9 +74,6 @@ def export_static(ob, path):
     log('exported', path.name, tri_count(ob), 'tris')
 
 
-if 'textures' in A:
-    splat(GORE / 'Textures/T_BloodBurst_BC.png', 164, .30, 6, 60, 420)
-    splat(GORE / 'Textures/T_BloodPuddle_BC.png', 121, .50, 5, 9, 70)
 if 'drop' in A:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     segs, rings = 10, 7; vs = []; fs = []

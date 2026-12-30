@@ -2,20 +2,20 @@
  "lods": [
   {
    "name": "SM_Pillbug_Corpse_LOD0",
-   "triangles": 33480
+   "triangles": 17304
   },
   {
    "name": "SM_Pillbug_Corpse_LOD1",
-   "triangles": 16740
+   "triangles": 12327
   },
   {
    "name": "SM_Pillbug_Corpse_LOD2",
-   "triangles": 8370
+   "triangles": 6770
   }
  ],
  "dimensions_m": [
-  4.02000093460083,
-  3.5815162658691406,
+  1.8597164154052734,
+  1.9371140003204346,
   0.4727352261543274
  ],
  "pool_decal_m": 4.4

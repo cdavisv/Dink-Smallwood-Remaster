@@ -1,6 +1,7 @@
 #include "DinkCreatureSubsystem.h"
 #include "DinkCreatureClassComponent.h"
 #include "DinkCoreModule.h"
+#include "DinkDecalShaders.h"
 #include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -8,7 +9,11 @@
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "GameFramework/Actor.h"
+#include "LocalVertexFactory.h"
+#include "Materials/Material.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/App.h"
+#include "PSOPrecache.h"
 
 // Blood and thrown parts of the class-bound creatures. The 1997 game paints them into its sprites (the headless duck's
 // fountain in sequences 111-119, the head that flies off in 121-129, the burst of sequence 164); the remaster's
@@ -20,6 +25,23 @@ namespace
 {
 	const FName GoreTag(TEXT("DinkCreatureCorpse"));
 	constexpr float GravityCmS2 = 980.f;
+	/** A burst's stain starts this large and spreads to its full size while the blood comes down. */
+	constexpr float SpreadFrom = 0.3f;
+}
+
+void DinkDecalShaders::Prepare(UMaterialInterface* Material)
+{
+	if (!Material || !FApp::CanEverRender()) return;
+	Material->ConditionalPostLoad();
+	Material->EnsureIsComplete(); // an uncooked game loads a shader at its first use; a packaged one has them (this does nothing there)
+#if UE_WITH_PSO_PRECACHING
+	if (Material->GetMaterial()->MaterialDomain != MD_DeferredDecal || !IsComponentPSOPrecachingEnabled()) return;
+	// The same request as UDecalComponent::PrecachePSOs, so that the component finds it done.
+	FPSOPrecacheVertexFactoryDataList Factories;
+	Factories.Add(FPSOPrecacheVertexFactoryData(&FLocalVertexFactory::StaticType));
+	TArray<FMaterialPSOPrecacheRequestID> Requests;
+	Material->PrecachePSOs(Factories, FPSOPrecacheParams(), EPSOPrecachePriority::High, Requests);
+#endif
 }
 
 USceneComponent* UDinkCreatureSubsystem::GoreRoot()
@@ -73,6 +95,7 @@ UInstancedStaticMeshComponent* UDinkCreatureSubsystem::GoreInstances(TObjectPtr<
 		Slot->SetCastShadow(bShadow);
 		Slot->bReceivesDecals = false;
 		Slot->ComponentTags.Add(GoreTag);
+		Slot->SetHasPerInstancePrevTransforms(true);
 		Slot->RegisterComponent();
 	}
 	return Slot;
@@ -91,18 +114,19 @@ void UDinkCreatureSubsystem::EmitBlood(UStaticMesh* DropMesh, const FVector& Fro
 	if (!GoreInstances(DropInstances, DropMesh, false)) return;
 	const FVector Axis = Direction.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 	const float Cone = FMath::DegreesToRadians(FMath::Clamp(SpreadDeg, 0.f, 89.f));
-	for (int32 Index = 0; Index < Count && BloodDrops.Num() < FMath::Min(MaxInAir, MaxBloodDrops); ++Index)
+	// Twice as many as asked and a third as thick: at the full size a drop was as long as the duck's head (seen 30 Dec 2026).
+	for (int32 Index = 0; Index < 2 * Count && BloodDrops.Num() < FMath::Min(MaxInAir, MaxBloodDrops); ++Index)
 	{
 		FBloodDrop Drop;
 		Drop.Location = From + FMath::VRand() * (0.6f * SizeCm);
 		Drop.Velocity = FMath::VRandCone(Axis, Cone) * SpeedCmS * FMath::FRandRange(0.55f, 1.f) + Carry;
-		Drop.SizeCm = SizeCm * (FMath::FRand() < 0.15f ? FMath::FRandRange(1.5f, 2.6f) : FMath::FRandRange(0.6f, 1.3f)); // mostly drops, some gobbets
+		Drop.SizeCm = SizeCm * (FMath::FRand() < 0.06f ? FMath::FRandRange(0.5f, 0.8f) : FMath::FRandRange(0.14f, 0.42f)); // mostly fine drops, some gobbets
 		Drop.GroundZ = GroundZ;
 		BloodDrops.Add(Drop);
 	}
 }
 
-void UDinkCreatureSubsystem::AddBloodDecal(UMaterialInterface* Material, const FVector& Ground, float YawDeg, float SizeCm)
+void UDinkCreatureSubsystem::AddBloodDecal(UMaterialInterface* Material, const FVector& Ground, float YawDeg, float SizeCm, float SpreadS)
 {
 	USceneComponent* Root = GoreRoot();
 	if (!Root || !Material || SizeCm <= 0.f) return;
@@ -132,6 +156,13 @@ void UDinkCreatureSubsystem::AddBloodDecal(UMaterialInterface* Material, const F
 	}
 	// The box is sunk so that it reaches the grass tips and the soles of whoever stands in it, not up their legs.
 	Decal->SetWorldLocationAndRotation(Ground - FVector(0.0, 0.0, UDinkCreatureSubsystem::DecalSinkCm), FRotator(-90.0, YawDeg, 0.0));
+	Decal->SetRelativeScale3D(FVector::OneVector);
+	SpreadingDecals.RemoveAll([Decal](const FSpreadingDecal& Each) { return Each.Decal == Decal; });
+	if (SpreadS > 0.f)
+	{
+		Decal->SetRelativeScale3D(FVector(1.0, SpreadFrom, SpreadFrom));
+		SpreadingDecals.Add({ Decal, 0.f, SpreadS });
+	}
 	BloodDecals.Add(Decal);
 }
 
@@ -159,34 +190,49 @@ bool UDinkCreatureSubsystem::Burst(FName ClassId, int32 Sequence, int32 Brain, c
 	if (Index == INDEX_NONE || !LoadedClasses.IsValidIndex(Index) || !LoadedClasses[Index].IsValid()) return false;
 	const FDinkCreatureClassBinding& Binding = ClassBindings[Index];
 	const FDinkCreatureBurst* Row = Binding.BurstFor(Sequence, Brain);
-	if (!Row) return false;
+	if (!Row)
+	{
+		UE_LOG(LogDink, Display, TEXT("DINK CREATURE CLASS: %s has no burst for sequence %d, brain %d"), *ClassId.ToString(), Sequence, Brain);
+		return false;
+	}
 	const double Scale = Binding.Scale * FMath::Max(1, SizePercent) / 100.0;
 	const int32 BurstIndex = int32(Row - Binding.Bursts.GetData());
 	EmitBlood(LoadedClasses[Index]->BloodDrop, Ground + FVector(0.0, 0.0, 14.0 * Scale), FVector::UpVector, Row->DropSpeedCmS * FMath::Sqrt(float(Scale)), 78.f, Row->Drops,
 		Row->DropSizeCm * Scale, Ground.Z);
-	// The core: sequence 164 is a ball of fine blood drops that starts small and dense where the animal stood, grows to
-	// radius_cm (83 px across beside a 31 px duck) within the sequence and thins as its drops fall. Each droplet is sent
-	// to its own place in that ball and slowed by the air, so the ball is filled, not a shell.
+	// The core: sequence 164 is a ball of blood that starts small and dense where the animal stood and grows to radius_cm
+	// (83 px across beside a 31 px duck). Drops sent evenly to every side made a pom-pom of it (seen 30 Dec 2026), so the
+	// blood leaves the whole body in uneven jets, a mist of fine drops around them, and falls at its own weight.
 	const float Radius = Row->RadiusCm * float(Scale);
-	const FVector Middle = Ground + FVector(0.0, 0.0, Radius * 0.85); // nearly the whole ball above the ground: a droplet that reaches it is gone
+	const FVector Middle = Ground + FVector(0.0, 0.0, Radius * 0.4);
 	if (Row->Blobs > 0 && GoreInstances(BlobInstances, LoadedClasses[Index]->BloodBlob, false))
 	{
-		constexpr float CoreDrag = 2.4f;
-		const float Reach = (1.f - FMath::Exp(-CoreDrag * FMath::Max(0.2f, Row->DurationS) * 0.7f)) / CoreDrag; // distance per unit of starting speed
+		struct FJet { FVector Axis; float Cone, Speed; };
+		TArray<FJet, TInlineAllocator<20>> Jets;
+		const float Full = 2.9f * Radius * FMath::Sqrt(105.f / FMath::Max(20.f, Radius)); // cm/s: a pig's furthest drops rise about radius_cm
+		for (int32 Jet = FMath::RandRange(13, 19); Jet > 0; --Jet)
+		{
+			FVector Axis = FMath::VRand();
+			Axis.Z = FMath::Abs(Axis.Z) * 1.1 + 0.15; // up and out: what goes down is the stain
+			Jets.Add({ Axis.GetSafeNormal(), FMath::DegreesToRadians(FMath::FRandRange(3.f, 15.f)), Full * FMath::FRandRange(0.55f, 1.35f) });
+		}
 		for (int32 Blob = 0; Blob < Row->Blobs && BloodDrops.Num() < MaxBloodDrops; ++Blob)
 		{
 			FBloodDrop Drop;
-			const FVector Out = FMath::VRand();
-			const float Target = Radius * FMath::Pow(FMath::FRand(), 0.42f); // a little denser toward the rim, as the picture
+			const bool bMist = FMath::FRand() < 0.35f;
+			// The square of a random number: the first jets carry far more than the last ones.
+			const FJet& Jet = Jets[FMath::Min(Jets.Num() - 1, int32(FMath::Square(FMath::FRand()) * Jets.Num()))];
+			FVector Out = bMist ? FMath::VRand() : FMath::VRandCone(Jet.Axis, Jet.Cone);
+			if (bMist) Out.Z = FMath::Abs(Out.Z);
+			const float Speed = bMist ? Full * FMath::FRandRange(0.15f, 0.8f) : Jet.Speed * FMath::FRandRange(0.3f, 1.f);
 			Drop.Kind = 1;
-			Drop.Location = Middle + Out * Target * 0.1f;
-			Drop.Velocity = Out * (Target * 0.9f / Reach);
-			Drop.Rotation = FRotator(FMath::FRandRange(0.f, 360.f), FMath::FRandRange(0.f, 360.f), FMath::FRandRange(0.f, 360.f));
-			Drop.SizeCm = Row->BlobSizeCm * Scale * (FMath::FRand() < 0.12f ? FMath::FRandRange(1.6f, 2.6f) : FMath::FRandRange(0.5f, 1.3f));
+			Drop.Location = Middle + FMath::VRand() * Radius * 0.24f * FMath::Sqrt(FMath::FRand());
+			Drop.Velocity = Out * Speed;
+			Drop.Rotation = FRotator(0.f, 0.f, FMath::FRandRange(0.f, 360.f)); // the roll about its flight
+			const float Size = bMist ? FMath::FRandRange(0.12f, 0.35f) : FMath::FRand() < 0.05f ? FMath::FRandRange(1.f, 1.9f) : FMath::FRandRange(0.2f, 0.65f);
+			Drop.SizeCm = Row->BlobSizeCm * Scale * Size;
 			Drop.GroundZ = Ground.Z;
-			Drop.Life = Row->DurationS * FMath::FRandRange(0.7f, 1.35f);
-			Drop.Gravity = 0.3f;
-			Drop.Drag = CoreDrag;
+			Drop.Life = Row->DurationS * FMath::FRandRange(1.2f, 1.7f);
+			Drop.Drag = bMist ? 2.2f : 0.7f; // fine drops are stopped by the air
 			BloodDrops.Add(Drop);
 		}
 	}
@@ -208,14 +254,14 @@ bool UDinkCreatureSubsystem::Burst(FName ClassId, int32 Sequence, int32 Brain, c
 			BloodDrops.Add(Drop);
 		}
 	}
-	if (UMaterialInterface* Decal = LoadedClasses[Index]->BurstDecals[BurstIndex]) AddBloodDecal(Decal, Ground, FMath::FRandRange(0.f, 360.f), Row->DecalSizeCm * Scale);
+	if (UMaterialInterface* Decal = LoadedClasses[Index]->BurstDecals[BurstIndex]) AddBloodDecal(Decal, Ground, FMath::FRandRange(0.f, 360.f), Row->DecalSizeCm * Scale, 0.55f);
 	++BurstCount;
 	UE_LOG(LogDink, Display, TEXT("DINK CREATURE CLASS: %s burst at %s (sequence %d, brain %d, %d drops, %d gobbets, %d feathers; %d particles now in the air)"), *ClassId.ToString(),
 		*Ground.ToString(), Sequence, Brain, Row->Drops, Row->Blobs, Row->Feathers, BloodDrops.Num());
 	return true;
 }
 
-void UDinkCreatureSubsystem::SetGoreInstances(UInstancedStaticMeshComponent& Instances, const TArray<FTransform>& Transforms)
+void UDinkCreatureSubsystem::SetGoreInstances(UInstancedStaticMeshComponent& Instances, const TArray<FTransform>& Transforms, const TArray<FTransform>& Previous)
 {
 	// The instances are moved in place every frame; only the difference in count is added or removed (from the end, so
 	// no index moves), and the whole set is cleared only when nothing of it is left in the air.
@@ -233,7 +279,9 @@ void UDinkCreatureSubsystem::SetGoreInstances(UInstancedStaticMeshComponent& Ins
 		Instances.RemoveInstances(Tail, /*bInstanceArrayAlreadySortedInReverseOrder*/ true);
 	}
 	const int32 Kept = FMath::Min(Have, Want);
-	if (Kept > 0) Instances.BatchUpdateInstancesTransforms(0, TArrayView<const FTransform>(Transforms.GetData(), Kept), /*bWorldSpace*/ true, /*bMarkRenderStateDirty*/ true, /*bTeleport*/ true);
+	// Each drop's own place of the frame before goes along: without it the renderer takes the drops for still ones and its
+	// frame blending smears every one into a spoke.
+	if (Kept > 0) Instances.BatchUpdateInstancesTransforms(0, TArray<FTransform>(Transforms.GetData(), Kept), TArray<FTransform>(Previous.GetData(), Kept), /*bWorldSpace*/ true, /*bMarkRenderStateDirty*/ true, /*bTeleport*/ true);
 	if (Want > Have) Instances.AddInstances(TArray<FTransform>(Transforms.GetData() + Have, Want - Have), /*bShouldReturnIndices*/ false, /*bWorldSpace*/ true, /*bUpdateNavigation*/ false);
 }
 
@@ -270,7 +318,16 @@ void UDinkCreatureSubsystem::StepGore(float DeltaTime)
 		}
 		Body->SetWorldLocationAndRotation(Location, Body->GetComponentRotation() + Part.Spin * Dt);
 	}
-	TArray<FTransform> Kinds[3];
+	for (int32 Index = SpreadingDecals.Num() - 1; Index >= 0; --Index)
+	{
+		FSpreadingDecal& Each = SpreadingDecals[Index];
+		Each.Age += Dt;
+		const float T = FMath::Clamp(Each.Age / Each.Seconds, 0.f, 1.f);
+		const float Size = FMath::Lerp(SpreadFrom, 1.f, 1.f - FMath::Square(1.f - T));
+		if (UDecalComponent* Decal = Each.Decal.Get()) Decal->SetRelativeScale3D(FVector(1.0, Size, Size));
+		if (T >= 1.f || !Each.Decal.IsValid()) SpreadingDecals.RemoveAtSwap(Index);
+	}
+	TArray<FTransform> Kinds[3], Before[3];
 	TArray<FTransform> Landed;
 	for (int32 Index = BloodDrops.Num() - 1; Index >= 0; --Index)
 	{
@@ -299,17 +356,22 @@ void UDinkCreatureSubsystem::StepGore(float DeltaTime)
 			// A droplet of the core: full size at once, gone in the last fifth of its time if it has not landed.
 			const float T = Drop.Life > 0.f ? Drop.Age / Drop.Life : 0.f;
 			const float Size = Drop.SizeCm * (T > 0.8f ? FMath::Max(0.05f, (1.f - T) / 0.2f) : 1.f);
-			Kinds[1].Emplace(Drop.Rotation, Drop.Location, FVector(Size, Size * 0.85f, Size * 0.8f));
+			const float Stretch = 1.f + FMath::Min(2.2f, float(Drop.Velocity.Size()) / 170.f) / (1.f + 0.12f * FMath::Square(Drop.SizeCm)); // fine drops draw out to strings while they are fast, gobbets hardly
+			Kinds[1].Emplace(Drop.Velocity.ToOrientationQuat() * Drop.Rotation.Quaternion(), Drop.Location, FVector(Size * Stretch, Size * 0.8f, Size * 0.75f));
 		}
 		else
 		{
 			Kinds[2].Emplace(Drop.Rotation, Drop.Location, FVector(Drop.SizeCm));
 		}
+		const FTransform& Now = Kinds[Drop.Kind].Last();
+		Before[Drop.Kind].Add(Drop.bShown ? Drop.Shown : Now);
+		Drop.Shown = Now;
+		Drop.bShown = true;
 	}
 	int32 Kind = 0;
 	for (UInstancedStaticMeshComponent* Instances : { DropInstances.Get(), BlobInstances.Get(), FeatherInstances.Get() })
 	{
-		if (Instances) SetGoreInstances(*Instances, Kinds[Kind]);
+		if (Instances) SetGoreInstances(*Instances, Kinds[Kind], Before[Kind]);
 		++Kind;
 	}
 	if (LandedFeathers && Landed.Num() > 0 && LandedFeathers->GetInstanceCount() < 400) LandedFeathers->AddInstances(Landed, false, true);
@@ -327,6 +389,7 @@ void UDinkCreatureSubsystem::StepGore(float DeltaTime)
 void UDinkCreatureSubsystem::ClearGore()
 {
 	BloodDrops.Reset();
+	SpreadingDecals.Reset();
 	FlyingParts.Reset();
 	for (UStaticMeshComponent* Body : FlyingMeshes) if (Body) Body->DestroyComponent();
 	FlyingMeshes.Reset();

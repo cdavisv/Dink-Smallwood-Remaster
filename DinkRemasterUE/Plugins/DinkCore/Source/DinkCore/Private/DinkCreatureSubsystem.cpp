@@ -1,4 +1,5 @@
 #include "DinkCreatureSubsystem.h"
+#include "DinkDecalShaders.h"
 #include "DinkEnvironmentSubsystem.h"
 #include "DinkCreatureComponent.h"
 #include "DinkCreatureClassComponent.h"
@@ -411,6 +412,15 @@ TSharedPtr<const FDinkCreatureLoadedClass> UDinkCreatureSubsystem::LoadClass(con
 		Loaded->Materials.Add(Pair.Key, Material);
 		Assets.Add(Material);
 	}
+	for (UMaterialInterface* Decal : Loaded->CorpseDecals) DinkDecalShaders::Prepare(Decal);
+	for (UMaterialInterface* Decal : Loaded->BurstDecals) DinkDecalShaders::Prepare(Decal);
+	for (const auto& Role : Loaded->Roles)
+	{
+		DinkDecalShaders::Prepare(Role.LandedDecal);
+		DinkDecalShaders::Prepare(Role.TrailDecal);
+	}
+	for (UStaticMesh* Mesh : { Loaded->BloodDrop, Loaded->BloodBlob, Loaded->Feather })
+		if (Mesh) for (const FStaticMaterial& Slot : Mesh->GetStaticMaterials()) DinkDecalShaders::Prepare(Slot.MaterialInterface);
 	for (UObject* Asset : Assets) ClassAssets.AddUnique(Asset);
 	return Loaded;
 }

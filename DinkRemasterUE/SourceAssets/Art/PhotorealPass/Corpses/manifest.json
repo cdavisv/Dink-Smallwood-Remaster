@@ -569,6 +569,7 @@
   "sets": [
    {
     "name": "Blood1997A",
+    "specular": 0.05,
     "files": {
      "BC": "T_Decal_Blood1997A_BC.png",
      "N": "T_Decal_Blood1997A_N.png",
@@ -627,6 +628,7 @@
    },
    {
     "name": "Blood1997B",
+    "specular": 0.05,
     "files": {
      "BC": "T_Decal_Blood1997B_BC.png",
      "N": "T_Decal_Blood1997B_N.png",
@@ -685,6 +687,7 @@
    },
    {
     "name": "Burn1997",
+    "specular": 0.0,
     "files": {
      "BC": "T_Decal_Burn1997_BC.png",
      "N": "T_Decal_Burn1997_N.png",

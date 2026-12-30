@@ -863,9 +863,10 @@ def import_scatter(fbx, folder, name):
     return mesh, True
 
 
-def decal_material(folder, name, texture, roughness=0.12, tint=None, opacity_gain=None):
+def decal_material(folder, name, texture, roughness=0.12, tint=None, opacity_gain=None, specular=None):
     """A deferred decal that lays the texture's colour on whatever is under it (ground and grass), alpha as opacity.
-    tint (linear RGB) multiplies the colour, opacity_gain the alpha (clamped to 1): parameters of the same picture."""
+    tint (linear RGB) multiplies the colour, opacity_gain the alpha (clamped to 1): parameters of the same picture.
+    specular: blood takes 0.05, at the engine's 0.5 a pool turned white against a low sun whatever its roughness."""
     mat = new_material(folder, name)
     mat.set_editor_property('material_domain', unreal.MaterialDomain.MD_DEFERRED_DECAL)
     mat.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
@@ -887,6 +888,8 @@ def decal_material(folder, name, texture, roughness=0.12, tint=None, opacity_gai
         link(gained, '', clamped, 'A')
         out(clamped, '', MP.MP_OPACITY)
     out(rough, '', MP.MP_ROUGHNESS)
+    if specular is not None:
+        out(expr(mat, unreal.MaterialExpressionConstant, -300, 420, r=specular), '', MP.MP_SPECULAR)
     EDIT.recompile_material(mat)
     save(mat)
     return mat
@@ -1666,7 +1669,7 @@ if 'pillbug' in ONLY:
         bloody = dict(atlas, BC=import_texture(PB / 'Textures/T_Pillbug_Corpse_BC.png', tex_folder, 'BC'), ORM=import_texture(PB / 'Textures/T_Pillbug_Corpse_ORM.png', tex_folder, 'ORM'))
         for n in ('MI_Pillbug_Carapace', 'MI_Pillbug_Ochre', 'MI_Pillbug_Joints', 'MI_Pillbug_Eyes'):
             materials[n + '_Bloody'] = instance(folder, n + '_Bloody_PR', parent, bloody)
-        pool = decal_material(folder, 'M_Pillbug_BloodPool_Decal', import_texture(PB / 'Textures/T_Pillbug_BloodPool_BC.png', tex_folder, 'BCA', wrap=False))
+        pool = decal_material(folder, 'M_Pillbug_BloodPool_Decal', import_texture(PB / 'Textures/T_Pillbug_BloodPool_BC.png', tex_folder, 'BCA', wrap=False), roughness=0.45, specular=0.05)
         name = 'SK_Pillbug_Photoreal'
         target = folder + '/' + name
         fbx = [PB / f'Export/SK_Pillbug_LOD{i}.fbx' for i in range(3)]
@@ -1901,8 +1904,8 @@ if 'duck' in ONLY:
         drop_mat = new_material(gore_folder, 'M_BloodDrop')
         drop_mat.set_editor_property('used_with_instanced_static_meshes', True)
         colour = expr(drop_mat, unreal.MaterialExpressionConstant3Vector, -400, 0, constant=unreal.LinearColor(0.045, 0.0008, 0.0012, 1.0))   # dark venous red: a brighter one reads pink in sunlight
-        rough = expr(drop_mat, unreal.MaterialExpressionConstant, -400, 200, r=0.22)
-        spec = expr(drop_mat, unreal.MaterialExpressionConstant, -400, 300, r=0.35)
+        rough = expr(drop_mat, unreal.MaterialExpressionConstant, -400, 200, r=0.4)
+        spec = expr(drop_mat, unreal.MaterialExpressionConstant, -400, 300, r=0.08)   # more, and the sky draws a pale rim round every drop
         out(colour, '', MP.MP_BASE_COLOR); out(rough, '', MP.MP_ROUGHNESS); out(spec, '', MP.MP_SPECULAR)
         EDIT.recompile_material(drop_mat)
         save(drop_mat)
@@ -1910,7 +1913,7 @@ if 'duck' in ONLY:
         assign_slots(drop, {'MI_BloodDrop': drop_mat}, 'SM_BloodDrop')
         save(drop)
         # roughness 0.5: a glossier stain mirrors the sky on grass blades and reads grey instead of red
-        decals = {n: decal_material(gore_folder, f'M_{n}_Decal', import_texture(GR / f'Textures/T_{n}_BC.png', gore_folder + '/Textures', 'BCA', wrap=False), roughness=0.5)
+        decals = {n: decal_material(gore_folder, f'M_{n}_Decal', import_texture(GR / f'Textures/T_{n}_BC.png', gore_folder + '/Textures', 'BCA', wrap=False), roughness=0.45, specular=0.05)
                   for n in ('BloodBurst', 'BloodPuddle')}
         # the burst's core gobbets (matt clotted red) and the feathers it throws (white, both sides)
         blob_mat = new_material(gore_folder, 'M_BloodBlob')
@@ -2017,10 +2020,10 @@ for key, family, name, variants, corpse, two_sided in MONSTERS:
                                'size_cm': [round(box.max.x - box.min.x, 1), round(box.max.y - box.min.y, 1), round(box.max.z - box.min.z, 1)]}
             # what lies round the body, projected on the ground and the grass (the class row's corpse decal): the lobed
             # pool with its thrown drops (551-559, 645; Unclaimed/tools/corpse_blood.py), or the stone giant's dark grit (825)
-            for kind, rough in (('BloodPool', 0.30), ('Grit', 0.9)):   # 0.12 read as wet paint in full sun
+            for kind, rough in (('BloodPool', 0.45), ('Grit', 0.9)):   # 0.12 read as wet paint in full sun
                 picture = MD / f'T_{name}_PR_{kind}_BC.png'
                 if picture.exists():
-                    ground = decal_material(folder, f'M_{name}_{kind}_Decal', import_texture(picture, tex_folder, 'BCA', wrap=False), roughness=rough)
+                    ground = decal_material(folder, f'M_{name}_{kind}_Decal', import_texture(picture, tex_folder, 'BCA', wrap=False), roughness=rough, specular=0.05 if kind == 'BloodPool' else None)
                     entry['corpse']['ground_decal'] = ground.get_path_name()
     except Exception as error:
         entry['error'] = str(error)

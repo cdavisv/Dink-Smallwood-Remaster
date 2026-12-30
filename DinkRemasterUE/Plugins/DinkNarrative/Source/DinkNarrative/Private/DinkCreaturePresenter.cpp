@@ -1,10 +1,13 @@
 #include "DinkCreaturePresenter.h"
 #include "DinkCreatureClassComponent.h"
+#include "DinkCreatureComponent.h"
 #include "DinkCreatureEvents.h"
 #include "DinkCreatureOneShots.h"
 #include "DinkCreatureSubsystem.h"
 #include "DinkDirector.h"
 #include "DinkGameplay.h"
+#include "Greybox/DinkPlaceholderActor.h"
+#include "DinkOriginComponent.h"
 #include "DinkScriptSpriteComponent.h"
 #include "DinkStorySubsystem.h"
 #include "Engine/GameInstance.h"
@@ -103,7 +106,24 @@ void UDinkCreaturePresenter::Present()
 			const float Yaw = float(DinkCreatureClass::DirYawDegrees(DinkCreatureClass::DirOfSequence(Seq > 0 ? Seq : PSeq)));
 			Body = Creatures->PresentScriptSprite(Actor, View, -ScriptSpriteLiftCm, Yaw, Size > 0 ? Size : 100);
 		}
-		if (!Body) continue;
+		if (!Body)
+		{
+			// The placements with a creature row of their own (creatures.json `placements`: the five Stonebrook pigs that feed, the
+			// pillbugs of screen 438) have no class body, but they die as their class does. Without this they were gone without a
+			// body or a drop of blood (seen 30 Dec 2026, SCR_407).
+			const ADinkPlaceholderActor* Placed = Cast<ADinkPlaceholderActor>(Actor);
+			if (!Placed || !Placed->Origin || !Actor->FindComponentByClass<UDinkCreatureComponent>()) continue;
+			FSeen& Entry = Seen.FindOrAdd(Pair.Key);
+			Entry.ClassId = Placed->Origin->ClassId;
+			Entry.Ground = Actor->GetActorLocation();
+			Entry.Yaw = float(Actor->GetActorRotation().Yaw); // the director turns these actors with their sprite (ApplyDir)
+			Entry.Hitpoints = Sprite.GetProp(C_Hitpoints);
+			Entry.Brain = Sprite.GetProp(C_Brain);
+			Entry.Sequence = Seq > 0 ? Seq : PSeq;
+			Entry.SizePercent = Size > 0 ? Size : 100;
+			Alive.Add(Pair.Key);
+			continue;
+		}
 		// A script that lays the remains out itself: Mog's `die` (en-gmog.c:44-53) takes the brain away and shows the corpse
 		// picture 785 on the LIVING sprite (it goes on talking), so add_kill_sprite never runs. A still picture that is a
 		// corpse of the class's rows is drawn as that corpse in its pool, with the death clip, exactly as a kill's; the
