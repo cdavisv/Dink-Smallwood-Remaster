@@ -1,7 +1,7 @@
 {
   "tool": "validate",
   "schema_version": 1,
-  "blender": "5.2.2 LTS",
+  "blender": "5.3.0",
   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Creatures/Pillbug/SK_Pillbug.blend",
   "strict": false,
   "passed": false,
@@ -9,7 +9,7 @@
     "assets": 1,
     "assets_passed": 0,
     "errors": 1,
-    "warnings": 9
+    "warnings": 10
   },
   "scene_findings": [],
   "assets": [
@@ -18,39 +18,39 @@
       "class": "creature",
       "collection": "SK_Pillbug",
       "tris_per_lod": {
-        "LOD0": 26136,
-        "LOD1": 13068,
-        "LOD2": 6534
+        "LOD0": 49692,
+        "LOD1": 24846,
+        "LOD2": 12422
       },
       "bounds": {
         "blender_min_cm": [
-          -84.628,
-          -57.431,
-          1.052
+          -84.633,
+          -57.449,
+          1.051
         ],
         "blender_max_cm": [
-          100.551,
+          100.557,
           57.419,
-          50.571
+          51.074
         ],
         "size_cm": [
-          185.179,
-          114.85,
-          49.518
+          185.19,
+          114.868,
+          50.023
         ],
         "unreal_min_cm": [
-          -84.628,
+          -84.633,
           -57.419,
-          1.052
+          1.051
         ],
         "unreal_max_cm": [
-          100.551,
-          57.431,
-          50.571
+          100.557,
+          57.449,
+          51.074
         ]
       },
       "errors": 1,
-      "warnings": 9,
+      "warnings": 10,
       "findings": [
         {
           "code": "NAME_MESHDATA",
@@ -76,7 +76,7 @@
             "rule": "feet",
             "offset_cm": [
               7.96,
-              -0.01,
+              -0.02,
               1.05
             ]
           }
@@ -85,10 +85,10 @@
           "code": "TRIS_OVER_TARGET",
           "severity": "warning",
           "asset": "SK_Pillbug",
-          "message": "LOD0 has 26136 triangles, target for creature is 25000 (hard max 60000)",
+          "message": "LOD0 has 49692 triangles, target for creature is 25000 (hard max 60000)",
           "object": "SK_Pillbug_LOD0",
           "data": {
-            "tris": 26136,
+            "tris": 49692,
             "target": 25000
           }
         },
@@ -144,6 +144,17 @@
           "asset": "SK_Pillbug",
           "message": "UV overlap test truncated (very dense UVs); result is a lower bound",
           "object": "SK_Pillbug_LOD0"
+        },
+        {
+          "code": "TEXEL_DENSITY",
+          "severity": "warning",
+          "asset": "SK_Pillbug",
+          "message": "texel density 1054 px/m at the declared 4096 px texture; target 512 px/m (accepted 256-1024)",
+          "object": "SK_Pillbug_LOD0",
+          "data": {
+            "density_px_per_m": 1053.6,
+            "target": 512
+          }
         },
         {
           "code": "NAME_TEXTURE",

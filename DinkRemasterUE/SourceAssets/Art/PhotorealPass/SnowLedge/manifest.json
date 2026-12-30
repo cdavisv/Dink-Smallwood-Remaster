@@ -93,15 +93,15 @@
     "npc_knight_red"
    ],
    "dimensions_m": [
-    0.8373,
-    1.4136,
-    2.2133
+    0.81,
+    1.4314,
+    2.2028
    ],
    "collision_hulls": 0,
    "material_exception": "Source knight red armour bake shared by both static poses.",
-   "lod0_triangles": 19906,
-   "lod1_triangles": 9652,
-   "lod2_triangles": 4824
+   "lod0_triangles": 15210,
+   "lod1_triangles": 7564,
+   "lod2_triangles": 3576
   },
   {
    "name": "SM_LedgeGuard_NorthEast_PR",
@@ -115,15 +115,15 @@
     "npc_knight_red"
    ],
    "dimensions_m": [
-    1.0369,
+    1.0148,
     0.788,
-    2.2003
+    2.1951
    ],
    "collision_hulls": 0,
    "material_exception": "Source knight red armour bake shared by both static poses.",
-   "lod0_triangles": 19906,
-   "lod1_triangles": 9652,
-   "lod2_triangles": 4824
+   "lod0_triangles": 15210,
+   "lod1_triangles": 7564,
+   "lod2_triangles": 3576
   },
   {
    "name": "SM_LedgeRoof_Snow_PR",

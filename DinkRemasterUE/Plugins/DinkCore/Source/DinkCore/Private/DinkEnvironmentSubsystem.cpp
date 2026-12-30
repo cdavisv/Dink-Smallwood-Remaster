@@ -2551,13 +2551,6 @@ void UDinkEnvironmentSubsystem::ApplyForest(int32 ScreenNumber, const FDinkScree
 	UE_LOG(LogDink, Display, TEXT("DINK ENV: forest on screen %d: %d trees of %d points (%d dropped: open collision), %d understory plants"), ScreenNumber, Placed, Trees->Num(), Dropped, Under);
 }
 
-static FAutoConsoleCommandWithWorldAndArgs GDinkPillbugCarcassCommand(
-	TEXT("dink.PillbugCarcass"), TEXT("Review only: lays a carcass beside every photoreal pillbug of the current screen (nothing is killed)."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* World)
-	{
-		if (UDinkEnvironmentSubsystem* Env = World ? World->GetSubsystem<UDinkEnvironmentSubsystem>() : nullptr) Env->ReviewCarcasses();
-	}));
-
 static TAutoConsoleVariable<int32> CVarDinkDecalFromCard(TEXT("dink.DecalFromCard"), 1,
 	TEXT("1 (default): a sprite-class ground decal is at least as large as the 1997 card it replaces. 0: the class's fixed size (the old look, for before/after captures). Read when a screen's decals are made."));
 
@@ -2780,68 +2773,6 @@ void UDinkEnvironmentSubsystem::ApplyDecals(int32 ScreenNumber)
 		}
 	}
 	if (Count > 0) UE_LOG(LogDink, Display, TEXT("DINK ENV: %d ground decals on screen %d"), Count, ScreenNumber);
-}
-
-void UDinkEnvironmentSubsystem::UpdateCorpses(int32 CurrentScreen)
-{
-	DINK_PERF_SCOPE(Dink_Env_UpdateCorpses);
-	if (!bCorpsesGathered)
-	{
-		bCorpsesGathered = true;
-		static const TCHAR* Path = TEXT("/Game/Dink/Photoreal/Creatures/Pillbug/SM_Pillbug_Corpse_PR");
-		if (FPackageName::DoesPackageExist(Path)) CorpseMesh = LoadObject<UStaticMesh>(nullptr, *(FString(Path) + TEXT(".SM_Pillbug_Corpse_PR")), nullptr, LOAD_NoWarn | LOAD_Quiet);
-		if (!CorpseMesh) return;
-		for (TActorIterator<ADinkPlaceholderActor> It(GetWorld()); It; ++It)
-		{
-			if (!It->ActorHasTag(TEXT("DinkCreature"))) continue;
-			USkeletalMeshComponent* Body = It->FindComponentByClass<USkeletalMeshComponent>();
-			if (!Body || !Body->GetSkeletalMeshAsset() || Body->GetSkeletalMeshAsset()->GetName() != TEXT("SK_Pillbug_Photoreal")) continue;
-			FDinkCorpseWatch Watch;
-			Watch.Actor = *It;
-			Watch.Body = Body;
-			Watch.Screen = It->ScreenNumber;
-			CorpseWatches.Add(Watch);
-		}
-		UE_LOG(LogDink, Display, TEXT("DINK ENV: %d photoreal pillbugs watched for their carcass"), CorpseWatches.Num());
-	}
-	if (!CorpseMesh || !Holder) return;
-	if (CurrentScreen != CorpseScreen)
-	{
-		// the original drops its corpses with the screen
-		CorpseScreen = CurrentScreen;
-		for (UStaticMeshComponent* C : Corpses) if (C) C->DestroyComponent();
-		Corpses.Reset();
-		for (FDinkCorpseWatch& W : CorpseWatches) { W.bSeen = false; W.bDone = false; }
-	}
-	for (FDinkCorpseWatch& W : CorpseWatches)
-	{
-		if (W.Screen != CurrentScreen) continue;
-		const AActor* Actor = W.Actor.Get();
-		const USkeletalMeshComponent* Body = W.Body.Get();
-		if (Actor && Body && !Actor->IsHidden())
-		{
-			W.bSeen = true;
-			W.bDone = false;
-			W.Last = Body->GetComponentLocation();
-			W.Yaw = Body->GetComponentRotation().Yaw;
-			if (!bCorpseReview) continue;
-		}
-		if ((!W.bSeen || W.bDone) && !bCorpseReview) continue;
-		if (bCorpseReview) { if (!Actor) continue; W.Last = Actor->GetActorLocation() + FVector(260.0, 0.0, 0.0); W.Last.Z = Body ? Body->GetComponentLocation().Z : W.Last.Z; }
-		W.bDone = true;
-		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Holder);
-		C->SetMobility(EComponentMobility::Movable);
-		C->SetupAttachment(Holder->GetRootComponent());
-		C->SetStaticMesh(CorpseMesh);
-		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		C->SetGenerateOverlapEvents(false);
-		C->SetCanEverAffectNavigation(false);
-		C->SetWorldTransform(FTransform(FRotator(0.0, W.Yaw, 0.0), W.Last));
-		C->RegisterComponent();
-		Corpses.Add(C);
-		UE_LOG(LogDink, Display, TEXT("DINK ENV: pillbug carcass at %s (screen %d)"), *W.Last.ToCompactString(), CurrentScreen);
-	}
-	bCorpseReview = false;
 }
 
 bool UDinkEnvironmentSubsystem::IsScreenDressed(int32 ScreenNumber) const
@@ -4569,7 +4500,6 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 	{
 		NextBurnCheck = Now + 0.1;
 		if (!Burnables.IsEmpty()) UpdateBurnables();
-		if (Now > 1.0) UpdateCorpses(ScreenNumber);
 	}
 	if (Now >= NextStateCheck)
 	{
