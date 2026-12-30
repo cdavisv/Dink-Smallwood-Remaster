@@ -29,8 +29,8 @@
   "duration_s": 0.4
  },
  "Death": {
-  "frames": 43,
+  "frames": 61,
   "loop": false,
-  "duration_s": 1.4
+  "duration_s": 2.0
  }
 }

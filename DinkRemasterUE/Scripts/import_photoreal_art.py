@@ -185,7 +185,7 @@ def light_meadow(mi):
 
 
 def surface_material(folder, name, defaults, foliage=False, wind=None, skeletal=False, shading='lit', two_sided=False, masked=False, profile=None,
-                     scatter=False, blend=None, blend_channel='r', ground_blend=False, timber=False, morph=False, vertex_tint=False, skirt=False, cards=False):
+                     scatter=False, blend=None, blend_channel='r', ground_blend=False, timber=False, morph=False, vertex_tint=False, skirt=False, cards=False, membrane=False):
     """One parent material: BC/N/ORM (+SSS) texture parameters, optional alpha mask, optional wind offset."""
     mat = new_material(folder, name)
     bc = expr(mat, unreal.MaterialExpressionTextureSampleParameter2D, -700, -300, parameter_name='BC', texture=defaults['BC'], sampler_type=ST.SAMPLERTYPE_COLOR)
@@ -368,7 +368,17 @@ return a * lerp(saturate(Depth), 1.0, d) * (Side < 0.0 ? saturate(Back) : 1.0) *
     else:
         out(orm, 'R', MP.MP_AMBIENT_OCCLUSION)
         out(orm, 'G', MP.MP_ROUGHNESS)
-        out(orm, 'B', MP.MP_METALLIC)
+        if membrane:
+            # wing skin: ORM's blue channel says how much light passes through (0 on the body, less in the vessels), so a
+            # wing against the sun glows and shows its veins. Nothing on such a creature is metal.
+            through = custom(mat, -400, 600, 'return C * T * Amount;', F3, ['C', 'T', 'Amount'], 'Light through the wing skin')
+            link(base, base_pin, through, 'C'); link(orm, 'B', through, 'T')
+            link(expr(mat, unreal.MaterialExpressionScalarParameter, -700, 820, parameter_name='Translucency', default_value=0.9), '', through, 'Amount')
+            out(through, '', MP.MP_SUBSURFACE_COLOR)
+            mat.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+            two_sided = True
+        else:
+            out(orm, 'B', MP.MP_METALLIC)
     if shading == 'hair' or cards:
         # the same normal on both faces of a hair card: the engine flips the normal of a back face, this flips it back
         same = custom(mat, -250, 0, 'return N * S;', F3, ['N', 'S'], 'Same normal on both faces')
@@ -1990,7 +2000,7 @@ for key, family, name, variants, corpse, two_sided in MONSTERS:
     entry = report.setdefault('monsters', {}).setdefault(key, {})
     try:
         tex = {r: import_texture(MD / f'T_{name}_PR_{r}.png', tex_folder, r) for r in ('BC', 'N', 'ORM')}
-        parent = surface_material(folder, f'M_{name}_PR', tex, skeletal=True, two_sided=two_sided)
+        parent = surface_material(folder, f'M_{name}_PR', tex, skeletal=True, two_sided=two_sided, membrane=key == 'dragon')
         base = instance(folder, f'MI_{name}_PR', parent, tex)
         mesh, rig, slots = creature_mesh(MD, f'SK_{name}_PR', folder, f'SK_{name}_PR', None, AnySlot(base))
         skeleton = mesh.get_editor_property('skeleton')
@@ -2010,7 +2020,8 @@ for key, family, name, variants, corpse, two_sided in MONSTERS:
         if corpse:
             soaked = (MD / f'T_{name}_PR_Corpse_BC.png').exists()
             ctex = dict(tex, BC=import_texture(MD / f'T_{name}_PR_Corpse_BC.png', tex_folder, 'BC'), ORM=import_texture(MD / f'T_{name}_PR_Corpse_ORM.png', tex_folder, 'ORM')) if soaked else tex
-            cparent = surface_material(folder, f'M_{name}_Corpse_PR', ctex)
+            # skeletal: the dying body wears it from the kill on (creatures.json material_from_corpse)
+            cparent = surface_material(folder, f'M_{name}_Corpse_PR', ctex, skeletal=True, membrane=key == 'dragon')
             body, changed = import_static([MD / f'SM_{name}_Corpse_PR.fbx'], folder, f'SM_{name}_Corpse_PR', True)
             assign_slots(body, AnySlot(cparent), f'SM_{name}_Corpse_PR')
             corpse_lod_count = corpse_lods(body)

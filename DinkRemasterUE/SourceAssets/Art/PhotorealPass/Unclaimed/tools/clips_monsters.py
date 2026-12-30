@@ -162,14 +162,56 @@ def dr_hit(t):
     hind('l', -6 * k, 0); hind('r', 5 * k, .2 * k); chain('tail', 7, lambda b, i: yaw(b, -6 * k * (.5 + .2 * i)))
 
 
+def ground(skip=()):
+    """Set the body down: the lowest point of the skin (without the limbs named in skip, which are laid by hand) touches the ground."""
+    ob = min((o for o in bpy.data.objects if o.type == 'MESH' and any(m.type == 'ARMATURE' for m in o.modifiers)), key=lambda o: len(o.data.vertices)); key = ob.name
+    if ground.key != key:
+        nm = {g.index: g.name for g in ob.vertex_groups}; ground.key = key; ground.pts = []
+        for v in ob.data.vertices:
+            w = [(nm[g.group], g.weight) for g in v.groups if g.weight > .01]
+            if w and not max(w, key=lambda q: q[1])[0].startswith(skip): ground.pts.append((v.co.copy(), w))
+    M = {pb.name: pb.matrix @ pb.bone.matrix_local.inverted() for pb in ARM.pose.bones}; low = 9.0
+    for co, w in ground.pts: low = min(low, sum(k * (M[b][2][0] * co.x + M[b][2][1] * co.y + M[b][2][2] * co.z + M[b][2][3]) for b, k in w) / sum(k for _, k in w))
+    move('pelvis', (0, 0, -.015 - low))
+
+
+ground.key = None
+
+
+def settle(bone, z, k, most=75.0):
+    """Gravity on one link of a chain: it swings in its own upright plane until its far end is at height z. k 0..1: how far it has come down;
+    what would be under the ground always comes up to it."""
+    pb = ARM.pose.bones[bone]; d = pb.tail - pb.head; ln = d.length; flat = Vector((d.x, d.y, 0)); up = Vector((0, 0, 1))
+    if ln < 1e-4: return
+    if flat.length < 1e-3: flat = Vector((0, 1, 0))
+    now = math.asin(max(-1, min(1, d.z / ln))); to = math.asin(max(-1, min(1, (z - pb.head.z) / ln))); a = to - now
+    a = max(a, -math.radians(most)) if a > 0 else max(a * k, -math.radians(most) * k)
+    ax = flat.normalized().cross(up); h = pb.head.copy(); pb.matrix = Matrix.Translation(h) @ Matrix.Rotation(a, 4, ax) @ Matrix.Translation(-h) @ pb.matrix; bpy.context.view_layer.update()
+
+
 def dr_death(t):
-    st = bump(t, 0.0, .35); fall = ease((t - .2) / .45); rest = ease((t - .6) / .4)
-    hip = head_z('pelvis')
-    move('pelvis', (-.35 * fall, .08 * st, -(hip - .55) * fall + .05 * st)); sw('pelvis', 8 * st - 30 * fall); roll('pelvis', 5 * st + 70 * fall)
-    sw('spine_01', -12 * rest); sw('spine_02', -14 * rest); dr_neck(12 * st - 22 * rest, 12 * st - 8 * rest, 20 * st + 12 * rest)
-    dr_wings(-.9 * st * (1 - fall) - 1.2 * fall, fold=.75 * fall)
-    hind('l', 24 * fall, .8 * fall); hind('r', -12 * fall + 8 * st, .4 * fall); sw('upperarm_l', 20 * fall); sw('upperarm_r', -10 * fall)
-    chain('tail', 7, lambda b, i: (yaw(b, 8 * st * math.sin(TAU * t * 2 - i) * (1 - rest) + 6 * rest), sw(b, 4 * st + (2 + 1.2 * i) * rest)))
+    """Struck, it rears and flares its wings; the hind legs give way under it; it topples on its left side, the wing beneath swept back flat on the
+    ground; neck and tail come down after the trunk, the head last, and the upper wing sags over its back. The body lies on the ground at the end (until
+    30 Dec 2026 it hung two metres up, propped on the tip of the lower wing)."""
+    st = bump(t, 0.0, .36); buck = ease((t - .14) / .30); x = min(1.0, max(0.0, (t - .30) / .32)); top = x ** 1.9; jolt = bump(t, .62, .78); late = ease((t - .46) / .34); last = ease((t - .56) / .36)
+    move('pelvis', (.10 * top, .08 * st + .06 * buck, 0)); sw('pelvis', 9 * st - 10 * buck * (1 - top) - 12 * top); roll('pelvis', 5 * st + 78 * top - 4 * jolt)
+    sw('spine_01', -8 * buck - 4 * last); sw('spine_02', 5 * st - 8 * buck - 6 * last)
+    dr_neck(13 * st - 9 * buck * (1 - top) - 8 * last, 9 * st, 22 * st + 7 * last)
+    for b, k in (('neck_01', 5), ('neck_02', 7), ('neck_03', 8)): roll(b, -k * 1.6 * top * (1 - late))      # the neck is dragged after the trunk
+    hind('l', 16 * buck + 6 * top, .75 * buck + .1 * top); hind('r', -6 * buck + 10 * st, .95 * buck - .35 * top); sw('upperarm_l', 22 * top); sw('upperarm_r', -12 * top + 20 * st); sw('lowerarm_r', 16 * last)
+    ground(('wing', 'tail_0', 'neck_02', 'neck_03', 'head', 'jaw', 'upperarm', 'lowerarm', 'hand'))
+    dr_wings(.9 * st - .5 * buck * (1 - top), fold=.15 * buck)
+    for b, k in (('wing_01_l', 62), ('wing_02_l', 26)): sw(b, -k * min(1.0, 1.7 * x))                         # swept back before the body lands on it
+    sw('wing_01_r', 30 * late); roll('wing_02_r', -14 * last); sw('wing_02_r', 34 * last)
+    for b in ('wing_01_l', 'wing_02_l', 'wing_f1_l', 'wing_f2_l', 'wing_f3_l'): settle(b, .05, top)
+    for f, k in (('f1', 10), ('f2', 16), ('f3', 22)): roll('wing_%s_r' % f, -k * last)
+    settle('wing_02_r', 1.2, .35 * last)                          # picture 212: this wing still stands from the carcass, sagging backwards
+    for b in ('wing_f1_r', 'wing_f2_r', 'wing_f3_r'): settle(b, .3, .5 * last)
+    settle('thigh_r', .62, .8 * late); settle('calf_r', .30, .8 * last); settle('foot_r', .12, .8 * last)      # the upper leg sinks onto the lower one
+    chain('tail', 7, lambda b, i: yaw(b, 9 * st * math.sin(TAU * t * 2 - i) * (1 - late) + 5 * late))
+    for i, z in enumerate((.26, .21, .17, .14, .11, .08, .05)): settle('tail_%02d' % (i + 1), z, ease((t - .44 - .03 * i) / .30))
+    for b, z, d in (('neck_01', .36, 0), ('neck_02', .27, .03), ('neck_03', .22, .06), ('head', .17, .09)): settle(b, z, ease((t - .48 - d) / .24))
+    for b in ('upperarm_l', 'lowerarm_l', 'upperarm_r', 'lowerarm_r'): settle(b, .08, late if b.endswith('_l') else .4 * last)
 
 
 # ------------------------------------------------------------------------------------------------ stone giant
@@ -293,7 +335,7 @@ def kn_death(t):
 
 CLIPS = {
     'slayer': (('Idle', sl_idle, 60, True), ('Walk', sl_walk, 24, True), ('Run', lambda t: sl_walk(t, 1.7), 12, True), ('Attack', sl_attack, 20, False), ('Hit', sl_hit, 10, False), ('Death', sl_death, 36, False)),
-    'dragon': (('Idle', dr_idle, 60, True), ('Walk', dr_walk, 30, True), ('Run', lambda t: dr_walk(t, 1.7), 16, True), ('Attack', dr_attack, 24, False), ('Hit', dr_hit, 12, False), ('Death', dr_death, 42, False)),
+    'dragon': (('Idle', dr_idle, 60, True), ('Walk', dr_walk, 30, True), ('Run', lambda t: dr_walk(t, 1.7), 16, True), ('Attack', dr_attack, 24, False), ('Hit', dr_hit, 12, False), ('Death', dr_death, 60, False)),
     'giant': (('Idle', gi_idle, 60, True), ('Walk', gi_walk, 32, True), ('Run', lambda t: gi_walk(t, 1.9), 16, True), ('Attack', gi_attack, 26, False), ('Hit', gi_hit, 12, False), ('Death', gi_death, 40, False)),
     'knight': (('Idle', kn_idle, 60, True), ('Walk', kn_walk, 28, True), ('Run', lambda t: kn_walk(t, 1.45), 16, True), ('Attack', kn_attack, 22, False), ('Hit', kn_hit, 10, False), ('Death', kn_death, 36, False)),
 }
@@ -342,7 +384,7 @@ def build():
             bpy.context.view_layer.update()
             fn((f % n) / n if loop else f / n)
             if clip in ('Walk', 'Run'): stand()
-            if clip == 'Death' and (WHO in ('slayer', 'giant', 'dragon') or WHO.startswith('goblin')): lie()
+            if clip == 'Death' and (WHO in ('slayer', 'giant') or WHO.startswith('goblin')): lie()       # the dragon's clip lays itself down, wings, neck and tail each by hand
             for b in order:
                 if b == 'root': continue
                 pb = ARM.pose.bones[b]; pb.keyframe_insert('rotation_quaternion', frame=f + 1)
@@ -406,7 +448,35 @@ def review():
         print('[CLIPS] sheet', name)
 
 
-FLESH_UV = (0.010, 0.990)     # corpse_blood.py paints raw flesh into this corner of the dragon's corpse texture
+FLESH_BOX = (0.1475, 0.9425, 0.0535)     # u, v of the lower left corner and side of the free square of the dragon's map where corpse_blood.py paints a cut through a limb: skin rim outside, muscle, the bone in the middle
+
+
+def stump(bm, f, uv, tag, k, away, rnd):
+    """the flat face that closed a tear becomes a wound: torn muscle sunk behind the skin's edge, lumps, a broken bone standing out of the middle"""
+    P = [v.co.copy() for v in f.verts]; n = len(P); c = sum(P, Vector()) / n; R = sum((p - c).length for p in P) / n; nr = f.normal.copy()
+    if nr.length < .5: nr = Vector((0, 0, 1))
+    if nr.dot(c - away) < 0: nr = -nr
+    bm.faces.remove(f); small = n < 7 or R < .025; prof = ((1.0, 0.0),) if small else ((1.0, 0.0), (.86, -.13), (.62, -.03), (.40, -.10), (.21, -.02), (.17, .20)); u0, v0, side = FLESH_BOX
+    ax = nr.orthogonal().normalized(); ay = nr.cross(ax); an = [math.atan2((p - c).dot(ay), (p - c).dot(ax)) for p in P]
+    rows = []
+    for j, (s, h) in enumerate(prof):
+        row = []
+        for i, p in enumerate(P):
+            w = s * (1 + (rnd.uniform(-.10, .10) if 0 < j < 4 else 0)); q = c.lerp(p, w) + nr * R * (h + (rnd.uniform(-.05, .05) if 0 < j < 4 else rnd.uniform(-.06, .05) if j == 5 else 0)); row.append((bm.verts.new(q), s))
+        rows.append(row)
+    mid = (bm.verts.new(c + nr * R * (0 if small else .13)), 0.0)
+    def face(vs, ang):
+        g = bm.faces.new([v for v, _ in vs]); g[tag] = k; g.smooth = True
+        for l, (_, s), a in zip(g.loops, vs, ang): l[uv].uv = (u0 + side * (.5 + .48 * s * math.cos(a)), v0 + side * (.5 + .48 * s * math.sin(a)))
+        g.normal_update(); return g
+    new = []
+    for i in range(n):
+        i1 = (i + 1) % n
+        for j in range(len(rows) - 1): new.append(face((rows[j][i], rows[j][i1], rows[j + 1][i1], rows[j + 1][i]), (an[i], an[i1], an[i1], an[i])))
+        new.append(face((rows[-1][i], rows[-1][i1], mid), (an[i], an[i1], an[i])))
+    if sum(g.normal.dot(nr) * g.calc_area() for g in new) < 0:
+        for g in new: g.normal_flip()
+    return new
 
 
 def tear(ob, src):
@@ -464,13 +534,13 @@ def tear(ob, src):
     for e in bm.edges: e[rim] = 1 if e.is_boundary else 0
     bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if len(e.link_faces) == 2 and e.link_faces[0][tag] != e.link_faces[1][tag]])
     old = set(bm.faces); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary and not e[rim]], sides=0)
-    for f in bm.faces:
-        if f in old: continue
-        nb = next((lf for e in f.edges for lf in e.link_faces if lf in old), None)
-        if nb is not None: f[tag] = nb[tag]
-        f.smooth = False
-        if uv:
-            for l in f.loops: l[uv].uv = FLESH_UV
+    caps = [f for f in bm.faces if f not in old]; mids = {}
+    for f in old: mids.setdefault(f[tag], []).append(f.calc_center_median())
+    mids = {k: sum(q, Vector()) / len(q) for k, q in mids.items()}
+    for f in caps:
+        nb = next((lf for e in f.edges for lf in e.link_faces if lf in old), None); k = nb[tag] if nb is not None else f[tag]
+        stump(bm, f, uv, tag, k, mids.get(k, Vector()), rnd)
+    print('[CLIPS] wounds', len(caps))
     # the trunk LIES on the ground: in the death pose it rests on the wing under it, and with that wing torn off and flattened the
     # carcass hung 0.9 m in the air (seen in the game on 16 Nov as a piece standing up)
     tv = list({v for f in bm.faces if f[tag] == 0 for v in f.verts}); zs = sorted(v.co.z for v in tv if v[vid]); z0 = zs[len(zs) // 25] if zs else 0.0      # the belly side sinks a little into the pool
@@ -490,8 +560,8 @@ def tear(ob, src):
         P = np.array([tuple(v.co - c) for v in vs]); thin = Vector(np.linalg.eigh(P.T @ P)[1][:, 0])
         if thin.z < 0: thin = -thin
         L = thin.rotation_difference(Vector((0, 0, 1))).to_matrix().to_4x4()
-        R = Matrix.Rotation(math.radians(rnd.uniform(35, 70) * rnd.choice((-1, 1))), 4, 'Z') @ Matrix.Rotation(math.radians(rnd.uniform(-6, 6)), 4, 'X') @ L
-        d = out * {1: 0.55, 4: 0.45, 5: 0.60}[k]
+        R = Matrix.Rotation(math.radians(rnd.uniform(14, 28) * rnd.choice((-1, 1))), 4, 'Z') @ Matrix.Rotation(math.radians(rnd.uniform(-6, 6)), 4, 'X') @ L
+        d = out * {1: 0.34, 4: 0.28, 5: 0.36}[k]                             # near where the fall left it: the corpse takes over from the clip in one frame
         for v in vs: v.co = c + (R @ (v.co - c)) + d
         z0 = min(v.co.z for v in vs)
         for v in vs: v.co.z -= z0 - 0.004

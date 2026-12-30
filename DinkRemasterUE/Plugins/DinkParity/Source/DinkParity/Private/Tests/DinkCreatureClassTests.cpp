@@ -17,6 +17,7 @@
 #include "Greybox/DinkPlaceholderActor.h"
 #include "Greybox/DinkScreenVolume.h"
 #include "AssetCompilingManager.h"
+#include "Components/DecalComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
@@ -504,6 +505,15 @@ bool FDinkCreatureClassFollowTest::RunTest(const FString&)
 	Scene.Presenter->Present();
 	TestEqual(TEXT("and only one"), Scene.Creatures->GetCorpseCount(), 1);
 	TestEqual(TEXT("its blood pool lies under it as a ground decal"), Scene.Creatures->GetCorpseDecalCount(), 1);
+	UDecalComponent* Pool = nullptr;
+	for (TActorIterator<AActor> It(Scene.World); It && !Pool; ++It) Pool = It->FindComponentByTag<UDecalComponent>(TEXT("DinkCreatureCorpse"));
+	if (TestNotNull(TEXT("the pool exists in the world"), Pool))
+	{
+		const double Small = Pool->GetRelativeScale3D().Y;
+		TestTrue(TEXT("the blood starts small"), Small < 0.7);
+		for (float Ran = 0.f; Ran < UDinkCreatureSubsystem::PoolSpreadS + 0.1f; Ran += 0.02f) Scene.Creatures->StepGore(0.02f);
+		TestTrue(TEXT("and has run out to its whole size"), FMath::IsNearlyEqual(Pool->GetRelativeScale3D().Y, 1.0, 1e-3) && FMath::IsNearlyEqual(Pool->GetRelativeScale3D().Z, 1.0, 1e-3));
+	}
 	UStaticMeshComponent* Carcass = nullptr;
 	for (TActorIterator<AActor> It(Scene.World); It; ++It)
 		if (UStaticMeshComponent* Found = It->FindComponentByTag<UStaticMeshComponent>(TEXT("DinkCreatureCorpse"))) Carcass = Found;
