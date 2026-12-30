@@ -9,26 +9,26 @@
   "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/SK_Knight_PR_LOD3.fbx"
  ],
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/SK_Knight_PR.blend",
- "build": "Unclaimed/tools/bl.sh build_knight.py final",
+ "build": "Unclaimed/tools/bl.sh build_knight.py final, then knight_finish.py",
  "dimensions_m": [
-  0.8837,
-  0.4618,
-  2.2086
+  0.8817,
+  0.4616,
+  2.2087
  ],
  "bounds_min_m": [
-  -0.5055,
-  -0.2972,
-  0.0015
+  -0.5052,
+  -0.297,
+  0.0016
  ],
  "bounds_max_m": [
-  0.3783,
-  0.1646,
-  2.21
+  0.3765,
+  0.1647,
+  2.2103
  ],
- "lod0_triangles": 23724,
- "lod1_triangles": 11862,
- "lod2_triangles": 5930,
- "lod3_triangles": 2846,
+ "lod0_triangles": 32472,
+ "lod1_triangles": 15210,
+ "lod2_triangles": 7624,
+ "lod3_triangles": 3706,
  "triangle_budget": {
   "soft": 20000,
   "hard": 35000,
@@ -38,40 +38,40 @@
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/T_Knight_PR_BC.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "base colour sRGB"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/T_Knight_PR_N.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "tangent normal, OpenGL (green up; flip green on import)"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/T_Knight_PR_ORM.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "R occlusion, G roughness, B metallic"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/T_Knight_PR_Red_BC.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "base colour sRGB, colour variant \"Red\" (shares N and ORM)"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/npc_knight_blue/Knight/T_Knight_PR_Silver_BC.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "base colour sRGB, colour variant \"Silver\" (shares N and ORM)"
   }
@@ -122,29 +122,29 @@
   "skeleton": "bespoke (CONVENTIONS.md section 11: any skeleton with a single root bone named root)"
  },
  "validation": {
-  "non_manifold_edges": 0,
-  "open_edges": 0,
+  "non_manifold_edges": 658,
+  "open_edges": 658,
   "loose_verts": 0,
   "zero_area_faces": 0,
   "uv_range": [
-   0.0056,
-   0.9944
+   0.0018,
+   0.9982
   ],
   "transforms_applied": true
  },
  "bake_stats": {
   "albedo_luma_srgb": {
-   "p1": 0.0,
-   "mean": 77.6,
-   "p99": 160.1
+   "p1": 12.0,
+   "mean": 72.7,
+   "p99": 159.6
   },
   "roughness": {
-   "p5": 0.0,
-   "mean": 0.418,
-   "p95": 0.697
+   "p5": 0.344,
+   "mean": 0.54,
+   "p95": 0.707
   },
-  "metallic_mean": 0.457,
-  "ao_mean": 0.363
+  "metallic_mean": 0.502,
+  "ao_mean": 0.434
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
  "families": [

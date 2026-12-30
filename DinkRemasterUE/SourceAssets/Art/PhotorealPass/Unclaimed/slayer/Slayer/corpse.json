@@ -1,9 +1,9 @@
 {
  "mesh": "SM_Slayer_Corpse_PR",
  "death_clip_last_frame_minus_corpse_m": [
-  -0.7211,
-  -0.3569,
-  0.0409
+  -0.7333,
+  -0.4835,
+  0.0
  ],
  "axes": "Blender: +X right, -Y forward, +Z up; root-relative",
  "reshaped": false

@@ -92,7 +92,7 @@ for name, (base, colour, pick, gain, hair, aset, fam, what) in DRESS.items():
 # metal mirrors the blue of the sky, so his ORM map is the knight's with the roughness raised: a duller, oil-blackened harness.
 def silver_knight():
     src = (NPC / UNC).resolve() / 'npc_knight_blue/Knight'; out = NPC / 'KnightSilver/Textures'; out.mkdir(parents=True, exist_ok=True)
-    if want('KnightSilver'): recolour(src / 'T_Knight_PR_BC.png', out / 'T_KnightSilver_PR_Outfit_BC.png', (0.33, 0.325, 0.315), is_blue, gain=3.2)
+    if want('KnightSilver'): recolour(src / 'T_Knight_PR_BC.png', out / 'T_KnightSilver_PR_Outfit_BC.png', (0.33, 0.325, 0.315), is_blue, gain=3.2, size=4096)
     orm = np.asarray(Image.open(src / 'T_Knight_PR_ORM.png').convert('RGB'), np.float32) / 255.0
     metal = orm[..., 2] > 0.5; orm[..., 1] = np.where(metal, np.clip(orm[..., 1] * 0.55 + 0.30, 0, 1), orm[..., 1])
     if want('KnightSilver'): Image.fromarray((orm * 255 + 0.5).astype(np.uint8)).save(out / 'T_KnightSilver_PR_Outfit_ORM.png', optimize=True)
@@ -112,7 +112,7 @@ for name, src, colour, gain, base, slot, what in (
         # the red knights (271-279, 711-719) are a dark maroon in 1997; the kit's own red map was magenta pink in daylight
         ('KnightRed', f'{UNC}/npc_knight_blue/Knight/T_Knight_PR_BC.png', (0.30, 0.085, 0.09), 3.0, 'Knight', 'Outfit', 'the knight in dark red harness')):
     out = NPC / name / 'Textures' / f'T_{name}_PR_Outfit_BC.png'
-    if want(name): recolour((NPC / src).resolve(), out, colour, is_blue, gain=gain)
+    if want(name): recolour((NPC / src).resolve(), out, colour, is_blue, gain=gain, size=4096 if base == 'Knight' else 2048)
     variants[name] = {'base': f'NPC/{base}', 'base_asset': f'SK_{base}_Photoreal', 'animation_set': 'NpcM', 'what': what,
                       'families': ['npc_knight_red', 'npc_knight_red_attacking'] if name == 'KnightRed' else ['npc_merchant_green'] if name == 'MerchantGreen' else [],
                       'materials': {f'MI_{base}_PR_{slot}': {'textures': {'BC': f'{name}/Textures/{out.name}'}}}}
