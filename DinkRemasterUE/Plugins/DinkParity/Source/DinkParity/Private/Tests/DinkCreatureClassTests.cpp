@@ -695,6 +695,43 @@ bool FDinkCreatureClassOneBlowTest::RunTest(const FString&)
 	return true;
 }
 
+// The placements with a creature row of their own (the feeding pigs of Stonebrook, the pillbugs of screen 438) wear no class body,
+// yet they leave what their class leaves: the pillbug its body, the pig its burst.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassOwnRowDeathTest, "Dink.Art.CreatureClass.CreaturesWithTheirOwnRowDieAsTheirClass", DINK_TEST_FLAGS)
+bool FDinkCreatureClassOwnRowDeathTest::RunTest(const FString&)
+{
+	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	FClassArtMode Art(2);
+	for (const bool bPig : { false, true })
+	{
+		if (!ShippedRowReady(*this, bPig ? TEXT("pig") : TEXT("pillbug"))) continue;
+		FPillbugScene Scene;
+		Scene.Family = bPig ? TEXT("pig") : TEXT("pillbug");
+		Scene.Sequence = bPig ? 41 : 131;
+		Scene.Brain = bPig ? 4 : 9;
+		Scene.BaseWalk = bPig ? 40 : 130;
+		Scene.Script = NAME_None;
+		if (!TestTrue(TEXT("scene starts"), Scene.Start(Plane))) return false;
+		ON_SCOPE_EXIT { Scene.Stop(); };
+		if (UDinkCreatureClassComponent* Body = UDinkCreatureSubsystem::FindClassBody(Scene.Bugs[0])) Body->DestroyComponent();
+		UDinkCreatureComponent* Own = NewObject<UDinkCreatureComponent>(Scene.Bugs[0]);
+		Own->SetupAttachment(Scene.Bugs[0]->GetRootComponent());
+		Own->RegisterComponent();
+		TestNull(TEXT("no class body"), UDinkCreatureSubsystem::FindClassBody(Scene.Bugs[0]));
+		Scene.D->FindSprite(Scene.Handles[0])->Props.Add(TEXT("hitpoints"), 5);
+		Scene.D->FindSprite(Scene.Handles[0])->Props.Add(TEXT("base_death"), bPig ? -1 : 140);
+		const float Dt = 1.f / 60.f;
+		for (int32 Frame = 0; Frame < 5; ++Frame) Scene.Step(Dt);
+		Scene.Game->HurtThing(Scene.Handles[0], 500);
+		Scene.Game->ProcessDamage();
+		Scene.Story->RunUntilIdle();
+		for (int32 Frame = 0; Frame < 3; ++Frame) Scene.Step(Dt);
+		TestEqual(TEXT("bodies left"), Scene.Creatures->GetCorpseCount(), bPig ? 0 : 1);
+		TestEqual(TEXT("bursts"), Scene.Creatures->GetBurstCount(), bPig ? 1 : 0);
+	}
+	return true;
+}
+
 // creatures.json "borrowed_bases": another creature's sequences play on this body, and claim no script-made sprite.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassBorrowedTest, "Dink.Art.CreatureClass.BorrowedBasesPlayOnTheOwnBody", DINK_TEST_FLAGS)
 bool FDinkCreatureClassBorrowedTest::RunTest(const FString&)

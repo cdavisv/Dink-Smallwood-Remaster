@@ -1,4 +1,5 @@
 #include "DinkFloatingNumbers.h"
+#include "DinkDecalShaders.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -102,6 +103,12 @@ void UDinkFloatingNumbers::Tick(float DeltaTime)
 		if (UTextRenderComponent* Shadow = L.Shadow.Get())
 			Shadow->SetRelativeLocation(FVector(-1.5f, 1.5f, -1.5f) * (Shadow->WorldSize / 34.f) * 2.f);
 	}
+}
+
+void UDinkFloatingNumbers::OnWorldBeginPlay(UWorld& InWorld)
+{
+	Super::OnWorldBeginPlay(InWorld);
+	DinkDecalShaders::Prepare(GetDefault<UTextRenderComponent>()->TextMaterial); // else the first number is a grey box
 }
 
 void UDinkFloatingNumbers::Deinitialize()

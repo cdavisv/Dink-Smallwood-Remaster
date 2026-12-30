@@ -62,7 +62,7 @@ def main():
             if row['decal_area_m2'] < row['picture_area_m2']:
                 raise SystemExit('%s cell %d covers less ground than picture %s' % (name, i, key))
         files = {role: os.path.basename(p) for role, p in GS.save(atlas, os.path.join(OUT, 'T_Decal_' + name)).items()}
-        sets.append({'name': name, 'files': files, 'resolution_px': 2 * CELL, 'atlas': '2 x 2, one 1997 picture frame per cell', 'cells': rows,
+        sets.append({'name': name, 'specular': 0.05 if 'Blood' in name else 0.0, 'files': files, 'resolution_px': 2 * CELL, 'atlas': '2 x 2, one 1997 picture frame per cell', 'cells': rows,
                      'material': 'deferred decal, translucent: base colour = BC.rgb, opacity = BC.a, normal = N (OpenGL: flip green), roughness = ORM.G',
                      'known_weaknesses': 'the outline is the 1997 picture enlarged (39 to 51 pixels across), smoothed and broken up by noise: no single thrown drop with a tail as a photograph would show; '
                                          '512 px per cell, so the largest placements (3.4 m) show 0.8 cm texels; ' + ('wet look is roughness and a thin normal relief only.' if name.startswith('Blood') else 'no depth: a charred patch, not a pit.')})
