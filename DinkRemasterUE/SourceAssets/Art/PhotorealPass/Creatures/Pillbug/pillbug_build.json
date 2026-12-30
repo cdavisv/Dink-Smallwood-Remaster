@@ -1,34 +1,33 @@
 {
  "uv": {
-  "uv_area": 0.4781443135812943,
-  "area_3d": 6.190955119073042,
-  "overlap_area": 3.125176492591031e-07,
-  "overlap_ratio": 6.536052827196672e-07,
-  "overlapping_tris": 2,
+  "uv_area": 0.4180586573461596,
+  "area_3d": 6.31890807217438,
+  "overlap_area": 8.009444464274207e-06,
+  "overlap_ratio": 1.9158661885196298e-05,
+  "overlapping_tris": 12,
   "degenerate_tris": 0,
   "tris_out_of_range": 0,
   "truncated": true,
-  "tris": 26136
+  "tris": 49692
  },
- "texture_px": 2048,
+ "texture_px": 4096,
  "lods": [
   {
    "name": "SK_Pillbug_LOD0",
-   "triangles": 26136
+   "triangles": 49692
   },
   {
    "name": "SK_Pillbug_LOD1",
-   "triangles": 13068
+   "triangles": 24846
   },
   {
    "name": "SK_Pillbug_LOD2",
-   "triangles": 6534
+   "triangles": 12422
   }
  ],
  "dimensions_m": [
-  1.8517934083938599,
-  1.1484967470169067,
-  0.4951809346675873
- ],
- "belly": "pillbug_belly.py, 28 Dec 2026: 434601 membrane pixels dulled (roughness 0.58 and up) and soiled"
+  1.8519008159637451,
+  1.1486799716949463,
+  0.500226616859436
+ ]
 }

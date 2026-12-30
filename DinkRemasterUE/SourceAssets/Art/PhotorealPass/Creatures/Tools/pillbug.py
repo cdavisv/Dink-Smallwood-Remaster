@@ -28,7 +28,7 @@ def sstep(a, b, x):
 def build_mesh(coll, mats):
     mb = MB()
     # ---------------- dorsal plates
-    def plate(idx, cx, L, bone, sweep=.03, lobe=0.0, NV=36, US=(0, .1, .26, .45, .64, .8, .9, .955, 1.0), flare=.05, drop=.028, taper=0.0, thick=.012, chips=(), rnd=0.0, tilt=0.0):
+    def plate(idx, cx, L, bone, sweep=.03, lobe=0.0, NV=52, US=(0, .09, .17, .25, .42, .6, .76, .86, .915, .95, .98, 1.0), flare=.05, drop=.028, taper=0.0, thick=.012, chips=(), rnd=0.0, tilt=0.0):
         sv = [-1 + 2 * j / NV for j in range(NV + 1)]
         # denser sampling near the flared margins
         sv = [math.copysign(abs(s) ** .8, s) for s in sv]
@@ -38,6 +38,8 @@ def build_mesh(coll, mats):
             w = Wb(x0); t = Tb(x0)
             d = -.011 + .023 * u - .008 * sstep(.94, 1, u) - (thick if inner else 0)
             d += .004 * math.sin(u * math.pi)                      # slight longitudinal crown
+            if not inner:                                           # 30 Dec 2026: a groove behind the leading edge, a rolled rim along the rear margin and the sides
+                d += .0055 * math.exp(-((u - .93) / .045) ** 2) - .0040 * math.exp(-((u - .19) / .055) ** 2) + .0040 * math.exp(-((a - .955) / .03) ** 2)
             th = s * math.pi / 2; cy = math.sin(th); cz = max(math.cos(th), 0) ** .8
             y = (w + d) * cy * (1 - taper * u ** 1.5); z = ZB + (t - ZB + d) * cz
             if a > .72:
@@ -71,11 +73,11 @@ def build_mesh(coll, mats):
     for i, cx in enumerate(CX):
         plate(i, cx, .205, 'tergite_%02d' % (i + 1), sweep=[.012, .018, .028, .04, .055, .07, .085][i], lobe=.10 if i == 0 else 0, chips=chipset.get(i, ()), rnd=random.random(), tilt=random.uniform(-.012, .012))
     for k in range(5):                                              # pleonites
-        plate(7 + k, -.578 - k * .034, .058, 'tail', sweep=.03 + k * .006, NV=16, US=(0, .35, .8, 1.0), flare=.022, drop=.02, thick=.009, rnd=random.random())
-    plate(12, -.745, .085, 'tail', sweep=0, NV=12, US=(0, .3, .6, .85, 1.0), flare=.0, drop=.01, taper=.92, thick=.008, rnd=random.random())   # telson
+        plate(7 + k, -.578 - k * .034, .058, 'tail', sweep=.03 + k * .006, NV=28, US=(0, .2, .5, .8, .93, 1.0), flare=.022, drop=.02, thick=.009, rnd=random.random())
+    plate(12, -.745, .085, 'tail', sweep=0, NV=20, US=(0, .25, .5, .75, .92, 1.0), flare=.0, drop=.01, taper=.92, thick=.008, rnd=random.random())   # telson
     for s in (-1, 1):                                               # uropods
         p0 = V((-.735, s * .085, .30)); p1 = V((-.80, s * .125, .275)); p2 = V((-.845, s * .14, .262))
-        vs, fs, ts, an = tube([p0, p0.lerp(p1, .5) + V((0, 0, .004)), p1, p2], [.022, .026, .017, .003], 8, squash=(1.35, .55))
+        vs, fs, ts, an = tube([p0, p0.lerp(p1, .5) + V((0, 0, .004)), p1, p2], [.022, .026, .017, .003], 14, squash=(1.35, .55))
         mb.add(vs, fs, 'tail', [(t ** 3 * .7, .2, 0, .4) for t in ts], [(t, a, 1, 0) for t, a in zip(ts, an)])
     # ---------------- head
     HC = V((.572, 0, .333)); HR = (.128, .205, .088)
@@ -88,28 +90,30 @@ def build_mesh(coll, mats):
         p -= d * (.012 * math.exp(-((d.z + .05) / .14) ** 2) * max(d.x, 0))            # face recess under it
         p += d * (nz(p, 9, 4.0) * .004)
         return p
-    vs, fs, dirs = ellipsoid(HC, HR, 28, 14, hfn)
+    vs, fs, dirs = ellipsoid(HC, HR, 48, 24, hfn)
     mb.add(vs, fs, 'head', [(.25 * max(0, d.x) ** 4, .35 * max(0, -d.x), 0, .77) for d in dirs], [(0.0, (d.y + 1) / 2, .95, 0) for d in dirs])
     for s in (-1, 1):                                               # compound eyes
-        vs, fs, dirs = ellipsoid((.624, s * .148, .366), (.042, .028, .017), 12, 7)
+        vs, fs, dirs = ellipsoid((.624, s * .148, .366), (.042, .028, .017), 20, 12)
         q = Quaternion((0, 0, 1), s * .5)
         vs = [V((.624, s * .148, .366)) + q @ (p - V((.624, s * .148, .366))) for p in vs]
         mb.add(vs, fs, 'head', (0, 0, 1, 0), (0, 0, 0, 0))
     # mouthparts: labrum, mandibles, maxillipeds
-    vs, fs, dirs = ellipsoid((.672, 0, .262), (.022, .052, .02), 12, 7)
+    vs, fs, dirs = ellipsoid((.672, 0, .262), (.022, .052, .02), 18, 10)
     mb.add(vs, fs, 'head', (.2, .5, .33, .3), (.05, .5, 0, 0))
     for s in (-1, 1):
-        vs, fs, ts, an = tube([(.648, s * .085, .262), (.676, s * .06, .236), (.682, s * .018, .228)], [.026, .021, .005], 8, squash=(1, .7))
+        vs, fs, ts, an = tube([(.648, s * .085, .262), (.676, s * .06, .236), (.682, s * .018, .228)], [.026, .021, .005], 14, squash=(1, .7))
         mb.add(vs, fs, 'head', [(0, .5, .33, .2)] * len(vs), [(.3 + .3 * t, a, 0, .5 * sstep(.6, 1, t)) for t, a in zip(ts, an)])
-        vs, fs, ts, an = tube([(.61, s * .05, .245), (.648, s * .04, .222), (.676, s * .03, .214)], [.022, .019, .004], 7, squash=(1.3, .5))
+        vs, fs, ts, an = tube([(.61, s * .05, .245), (.648, s * .04, .222), (.676, s * .03, .214)], [.022, .019, .004], 12, squash=(1.3, .5))
         mb.add(vs, fs, 'head', [(0, .6, .33, .6)] * len(vs), [(.55, a, 0, 0) for t, a in zip(ts, an)])
-        vs, fs, ts, an = tube([(.655, s * .105, .252), (.692, s * .112, .236), (.71, s * .098, .228)], [.010, .008, .002], 6)   # palp
+        vs, fs, ts, an = tube([(.655, s * .105, .252), (.692, s * .112, .236), (.71, s * .098, .228)], [.010, .008, .002], 9)   # palp
         mb.add(vs, fs, 'head', [(0, .3, .33, .6)] * len(vs), [(.7, a, 0, 0) for t, a in zip(ts, an)])
     # ---------------- limbs
-    def article(p0, p1, r0, r1, bone, legt, n=7, bow=V((0, 0, 0)), bulge=1.12, squash=(1.28, .72), ref=(0, 0, 1), flag=0.0, rnd=0.0, tip=False):
+    def article(p0, p1, r0, r1, bone, legt, n=11, bow=V((0, 0, 0)), bulge=1.12, squash=(1.28, .72), ref=(0, 0, 1), flag=0.0, rnd=0.0, tip=False):
         p0 = V(p0); p1 = V(p1)
-        T = (0, .07, .3, .68, .92, 1.0) if not tip else (0, .1, .4, .75, 1.0)
-        R = (r0 * .74, r0 * .95, (r0 + r1) / 2 * bulge * .96, r1 * 1.08, r1, r1 * .72) if not tip else (r0 * .7, r0, (r0 * .55 + r1), r1 * 1.6 + r0 * .12, r1)
+        T = (0, .05, .16, .38, .62, .82, .93, 1.0) if not tip else (0, .1, .3, .55, .8, 1.0)
+        # each article: a narrow waist in the joint below, a swelling, and a flared collar that takes the next one in
+        rm = lambda q: r0 + (r1 - r0) * q
+        R = (r0 * .58, r0 * .84, rm(.16) * .98, rm(.38) * bulge, rm(.62) * bulge * .97, rm(.82) * 1.02, r1 * 1.13, r1 * .80) if not tip else (r0 * .7, r0, (r0 * .80 + r1), (r0 * .52 + r1), (r0 * .26 + r1), r1)
         pts = [p0.lerp(p1, t) + bow * math.sin(math.pi * t) for t in T]
         vs, fs, ts, an = tube(pts, R, n, squash=squash, ref=ref)
         t0, t1 = legt
@@ -125,7 +129,7 @@ def build_mesh(coll, mats):
         hip = V([bones[up]['matrix_local'][r][3] for r in range(3)]); knee = V([bones[lo]['matrix_local'][r][3] for r in range(3)]); foot = V(ch['rest_foot'])
         out = V((0, s, 0)); rnd = random.random(); jit = lambda a: V((random.uniform(-a, a), random.uniform(-a, a), random.uniform(-a, a)))
         sc = 1 + random.uniform(-.06, .06)
-        vs, fs, d = ellipsoid(hip + V((0, -s * .03, .012)), (.042, .05, .036), 10, 6)          # coxal membrane
+        vs, fs, d = ellipsoid(hip + V((0, -s * .03, .012)), (.042, .05, .036), 14, 8)          # coxal membrane
         mb.add(vs, fs, up, (0, .9, .66, rnd), (0, 0, 0, 0))
         e1 = hip.lerp(knee, .6) + V((0, 0, .014)) + jit(.004)
         article(hip, e1, .023 * sc, .021 * sc, up, (.0, .2), bow=V((0, 0, .006)), rnd=rnd)          # basis
@@ -135,7 +139,7 @@ def build_mesh(coll, mats):
         article(knee, m1, .022 * sc, .0215 * sc, lo, (.34, .5), rnd=rnd, ref=(1, 0, 0))           # merus
         article(m1, m2, .019 * sc, .0175 * sc, lo, (.5, .68), rnd=rnd, ref=(1, 0, 0))             # carpus
         article(m2, m3, .0155 * sc, .0105 * sc, lo, (.68, .9), rnd=rnd, ref=(1, 0, 0), bulge=1.0)  # propodus
-        article(m3 + V((0, 0, .004)), foot + V((0, -s * .012, -.006)), .0095 * sc, .001, lo, (.9, 1.0), rnd=rnd, ref=(1, 0, 0), n=6, tip=True)   # dactylus claw
+        article(m3 + V((0, 0, .004)), foot + V((0, -s * .012, -.006)), .0095 * sc, .001, lo, (.9, 1.0), rnd=rnd, ref=(1, 0, 0), n=10, tip=True)   # dactylus claw
         for (a, b, r) in ((knee, m1, .02), (m1, m2, .017), (m2, m3, .012)):
             for q in (.3, .55, .8, .97):
                 p = a.lerp(b, q) - out * r * .8 + V((random.uniform(-.006, .006), 0, 0))
@@ -148,17 +152,17 @@ def build_mesh(coll, mats):
         vs, fs, d = ellipsoid(a, (.022, .024, .02), 10, 6); mb.add(vs, fs, 'head', (0, .8, .66, .5), (0, 0, 0, 0))
         rnd = random.random(); up = V((0, 0, .012))
         q1 = a.lerp(b, .22); q2 = a.lerp(b, .5) + up
-        article(a, q1, .017, .016, 'antenna_01_' + an_, (.1, .2), n=8, rnd=rnd, bulge=1.05)
-        article(q1, q2, .014, .015, 'antenna_01_' + an_, (.2, .3), n=8, rnd=rnd)
-        article(q2, b, .013, .0145, 'antenna_01_' + an_, (.3, .45), n=8, rnd=rnd)
+        article(a, q1, .017, .016, 'antenna_01_' + an_, (.1, .2), n=11, rnd=rnd, bulge=1.05)
+        article(q1, q2, .014, .015, 'antenna_01_' + an_, (.2, .3), n=11, rnd=rnd)
+        article(q2, b, .013, .0145, 'antenna_01_' + an_, (.3, .45), n=11, rnd=rnd)
         q3 = b.lerp(c, .42) + up * 1.4; q4 = b.lerp(c, .74) + up
-        article(b, q3, .012, .0115, 'antenna_02_' + an_, (.3, .45), n=8, rnd=rnd, bow=V((0, 0, .006)))
-        article(q3, q4, .0095, .0075, 'antenna_02_' + an_, (.45, .6), n=7, rnd=rnd)
-        article(q4, c, .0068, .001, 'antenna_02_' + an_, (.6, .8), n=6, rnd=rnd, tip=True)
+        article(b, q3, .012, .0115, 'antenna_02_' + an_, (.3, .45), n=11, rnd=rnd, bow=V((0, 0, .006)))
+        article(q3, q4, .0095, .0075, 'antenna_02_' + an_, (.45, .6), n=10, rnd=rnd)
+        article(q4, c, .0068, .001, 'antenna_02_' + an_, (.6, .8), n=8, rnd=rnd, tip=True)
         for q in (.3, .6, .85):
             p = q4.lerp(c, q); seta(p, V((.3, s * .5, .6)), .012, 'antenna_02_' + an_, .002)
     # ---------------- ventral hull: sternites, membranes, pleopods
-    XS = [(.50 - k * .0265) for k in range(44)]; NR = 18; vs = []; msk = []; loc = []; fs = []
+    XS = [(.50 - k * .0265) for k in range(44)]; NR = 26; vs = []; msk = []; loc = []; fs = []
     bounds = [cx - .0725 for cx in CX] + [CX[0] + .0725] + [-.58, -.615, -.65, -.685]
     for x in XS:
         d = min(abs(x - b) for b in bounds); g = math.exp(-(d / .012) ** 2)
@@ -202,65 +206,56 @@ def chitin(mat):
     isLeg = t.math('COMPARE', mB, .33, .12); isMem = t.math('COMPARE', mB, .66, .12); isEye = t.math('GREATER_THAN', mB, .9)
     isClaw = t.math('MULTIPLY', t.math('COMPARE', lA, .5, .3), isLeg); isSeta = t.math('MULTIPLY', t.math('GREATER_THAN', lA, .85), isLeg)
     Pn = t.vmath('ADD', P, t.comb(t.math('MULTIPLY', mA, 7.0), t.math('MULTIPLY', mA, 3.0), t.math('MULTIPLY', mA, 5.0)))
-    # --- dorsal cuticle colour
-    big, _ = t.noise(Pn, 2.6, 2, .5)
-    c = t.ramp(big, [(.3, (.016, .025, .036)), (.52, (.04, .058, .074)), (.76, (.085, .112, .126))])
-    hue, _ = t.noise(Pn, 1.5, 2, .5, dist=.3)
-    c = t.mix(t.math('MULTIPLY', t.smooth(hue, .48, .72), .55), c, (.04, .06, .043))
-    mot, _ = t.noise(P, 42, 3, .7)
-    c = t.mix(1.0, c, t.ramp(mot, [(.3, .62), (.5, 1.0), (.72, 1.32)]), 'MULTIPLY')
-    spk, _ = t.voronoi(P, 120, 'F1')
-    c = t.mix(t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(spk, .08, .22)), .45), c, (.02, .028, .036))   # dark pigment specks
+    # --- dorsal cuticle colour (rewritten 30 Dec 2026 from pictures 131/133: a pale blue-grey glossy shell, ochre spots with a dark eye in
+    # pairs on the plates, thin brown seams. The first version was a dark shell under sand and white scratches that broke into pixels up close.)
+    isDor = t.math('LESS_THAN', mB, .2); one = lambda v: t.math('SUBTRACT', 1.0, v)
+    pid = t.math('FRACT', t.math('MULTIPLY', t.math('SINE', t.math('MULTIPLY', mA, 91.7)), 43.37)); pid2 = t.math('FRACT', t.math('MULTIPLY', t.math('SINE', t.math('MULTIPLY', mA, 57.3)), 17.91))      # per plate, 0..1
+    big, _ = t.noise(Pn, 3.2, 4, .6, dist=.4)
+    c = t.ramp(big, [(.28, (.040, .056, .062)), (.5, (.098, .130, .138)), (.74, (.205, .245, .240))])
+    hue, _ = t.noise(Pn, 2.1, 3, .55, dist=.5)
+    c = t.mix(t.math('MULTIPLY', t.smooth(hue, .50, .70), .55), c, (.125, .165, .115))                          # greener clouds
     s2 = t.math('MULTIPLY', t.math('ABSOLUTE', t.math('SUBTRACT', lG, .5)), 2.0)
-    blotn, _ = t.noise(Pn, 11, 3, .65, dist=.6)
-    band = t.math('ADD', t.math('SUBTRACT', 1.0, t.smooth(t.math('ABSOLUTE', t.math('SUBTRACT', s2, .34)), .01, .075)), t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(t.math('ABSOLUTE', t.math('SUBTRACT', s2, .70)), .01, .06)), .8), clamp=True)
-    uwin = t.math('MULTIPLY', t.smooth(lR, .16, .36), t.math('SUBTRACT', 1.0, t.smooth(lR, .7, .9)))
-    blot = t.math('MULTIPLY', t.math('MULTIPLY', band, uwin), t.math('MULTIPLY', t.smooth(blotn, .50, .60), t.math('GREATER_THAN', mA, .22)))
-    och, _ = t.noise(P, 60, 2, .5)
-    c = t.mix(t.math('MULTIPLY', blot, .88), c, t.mix(och, (.16, .10, .035), (.33, .225, .08)))
-    c = t.mix(t.math('MULTIPLY', t.math('POWER', mR, 1.6), .62), c, (.30, .27, .19))                       # translucent horn margin
+    side_, _ = t.noise(P, 12, 5, .65); flank = t.math('MULTIPLY', t.smooth(t.math('ADD', s2, t.math('MULTIPLY', t.math('SUBTRACT', side_, .5), .7)), .45, .95), isDor)
+    c = t.mix(t.math('MULTIPLY', flank, .62), c, (.040, .050, .050))                                             # the flanks are dark, as in 1997
+    clo, _ = t.noise(P, 26, 6, .72, dist=.6); c = t.mix(1.0, c, t.ramp(clo, [(.30, .50), (.48, .95), (.70, 1.42)]), 'MULTIPLY')      # mottled in two sizes
+    c = t.mix(1.0, c, t.mix(pid, (.80, .86, .94), (1.10, 1.06, 1.0)), 'MULTIPLY')
+    mar, _ = t.noise(t.mapping(Pn, (9, 24, 24)), 1.0, 5, .68, dist=1.1); win = t.math('MULTIPLY', t.smooth(lR, .22, .40), one(t.smooth(lR, .72, .90)))
+    c = t.mix(t.math('MULTIPLY', t.math('MULTIPLY', t.smooth(mar, .53, .62), win), .55), c, (.33, .355, .30))      # pale marbling where the muscles hold the shell
+    c = t.mix(t.math('MULTIPLY', one(t.smooth(mar, .36, .46)), .50), c, (.035, .052, .062))                       # and dark veins between
+    mot, _ = t.noise(P, 85, 4, .7); c = t.mix(1.0, c, t.ramp(mot, [(.3, .62), (.5, 1.0), (.72, 1.30)]), 'MULTIPLY')
+    wob, _ = t.noise(P, 16, 4, .6); wob2, _ = t.noise(P, 60, 3, .6)
+    def eyespot(at, ru, rs, gate):
+        q = t.math('SQRT', t.math('ADD', t.math('POWER', t.math('DIVIDE', t.math('SUBTRACT', s2, at), rs), 2.0), t.math('POWER', t.math('DIVIDE', t.math('SUBTRACT', lR, .55), ru), 2.0)))
+        q = t.math('ADD', q, t.math('ADD', t.math('MULTIPLY', t.math('SUBTRACT', wob, .5), 3.6), t.math('MULTIPLY', t.math('SUBTRACT', wob2, .5), 1.6)))
+        return t.math('MULTIPLY', one(t.smooth(q, .55, 1.15)), gate), t.math('MULTIPLY', one(t.smooth(q, .20, .46)), gate)
+    onPlate = t.math('MULTIPLY', isDor, t.math('GREATER_THAN', lB, -.01)); isT = t.math('LESS_THAN', lB, .56)      # the seven big plates carry the spots
+    s1, e1 = eyespot(.33, .23, .085, t.math('MULTIPLY', t.math('MULTIPLY', onPlate, isT), t.math('GREATER_THAN', pid, .22)))
+    s3, e3 = eyespot(.68, .15, .050, t.math('MULTIPLY', t.math('MULTIPLY', onPlate, isT), t.math('GREATER_THAN', pid2, .45)))
+    spot = t.math('MAXIMUM', s1, s3); eye_ = t.math('MAXIMUM', e1, e3)
+    c = t.mix(t.math('MULTIPLY', spot, .74), c, t.mix(wob2, (.20, .125, .030), (.40, .285, .080))); c = t.mix(t.math('MULTIPLY', eye_, .85), c, (.050, .028, .012))
+    seam = t.math('ADD', t.math('MULTIPLY', mR, 1.0), t.math('MULTIPLY', t.math('SUBTRACT', wob, .5), .5))
+    c = t.mix(t.math('MULTIPLY', t.smooth(seam, .42, .66), .45), c, (.25, .22, .14)); c = t.mix(t.math('MULTIPLY', t.smooth(seam, .66, .92), .85), c, (.085, .046, .020))      # horn-coloured rim, brown at the very edge
+    spk, _ = t.voronoi(P, 170, 'F1'); c = t.mix(t.math('MULTIPLY', one(t.smooth(spk, .10, .24)), .38), c, (.030, .040, .046))      # punctures of the cuticle
     up = t.sepxyz(geo.outputs['Normal'])[2]
-    bl, _ = t.noise(P, 5.5, 5, .72)
-    bloom = t.math('MULTIPLY', t.math('MULTIPLY', t.smooth(bl, .5, .78), t.smooth(up, .15, .9)), .42)
-    c = t.mix(bloom, c, (.20, .215, .20))
-    wn, _ = t.noise(Pn, 16, 4, .7)
-    worn = t.math('MULTIPLY', t.math('MULTIPLY', t.smooth(wn, .56, .68), t.smooth(up, .55, .95)), t.math('LESS_THAN', mB, .2))
-    c = t.mix(t.math('MULTIPLY', worn, .55), c, (.15, .18, .185))
+    bl, _ = t.noise(P, 5.5, 5, .72); bloom = t.math('MULTIPLY', t.math('MULTIPLY', t.smooth(bl, .52, .80), t.smooth(up, .15, .9)), .20)
+    c = t.mix(bloom, c, (.27, .28, .25))                                                                          # dust lying on top
     scr = None
-    for k, (rz, ry, sc_) in enumerate(((.3, .2, 130), (1.4, -.3, 170), (2.3, .5, 110), (.9, .1, 220))):
-        f, _ = t.noise(t.mapping(P, (2.2, sc_, sc_), (0, ry, rz), (k * 3.3, 0, 0)), 1.0, 1, .5)
-        line = t.math('SUBTRACT', 1.0, t.smooth(t.math('ABSOLUTE', t.math('SUBTRACT', f, .5)), .0, .016))
-        gate, _ = t.noise(P, 3.0 + k, 2, .5); line = t.math('MULTIPLY', line, t.smooth(gate, .52, .62))
-        scr = line if scr is None else t.math('MAXIMUM', scr, line)
-    isDor = t.math('LESS_THAN', mB, .2)
-    # review 12 Nov: more colour variation per plate and more scratches on the back plates
-    pid = t.math('FRACT', t.math('MULTIPLY', t.math('SINE', t.math('MULTIPLY', mA, 91.7)), 43.37))          # per-tergite random 0..1
-    pid2 = t.math('FRACT', t.math('MULTIPLY', t.math('SINE', t.math('MULTIPLY', mA, 57.3)), 17.91))
-    c = t.mix(t.math('MULTIPLY', isDor, 1.0), c, t.mix(1.0, c, t.mix(pid, (.62, .70, .82), (1.12, 1.08, .98)), 'MULTIPLY'))
-    pv, _ = t.noise(Pn, 4.4, 3, .6, dist=.5)
-    c = t.mix(t.math('MULTIPLY', t.math('MULTIPLY', t.smooth(pv, .47, .66), isDor), t.math('ADD', .25, t.math('MULTIPLY', pid2, .5))), c, (.085, .07, .045))      # brown-olive stained areas
-    pv2, _ = t.noise(Pn, 7.0, 3, .6, dist=.3)
-    c = t.mix(t.math('MULTIPLY', t.math('MULTIPLY', t.smooth(pv2, .6, .74), isDor), t.math('ADD', .2, t.math('MULTIPLY', pid, .4))), c, (.11, .15, .19))           # paler slate-blue patches
-    scr2 = None
-    for k, (rz, ry, sc_, wd) in enumerate(((.15, .1, 150, .007), (1.9, .25, 190, .006), (2.7, 0, 80, .012))):
-        f, _ = t.noise(t.mapping(P, (1.1 + .5 * k, sc_, sc_), (0, ry, rz), (k * 5.1 + 1.7, 0, 0)), 1.0, 1, .5)
-        line = t.math('SUBTRACT', 1.0, t.smooth(t.math('ABSOLUTE', t.math('SUBTRACT', f, .5)), .0, wd))
-        gate, _ = t.noise(Pn, 5.0 + 1.3 * k, 2, .5); line = t.math('MULTIPLY', line, t.smooth(gate, .6, .68))
-        scr2 = line if scr2 is None else t.math('MAXIMUM', scr2, line)
-    scr = t.math('MAXIMUM', scr, t.math('MULTIPLY', scr2, t.smooth(up, .0, .6)))
-    scr = t.math('MULTIPLY', scr, isDor)
-    c = t.mix(t.math('MULTIPLY', scr, .6), c, (.21, .24, .235))
+    for k, (rz, ry, sc_) in enumerate(((.3, .2, 210), (1.4, -.3, 260), (2.3, .5, 180))):
+        f, _ = t.noise(t.mapping(P, (3.2, sc_, sc_), (0, ry, rz), (k * 3.3, 0, 0)), 1.0, 1, .5)
+        line = one(t.smooth(t.math('ABSOLUTE', t.math('SUBTRACT', f, .5)), .0, .010)); gate, _ = t.noise(P, 5.0 + k, 2, .5); line = t.math('MULTIPLY', line, t.smooth(gate, .56, .66)); scr = line if scr is None else t.math('MAXIMUM', scr, line)
+    scr = t.math('MULTIPLY', scr, isDor); c = t.mix(t.math('MULTIPLY', scr, .30), c, (.33, .36, .34))
+    worn = t.math('MULTIPLY', t.math('MULTIPLY', t.smooth(mR, .45, .9), t.smooth(wob2, .60, .68)), isDor); c = t.mix(t.math('MULTIPLY', worn, .45), c, (.42, .41, .33))      # the rim rubbed pale
     # --- legs and antennae
-    lc = t.ramp(lR, [(0, (.028, .038, .048)), (.3, (.05, .068, .075)), (.7, (.10, .12, .12)), (1, (.23, .24, .20))])
-    lc = t.mix(1.0, lc, t.ramp(mot, [(.3, .7), (.5, 1.0), (.72, 1.2)]), 'MULTIPLY')
-    lc = t.mix(t.math('MULTIPLY', mR, .85), lc, (.30, .24, .15))
-    lmo, _ = t.noise(P, 55, 3, .7)
-    lc = t.mix(t.math('MULTIPLY', t.smooth(lmo, .44, .62), t.math('SUBTRACT', .95, t.math('MULTIPLY', lR, .4))), lc, (.025, .035, .045))
+    lc = t.ramp(lR, [(0, (.042, .054, .060)), (.3, (.080, .102, .108)), (.7, (.150, .175, .172)), (1, (.26, .26, .21))])
+    lc = t.mix(1.0, lc, t.ramp(clo, [(.30, .60), (.48, .95), (.70, 1.35)]), 'MULTIPLY'); lc = t.mix(1.0, lc, t.ramp(mot, [(.3, .7), (.5, 1.0), (.72, 1.2)]), 'MULTIPLY')
+    lc = t.mix(t.math('MULTIPLY', mR, .75), lc, (.20, .135, .065))
+    lmo, _ = t.noise(P, 75, 4, .7, dist=.8)
+    lc = t.mix(t.math('MULTIPLY', t.smooth(lmo, .44, .62), t.math('SUBTRACT', .62, t.math('MULTIPLY', lR, .3))), lc, (.050, .070, .082))
     lc = t.mix(isClaw, lc, (.03, .02, .012)); lc = t.mix(isSeta, lc, (.42, .30, .13))
     c = t.mix(isLeg, c, lc)
     # --- membranes / underside
     mn, _ = t.noise(P, 9, 4, .6)
-    mc = t.mix(mn, (.19, .17, .14), (.14, .11, .09)); mc = t.mix(t.math('MULTIPLY', mR, .8), mc, (.26, .25, .22)); mc = t.mix(t.math('MULTIPLY', mG, .65), mc, (.14, .09, .055))
+    mc = t.mix(mn, (.135, .118, .092), (.085, .066, .048)); mc = t.mix(t.math('MULTIPLY', mR, .8), mc, (.26, .25, .22)); mc = t.mix(t.math('MULTIPLY', mG, .65), mc, (.14, .09, .055))
     c = t.mix(isMem, c, mc)
     efn, _ = t.voronoi(P, 150, 'F1')
     c = t.mix(isEye, c, t.mix(t.smooth(efn, .2, .45), (.035, .028, .02), (.008, .008, .011)))
@@ -268,24 +263,27 @@ def chitin(mat):
     ao = t.node('ShaderNodeAmbientOcclusion'); ao.samples = 8; ao.inputs['Distance'].default_value = .13
     cav = t.math('SUBTRACT', 1.0, ao.outputs['AO'])
     dn, _ = t.noise(P, 26, 4, .7); dl, _ = t.noise(P, 6, 3, .6)
-    dirt = t.math('ADD', t.math('MULTIPLY', t.math('MULTIPLY', mG, isDor), .9), t.math('ADD', t.math('MULTIPLY', cav, 1.9), t.math('MULTIPLY', t.smooth(dl, .55, .8), .3)))
+    dirt = t.math('ADD', t.math('MULTIPLY', t.math('MULTIPLY', mG, isDor), .55), t.math('ADD', t.math('MULTIPLY', cav, 1.25), t.math('MULTIPLY', t.smooth(dl, .60, .85), .22)))
     dirt = t.math('MULTIPLY', t.smooth(t.math('MULTIPLY', dirt, t.math('ADD', dn, .45)), .32, .8), t.math('SUBTRACT', 1.0, isEye))
-    lowz = t.math('SUBTRACT', 1.0, t.smooth(t.sepxyz(P)[2], .0, .2))                   # feet picked up soil
+    lowz = t.math('MULTIPLY', .85, t.math('SUBTRACT', 1.0, t.smooth(t.sepxyz(P)[2], .02, .34)))                   # feet picked up soil
     dirt = t.math('MAXIMUM', dirt, t.math('MULTIPLY', lowz, t.smooth(dn, .28, .55)))
     c = t.mix(t.math('MULTIPLY', dirt, .85), c, t.mix(dn, (.085, .058, .034), (.16, .115, .07)))
     # --- roughness
     rn, _ = t.noise(P, 18, 3, .6)
-    r = t.math('ADD', t.math('ADD', .2, t.math('MULTIPLY', rn, .3)), t.math('MULTIPLY', worn, .2)); r = t.math('ADD', r, t.math('MULTIPLY', bloom, .55)); r = t.math('ADD', r, t.math('MULTIPLY', scr, .25))
+    r = t.math('ADD', t.math('ADD', .27, t.math('ADD', t.math('MULTIPLY', rn, .22), t.math('MULTIPLY', t.math('SUBTRACT', clo, .5), .5))), t.math('MULTIPLY', worn, .2)); r = t.math('ADD', r, t.math('MULTIPLY', bloom, .55)); r = t.math('ADD', r, t.math('MULTIPLY', scr, .25))
     r = t.mixf(isLeg, r, t.math('ADD', .34, t.math('MULTIPLY', rn, .2))); r = t.mixf(isClaw, r, .22)
-    r = t.mixf(isMem, r, t.math('ADD', .14, t.math('MULTIPLY', mn, .22))); r = t.mixf(isEye, r, .07); r = t.mixf(dirt, r, .93)
+    r = t.mixf(isMem, r, t.math('ADD', .60, t.math('MULTIPLY', mn, .22)))      # a dry, dusty belly: glossy membranes mirrored the sky
+    r = t.mixf(isEye, r, .07); r = t.mixf(dirt, r, .93)
     # --- height (metres)
-    tub, _ = t.voronoi(P, 64, 'F1'); tubh = t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(tub, .0, .42)), t.math('ADD', .35, t.math('MULTIPLY', lR, .9)))
-    pit, _ = t.voronoi(P, 250, 'F1'); pith = t.smooth(pit, .0, .2)
-    stn, _ = t.noise(P, 8, 2, .5); stri = t.math('MULTIPLY', t.math('SINE', t.math('ADD', t.math('MULTIPLY', lR, 70.0), t.math('MULTIPLY', stn, 40.0))), t.smooth(lR, .35, .9))
-    meso, _ = t.noise(P, 30, 4, .6); micro, _ = t.noise(P, 480, 2, .5)
-    h = t.math('MULTIPLY', t.math('MULTIPLY', tubh, isDor), .0008)
-    h = t.math('ADD', h, t.math('MULTIPLY', pith, .0003)); h = t.math('ADD', h, t.math('MULTIPLY', t.math('MULTIPLY', stri, isDor), .00016))
-    h = t.math('ADD', h, t.math('MULTIPLY', meso, .0022)); h = t.math('ADD', h, t.math('MULTIPLY', micro, .00025)); h = t.math('SUBTRACT', h, t.math('MULTIPLY', scr, .0005))
+    dome = lambda v, w: t.math('POWER', one(t.smooth(v, .0, w)), 1.5)
+    tub, _ = t.voronoi(P, 46, 'F1'); rows = t.math('ADD', .18, t.math('ADD', t.math('MULTIPLY', t.smooth(lR, .30, .52), .5), t.math('MULTIPLY', t.smooth(lR, .66, .86), .6)))
+    isH = t.math('GREATER_THAN', lB, .90); rows = t.mixf(isH, rows, .62); s2h = t.mixf(isH, s2, .3); tubh = t.math('MULTIPLY', dome(tub, .46), t.math('MULTIPLY', rows, one(t.math('MULTIPLY', t.smooth(s2h, .55, .9), .6))))      # warts, thickest towards the rear edge and the crown
+    pit, _ = t.voronoi(P, 170, 'F1'); pith = t.smooth(pit, .06, .26)
+    stn, _ = t.noise(P, 8, 3, .5); stri = t.math('MULTIPLY', t.math('SINE', t.math('ADD', t.math('MULTIPLY', lR, 95.0), t.math('MULTIPLY', stn, 30.0))), t.smooth(lR, .45, .95))
+    meso, _ = t.noise(P, 30, 4, .6); micro, _ = t.noise(P, 420, 3, .55)
+    h = t.math('MULTIPLY', t.math('MULTIPLY', tubh, isDor), .0030)
+    h = t.math('ADD', h, t.math('MULTIPLY', pith, .00045)); h = t.math('ADD', h, t.math('MULTIPLY', t.math('MULTIPLY', stri, isDor), .00022))
+    h = t.math('ADD', h, t.math('MULTIPLY', meso, .0019)); h = t.math('ADD', h, t.math('MULTIPLY', micro, .00022)); h = t.math('SUBTRACT', h, t.math('MULTIPLY', scr, .0003))
     lrid = t.math('MULTIPLY', t.math('SINE', t.math('MULTIPLY', lG, 31.4)), .00022)
     h = t.math('ADD', h, t.math('MULTIPLY', lrid, isLeg))
     wr, _ = t.noise(t.mapping(P, (60, 6, 6)), 1.0, 3, .6); h = t.math('ADD', h, t.math('MULTIPLY', t.math('MULTIPLY', wr, isMem), .003))
@@ -307,7 +305,7 @@ def open_rig():
         if c.name != 'SK_Pillbug': bpy.data.collections.remove(c)
     for m in list(bpy.data.materials): bpy.data.materials.remove(m)
     for i in list(bpy.data.images): bpy.data.images.remove(i)
-    coll = bpy.data.collections['SK_Pillbug']; coll['dink_tex_px'] = 2048
+    coll = bpy.data.collections['SK_Pillbug']; coll['dink_tex_px'] = 4096
     arm = bpy.data.objects['Armature']; arm.animation_data_create(); arm.animation_data.action = None; arm.data.pose_position = 'REST'
     return coll, arm
 
@@ -341,8 +339,8 @@ if STAGE in ('look', 'final'):
         setup_review(samples=32)
         fl = shots(arm, 'look', A[1].split(',') if len(A) > 1 else ('game', 'close'), 32, .75)
     else:
-        res = int(A[1]) if len(A) > 1 else 2048
-        uv = uv_unwrap(ob)
+        res = int(A[1]) if len(A) > 1 else 4096
+        uv = uv_unwrap(ob, hidden_scale=.30)
         bpy.ops.wm.save_as_mainfile(filepath=str(DST / 'Work/Pillbug_Procedural.blend'))
         tex = bake_set(ob, DST / 'Textures', 'T_Pillbug_Atlas', res=res, extra=('sss',))
         for i, n in enumerate(MATN):
@@ -361,7 +359,7 @@ if STAGE == 'retex':
     bpy.ops.wm.open_mainfile(filepath=str(DST / 'Work/Pillbug_Procedural.blend')); ob = bpy.data.objects['SK_Pillbug_LOD0']
     for i, n in enumerate(MATN):
         old = ob.material_slots[i].material; old.name = n + '_old'; ob.material_slots[i].material = chitin(bpy.data.materials.new(n))
-    bake_set(ob, DST / 'Textures', 'T_Pillbug_Atlas', res=2048, extra=('sss',)); log('RETEX DONE')
+    bake_set(ob, DST / 'Textures', 'T_Pillbug_Atlas', res=4096, extra=('sss',)); log('RETEX DONE')
 if STAGE == 'review':
     bpy.ops.wm.open_mainfile(filepath=str(DST / 'SK_Pillbug.blend')); arm = bpy.data.objects['Armature']
     setup_review(samples=int(A[3]) if len(A) > 3 else 64)
@@ -377,8 +375,8 @@ def gore_mat(mat):
     n1, _ = t.noise(P, 7, 4, .65, dist=.6); n2, _ = t.noise(P, 40, 3, .6); n3, _ = t.noise(P, 180, 2, .5)
     blood = t.mix(n1, (.20, .004, .004), (.075, .001, .002)); blood = t.mix(t.math('MULTIPLY', t.smooth(n2, .5, .72), .8), blood, (.03, .0, .001))        # fresh pool (the sprite's bright red), clots
     blood = t.mix(t.math('MULTIPLY', mG, .45), blood, (.13, .02, .012))                                                                                     # thin drying edge soaking into soil
-    gut = t.mix(n2, (.50, .23, .18), (.62, .40, .30)); vd, _ = t.voronoi(P, 90, 'F1'); gut = t.mix(t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(vd, .1, .3)), .5), gut, (.30, .04, .05))
-    gut = t.mix(t.math('MULTIPLY', t.smooth(n1, .32, .6), .85), gut, (.24, .005, .005))                                                                     # blood running over the viscera
+    gut = t.mix(n2, (.26, .085, .060), (.40, .19, .125)); vd, _ = t.voronoi(P, 90, 'F1'); gut = t.mix(t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(vd, .1, .3)), .5), gut, (.30, .04, .05))
+    gut = t.mix(t.math('MULTIPLY', t.smooth(n1, .30, .56), .92), gut, (.13, .004, .004))                                                                     # blood running over the viscera
     c = t.mix(mR, blood, gut)
     r = t.math('ADD', .03, t.math('MULTIPLY', n2, .08)); r = t.mixf(t.math('MULTIPLY', mG, t.smooth(n2, .3, .6)), r, .7); r = t.mixf(mR, r, t.math('ADD', .16, t.math('MULTIPLY', n2, .2)))
     h = t.math('ADD', t.math('MULTIPLY', t.smooth(n2, .55, .75), .0025), t.math('ADD', t.math('MULTIPLY', n1, .003), t.math('MULTIPLY', n3, .0003)))
@@ -419,7 +417,7 @@ def bloody_atlas(ob):
     """T_Pillbug_Corpse_BC/_ORM: the body atlas with blood composited in texture space from the posed corpse's world positions.
     Heavy round the burst middle, runs down the plates across the body, soaked where the shell lies in the pool, spatter everywhere."""
     import crlib
-    res = 2048; sc = bpy.context.scene; sc.render.engine = 'CYCLES'; use_hip_gpu(sc); sc.cycles.samples = 1; sc.cycles.use_denoising = False
+    res = 4096; sc = bpy.context.scene; sc.render.engine = 'CYCLES'; use_hip_gpu(sc); sc.cycles.samples = 1; sc.cycles.use_denoising = False
     tm = bpy.data.materials.new('PR_PosBake'); tm.use_nodes = True; nt = tm.node_tree; nt.nodes.clear()
     geo = nt.nodes.new('ShaderNodeNewGeometry'); em = nt.nodes.new('ShaderNodeEmission'); out = nt.nodes.new('ShaderNodeOutputMaterial'); img = nt.nodes.new('ShaderNodeTexImage')
     nt.links.new(em.outputs[0], out.inputs[0]); nt.nodes.active = img; img.select = True
@@ -495,19 +493,33 @@ if STAGE == 'corpse':
         pb.matrix = T @ Matrix.Translation(piv) @ Rm @ Matrix.Translation(-piv) @ M; bpy.context.view_layer.update()
     world('pelvis', (0, 0, -.115))
     world('head', (.05, .04, -.05), (0, 1, 0), 28); world('tail', (-.04, 0, -.06), (0, 1, 0), -14)
-    plan = {1: ((.03, -.02, -.04), (1, 0, 0), 9), 2: ((.0, .05, -.05), (1, 0, 0), -14), 3: ((.06, .46, -.215), (1, .15, 0), 168), 4: ((-.03, -.50, -.20), (.9, 0, .3), 72),
+    plan = {1: ((.03, -.02, -.04), (1, 0, 0), 9), 2: ((.0, .05, -.05), (1, 0, 0), -14), 3: ((.10, .74, -.215), (1, .12, .10), 166), 4: ((-.10, -.70, -.12), (.9, .25, .5), 24),
             5: ((.0, .0, -.07), (1, 0, 0), 6), 6: ((-.07, .08, -.06), (0, 0, 1), 13), 7: ((-.13, -.07, -.08), (0, 1, .3), -20)}
     for i in range(1, 8): world('tergite_%02d' % i, *plan[i])
     for i in range(1, 8):
         for sd, s in (('l', 1), ('r', -1)):
             world('leg_%02d_upper_%s' % (i, sd), (0, 0, 0), (1, 0, 0), s * R.uniform(-30, 25)); world('leg_%02d_upper_%s' % (i, sd), (0, 0, 0), (0, 0, 1), R.uniform(-30, 30))
             world('leg_%02d_lower_%s' % (i, sd), (0, 0, 0), (1, 0, 0), s * R.uniform(35, 95))
+    def rest(name, floor):
+        """Bend a limb up about its own joint until its far end lies on the ground instead of under it."""
+        for _ in range(40):
+            pb = PB[name]; bpy.context.view_layer.update(); d = pb.tail - pb.head
+            if pb.tail.z >= floor: return
+            h = V((d.x, d.y, 0)); h = h.normalized() if h.length > 1e-4 else V((0, 1, 0)); world(name, (0, 0, 0), h.cross(V((0, 0, 1))), 4)
+    bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(src.evaluated_get(bpy.context.evaluated_depsgraph_get())); co = co_np(me)
+    own = np.array([max(v.groups, key=lambda g: g.weight).group if v.groups else -1 for v in me.vertices])
+    for n_ in ('tergite_03', 'tergite_04'):                                                                # the torn-off plates lie on the ground at their full thickness, their legs with them
+        dz = float(.004 - np.percentile(co[own == src.vertex_groups[n_].index, 2], 1.5)); log(n_, 'moved to the ground by', round(dz, 3)); world(n_, (0, 0, dz))
+    for i in range(1, 8):
+        for sd in 'lr': rest('leg_%02d_upper_%s' % (i, sd), .035); rest('leg_%02d_lower_%s' % (i, sd), .012)
+    for sd in 'lr': rest('antenna_01_' + sd, .03); rest('antenna_02_' + sd, .012)
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); ev = src.evaluated_get(dg); me = bpy.data.meshes.new_from_object(ev)
-    coll = bpy.data.collections.new('SM_Pillbug_Corpse'); sc.collection.children.link(coll); coll['dink_class'] = 'prop_large'; coll['dink_path'] = 'Pillbug'; coll['dink_tex_px'] = 2048
+    coll = bpy.data.collections.new('SM_Pillbug_Corpse'); sc.collection.children.link(coll); coll['dink_class'] = 'prop_large'; coll['dink_path'] = 'Pillbug'; coll['dink_tex_px'] = 4096
     ob = bpy.data.objects.new('SM_Pillbug_Corpse_LOD0', me); coll.objects.link(ob)
-    co = co_np(me); co[:, 2] = np.maximum(co[:, 2], .002 + .01 * (np.sin(co[:, 0] * 37) * np.sin(co[:, 1] * 41) * .5 + .5)); set_co(me, co)       # nothing below the ground
+    co = co_np(me)
+    log('under the ground: %.1f %% of the vertices' % (100 * (co[:, 2] < 0).mean())); co[:, 2] = np.maximum(co[:, 2], .002 + .01 * (np.sin(co[:, 0] * 37) * np.sin(co[:, 1] * 41) * .5 + .5)); set_co(me, co)       # nothing below the ground
     ob.vertex_groups.clear(); set_action(arm, None, 1)
-    decimate_to(ob, 15000); clean_mesh(ob)
+    decimate_to(ob, 24000); clean_mesh(ob)
     # blood across the carapace, as sprites 141/143 show it: the corpse body gets its own colour and roughness maps
     bloody = bloody_atlas(ob)
     for slot in ob.material_slots:
@@ -541,7 +553,13 @@ if STAGE == 'corpse':
         sy = R.choice((-1, 1)); c = V((R.uniform(-.14, .16), R.uniform(-.08, .08), .215)); pts = [c]
         for q in range(8): pts.append(pts[-1] + V((R.uniform(-.07, .07), sy * R.uniform(.02, .09), 0)))
         pts = [V((p.x, p.y, max(.025, .225 - 1.0 * max(0.0, abs(p.y) - .16)) + R.uniform(-.01, .01))) for p in pts]
-        vs, fs, ts, an = tube(pts, [R.uniform(.022, .036) * (1 + .25 * math.sin(i * 2.1)) for i in range(len(pts))], 8); mbg.add(vs, fs, 'x', (1, 0, 0, 0))
+        # one long smooth gut, pinched every few centimetres, instead of a stick from point to point
+        fine = [];
+        for q in range(len(pts) - 1):
+            a, b, c_, d_ = pts[max(q - 1, 0)], pts[q], pts[q + 1], pts[min(q + 2, len(pts) - 1)]
+            for f_ in (0, .2, .4, .6, .8): fine.append(.5 * ((2 * b) + (c_ - a) * f_ + (2 * a - 5 * b + 4 * c_ - d_) * f_ ** 2 + (3 * b - a - 3 * c_ + d_) * f_ ** 3))
+        fine.append(pts[-1]); w0 = R.uniform(.018, .030); ph = R.uniform(0, 6)
+        vs, fs, ts, an = tube(fine, [w0 * (1 + .20 * abs(math.sin(q * 1.05 + ph)) + .12 * math.sin(q * .31 + ph)) * (.5 if q in (0, len(fine) - 1) else 1) for q in range(len(fine))], 12); mbg.add(vs, fs, 'x', (1, 0, 0, 0))
     for k in range(7):
         c = (R.uniform(-.2, .2), R.uniform(-.2, .2), R.uniform(.17, .225)); vs, fs, dd = ellipsoid(c, (R.uniform(.05, .11), R.uniform(.04, .09), R.uniform(.025, .05)), 12, 7, lambda d_, p: p * (1 + .2 * nz(p, 22, k)))
         mbg.add(vs, fs, 'x', (R.choice((0, 1, 1)), 0, 0, 0))

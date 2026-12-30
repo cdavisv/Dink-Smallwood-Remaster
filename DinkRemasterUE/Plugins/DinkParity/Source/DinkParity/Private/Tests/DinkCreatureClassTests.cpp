@@ -520,6 +520,7 @@ bool FDinkCreatureClassFollowTest::RunTest(const FString&)
 	if (TestNotNull(TEXT("the carcass exists in the world"), Carcass))
 	{
 		TestTrue(TEXT("it lies where the body stood"), FVector::DistXY(Carcass->GetComponentLocation(), Stood) < 1.0);
+		TestTrue(TEXT("its plates are as large as the living bug's"), FMath::IsNearlyEqual(Carcass->GetComponentScale().X, Body->GetComponentScale().X, 1e-3));
 		TestTrue(TEXT("it is the burst pillbug"), Carcass->GetStaticMesh() && Carcass->GetStaticMesh()->GetName() == TEXT("SM_Pillbug_Corpse_PR"));
 		TestEqual(TEXT("it collides with nothing"), Carcass->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
 		TestFalse(TEXT("the pool decal is not projected onto the carcass itself"), bool(Carcass->bReceivesDecals));

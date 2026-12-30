@@ -36,42 +36,9 @@ def pose(rig, angles):
     bpy.context.view_layer.update()
 
 
-def gauntlets(mesh, transforms, groups, original):
-    """Curl the articulated plates around the shaft and the opposite palm."""
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    layer = bm.loops.layers.uv.active
-    for sign, side in [(-1, 'r'), (1, 'l')]:
-        group = groups['hand_'+side].index
-        tx = transforms[group]
-        # Sample the red cuff bake close to the knuckles for the small lames.
-        faces = [f for f in original.polygons if all(any(g.group==group for g in original.vertices[v].groups)
-                 for v in f.vertices) and .78 < f.center.z < .90 and .35 < abs(f.center.x) < .405]
-        face = max(faces, key=lambda f:f.area)
-        source = original.uv_layers.active.data
-        uv = sum((source[i].uv for i in face.loop_indices),Vector((0.,0.))) / len(face.loop_indices)
-        def plate(pos, radii, tilt):
-            local = Matrix.Translation((sign*pos[0],pos[1],pos[2])) @ Matrix.Rotation(radians(tilt),4,'X')
-            part = bmesh.ops.create_uvsphere(bm,u_segments=5,v_segments=4,radius=1.,
-                        matrix=tx @ local @ Matrix.Diagonal((*radii,1.)))
-            for v in part['verts']:
-                for loop in v.link_loops:
-                    loop.face.smooth = True
-                    loop[layer].uv = uv + .0017*Vector((v.co.x,v.co.z))
-        for j in range(4):
-            # The upper fingers curl first. Offset the little finger into the palm.
-            y = -.095+.004*abs(j-1)
-            z = .858-j*.025
-            plate((.354,y,z), (.024,.033-j*.0015,.0135),-10)
-            plate((.322,y-.025,z-.005),(.029,.014,.0125),-7)
-        plate((.296,-.097,.872),(.018,.023,.039),-37)
-        plate((.303,-.116,.85),(.019,.018,.024),-28)
-    bm.to_mesh(mesh)
-    bm.free()
-
-
 def freeze(rig, name, level):
-    original = bpy.data.objects[f'SK_Knight_PR_LOD{level}']
+    # Seen from afar on 149: the knight's second detail level is the first one here.
+    original = bpy.data.objects[f'SK_Knight_PR_LOD{level+1}']
     data = original.data.copy()
     # The source uses rigid plate groups. Freeze before export so hidden LODs
     # use exactly the same pose as the visible skin.
@@ -82,20 +49,14 @@ def freeze(rig, name, level):
         weights = [(g.weight, transforms[g.group]) for g in v.groups if g.group in transforms and g.weight > 0]
         assert abs(sum(w for w,_ in weights)-1) < .001
         v.co = sum((w*(mat @ v.co) for w,mat in weights), Vector())
-    if not level:
-        gauntlets(data, transforms, original.vertex_groups, original.data)
-    if level == 2:
-        # One helmet rivet collapsed to two opposing copies of the same
-        # triangle in the source reduction. Its normals cancel on import.
-        bm = bmesh.new()
-        bm.from_mesh(data)
-        collapsed = [v for v in bm.verts if len(v.link_faces)==2 and
-                     set(v.link_faces[0].verts)==set(v.link_faces[1].verts)]
-        if collapsed:
-            assert len(collapsed)==3
-            bmesh.ops.delete(bm,geom=collapsed,context='VERTS')
-            bm.to_mesh(data)
-        bm.free()
+    # A plate reduced to two opposing copies of one triangle has normals that cancel on import.
+    bm = bmesh.new()
+    bm.from_mesh(data)
+    collapsed = [v for v in bm.verts if not v.link_faces or (len(v.link_faces)==2 and
+                 set(v.link_faces[0].verts)==set(v.link_faces[1].verts))]
+    bmesh.ops.delete(bm,geom=collapsed,context='VERTS')
+    bm.to_mesh(data)
+    bm.free()
     data.update()
     assert all(v.normal.length > .99 for v in data.vertices)
     data.materials.clear()

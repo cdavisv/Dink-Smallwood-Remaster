@@ -369,8 +369,6 @@ private:
 	FLinearColor SkyTint = FLinearColor::White;   // environment.json sky.tint: colour of the sky light (warms shade)
 	bool bSkyTint = false;
 public:
-	/** Review only (dink.PillbugCarcass): a carcass beside every photoreal pillbug of the current screen at the next check. */
-	void ReviewCarcasses() { bCorpseReview = true; }
 	/** Live sky light colour (review; dink.SkyTint r g b). */
 	void SetSkyTint(const FLinearColor& Colour);
 	/** Component tag of a gore decal (corpse pool, hit blood, Dink's death pool) that opens the grass carpet over its footprint, as a
@@ -564,19 +562,6 @@ private:
 	TMap<int32, TArray<FBox2D>> WaterBlockRects;
 	TSet<int32> WaterBlockApplied;
 
-	// --- pillbug carcass (round 6, visual only): where a photoreal pillbug of the current screen is killed (its actor is
-	// hidden), SM_Pillbug_Corpse_PR lies until the player leaves the screen. Reads actor visibility; writes nothing.
-	struct FDinkCorpseWatch
-	{
-		TWeakObjectPtr<AActor> Actor;
-		TWeakObjectPtr<class USkeletalMeshComponent> Body;
-		int32 Screen = -1;
-		FVector Last = FVector::ZeroVector;
-		float Yaw = 0.f;
-		bool bSeen = false, bDone = false;
-	};
-	void UpdateCorpses(int32 CurrentScreen);
-
 	// --- ground decals for sprite classes (round 6, environment.json `decals`): blood splats, burn holes. Visual only:
 	// the placement's card is hidden and a deferred decal lies at its ground point, attached to the placement actor (or, for
 	// a background placement drawn as an instance, to the screen's greybox actor).
@@ -614,14 +599,6 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<class UMaterialInterface>> DecalMaterials;
 	TSet<int32> DecalScreens;
-	TArray<FDinkCorpseWatch> CorpseWatches;
-	UPROPERTY(Transient)
-	TArray<TObjectPtr<class UStaticMeshComponent>> Corpses;
-	UPROPERTY(Transient)
-	TObjectPtr<UStaticMesh> CorpseMesh;
-	int32 CorpseScreen = -1;
-	bool bCorpsesGathered = false;
-	bool bCorpseReview = false;
 	TMap<int32, FDinkTownScreen> TownScreens;
 	TSet<int32> TownApplied;
 	UPROPERTY(Transient)
