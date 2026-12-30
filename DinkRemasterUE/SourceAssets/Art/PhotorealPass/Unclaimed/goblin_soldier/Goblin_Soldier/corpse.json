@@ -1,8 +1,8 @@
 {
  "mesh": "SM_Goblin_Soldier_Corpse_PR",
  "death_clip_last_frame_minus_corpse_m": [
-  -0.3799,
-  0.3453,
+  -0.3804,
+  0.3524,
   0.0
  ],
  "axes": "Blender: +X right, -Y forward, +Z up; root-relative",

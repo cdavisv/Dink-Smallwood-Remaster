@@ -9,30 +9,30 @@
   "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_horned/Goblin_Horned/SK_Goblin_Horned_PR_LOD3.fbx"
  ],
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/goblin_horned/Goblin_Horned/SK_Goblin_Horned_PR.blend",
- "build": "Unclaimed/tools/bl.sh build_goblin.py Horned final",
+ "build": "Unclaimed/tools/bl.sh build_goblin.py Horned final; goblin_slim.py Horned",
  "dimensions_m": [
-  0.8809,
-  0.5824,
-  1.4768
+  0.8867,
+  0.5863,
+  1.4824
  ],
  "bounds_min_m": [
   -0.4693,
   -0.376,
-  -0.0002
+  0.0
  ],
  "bounds_max_m": [
-  0.4116,
-  0.2064,
-  1.4766
+  0.4175,
+  0.2102,
+  1.4824
  ],
- "lod0_triangles": 19908,
- "lod1_triangles": 9953,
- "lod2_triangles": 4976,
- "lod3_triangles": 2388,
+ "lod0_triangles": 34899,
+ "lod1_triangles": 17449,
+ "lod2_triangles": 8725,
+ "lod3_triangles": 4187,
  "triangle_budget": {
   "soft": 20000,
   "hard": 35000,
-  "within_soft": true
+  "within_soft": false
  },
  "textures": [
   {
@@ -104,29 +104,29 @@
   "skeleton": "bespoke (CONVENTIONS.md section 11: any skeleton with a single root bone named root)"
  },
  "validation": {
-  "non_manifold_edges": 1902,
-  "open_edges": 1902,
+  "non_manifold_edges": 6069,
+  "open_edges": 6069,
   "loose_verts": 0,
   "zero_area_faces": 0,
   "uv_range": [
-   0.0044,
-   0.9956
+   0.0046,
+   0.9954
   ],
   "transforms_applied": true
  },
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 62.7,
-   "p99": 204.6
+   "mean": 58.4,
+   "p99": 207.3
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.341,
-   "p95": 0.82
+   "mean": 0.284,
+   "p95": 0.843
   },
-  "metallic_mean": 0.183,
-  "ao_mean": 0.275
+  "metallic_mean": 0.213,
+  "ao_mean": 0.208
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
  "families": [
@@ -140,7 +140,7 @@
   "rusty_metal_02"
  ],
  "status": "source delivered; not imported into Unreal, not bound to any placement",
- "known_weaknesses": "NOT photoreal at 1 m. The body is a joint-graph sculpt (no modelled muscle, hands are mittens round the weapon, the face is pressed-in eyes and mouth with ball eyes and two tusks, no lids or nostrils). Garments are shells lifted off that body: real hems, but no seams, lacing or cloth simulation, and they bend with the automatic skin weights of the body. Helmet, weapon and shield are rigid on their bone; pauldrons are skinned. Decimated game mesh without joint loops. Clips are the poses made for the knight (clips_monsters.py). The horned goblin (Mog) is the same body in another kit, not a bigger build.",
+ "known_weaknesses": "NOT photoreal at 1 m. The body is a joint-graph sculpt (no modelled muscle, hands are mittens round the weapon, the face is pressed-in eyes and mouth with ball eyes and two tusks, no lids or nostrils). Garments are shells lifted off that body: real hems, but no cloth simulation, and they bend with the automatic skin weights of the body. Helmet, weapon and shield are rigid on their bone; pauldrons are skinned. Decimated game mesh without joint loops. Clips are the poses made for the knight (clips_monsters.py). The horned goblin (Mog) is the same body in another kit, not a bigger build.",
  "contact_crop": 0.95,
  "skeleton_note": "bone names and hierarchy of the project humanoid core set (CONVENTIONS.md section 11), goblin proportions"
 }
