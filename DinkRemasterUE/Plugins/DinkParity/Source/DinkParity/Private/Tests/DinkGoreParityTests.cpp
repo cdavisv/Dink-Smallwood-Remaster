@@ -169,6 +169,7 @@ bool FDinkCorpseSequenceTest::RunTest(const FString&)
 	// what tools/dinkex finds in dink.ini: bonca 551/553/557/559, slayer 645, dragons 212/216 only
 	const TSet<int32> Have = {551, 553, 557, 559, 645, 212, 216, 345};
 	auto Has = [&Have](int32 Q) { return Have.Contains(Q); };
+	TestTrue(TEXT("the pool under the dead hero comes after the fall and spreads to its size"), UDinkCorpsePresenter::DeathPoolScale(0.5f) == 0.f && UDinkCorpsePresenter::DeathPoolScale(0.8f) < 0.3f && UDinkCorpsePresenter::DeathPoolScale(2.f) > 0.5f && UDinkCorpsePresenter::DeathPoolScale(9.f) == 1.f);
 	TestEqual(TEXT("bonca facing 1"), UDinkCorpsePresenter::DeathSequence(550, 530, 1, Has), 551);
 	TestEqual(TEXT("bonca facing 9"), UDinkCorpsePresenter::DeathSequence(550, 530, 9, Has), 559);
 	TestEqual(TEXT("dragon facing 4: 214 does not exist, the mirrored 216 is used (D:12392-12404)"), UDinkCorpsePresenter::DeathSequence(210, 200, 4, Has), 216);

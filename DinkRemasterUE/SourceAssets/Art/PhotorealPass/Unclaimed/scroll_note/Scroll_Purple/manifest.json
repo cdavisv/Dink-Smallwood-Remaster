@@ -1,0 +1,98 @@
+{
+ "name": "SM_Scroll_Purple_PR",
+ "class": "prop_small",
+ "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Purple/SM_Scroll_Purple_PR.fbx",
+ "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Purple/SM_Scroll_Purple_PR.blend",
+ "build": "Unclaimed/tools/bl.sh build_props5.py Scroll_Purple final",
+ "dimensions_m": [
+  0.352,
+  0.094,
+  0.0775
+ ],
+ "bounds_min_m": [
+  -0.176,
+  -0.047,
+  0.0
+ ],
+ "bounds_max_m": [
+  0.176,
+  0.047,
+  0.0775
+ ],
+ "lod0_triangles": 2600,
+ "triangle_budget": {
+  "soft": 1500,
+  "hard": 5000,
+  "within_soft": false
+ },
+ "textures": [
+  {
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Purple/T_Scroll_Purple_PR_BC.png",
+   "size_px": [
+    1024,
+    1024
+   ],
+   "channels": "base colour sRGB"
+  },
+  {
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Purple/T_Scroll_Purple_PR_N.png",
+   "size_px": [
+    1024,
+    1024
+   ],
+   "channels": "tangent normal, OpenGL (green up; flip green on import)"
+  },
+  {
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Purple/T_Scroll_Purple_PR_ORM.png",
+   "size_px": [
+    1024,
+    1024
+   ],
+   "channels": "R occlusion, G roughness, B metallic"
+  }
+ ],
+ "materials": [
+  "MI_Scroll_Purple_PR"
+ ],
+ "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library",
+ "collision_hulls": 0,
+ "validation": {
+  "non_manifold_edges": 1,
+  "open_edges": 0,
+  "loose_verts": 0,
+  "zero_area_faces": 0,
+  "signed_volume_positive": true,
+  "uv_range": [
+   0.0065,
+   0.9935
+  ],
+  "transforms_applied": true
+ },
+ "bake_stats": {
+  "albedo_luma_srgb": {
+   "p1": 33.5,
+   "mean": 121.7,
+   "p99": 194.7
+  },
+  "roughness": {
+   "p5": 0.58,
+   "mean": 0.658,
+   "p95": 0.702
+  },
+  "metallic_mean": 0.0,
+  "ao_mean": 0.302
+ },
+ "pivot": "base centre (bbox centre in X/Y, mesh bottom at z = 0), front on -Y",
+ "families": [
+  "scroll_note",
+  "422 items/paper/paper- frame 7"
+ ],
+ "origin_ids": {
+  "scroll_note": []
+ },
+ "supersedes": "none (placeholder greybox cards)",
+ "dresses": "the hellfire scroll, 34 cm, vellum with browned ends, tied with a purple silk ribbon in a bow",
+ "third_party": [],
+ "status": "source delivered; not imported into Unreal, not bound in families.json",
+ "known_weaknesses": "The roll is one spiral sheet without writing on its inside. The ribbon is a swept band, not cloth, and does not press into the vellum."
+}

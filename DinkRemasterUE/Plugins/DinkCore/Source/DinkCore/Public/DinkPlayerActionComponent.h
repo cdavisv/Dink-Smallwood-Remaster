@@ -43,6 +43,12 @@ public:
     /** Clip base name for a weapon script and combo step; NAME_None when the weapon has no clips. */
     static FName ClipFor(FName Weapon, int32 Step);
     static FName FamilyFor(FName Weapon);
+    /** item-axe.c sets the spell gesture's sequence (320 + dir) and lets the axe go 100 ms later: an overhead throw. */
+    static bool IsThrow(int32 Sequence, FName Weapon);
+    /** item-pig.c (520 + dir): Dink scatters a handful of pig feed with a wide swing of the arm. */
+    static bool IsSowing(int32 Sequence, FName Weapon);
+    /** The thrown axe has left the hand and the next is not yet drawn (UDinkHeroWeaponSubsystem hides the held one). */
+    bool IsHandEmpty() const;
     bool IsActionActive() const;
     int32 GetActiveSequence() const { return IsActionActive() ? ActiveSequence : 0; }
     double GetElapsedSeconds() const;
@@ -53,4 +59,5 @@ private:
     FDinkAttackCombo Combo;
     FName ActiveClip;
     int32 ActiveSequence = 0;
+    double ThrownAt = -1.0;
 };

@@ -8,7 +8,7 @@
 /**
  * The world-life effects that follow the director's sprites (stream world-alive, 15 Nov 2026), drawn through
  * UDinkWorldLifeSubsystem (DinkCore): fire on burning sprites (seq 20 trees, 155-157 small fires, 86 hearths,
- * 425/427 torches and flames: world_life.json `fire.sequences`), the fireball's glow, trail and light, the burst of an
+ * 427 flames: world_life.json `fire.sequences`), the fireball's glow, trail and light, the burst of an
  * explosion (seq 70, 161, 167, 171; never 164, which the creature layer draws as a blood burst), staves and dust when a barrel breaks (its sprite turns to seq 173),
  * dust and grit while Dink pushes (seq 312-318) and at the foot of a pushed rock that moves.
  *
@@ -35,6 +35,8 @@ enum class EDinkLifeSpriteRole : uint8
 	Missile,     // any other missile (arrows, axes): a faint trail only
 	Burst,       // an explosion sequence
 	Barrel,      // a barrel's break sequence
+	Frost,       // the ice star bursting (dam-ice.c: sequence 94 on the missile)
+	Grain,       // a handful of pig feed (item-pig.c: sequences 430 and 431)
 };
 
 namespace DinkWorldLifeRoles
@@ -45,6 +47,8 @@ namespace DinkWorldLifeRoles
 		TSet<int32> Fireball;
 		TSet<int32> Bursts;
 		TSet<int32> BarrelBreak;
+		TSet<int32> Frost;
+		TSet<int32> Grain;
 		TSet<int32> MissileBrains;
 		TSet<int32> PushSeqs;
 	};
@@ -77,12 +81,18 @@ private:
 		int32 Seq = 0;
 		FVector Last = FVector::ZeroVector;
 		float Trail = 0.f;
+		float Seconds = 0.f;
 		bool bMarkerHidden = false;
 		TWeakObjectPtr<AActor> Actor;
 	};
 	void LoadTables();
 	void Burst(const FVector& At, bool bBig);
 	void BarrelBreak(const FVector& At, const AActor* Barrel = nullptr);
+	/** The ice star shatters: splinters, a ring of frost, cold light; then a mist that hangs while the 1997 spray played. */
+	void FrostBurst(const FVector& At);
+	void FrostMist(uint64 Key, const FVector& At, float Seconds, float DeltaTime);
+	/** A handful of wheat leaves Dink's hand and falls where the script puts the feed. */
+	void GrainThrow(const FVector& At);
 	void RestoreMarker(FFollow& F);
 	void TickDemos(float DeltaTime);
 	struct FDemoFire { FVector Base; float Height; float Scale; float Until; };

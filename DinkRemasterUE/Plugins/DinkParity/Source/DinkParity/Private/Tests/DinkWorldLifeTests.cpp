@@ -129,6 +129,8 @@ bool FDinkWorldRolesTest::RunTest(const FString&)
 	TestTrue(TEXT("a walking pillbug is nothing here"), RoleOf(T, 131, 0, 9) == EDinkLifeSpriteRole::None);
 	TestFalse(TEXT("154 (burn mark) is not fire"), T.Fire.Contains(154));
 	TestTrue(TEXT("164 (a kill's blood burst in the creature layer) is never drawn as fire"), RoleOf(T, 164, 0, 7) == EDinkLifeSpriteRole::None);
+	TestTrue(TEXT("a handful of pig feed (item-pig.c: seq 430/431, brain 5)"), RoleOf(T, 430, 430, 5) == EDinkLifeSpriteRole::Grain && RoleOf(T, 431, 431, 5) == EDinkLifeSpriteRole::Grain);
+	TestTrue(TEXT("the ice star bursts (dam-ice.c: seq 94 on the missile), a fountain does not"), RoleOf(T, 94, 163, 11) == EDinkLifeSpriteRole::Frost && RoleOf(T, 94, 94, 6) == EDinkLifeSpriteRole::None);
 	return true;
 }
 

@@ -1,6 +1,7 @@
 // A209 (30 Nov 2026): the props of 1997 table tops, a shop shelf and walls stand where the picture shows them: families.json rows
 // with offset_cm per placement (z = the top of the drawn table or shelf, y onto the drawn wall face), and "placements_only" so a
-// sprite a script makes with the same picture (the bomb Dink drops, dam-bom.c 420/1; food a script spawns) keeps its 1997 card.
+// sprite a script makes with the same picture (the bomb Dink drops, dam-bom.c 420/1; food a script spawns) never takes that row.
+// 31 Dec 2026: those sprites have "script_only" rows of their own (DinkScriptOnlyRowsTests.cpp).
 #include "DinkTestHelpers.h"
 #include "DinkArtFamilySubsystem.h"
 #include "Misc/FileHelper.h"
@@ -22,7 +23,7 @@ bool FDinkArtFamilyPlacementsOnlyTest::RunTest(const FString&)
 		const FVector* Lift = Placed->OffsetCm.Find(FName(TEXT("S228_P40")));
 		TestTrue(TEXT("the shelf height is the placement's offset"), Lift && FMath::IsNearlyEqual(Lift->Z, 95.0));
 	}
-	TestNull(TEXT("a script's bomb keeps its card"), DinkArtFamily::ResolveScriptSprite(Rows, 420, NAME_None, 1));
+	TestNull(TEXT("a script's bomb does not take the shelf's row"), DinkArtFamily::ResolveScriptSprite(Rows, 420, NAME_None, 1));
 	const FDinkFamilyBinding* Pepper = DinkArtFamily::ResolveScriptSprite(Rows, 421, NAME_None, 18);
 	TestTrue(TEXT("an ordinary row still dresses script sprites"), Pepper && !Pepper->bPlacementsOnly);
 
@@ -50,7 +51,8 @@ bool FDinkArtFamilyPlacementsOnlyTest::RunTest(const FString&)
 		if (!TestNotNull(*FString::Printf(TEXT("%d/%d has a row"), W.Seq, W.Frame), B)) continue;
 		TestTrue(*FString::Printf(TEXT("%d/%d shows %s"), W.Seq, W.Frame, W.Mesh), B->Mesh.Contains(W.Mesh));
 		TestTrue(*FString::Printf(TEXT("%d/%d is placements only"), W.Seq, W.Frame), B->bPlacementsOnly);
-		TestNull(*FString::Printf(TEXT("%d/%d: a script's sprite keeps its card"), W.Seq, W.Frame), DinkArtFamily::ResolveScriptSprite(All, W.Seq, NAME_None, W.Frame));
+		const FDinkFamilyBinding* Made = DinkArtFamily::ResolveScriptSprite(All, W.Seq, NAME_None, W.Frame);
+		TestTrue(*FString::Printf(TEXT("%d/%d: a script's sprite never takes the shelf's row"), W.Seq, W.Frame), !Made || (Made != B && Made->bScriptOnly));
 		const FVector* Off = B->OffsetCm.Find(FName(W.Origin));
 		if (!TestNotNull(*FString::Printf(TEXT("%s has an offset"), W.Origin), Off)) continue;
 		if (W.bWall) TestTrue(*FString::Printf(TEXT("%s hangs on the wall (south of the 1997 point, raised)"), W.Origin), Off->Y > 50.0 && Off->Z > 100.0);
@@ -71,7 +73,8 @@ bool FDinkArtArrowPlacementTest::RunTest(const FString&)
 	{
 		const FDinkFamilyBinding* Row = DinkArtFamily::Resolve(Rows, 25, NAME_None, Frame);
 		if (!TestNotNull(TEXT("arrow has a prop mesh"), Row)) continue;
-		TestNull(TEXT("a fired arrow keeps its projectile presentation"), DinkArtFamily::ResolveScriptSprite(Rows, 25, NAME_None, Frame));
+		const FDinkFamilyBinding* Fired = DinkArtFamily::ResolveScriptSprite(Rows, 25, NAME_None, Frame);
+		TestTrue(TEXT("a fired arrow flies by its own row"), Fired && Fired != Row && Fired->bScriptOnly && Fired->bScriptFlies && Fired->bScriptFaceTravel);
 	}
 	const FDinkFamilyBinding* Diagonal = DinkArtFamily::Resolve(Rows, 25, NAME_None, 3);
 	if (!Diagonal) return false;

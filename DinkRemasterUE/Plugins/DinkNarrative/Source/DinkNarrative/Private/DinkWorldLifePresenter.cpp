@@ -5,6 +5,7 @@
 #include "DinkStorySubsystem.h"
 #include "DinkWorldLifeSubsystem.h"
 #include "DinkArtFamilySubsystem.h"
+#include "DinkCreatureSubsystem.h"
 #include "DinkCoreModule.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
@@ -30,8 +31,9 @@ namespace
 DinkWorldLifeRoles::FTables DinkWorldLifeRoles::Defaults()
 {
 	FTables T;
-	// dink.ini: 20 burning tree, 86 fireplace fire, 155-157 small fires (154 is the burn mark), 425 island torch, 427 fire loop
-	T.Fire = { 20, 86, 155, 156, 157, 425, 427 };
+	// dink.ini: 20 burning tree, 86 fireplace fire, 155-157 small fires (154 is the burn mark), 427 fire loop. NOT 425: the "torch"
+	// of the islands is a bone pole that holds a red crystal; none of its pictures has a flame
+	T.Fire = { 20, 86, 155, 156, 157, 427 };
 	// item-fb.c / item-sfb.c (comets 502-508, fireballs 512-518) and item-ice.c (163)
 	T.Fireball = { 502, 504, 506, 508, 512, 514, 516, 518, 163 };
 	// dam-fire.c 70 (explo), dam-sfb.c 167 (shock), 161 atomic, 171 fire-mountain blast. NOT 164: the creature layer
@@ -39,6 +41,10 @@ DinkWorldLifeRoles::FTables DinkWorldLifeRoles::Defaults()
 	T.Bursts = { 70, 161, 167, 171 };
 	// bar-*.c hit(): sp_seq 173 (barel-) with brain 5
 	T.BarrelBreak = { 173 };
+	// dam-ice.c gives the ice star that struck sequence 94 (the garden fountain's spray, dink.ini) for five seconds
+	T.Frost = { 94 };
+	// item-pig.c: the feed Dink scatters (dink.ini: graphics\effects\seed)
+	T.Grain = { 430, 431 };
 	// dink.cpp: brain 11 repeating missile, 17 missile that ends with its animation (D:16874/16880)
 	T.MissileBrains = { 11, 17 };
 	// dink.ini 409-412: Dink's push sequences
@@ -49,6 +55,9 @@ DinkWorldLifeRoles::FTables DinkWorldLifeRoles::Defaults()
 EDinkLifeSpriteRole DinkWorldLifeRoles::RoleOf(const FTables& T, int32 Seq, int32 PSeq, int32 Brain)
 {
 	if (Seq > 0 && T.Bursts.Contains(Seq)) return EDinkLifeSpriteRole::Burst;
+	// the fountains' own spray is a placed sprite without a missile brain; it stays water
+	if (Seq > 0 && T.Frost.Contains(Seq) && (T.MissileBrains.Contains(Brain) || Brain == 12)) return EDinkLifeSpriteRole::Frost;
+	if (Seq > 0 && T.Grain.Contains(Seq)) return EDinkLifeSpriteRole::Grain;
 	if (T.MissileBrains.Contains(Brain))
 	{
 		const int32 S = Seq > 0 ? Seq : PSeq;
@@ -87,6 +96,8 @@ void UDinkWorldLifePresenter::LoadTables()
 	Extend(TEXT("fireball"), Tables.Fireball);
 	Extend(TEXT("bursts"), Tables.Bursts);
 	Extend(TEXT("barrel_break"), Tables.BarrelBreak);
+	Extend(TEXT("frost"), Tables.Frost);
+	Extend(TEXT("grain"), Tables.Grain);
 	Extend(TEXT("push"), Tables.PushSeqs);
 }
 
@@ -177,6 +188,133 @@ void UDinkWorldLifePresenter::Burst(const FVector& At, bool bBig)
 		Life->Emit(P);
 	}
 	Life->Flash(At + FVector(0, 0, 40), FLinearColor(1.f, 0.55f, 0.25f), 220.f * K, 1500.f * K, 0.5f);
+}
+
+void UDinkWorldLifePresenter::GrainThrow(const FVector& At)
+{
+	UDinkWorldLifeSubsystem* Life = GetWorld()->GetSubsystem<UDinkWorldLifeSubsystem>();
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+	if (!Life || !Life->IsActive() || !Pawn) return;
+	const FVector Body = Pawn->GetActorLocation();
+	FVector Way = (At - Body).GetSafeNormal2D();
+	if (Way.IsNearlyZero()) Way = Pawn->GetActorForwardVector().GetSafeNormal2D();
+	if (FVector::Dist2D(At, Body) > 800.) return;   // not from this hand (a script far away)
+	const float FloorZ = Life->GroundZ(At, float(At.Z) - 60.f);
+	const FVector Hand = Body + Way * 38. + FVector(0, 0, 12);
+	FVector Middle = UDinkCreatureSubsystem::FeedLandsAt(GetWorld(), At);
+	Middle.Z = FloorZ;
+	const FVector Side(-Way.Y, Way.X, 0);
+	constexpr float Gravity = 980.f;
+	UE_LOG(LogTemp, Verbose, TEXT("Pig feed thrown from %s to %s, ground %.1f"), *Hand.ToCompactString(), *At.ToCompactString(), FloorZ);
+	for (int32 I = 0; I < 70; ++I)
+	{
+		// thrown so that each kernel lands inside a fan about the place of the 1997 picture
+		const float Air = 0.34f + 0.16f * Frand();
+		const FVector Land = Middle + Way * ((Frand() - 0.6f) * 130.f) + Side * ((Frand() - 0.5f) * 130.f);
+		FDinkLifeParticleSpec P;
+		P.Kind = EDinkLifeParticle::Debris;
+		P.Location = Hand + Side * ((Frand() - 0.5f) * 14.f) + FVector(0, 0, (Frand() - 0.5f) * 8.f);
+		P.Velocity = (Land - P.Location) / Air;
+		P.Velocity.Z += 0.5f * Gravity * Air;
+		P.Life = 5.f + 4.f * Frand();
+		P.SizeStart = P.SizeEnd = 2.4f + 1.2f * Frand();
+		const float W = 0.75f + 0.25f * Frand();
+		P.Colour = FLinearColor(0.95f * W, 0.72f * W, 0.3f * W, 1.f);
+		P.Drag = 0.f; P.Gravity = Gravity; P.FloorZ = FloorZ;
+		Life->Emit(P);
+	}
+}
+
+void UDinkWorldLifePresenter::FrostBurst(const FVector& At)
+{
+	UDinkWorldLifeSubsystem* Life = GetWorld()->GetSubsystem<UDinkWorldLifeSubsystem>();
+	if (!Life || !Life->IsActive()) return;
+	const float FloorZ = Life->GroundZ(At, float(At.Z) - 60.f);
+	const FVector Centre(At.X, At.Y, FMath::Max(float(At.Z), FloorZ + 70.f));
+	FDinkLifeParticleSpec S;
+	S.Kind = EDinkLifeParticle::Glow;
+	S.Location = Centre;
+	S.Life = 0.4f;
+	S.SizeStart = 70.f; S.SizeEnd = 240.f;
+	S.Colour = FLinearColor(0.45f, 0.72f, 1.f, 1.3f);
+	S.Drag = 0.f;
+	Life->Emit(S);
+	// splinters of the star: they fly, fall and lie on the ground until they melt
+	for (int32 I = 0; I < 22; ++I)
+	{
+		FDinkLifeParticleSpec P;
+		P.Kind = EDinkLifeParticle::Debris;
+		P.Location = Centre + FVector((Frand() - 0.5f) * 20.f, (Frand() - 0.5f) * 20.f, (Frand() - 0.5f) * 20.f);
+		P.Velocity = FVector((Frand() - 0.5f) * 520.f, (Frand() - 0.5f) * 520.f, 90.f + 260.f * Frand());
+		P.Life = 2.2f + 1.8f * Frand();
+		P.SizeStart = 3.f + 5.f * Frand(); P.SizeEnd = 1.f;
+		const float W = 0.8f + 0.2f * Frand();
+		P.Colour = FLinearColor(0.62f * W, 0.8f * W, 0.95f * W, 1.f);
+		P.Drag = 0.5f; P.Gravity = 850.f; P.FloorZ = FloorZ;
+		Life->Emit(P);
+	}
+	for (int32 I = 0; I < 18; ++I)
+	{
+		FDinkLifeParticleSpec P;
+		P.Kind = EDinkLifeParticle::Spark;
+		P.Location = Centre;
+		P.Velocity = FVector(Frand() - 0.5f, Frand() - 0.5f, 0.1f + 0.6f * Frand()).GetSafeNormal() * (220.f + 380.f * Frand());
+		P.Life = 0.3f + 0.3f * Frand();
+		P.SizeStart = 6.f; P.SizeEnd = 2.f;
+		P.Colour = FLinearColor(0.55f, 0.8f, 1.f, 3.5f);
+		P.Drag = 2.f; P.Gravity = 420.f;
+		Life->Emit(P);
+	}
+	// the cold breath rolls out over the ground
+	for (int32 I = 0; I < 12; ++I)
+	{
+		const float Angle = (float(I) + Frand()) * UE_TWO_PI / 12.f;
+		FDinkLifeParticleSpec P;
+		P.Kind = EDinkLifeParticle::Dust;
+		P.Location = FVector(Centre.X, Centre.Y, FloorZ + 25.f);
+		P.Velocity = FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.12f) * (150.f + 90.f * Frand());
+		P.Life = 1.5f + 0.9f * Frand();
+		P.SizeStart = 35.f; P.SizeEnd = 150.f;
+		P.Colour = FLinearColor(0.74f, 0.86f, 0.96f, 0.34f);
+		P.Drag = 1.8f; P.Gravity = 4.f; P.WindFollow = 0.2f;
+		Life->Emit(P);
+	}
+	Life->Flash(Centre, FLinearColor(0.45f, 0.72f, 1.f), 160.f, 1100.f, 0.45f);
+}
+
+void UDinkWorldLifePresenter::FrostMist(uint64 Key, const FVector& At, float Seconds, float DeltaTime)
+{
+	UDinkWorldLifeSubsystem* Life = GetWorld()->GetSubsystem<UDinkWorldLifeSubsystem>();
+	// the sprite keeps hurting (sp_touch_damage 4) for five seconds: cold air stands there as long, thinner towards the end
+	const float Left = 1.f - FMath::Clamp(Seconds / 5.5f, 0.f, 1.f);
+	if (!Life || !Life->IsActive() || Left <= 0.f) return;
+	const float FloorZ = Life->GroundZ(At, float(At.Z) - 60.f);
+	Life->KeepLight(Key, FVector(At.X, At.Y, FloorZ + 60.f), FLinearColor(0.45f, 0.72f, 1.f), 26.f * Left, 420.f, 0.1f);
+	if (Frand() < DeltaTime * 14.f)
+	{
+		FDinkLifeParticleSpec P;
+		P.Kind = EDinkLifeParticle::Dust;
+		P.Location = FVector(At.X + (Frand() - 0.5f) * 80.f, At.Y + (Frand() - 0.5f) * 80.f, FloorZ + 10.f + 40.f * Frand());
+		P.Velocity = FVector((Frand() - 0.5f) * 30.f, (Frand() - 0.5f) * 30.f, 12.f);
+		P.Life = 1.2f + 0.8f * Frand();
+		P.SizeStart = 30.f; P.SizeEnd = 110.f;
+		P.Colour = FLinearColor(0.74f, 0.86f, 0.96f, 0.26f * Left);
+		P.Drag = 1.2f; P.Gravity = 6.f; P.WindFollow = 0.25f;
+		Life->Emit(P);
+	}
+	if (Frand() < DeltaTime * 10.f * Left)
+	{
+		FDinkLifeParticleSpec P;
+		P.Kind = EDinkLifeParticle::Ember;
+		P.Location = FVector(At.X + (Frand() - 0.5f) * 90.f, At.Y + (Frand() - 0.5f) * 90.f, FloorZ + 20.f + 90.f * Frand());
+		P.Velocity = FVector((Frand() - 0.5f) * 15.f, (Frand() - 0.5f) * 15.f, -12.f);
+		P.Life = 0.7f + 0.6f * Frand();
+		P.SizeStart = 4.f; P.SizeEnd = 1.f;
+		P.Colour = FLinearColor(0.6f, 0.82f, 1.f, 2.5f);
+		P.Drag = 1.f; P.Gravity = 10.f;
+		Life->Emit(P);
+	}
 }
 
 void UDinkWorldLifePresenter::BarrelBreak(const FVector& At, const AActor* Barrel)
@@ -274,6 +412,9 @@ void UDinkWorldLifePresenter::Present(float DeltaTime)
 		FVector At;
 		if (Actor) At = Actor->GetActorLocation();
 		else if (!Director->PixelToWorld(Sprite.Screen > 0 ? Sprite.Screen : Screen, Sprite.X, Sprite.Y, At)) continue;
+		// a missile whose family row flies a mesh is where that mesh is (the ice star at the height of a hand, not at its shadow)
+		if (Actor && (Role == EDinkLifeSpriteRole::Fireball || Role == EDinkLifeSpriteRole::Missile))
+			if (const UStaticMeshComponent* Flown = Actor->FindComponentByTag<UStaticMeshComponent>(UDinkArtFamilySubsystem::ScriptSpriteTag)) At = Flown->Bounds.Origin;
 		if (!Finite(At)) continue;
 		Alive.Add(Pair.Key);
 		// a reused handle (create_sprite makes a new actor) is a new sprite: its burst plays, no trail runs from the old one
@@ -320,13 +461,13 @@ void UDinkWorldLifePresenter::Present(float DeltaTime)
 			Core.Kind = EDinkLifeParticle::Glow;
 			Core.Location = At;
 			Core.Life = FMath::Max(2.5f * DeltaTime, 0.03f);
-			Core.SizeStart = Core.SizeEnd = 42.f;
-			Core.Colour = FLinearColor(Hot.R, Hot.G, Hot.B, 1.8f);
+			Core.SizeStart = Core.SizeEnd = bIce ? 60.f : 42.f;
+			Core.Colour = FLinearColor(Hot.R, Hot.G, Hot.B, bIce ? 0.16f : 1.8f);
 			Core.Drag = 0.f;
 			Life->Emit(Core);
 			Core.SizeStart = Core.SizeEnd = 13.f;
 			Core.Colour = FLinearColor(1.f, 0.85f, 0.6f, 2.2f);
-			Life->Emit(Core);
+			if (!bIce) Life->Emit(Core);   // the ice star is its own core
 			const float Step = float(FVector::Dist(At, F.Last));
 			F.Trail = Step > 300.f ? 0.f : F.Trail + Step;   // a jump (teleport, reuse) never draws a trail
 			const FVector From = F.Last;
@@ -343,6 +484,19 @@ void UDinkWorldLifePresenter::Present(float DeltaTime)
 				P.Colour = FLinearColor(Hot.R, Hot.G * 0.9f, Hot.B, 3.f);
 				P.Drag = 2.f; P.Gravity = -20.f;
 				Life->Emit(P);
+				if (bIce && Frand() < 0.5f)
+				{
+					// cold air sinking off the star
+					FDinkLifeParticleSpec Mist;
+					Mist.Kind = EDinkLifeParticle::Dust;
+					Mist.Location = P.Location;
+					Mist.Velocity = FVector((Frand() - 0.5f) * 20.f, (Frand() - 0.5f) * 20.f, -14.f);
+					Mist.Life = 0.7f + 0.5f * Frand();
+					Mist.SizeStart = 12.f; Mist.SizeEnd = 55.f;
+					Mist.Colour = FLinearColor(0.6f, 0.74f, 0.88f, 0.09f);
+					Mist.Drag = 1.5f; Mist.Gravity = 14.f; Mist.WindFollow = 0.2f;
+					Life->Emit(Mist);
+				}
 				if (!bIce && Frand() < 0.35f)
 				{
 					FDinkLifeParticleSpec Sm;
@@ -356,12 +510,12 @@ void UDinkWorldLifePresenter::Present(float DeltaTime)
 					Life->Emit(Sm);
 				}
 			}
-			Life->KeepLight(Key | 1ull, At, Hot, 140.f, 800.f, 0.2f);
+			Life->KeepLight(Key | 1ull, At, Hot, bIce ? 34.f : 140.f, bIce ? 600.f : 800.f, 0.2f);
 			break;
 		}
 		case EDinkLifeSpriteRole::Missile:
 		{
-			// arrows and axes keep their own picture; a faint air streak behind them reads the speed
+			// arrows and axes are meshes (families.json script_only rows); a faint air streak behind them reads the speed
 			const float Step = float(FVector::Dist(At, F.Last));
 			F.Trail = Step > 300.f ? 0.f : F.Trail + Step;
 			if (F.Trail >= 40.f)
@@ -371,9 +525,9 @@ void UDinkWorldLifePresenter::Present(float DeltaTime)
 				P.Kind = EDinkLifeParticle::Spark;
 				P.Location = At;
 				P.Velocity = (At - F.Last).GetSafeNormal() * 400.f;
-				P.Life = 0.18f;
-				P.SizeStart = 5.f; P.SizeEnd = 2.f;
-				P.Colour = FLinearColor(0.9f, 0.9f, 0.85f, 0.35f);
+				P.Life = 0.22f;
+				P.SizeStart = 7.f; P.SizeEnd = 2.f;
+				P.Colour = FLinearColor(0.9f, 0.9f, 0.85f, 0.6f);
 				P.Drag = 8.f;
 				Life->Emit(P);
 			}
@@ -381,6 +535,14 @@ void UDinkWorldLifePresenter::Present(float DeltaTime)
 		}
 		case EDinkLifeSpriteRole::Burst:
 			if (bNew) Burst(At, Seq == 161 || Seq == 171);
+			break;
+		case EDinkLifeSpriteRole::Frost:
+			if (bNew) FrostBurst(At);
+			F.Seconds += DeltaTime;
+			FrostMist(Key | 1ull, At, F.Seconds, DeltaTime);
+			break;
+		case EDinkLifeSpriteRole::Grain:
+			if (bNew) GrainThrow(At);
 			break;
 		case EDinkLifeSpriteRole::Barrel:
 			// the break starts now (its first frames), not a barrel met mid-sequence on entering the screen
@@ -460,7 +622,7 @@ void UDinkWorldLifePresenter::Present(float DeltaTime)
 // Review only (captures): the presenter's effects ahead of Dink, without any sprite. Nothing in the simulation changes.
 static FAutoConsoleCommandWithWorldAndArgs GDinkWorldDemo(
 	TEXT("dink.World.Demo"),
-	TEXT("dink.World.Demo <burst|bigburst|barrel|fire|bigfire|fireball|dust> [cm ahead=180]: review-only world-life effect ahead of Dink (captures)."),
+	TEXT("dink.World.Demo <burst|bigburst|barrel|frost|fire|bigfire|fireball|dust> [cm ahead=180]: review-only world-life effect ahead of Dink (captures)."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		UDinkWorldLifePresenter* Presenter = World ? World->GetSubsystem<UDinkWorldLifePresenter>() : nullptr;
@@ -484,6 +646,7 @@ void UDinkWorldLifePresenter::Demo(const FString& Kind, const FVector& Ground)
 	if (!Life) return;
 	if (Kind == TEXT("burst") || Kind == TEXT("bigburst")) Burst(Ground + FVector(0, 0, 60), Kind == TEXT("bigburst"));
 	else if (Kind == TEXT("barrel")) BarrelBreak(Ground);
+	else if (Kind == TEXT("frost")) FrostBurst(Ground + FVector(0, 0, 90));
 	else if (Kind == TEXT("fire") || Kind == TEXT("bigfire"))
 	{
 		const bool bBig = Kind == TEXT("bigfire");

@@ -100,5 +100,6 @@
   "rusty_metal_02"
  ],
  "status": "source delivered; not imported into Unreal, not bound in families.json",
- "known_weaknesses": "A plain cast sphere with a mould seam and a rope fuse: no filling plug detail, lettering or carrying lugs. The fuse is a smooth rope with a twist in the normal map and a charred tip, without frayed fibres."
+ "known_weaknesses": "A plain cast sphere with a mould seam and a rope fuse: no filling plug detail, lettering or carrying lugs. The fuse is a smooth rope with a twist in the normal map and a charred tip, without frayed fibres.",
+ "material_kind": "bomb_heat"
 }

@@ -339,7 +339,7 @@ SPECS = {
     'Heart_Gold': dict(fn=lambda hi, c: heart(hi, c, heart_gold_mat), fam='golden_heart', seq='53 bonuses/heart/gldhrt', cls='prop_small', px=512, tris=700, ground='weathered_brown_planks', third=[],
                        extra={'material_kind': 'heart_pulse', 'status': 'Bound. See HeartPickups.md for the animated material and gameplay review.'},
                        weak='Cast gold with a warm edge reflection.', dresses='golden heart (max life up) as a cast-gold heart, 12 cm, burnished on the lobes'),
-    'Bomb': dict(fn=bomb, fam='bomb_item', seq='420 items/bomb/bomb- frame 1', cls='prop_small', px=1024, tris=900, ground='weathered_brown_planks', third=['rusty_metal_02'],
+    'Bomb': dict(fn=bomb, fam='bomb_item', seq='420 items/bomb/bomb- frame 1', cls='prop_small', px=1024, tris=900, ground='weathered_brown_planks', third=['rusty_metal_02'], extra={'material_kind': 'bomb_heat'},
                  weak='A plain cast sphere with a mould seam and a rope fuse: no filling plug detail, lettering or carrying lugs. The fuse is a smooth rope with a twist in the normal map and a charred tip, without frayed fibres.',
                  dresses='cast-iron bomb, 21 cm, blue-black with rust bloom and soot round the fuse hole, short hemp fuse'),
     'Arrow': dict(fn=arrow, fam='arrow_prop', seq='25 effects/arrow/arrow- frames 2, 3, 4, 5, 8', cls='prop', px=1024, tris=900, ground='forrest_ground_01', third=['rusty_metal_02'], extrude=0.001, maxdist=0.004,

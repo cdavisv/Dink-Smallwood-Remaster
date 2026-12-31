@@ -393,6 +393,12 @@ bool FDinkArtFamilyManifestTest::RunTest(const FString&)
 			TestNotNull(FString::Printf(TEXT("%s: %s loads as a material"), *B.Family, *B.Effect), LoadObject<UMaterialInterface>(nullptr, *B.Effect));
 			continue;
 		}
+		if (B.bScriptDrawsNothing)
+		{
+			// a picture another system draws (magic, a spent card): the row must name no art at all
+			TestTrue(FString::Printf(TEXT("%s: a row that draws nothing is a script row without a mesh"), *B.Family), B.bScriptOnly && B.Mesh.IsEmpty());
+			continue;
+		}
 		TestTrue(FString::Printf(TEXT("%s: mesh is project art under /Game/Dink"), *B.Family), B.Mesh.StartsWith(TEXT("/Game/Dink/")) && !B.Mesh.StartsWith(TEXT("/Game/Dink/_Generated/")));
 		for (const auto& Model : B.ActorMeshes)
 		{

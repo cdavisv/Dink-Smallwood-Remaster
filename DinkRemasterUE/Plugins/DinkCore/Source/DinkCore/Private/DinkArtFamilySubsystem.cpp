@@ -1,4 +1,7 @@
 #include "DinkArtFamilySubsystem.h"
+
+#include "DinkScriptFlightComponent.h"
+#include "DinkLayout.h"
 #include "DinkPerfScope.h"
 #include "Components/DecalComponent.h"
 #include "Components/MaterialBillboardComponent.h"
@@ -360,6 +363,46 @@ FDinkFamilyPrecedence FDinkFamilyPrecedence::LoadDirectory(const FString& Direct
 	return Result;
 }
 
+namespace
+{
+	/** The "script_..." fields of a family row (FDinkFamilyBinding::bScriptOnly). False: the row is refused. */
+	bool ParseScriptFields(const FJsonObject& Row, FDinkFamilyBinding& B, TArray<FString>& Errors)
+	{
+		Row.TryGetBoolField(TEXT("script_only"), B.bScriptOnly);
+		Row.TryGetBoolField(TEXT("script_above"), B.bScriptAbove);
+		Row.TryGetBoolField(TEXT("script_face_travel"), B.bScriptFaceTravel);
+		auto Three = [&Row](const FString& Field, FVector& Out)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* V = nullptr;
+			if (!Row.TryGetArrayField(Field, V) || !V || V->Num() != 3) return false;
+			for (int32 I = 0; I < 3; ++I) Out[I] = FMath::Clamp((*V)[I]->AsNumber(), -3600.0, 3600.0);
+			return true;
+		};
+		FVector V;
+		if (Three(TEXT("script_lift_cm"), V)) { B.ScriptLiftCm = V; B.bScriptFlies = true; }
+		if (Three(TEXT("script_spin_dps"), V)) B.ScriptSpin = FRotator(V.X, V.Y, V.Z);
+		if (Three(TEXT("script_pose_deg"), V)) B.ScriptPose = FRotator(V.X, V.Y, V.Z);
+		const TArray<TSharedPtr<FJsonValue>>* Heat = nullptr;
+		if (Row.TryGetArrayField(TEXT("script_heat"), Heat) && Heat)
+			for (const TSharedPtr<FJsonValue>& H : *Heat) B.ScriptHeat.Add(float(FMath::Clamp(H->AsNumber(), 0.0, 10.0)));
+		const TSharedPtr<FJsonObject>* On = nullptr;
+		if (Row.TryGetObjectField(TEXT("script_on_mesh"), On) && On && On->IsValid() && (*On)->TryGetStringField(TEXT("mesh"), B.ScriptOnMesh))
+		{
+			const TArray<TSharedPtr<FJsonValue>>* At = nullptr;
+			if ((*On)->TryGetArrayField(TEXT("at_cm"), At) && At && At->Num() == 3)
+				for (int32 I = 0; I < 3; ++I) B.ScriptOnMeshAtCm[I] = (*At)[I]->AsNumber();
+			(*On)->TryGetNumberField(TEXT("within_cm"), B.ScriptOnMeshWithinCm);
+		}
+		const bool bAny = B.bScriptAbove || B.bScriptFaceTravel || B.bScriptFlies || B.bScriptDrawsNothing || !B.ScriptHeat.IsEmpty() || !B.ScriptOnMesh.IsEmpty();
+		if ((bAny && !B.bScriptOnly) || (B.bScriptOnly && B.bPlacementsOnly))
+		{
+			Errors.Add(FString::Printf(TEXT("%s: script_ fields need script_only, which cannot be placements_only"), *B.Family));
+			return false;
+		}
+		return true;
+	}
+}
+
 bool DinkArtFamily::ParseFamilies(const FString& Json, TArray<FDinkFamilyBinding>& Out, TArray<FString>& Errors)
 {
 	Out.Reset();
@@ -486,12 +529,15 @@ bool DinkArtFamily::ParseFamilies(const FString& Json, TArray<FDinkFamilyBinding
 				}
 			}
 		}
+		else if ((*Row)->TryGetBoolField(TEXT("script_draws_nothing"), B.bScriptDrawsNothing) && B.bScriptDrawsNothing)
+		{
+		}
 		else if (!(*Row)->TryGetStringField(TEXT("mesh"), B.Mesh) || !B.Mesh.StartsWith(TEXT("/Game/")))
 		{
 			Errors.Add(FString::Printf(TEXT("%s: mesh must be a /Game/ object path"), *B.Family));
 			continue;
 		}
-		if (B.Effect.IsEmpty()) B.Mesh = NormaliseObjectPath(B.Mesh);
+		if (B.Effect.IsEmpty() && !B.bScriptDrawsNothing) B.Mesh = NormaliseObjectPath(B.Mesh);
 		{
 			const TArray<TSharedPtr<FJsonValue>>* VariantRows = nullptr;
 			bool bBadVariant = false;
@@ -595,6 +641,7 @@ bool DinkArtFamily::ParseFamilies(const FString& Json, TArray<FDinkFamilyBinding
 		}
 		(*Row)->TryGetNumberField(TEXT("yaw_offset"), B.YawOffset);
 		(*Row)->TryGetBoolField(TEXT("placements_only"), B.bPlacementsOnly);
+		if (!ParseScriptFields(**Row, B, Errors)) continue;
 		if ((*Row)->TryGetNumberField(TEXT("scale"), B.Scale) && (B.Scale < DinkArtFamily::MinScale || B.Scale > DinkArtFamily::MaxScale))
 		{
 			Errors.Add(FString::Printf(TEXT("%s: scale %g is outside %g..%g"), *B.Family, B.Scale, double(DinkArtFamily::MinScale), double(DinkArtFamily::MaxScale)));
@@ -678,7 +725,12 @@ bool DinkArtFamily::ParseFamilies(const FString& Json, TArray<FDinkFamilyBinding
 			Errors.Add(FString::Printf(TEXT("%s: class_blocker needs a single frame mesh and a boolean"), *B.Family));
 			continue;
 		}
-		const FString Key = B.Sequence != INDEX_NONE ? FString::Printf(TEXT("seq %d frame %d"), B.Sequence, B.Frame) : B.ClassId.ToString().ToLower();
+		if (B.bScriptOnly && B.Sequence == INDEX_NONE)
+		{
+			Errors.Add(FString::Printf(TEXT("%s: script_only needs a sequence family (leading number)"), *B.Family));
+			continue;
+		}
+		const FString Key = (B.bScriptOnly ? TEXT("script ") : TEXT("")) + (B.Sequence != INDEX_NONE ? FString::Printf(TEXT("seq %d frame %d"), B.Sequence, B.Frame) : B.ClassId.ToString().ToLower());
 		if (Seen.Contains(Key))
 		{
 			Errors.Add(FString::Printf(TEXT("%s: bound twice"), *B.Family));
@@ -696,7 +748,7 @@ const FDinkFamilyBinding* DinkArtFamily::Resolve(const TArray<FDinkFamilyBinding
 	{
 		for (const FDinkFamilyBinding& B : Bindings)
 		{
-			if (B.Frame == Frame && B.Sequence != INDEX_NONE && B.Sequence == Sequence) return &B;
+			if (!B.bScriptOnly && B.Frame == Frame && B.Sequence != INDEX_NONE && B.Sequence == Sequence) return &B;
 		}
 	}
 	if (!ClassId.IsNone())
@@ -708,7 +760,7 @@ const FDinkFamilyBinding* DinkArtFamily::Resolve(const TArray<FDinkFamilyBinding
 	}
 	for (const FDinkFamilyBinding& B : Bindings)
 	{
-		if (B.Frame == 0 && B.Sequence != INDEX_NONE && B.Sequence == Sequence) return &B;
+		if (!B.bScriptOnly && B.Frame == 0 && B.Sequence != INDEX_NONE && B.Sequence == Sequence) return &B;
 	}
 	return nullptr;
 }
@@ -729,6 +781,15 @@ EDinkFamilyDecision DinkArtFamily::Decide(const FDinkFamilyPlacement& P, const F
 
 const FDinkFamilyBinding* DinkArtFamily::ResolveScriptSprite(const TArray<FDinkFamilyBinding>& Bindings, int32 Sequence, FName ClassId, int32 Frame)
 {
+	// a script_only row wins over every other: the frame's own, then the sequence's
+	const FDinkFamilyBinding* Whole = nullptr;
+	for (const FDinkFamilyBinding& Own : Bindings)
+	{
+		if (!Own.bScriptOnly || Own.Sequence != Sequence) continue;
+		if (Own.Frame == FMath::Max(1, Frame)) return &Own;
+		if (Own.Frame == 0) Whole = &Own;
+	}
+	if (Whole) return Whole;
 	const FDinkFamilyBinding* B = Resolve(Bindings, Sequence, ClassId, Frame);
 	if (B && B->bEffectPlaced)
 	{
@@ -931,7 +992,13 @@ void UDinkArtFamilySubsystem::OnWorldBeginPlay(UWorld& World)
 	{
 		if (!B.Effect.IsEmpty())
 		{
-			if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, *B.Effect, nullptr, LOAD_NoWarn | LOAD_Quiet)) Effects.Add(B.Effect, M);
+			if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, *B.Effect, nullptr, LOAD_NoWarn | LOAD_Quiet))
+			{
+				Effects.Add(B.Effect, M);
+				// A burst a script makes is over in half a second: its flipbook must not stream in while it plays (the first bomb of
+				// a game was a pale blur). About ten sheets of 2048; the fires that stand on a screen keep streaming.
+				if (!B.bEffectPlaced && FApp::CanEverRender()) M->SetForceMipLevelsToBeResident(true, true, -1.f);
+			}
 			else UE_LOG(LogDink, Warning, TEXT("Family art: missing effect material %s for %s"), *B.Effect, *B.Family);
 			if (!B.EffectPlume.IsEmpty() && !Effects.Contains(B.EffectPlume))
 			{
@@ -1155,6 +1222,62 @@ FName UDinkArtFamilySubsystem::ClassOfPicture(int32 Sequence, int32 Frame) const
 	return Found ? *Found : NAME_None;
 }
 
+namespace
+{
+	/**
+	 * Where a script's effect card stands (families.json "script_on_mesh", "script_above"). The scripts place such pictures by the
+	 * screen: 60 px north of Dink is over his head in 1997 and several metres behind him on the ground.
+	 */
+	FVector ScriptEffectPlace(UWorld& World, const AActor& Self, const FDinkFamilyBinding& B, const FVector& Ground, const FVector& Default, bool& bOnMesh)
+	{
+		bOnMesh = false;
+		if (!B.ScriptOnMesh.IsEmpty())
+		{
+			const UStaticMeshComponent* Best = nullptr;
+			double BestSq = FMath::Square(B.ScriptOnMeshWithinCm);
+			for (TActorIterator<AActor> It(&World); It; ++It)
+			{
+				const UStaticMeshComponent* Mesh = *It != &Self ? It->FindComponentByTag<UStaticMeshComponent>(UDinkArtFamilySubsystem::ScriptSpriteTag) : nullptr;
+				if (!Mesh || !Mesh->GetStaticMesh() || !Mesh->GetStaticMesh()->GetPathName().StartsWith(B.ScriptOnMesh)) continue;
+				const double Sq = FVector::DistSquared2D(Mesh->GetComponentLocation(), Ground);
+				if (Sq < BestSq) { BestSq = Sq; Best = Mesh; }
+			}
+			bOnMesh = Best != nullptr;
+			if (Best) return Best->GetComponentTransform().TransformPosition(B.ScriptOnMeshAtCm);
+		}
+		if (B.bScriptAbove)
+		{
+			const UDinkGreyboxSubsystem* Greybox = World.GetSubsystem<UDinkGreyboxSubsystem>();
+			const ADinkScreenVolume* Screen = Greybox ? Greybox->GetCurrentScreen() : nullptr;
+			double X = 0.0, Y = 0.0;
+			if (Screen && DinkLayout::MetresToMapPixel(Screen->Corners, DinkLayout::UnrealToMetres(Ground), X, Y))
+			{
+				const APlayerController* Player = World.GetFirstPlayerController();
+				const APawn* Dink = Player ? Player->GetPawn() : nullptr;
+				FVector Place = Default;
+				double BestCost = TNumericLimits<double>::Max();
+				for (TActorIterator<AActor> It(&World); It; ++It)
+				{
+					if (*It == &Self || (*It != Dink && !It->ActorHasTag(TEXT("DinkHumanoid")) && !It->ActorHasTag(TEXT("DinkScriptHumanoid")))) continue;
+					if (FVector::DistSquared2D(It->GetActorLocation(), Ground) > FMath::Square(2500.0)) continue;
+					double PX = 0.0, PY = 0.0;
+					if (!DinkLayout::MetresToMapPixel(Screen->Corners, DinkLayout::UnrealToMetres(It->GetActorLocation()), PX, PY)) continue;
+					const double Side = X - PX, Up = PY - Y;
+					if (FMath::Abs(Side) > 60.0 || Up < 10.0 || Up > 130.0) continue;
+					const double Cost = FMath::Abs(Side) + FMath::Abs(Up - 50.0) * 0.5;
+					if (Cost >= BestCost) continue;
+					BestCost = Cost;
+					// the feet: the actor's bounds include cards and lights, its origin is Dink's middle or a person's ground point
+					const double Feet = *It == Dink ? It->GetActorLocation().Z - It->GetSimpleCollisionHalfHeight() : Ground.Z;
+					Place = FVector(It->GetActorLocation().X + Side * 2.5, It->GetActorLocation().Y + 12.0, Feet + Up * 2.5);
+				}
+				return Place;
+			}
+		}
+		return Default;
+	}
+}
+
 bool UDinkArtFamilySubsystem::DressScriptSprite(AActor* Actor, int32 Sequence, int32 Frame, const FVector& GroundOffset, float Size, bool bAllowPictureCard)
 {
 	UWorld* World = GetWorld();
@@ -1185,6 +1308,15 @@ bool UDinkArtFamilySubsystem::DressScriptSprite(AActor* Actor, int32 Sequence, i
 		Mesh = B ? MeshFor(*B, Key) : nullptr;
 	}
 	UStaticMeshComponent* Marker = Cast<UStaticMeshComponent>(Actor->GetRootComponent());
+	if (B && B->bScriptDrawsNothing)
+	{
+		RemoveScriptPictureCard(Actor);
+		if (Shown) Shown->DestroyComponent();
+		if (UMaterialBillboardComponent* Old = Actor->FindComponentByClass<UMaterialBillboardComponent>()) Old->DestroyComponent();
+		if (UDinkFlickerLightComponent* Glow = Actor->FindComponentByTag<UDinkFlickerLightComponent>(TEXT("DinkScriptFamilyEffectLight"))) Glow->DestroyComponent();
+		if (Marker) Marker->SetHiddenInGame(true);
+		return true;
+	}
 	// A picture that is light, not a thing (the twinkle on gold): a camera-facing card with the row's effect material.
 	UMaterialBillboardComponent* Card = Actor->FindComponentByClass<UMaterialBillboardComponent>();
 	const TObjectPtr<UMaterialInterface>* Effect = B && !B->Effect.IsEmpty() ? Effects.Find(B->Effect) : nullptr;
@@ -1222,11 +1354,13 @@ bool UDinkArtFamilySubsystem::DressScriptSprite(AActor* Actor, int32 Sequence, i
 		}
 		Card->SetElements({});
 		Card->AddElement(Playing ? static_cast<UMaterialInterface*>(Playing) : Effect->Get(), nullptr, false, Half, Half, nullptr);
-		Card->SetWorldLocation(Ground + FVector(0.0, 0.0, Half * 0.9) + B->EffectOffsetCm);
+		bool bOnMesh = false;
+		Card->SetWorldLocation(ScriptEffectPlace(*World, *Actor, *B, Ground, Ground + FVector(0.0, 0.0, Half * 0.9), bOnMesh) + B->EffectOffsetCm);
 		// "effect_light" on a script-created sprite: the fire lights what it passes (no shadows; gone with the sprite)
 		static const FName ScriptEffectLightTag(TEXT("DinkScriptFamilyEffectLight"));
 		UDinkFlickerLightComponent* Glow = Actor->FindComponentByTag<UDinkFlickerLightComponent>(ScriptEffectLightTag);
-		const bool bLit = B->EffectLightCandela > 0.0 && B->EffectLightRadiusCm > 0.0;
+		// a "script_on_mesh" row's light is the fuse's: the same picture without its mesh stays a plain twinkle
+		const bool bLit = B->EffectLightCandela > 0.0 && B->EffectLightRadiusCm > 0.0 && (B->ScriptOnMesh.IsEmpty() || bOnMesh);
 		if (Glow && !bLit)
 		{
 			Glow->DestroyComponent();
@@ -1314,7 +1448,35 @@ bool UDinkArtFamilySubsystem::DressScriptSprite(AActor* Actor, int32 Sequence, i
 	{
 		Scale *= DinkArtFamily::FitScale(B->Fit, Picture.X * 2.5, Picture.Y * 2.5, Mesh->GetBoundingBox().GetSize(), B->bYawFromSprite);
 	}
-	Shown->SetWorldTransform(DinkArtFamily::MeshTransform(DinkArtFamily::SeatBounds(Mesh->GetBoundingBox(), B->bGroundAtPivot), Ground, Yaw, FMath::Max(Scale, DinkArtFamily::MinScale)));
+	UDinkScriptFlightComponent* Flying = Actor->FindComponentByClass<UDinkScriptFlightComponent>();
+	if (B->bScriptFlies)
+	{
+		if (!Flying)
+		{
+			Flying = NewObject<UDinkScriptFlightComponent>(Actor);
+			Actor->AddInstanceComponent(Flying);
+			Flying->RegisterComponent();
+		}
+		UDinkScriptFlightComponent::FFlight Flight;
+		Flight.LiftCm = B->ScriptLiftCm;
+		Flight.SpinPerSecond = B->ScriptSpin;
+		Flight.Pose = B->ScriptPose;
+		Flight.Yaw = Yaw;
+		Flight.bFaceTravel = B->bScriptFaceTravel;
+		Flight.Scale = FMath::Max(Scale, DinkArtFamily::MinScale);
+		Flying->Fly(Shown, Flight, GroundOffset);
+	}
+	else
+	{
+		if (Flying) Flying->DestroyComponent();
+		Shown->SetWorldTransform(DinkArtFamily::MeshTransform(DinkArtFamily::SeatBounds(Mesh->GetBoundingBox(), B->bGroundAtPivot), Ground, Yaw, FMath::Max(Scale, DinkArtFamily::MinScale)));
+	}
+	if (!B->ScriptHeat.IsEmpty())
+	{
+		UMaterialInstanceDynamic* Glowing = Cast<UMaterialInstanceDynamic>(Shown->GetMaterial(0));
+		if (!Glowing) Glowing = Shown->CreateDynamicMaterialInstance(0);
+		if (Glowing) Glowing->SetScalarParameterValue(TEXT("Heat"), B->ScriptHeat[FMath::Clamp(Frame - 1, 0, B->ScriptHeat.Num() - 1)]);
+	}
 	if (Marker) Marker->SetHiddenInGame(true);
 	return true;
 }

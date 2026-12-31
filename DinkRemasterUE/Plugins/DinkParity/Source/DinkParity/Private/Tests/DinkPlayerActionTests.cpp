@@ -126,6 +126,11 @@ public:
         Test->TestFalse(TEXT("the bow is not shown as a punch"), Art->PlayPlayerSequence(Hero, 104, TEXT("item-b1")));
         Test->TestTrue(TEXT("a sword plays a sword cut when imported"), Art->PlayPlayerSequence(Hero, 104, TEXT("item-sw1")) &&
             (Action->GetActiveClip() == TEXT("Sword_Slash_1") || !Body->HasClip(TEXT("Sword_Slash_1"))));
+        Test->TestTrue(TEXT("the throwing axe is thrown, not held out"), Art->PlayPlayerSequence(Hero, 326, TEXT("item-axe")) &&
+            (Action->GetActiveClip() == TEXT("Sword_Chop") || !Body->HasClip(TEXT("Sword_Chop"))));
+        Test->TestFalse(TEXT("the axe is still in the hand as the arm goes up"), Action->IsHandEmpty());
+        Test->TestTrue(TEXT("pig feed is scattered with a wide swing"), Art->PlayPlayerSequence(Hero, 526, TEXT("item-pig")) && Action->GetActiveClip() == TEXT("Fist_Swing"));
+        Test->TestFalse(TEXT("only the feed sows"), Art->PlayPlayerSequence(Hero, 526, TEXT("item-axe")));
         Action->Cancel();
         Test->TestFalse(TEXT("cancel ends the cosmetic action"), Action->IsActionActive());
         Test->TestTrue(TEXT("cosmetic playback never changes actor transform"), Hero->GetActorTransform().Equals(ActorBefore, .001));

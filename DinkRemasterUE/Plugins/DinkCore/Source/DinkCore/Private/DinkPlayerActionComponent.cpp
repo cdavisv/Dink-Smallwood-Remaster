@@ -37,6 +37,22 @@ FName UDinkPlayerActionComponent::FamilyFor(FName Weapon)
     return NAME_None; // bow, magic, thrown items: no authored clip yet, so nothing plays
 }
 
+bool UDinkPlayerActionComponent::IsThrow(int32 Sequence, FName Weapon)
+{
+    return Weapon == TEXT("item-axe") && Sequence >= 322 && Sequence <= 328 && Sequence % 2 == 0;
+}
+
+bool UDinkPlayerActionComponent::IsSowing(int32 Sequence, FName Weapon)
+{
+    return Weapon == TEXT("item-pig") && Sequence >= 522 && Sequence <= 528 && Sequence % 2 == 0;
+}
+
+bool UDinkPlayerActionComponent::IsHandEmpty() const
+{
+    const double Since = ThrownAt >= 0.0 && GetWorld() ? GetWorld()->GetTimeSeconds() - ThrownAt : -1.0;
+    return Since > 0.09 && Since < 0.6;
+}
+
 FName UDinkPlayerActionComponent::ClipFor(FName Weapon, int32 Step)
 {
     static const FName Fist[] = {TEXT("Fist_Jab"), TEXT("Fist_Cross"), TEXT("Fist_Swing")};
@@ -61,6 +77,13 @@ bool UDinkPlayerActionComponent::Configure(USkeletalMeshComponent* Mesh)
 bool UDinkPlayerActionComponent::PlaySequence(int32 Sequence, FName Weapon)
 {
     UDinkBodyAnimInstance* Body = Target ? Cast<UDinkBodyAnimInstance>(Target->GetAnimInstance()) : nullptr;
+    if (Body && GetWorld() && IsThrow(Sequence, Weapon))
+    {
+        if (!PlayClip(TEXT("Sword_Chop"))) return false;
+        ThrownAt = GetWorld()->GetTimeSeconds();
+        return true;
+    }
+    if (Body && GetWorld() && IsSowing(Sequence, Weapon)) return PlayClip(TEXT("Fist_Swing"));
     if (!Body || !IsReviewedSequence(Sequence) || !GetWorld()) return false;
     // A spell cast sets the same sequence as a punch: it gets its own gesture.
     if (Weapon == TEXT("magic")) return PlayClip(TEXT("Cast"));

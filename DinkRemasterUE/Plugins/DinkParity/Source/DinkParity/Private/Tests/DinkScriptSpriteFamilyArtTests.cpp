@@ -229,6 +229,44 @@ namespace
 				Test->TestTrue(TEXT("an unbound marker keeps its scale"), Plain->GetActorScale3D().Equals(FVector(.3, .3, .6), .001));
 			}
 
+			// 31 Dec 2026, "script_only" rows: the arrow flies at the height of the bow, the star that struck draws nothing itself
+			// (its burst is particles), the bomb's iron glows with the script's pictures. None of it has collision.
+			if (ADinkScriptSpriteActor* Arrow = Create(200, 25, 6); Test->TestNotNull(TEXT("an arrow is shot"), Arrow))
+			{
+				UStaticMeshComponent* Shaft = ScriptFamilyMesh(*Arrow);
+				if (Test->TestNotNull(TEXT("the arrow is a mesh"), Shaft))
+				{
+					Test->TestTrue(TEXT("it leaves at the height of the bow"), FMath::Abs(Shaft->Bounds.Origin.Z - (Arrow->GetActorLocation().Z - 60.0) - 128.0) < 3.0);
+					Test->TestTrue(TEXT("it points east"), Shaft->GetForwardVector().Equals(FVector::ForwardVector, 0.01));
+					Test->TestTrue(TEXT("no collision"), Shaft->GetCollisionEnabled() == ECollisionEnabled::NoCollision);
+				}
+				Test->TestNull(TEXT("no card"), PictureCard(*Arrow));
+				Director->SpriteProperty(nullptr, TEXT("active"), Handle, 0);
+			}
+			if (ADinkScriptSpriteActor* Star = Create(220, 163, 1); Test->TestNotNull(TEXT("an ice star is thrown"), Star))
+			{
+				Test->TestNotNull(TEXT("the star is a mesh"), ScriptFamilyMesh(*Star));
+				Director->SpriteProperty(nullptr, TEXT("seq"), Handle, 94);
+				Test->TestNull(TEXT("burst: the star is gone"), ScriptFamilyMesh(*Star));
+				Test->TestNull(TEXT("no card of the garden's spray"), PictureCard(*Star));
+				Test->TestTrue(TEXT("no marker"), Star->Marker->bHiddenInGame);
+				Director->SpriteProperty(nullptr, TEXT("active"), Handle, 0);
+			}
+			if (ADinkScriptSpriteActor* Bomb = Create(240, 420, 1); Test->TestNotNull(TEXT("a bomb is dropped"), Bomb))
+			{
+				auto Heat = [&]() -> float
+				{
+					float H = -1.f;
+					UStaticMeshComponent* Iron = ScriptFamilyMesh(*Bomb);
+					UMaterialInterface* M = Iron ? Iron->GetMaterial(0) : nullptr;
+					return M && M->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("Heat")), H) ? H : -1.f;
+				};
+				Test->TestEqual(TEXT("cold iron"), Heat(), 0.f);
+				Director->SpriteProperty(nullptr, TEXT("pframe"), Handle, 3);
+				Test->TestEqual(TEXT("red hot on picture 3"), Heat(), 1.f);
+				Director->SpriteProperty(nullptr, TEXT("active"), Handle, 0);
+			}
+
 			// Seth (A53): s7-mil.c:9-13 loads his pose into 580 (dink.ini has none) and his walks over the green gnome of 581-589
 			// with init("load_sequence_now ..."); figure_out reloads an active sequence (dink.cpp:2335-2366). His cards show
 			// the init file's frames, never the grey marker and never the gnome.

@@ -166,6 +166,31 @@ struct DINKCORE_API FDinkFamilyBinding
 	 * drops (dam-bom.c, 420/1) is not; the table-top food and the notices likewise.
 	 */
 	bool bPlacementsOnly = false;
+	/**
+	 * JSON "script_only" (31 Dec 2026): the row dresses only sprites that scripts create (create_sprite), before every other row of
+	 * the picture; placed sprites never see it. The dropped bomb, the arrow in flight and the scroll of the hellfire chest, next to
+	 * the "placements_only" rows of the same pictures. With it:
+	 *  - "script_lift_cm": [from, to, over]: the middle of the mesh flies this high (UDinkScriptFlightComponent);
+	 *  - "script_spin_dps": [pitch, yaw, roll], "script_pose_deg": [pitch, yaw, roll], "script_face_travel": tumbles and turns;
+	 *  - "script_heat": [h1, h2, ...]: scalar parameter Heat of the mesh's material per frame (the bomb glows before it bursts);
+	 *  - "script_draws_nothing": the picture is not a thing (the painted shadow under a missile: the mesh casts a real one);
+	 *  - "script_above": the 1997 picture is drawn "up the screen", which on the ground is north of the person it belongs to: the
+	 *    effect stands above that person instead, 2.5 cm to the pixel;
+	 *  - "script_on_mesh" {"mesh": path, "at_cm": [x, y, z], "within_cm": r}: the effect sits on the nearest such script mesh (the
+	 *    spark on the bomb's fuse).
+	 */
+	bool bScriptOnly = false;
+	bool bScriptDrawsNothing = false;
+	bool bScriptAbove = false;
+	bool bScriptFlies = false;
+	bool bScriptFaceTravel = false;
+	FVector ScriptLiftCm = FVector::ZeroVector;
+	FRotator ScriptSpin = FRotator::ZeroRotator;
+	FRotator ScriptPose = FRotator::ZeroRotator;
+	TArray<float> ScriptHeat;
+	FString ScriptOnMesh;
+	FVector ScriptOnMeshAtCm = FVector::ZeroVector;
+	double ScriptOnMeshWithinCm = 400.0;
 	/** A frame-specific appearance keeps the existing class variant's player footprint at the card origin. */
 	bool bClassBlocker = false;
 	FVector2D EffectFit = FVector2D(1.0, 1.0);
