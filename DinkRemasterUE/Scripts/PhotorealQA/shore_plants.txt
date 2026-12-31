@@ -1,0 +1,51 @@
+dink.Goto 134 58 193
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/134.jsonl
+dink.Goto 273 537 252
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/273.jsonl
+dink.Goto 464 531 108
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/464.jsonl
+dink.Goto 493 171 358
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/493.jsonl
+dink.Goto 570 473 383
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/570.jsonl
+dink.Goto 602 159 383
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/602.jsonl
+dink.Goto 653 257 382
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/653.jsonl
+dink.Goto 668 381 132
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/668.jsonl
+dink.Goto 712 174 351
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/712.jsonl
+dink.Goto 715 475 204
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/715.jsonl
+dink.Goto 718 370 229
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/718.jsonl
+dink.Goto 744 244 104
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/744.jsonl
+dink.Goto 760 374 244
+wait 1.65
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/760.jsonl
+dink.Goto 409 125 270
+wait 1.65
+dink.Vision 409 1
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/409_v.jsonl
+dink.Vision 409 0
+dink.Goto 472 82 158
+wait 1.65
+dink.Vision 472 2
+wait 1.35
+dink.SceneAudit <PROJECT>/Saved/ShorePlants/472_v.jsonl
+dink.Vision 472 0

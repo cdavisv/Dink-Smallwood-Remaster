@@ -1,0 +1,285 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.ScreenScripts 1
+dink.Goto 536 159 224
+dink.View -90 -17
+wait 2.5
+dink.CalAnchorOrigin S536_P31
+dink.CalCam 94 202 113 0 0 37 56
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/front_closed.jsonl
+shot <PROJECT>/Saved/Chests/front_closed.png
+dink.CalCam 52 66 48 0 0 37 44
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/lock_closed.jsonl
+shot <PROJECT>/Saved/Chests/lock_closed.png
+dink.CalCam -86 -155 117 0 0 54 64
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/back_closed.jsonl
+shot <PROJECT>/Saved/Chests/back_closed.png
+dink.CalCam -97 192 125 0 0 42 65
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/side_closed.jsonl
+shot <PROJECT>/Saved/Chests/side_closed.png
+dink.Run ch1-ap hit S536_P31
+wait 2.5
+dink.Sprites
+dink.CalCam 94 202 113 0 0 37 56
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/front_open.jsonl
+shot <PROJECT>/Saved/Chests/front_open.png
+dink.CalCam 52 66 48 0 0 37 44
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/lock_open.jsonl
+shot <PROJECT>/Saved/Chests/lock_open.png
+dink.CalCam -86 -155 117 0 0 54 64
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/back_open.jsonl
+shot <PROJECT>/Saved/Chests/back_open.png
+dink.CalCam -97 192 125 0 0 42 65
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/side_open.jsonl
+shot <PROJECT>/Saved/Chests/side_open.png
+dink.CalCam off
+dink.Goto 395 319 277
+dink.View -90 -17
+wait 2.5
+dink.CalAnchorOrigin S395_P03
+dink.CalCam 94 202 113 0 0 40 57
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/handle_closed.jsonl
+shot <PROJECT>/Saved/Chests/handle_closed.png
+dink.CalCam -135 164 95 0 0 40 62
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/shade_closed.jsonl
+shot <PROJECT>/Saved/Chests/shade_closed.png
+dink.Run ch1-ap hit S395_P03
+wait 2.5
+dink.Sprites
+dink.CalCam 94 202 113 0 0 40 57
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/handle_open.jsonl
+shot <PROJECT>/Saved/Chests/handle_open.png
+dink.CalCam -135 164 95 0 0 40 62
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/shade_open.jsonl
+shot <PROJECT>/Saved/Chests/shade_open.png
+dink.CalCam off
+dink.Goto 284 360 326
+dink.View -90 -17
+wait 2.5
+dink.CalAnchorOrigin S284_P04
+dink.CalCam 0 191 113 0 0 45 59
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/room_closed.jsonl
+shot <PROJECT>/Saved/Chests/room_closed.png
+dink.CalCam -114 167 102 0 0 40 63
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/quarter_closed.jsonl
+shot <PROJECT>/Saved/Chests/quarter_closed.png
+dink.Run ch2-gh hit S284_P04
+wait 2.5
+dink.Sprites
+dink.CalCam 0 191 113 0 0 45 59
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/room_open.jsonl
+shot <PROJECT>/Saved/Chests/room_open.png
+dink.CalCam -114 167 102 0 0 40 63
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Chests/quarter_open.jsonl
+shot <PROJECT>/Saved/Chests/quarter_open.png
+dink.CalCam off
+dink.ScreenScripts 0
+dink.Goto 5 457 266
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S005_P28_play.png
+dink.CalAnchorOrigin S005_P28
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S005_P28.jsonl
+shot <PROJECT>/Saved/Chests/S005_P28.png
+dink.CalCam off
+dink.Goto 26 100 158
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S026_P06_play.png
+dink.CalAnchorOrigin S026_P06
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S026_P06.jsonl
+shot <PROJECT>/Saved/Chests/S026_P06.png
+dink.CalCam off
+dink.Goto 69 303 257
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S069_P02_play.png
+dink.CalAnchorOrigin S069_P02
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S069_P02.jsonl
+shot <PROJECT>/Saved/Chests/S069_P02.png
+dink.CalCam off
+dink.Goto 98 228 276
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S098_P07_play.png
+dink.CalAnchorOrigin S098_P07
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S098_P07.jsonl
+shot <PROJECT>/Saved/Chests/S098_P07.png
+dink.CalCam off
+dink.Goto 101 300 256
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S101_P02_play.png
+dink.CalAnchorOrigin S101_P02
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S101_P02.jsonl
+shot <PROJECT>/Saved/Chests/S101_P02.png
+dink.CalCam off
+dink.Goto 184 207 149
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S184_P02_play.png
+dink.CalAnchorOrigin S184_P02
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S184_P02.jsonl
+shot <PROJECT>/Saved/Chests/S184_P02.png
+dink.CalCam off
+dink.Goto 209 519 364
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S209_P05_play.png
+dink.CalAnchorOrigin S209_P05
+dink.CalCam -109 132 88 0 0 34 64
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S209_P05.jsonl
+shot <PROJECT>/Saved/Chests/S209_P05.png
+dink.CalCam off
+dink.Goto 276 154 174
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S276_P04_play.png
+dink.CalAnchorOrigin S276_P04
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S276_P04.jsonl
+shot <PROJECT>/Saved/Chests/S276_P04.png
+dink.CalCam off
+dink.Goto 282 287 293
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S282_P06_play.png
+dink.CalAnchorOrigin S282_P06
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S282_P06.jsonl
+shot <PROJECT>/Saved/Chests/S282_P06.png
+dink.CalCam off
+dink.Goto 284 360 322
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S284_P04_play.png
+dink.CalAnchorOrigin S284_P04
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S284_P04.jsonl
+shot <PROJECT>/Saved/Chests/S284_P04.png
+dink.CalCam off
+dink.Goto 288 332 373
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S288_P03_play.png
+dink.CalAnchorOrigin S288_P03
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S288_P03.jsonl
+shot <PROJECT>/Saved/Chests/S288_P03.png
+dink.CalCam off
+dink.Goto 395 319 269
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S395_P03_play.png
+dink.CalAnchorOrigin S395_P03
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S395_P03.jsonl
+shot <PROJECT>/Saved/Chests/S395_P03.png
+dink.CalCam off
+dink.Goto 536 413 215
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S536_P29_play.png
+dink.CalAnchorOrigin S536_P29
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S536_P29.jsonl
+shot <PROJECT>/Saved/Chests/S536_P29.png
+dink.CalCam off
+dink.Goto 536 159 216
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S536_P31_play.png
+dink.CalAnchorOrigin S536_P31
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S536_P31.jsonl
+shot <PROJECT>/Saved/Chests/S536_P31.png
+dink.CalCam off
+dink.Goto 557 221 247
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S557_P05_play.png
+dink.CalAnchorOrigin S557_P05
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S557_P05.jsonl
+shot <PROJECT>/Saved/Chests/S557_P05.png
+dink.CalCam off
+dink.Goto 671 513 343
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S671_P65_play.png
+dink.CalAnchorOrigin S671_P65
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S671_P65.jsonl
+shot <PROJECT>/Saved/Chests/S671_P65.png
+dink.CalCam off
+dink.Goto 685 150 293
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S685_P07_play.png
+dink.CalAnchorOrigin S685_P07
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S685_P07.jsonl
+shot <PROJECT>/Saved/Chests/S685_P07.png
+dink.CalCam off
+dink.Goto 747 312 247
+dink.View -90 -17
+wait 2.2
+shot <PROJECT>/Saved/Chests/S747_P01_play.png
+dink.CalAnchorOrigin S747_P01
+dink.CalCam 0 225 146 0 0 44 60
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Chests/S747_P01.jsonl
+shot <PROJECT>/Saved/Chests/S747_P01.png
+dink.CalCam off
+quit

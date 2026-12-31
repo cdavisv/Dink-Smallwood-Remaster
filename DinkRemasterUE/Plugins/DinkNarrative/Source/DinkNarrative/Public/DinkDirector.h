@@ -227,7 +227,7 @@ public:
 	 */
 	void DeactivateSprite(int32 Handle, int32 ExceptInstanceId, bool bEndScripts = true);
 	/** Mirror scale_brain on a placed pickup's mesh only. Spawned sprites already scale their own actor. */
-	void PresentPickupShrink(const FDinkSprite& Sprite, int32 PreviousSize, int32 Size);
+	void PresentPickupScale(const FDinkSprite& Sprite, int32 PreviousSize, int32 Size);
 	/** Frees handles of sprites that belong to another screen (screen change). Dink, 1000-attached and spawned sprites of live instances stay. */
 	void ReleaseScreenSprites(int32 KeepScreen, const TSet<int32>& KeepHandles);
     bool CarryOriginalLiveSprites(int32 Screen,FString& Error);
@@ -399,7 +399,7 @@ private:
 		FVector Base;
 		int32 InitialSize = 100;
 	};
-	TMap<int32, FPickupPose> ShrinkingPickups;
+	TMap<int32, FPickupPose> ScalingPickups;
 	void RestorePickup(int32 Handle);
 	TMap<FDinkOriginId, int32> HandleByOrigin;
 	TMap<TWeakObjectPtr<AActor>, int32> HandleByActor;

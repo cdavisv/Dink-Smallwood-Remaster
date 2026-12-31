@@ -913,7 +913,37 @@ def lake_edge(grids):
             grids[n] = z
 
 
-def refresh_fits(bundle: Path, source: Path, out: Path, island=False, sheets=False, lake=False, rocks=False, islets=False):
+def restore_flat_slots(grids, slots):
+    """Restore sub-5 mm tiles omitted by write(), keeping their neighbours' exact shared samples."""
+    if not grids.keys() <= slots:
+        raise ValueError("Terrain slots changed. Rebuild the full atlas for this layout.")
+    for n in slots - grids.keys():
+        flat = np.zeros((GH, GW))
+        if (n-1) % COLS and n-1 in grids:
+            flat[:, 0] = grids[n-1][:, -1]
+        if n % COLS and n+1 in grids:
+            flat[:, -1] = grids[n+1][:, 0]
+        if n-COLS in grids:
+            flat[0, :] = grids[n-COLS][-1, :]
+        if n+COLS in grids:
+            flat[-1, :] = grids[n+COLS][0, :]
+        if np.abs(flat).max() > .005:
+            raise ValueError(f"Missing non-flat terrain at {n}")
+        grids[n] = flat
+
+
+def shore_change(fitted, before, after):
+    """Move an installed vertex towards the new bank by at most the paired export's change.
+
+    A full terrain regeneration also resets local art fits. Use the same generator for
+    both bundles so a vertex away from the edit stays put. At an overlapping fit, keep
+    a deepened bed if the new bank would only lower it partway to its installed depth.
+    """
+    change = after - before
+    return fitted + np.clip(after - fitted, np.minimum(change, 0.), np.maximum(change, 0.))
+
+
+def refresh_fits(bundle: Path, source: Path, out: Path, island=False, sheets=False, lake=False, rocks=False, islets=False, shore_pair=None):
     """Patch the installed grid without regenerating earlier hand-fitted shafts or banks."""
     grids = installed_grids(source)
     screens = {s['screen']:s for s in json.loads((bundle/'screens.json').read_text())['screens']}
@@ -923,7 +953,18 @@ def refresh_fits(bundle: Path, source: Path, out: Path, island=False, sheets=Fal
         s = screens[row['screen']]
         if row['corners'] != [s['corners'][k] for k in ('nw','ne','sw','se')]:
             raise ValueError('Terrain and placement layouts do not match')
-    if islets:
+    if shore_pair:
+        before, after = (installed_grids(path) for path in shore_pair)
+        restore_flat_slots(before, grids.keys())
+        restore_flat_slots(after, grids.keys())
+        for path in shore_pair:
+            for row in json.loads((path / "landforms.json").read_text())["screens"]:
+                s = screens[row["screen"]]
+                if row["corners"] != [s["corners"][k] for k in ("nw", "ne", "sw", "se")]:
+                    raise ValueError("Cannot fit banks across different world layouts")
+        for n, fitted in grids.items():
+            grids[n] = shore_change(fitted, before[n], after[n])
+    elif islets:
         islet_beds(grids,bundle,screens)
     elif rocks:
         rock_beds(grids, bundle, screens, placements)
@@ -1051,6 +1092,8 @@ def main(argv=None) -> int:
     ap.add_argument("--screens", default="all", help="screens to write (all, or N,N-M,...): the rest stay flat")
     ap.add_argument("--preview", default="", help="write overview images here")
     fits = ap.add_mutually_exclusive_group()
+    fits.add_argument("--shore-change", type=Path, nargs=3, metavar=("FITTED", "BEFORE", "AFTER"),
+                      help="apply just the difference between paired world exports to the pre-edit fitted atlas")
     fits.add_argument("--islet-beds", type=Path, metavar="DIR",
                       help="Fit the submerged sides of 117 and 298 to open water")
     fits.add_argument("--rock-beds", type=Path, metavar="DIR",
@@ -1068,10 +1111,12 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true", help="print the slope, camera and seam checks as JSON")
     args = ap.parse_args(argv)
     only = parse_screens(args.screens)
-    if args.pool_beds or args.chasm_island or args.sheet_beds or args.lake_edge or args.rock_beds or args.islet_beds:
+    if args.shore_change or args.pool_beds or args.chasm_island or args.sheet_beds or args.lake_edge or args.rock_beds or args.islet_beds:
         if args.check or args.preview or only is not None or args.preserve_outside_escarpment:
             ap.error("A local fit takes only an installed atlas, --bundle and --out")
-        refresh_fits(Path(args.bundle), args.pool_beds or args.chasm_island or args.sheet_beds or args.lake_edge or args.rock_beds or args.islet_beds, Path(args.out),
+        source = (args.shore_change[0] if args.shore_change else
+                  args.pool_beds or args.chasm_island or args.sheet_beds or args.lake_edge or args.rock_beds or args.islet_beds)
+        refresh_fits(Path(args.bundle), source, Path(args.out), shore_pair=args.shore_change and args.shore_change[1:],
                      island=bool(args.chasm_island), sheets=bool(args.sheet_beds), lake=bool(args.lake_edge),
                      rocks=bool(args.rock_beds), islets=bool(args.islet_beds))
         return 0

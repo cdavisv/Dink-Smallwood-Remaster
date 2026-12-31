@@ -56,8 +56,13 @@ def check(folder, log):
                 require(abs(p['min'][2])<.5 and 20<p['max'][2]<22, 'Broken pieces moved vertically on '+label)
                 continue
             sack = origin=='S439_P45'
-            require(('/PhotorealFeedSackV1/' if sack else '/PhotorealBarrelV1/') in p['mesh'] and
+            require(('/FarmWeave/SM_FeedSack_Jute_01.' if sack else '/PhotorealBarrelV1/') in p['mesh'] and
                     p['cn']=='EnvSwapVisual', 'Check visual on '+label)
+            if sack:
+                require([m['m'].split('.')[-1] for m in p['mats']] ==
+                        ['MI_Prop_Hessian', 'MI_Prop_Hessian_Red', 'MI_Struct_Rope'] and
+                        not any(m.get('default') or m.get('badtex') for m in p['mats']),
+                        'Check the jute, border and cord on '+label)
             require(max(abs(a-b) for a,b in zip(p['min']+p['max'], BOUNDS[origin]))<.25,
                     'Visual bounds changed for '+label)
             require(p['g'] and p['g'][0][1:3]==['DinkPlaceholderActor','Card'], 'Lost original collision on '+label)

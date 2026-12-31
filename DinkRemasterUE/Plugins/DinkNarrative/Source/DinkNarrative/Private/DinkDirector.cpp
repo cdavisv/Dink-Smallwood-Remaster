@@ -1326,17 +1326,17 @@ int32 UDinkDirector::CreateVirtualSprite(int32 Screen, double X, double Y)
 	return Handle;
 }
 
-void UDinkDirector::PresentPickupShrink(const FDinkSprite& Sprite, int32 PreviousSize, int32 Size)
+void UDinkDirector::PresentPickupScale(const FDinkSprite& Sprite, int32 PreviousSize, int32 Size)
 {
 	AActor* Actor = Sprite.Actor.Get();
-	if (!Actor || Sprite.bSpawned || Size >= PreviousSize || PreviousSize <= 0) return;
-	FPickupPose* Pose = ShrinkingPickups.Find(Sprite.Handle);
+	if (!Actor || Sprite.bSpawned || Size == PreviousSize || PreviousSize <= 0) return;
+	FPickupPose* Pose = ScalingPickups.Find(Sprite.Handle);
 	if (!Pose || !Pose->Mesh.IsValid())
 	{
 		UStaticMeshComponent* Mesh = Actor->FindComponentByTag<UStaticMeshComponent>(UDinkArtFamilySubsystem::PickupMeshTag);
 		if (!Mesh || !Mesh->GetStaticMesh() || Mesh->GetCollisionEnabled() != ECollisionEnabled::NoCollision) return;
 		const int32 InitialSize = Pose ? Pose->InitialSize : PreviousSize;
-		Pose = &ShrinkingPickups.FindOrAdd(Sprite.Handle);
+		Pose = &ScalingPickups.FindOrAdd(Sprite.Handle);
 		Pose->Mesh = Mesh;
 		Pose->Rest = Mesh->GetRelativeTransform();
 		const FBox Box = Mesh->GetStaticMesh()->GetBoundingBox();
@@ -1353,10 +1353,10 @@ void UDinkDirector::PresentPickupShrink(const FDinkSprite& Sprite, int32 Previou
 
 void UDinkDirector::RestorePickup(int32 Handle)
 {
-	if (const FPickupPose* Pose = ShrinkingPickups.Find(Handle))
+	if (const FPickupPose* Pose = ScalingPickups.Find(Handle))
 	{
 		if (UStaticMeshComponent* Mesh = Pose->Mesh.Get()) Mesh->SetRelativeTransform(Pose->Rest);
-		ShrinkingPickups.Remove(Handle);
+		ScalingPickups.Remove(Handle);
 	}
 }
 
@@ -1590,9 +1590,9 @@ void UDinkDirector::ResetSprites()
 			}
 		}
 	}
-	for (const auto& Pair : ShrinkingPickups)
+	for (const auto& Pair : ScalingPickups)
 		if (UStaticMeshComponent* Mesh = Pair.Value.Mesh.Get()) Mesh->SetRelativeTransform(Pair.Value.Rest);
-	ShrinkingPickups.Reset();
+	ScalingPickups.Reset();
 	Sprites.Reset();
 	PresentedPicture.Reset();
 	HandleByOrigin.Reset();

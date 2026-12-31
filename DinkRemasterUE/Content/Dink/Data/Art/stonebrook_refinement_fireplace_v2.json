@@ -20,6 +20,10 @@
         1,
         1
       ],
+      "camera_box_cm": {
+        "center": [0, 0, 92.5],
+        "extent": [126, 54, 74.5]
+      },
       "mesh": "/Game/Dink/Refinements/FireplaceFiredClayV4Assembly/Meshes/SM_Fireplace_Stonebrook_FiredClayV4.SM_Fireplace_Stonebrook_FiredClayV4"
     }
   ],

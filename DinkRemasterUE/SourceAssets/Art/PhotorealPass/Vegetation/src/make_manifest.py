@@ -33,7 +33,7 @@ FAM = {
  'SM_Veg_Willow_01': (['tree_willow'], 'SM_Oak_Stonebrook_01 (stand-in binding)'), 'SM_Veg_Willow_Large_01': (['tree_willow_large'], 'SM_Oak_Stonebrook_01 (stand-in binding)'),
  'SM_Veg_Grass_Meadow_01': (['grass_tall'], 'SM_Grass_Meadow_01'), 'SM_Veg_Grass_Meadow_02': (['grass_tall'], 'SM_Grass_Meadow_01'), 'SM_Veg_Grass_Meadow_03': (['grass_tall'], 'SM_Grass_Meadow_01'),
  'SM_Veg_Weed_Small_01': (['weed_small'], 'SM_Grass_Meadow_01 (stand-in binding)'), 'SM_Veg_Weed_Small_02': (['weed_small'], 'SM_Grass_Meadow_01 (stand-in binding)'),
- 'SM_Veg_Weed_Sprig_01': (['weed_sprig'], None), 'SM_Veg_Flowers_01': (['flower_small', 'flower_bed_row'], None), 'SM_Veg_Flowers_02': (['flower_small', 'flower_bed_row'], None),
+ 'SM_Veg_Weed_Sprig_01': (['weed_sprig'], None), 'SM_Veg_Flowers_01': (['flower_small'], None), 'SM_Veg_Flowers_02': (['flower_small'], None),
  'SM_Veg_Mushroom_01': (['mushroom'], None), 'SM_Veg_Mushroom_02': (['mushroom'], None),
  'SM_Veg_Stump_01': (['tree_stump'], None), 'SM_Veg_Stump_02': (['tree_stump'], None), 'SM_Veg_FallenLog_01': (['fallen_log'], None),
  'SM_Veg_FallenBranch_Forked_01': (['fallen_branch_forked'], None), 'SM_Veg_TwigCluster_01': (['twig'], None),
@@ -42,7 +42,8 @@ FAM = {
  'SM_Veg_DeadTree_Dark_01': (['tree_dead_dark'], None), 'SM_Veg_DeadTree_DarkTall_01': (['tree_dead_dark_tall'], None), 'SM_Veg_DeadTree_Frosted_01': (['tree_dead_frosted'], None),
  'SM_Veg_Bush_Small_01': (['bush_small'], None), 'SM_Veg_Bush_Round_Medium_01': (['bush_round_medium'], None), 'SM_Veg_Bush_Round_Large_01': (['bush_round_large'], None), 'SM_Veg_Bush_Wide_01': (['bush_wide'], None),
  'SM_Veg_ThornBush_01': (['thorn_bush'], None), 'SM_Veg_ThornBush_02': (['thorn_bush'], None), 'SM_Veg_ThornBranch_01': (['thorn_branch'], None),
- 'SM_Veg_Fern_01': (['fern'], None), 'SM_Veg_Fern_02': (['fern'], None), 'SM_Veg_HangingVines_01': (['hanging_vines'], None), 'SM_Veg_HangingVines_02': (['hanging_vines'], None),
+ 'SM_Veg_Fern_01': (['fern'], None), 'SM_Veg_Fern_02': (['fern'], None),
+ **{f'SM_Veg_HangingVines_{i:02}': (['hanging_vines'], None) for i in range(1,7)},
  'SM_Veg_GrassPatch_Dense_01': (['(meadow grass scatter, no sprite class)'], None), 'SM_Veg_GrassPatch_Dense_02': (['(meadow grass scatter, no sprite class)'], None), 'SM_Veg_GrassPatch_Dense_03': (['(meadow grass scatter, no sprite class)'], None),
  'SM_Veg_Cabbage_01': (['cabbage'], None),
  'SM_Veg_GrassPatch_Tall_01': ([], None),
@@ -74,14 +75,16 @@ def main():
                 for sf in sufs:
                     f = f'Export/Textures/{base}_{sf}.png'; im = Image.open(os.path.join(V, f)); tex.append(dict(file=f, size=list(im.size), material=m, role=sf))
             fam, sup = FAM[name]
+            group = 'dead' if 'DeadTree' in name else 'bush' if 'Bush_' in name else g
+            shared = [] if name.startswith(('SM_Veg_Stump_', 'SM_Veg_Weed_', 'SM_Veg_Grass_Meadow_', 'SM_Veg_Flower')) else weak.get('_' + group, [])
             assets.append(dict(name=name, **{'class': 'prop' if g == 'deadwood' else 'foliage'}, dimensions_m=s['dimensions_m'], lod0_triangles=s['lods'][0]['triangles'],
                                lods=s['lods'], materials=s['materials'], textures=tex, families=fam, supersedes=sup, source_blend=f'Blend/VEG_{g}.blend', generator=GEN[g],
                                pivot='base_center', two_sided=[m for m in s['materials'] if 'Needles' in m or 'Leaves' in m or 'GroundCover' in m or 'MeadowGrass' in m or 'Shrub' in m or 'Understory' in m],
                                third_party=sorted(set(tp)),
                                material_exception='new foliage library materials MI_Veg_* (per-species bark bands and rendered leaf/needle atlases); the shared library had only MI_Stonebrook_OakLeaf / Oak timber, which is what made every tree read as the same stylised oak',
                                **({'usage': USAGE[name]} if name in USAGE else {}),
-                               known_weaknesses=list(dict.fromkeys(weak.get(name, []) + weak.get('_' + next((k for k in ('dead', 'bush') if ('DeadTree' in name and k == 'dead') or ('Bush_' in name and k == 'bush')), g), [])))))
-    man = dict(schema='dink-photoreal-vegetation/2', date='2026-11-12', pivot_note='trees and stumps: pivot at ground level at the trunk, mesh continues 0.18 m BELOW the pivot (buttress roots dive into the soil) so they sit on uneven terrain; hanging vines: pivot on the floor under them, strands hang from 2.8 m', uv_mask='second UV channel UVMask on trees and stumps: U = ground blend weight (1 at/below ground, 0 from 0.9 m up) for soil / moss darkening of the bark material; V unused', validation='work/fbx_validation.json: every FBX re-imported, triangles and size compared, non-manifold / zero-area / loose-vertex counts', unit='metre', fbx='one file per LOD (FBX_SCALE_ALL, apply_unit_scale, -Y forward, Z up, vertex colours exported LINEAR)',
+                               known_weaknesses=list(dict.fromkeys(weak.get(name, []) + shared))))
+    man = dict(schema='dink-photoreal-vegetation/2', date='2026-11-12', pivot_note='trunk pivot at ground level, roots descend 0.18 m below it for trees and 0.52 m for stumps so they sit on uneven terrain; hanging vines: pivot on the floor under them, strands hang from 2.8 m', uv_mask='second UV channel UVMask on trees and stumps: U = ground blend weight (1 at/below ground, 0 from 0.9 m up) for soil / moss darkening of the bark material; V unused', validation='work/fbx_validation.json: every FBX re-imported, triangles and size compared, non-manifold / zero-area / loose-vertex counts', unit='metre', fbx='one file per LOD (FBX_SCALE_ALL, apply_unit_scale, -Y forward, Z up, vertex colours exported LINEAR)',
                materials={m: dict(texture_set=v[0], maps=v[1], third_party=v[2], note=MATNOTE.get(m, ''), blend_mode='masked two-sided foliage (subsurface colour = _SSS)' if 'SSS' in v[1] else 'opaque',
                                   normal='OpenGL (green up); flip green on import like the rest of the library', orm='R AO, G roughness, B metallic(0)') for m, v in TEXSETS.items()},
                bark_uv_bands='bark sets are 1024x2048 with three V bands: 0-0.25 trunk base (moss/soil, not tiling in V), 0.25-0.75 trunk body, 0.75-1 limb bark; meshes split UVs at band repeats so V never leaves 0-1; U runs 0-1 around a limb and 0-2 around the thick broadleaf trunks, so the texture address mode must be WRAP in U (V can be clamp or wrap)',

@@ -1,6 +1,6 @@
 # Two approaches to 469 on foot along its dry northern bank. Keep scripts on.
 # Walk south from 437, cross to 469, turn back, then approach it again.
-# Check with python3 -I Scripts/perf/check_scenery.py --dense --path-ahead <output-dir>.
+# Check with python3 -I Scripts/perf/check_scenery.py --dense --extended-path --max-collision-ms 10 <output-dir>.
 t.MaxFPS 60
 r.VSync 0
 dink.ScreenInfo 0
@@ -42,7 +42,8 @@ goto 229 300 200
 wait 1.5
 dink.Player
 segment back
-goto 469 510 302
+# Return to the same dry approach after the basement. The southern bend now covers 510,302.
+goto 469 451 73
 wait 1.5
 dink.Player
 end

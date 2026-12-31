@@ -2736,6 +2736,7 @@
     },
     {
       "name": "S438_P01_Tree",
+      "visual_mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Willow_01.SM_Veg_Willow_01",
       "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Oak_Stonebrook_01.SM_Oak_Stonebrook_01",
       "world_cm": [
         117508.62952149998,

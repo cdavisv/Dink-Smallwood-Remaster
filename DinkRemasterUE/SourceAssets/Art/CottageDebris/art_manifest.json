@@ -1,0 +1,119 @@
+{
+  "source": "CottageDebris.blend",
+  "materials": {
+    "MI_Ruin_Timber": {
+      "reuse_existing": true,
+      "package": "/Game/Dink/Materials/StonebrookRuins/MI_Ruin_Timber"
+    }
+  },
+  "assets": {
+    "SM_Cottage_Rafter_01": {
+      "class": "kit_piece",
+      "families": [
+        "burn_hole_decal"
+      ],
+      "content_path": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Rafter_01",
+      "materials": [
+        "MI_Ruin_Timber"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.12,
+        0.045
+      ],
+      "tex_px": 2048,
+      "expected_lods": 3,
+      "nanite": false,
+      "import_normals": true,
+      "dimensions_m": [
+        1.4230702,
+        0.7970673,
+        0.1288145
+      ],
+      "collision_mode": "simple",
+      "triangles_per_lod": {
+        "SM_Cottage_Rafter_01_LOD0": 1120,
+        "SM_Cottage_Rafter_01_LOD1": 624,
+        "SM_Cottage_Rafter_01_LOD2": 256
+      },
+      "fbx": "Export/SM_Cottage_Rafter_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Cottage_Rafter_01_LOD0.fbx",
+        "Export/SM_Cottage_Rafter_01_LOD1.fbx",
+        "Export/SM_Cottage_Rafter_01_LOD2.fbx"
+      ]
+    },
+    "SM_Cottage_Laths_01": {
+      "class": "kit_piece",
+      "families": [
+        "burn_hole_decal"
+      ],
+      "content_path": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Laths_01",
+      "materials": [
+        "MI_Ruin_Timber"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.12,
+        0.045
+      ],
+      "tex_px": 2048,
+      "expected_lods": 3,
+      "nanite": false,
+      "import_normals": true,
+      "dimensions_m": [
+        1.036095,
+        0.5981889,
+        0.1378897
+      ],
+      "collision_mode": "simple",
+      "triangles_per_lod": {
+        "SM_Cottage_Laths_01_LOD0": 1120,
+        "SM_Cottage_Laths_01_LOD1": 624,
+        "SM_Cottage_Laths_01_LOD2": 256
+      },
+      "fbx": "Export/SM_Cottage_Laths_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Cottage_Laths_01_LOD0.fbx",
+        "Export/SM_Cottage_Laths_01_LOD1.fbx",
+        "Export/SM_Cottage_Laths_01_LOD2.fbx"
+      ]
+    },
+    "SM_Cottage_Cinders_01": {
+      "class": "kit_piece",
+      "families": [
+        "burn_hole_decal"
+      ],
+      "content_path": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Cinders_01",
+      "materials": [
+        "MI_Ruin_Timber"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.12,
+        0.045
+      ],
+      "tex_px": 2048,
+      "expected_lods": 3,
+      "nanite": false,
+      "import_normals": true,
+      "dimensions_m": [
+        0.5998425,
+        0.4566642,
+        0.033043
+      ],
+      "collision_mode": "simple",
+      "triangles_per_lod": {
+        "SM_Cottage_Cinders_01_LOD0": 928,
+        "SM_Cottage_Cinders_01_LOD1": 496,
+        "SM_Cottage_Cinders_01_LOD2": 224
+      },
+      "fbx": "Export/SM_Cottage_Cinders_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Cottage_Cinders_01_LOD0.fbx",
+        "Export/SM_Cottage_Cinders_01_LOD1.fbx",
+        "Export/SM_Cottage_Cinders_01_LOD2.fbx"
+      ]
+    }
+  }
+}

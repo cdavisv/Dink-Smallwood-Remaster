@@ -20,6 +20,24 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def validate_standard(panel):
+    """Check the colours and orientation of the close-up, allowing for outdoor metering."""
+    # The gold and the madder can both fall below their daylight thresholds
+    # in shadow. Apply a bounded common gain, preserving their hue ratios.
+    gain = np.clip(175 / max(1., np.percentile(panel[:, :, 0], 90)), .8, 1.6)
+    red, green, blue = panel.transpose(2, 0, 1) * gain
+    dragon = (red > green*1.05) & (green > blue*1.45) & (green > 90)
+    madder = (red > green*1.5) & (green < 95) & (red > 65)
+    require(.34 < dragon.mean() < .58 and .38 < madder.mean() < .66,
+            'Missing gold dragon or madder field in standard.png')
+    # A swapped pair of dyes can have the same coverage. Check the body
+    # and the red gap above the wing at their fixed positions in the crop.
+    h, w = dragon.shape
+    body = dragon[h//2:3*h//4, w//3:2*w//3]
+    gap = madder[:h//4, w//3:w//2]
+    require(body.mean() > .55 and gap.mean() > .7, 'Wrong dragon pattern in standard.png')
+
+
 def read_walls(directory):
     walls = []
     for batch in ('north_wall', 'centre', 'south'):
@@ -120,11 +138,7 @@ def check(directory, log, reference=None):
     # A blank red panel or a slot swap still gives a non-blank screenshot.
     with Image.open(directory / 'standard.png') as im:
         panel = np.asarray(im.convert('RGB').resize((1280,720)), float)[122:476,495:789]
-    red, green, blue = panel.transpose(2,0,1)
-    dragon = (red > green*1.05) & (green > blue*1.45) & (green > 90)
-    madder = (red > green*1.5) & (green < 95) & (red > 65)
-    require(.34 < dragon.mean() < .58 and .38 < madder.mean() < .66,
-            'Missing gold dragon or madder field in standard.png')
+    validate_standard(panel)
     # The crown in the town-side view. Sample inside the ring so the sky
     # through the open gate and along the silhouette never counts as a gap.
     with Image.open(directory / 'gate.png') as im:

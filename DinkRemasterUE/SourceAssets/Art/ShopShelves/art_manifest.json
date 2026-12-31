@@ -1,0 +1,188 @@
+{
+  "source": "ShopShelves.blend",
+  "materials": {
+    "MI_Joinery_Oak": {
+      "textures": {
+        "BC": "Textures/T_Joinery_BC.png",
+        "N": "Textures/T_Joinery_N.png",
+        "ORM": "Textures/T_Joinery_ORM.png"
+      },
+      "normal_strength": 0.83
+    }
+  },
+  "assets": {
+    "SM_Shelf_Apothecary_01": {
+      "class": "prop_large",
+      "families": [
+        "64 inside/details/inacc-"
+      ],
+      "frames": [
+        1
+      ],
+      "content_path": "/Game/Dink/Kits/ShopShelves/SM_Shelf_Apothecary_01",
+      "materials": [
+        "MI_Joinery_Oak"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.21,
+        0.078
+      ],
+      "tex_px": 2048,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Joinery_BC.png",
+        "N": "Textures/T_Joinery_N.png",
+        "ORM": "Textures/T_Joinery_ORM.png"
+      },
+      "dimensions_m": [
+        3.8200002,
+        0.626,
+        2.5800002
+      ],
+      "collision_mode": "simple",
+      "triangles_per_lod": {
+        "SM_Shelf_Apothecary_01_LOD0": 18984,
+        "SM_Shelf_Apothecary_01_LOD1": 9520,
+        "SM_Shelf_Apothecary_01_LOD2": 3768
+      },
+      "fbx": "Export/SM_Shelf_Apothecary_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Shelf_Apothecary_01_LOD0.fbx",
+        "Export/SM_Shelf_Apothecary_01_LOD1.fbx",
+        "Export/SM_Shelf_Apothecary_01_LOD2.fbx"
+      ]
+    },
+    "SM_Shelf_Display_01": {
+      "class": "prop_large",
+      "families": [
+        "459 inner/shelf-"
+      ],
+      "frames": [
+        1
+      ],
+      "content_path": "/Game/Dink/Kits/ShopShelves/SM_Shelf_Display_01",
+      "materials": [
+        "MI_Joinery_Oak"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.21,
+        0.078
+      ],
+      "tex_px": 2048,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Joinery_BC.png",
+        "N": "Textures/T_Joinery_N.png",
+        "ORM": "Textures/T_Joinery_ORM.png"
+      },
+      "dimensions_m": [
+        3.8400002,
+        0.66,
+        2.5700002
+      ],
+      "collision_mode": "simple",
+      "triangles_per_lod": {
+        "SM_Shelf_Display_01_LOD0": 3876,
+        "SM_Shelf_Display_01_LOD1": 1428,
+        "SM_Shelf_Display_01_LOD2": 540
+      },
+      "fbx": "Export/SM_Shelf_Display_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Shelf_Display_01_LOD0.fbx",
+        "Export/SM_Shelf_Display_01_LOD1.fbx",
+        "Export/SM_Shelf_Display_01_LOD2.fbx"
+      ]
+    },
+    "SM_Shelf_Aisle_01": {
+      "class": "prop_large",
+      "families": [
+        "459 inner/shelf-"
+      ],
+      "frames": [
+        2,
+        3
+      ],
+      "content_path": "/Game/Dink/Kits/ShopShelves/SM_Shelf_Aisle_01",
+      "materials": [
+        "MI_Joinery_Oak"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.21,
+        0.078
+      ],
+      "tex_px": 2048,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Joinery_BC.png",
+        "N": "Textures/T_Joinery_N.png",
+        "ORM": "Textures/T_Joinery_ORM.png"
+      },
+      "dimensions_m": [
+        2.6200001,
+        0.5560001,
+        2.5800002
+      ],
+      "collision_mode": "simple",
+      "triangles_per_lod": {
+        "SM_Shelf_Aisle_01_LOD0": 3576,
+        "SM_Shelf_Aisle_01_LOD1": 1288,
+        "SM_Shelf_Aisle_01_LOD2": 480
+      },
+      "fbx": "Export/SM_Shelf_Aisle_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Shelf_Aisle_01_LOD0.fbx",
+        "Export/SM_Shelf_Aisle_01_LOD1.fbx",
+        "Export/SM_Shelf_Aisle_01_LOD2.fbx"
+      ]
+    },
+    "SM_Shelf_Open_01": {
+      "class": "prop_large",
+      "families": [
+        "459 inner/shelf-"
+      ],
+      "frames": [
+        4
+      ],
+      "content_path": "/Game/Dink/Kits/ShopShelves/SM_Shelf_Open_01",
+      "materials": [
+        "MI_Joinery_Oak"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.21,
+        0.078
+      ],
+      "tex_px": 2048,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Joinery_BC.png",
+        "N": "Textures/T_Joinery_N.png",
+        "ORM": "Textures/T_Joinery_ORM.png"
+      },
+      "dimensions_m": [
+        3.4850001,
+        0.554,
+        2.5500002
+      ],
+      "collision_mode": "simple",
+      "triangles_per_lod": {
+        "SM_Shelf_Open_01_LOD0": 3192,
+        "SM_Shelf_Open_01_LOD1": 1064,
+        "SM_Shelf_Open_01_LOD2": 384
+      },
+      "fbx": "Export/SM_Shelf_Open_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Shelf_Open_01_LOD0.fbx",
+        "Export/SM_Shelf_Open_01_LOD1.fbx",
+        "Export/SM_Shelf_Open_01_LOD2.fbx"
+      ]
+    }
+  }
+}

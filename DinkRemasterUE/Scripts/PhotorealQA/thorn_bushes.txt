@@ -62,6 +62,21 @@ dink.Player
 dink.SceneAudit <PROJECT>/Saved/ThornBushes/124.jsonl
 shot <PROJECT>/Saved/ThornBushes/124.png
 dink.CalCam off
+dink.Goto 190 240 66
+dink.View 72 -18
+wait 2
+dink.CalAnchorOrigin S190_P05
+dink.SceneAudit <PROJECT>/Saved/ThornBushes/190.jsonl
+dink.CalCam 18 -440 145 0 0 90 67
+wait 1.5
+shot <PROJECT>/Saved/ThornBushes/dry.png
+dink.CalCam -55 -250 95 -30 0 116 50
+wait 1.5
+shot <PROJECT>/Saved/ThornBushes/drynear.png
+dink.CalCam -321 -288 121 -250 0 55 61
+wait 1.5
+shot <PROJECT>/Saved/ThornBushes/opencoil.png
+dink.CalCam off
 dink.ScreenScripts 1
 dink.Goto 58 382 331
 dink.View -90 -10

@@ -7,6 +7,7 @@ dink.Skip
 wait 1
 t.MaxFPS 45
 dink.Wind 0
+dink.World.Rain 0
 dink.Fact lifemax 999
 dink.Fact life 999
 dink.ScreenScripts 0
@@ -68,6 +69,18 @@ shot <PROJECT>/Saved/StonebrookFarm/out.png
 dink.CalCam -1045 673 134 -957 740 42 63
 wait 2
 shot <PROJECT>/Saved/StonebrookFarm/basin.png
+wait 0.55
+shot <PROJECT>/Saved/StonebrookFarm/basin2.png
+wait 0.85
+shot <PROJECT>/Saved/StonebrookFarm/basin3.png
+wait 1.4
+shot <PROJECT>/Saved/StonebrookFarm/basin4.png
+dink.CalCam -956 740 213 -956 740 40 56
+wait 1.6
+shot <PROJECT>/Saved/StonebrookFarm/overhead.png
+dink.CalCam -1081 610 80 -956 740 42 58
+wait 1.6
+shot <PROJECT>/Saved/StonebrookFarm/low.png
 dink.CalCam -1070 788 55 -956 746 26 54
 wait 2
 shot <PROJECT>/Saved/StonebrookFarm/straps.png

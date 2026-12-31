@@ -10,7 +10,7 @@ _g = {}
 exec(_s[_s.index('CONTRACT = {'):_s.index('def set_block')], _g)
 CONTRACT = dict(_g['CONTRACT'])
 CONTRACT['props_note'] = ("Props use the structure contract unchanged. Slot materials on the WroughtIron set (MI_Prop_Iron) use dirt_mode mix: R is rust, B is bright wear. "
-                          "alpha_switch materials on props: A 0.5 marks forged nail heads, lock plates and unlit voids (crate interiors, eye sockets, wick), A 0 on MI_Prop_PotionGlass_* is the tinted opaque glass.")
+                          "alpha_switch materials on props: A 0.5 marks forged nail heads, lock plates and unlit voids (crate interiors, eye sockets, wick), A 0 on MI_Prop_PotionGlass_* is the glass mask for the shared potion material.")
 CONTRACT['round2_material_upgrades'] = {
     'metal_tiling': "Tiling props (not baked): every material whose entry has \"metal\": true (MI_Prop_Iron) is METALLIC. metallic = 1 - saturate(fd * dirt_amount) (rust, vertex colour R, is dielectric); "
                     "base colour of the clean iron = BC * (0.55, 0.56, 0.6); where fb (vertex colour B, worn bright) > 0: base colour -> (0.5, 0.49, 0.47), roughness -> 0.3, metallic 1. "
@@ -23,13 +23,28 @@ CONTRACT['round2_material_upgrades'] = {
                    'subsurface': 'wax / tallow: Subsurface (or Subsurface Profile) shading model, subsurface colour = BC * 0.9, mean free path about 8 mm (params.sss_radius = RGB radii in metres), opaque',
                    'translucent': 'glass / horn panes: thin translucent, two-sided, no refraction needed. Horn: Translucent or Two Sided Foliage style with opacity 0.75 and transmission colour = BC; glass: Translucent, opacity 0.35 + fresnel, tint = BC. '
                                   'Emissive from E as for the other slots (the horn panes of a lit lantern glow through E). The mesh carries dink_translucent (Nanite off).'},
-    'glass_and_embers_not_baked': "Props still on tiling sets (asset entry has no \"baked\"): SM_Potion_Flask_PR: the alpha 0 region of MI_Prop_PotionGlass_* is the glass; give that material a translucent variant (opacity 0.35 + fresnel, tint = glass_tint, roughness 0.06, two-sided) and the flask reads as glass with the dark liquid box behind it. SM_Shelf_Bottles_PR bottles are glazed earthenware, opaque by design. SM_Fireplace_Fieldstone_PR has NO ember mask yet (not reached in round 2): light the hearth with an engine fire effect.",
+    'glass_and_embers_not_baked': 'SM_Shelf_Bottles_PR bottles are glazed earthenware, opaque by design. SM_Fireplace_Fieldstone_PR has NO ember mask yet (not reached in round 2): light the hearth with an engine fire effect.',
     'decals': "Props/Decals (decals.json): T_Decal_BloodSplat_* and T_Decal_BurnHole_*, 2 x 2 atlases, BC alpha = opacity; see the 'decals' block of this manifest.",
     'texture_caps': 'Baked props ship 2048 px (prop) or 1024 px (prop_small and the lantern). Props that dress a family as scatter are capped at 1024 by ART_STANDARD section 4: list T_<Asset>_ in Content/Dink/Data/Art/texture_import_caps.json to cap on import if wanted; the source stays 2048.'}
 notes = json.load(open(os.path.join(HERE, 'notes.json')))
 mods = json.load(open(os.path.join(PROPS, '_build', 'modules.json')))
 mats = json.load(open(os.path.join(PROPS, '_build', 'materials.json')))
 inv = json.load(open(os.path.join(PROPS, 'inventory.json')))
+potions_only = sys.argv[1:] == ['--potions-only']
+if potions_only:
+    flask, = [row for row in mods if row['name'] == 'SM_Potion_Flask_PR']
+    # Blender saves the current file browser directory even when its
+    # textures have relative paths. Clean only the standalone flask file.
+    if flask['source_blend'].endswith('Flask.blend'):
+        from pathlib import Path
+        sys.path.insert(0, str(Path(PP).parents[2]/'Scripts'))
+        import scrub_private_paths
+        blend = Path(PROPS)/'Potion_Flask/Flask.blend'
+        rules = scrub_private_paths.Rules([os.environ.get('USER',''), os.environ.get('LOGNAME','')])
+        if scrub_private_paths.scan(PROPS, ['Potion_Flask/Flask.blend'], rules):
+            blend.write_bytes(scrub_private_paths.binary_fix(blend.read_bytes(), rules))
+    mods = [flask]
+    mats = {}  # all four finishes come from notes, with no tiling sets
 
 
 def set_block(name):
@@ -49,8 +64,12 @@ for r in mods:
         for sl in bk['slots']:
             imat[sl['material']] = {'baked': True, 'kind': sl['kind'], 'files': {k: REL + '/Props/' + bk['texture_folder'] + '/' + v for k, v in bk['textures'].items()}, 'resolution_px': bk['px'],
                                     'emissive_nits': bk.get('emissive_nits'), 'params': bk.get('params'), 'third_party': bk.get('third_party', []), 'texture_set': None}
+if 'MI_Chest_Small' in imat:
+    imat['MI_Chest_Small']['kind'] = 'chest_iron'
 for name, m in mats.items():
     if name in imat:
+        continue
+    if name in notes['potion_glass']:
         continue
     b = dict(m); b.update(set_block(m['set'])); b['texture_set'] = b.pop('set')
     if name == 'MI_Prop_Iron':
@@ -58,6 +77,7 @@ for name, m in mats.items():
     if not b.get('alpha_switch'):
         b.pop('glass_tint', None)
     imat[name] = b
+imat.update(notes['potion_glass'])
 assets = []; iassets = {}
 for r in mods:
     short = r['name'][3:-3] if r['name'].endswith('_PR') else r['name'][3:]
@@ -70,6 +90,11 @@ for r in mods:
     rec['third_party'] = sorted({t for s in r['materials'] for t in imat[s]['third_party']})
     rec['texture_sets'] = sorted({imat[s]['texture_set'] for s in r['materials'] if imat[s]['texture_set']})
     rec['textures_px'] = r['baked']['px'] if r.get('baked') else 2048
+    if r['name'] == 'SM_Potion_Flask_PR':
+        if r['source_blend'].endswith('Flask.blend'):
+            rec['source_blend'] = rec['folder'] + '/Flask.blend'
+            rec['build'] += ' -- Potion'
+        rec['textures_px'] = 0
     if r.get('baked'):
         rec.update(notes.get('baked_assets', {})); rec.update(notes['assets'].get(r['name'], {}))
         rec['source_blend'] = REL + '/Props/' + r['baked']['source_blend']; rec['build'] = 'DINK_PP=<PhotorealPass> blender -b -t 4 --python Props/tools/props_bake.py -- <asset>; then blender -b Props/_build/Props.blend --python Props/tools/props_merge.py'
@@ -87,14 +112,35 @@ for r in mods:
     if r.get('baked'):
         iassets[r['name']]['baked'] = {'slots': r['baked']['slots'], 'textures': rec['textures'], 'resolution_px': r['baked']['px'], 'emissive_nits': r['baked'].get('emissive_nits'), 'params': r['baked'].get('params')}
 # colour variants (notes.json "slot_variants"): the same FBX under a further asset name with other slot materials, so that a sprite
-# family can bind it (families.json binds a mesh, not a mesh and a material): the potion flask in its three glass tints
+# family can bind it (families.json binds a mesh, not a mesh and a material): the potion flask and all-stat variant
 for base, variants in (notes.get('slot_variants') or {}).items():
+    if potions_only and base != flask['name']:
+        continue
     src = next(a for a in assets if a['name'] == base)
     for vname, v in variants.items():
         rec = dict(src, name=vname, materials=[v['slots'].get(m, m) for m in src['materials']], families=v['families'], slot_override=v['slots'], variant_of=base,
                    supersedes=v.get('supersedes', src.get('supersedes')))
         assets.append(rec)
         iassets[vname] = dict(iassets[base], material_slots=rec['materials'], slot_override=v['slots'], variant_of=base)
+if potions_only:
+    catalog = os.path.join(PROPS, 'manifest.json')
+    with open(catalog) as stream:
+        published = json.load(stream)
+    replacements = {row['name']: row for row in assets}
+    if len(replacements) != 4 or len(imat) != 4:
+        raise ValueError('Expected three ordinary colours and a megapotion')
+    # Preserve the positions of existing records, appending new variants once.
+    rows = published['assets']
+    for index, asset in enumerate(rows):
+        if asset['name'] in replacements:
+            rows[index] = replacements.pop(asset['name'])
+    rows.extend(replacements.values())
+    published['integration']['assets'].update(iassets)
+    published['integration']['materials'].update(imat)
+    with open(catalog, 'w') as stream:
+        json.dump(published, stream, indent=1)
+    sys.exit(0)
+
 built = {}
 for a in assets:
     for f in a['families']:

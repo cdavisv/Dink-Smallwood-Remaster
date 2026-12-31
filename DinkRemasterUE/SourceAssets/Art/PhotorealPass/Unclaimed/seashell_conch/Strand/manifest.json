@@ -1,0 +1,54 @@
+{
+  "assets": [
+    {
+      "name": "SM_Conch_Striped_A",
+      "fbx": "SM_Conch_Striped_A.fbx",
+      "class": "prop_small",
+      "families": [
+        "seashell_conch"
+      ],
+      "dimensions_m": [
+        0.21585,
+        0.10745,
+        0.11229
+      ],
+      "material": "MI_Seashell_Conch_PR",
+      "materials": [
+        "MI_Seashell_Conch_PR"
+      ],
+      "textures": {
+        "BC": "../Conch/T_Seashell_Conch_PR_BC.png",
+        "N": "../Conch/T_Seashell_Conch_PR_N.png",
+        "ORM": "../Conch/T_Seashell_Conch_PR_ORM.png"
+      },
+      "texture_px": 1024,
+      "lod0_triangles": 1392,
+      "lod1_triangles": 816
+    },
+    {
+      "name": "SM_Conch_Striped_B",
+      "fbx": "SM_Conch_Striped_B.fbx",
+      "class": "prop_small",
+      "families": [
+        "seashell_conch"
+      ],
+      "dimensions_m": [
+        0.19646,
+        0.11687,
+        0.10267
+      ],
+      "material": "MI_Seashell_Conch_PR",
+      "materials": [
+        "MI_Seashell_Conch_PR"
+      ],
+      "textures": {
+        "BC": "../Conch/T_Seashell_Conch_PR_BC.png",
+        "N": "../Conch/T_Seashell_Conch_PR_N.png",
+        "ORM": "../Conch/T_Seashell_Conch_PR_ORM.png"
+      },
+      "texture_px": 1024,
+      "lod0_triangles": 1392,
+      "lod1_triangles": 816
+    }
+  ]
+}

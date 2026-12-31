@@ -173,7 +173,10 @@
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Door_Cottage_Fallen_01_LOD1.fbx",
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Door_Cottage_Fallen_01_LOD2.fbx"
       ],
-      "expected_lods": 3
+      "expected_lods": 3,
+      "families": [
+        "cottage_thatched_long"
+      ]
     },
     "SM_Debris_AshPile_Large_01": {
       "class": "kit_piece",
@@ -200,7 +203,10 @@
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Debris_AshPile_Large_01_LOD1.fbx",
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Debris_AshPile_Large_01_LOD2.fbx"
       ],
-      "expected_lods": 3
+      "expected_lods": 3,
+      "families": [
+        "cottage_thatched_long"
+      ]
     },
     "SM_Debris_AshPile_Small_01": {
       "class": "kit_piece",
@@ -227,7 +233,10 @@
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Debris_AshPile_Small_01_LOD1.fbx",
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Debris_AshPile_Small_01_LOD2.fbx"
       ],
-      "expected_lods": 3
+      "expected_lods": 3,
+      "families": [
+        "cottage_thatched_long"
+      ]
     },
     "SM_Decal_Scorch_Ground_3m_01": {
       "class": "kit_floor",
@@ -252,7 +261,10 @@
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_3m_01_LOD1.fbx",
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_3m_01_LOD2.fbx"
       ],
-      "expected_lods": 3
+      "expected_lods": 3,
+      "families": [
+        "cottage_thatched_long"
+      ]
     },
     "SM_Decal_Scorch_Ground_2m_01": {
       "class": "kit_floor",
@@ -277,7 +289,10 @@
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_2m_01_LOD1.fbx",
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_2m_01_LOD2.fbx"
       ],
-      "expected_lods": 3
+      "expected_lods": 3,
+      "families": [
+        "cottage_thatched_long"
+      ]
     },
     "SM_Decal_Scorch_Ground_2m_02": {
       "class": "kit_floor",
@@ -302,7 +317,10 @@
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_2m_02_LOD1.fbx",
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_2m_02_LOD2.fbx"
       ],
-      "expected_lods": 3
+      "expected_lods": 3,
+      "families": [
+        "cottage_thatched_long"
+      ]
     },
     "SM_Decal_Scorch_Ground_1m5_01": {
       "class": "kit_floor",
@@ -327,7 +345,10 @@
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_1m5_01_LOD1.fbx",
         "Export/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_1m5_01_LOD2.fbx"
       ],
-      "expected_lods": 3
+      "expected_lods": 3,
+      "families": [
+        "cottage_thatched_long"
+      ]
     },
     "SM_Mother_Remains_Fire_01": {
       "class": "foliage",

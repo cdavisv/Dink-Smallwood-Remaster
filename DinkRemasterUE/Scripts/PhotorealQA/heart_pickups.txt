@@ -1,0 +1,284 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 101 226 245
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/s101.jsonl
+shot <PROJECT>/Saved/HeartPickups/play101.png
+dink.CalAnchorOrigin S101_P03
+dink.CalCam 4 95 33 0 0 20 49
+wait 1.25
+shot <PROJECT>/Saved/HeartPickups/near101.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_00.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_01.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_02.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_03.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_04.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_05.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_06.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_07.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_08.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_09.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_10.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat101_11.png
+dink.Fact life 85
+dink.Fact lifemax 100
+dink.Fact life
+dink.Fact lifemax
+dink.Run sheart touch S101_P03
+wait .10
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/mid101.jsonl
+shot <PROJECT>/Saved/HeartPickups/mid101.png
+wait 2.25
+dink.Fact life
+dink.Fact lifemax
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/after101.jsonl
+shot <PROJECT>/Saved/HeartPickups/taken101.png
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.CalCam off
+dink.Goto 106 436 217
+dink.View 17 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/s106.jsonl
+shot <PROJECT>/Saved/HeartPickups/play106.png
+dink.CalAnchorOrigin S106_P19
+dink.CalCam -24 180 65 -4 0 41 49
+wait 1.25
+shot <PROJECT>/Saved/HeartPickups/near106.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_00.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_01.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_02.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_03.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_04.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_05.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_06.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_07.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_08.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_09.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_10.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat106_11.png
+dink.Fact life 85
+dink.Fact lifemax 100
+dink.Fact life
+dink.Fact lifemax
+dink.CalCam -270 293 165 0 0 85 63
+wait 1
+dink.Run gheart touch S106_P19
+wait .285
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/mid106.jsonl
+shot <PROJECT>/Saved/HeartPickups/mid106.png
+wait 2.25
+dink.Fact life
+dink.Fact lifemax
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/after106.jsonl
+shot <PROJECT>/Saved/HeartPickups/taken106.png
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.CalCam off
+dink.Goto 157 247 211
+dink.View -73 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/s157.jsonl
+shot <PROJECT>/Saved/HeartPickups/play157.png
+dink.CalAnchorOrigin S157_P09
+dink.CalCam -24 180 65 -4 0 41 49
+wait 1.25
+shot <PROJECT>/Saved/HeartPickups/near157.png
+dink.CalCam off
+dink.Goto 165 289 249
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/s165.jsonl
+shot <PROJECT>/Saved/HeartPickups/play165.png
+dink.CalAnchorOrigin S165_P01
+dink.CalCam -24 180 65 -4 0 41 49
+wait 1.25
+shot <PROJECT>/Saved/HeartPickups/near165.png
+dink.CalCam off
+dink.Goto 166 288 253
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/s166.jsonl
+shot <PROJECT>/Saved/HeartPickups/play166.png
+dink.CalAnchorOrigin S166_P02
+dink.CalCam -24 180 65 -4 0 41 49
+wait 1.25
+shot <PROJECT>/Saved/HeartPickups/near166.png
+dink.CalCam off
+dink.Goto 190 240 66
+dink.View 72 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/s190.jsonl
+shot <PROJECT>/Saved/HeartPickups/play190.png
+dink.CalAnchorOrigin S190_P10
+dink.CalCam 24 -180 65 -4 0 41 49
+wait 1.25
+shot <PROJECT>/Saved/HeartPickups/near190.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_00.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_01.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_02.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_03.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_04.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_05.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_06.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_07.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_08.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_09.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_10.png
+wait .18
+shot <PROJECT>/Saved/HeartPickups/beat190_11.png
+dink.Fact life 85
+dink.Fact lifemax 100
+dink.Fact life
+dink.Fact lifemax
+dink.Run heart touch S190_P10
+wait .10
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/mid190.jsonl
+shot <PROJECT>/Saved/HeartPickups/mid190.png
+wait 2.25
+dink.Fact life
+dink.Fact lifemax
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/after190.jsonl
+shot <PROJECT>/Saved/HeartPickups/taken190.png
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.CalCam off
+dink.Goto 352 131 384
+dink.View 164 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/s352.jsonl
+shot <PROJECT>/Saved/HeartPickups/play352.png
+dink.CalAnchorOrigin S352_P20
+dink.CalCam -24 180 65 -4 0 41 49
+wait 1.25
+shot <PROJECT>/Saved/HeartPickups/near352.png
+dink.CalCam off
+dink.Goto 524 122 199
+dink.View 16 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/s524.jsonl
+shot <PROJECT>/Saved/HeartPickups/play524.png
+dink.CalAnchorOrigin S524_P04
+dink.CalCam -24 180 65 -4 0 41 49
+wait 1.25
+shot <PROJECT>/Saved/HeartPickups/near524.png
+dink.CalCam off
+dink.ScreenScripts 1
+dink.Goto 60 386 154
+dink.View 180 12
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/whole.jsonl
+dink.CalAnchorOrigin S060_P08
+dink.CalCam 0 388 265 0 0 56 53
+wait 1.65
+shot <PROJECT>/Saved/HeartPickups/whole.png
+dink.Run bar-sh hit S060_P08
+wait 2
+shot <PROJECT>/Saved/HeartPickups/drop.png
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/drop.jsonl
+dink.CalCam off
+dink.Goto 535 80 278
+dink.View 90 -12
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/slab.jsonl
+shot <PROJECT>/Saved/HeartPickups/slab.png
+dink.CalAnchor
+dink.CalCam -320 534 306 0 908 69 65
+wait 1.2
+shot <PROJECT>/Saved/HeartPickups/slab_near.png
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/slab_near.jsonl
+dink.CalCam off
+dink.Goto 535 86 389
+dink.View -90 -9
+wait 1
+dink.Player
+dink.CalAnchor
+dink.CalCam -398 216 216 0 -247 67 69 1
+wait 1
+shot <PROJECT>/Saved/HeartPickups/foot.png
+dink.Run dam-bom main
+wait 0.3
+dink.WalkTo 21 389 3.1
+wait 2.1
+shot <PROJECT>/Saved/HeartPickups/fuse.png
+wait 2.7
+dink.Player
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/heart.jsonl
+shot <PROJECT>/Saved/HeartPickups/heart.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam 462 81 188 736 -193 45 55
+wait 1.2
+shot <PROJECT>/Saved/HeartPickups/gold.png
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/gold.jsonl
+dink.CalCam off
+dink.Fact lifemax
+dink.View -12 -15
+wait 1
+dink.WalkTo 86 371 4.8
+wait 5.4
+dink.Player
+dink.Fact lifemax
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/HeartPickups/gone.jsonl
+shot <PROJECT>/Saved/HeartPickups/gone.png
+quit

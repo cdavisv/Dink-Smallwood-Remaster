@@ -1,0 +1,107 @@
+t.MaxFPS 45
+dink.World.Rain 0
+dink.Wind 0
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.ScreenScripts 1
+dink.Goto 471 220 340
+dink.View 90 5
+wait 3
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/StreamPlants/field.jsonl
+dink.SceneAudit <PROJECT>/Saved/StreamPlants/lane.jsonl SM_Path_StreamBank_01
+dink.CalCam -1557 -960 39 -1515 -1045 16 65
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/shoot5.png
+dink.CalCam -1336 -1200 79 -1515 -1045 17 68
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/bank5.png
+dink.CalCam -1432 -991 12 -1515 -1045 12 60
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/water5.png
+dink.CalCam -1515 -1038 134 -1515 -1045 4 60
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/crown5.png
+dink.CalCam -1613 -872 58 -1515 -1045 26 67
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/fan5.png
+dink.CalCam -710 -952 39 -668 -1037 16 65
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/shoot6.png
+dink.CalCam -489 -1192 79 -668 -1037 17 68
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/bank6.png
+dink.CalCam -585 -983 12 -668 -1037 12 60
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/water6.png
+dink.CalCam -668 -1030 134 -668 -1037 4 60
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/crown6.png
+dink.CalCam -766 -864 58 -668 -1037 26 67
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/fan6.png
+dink.CalCam 944 -2209 39 986 -2294 16 65
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/shoot7.png
+dink.CalCam 1165 -2449 79 986 -2294 17 68
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/bank7.png
+dink.CalCam 1069 -2240 12 986 -2294 12 60
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/water7.png
+dink.CalCam 986 -2287 134 986 -2294 4 60
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/crown7.png
+dink.CalCam 888 -2121 58 986 -2294 42 67
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/fan7.png
+dink.CalCam 800 -3640 206 790 -2680 0 63
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/track.png
+dink.CalCam 541 -2355 131 796 -2870 12 72
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/bend.png
+dink.CalCam 1016 -3176 139 780 -3234 0 76
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/fence.png
+dink.CalCam 798 -3140 1270 778 -3100 0 75
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/over.png
+dink.CalCam 690 -1210 385 978 -3058 0 67
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/reach.png
+dink.CalCam -1870 -811 150 -627 -1121 13 64
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/stream.png
+dink.CalCam 10 -1950 3190 0 -1900 0 84
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/line.png
+dink.CalCam 709 -3910 492 758 -3832 0 68
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/doorway.png
+dink.CalCam 681 -4564 107 745 -3370 0 68
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/yard.png
+dink.CalCam off
+dink.Goto 438 338 232
+wait 3
+dink.Player
+dink.View 44 -12
+wait 2
+shot <PROJECT>/Saved/StreamPlants/pond.png
+dink.Goto 471 220 340
+wait 3
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/StreamPlants/return.jsonl
+dink.CalCam 1064 -2186 49 986 -2294 18 63
+wait 1.6
+shot <PROJECT>/Saved/StreamPlants/return.png
+dink.CalCam off
+quit

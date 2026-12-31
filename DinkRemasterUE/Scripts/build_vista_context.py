@@ -3,7 +3,9 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vista_import_support import sha, validate_bundle
 
 
@@ -55,13 +57,100 @@ def build(project):
                 'composition_additions_sha256': additions_sha}}
 
 
+PINE = '/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3'
+
+# The two photoreal pine variants spread much farther than the proxy trees.
+# Keep their crowns clear of the south cottage and bed both root fans in
+# the sloping ground. XY cm from the NW corner of room 1, Z cm, yaw, XY scale, Z scale.
+# A height alone retains the original XY, yaw and scale.
+WOODLAND = {
+    'Vista_179_Vista_PineLayer_0': (-1305, 5295, 219.8, 18, 0.91, 0.91),
+    'Vista_180_Vista_PineLayer_1': (-1705, 4660, 198.0, 138, 1.02, 1.02),
+    'Vista_181_Vista_PineLayer_2': (1687, 5350, 205.0, -79, 0.94, 0.94),
+    'Vista_182_Vista_PineLayer_3': (2052, 5505, 203.0, 163, 0.91, 0.91),
+    'Vista_183_Vista_PineLayer_4': (234.3,),
+    'Vista_184_Vista_PineLayer_5': (133.5,),
+    'Vista_185_Vista_PineLayer_6': (-1715, 1180, 234.0, 68, 0.88, 0.88),
+    'Vista_186_Vista_PineLayer_7': (227.3,),
+    'Vista_231_Vista_Pine_0': (221.2,),
+    'Vista_232_Vista_Pine_1': (-1475, 2815, 129.0, -125, 0.77, 0.77),
+    'Vista_233_Vista_Pine_2': (-1825, 3405, 191.1, 29, 0.66, 0.66),
+    'Vista_234_Vista_Pine_3': (2467, 5315, 241.0, -17, 0.8, 0.8),
+    'Vista_235_Vista_Pine_4': (178.8,),
+    'Vista_236_Vista_Pine_5': (4810, 4265, 127.5, 12, 0.92, 0.92),
+    'Vista_237_Vista_Pine_6': (223.0,),
+    'Vista_238_Vista_Pine_7': (143.4,),
+    'Vista_239_Vista_Pine_8': (207.5,),
+    'Vista_240_Vista_Pine_9': (3965, -465, 178.9, 27, 0.78, 0.78),
+    'VistaV4_Woodland_00': (45, 5590, 77.4, 66, 0.48, 0.94),
+    'VistaV4_Woodland_01': (-555, 5565, 93.1, 123, 0.53, 1.03),
+    'VistaV4_Woodland_02': (1370, -375, 163.4, -17, 0.68, 0.68),
+    'VistaV4_Woodland_03': (4685, -255, 139.1, -27, 0.83, 0.83),
+    'VistaV4_Woodland_04': (1318, 5125, 112.3, 160, 0.46, 0.64),
+    'VistaV4_Woodland_05': (1283, 4625, 26.0, 18, 0.48, 0.68),
+    'VistaV4_Woodland_06': (4755, 3265, 117.3, -52, 0.91, 0.91),
+    'VistaV4_Woodland_07': (2855, 4955, 147.2, -37, 0.99, 0.99),
+}
+
+
+def fit_woodland(rows, room):
+    """Keep the approved proxy and the engine's existing foliage swaps."""
+    pines = [r for r in rows if r['mesh'] == PINE]
+    if len(pines) != len(WOODLAND) or {r['name'] for r in pines} != WOODLAND.keys():
+        raise ValueError('Expected the 26 original vista pines')
+    nw = room['corners']['nw']
+    x0, y0 = (round(100 * m) for m in nw[:2])
+    for row in pines:
+        fit = WOODLAND[row['name']]
+        if len(fit) == 1:
+            row['world_cm'][2] = fit[0]
+        else:
+            x, y, z, yaw, width, height = fit
+            row['world_cm'] = [x0 + x, y0 + y, z]
+            row['rotation_deg'] = [0, yaw, 0]
+            row['scale'] = [width, width, height]
+
+
+def build_runtime(project):
+    """Apply the current room layout, cottages, woodland and verge to the verified composition."""
+    from world_scale_convert_art import convert_manifest
+    from vista_verge import fit_lane, fit_verge
+
+    manifest = build(project)
+    # Screen 1 corners in metres in the source layout, before its 1.75 to
+    # 2 m/tile conversion. The V3 doorway is at map pixel (303.5, 400).
+    original = {'nw': [-1851.3391, 3918.4598], 'ne': [-1825.0891, 3918.4598],
+                'sw': [-1851.3391, 3935.9598], 'se': [-1825.0891, 3935.9598]}
+    screens = json.loads((project / 'ImportData/screens.json').read_text())['screens']
+    room, = [s for s in screens if s['screen'] == 1]
+    convert_manifest(manifest, {1: {'corners': original}}, {1: room}, dict(space=0, object=0, ratio=[]))
+
+    # Use the intact fieldstone model directly. Only the playable house
+    # on 439 participates in the vision-driven burning and ruin swaps.
+    old = '/Game/Dink/Kits/StonebrookExterior/SM_Cottage_Stonebrook_01.SM_Cottage_Stonebrook_01'
+    neighbours = [row for row in manifest['elements'] if row['mesh'] == old]
+    if {r['name'] for r in neighbours} != {'Vista_174_Vista_Neighbor_East', 'Vista_175_Vista_Neighbor_SouthWest'}:
+        raise ValueError('Expected the two original neighbouring cottages')
+    for row in neighbours:
+        row['mesh'] = '/Game/Dink/Photoreal/Structures/SM_Cottage_Stonebrook_PR.SM_Cottage_Stonebrook_PR'
+        # The stone steps extend past the flat pads. Bed the bottom of the
+        # apron below the lowest point of the underlying ground (-0.44 cm).
+        row['world_cm'][2] = -1.35
+    fit_woodland(manifest['elements'], room)
+    fit_verge(project, manifest['elements'], room)
+    fit_lane(manifest['elements'])
+    return manifest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True,
                         help='Explicit destination, including a private QA manifest path')
     parser.add_argument('--check', action='store_true', help='Compare the destination without writing it')
+    parser.add_argument('--runtime', action='store_true', help='Apply the current room scale, neighbours, woodland and verge')
     args = parser.parse_args()
-    manifest = build(Path(__file__).resolve().parent.parent)
+    project = Path(__file__).resolve().parent.parent
+    manifest = build_runtime(project) if args.runtime else build(project)
     if args.check:
         if json.loads(args.output.read_text()) != manifest:
             raise SystemExit('Context manifest differs from reviewed source compositions')

@@ -133,14 +133,18 @@ public:
         if (Phase == 15)
         {
             if (Since < .6) return false;
+            // Start at a known right angle. The gait eases the turn as the pawn aligns.
+            H->SetActorRotation(WorldOf(FVector2D(0, 1)).Rotation());
             Next(20); return false;
         }
         // ---- M4: walk one way, reverse and attack on the same frame: the punch goes the new way, Dink stands for it.
         if (Phase == 20)
         {
             H->PlayerMoveInput(FVector2D(1, 0));
+            PeakTurnRate = FMath::Max(PeakTurnRate, double(Move->RotationRate.Yaw));
             if (Since < .8) return false;
-            Test->TestEqual(TEXT("the player's keys turn the pawn faster than fed movement"), double(Move->RotationRate.Yaw), 900.0);
+            Test->TestEqual(TEXT("a walking quarter turn reaches the player turn rate"), PeakTurnRate, 900.0);
+            Test->TestEqual(TEXT("the turn eases once aligned"), double(Move->RotationRate.Yaw), 100.0);
             // A choice menu or freeze (move input ignored): the original skips the keys (goto freeze, D:14744-14757).
             const FVector Right = WorldOf(FVector2D(1, 0));
             PC->SetIgnoreMoveInput(true);
@@ -319,6 +323,7 @@ public:
     bool bMark = false;
     int32 Phase = 0, FistSlot = 0, BowSlot = 0, Monster = 0, DiagDir = 0;
     FVector Start = FVector::ZeroVector;
+    double PeakTurnRate = 0;
     double WalkTopSpeed = 0, WalkReach95 = 0, WalkStopCm = 0, RunTopSpeed = 0, RunReach95 = 0, RunStopCm = 0, MaxSpeed = 0;
     TArray<double> Samples;
 };

@@ -1717,23 +1717,23 @@
   "materials": [
    "MI_Prop_PotionGlass_Red"
   ],
-  "source_blend": "Props.blend",
-  "lod0_triangles": 872,
-  "lod1_triangles": 436,
-  "lod2_triangles": 190,
+  "source_blend": "../Potion_Flask/Flask.blend",
+  "lod0_triangles": 1490,
+  "lod1_triangles": 744,
+  "lod2_triangles": 326,
   "dimensions_m": [
    0.159,
-   0.161,
+   0.159,
    0.36
   ],
   "bounds_min_m": [
    -0.079,
-   -0.08,
+   -0.079,
    0.0
   ],
   "bounds_max_m": [
    0.08,
-   0.081,
+   0.08,
    0.36
   ],
   "open_edges": 0,

@@ -409,14 +409,11 @@ def shore_alpha(n: int, cells: dict, neighbours: dict) -> np.ndarray:
 # Presentation only: the collision, the hardness and every probe trace stay 1997.
 SHAPE_CELL_PX = 600.0 / (TERRAIN_MASK_W * 2)      # 3.125 map px: half a mask texel
 SHAPE_H, SHAPE_W = TERRAIN_MASK_H * 2, TERRAIN_MASK_W * 2
-SHAPE_MARGIN = 40               # cells of the neighbours' water round a screen (blur reach + shore distance reach)
-SHAPE_SIGMA_PX = 24.0           # blur of the stepped outline: a 50 px stair becomes a slope
-SHAPE_NOISE = 0.22              # low-frequency bend of the outline (blurred-coverage units)
-SHAPE_NOISE_PX = 130.0          # its lattice in map px
-SHAPE_BIAS = 0.04               # a little onto the land
-SHAPE_OFFSET_PX = 10.0          # the drawn water reaches at least this far past the 1997 outline: its convex corners round
-                                # OUTWARD (radius 10 px, about 45 cm) instead of baring dry land inside the 1997 water
-SHAPE_LAND_CORE_PX = 25.0       # land this far outside it stays land: the drawn water never strays more than that
+SHAPE_MARGIN = 92               # neighbour halo for the bend filter and shore distance band
+SHAPE_SIGMA_PX = 26.0
+SHAPE_NOISE_PX = 149.0
+SHAPE_OFFSET_PX = 6.0           # keep the old low-collision edge under water even at a convex tip
+SHAPE_LAND_CORE_PX = 48.0       # land this far outside it stays land: the drawn water never strays more than that
 
 
 def neighbour_window(n: int, grids: dict, neighbours: dict, margin: int) -> np.ndarray:
@@ -493,28 +490,72 @@ def gaussian_blur(a: np.ndarray, sigma: float) -> np.ndarray:
     r = int(math.ceil(3 * sigma))
     k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
     k /= k.sum()
-    p = np.pad(a, ((0, 0), (r, r)), mode="edge")
-    a = sum(k[i] * p[:, i:i + a.shape[1]] for i in range(2 * r + 1))
-    p = np.pad(a, ((r, r), (0, 0)), mode="edge")
-    return sum(k[i] * p[i:i + a.shape[0], :] for i in range(2 * r + 1))
+    # One contiguous row at a time avoids a full-sized temporary per kernel tap.
+    for _ in range(2):
+        rows = np.pad(a, ((0, 0), (r, r)), mode="edge")
+        a = np.stack([np.convolve(row, k, mode="valid") for row in rows]).T
+    return a
+
+
+# Open stretches of the river. Each guide starts in local map pixels and
+# continues through adjacent screens. Fade it out before islands and forks.
+# (upstream screen, start, end, wavelength, phase in turns)
+RIVER_REACHES = (
+    (427, 380., 1440., 675., -.18),
+    (469, 35., 2200., 780., .63),
+    (473, 260., 1050., 620., -.10),
+    (475, 135., 1140., 735., .12),
+)
+
+
+def meander_banks(n, field, sd, margin):
+    """Bend both banks together across straight reaches and soften the old elbows."""
+    for first, start, end, wavelength, phase in RIVER_REACHES:
+        offset = (n - first) * 600.
+        if offset + 600. < start - margin * SHAPE_CELL_PX or offset > end + margin * SHAPE_CELL_PX:
+            continue
+        x = offset + (np.arange(field.shape[1]) - margin + .5) * SHAPE_CELL_PX
+        t = (x - start) / wavelength
+        # Vary the phase along the reach to avoid regularly repeating scallops.
+        angle = 2 * np.pi * (t + phase) + .32 * np.sin(4.6 * t)
+        ramp = np.clip(np.minimum(x - start, end - x) / 145., 0., 1.)
+        weight = ramp * ramp * (3. - 2. * ramp)
+        # Shift the contour along its normal. A single lateral displacement
+        # expands the outer bank and draws in the opposite one. Preserve the
+        # fitted elbows, especially where the old channel turns across a join.
+        normal_y = np.gradient(field, SHAPE_CELL_PX, axis=0)
+        shift = 22. * np.sin(angle) * np.clip(normal_y, -1., 1.)
+        # Ease into the two limits instead of clipping the peaks to long,
+        # level shelves. Preserve the stronger curvature at existing corners.
+        offset = 27. + 20. * np.tanh((sd - field - 20. + shift) / 19.)
+        target = gaussian_blur(sd - offset, 12. / SHAPE_CELL_PX)
+        target = np.clip(target, sd - SHAPE_LAND_CORE_PX, sd - SHAPE_OFFSET_PX)
+        field += weight * (target - field)
+    return field
 
 
 def smooth_water_window(n: int, window: np.ndarray, margin: int) -> np.ndarray:
-    """The natural water shape on screen n's window (cells of SHAPE_CELL_PX). It never retreats inside the 1997 water
-    (owner, 15 Nov 2026: the physical game follows the drawn objects, and Dink cannot enter the 1997 water): the 1997
-    outline grown by SHAPE_OFFSET_PX (rounded convex corners), with the concave steps filled by the outline blurred and
-    bent by map_noise, never more than SHAPE_LAND_CORE_PX onto the land. Where it covers ground Dink could walk in 1997,
-    the export lays player-only blockers along it (water_band_blockers)."""
+    """Fair the signed bank distance across screen borders, inside the playable envelope.
+
+    Blurring coverage alone rounds the occasional corner but snaps an entire straight
+    reach to the minimum setback. Vary the setback along both banks, then diffuse the
+    distance field over successive passes. Project each pass back into the allowed band so narrow rivers
+    cannot close and the original blocking water is never exposed. The export checks
+    the resulting player-only band against routes, warps and placements separately.
+    """
     if not window.any() or window.all():
         return window.copy()
     h, w = window.shape[0] - 2 * margin, window.shape[1] - 2 * margin
-    cover = gaussian_blur(window.astype(np.float64), SHAPE_SIGMA_PX / SHAPE_CELL_PX)
-    noise = map_noise(n, h, w, margin, SHAPE_CELL_PX)
-    shaped = cover + noise * SHAPE_NOISE + SHAPE_BIAS > 0.5
-    sd = signed_distance_cells(window, SHAPE_CELL_PX)                  # map px from the 1997 outline (+ land, - water)
-    shaped |= sd < SHAPE_OFFSET_PX
-    shaped &= sd < SHAPE_LAND_CORE_PX
-    return shaped
+    sd = signed_distance_cells(window, SHAPE_CELL_PX)
+    bend = map_noise(n, h, w, margin, SHAPE_CELL_PX)
+    scallop = map_noise(n, h, w, margin, SHAPE_CELL_PX, 59.)
+    # Centre straight reaches closer to the source. Reserve the outer part of
+    # the one-tile envelope for the inside of a bend.
+    field = sd - 19. - 60. * bend - 16. * scallop
+    for _ in range(6):
+        field = gaussian_blur(field, SHAPE_SIGMA_PX / SHAPE_CELL_PX)
+        field = np.clip(field, sd - SHAPE_LAND_CORE_PX, sd - SHAPE_OFFSET_PX)
+    return meander_banks(n, field, sd, margin) < 0.
 
 
 def distance_cells(mask: np.ndarray) -> np.ndarray:
@@ -635,20 +676,33 @@ def natural_shore(n: int, base: dict, neighbours: dict, take_back=None, painted=
     """-> (terrain mask alpha 64 x 96 as shore_alpha, the screen's shaped water SHAPE_H x SHAPE_W) for screen n.
     `base`: screen -> shape_cells of its 1997 water outline; `neighbours`: world_neighbours of n; `take_back`: screen
     cells where the drawn water goes back to the 1997 line (water_band_blockers could not block it)."""
-    m = SHAPE_MARGIN
-    shaped = shaped_water_window(n, base, neighbours)
+    window = shaped_water_window(n, base, neighbours)
+    cells = fit_shore(n, window, base, neighbours, take_back, painted)
+    return shore_alpha_window(window), cells
+
+
+def fit_shore(n, window, base, neighbours, take_back, painted):
+    """Fit the central screen in place. The full export reconciles its neighbours after all fits."""
     if painted is not None:
-        shaped = fit_sheet(n, shaped, painted, neighbours)
+        window[:] = fit_sheet(n, window, painted, neighbours)
+    m = SHAPE_MARGIN
+    cells = window[m:m + SHAPE_H, m:m + SHAPE_W]
     if take_back is not None:
-        shaped[m:m + SHAPE_H, m:m + SHAPE_W] &= ~(take_back & ~base[n])
-    if not shaped.any():
-        return np.ones((TERRAIN_MASK_H, TERRAIN_MASK_W)), np.zeros((SHAPE_H, SHAPE_W), bool)
-    return shore_alpha_window(shaped), shaped[m:m + SHAPE_H, m:m + SHAPE_W]
+        cells &= ~(take_back & ~base[n])
+    return cells
 
 
 def shore_alpha_window(shaped):
     m = SHAPE_MARGIN
     sd = signed_distance_cells(shaped, SHAPE_CELL_PX * 4.38)          # cm
+    if shaped.any() and not shaped.all():
+        # A sub-texel filter removes the stair left by rasterising the curve.
+        # Grade the submerged shelf over a longer arc on the inside of bends.
+        # The second pass never crosses the wet/dry boundary or moves blockers.
+        sd = gaussian_blur(sd, 1.35)
+        arc = gaussian_blur(sd, 8.)
+        shoal = np.clip(-sd / 100., 0., 1.)
+        sd += shoal * np.clip(arc - sd, 0., 55.)
     # texel i of the mask holds the distance at x = i / 95 of the screen width (edge to edge, as shore_alpha)
     cx = np.arange(TERRAIN_MASK_W) * (SHAPE_W / (TERRAIN_MASK_W - 1.0)) - 0.5 + m
     cy = np.arange(TERRAIN_MASK_H) * (SHAPE_H / (TERRAIN_MASK_H - 1.0)) - 0.5 + m
@@ -754,13 +808,13 @@ def band_problems(walk_ok: np.ndarray, band: np.ndarray, r: int, points) -> np.n
     return trouble
 
 
-def water_band_blockers(shaped_px: np.ndarray, walk_ok: np.ndarray, water_px: np.ndarray, cm_per_px: float, points):
+def water_band_blockers(shaped_px: np.ndarray, walk_ok: np.ndarray, water_px: np.ndarray, cm_per_px: float, points, *, river_reach=False):
     """-> (band, the drawn water given back): the drawn water over ground the player could walk in 1997 (`shaped_px` &
     `walk_ok`, 400 x 600) that gets player-only blockers, so Dink stops at the drawn waterline. `water_px`: the 1997
     water (the collision's water fill). On narrow land (a bridge between two waters, a beach under a cliff) the band is
     shrunk: at most BAND_WIDTH_SHARE of the land's local width per side, and it always leaves the capsule's width
     and BAND_KEEP_PX to walk. Where blocking it would still cut off a passage, an edge crossing, a placement or a warp
-    (band_problems), it is taken back round the trouble until nothing is; after six rounds, the whole band. The drawn
+    (band_problems), it is taken back round the trouble until the passage is clear. Try a narrower bank before returning the whole band. The drawn
     water follows the band (what is given back is drawn at the 1997 line)."""
     band = shaped_px & walk_ok
     if not band.any():
@@ -782,12 +836,28 @@ def water_band_blockers(shaped_px: np.ndarray, walk_ok: np.ndarray, water_px: np
     yy, xx = np.mgrid[0:400, 0:600]
     for x, y in points:
         band &= (xx - x) ** 2 + (yy - y) ** 2 > (BAND_REACH_PX + 2 * r) ** 2
-    for _ in range(6):
-        trouble = band_problems(walk_ok, rects_mask(blocker_rects(band)), r, points)     # what the blockers really cover
-        if not trouble.any():
-            return band, full & ~band
-        near = distance_cells(trouble.reshape(200, 2, 300, 2).any(axis=(1, 3))) <= (2 * r + BAND_REPAIR_PX) / 2.0
-        band &= ~np.repeat(np.repeat(near, 2, axis=0), 2, axis=1)
+    # A split near one end of a long river used to cancel both banks
+    # across the entire screen. Retry from the protected outline, keeping
+    # less of its width. Each attempt must pass the same rectangle checks.
+    protected = band
+    for fraction in (1., .5, .25):
+        if fraction < 1.:
+            narrow = from_water_px <= allowed * fraction
+            band = protected & np.repeat(np.repeat(narrow, 2, axis=0), 2, axis=1)
+        # A narrow strip along a river can be hundreds of pixels long.
+        # Opening one end exposes the next isolated piece. Grow the repair
+        # radius along those reaches before abandoning both banks. Always
+        # verify the quantised rectangles, including on the final attempt.
+        for attempt in range(12 if river_reach else 6):
+            trouble = band_problems(walk_ok, rects_mask(blocker_rects(band)), r, points)
+            if not trouble.any():
+                return band, full & ~band
+            repair = BAND_REPAIR_PX * (1 + max(0, attempt - 4)**2)
+            near = distance_cells(trouble.reshape(200, 2, 300, 2).any(axis=(1, 3))) <= (2 * r + repair) / 2.0
+            repaired = band & ~np.repeat(np.repeat(near, 2, axis=0), 2, axis=1)
+            if np.array_equal(repaired, band):
+                break
+            band = repaired
     return np.zeros_like(band), full
 
 
@@ -2131,46 +2201,35 @@ def main(argv=None) -> int:
     shore_water_cells = {}    # screen -> the shaped water on the mask's 64 x 96 texels (grass cover, wet bed)
     for n, (ground_mask, ground_layers, screen_rec) in sorted(ground_masks.items()):
         near = world_neighbours(n, world_corners)
+        window = shaped_water_window(n, shape_base, near)
         take_back = None
         if n in shore_walk:
             # Dink stops at the drawn waterline: player-only blockers over the drawn water that covers ground he could
             # walk in 1997, except where they would cut something off (there the drawn water goes back to the 1997 line)
             walk_ok, water_px, cm_per_px, must = shore_walk[n]
             m = SHAPE_MARGIN
-            cells = shaped_water_window(n, shape_base, near)[m:m + SHAPE_H, m:m + SHAPE_W]
+            cells = window[m:m + SHAPE_H, m:m + SHAPE_W]
             shaped_px = np.asarray(Image.fromarray(cells.astype(np.uint8) * 255).resize((600, 400), Image.NEAREST)) > 0
-            band, back = water_band_blockers(shaped_px, walk_ok, water_px, cm_per_px, must)
+            reach = any(0 <= (n - first) * 600 < end for first, _, end, _, _ in RIVER_REACHES)
+            band, back = water_band_blockers(shaped_px, walk_ok, water_px, cm_per_px, must, river_reach=reach)
             if band.any():
                 ground_classes[str(n)]["water_block"] = blocker_rects(band)
             if back.any():
                 take_back = np.asarray(Image.fromarray(back.astype(np.uint8) * 255).resize((SHAPE_W, SHAPE_H), Image.BOX)) >= 128
                 water_band_report.append((n, int(band.sum()), int(back.sum())))
-        alpha, shaped = natural_shore(n, shape_base, near, take_back, sheets.get(n))
+        shaped = fit_shore(n, window, shape_base, near, take_back, sheets.get(n))
         if collision_out.get(screen_rec["id"], {}).get("fill_water"):
             screen_rec["water_draw"] = water_draw_rects(shaped)
-        # the mask keeps its layers here and takes the shore distance; naturalise_ground_masks writes it (one writer)
-        rgba = np.asarray(ground_mask).copy()
-        rgba[:, :, 3] = (alpha * 255.0 + 0.5).astype(np.uint8)
-        ground_masks[n] = (Image.fromarray(rgba, "RGBA"), ground_layers, screen_rec)   # RGB natural outlines, wet bed and write: naturalise_ground_masks
         outlines[n] = shaped.copy()
         shore_water_cells[n] = shaped.reshape(TERRAIN_MASK_H, 2, TERRAIN_MASK_W, 2).mean(axis=(1, 3)) > 0.5
-    # A filled neighbour originally sees the unfitted outline across the
-    # edge. Measure both shallows against the final banks to avoid a thin
-    # sand spur pointing into the channel. Keep all other shores untouched.
+    # Measure once from final neighbours after protecting paths and fitting painted
+    # shallows. Both sides of a join must see the same submerged shelf.
     for n, (ground_mask, layers, record) in ground_masks.items():
         near = world_neighbours(n, world_corners)
-        if n not in sheets and not sheets.keys() & near.values():
-            continue
-        alpha = shore_alpha_window(neighbour_window(n, outlines, near, SHAPE_MARGIN))
-        y, x = np.indices(alpha.shape)
-        patch = np.full(alpha.shape, n in sheets)
-        for (dc, dr), other in near.items():
-            if other in sheets:
-                dx = x if dc < 0 else TERRAIN_MASK_W-1-x if dc > 0 else 0
-                dy = y if dr < 0 else TERRAIN_MASK_H-1-y if dr > 0 else 0
-                patch |= np.maximum(dx, dy) <= 9
+        window = neighbour_window(n, outlines, near, SHAPE_MARGIN)
+        alpha = shore_alpha_window(window)
         rgba = np.asarray(ground_mask).copy()
-        rgba[patch, 3] = (alpha[patch] * 255. + .5).astype(np.uint8)
+        rgba[:, :, 3] = (alpha * 255. + .5).astype(np.uint8)
         ground_masks[n] = (Image.fromarray(rgba, "RGBA"), layers, record)
     blocked = {n: len(r["water_block"]) for n, r in ((int(k), v) for k, v in ground_classes.items()) if r.get("water_block")}
     print(f"  water shapes: player-only blockers along the drawn waterline on {len(blocked)} screens ({sum(blocked.values())} rects); "

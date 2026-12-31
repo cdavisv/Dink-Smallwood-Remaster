@@ -1,0 +1,418 @@
+t.MaxFPS 45
+dink.World.Rain 0
+dink.Wind 0
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Fact life 999
+dink.Fact lifemax 999
+dink.ScreenScripts 1
+dink.Goto 183 300 330
+dink.View -90 -12
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hedgerow/183.jsonl
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/game183.png
+dink.CameraFoliageFade 0
+dink.CalAnchorOrigin S183_P02
+dink.CalCam -10 1213 237 -75 -68 66 86
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/line.png
+dink.CalCam -1230 384 80 210 0 80 67
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/row.png
+dink.CalCam off
+dink.CameraFoliageFade 1
+dink.Goto 372 132 122
+dink.View 194 -12
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hedgerow/372.jsonl
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/game372.png
+dink.CameraFoliageFade 0
+dink.CalAnchorOrigin S372_P03
+dink.CalCam -96 415 119 0 0 62 76
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/bank.png
+dink.CalCam 193 -96 37 0 0 46 73
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/banklow.png
+dink.CalCam off
+dink.CameraFoliageFade 1
+dink.Goto 599 292 192
+dink.View 45 -12
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hedgerow/599.jsonl
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/game599.png
+dink.CameraFoliageFade 0
+dink.CalAnchorOrigin S599_P01
+dink.CalCam -96 415 119 0 0 62 76
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/small.png
+dink.CalCam 193 -96 37 0 0 46 73
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/smalllow.png
+dink.CalAnchorOrigin S599_P02
+dink.CalCam -96 415 119 0 0 62 76
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/medium.png
+dink.CalCam 193 -96 37 0 0 46 73
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/mediumlow.png
+dink.CalAnchorOrigin S599_P03
+dink.CalCam -96 415 119 0 0 62 76
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/large.png
+dink.CalCam 193 -96 37 0 0 46 73
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/largelow.png
+dink.CalAnchorOrigin S599_P04
+dink.CalCam -96 415 119 0 0 62 76
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/wide.png
+dink.CalCam 193 -96 37 0 0 46 73
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/widelow.png
+dink.CalCam off
+dink.CameraFoliageFade 1
+dink.Goto 427 214 310
+dink.View 180 -12
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hedgerow/427.jsonl
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/game427.png
+dink.CameraFoliageFade 0
+dink.CalAnchorOrigin S427_P04
+dink.CalCam -96 415 119 0 0 62 76
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/pair.png
+dink.CalCam 193 -96 37 0 0 46 73
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/pairlow.png
+dink.CalCam off
+dink.CameraFoliageFade 1
+dink.Goto 446 169 205
+dink.View 15 -12
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Hedgerow/446.jsonl
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/game446.png
+dink.CameraFoliageFade 0
+dink.CalAnchorOrigin S446_P05
+dink.CalCam -96 415 119 0 0 62 76
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/path.png
+dink.CalCam -287 61 72 0 0 70 72
+wait 2
+shot <PROJECT>/Saved/Hedgerow/gate.png
+dink.CalCam off
+dink.CameraFoliageFade 1
+dink.Goto 299 300 200
+wait 3
+dink.GrassDensity 0
+dink.CameraFoliageFade 0
+dink.CalAnchor 0 0
+dink.CalSpawn /Game/Dink/Photoreal/Vegetation/SM_Veg_Bush_Round_Large_01.SM_Veg_Bush_Round_Large_01 0 0 4500 90 1.0
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -444 15 4610 0 0 4563 65
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f1.png
+dink.CalCam 20 381 4550 0 0 4560 67
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f1side.png
+dink.CalCam 32 15 5010 0 0 4540 72
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f1top.png
+dink.CalCam -163 61 4580 0 0 4555 56
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f1leaf.png
+dink.EnvPost sunyaw 155
+dink.CalCam -310 60 4562 0 0 4552 72
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f1shade.png
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -509 42 4485 0 0 4560 57
+r.ForceLOD 0
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f1lod0.png
+r.ForceLOD 1
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f1lod1.png
+r.ForceLOD 2
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f1lod2.png
+dink.CalCam 490 0 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1east0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1east1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1east2.png
+dink.CalCam 0 -490 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1south0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1south1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1south2.png
+dink.CalCam 345 345 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1ne0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1ne1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1ne2.png
+dink.CalCam -345 345 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1nw0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1nw1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f1nw2.png
+r.ForceLOD -1
+dink.CalAnchor 0 0
+dink.CalSpawn /Game/Dink/Photoreal/Vegetation/SM_Veg_Bush_Round_Medium_01.SM_Veg_Bush_Round_Medium_01 0 0 4500 90 1.0
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -444 15 4610 0 0 4563 65
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f2.png
+dink.CalCam 20 381 4550 0 0 4560 67
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f2side.png
+dink.CalCam 32 15 5010 0 0 4540 72
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f2top.png
+dink.CalCam -163 61 4580 0 0 4555 56
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f2leaf.png
+dink.EnvPost sunyaw 155
+dink.CalCam -310 60 4562 0 0 4552 72
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f2shade.png
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -509 42 4485 0 0 4560 57
+r.ForceLOD 0
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f2lod0.png
+r.ForceLOD 1
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f2lod1.png
+r.ForceLOD 2
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f2lod2.png
+dink.CalCam 490 0 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2east0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2east1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2east2.png
+dink.CalCam 0 -490 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2south0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2south1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2south2.png
+dink.CalCam 345 345 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2ne0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2ne1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2ne2.png
+dink.CalCam -345 345 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2nw0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2nw1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f2nw2.png
+r.ForceLOD -1
+dink.CalAnchor 0 0
+dink.CalSpawn /Game/Dink/Photoreal/Vegetation/SM_Veg_Bush_Wide_01.SM_Veg_Bush_Wide_01 0 0 4500 90 1.0
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -444 15 4610 0 0 4563 65
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f3.png
+dink.CalCam 20 381 4550 0 0 4560 67
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f3side.png
+dink.CalCam 32 15 5010 0 0 4540 72
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f3top.png
+dink.CalCam -163 61 4580 0 0 4555 56
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f3leaf.png
+dink.EnvPost sunyaw 155
+dink.CalCam -310 60 4562 0 0 4552 72
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f3shade.png
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -509 42 4485 0 0 4560 57
+r.ForceLOD 0
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f3lod0.png
+r.ForceLOD 1
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f3lod1.png
+r.ForceLOD 2
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f3lod2.png
+dink.CalCam 490 0 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3east0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3east1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3east2.png
+dink.CalCam 0 -490 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3south0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3south1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3south2.png
+dink.CalCam 345 345 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3ne0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3ne1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3ne2.png
+dink.CalCam -345 345 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3nw0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3nw1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f3nw2.png
+r.ForceLOD -1
+dink.CalAnchor 0 0
+dink.CalSpawn /Game/Dink/Photoreal/Vegetation/SM_Veg_Bush_Small_01.SM_Veg_Bush_Small_01 0 0 4500 90 1.0
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -444 15 4610 0 0 4563 65
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f4.png
+dink.CalCam 20 381 4550 0 0 4560 67
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f4side.png
+dink.CalCam 32 15 5010 0 0 4540 72
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f4top.png
+dink.CalCam -163 61 4580 0 0 4555 56
+wait 1.6
+shot <PROJECT>/Saved/Hedgerow/f4leaf.png
+dink.EnvPost sunyaw 155
+dink.CalCam -310 60 4562 0 0 4552 72
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f4shade.png
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -509 42 4485 0 0 4560 57
+r.ForceLOD 0
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f4lod0.png
+r.ForceLOD 1
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f4lod1.png
+r.ForceLOD 2
+wait 2
+shot <PROJECT>/Saved/Hedgerow/f4lod2.png
+dink.CalCam 490 0 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4east0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4east1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4east2.png
+dink.CalCam 0 -490 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4south0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4south1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4south2.png
+dink.CalCam 345 345 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4ne0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4ne1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4ne2.png
+dink.CalCam -345 345 4300 0 0 4560 52
+r.ForceLOD 0
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4nw0.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4nw1.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/Hedgerow/f4nw2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CameraFoliageFade 1
+quit

@@ -1,4 +1,4 @@
-"""Bake the chopping block, firewood, wheelbarrow and trough on the installed UVs without exporting geometry."""
+"""Rebake timber props still using individual sets on the installed UVs."""
 import json
 import sys
 import time
@@ -64,6 +64,10 @@ def bake(folder):
     records = json.loads((ROOT/'art_manifest.json').read_text())['assets']
     folder.mkdir(parents=True, exist_ok=True)
     for name in ('SM_ChoppingBlock_Axe_01', 'SM_Woodpile_Split_01') + mat440.PLANK_PROPS:
+        # Only the original individual bakes are targets. Rebuilt props
+        # reference library materials owned by the tool, house and field kits.
+        if records[name]['materials'] != ['MI_S440_' + name[3:]]:
+            continue
         materials = mat440.plank_materials(name == 'SM_WaterTrough_Oak_01') if name in mat440.PLANK_PROPS else yard
         obj = bpy.data.objects[name + '_LOD0']
         mesh = obj.data

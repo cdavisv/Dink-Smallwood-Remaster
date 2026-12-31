@@ -1,0 +1,207 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 154 310 232
+dink.View 90 -20
+wait 1.8
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/PebbleBeds/s154.jsonl
+shot <PROJECT>/Saved/PebbleBeds/play154.png
+dink.CalAnchor -130.5 -234.0
+r.ForceLOD 0
+dink.CalCam 5.9 -23.1 49.7 0 0 31.5 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathA0.png
+r.ForceLOD 1
+dink.CalCam 5.9 -23.1 49.7 0 0 31.5 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathA1.png
+r.ForceLOD -1
+dink.CalCam -11.2 28.1 39.0 0 0 31.5 53
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathAlow.png
+dink.CalCam 1.0 -2.0 69.5 0 0 31.5 64
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathAover.png
+dink.CalAnchor 72.0 153.0
+r.ForceLOD 0
+dink.CalCam 9.7 -37.8 63.7 0 0 33.0 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathB0.png
+r.ForceLOD 1
+dink.CalCam 9.7 -37.8 63.7 0 0 33.0 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathB1.png
+r.ForceLOD -1
+dink.CalCam -18.4 45.9 44.0 0 0 33.0 53
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathBlow.png
+dink.CalCam 1.0 -2.0 96.1 0 0 33.0 64
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathBover.png
+dink.CalAnchor -400.6 288.0
+r.ForceLOD 0
+dink.CalCam 13.3 -51.8 74.5 0 0 31.8 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathC0.png
+r.ForceLOD 1
+dink.CalCam 13.3 -51.8 74.5 0 0 31.8 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathC1.png
+r.ForceLOD -1
+dink.CalCam -25.2 62.9 46.2 0 0 31.8 53
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathClow.png
+dink.CalCam 1.0 -2.0 118.9 0 0 31.8 64
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/pathCover.png
+dink.CalCam off
+dink.Goto 164 295 334
+dink.View 90 -20
+wait 1.8
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/PebbleBeds/s164.jsonl
+shot <PROJECT>/Saved/PebbleBeds/play164.png
+dink.CalAnchor -101.2 -756.0
+dink.CalCam -7.0 42.1 35.7 0 0 -0.5 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/caveB.png
+dink.CalAnchor 995.6 -776.3
+dink.CalCam -9.6 57.7 49.7 0 0 -0.5 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/caveC.png
+dink.CalCam off
+dink.Goto 244 300 200
+dink.View 90 -20
+wait 1.8
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/PebbleBeds/s244.jsonl
+shot <PROJECT>/Saved/PebbleBeds/play244.png
+dink.CalAnchor -1880.1 1014.8
+dink.CalCam -4.3 25.7 40.6 0 0 19.1 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/roadA.png
+dink.CalAnchor 1185.6 1725.6
+dink.CalCam -7.0 42.1 57.8 0 0 21.6 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/roadB.png
+dink.CalAnchor -1563.3 1379.1
+dink.CalCam -9.6 57.7 72.3 0 0 22.1 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/roadC.png
+dink.CalCam off
+dink.Goto 727 222 185
+dink.View 90 -20
+wait 1.8
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/PebbleBeds/s727.jsonl
+shot <PROJECT>/Saved/PebbleBeds/play727.png
+dink.CalAnchor -461.6 593.7
+r.ForceLOD 0
+dink.CalCam 5.9 -23.1 43.0 0 0 24.8 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachA0.png
+r.ForceLOD 1
+dink.CalCam 5.9 -23.1 43.0 0 0 24.8 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachA1.png
+r.ForceLOD -1
+dink.CalCam -11.2 28.1 32.3 0 0 24.8 53
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachAlow.png
+dink.CalCam 1.0 -2.0 62.8 0 0 24.8 64
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachAover.png
+dink.CalAnchor -451.7 149.8
+r.ForceLOD 0
+dink.CalCam 6.5 -25.2 49.8 0 0 29.8 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachD0.png
+r.ForceLOD 1
+dink.CalCam 6.5 -25.2 49.8 0 0 29.8 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachD1.png
+r.ForceLOD -1
+dink.CalCam -12.2 30.6 37.8 0 0 29.8 53
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachDlow.png
+dink.CalCam 1.0 -2.0 71.4 0 0 29.8 64
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachDover.png
+dink.CalCam off
+dink.Goto 733 300 200
+dink.View 90 -20
+wait 1.8
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/PebbleBeds/s733.jsonl
+shot <PROJECT>/Saved/PebbleBeds/play733.png
+dink.CalAnchor -1015.8 -1804.0
+r.ForceLOD 0
+dink.CalCam 9.7 -37.8 38.1 0 0 7.3 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachB0.png
+r.ForceLOD 1
+dink.CalCam 9.7 -37.8 38.1 0 0 7.3 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachB1.png
+r.ForceLOD -1
+dink.CalCam -18.4 45.9 18.4 0 0 7.3 53
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachBlow.png
+dink.CalCam 1.0 -2.0 70.5 0 0 7.3 64
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachBover.png
+dink.CalAnchor 1232.2 -70.9
+r.ForceLOD 0
+dink.CalCam 13.3 -51.8 59.5 0 0 16.8 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachC0.png
+r.ForceLOD 1
+dink.CalCam 13.3 -51.8 59.5 0 0 16.8 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachC1.png
+r.ForceLOD -1
+dink.CalCam -25.2 62.9 31.2 0 0 16.8 53
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachClow.png
+dink.CalCam 1.0 -2.0 103.9 0 0 16.8 64
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/beachCover.png
+dink.CalAnchor 610.5 -116.4
+dink.CalCam -7.0 42.1 32.2 0 0 -3.9 54
+wait 1.2
+shot <PROJECT>/Saved/PebbleBeds/tidalB.png
+dink.CalCam off
+dink.Goto 761 300 200
+dink.View 90 -20
+wait 1.8
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/PebbleBeds/s761.jsonl
+shot <PROJECT>/Saved/PebbleBeds/play761.png
+dink.CalCam off
+dink.Goto 352 365 380
+dink.View 90 -20
+wait 1.8
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/PebbleBeds/s352.jsonl
+shot <PROJECT>/Saved/PebbleBeds/play352.png
+dink.CalCam off
+quit

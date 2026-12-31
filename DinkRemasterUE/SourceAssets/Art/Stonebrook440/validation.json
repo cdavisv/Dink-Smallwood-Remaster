@@ -9,7 +9,7 @@
     "assets": 13,
     "assets_passed": 13,
     "errors": 0,
-    "warnings": 49
+    "warnings": 24
   },
   "scene_findings": [],
   "assets": [
@@ -18,9 +18,9 @@
       "class": "prop",
       "collection": "SM_Pitchfork_Ash_01",
       "tris_per_lod": {
-        "LOD0": 1316,
-        "LOD1": 658,
-        "LOD2": 328
+        "LOD0": 2012,
+        "LOD1": 892,
+        "LOD2": 436
       },
       "bounds": {
         "blender_min_cm": [
@@ -50,33 +50,8 @@
         ]
       },
       "errors": 0,
-      "warnings": 3,
-      "findings": [
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Pitchfork_Ash_01",
-          "message": "image 'T_S440_Pitchfork_Ash_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Pitchfork_Ash_01",
-          "message": "image 'T_S440_Pitchfork_Ash_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Pitchfork_Ash_01",
-          "message": "image 'T_S440_Pitchfork_Ash_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "LOD_UNEXPECTED",
-          "severity": "info",
-          "asset": "SM_Pitchfork_Ash_01",
-          "message": "prop uses Nanite: the LOD chain is only a fallback; keep it only if the fallback matters"
-        }
-      ],
+      "warnings": 0,
+      "findings": [],
       "passed": true
     },
     {
@@ -84,9 +59,9 @@
       "class": "prop",
       "collection": "SM_Scythe_Ash_01",
       "tris_per_lod": {
-        "LOD0": 2776,
-        "LOD1": 1388,
-        "LOD2": 694
+        "LOD0": 2892,
+        "LOD1": 1376,
+        "LOD2": 812
       },
       "bounds": {
         "blender_min_cm": [
@@ -116,33 +91,8 @@
         ]
       },
       "errors": 0,
-      "warnings": 3,
-      "findings": [
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Scythe_Ash_01",
-          "message": "image 'T_S440_Scythe_Ash_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Scythe_Ash_01",
-          "message": "image 'T_S440_Scythe_Ash_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Scythe_Ash_01",
-          "message": "image 'T_S440_Scythe_Ash_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "LOD_UNEXPECTED",
-          "severity": "info",
-          "asset": "SM_Scythe_Ash_01",
-          "message": "prop uses Nanite: the LOD chain is only a fallback; keep it only if the fallback matters"
-        }
-      ],
+      "warnings": 0,
+      "findings": [],
       "passed": true
     },
     {
@@ -150,9 +100,9 @@
       "class": "prop",
       "collection": "SM_Hoe_Ash_01",
       "tris_per_lod": {
-        "LOD0": 1316,
-        "LOD1": 658,
-        "LOD2": 328
+        "LOD0": 1976,
+        "LOD1": 886,
+        "LOD2": 476
       },
       "bounds": {
         "blender_min_cm": [
@@ -182,33 +132,8 @@
         ]
       },
       "errors": 0,
-      "warnings": 3,
-      "findings": [
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Hoe_Ash_01",
-          "message": "image 'T_S440_Hoe_Ash_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Hoe_Ash_01",
-          "message": "image 'T_S440_Hoe_Ash_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Hoe_Ash_01",
-          "message": "image 'T_S440_Hoe_Ash_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "LOD_UNEXPECTED",
-          "severity": "info",
-          "asset": "SM_Hoe_Ash_01",
-          "message": "prop uses Nanite: the LOD chain is only a fallback; keep it only if the fallback matters"
-        }
-      ],
+      "warnings": 0,
+      "findings": [],
       "passed": true
     },
     {
@@ -216,9 +141,9 @@
       "class": "prop",
       "collection": "SM_Shovel_Ash_01",
       "tris_per_lod": {
-        "LOD0": 2036,
-        "LOD1": 1018,
-        "LOD2": 508
+        "LOD0": 2804,
+        "LOD1": 1304,
+        "LOD2": 616
       },
       "bounds": {
         "blender_min_cm": [
@@ -248,44 +173,8 @@
         ]
       },
       "errors": 0,
-      "warnings": 4,
-      "findings": [
-        {
-          "code": "TEXEL_DENSITY",
-          "severity": "warning",
-          "asset": "SM_Shovel_Ash_01",
-          "message": "texel density 1560 px/m at the declared 1024 px texture; target 512 px/m (accepted 256-1024)",
-          "object": "SM_Shovel_Ash_01_LOD0",
-          "data": {
-            "density_px_per_m": 1559.7,
-            "target": 512
-          }
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Shovel_Ash_01",
-          "message": "image 'T_S440_Shovel_Ash_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Shovel_Ash_01",
-          "message": "image 'T_S440_Shovel_Ash_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Shovel_Ash_01",
-          "message": "image 'T_S440_Shovel_Ash_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "LOD_UNEXPECTED",
-          "severity": "info",
-          "asset": "SM_Shovel_Ash_01",
-          "message": "prop uses Nanite: the LOD chain is only a fallback; keep it only if the fallback matters"
-        }
-      ],
+      "warnings": 0,
+      "findings": [],
       "passed": true
     },
     {
@@ -423,9 +312,9 @@
       "class": "prop",
       "collection": "SM_ChoppingBlock_Axe_01",
       "tris_per_lod": {
-        "LOD0": 1364,
-        "LOD1": 682,
-        "LOD2": 340
+        "LOD0": 3960,
+        "LOD1": 1830,
+        "LOD2": 766
       },
       "bounds": {
         "blender_min_cm": [
@@ -455,31 +344,18 @@
         ]
       },
       "errors": 0,
-      "warnings": 3,
+      "warnings": 1,
       "findings": [
         {
-          "code": "NAME_TEXTURE",
+          "code": "TEXEL_DENSITY",
           "severity": "warning",
           "asset": "SM_ChoppingBlock_Axe_01",
-          "message": "image 'T_S440_ChoppingBlock_Axe_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_ChoppingBlock_Axe_01",
-          "message": "image 'T_S440_ChoppingBlock_Axe_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_ChoppingBlock_Axe_01",
-          "message": "image 'T_S440_ChoppingBlock_Axe_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "LOD_UNEXPECTED",
-          "severity": "info",
-          "asset": "SM_ChoppingBlock_Axe_01",
-          "message": "prop uses Nanite: the LOD chain is only a fallback; keep it only if the fallback matters"
+          "message": "texel density 1214 px/m at the declared 2048 px texture; target 512 px/m (accepted 256-1024)",
+          "object": "SM_ChoppingBlock_Axe_01_LOD0",
+          "data": {
+            "density_px_per_m": 1213.7,
+            "target": 512
+          }
         }
       ],
       "passed": true
@@ -489,9 +365,9 @@
       "class": "prop",
       "collection": "SM_Wheelbarrow_Oak_01",
       "tris_per_lod": {
-        "LOD0": 4172,
-        "LOD1": 2086,
-        "LOD2": 1042
+        "LOD0": 5268,
+        "LOD1": 3356,
+        "LOD2": 1328
       },
       "bounds": {
         "blender_min_cm": [
@@ -521,25 +397,13 @@
         ]
       },
       "errors": 0,
-      "warnings": 4,
+      "warnings": 2,
       "findings": [
         {
           "code": "NAME_TEXTURE",
           "severity": "warning",
           "asset": "SM_Wheelbarrow_Oak_01",
-          "message": "image 'T_S440_Wheelbarrow_Oak_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Wheelbarrow_Oak_01",
-          "message": "image 'T_S440_Wheelbarrow_Oak_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_Wheelbarrow_Oak_01",
-          "message": "image 'T_S440_Wheelbarrow_Oak_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+          "message": "image 'T_Shared_OakLonggrain2m_N_GL' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
         },
         {
           "code": "COLLISION_BOUNDS",
@@ -562,9 +426,9 @@
       "class": "prop",
       "collection": "SM_WaterTrough_Oak_01",
       "tris_per_lod": {
-        "LOD0": 2752,
-        "LOD1": 1376,
-        "LOD2": 688
+        "LOD0": 2576,
+        "LOD1": 1456,
+        "LOD2": 384
       },
       "bounds": {
         "blender_min_cm": [
@@ -594,31 +458,13 @@
         ]
       },
       "errors": 0,
-      "warnings": 3,
+      "warnings": 1,
       "findings": [
         {
           "code": "NAME_TEXTURE",
           "severity": "warning",
           "asset": "SM_WaterTrough_Oak_01",
-          "message": "image 'T_S440_WaterTrough_Oak_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_WaterTrough_Oak_01",
-          "message": "image 'T_S440_WaterTrough_Oak_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_WaterTrough_Oak_01",
-          "message": "image 'T_S440_WaterTrough_Oak_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "LOD_UNEXPECTED",
-          "severity": "info",
-          "asset": "SM_WaterTrough_Oak_01",
-          "message": "prop uses Nanite: the LOD chain is only a fallback; keep it only if the fallback matters"
+          "message": "image 'T_Shared_OakLonggrain2m_N_GL' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
         }
       ],
       "passed": true
@@ -628,9 +474,9 @@
       "class": "prop",
       "collection": "SM_Woodpile_Split_01",
       "tris_per_lod": {
-        "LOD0": 4008,
-        "LOD1": 2004,
-        "LOD2": 1002
+        "LOD0": 5998,
+        "LOD1": 3804,
+        "LOD2": 2780
       },
       "bounds": {
         "blender_min_cm": [
@@ -661,14 +507,7 @@
       },
       "errors": 0,
       "warnings": 0,
-      "findings": [
-        {
-          "code": "LOD_UNEXPECTED",
-          "severity": "info",
-          "asset": "SM_Woodpile_Split_01",
-          "message": "prop uses Nanite: the LOD chain is only a fallback; keep it only if the fallback matters"
-        }
-      ],
+      "findings": [],
       "passed": true
     },
     {
@@ -708,7 +547,7 @@
         ]
       },
       "errors": 0,
-      "warnings": 22,
+      "warnings": 19,
       "findings": [
         {
           "code": "NAME_MESHDATA",
@@ -843,24 +682,6 @@
           "code": "NAME_TEXTURE",
           "severity": "warning",
           "asset": "SM_House_Stonebrook_TwoStorey_01",
-          "message": "image 'T_Stonebrook_WroughtIron_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_House_Stonebrook_TwoStorey_01",
-          "message": "image 'T_Stonebrook_WroughtIron_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_House_Stonebrook_TwoStorey_01",
-          "message": "image 'T_Stonebrook_WroughtIron_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_House_Stonebrook_TwoStorey_01",
           "message": "image 'T_S440_LeadedGlass_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
         },
         {
@@ -907,9 +728,9 @@
       "class": "prop",
       "collection": "SM_HayBale_01",
       "tris_per_lod": {
-        "LOD0": 12912,
-        "LOD1": 7996,
-        "LOD2": 3998
+        "LOD0": 5806,
+        "LOD1": 3534,
+        "LOD2": 2008
       },
       "bounds": {
         "blender_min_cm": [
@@ -939,36 +760,18 @@
         ]
       },
       "errors": 0,
-      "warnings": 4,
+      "warnings": 1,
       "findings": [
         {
-          "code": "TRIS_OVER_TARGET",
+          "code": "TEXEL_DENSITY",
           "severity": "warning",
           "asset": "SM_HayBale_01",
-          "message": "LOD0 has 12912 triangles, target for prop is 6000 (hard max 20000)",
+          "message": "texel density 1122 px/m at the declared 2048 px texture; target 512 px/m (accepted 256-1024)",
           "object": "SM_HayBale_01_LOD0",
           "data": {
-            "tris": 12912,
-            "target": 6000
+            "density_px_per_m": 1122.3,
+            "target": 512
           }
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_HayBale_01",
-          "message": "image 'T_S440_HayBale_01_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_HayBale_01",
-          "message": "image 'T_S440_HayBale_01_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
-        },
-        {
-          "code": "NAME_TEXTURE",
-          "severity": "warning",
-          "asset": "SM_HayBale_01",
-          "message": "image 'T_S440_HayBale_01_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
         },
         {
           "code": "LOD_UNEXPECTED",

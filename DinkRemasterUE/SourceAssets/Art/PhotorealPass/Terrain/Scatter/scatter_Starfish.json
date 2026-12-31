@@ -9,7 +9,7 @@
    0.017
   ],
   "lod0_triangles": 1440,
-  "lod1_triangles": 604,
+  "lod1_triangles": 720,
   "textures": {
    "BC": "Scatter/Textures/T_Scatter_Starfish_BC.png",
    "N": "Scatter/Textures/T_Scatter_Starfish_N.png",
@@ -23,8 +23,8 @@
   "pivot": "base_center",
   "checks": {
    "non_manifold_edges": 0,
-   "uv_min": 0.0553,
-   "uv_max": 0.9501
+   "uv_min": 0.0402,
+   "uv_max": 0.9493
   },
   "source_blend": "Scatter/Scatter_Starfish.blend"
  },
@@ -38,7 +38,7 @@
    0.017
   ],
   "lod0_triangles": 1440,
-  "lod1_triangles": 604,
+  "lod1_triangles": 720,
   "textures": {
    "BC": "Scatter/Textures/T_Scatter_Starfish_BC.png",
    "N": "Scatter/Textures/T_Scatter_Starfish_N.png",
@@ -52,8 +52,8 @@
   "pivot": "base_center",
   "checks": {
    "non_manifold_edges": 0,
-   "uv_min": 0.0257,
-   "uv_max": 0.9788
+   "uv_min": 0.0208,
+   "uv_max": 0.9427
   },
   "source_blend": "Scatter/Scatter_Starfish.blend"
  }

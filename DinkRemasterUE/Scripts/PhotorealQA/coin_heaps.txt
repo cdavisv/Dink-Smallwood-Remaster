@@ -1,0 +1,106 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 352 365 380
+dink.View 90 -18
+wait 2.5
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/CoinHeaps/s352.jsonl
+shot <PROJECT>/Saved/CoinHeaps/play352.png
+dink.CalAnchor -390.1 -96.5
+dink.CalCam -19 60 40.7 0 0 9.7 51
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/beach.png
+dink.CalCam 22 -62 17.7 0 0 9.7 49
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/rim.png
+dink.CalCam 1 4 81.7 0 0 7.7 57
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/over.png
+dink.CalAnchor -75.5 -47.7
+dink.CalCam -19 60 45.7 0 0 14.7 51
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/pile.png
+dink.CalCam 10 -398 159.7 0 0 8.7 71
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/shore.png
+dink.CalCam -65 9 21.7 0 0 14.7 49
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/bank.png
+dink.Fact gold
+dink.Run lgold touch S352_P35
+wait 1.5
+dink.Fact gold
+dink.SceneAudit <PROJECT>/Saved/CoinHeaps/after352.jsonl
+shot <PROJECT>/Saved/CoinHeaps/pileTaken.png
+dink.CalAnchor 636.5 -53.5
+dink.CalCam -19 60 46.7 0 0 15.7 51
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/east.png
+dink.CalCam off
+dink.Goto 663 205 159
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/CoinHeaps/s663.jsonl
+shot <PROJECT>/Saved/CoinHeaps/play663.png
+dink.CalAnchor 14.2 -401.2
+dink.CalCam -25 93 91.1 0 0 30.1 58
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/spill.png
+dink.CalCam 0 3 148.1 0 0 28.1 60
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/scatter.png
+dink.CalCam 20 94 39.1 0 0 28.1 56
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/low.png
+dink.Fact gold
+dink.Run sgold touch S663_P16
+wait 1.5
+dink.Fact gold
+dink.SceneAudit <PROJECT>/Saved/CoinHeaps/after663.jsonl
+shot <PROJECT>/Saved/CoinHeaps/spillTaken.png
+dink.CalAnchor -8.2 -252.6
+dink.CalCam -17 32 45.8 0 0 21.8 45
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/coin.png
+dink.CalCam off
+dink.Goto 505 104 313
+dink.View 90 -18
+wait 2.5
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/CoinHeaps/s505.jsonl
+shot <PROJECT>/Saved/CoinHeaps/play505.png
+dink.CalAnchor -7.2 411.8
+dink.CalCam -17 32 22.9 0 0 -1.1 45
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/road.png
+dink.CalCam off
+dink.Goto 537 437 305
+dink.View 90 -18
+wait 2.5
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/CoinHeaps/s537.jsonl
+shot <PROJECT>/Saved/CoinHeaps/play537.png
+dink.CalAnchor 57.2 410.1
+dink.CalCam -17 32 22.8 0 0 -1.2 45
+wait 1.25
+shot <PROJECT>/Saved/CoinHeaps/cache.png
+dink.CalCam off
+wait 1
+quit

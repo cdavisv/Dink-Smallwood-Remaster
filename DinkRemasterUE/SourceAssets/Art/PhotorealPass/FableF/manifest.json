@@ -497,7 +497,7 @@
    },
    "MI_Chest_Small_Open": {
     "baked": true,
-    "kind": "opaque",
+    "kind": "chest_iron",
     "files": {
      "N": "/Game/Dink/Photoreal/Props/Textures/T_Chest_Small_PR_N",
      "ORM": "/Game/Dink/Photoreal/Props/Textures/T_Chest_Small_PR_ORM",

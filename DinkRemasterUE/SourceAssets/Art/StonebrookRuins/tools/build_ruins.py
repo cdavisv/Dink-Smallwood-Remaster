@@ -1161,6 +1161,11 @@ for asset in common.find_assets():
     lod_log[asset.name] = log
 
 # ------------------------------------------------------------------ outputs
+# These decorations are attached to the original sequence 63 cottage in vision 2.
+for asset_name, asset in ASSETS.items():
+    if asset_name.startswith(('SM_Decal_Scorch_Ground_', 'SM_Debris_AshPile_', 'SM_Door_Cottage_Fallen_')):
+        asset['families'] = ['cottage_thatched_long']
+
 manifest = {'schema': 'dink-stonebrook-art/1', 'units': 'metres; FBX UnitScaleFactor 100 converts to Unreal cm', 'seed': R.SEED,
             'source': 'KIT_StonebrookRuins.blend', 'assets': ASSETS, 'materials': MANIFEST_MATERIALS,
             'intact_cottage': {'asset': 'SM_Cottage_Stonebrook_01', 'dimensions_m': ORIG_DIMS,

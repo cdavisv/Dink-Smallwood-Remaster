@@ -1,0 +1,109 @@
+wait 15
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.ScreenScripts 0
+dink.World.Rain 0
+dink.Goto 38 389 254
+dink.View -90 -7
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/BrickHearth/S038_P16.jsonl
+shot <PROJECT>/Saved/BrickHearth/S038_P16player.png
+dink.CalAnchorOrigin S038_P16
+dink.CalCam 5 363 131 5 -26 125 61
+wait 1.25
+shot <PROJECT>/Saved/BrickHearth/S038_P16front.png
+r.ForceLOD 0
+wait 1.1
+shot <PROJECT>/Saved/BrickHearth/S038_P16lod0.png
+r.ForceLOD 1
+wait 1.1
+shot <PROJECT>/Saved/BrickHearth/S038_P16lod1.png
+r.ForceLOD 2
+wait 1.1
+shot <PROJECT>/Saved/BrickHearth/S038_P16lod2.png
+r.ForceLOD -1
+dink.CalCam -173 268 126 0 -25 92 59
+wait 1.25
+shot <PROJECT>/Saved/BrickHearth/S038_P16side.png
+dink.CalCam 126 330 227 2 -13 204 68
+wait 1.25
+shot <PROJECT>/Saved/BrickHearth/S038_P16stack.png
+dink.CalCam 33 157 77 3 -39 71 56
+wait 1.3
+shot <PROJECT>/Saved/BrickHearth/S038_P16close.png
+dink.CalCam 184 174 149 0 -22 123 70
+wait 1.3
+shot <PROJECT>/Saved/BrickHearth/S038_P16reverse.png
+dink.CalCam -132 207 247 0 -22 141 68
+wait 1.3
+shot <PROJECT>/Saved/BrickHearth/S038_P16high.png
+dink.CalCam off
+dink.Goto 129 330 254
+dink.View -90 -7
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/BrickHearth/S129_P24.jsonl
+shot <PROJECT>/Saved/BrickHearth/S129_P24player.png
+dink.CalAnchorOrigin S129_P24
+dink.CalCam 5 363 131 5 -26 125 61
+wait 1.25
+shot <PROJECT>/Saved/BrickHearth/S129_P24front.png
+dink.CalCam -173 268 126 0 -25 92 59
+wait 1.25
+shot <PROJECT>/Saved/BrickHearth/S129_P24side.png
+dink.CalCam 126 330 227 2 -13 204 68
+wait 1.25
+shot <PROJECT>/Saved/BrickHearth/S129_P24stack.png
+dink.CalCam 33 157 77 3 -39 71 56
+wait 1.3
+shot <PROJECT>/Saved/BrickHearth/S129_P24close.png
+dink.CalCam 184 174 149 0 -22 123 70
+wait 1.3
+shot <PROJECT>/Saved/BrickHearth/S129_P24reverse.png
+dink.CalCam -132 207 247 0 -22 141 68
+wait 1.3
+shot <PROJECT>/Saved/BrickHearth/S129_P24high.png
+dink.CalCam off
+dink.Goto 163 254 254
+dink.View -90 -7
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/BrickHearth/S163_P23.jsonl
+shot <PROJECT>/Saved/BrickHearth/S163_P23player.png
+dink.CalAnchorOrigin S163_P23
+dink.CalCam 5 363 131 5 -26 125 61
+wait 1.25
+shot <PROJECT>/Saved/BrickHearth/S163_P23front.png
+r.ForceLOD 0
+wait 1.1
+shot <PROJECT>/Saved/BrickHearth/S163_P23lod0.png
+r.ForceLOD 1
+wait 1.1
+shot <PROJECT>/Saved/BrickHearth/S163_P23lod1.png
+r.ForceLOD 2
+wait 1.1
+shot <PROJECT>/Saved/BrickHearth/S163_P23lod2.png
+r.ForceLOD -1
+dink.CalCam -173 268 126 0 -25 92 59
+wait 1.25
+shot <PROJECT>/Saved/BrickHearth/S163_P23side.png
+dink.CalCam 126 330 227 2 -13 204 68
+wait 1.25
+shot <PROJECT>/Saved/BrickHearth/S163_P23stack.png
+dink.CalCam 33 157 77 3 -39 71 56
+wait 1.3
+shot <PROJECT>/Saved/BrickHearth/S163_P23close.png
+dink.CalCam 184 174 149 0 -22 123 70
+wait 1.3
+shot <PROJECT>/Saved/BrickHearth/S163_P23reverse.png
+dink.CalCam -132 207 247 0 -22 141 68
+wait 1.3
+shot <PROJECT>/Saved/BrickHearth/S163_P23high.png
+dink.CalCam off
+quit

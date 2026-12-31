@@ -18,8 +18,16 @@ Screen438 has a small pond, painted low rocks, one broad tree and six original
 pillbug actors. All six pillbug IDs, including vision1 placements, remain live.
 Its original pond hardness is a closed Low ring, not filled water: the interior
 is inaccessible through normal walking but must not become a new solid region.
-The broad original willow uses the existing broadleaf oak as a candidate visual
-substitute. A distinct drooping willow remains future art polish.
+The pond tree S438_P01 uses the weeping willow from sequence 32, frame 3.
+The two 438 layouts and the Stonebrook importer carry its `visual_mesh` into
+the runtime element. Keep the oak as the collision proxy. The mesh swap still
+selects the same player blocker by position and only changes what is drawn.
+With the willow package missing, the ordinary oak swap remains available.
+
+Run `python3 -m unittest discover -s Scripts/tests -p test_pond_willow.py`
+from DinkRemasterUE after changing either layout. Follow the
+[willow review](../PhotorealPass/Vegetation/Canopy.md#willow-review)
+for the in-game checks.
 
 Both layouts request:
 

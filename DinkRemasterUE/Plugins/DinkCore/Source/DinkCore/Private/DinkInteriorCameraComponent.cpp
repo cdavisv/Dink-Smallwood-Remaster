@@ -318,6 +318,8 @@ void UDinkInteriorCameraComponent::UpdateFraming(float DeltaTime)
     const ADinkScreenVolume* Screen=CurrentScreen.Get();
     bFloorFramingAvailable=ManagedOccluderCount>0 && Screen && RoomFloors.Contains(Screen->ScreenNumber);
     bFloorFramingFeasible=true; FloorFramingShift=FVector::ZeroVector;
+    // The previous frame may have shortened both the arm and its socket.
+    if (!bEnableWallCutaway) Arm->SocketOffset=OutdoorSocket+InteriorShoulderOffset;
     if (!bFloorFramingAvailable) return;
     APlayerController* PC=Cast<APlayerController>(Cast<APawn>(GetOwner())->GetController());
     int32 Width=0,Height=0; if (PC) PC->GetViewportSize(Width,Height);
@@ -395,6 +397,37 @@ void UDinkInteriorCameraComponent::UpdateInteriorClearance(float DeltaTime)
     const FVector Base=Arm->GetComponentLocation()+Arm->TargetOffset;
     const FCollisionShape Shape=FCollisionShape::MakeSphere(Arm->ProbeSize);
     FCollisionQueryParams Params(SCENE_QUERY_STAT(DinkInteriorClearance),false,GetOwner());
+    // Room hardness can continue through the exit sprite, behind the black
+    // backing of a drawn threshold. Shorten the actual shoulder ray before
+    // looking for a steeper view. A raised camera can clear that opening
+    // only by going through the lintel and ceiling.
+    bool bAtDoor=false;
+    if (bInteriorMode && !bEnableWallCutaway)
+    {
+        const ADinkScreenVolume* Screen=CurrentScreen.Get();
+        const UDinkEnvironmentSubsystem* Env=GetWorld()->GetSubsystem<UDinkEnvironmentSubsystem>();
+        const FLinearColor* Door=Screen && Env ? Env->RoomPortal(Screen->ScreenNumber) : nullptr;
+        if (Door)
+        {
+            const FVector Centre=Screen->MapPixelToWorld(Door->R,Door->G);
+            const double Width=FVector::Dist(Screen->MapPixelToWorld(0,0),Screen->MapPixelToWorld(Door->A,0));
+            const FRotator View(ControlPitch,Control.Yaw,0.);
+            const FVector Shoulder=View.RotateVector(Arm->SocketOffset);
+            const FVector Ray=Shoulder-View.Vector()*Arm->TargetArmLength;
+            const double Fraction=DinkCameraRoom::DoorFraction(Base-Centre,Ray,Door->B,Width,InteriorRoomMargin);
+            if (Fraction<1.)
+            {
+                bAtDoor=true;
+                InteriorRoomArmCap=FMath::Max(1.f,float(Arm->TargetArmLength*Fraction));
+                Arm->TargetArmLength=InteriorRoomArmCap;
+                // Keep the sideways framing along the wall. Ease back to the
+                // pivot at head distance, without crossing the door plane.
+                const FVector Along=FRotator(0.,Door->B,0.).Vector();
+                const double Side=FMath::Min(1.,double(InteriorRoomArmCap)/FMath::Max(1.f,InteriorHeadClearance));
+                Arm->SocketOffset=View.UnrotateVector(Shoulder*Fraction+Along*(FVector::DotProduct(Shoulder,Along)*(Side-Fraction)));
+            }
+        }
+    }
     const double Length=Arm->TargetArmLength;
     // the clear length of the arm from a pivot lifted by Lift along a pitch (0 when the pivot itself cannot be raised there)
     auto Clear=[&](double Pitch,double Lift)
@@ -425,7 +458,7 @@ void UDinkInteriorCameraComponent::UpdateInteriorClearance(float DeltaTime)
     };
     const double Own=Clear(ControlPitch,0.);
     double BestPitch=ControlPitch,BestLift=0.,Best=Own;
-    if (Own<(bInteriorMode ? InteriorMinimumClearArm : OutdoorMinimumClearArm))
+    if (!bAtDoor && Own<(bInteriorMode ? InteriorMinimumClearArm : OutdoorMinimumClearArm))
     {
         // least change first (a steeper pitch, then a higher pivot) that clears the minimum arm; else the eye farthest from his head
         const double OwnHead=FVector::Dist(EyeAt(ControlPitch,0.,Own),Head);
@@ -482,6 +515,7 @@ void UDinkInteriorCameraComponent::UpdateInteriorClearance(float DeltaTime)
     }
     // ease the pitch and the lift (no jump when Dink backs into a wall), snap when the rule lets go
     const float WantPitch=float(BestPitch-ControlPitch), WantLift=float(BestLift);
+    if (bAtDoor) bSnapClearance=true;
     // a step (warp, Goto) starts at the wanted view: no easing in from the old place's (A69)
     InteriorClearPitch=bSnapClearance ? WantPitch : FMath::FInterpTo(InteriorClearPitch,WantPitch,DeltaTime,8.f);
     const float Lift=bSnapClearance ? WantLift : FMath::FInterpTo(InteriorClearLift,WantLift,DeltaTime,8.f);

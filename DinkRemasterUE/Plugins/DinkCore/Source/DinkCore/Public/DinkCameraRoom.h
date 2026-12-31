@@ -12,6 +12,8 @@
  */
 namespace DinkCameraRoom
 {
+	/** Fraction of the pivot-to-eye ray on the room side of a finite doorway, in centimetres. */
+	DINKCORE_API double DoorFraction(const FVector& PivotFromDoor, const FVector& Ray, double Yaw, double Width, double Margin);
 	/** Finds the open pixel nearest (SeedX, SeedY) within SearchRadius pixels; false if there is none. */
 	DINKCORE_API bool FindOpenPixel(const TBitArray<>& Solid, int32 Width, int32 Height, int32 SeedX, int32 SeedY, int32 SearchRadius, int32& OutX, int32& OutY);
 	/** The closed room around the seed (see above) as one bit per pixel; false (OutRoom empty) when the seed's region reaches the edge. */

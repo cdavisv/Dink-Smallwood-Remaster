@@ -118,7 +118,7 @@ namespace
 	{
 		uint64 Frame = 0;
 		double Time = 0.0, FrameMs = 0.0, GameMs = 0.0, RenderMs = 0.0, RhiMs = 0.0, GpuMs = 0.0, GcMs = 0.0;
-		int32 GrassPending = 0, OuterDetails = 0, AheadDetails = 0, FarDetails = 0, BuiltInRange = 0, HorizonDetails = 0, ResidentBatches = 0, TrailDetails = 0, LongDetails = 0, DistantDetails = 0, PathDetails = 0;
+		int32 GrassPending = 0, OuterDetails = 0, AheadDetails = 0, FarDetails = 0, BuiltInRange = 0, HorizonDetails = 0, ResidentBatches = 0, TrailDetails = 0, LongDetails = 0, DistantDetails = 0, PathDetails = 0, ExtendedPath = 0;
 		uint32 PipelineCreates = 0, PipelineHitches = 0;
 		int32 Segment = -1, Draws = 0, Prims = 0, AsyncPackages = 0, SyncLoads = 0, Screen = -1, PsoPrecache = 0, ShaderJobs = 0, PendingInView = 0, LateInView = 0;
 		bool bScreenChanged = false;
@@ -224,6 +224,7 @@ namespace
 			F.LongDetails = Env->LongDetailInstances();
 			F.DistantDetails = Env->DistantDetailInstances();
 			F.PathDetails = Env->PathDetailInstances();
+			F.ExtendedPath = Env->ExtendedPathInstances();
 			F.ResidentBatches = Env->ResidentGrassBatches();
 		}
 		F.LateInView = DinkPerf::GLateInViewDressed;
@@ -326,13 +327,13 @@ namespace
 			R.Segments.Last().MemEndMB = UsedMB();
 		}
 		// frames.csv
-		FString Csv = TEXT("frame,t,segment,frame_ms,game_ms,render_ms,rhi_ms,gpu_ms,draws,prims,async_pkgs,sync_loads,gc_ms,pso_precache,shader_jobs,screen,screen_changed,pending_in_view,late_in_view_dressed,grass_pending,outer_detail_instances,ahead_detail_instances,far_detail_instances,grass_built_in_range,horizon_detail_instances,resident_grass_batches,trail_detail_instances,long_detail_instances,distant_detail_instances,path_detail_instances,pso_creates,pso_hitches\n");
+		FString Csv = TEXT("frame,t,segment,frame_ms,game_ms,render_ms,rhi_ms,gpu_ms,draws,prims,async_pkgs,sync_loads,gc_ms,pso_precache,shader_jobs,screen,screen_changed,pending_in_view,late_in_view_dressed,grass_pending,outer_detail_instances,ahead_detail_instances,far_detail_instances,grass_built_in_range,horizon_detail_instances,resident_grass_batches,trail_detail_instances,long_detail_instances,distant_detail_instances,path_detail_instances,pso_creates,pso_hitches,extended_path_instances\n");
 		const double T0 = R.Frames.IsEmpty() ? 0.0 : R.Frames[0].Time;
 		for (const FFrame& F : R.Frames)
 		{
-			Csv += FString::Printf(TEXT("%llu,%.4f,%s,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%d,%d,%d,%.2f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%u,%u\n"), F.Frame, F.Time - T0,
+			Csv += FString::Printf(TEXT("%llu,%.4f,%s,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%d,%d,%d,%.2f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%u,%u,%d\n"), F.Frame, F.Time - T0,
 				*R.Segments[F.Segment].Label, F.FrameMs, F.GameMs, F.RenderMs, F.RhiMs, F.GpuMs, F.Draws, F.Prims, F.AsyncPackages,
-				F.SyncLoads, F.GcMs, F.PsoPrecache, F.ShaderJobs, F.Screen, F.bScreenChanged ? 1 : 0, F.PendingInView, F.LateInView, F.GrassPending, F.OuterDetails, F.AheadDetails, F.FarDetails, F.BuiltInRange, F.HorizonDetails, F.ResidentBatches, F.TrailDetails, F.LongDetails, F.DistantDetails, F.PathDetails, F.PipelineCreates, F.PipelineHitches);
+				F.SyncLoads, F.GcMs, F.PsoPrecache, F.ShaderJobs, F.Screen, F.bScreenChanged ? 1 : 0, F.PendingInView, F.LateInView, F.GrassPending, F.OuterDetails, F.AheadDetails, F.FarDetails, F.BuiltInRange, F.HorizonDetails, F.ResidentBatches, F.TrailDetails, F.LongDetails, F.DistantDetails, F.PathDetails, F.PipelineCreates, F.PipelineHitches, F.ExtendedPath);
 		}
 		FFileHelper::SaveStringToFile(Csv, *(R.Prefix + TEXT("_frames.csv")));
 

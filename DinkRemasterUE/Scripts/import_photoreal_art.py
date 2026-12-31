@@ -7,7 +7,9 @@ agents are picked up by file size and time):
                                                                           -> /Game/Dink/Photoreal/Scatter
   Walls        SourceAssets/Art/PhotorealPass/WallKits/manifest.json (the names in WALL_ALLOW) -> /Game/Dink/Photoreal/WallKits
   Hero         SourceAssets/Art/PhotorealPass/Characters/Dink/manifest.json -> /Game/Dink/Photoreal/Characters/Dink
-DINK_PHOTOREAL_ONLY=vegetation,scatter,hero limits the run. Report: Saved/PhotorealPass/import_photoreal.json.
+DINK_PHOTOREAL_ONLY=vegetation,scatter,hero limits the run. Use clams, conch, pebbles or starfish for a single scatter family.
+Use canopy alone for living tree materials or shrubs alone for sequence 179.
+Report: Saved/PhotorealPass/import_photoreal.json.
 """
 import json
 import math
@@ -22,6 +24,24 @@ ROOT = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir(
 PASS = ROOT / 'SourceAssets/Art/PhotorealPass'
 BASE = '/Game/Dink/Photoreal'
 ONLY = {s.strip() for s in os.environ.get('DINK_PHOTOREAL_ONLY', 'vegetation,scatter,hero,walls').split(',') if s.strip()}
+if 'vines' in ONLY and ONLY != {'vines'}:
+    raise RuntimeError('Use vines alone or the full vegetation import')
+if 'tufts' in ONLY and ONLY != {'tufts'}:
+    raise RuntimeError('Use tufts alone or the full vegetation import')
+if 'ferns' in ONLY and ONLY != {'ferns'}:
+    raise RuntimeError('Use ferns alone or the full vegetation import')
+if 'flowers' in ONLY and ONLY != {'flowers'}:
+    raise RuntimeError('Use flowers alone or the full vegetation import')
+if 'herbs' in ONLY and ONLY != {'herbs'}:
+    raise RuntimeError('Use herbs alone or the full vegetation import')
+if 'deadwood' in ONLY and ONLY != {'deadwood'}:
+    raise RuntimeError('Use deadwood alone or the full vegetation import')
+if 'stumps' in ONLY and ONLY != {'stumps'}:
+    raise RuntimeError('Use stumps alone or the full vegetation import')
+if 'canopy' in ONLY and ONLY != {'canopy'}:
+    raise RuntimeError('Use canopy alone or the full vegetation import')
+if 'shrubs' in ONLY and ONLY != {'shrubs'}:
+    raise RuntimeError('Use shrubs alone or the full vegetation import')
 WALL_ALLOW = {'SM_Wall_Dungeon_Straight_A', 'SM_Wall_Dungeon_Straight_B', 'SM_Wall_Dungeon_Half', 'SM_Wall_Dungeon_Curve', 'SM_Wall_Dungeon_Arch',
               'SM_Wall_Plaster_Straight_A', 'SM_Wall_Plaster_Straight_B', 'SM_Wall_Plaster_CornerPost_L', 'SM_Wall_Plaster_CornerPost_R',
               'SM_Wall_Plaster_End_L', 'SM_Wall_Plaster_End_R', 'SM_Wall_Plaster_DoorJamb_L', 'SM_Wall_Plaster_DoorJamb_R', 'SM_Wall_Plaster_DoorHeader',
@@ -31,6 +51,8 @@ WALL_ALLOW = {'SM_Wall_Dungeon_Straight_A', 'SM_Wall_Dungeon_Straight_B', 'SM_Wa
               'SM_Wall_Dungeon_Head_Curve_NE', 'SM_Wall_Dungeon_Head_Curve_NW', 'SM_Wall_Dungeon_Head_Curve_SE', 'SM_Wall_Dungeon_Head_Curve_SW',
               'SM_Dungeon_Rubble_A', 'SM_Dungeon_Rubble_B', 'SM_Dungeon_Rubble_C', 'SM_Wall_Plaster_Straight_C', 'SM_Wall_Plaster_Straight_D',
               'SM_Ceil_Beam_Oak_A', 'SM_Ceil_Beam_Oak_B', 'SM_Ceil_Joist_Oak_A', 'SM_Ceil_Joist_Oak_B'}
+SEA_STARS = {'SM_Starfish_Large_' + letter for letter in 'AB'}
+CLAMS = {'SM_ClamShell_Cluster_' + letter for letter in 'ABC'}
 SCATTER_ALLOW = {'SM_BeachPebbles_A', 'SM_BeachPebbles_B', 'SM_BeachPebbles_C', 'SM_BeachPebbles_D',
                  'SM_Pebbles_A', 'SM_Pebbles_B', 'SM_Pebbles_C'}
 LIB = unreal.EditorAssetLibrary
@@ -928,9 +950,18 @@ def check_size(mesh, dimensions_m, name):
 
 # ------------------------------------------------------------------------------------------- vegetation
 VEG = PASS / 'Vegetation'
-# A thorn refit reuses the bark material and the original near mesh. Keep
+# A thorn refit reuses the bark material and the original bounds. Keep
 # the same LOD thresholds after a complete vegetation import.
+VINES = {f'SM_Veg_HangingVines_{i:02}' for i in range(1,7)}
+TUFTS = {f'SM_Veg_Grass_Meadow_{i:02}' for i in (1,2,3)}
+FERNS = {'SM_Veg_Fern_01','SM_Veg_Fern_02'}
+WILDFLOWERS = {'SM_Veg_Flowers_01', 'SM_Veg_Flowers_02'}
+BEDS = {'SM_Veg_FlowerBed_Row_01'}
+HERBS = {'SM_Veg_Weed_Small_01', 'SM_Veg_Weed_Small_02', 'SM_Veg_Weed_Sprig_01'}
+FALLEN = {'SM_Veg_FallenLog_01', 'SM_Veg_FallenBranch_Forked_01', 'SM_Veg_TwigCluster_01'}
+STUMPS = {'SM_Veg_Stump_01','SM_Veg_Stump_02'}
 THORNS = {'SM_Veg_ThornBush_01','SM_Veg_ThornBush_02'}
+SHRUBS = {'SM_Veg_Bush_' + kind + '_01' for kind in ('Round_Large', 'Round_Medium', 'Wide', 'Small')}
 MEADOW_PATCHES = {f'SM_Veg_GrassPatch_{kind}_{number:02d}'
                   for kind, count in (('Tall', 3), ('Short', 2), ('Dry', 1))
                   for number in range(1, count + 1)}
@@ -945,22 +976,52 @@ def import_vegetation_mesh(asset, folder, materials):
     nanite.set_editor_property('enabled', False)
     mesh.set_editor_property('nanite_settings', nanite)
     size = check_size(mesh, asset['dimensions_m'], asset['name'])
-    if asset['name'] in THORNS:
+    if asset['name'] in THORNS | SHRUBS | STUMPS | FALLEN | BEDS:
         from add_kit_lods import screen_sizes
         if MESHES.get_lod_count(mesh)!=3 or not MESHES.set_lod_screen_sizes(mesh,screen_sizes(mesh)):
-            raise RuntimeError('Missing thorn detail level on '+asset['name'])
-    if asset['name'] in MEADOW_PATCHES:
+            raise RuntimeError('Missing vegetation detail level on '+asset['name'])
+    if asset['name'] in MEADOW_PATCHES | VINES | TUFTS | FERNS | HERBS | WILDFLOWERS:
         # Match the horizontal 90 degree, 16:9 screen-size convention in add_kit_lods.
         # Auto sizing drew the four distant strips even at the player's feet.
         diameter = (16.0 / 9.0) * mesh.get_bounds().sphere_radius
         sizes = [1.0, diameter / 470., diameter / 950.]
         if MESHES.get_lod_count(mesh) != 3 or not MESHES.set_lod_screen_sizes(mesh, sizes):
             raise RuntimeError('Missing grass detail level on ' + asset['name'])
+    if asset['name'] in SHRUBS | THORNS | STUMPS | FALLEN | VINES | TUFTS | FERNS | HERBS | WILDFLOWERS | BEDS:
+        counts = [mesh.get_num_triangles(i) for i in range(3)]
+        if counts != [r['triangles'] for r in asset['lods']]:
+            raise RuntimeError(f"Unexpected triangle counts on {asset['name']}: {counts}")
+        if MESHES.get_simple_collision_count(mesh) or MESHES.get_convex_collision_count(mesh):
+            raise RuntimeError('Unexpected vegetation collision on ' + asset['name'])
+        expected_slots = [0] if asset['name'] in THORNS | TUFTS | FERNS | HERBS | WILDFLOWERS else [0, 1]
+        if len(asset['materials']) != len(expected_slots):
+            raise RuntimeError('Unexpected vegetation material count on ' + asset['name'])
+        for lod in range(3):
+            slots = [MESHES.get_lod_material_slot(mesh, lod, i) for i in range(mesh.get_num_sections(lod))]
+            if sorted(slots) != expected_slots or any(mesh.get_material(i) != materials[key]
+                                                       for i, key in enumerate(asset['materials'])):
+                raise RuntimeError(f"Unexpected material sections on {asset['name']} LOD{lod}")
+        key = 'thorn_triangles' if asset['name'] in THORNS else 'shrub_triangles'
+        if asset['name'] in STUMPS:
+            key = 'stump_triangles'
+        elif asset['name'] in FALLEN:
+            key = 'deadwood_triangles'
+        elif asset['name'] in VINES:
+            key = 'vine_triangles'
+        elif asset['name'] in TUFTS:
+            key = 'tuft_triangles'
+        elif asset['name'] in FERNS:
+            key = 'fern_triangles'
+        elif asset['name'] in HERBS:
+            key = 'herb_triangles'
+        elif asset['name'] in WILDFLOWERS | BEDS:
+            key = 'flower_triangles'
+        report.setdefault(key, {})[asset['name']] = counts
     save(mesh)
     report['vegetation'].append({'mesh': folder + '/' + asset['name'], 'lods': MESHES.get_lod_count(mesh), 'size_m': size,
                                  'families': asset['families'], 'reimported': changed})
 
-if ONLY.intersection({'vegetation','thorns','meadow'}) and os.environ.get('DINK_PHOTOREAL_ALLOW_MIXED') != '1':
+if ONLY.intersection({'vegetation','thorns','meadow','shrubs','stumps','deadwood','herbs','flowers','ferns','tufts','vines'}) and os.environ.get('DINK_PHOTOREAL_ALLOW_MIXED') != '1':
     # an export still being written has files newer than its manifest: do not import a mixed state
     manifest_time = (VEG / 'manifest.json').stat().st_mtime
     newer = [p.name for p in (VEG / 'Export').rglob('*') if p.is_file() and p.stat().st_mtime > manifest_time + 1.0]
@@ -995,6 +1056,29 @@ if 'meadow' in ONLY and 'vegetation' not in ONLY:
     light_meadow(LIB.load_asset(folder + '/MI_Veg_MeadowGrass_Scatter'))
     for asset in patches:
         import_vegetation_mesh(asset, folder, materials)
+if ONLY.intersection({'stumps', 'deadwood', 'herbs', 'flowers', 'ferns', 'tufts', 'vines'}):
+    selected = {'stumps': STUMPS, 'deadwood': FALLEN, 'herbs': HERBS, 'ferns': FERNS, 'tufts': TUFTS, 'vines': VINES,
+                'flowers': WILDFLOWERS | BEDS}[next(iter(ONLY))]
+    if FROZEN:
+        raise RuntimeError('Finish the vegetation export before import')
+    folder = BASE + '/Vegetation'
+    slots = ['MI_Veg_GroundCover'] if ONLY.intersection({'herbs','tufts'}) else ['MI_Veg_Deadwood','MI_Veg_DeadwoodEnd']
+    if 'vines' in ONLY:
+        slots = ['MI_Veg_DarkBark','MI_Veg_GroundCover']
+    elif 'ferns' in ONLY:
+        slots = ['MI_Veg_Understory']
+    elif 'flowers' in ONLY:
+        slots = ['MI_Veg_GroundCover', 'MI_Terrain_TransitionDirt_Tilled']
+    materials = {slot: LIB.load_asset(folder+'/'+slot) for slot in slots}
+    models = [a for a in json.loads((VEG/'manifest.json').read_text())['assets'] if a['name'] in selected]
+    if len(models)!=len(selected) or {a['name'] for a in models}!=selected or not all(materials.values()):
+        raise RuntimeError('Expected all requested meshes and installed vegetation materials')
+    for model in models:
+        expected = slots[:1] if model['name'] in WILDFLOWERS else slots
+        if model['materials']!=expected or [s['lod'] for s in model['lods']]!=[0,1,2]:
+            raise RuntimeError('Invalid vegetation export for '+model['name'])
+    for model in models:
+        import_vegetation_mesh(model,folder,materials)
 if 'thorns' in ONLY and 'vegetation' not in ONLY:
     if FROZEN:
         raise RuntimeError('Finish the vegetation export before refitting thorns')
@@ -1005,6 +1089,82 @@ if 'thorns' in ONLY and 'vegetation' not in ONLY:
         raise RuntimeError('Thorn refit requires both bushes and the installed bark')
     for asset in bushes:
         import_vegetation_mesh(asset,folder,materials)
+
+
+# Living canopies only. The dry pine uses a different atlas and keeps its own grading.
+# Keep the pine's CrownShade and CrownAO consistent with the woodland instance,
+# which supplies its own tint, depth, specular and transmission at runtime.
+CANOPY = {
+    'MI_Veg_Shrub': ((0.43, 0.49, 0.29), dict(Specular=0.05, CrownShade=0.92, CrownAO=0.70,
+                                             Translucency=0.19, BackShade=0.83, DepthShade=0.55)),
+    'MI_Veg_PineNeedles': ((0.72, 0.74, 0.68), dict(Specular=0.16, CrownShade=0.80, CrownAO=0.70,
+                                                    Translucency=0.49, BackShade=1.0, DepthShade=0.70)),
+    # Thin hanging sprays show both sides against the sky. Keep the shaded side legible.
+    'MI_Veg_WillowLeaves': ((0.51, 0.60, 0.44), dict(Specular=0.055, CrownShade=0.83, CrownAO=0.77,
+                                                    Translucency=0.25, BackShade=0.95)),
+    'MI_Veg_OakLeaves': ((0.48, 0.52, 0.25), dict(Specular=0.025, CrownShade=0.87, CrownAO=0.85,
+                                                 Translucency=0.16, BackShade=0.93)),
+}
+
+
+def refresh_canopy(names):
+    """Update only the installed canopy instances, without rebuilding their parent or meshes."""
+    folder = BASE + '/Vegetation/'
+    parent = LIB.load_asset(folder + 'M_Veg_Foliage')
+    if not parent:
+        raise RuntimeError('Missing M_Veg_Foliage')
+    targets = {name: LIB.load_asset(folder + name) for name in names}
+    for name, mi in targets.items():
+        if not isinstance(mi, unreal.MaterialInstanceConstant) or mi.get_editor_property('parent') != parent:
+            raise RuntimeError('Expected an installed foliage instance for ' + name)
+        for role in ('BC', 'N', 'ORM', 'SSS'):
+            texture = EDIT.get_material_instance_texture_parameter_value(mi, role)
+            if not texture or texture.get_name() != f'T_{name[3:]}_{role}':
+                raise RuntimeError(f'Unexpected {role} map on {name}')
+    changed = []
+    for name, mi in targets.items():
+        tint, scalars = CANOPY[name]
+        # UE 5.8.4 returns false from both setters even on success. Read the values back.
+        def matches():
+            c = EDIT.get_material_instance_vector_parameter_value(mi, 'Tint')
+            return (all(abs(a - b) < 1e-6 for a, b in zip((c.r, c.g, c.b, c.a), (*tint, 1.0)))
+                    and all(abs(EDIT.get_material_instance_scalar_parameter_value(mi, key) - value) < 1e-6
+                            for key, value in scalars.items()))
+
+        if matches():
+            continue
+        EDIT.set_material_instance_vector_parameter_value(mi, 'Tint', unreal.LinearColor(*tint, 1.0))
+        for key, value in scalars.items():
+            EDIT.set_material_instance_scalar_parameter_value(mi, key, value)
+        EDIT.update_material_instance(mi)
+        if not matches():
+            raise RuntimeError('Cannot apply canopy settings to ' + name)
+        save(mi)
+        changed.append(name)
+    report['canopy_updated'] = changed
+
+
+if 'canopy' in ONLY:
+    refresh_canopy([name for name in CANOPY if name != 'MI_Veg_Shrub'])
+
+if 'shrubs' in ONLY:
+    if FROZEN:
+        raise RuntimeError('Finish exporting the shrubs before import')
+    folder = BASE + '/Vegetation'
+    names = ['MI_Veg_DarkBark', 'MI_Veg_Shrub']
+    materials = {name: LIB.load_asset(folder + '/' + name) for name in names}
+    bushes = [a for a in json.loads((VEG / 'manifest.json').read_text())['assets'] if a['name'] in SHRUBS]
+    if len(bushes) != 4 or {a['name'] for a in bushes} != SHRUBS or not all(materials.values()):
+        raise RuntimeError('Expected four shrub models and both installed materials')
+    for asset in bushes:
+        files = [f"Export/{asset['name']}_LOD{i}.fbx" for i in range(3)]
+        if (asset['materials'] != names or [r['lod'] for r in asset['lods']] != [0, 1, 2]
+                or [r['fbx'] for r in asset['lods']] != files or not all((VEG / f).is_file() for f in files)):
+            raise RuntimeError('Invalid shrub export for ' + asset['name'])
+    refresh_canopy(['MI_Veg_Shrub'])
+    for asset in bushes:
+        import_vegetation_mesh(asset, folder, materials)
+
 if 'vegetation' in ONLY:
     manifest = json.loads((VEG / 'manifest.json').read_text())
     folder = BASE + '/Vegetation'
@@ -1052,27 +1212,27 @@ if 'vegetation' in ONLY:
     parents = {False: surface_material(folder, 'M_Veg_Bark', bark_default, wind=mpc, ground_blend=True),
                True: surface_material(folder, 'M_Veg_Foliage', leaf_default, foliage=True, wind=mpc, scatter=True)}
     materials = {}
-    # Calibrated 12 Nov 2026 against the Cycles review renders with Saved/PhotorealPass/lighting/tools/cal.sh and
-    # cal_compare.py (same framing and sun, foliage mean / percentile RGB): tint, specular, crown shade, crown AO, light through.
-    # round 6 (cal v6 against the 12 Nov re-export): pine median luminance 27 against 56 in Cycles -> tint x1.3; oak 95th percentile 143 against 81 -> specular halved
-    FOLIAGE_LOOK = {'PineNeedles': ((0.78, 0.80, 0.52), 0.25, 0.80, 0.70, 0.35), 'OakLeaves': ((0.33, 0.37, 0.17), 0.03, 0.70, 0.60, 0.08),
-                    'WillowLeaves': ((0.60, 0.62, 0.42), 0.20, 0.35, 0.20, 0.10), 'Understory': ((0.42, 0.48, 0.26), 0.10, 1.0, 0.5, 0.10),
-                    'GroundCover': ((0.60, 0.62, 0.36), 0.10, 1.0, 1.0, 0.10), 'Shrub': ((0.38, 0.46, 0.22), 0.10, 1.0, 0.5, 0.10)}
+    # Tint, specular, crown shade, crown AO and transmission for the remaining plants.
+    FOLIAGE_LOOK = {'PineNeedlesDry': ((0.78, 0.80, 0.52), 0.25, 0.80, 0.70, 0.35),
+                    'Understory': ((0.42, 0.48, 0.26), 0.10, 1.0, 0.5, 0.10),
+                    'GroundCover': ((0.60, 0.62, 0.36), 0.10, 1.0, 1.0, 0.10)}
     foliage_tints = {}
     for mat_name, (masked, tex) in sets.items():
         scalars = {}
         if masked:
             scalars['AlphaClip'] = 0.25 if 'Needles' in mat_name else 0.33
-            look = next((v for k, v in FOLIAGE_LOOK.items() if k in mat_name), FOLIAGE_LOOK['Understory'])
-            foliage_tints[mat_name] = look[0]
-            scalars.update({'Specular': look[1], 'CrownShade': look[2], 'CrownAO': look[3], 'Translucency': look[4]})
-            if 'Understory' in mat_name or 'Shrub' in mat_name:   # MI_Veg_Shrub: the four bushes since the 12 Nov re-export
-                scalars['BackShade'] = 0.35
-                scalars['DepthShade'] = 0.3  # bushes and ferns: every card carries the same branch weight, so shade by depth in the bounds
-            if 'Leaves' in mat_name or 'Needles' in mat_name:
-                # round 7 (cal r7x2): the inner faces of needle cards are lit like the outer ones (the pine's median was half
-                # the Cycles reference: crown shade, crown occlusion and back shade stacked); leaf cards keep 0.6
-                scalars['BackShade'] = 1.0 if 'Needles' in mat_name else 0.6
+            if mat_name in CANOPY:
+                foliage_tints[mat_name], settings = CANOPY[mat_name]
+                scalars.update(settings)
+            else:
+                look = next((v for k, v in FOLIAGE_LOOK.items() if k in mat_name), FOLIAGE_LOOK['Understory'])
+                foliage_tints[mat_name] = look[0]
+                scalars.update({'Specular': look[1], 'CrownShade': look[2], 'CrownAO': look[3], 'Translucency': look[4]})
+                if 'Understory' in mat_name:
+                    scalars['BackShade'] = 0.35
+                    scalars['DepthShade'] = 0.3  # bushes and ferns: every card carries the same branch weight, so shade by depth in the bounds
+                if 'Leaves' in mat_name or 'Needles' in mat_name:
+                    scalars['BackShade'] = 1.0 if 'Needles' in mat_name else 0.6
         if 'Deadwood' in mat_name:
             scalars['WindScale'] = 0.0
         if not masked and 'Bark' in mat_name:
@@ -1115,6 +1275,80 @@ if 'vegetation' in ONLY:
 FROZEN = False
 
 # ------------------------------------------------------------------------------------------- scatter
+def import_scatter_pair(terrain, folder, row, materials, refresh=False):
+    name = row['name']
+    mesh, changed = import_scatter(terrain/row['fbx'], folder, name)
+    diameter = (16.0 / 9.0) * mesh.get_bounds().sphere_radius
+    if changed or refresh:
+        assign_slots(mesh, materials, name)
+        # Use the near mesh within 3.6 metres for small scatter families.
+        if not MESHES.set_lod_screen_sizes(mesh, [1.0, diameter / 360.]):
+            raise RuntimeError('Unexpected scatter detail levels on ' + name)
+        save(mesh)
+    if MESHES.get_lod_count(mesh) != 2 or MESHES.get_simple_collision_count(mesh) or MESHES.get_convex_collision_count(mesh):
+        raise RuntimeError('Unexpected scatter LODs or collision on ' + name)
+    sizes = list(MESHES.get_lod_screen_sizes(mesh))
+    if len(sizes)!=2 or abs(sizes[1]-diameter/360.)>.001:
+        raise RuntimeError(f'{name} unexpected LOD screen sizes {sizes}')
+    counts = [mesh.get_num_triangles(i) for i in range(2)]
+    if counts != [row['lod0_triangles'], row['lod1_triangles']]:
+        raise RuntimeError(f'{name} triangles differ from export: {counts}')
+    for i in range(2):
+        if (mesh.get_num_sections(i) != 1 or MESHES.get_lod_material_slot(mesh, i, 0) != 0
+                or mesh.get_material(0) != materials[row['material']]):
+            raise RuntimeError(f'{name} LOD{i} needs one scatter material')
+    size = check_size(mesh, row['dimensions_m'], name)
+    report['scatter'].append({'mesh': folder + '/' + name, 'lods': 2, 'size_m': size,
+                              'families': row['families'], 'triangles': counts, 'screen_sizes': sizes, 'reimported': changed})
+
+
+def refit_scatter(names, atlas=None):
+    terrain = PASS / 'Terrain'
+    folder = BASE + '/Scatter'
+    rows = [r for r in json.loads((terrain/'manifest.json').read_text())['scatter_meshes'] if r['name'] in names]
+    if len(rows) != len(names) or {r['name'] for r in rows} != names:
+        raise RuntimeError('Missing or duplicate scatter rows')
+    materials = {key: LIB.load_asset(folder + '/' + key) for key in {r['material'] for r in rows}}
+    if not all(materials.values()):
+        raise RuntimeError('Missing scatter material')
+    if atlas:
+        # The two poses share the same three textures. Keep the parent and other families intact.
+        material = materials['MI_Scatter_' + atlas]
+        for role in ('BC', 'N', 'ORM'):
+            source = f'Scatter/Textures/T_Scatter_{atlas}_{role}.png'
+            if any(row['textures'][role] != source for row in rows):
+                raise RuntimeError('Unexpected scatter atlas ' + source)
+            texture = import_texture(terrain/source, folder+'/Textures', role)
+            if EDIT.get_material_instance_texture_parameter_value(material, role) != texture:
+                raise RuntimeError(f'{atlas} material has wrong {role} texture')
+    for row in rows:
+        import_scatter_pair(terrain, folder, row, materials)
+
+
+if 'conch' in ONLY:
+    # The two conchs share the original banded shell material and its 1K maps.
+    source = PASS/'Unclaimed/seashell_conch/Strand'
+    folder = BASE+'/Unclaimed'
+    key = 'MI_Seashell_Conch_PR'
+    rows = json.loads((source/'manifest.json').read_text())['assets']
+    if [r['name'] for r in rows] != ['SM_Conch_Striped_A', 'SM_Conch_Striped_B']:
+        raise RuntimeError('Expected both beach conchs')
+    material = LIB.load_asset(folder+'/'+key)
+    if not material:
+        raise RuntimeError('Missing conch material')
+    for row in rows:
+        if row['materials'] != [key] or row['material'] != key or row['families'] != ['seashell_conch']:
+            raise RuntimeError('Unexpected conch export')
+        import_scatter_pair(source, folder, row, {key: material})
+
+
+if 'starfish' in ONLY:
+    refit_scatter(SEA_STARS, 'Starfish')
+if 'clams' in ONLY:
+    refit_scatter(CLAMS)
+if 'pebbles' in ONLY and 'scatter' not in ONLY:
+    refit_scatter(SCATTER_ALLOW)
+
 if 'scatter' in ONLY:
     TER = PASS / 'Terrain'
     manifest = json.loads((TER / 'manifest.json').read_text())
@@ -1131,12 +1365,7 @@ if 'scatter' in ONLY:
             parent = surface_material(folder, 'M_Scatter_Stone', tex)
         materials[row['material']] = instance(folder, row['material'], parent, tex)
     for row in rows:
-        mesh, changed = import_scatter(TER / row['fbx'], folder, row['name'])
-        assign_slots(mesh, materials, row['name'])
-        size = check_size(mesh, row['dimensions_m'], row['name'])
-        save(mesh)
-        report['scatter'].append({'mesh': folder + '/' + row['name'], 'lods': MESHES.get_lod_count(mesh), 'size_m': size,
-                                  'families': row['families'], 'reimported': changed})
+        import_scatter_pair(TER, folder, row, materials, refresh=True)
 
 # ------------------------------------------------------------------------------------------- wall kits
 if 'walls' in ONLY:

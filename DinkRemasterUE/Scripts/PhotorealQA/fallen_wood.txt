@@ -1,0 +1,312 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 244 209 377
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/244.jsonl
+shot <PROJECT>/Saved/Deadwood/play244.png
+dink.CalAnchor 341 50
+dink.CalCam -97 144 197 4 0 8 59
+wait 1
+shot <PROJECT>/Saved/Deadwood/spur.png
+dink.CalCam off
+dink.CalAnchor 3 -397
+dink.CalCam 101 203 224 0 0 50 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S244_P06.png
+dink.CalCam -101 -203 153 0 0 50 69
+r.ForceLOD 0
+wait .82
+shot <PROJECT>/Saved/Deadwood/S244_P06_L0.png
+r.ForceLOD 1
+wait .82
+shot <PROJECT>/Saved/Deadwood/S244_P06_L1.png
+r.ForceLOD 2
+wait .82
+shot <PROJECT>/Saved/Deadwood/S244_P06_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor 341 50
+dink.CalCam 53 131 147 0 0 7 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S244_P07.png
+dink.CalCam -53 -131 90 0 0 7 69
+r.ForceLOD 0
+wait .82
+shot <PROJECT>/Saved/Deadwood/S244_P07_L0.png
+r.ForceLOD 1
+wait .82
+shot <PROJECT>/Saved/Deadwood/S244_P07_L1.png
+r.ForceLOD 2
+wait .82
+shot <PROJECT>/Saved/Deadwood/S244_P07_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor -246 -869
+dink.CalCam 25 66 159 0 0 76 61
+wait .8
+shot <PROJECT>/Saved/Deadwood/S244_P10.png
+dink.CalCam off
+dink.CalAnchor 1298 37
+dink.CalCam 25 66 92 0 0 9 61
+wait .8
+shot <PROJECT>/Saved/Deadwood/S244_P11.png
+dink.CalCam -25 -66 58 0 0 9 69
+r.ForceLOD 0
+wait .82
+shot <PROJECT>/Saved/Deadwood/S244_P11_L0.png
+r.ForceLOD 1
+wait .82
+shot <PROJECT>/Saved/Deadwood/S244_P11_L1.png
+r.ForceLOD 2
+wait .82
+shot <PROJECT>/Saved/Deadwood/S244_P11_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor -247 -175
+dink.CalCam 101 203 223 0 0 49 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S244_P12.png
+dink.CalCam off
+dink.Goto 320 166 214
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/320.jsonl
+shot <PROJECT>/Saved/Deadwood/play320.png
+dink.CalAnchor -21 -406
+dink.CalCam 25 66 229 0 0 146 61
+wait .8
+shot <PROJECT>/Saved/Deadwood/S320_P09.png
+dink.CalCam off
+dink.Goto 470 467 377
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/470.jsonl
+shot <PROJECT>/Saved/Deadwood/play470.png
+dink.Goto 502 261 111
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/502.jsonl
+shot <PROJECT>/Saved/Deadwood/play502.png
+dink.CalAnchor 2193 -996
+dink.CalCam -56 -136 158 0 0 8 67
+wait 1
+shot <PROJECT>/Saved/Deadwood/S470_P04.png
+dink.CalCam off
+dink.CalAnchor -62 -539
+dink.CalCam 25 66 92 0 0 9 61
+wait .8
+shot <PROJECT>/Saved/Deadwood/S502_P15.png
+dink.CalCam off
+dink.CalAnchor 2115 -824
+dink.CalCam 53 131 147 0 0 7 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S502_P16.png
+dink.CalCam -53 -131 90 0 0 7 69
+r.ForceLOD 0
+wait .82
+shot <PROJECT>/Saved/Deadwood/S502_P16_L0.png
+r.ForceLOD 1
+wait .82
+shot <PROJECT>/Saved/Deadwood/S502_P16_L1.png
+r.ForceLOD 2
+wait .82
+shot <PROJECT>/Saved/Deadwood/S502_P16_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 618 223 357
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/618.jsonl
+shot <PROJECT>/Saved/Deadwood/play618.png
+dink.CalAnchor -69 -537
+dink.CalCam -46 -90 141 0 0 7 50
+wait 1
+shot <PROJECT>/Saved/Deadwood/twig.png
+dink.CalCam off
+dink.CalAnchor 2183 -272
+dink.CalCam 239 44 55 123 -10 19 50
+wait 1
+shot <PROJECT>/Saved/Deadwood/mouth.png
+dink.CalCam -237 34 69 -123 9 21 52
+wait 1
+shot <PROJECT>/Saved/Deadwood/break.png
+dink.CalCam 30 -95 129 8 0 30 59
+wait 1
+shot <PROJECT>/Saved/Deadwood/peel.png
+dink.CalCam off
+dink.CalAnchor -69 -537
+dink.CalCam 25 66 92 0 0 9 61
+wait .8
+shot <PROJECT>/Saved/Deadwood/S618_P03.png
+dink.CalCam off
+dink.CalAnchor 2183 -272
+dink.CalCam 101 203 201 0 0 27 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S618_P04.png
+dink.CalCam -101 -203 130 0 0 27 69
+r.ForceLOD 0
+wait .82
+shot <PROJECT>/Saved/Deadwood/S618_P04_L0.png
+r.ForceLOD 1
+wait .82
+shot <PROJECT>/Saved/Deadwood/S618_P04_L1.png
+r.ForceLOD 2
+wait .82
+shot <PROJECT>/Saved/Deadwood/S618_P04_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 624 491 255
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/624.jsonl
+shot <PROJECT>/Saved/Deadwood/play624.png
+dink.CalAnchor -106 -448
+dink.CalCam 25 66 122 0 0 39 61
+wait .8
+shot <PROJECT>/Saved/Deadwood/S624_P04.png
+dink.CalCam off
+dink.CalAnchor -1918 -1803
+dink.CalCam 101 203 229 0 0 55 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S624_P05.png
+dink.CalCam off
+dink.Goto 650 382 176
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/650.jsonl
+shot <PROJECT>/Saved/Deadwood/play650.png
+dink.CalAnchor -62 -505
+dink.CalCam 25 66 125 0 0 42 61
+wait .8
+shot <PROJECT>/Saved/Deadwood/S650_P03.png
+dink.CalCam -25 -66 91 0 0 42 69
+r.ForceLOD 0
+wait .82
+shot <PROJECT>/Saved/Deadwood/S650_P03_L0.png
+r.ForceLOD 1
+wait .82
+shot <PROJECT>/Saved/Deadwood/S650_P03_L1.png
+r.ForceLOD 2
+wait .82
+shot <PROJECT>/Saved/Deadwood/S650_P03_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor 919 1262
+dink.CalCam 101 203 230 0 0 56 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S650_P04.png
+dink.CalCam off
+dink.Goto 671 430 145
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/671.jsonl
+shot <PROJECT>/Saved/Deadwood/play671.png
+dink.CalAnchor -26 -760
+dink.CalCam 101 203 122 0 0 -52 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S671_P64.png
+dink.CalCam off
+dink.Goto 691 344 129
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/691.jsonl
+shot <PROJECT>/Saved/Deadwood/play691.png
+dink.CalAnchor -27 -308
+dink.CalCam 101 203 209 0 0 35 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S691_P03.png
+dink.CalCam off
+dink.Goto 728 308 106
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/728.jsonl
+shot <PROJECT>/Saved/Deadwood/play728.png
+dink.CalAnchor -107 -995
+dink.CalCam 101 203 220 0 0 46 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S728_P08.png
+dink.CalCam off
+dink.Goto 752 261 337
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/752.jsonl
+shot <PROJECT>/Saved/Deadwood/play752.png
+dink.CalAnchor -42 -426
+dink.CalCam 101 203 202 0 0 28 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S752_P01.png
+dink.CalCam -101 -203 131 0 0 28 69
+r.ForceLOD 0
+wait .82
+shot <PROJECT>/Saved/Deadwood/S752_P01_L0.png
+r.ForceLOD 1
+wait .82
+shot <PROJECT>/Saved/Deadwood/S752_P01_L1.png
+r.ForceLOD 2
+wait .82
+shot <PROJECT>/Saved/Deadwood/S752_P01_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 760 173 203
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/760.jsonl
+shot <PROJECT>/Saved/Deadwood/play760.png
+dink.CalAnchor -52 -410
+dink.CalCam 25 66 111 0 0 28 61
+wait .8
+shot <PROJECT>/Saved/Deadwood/S760_P04.png
+dink.CalCam off
+dink.Goto 765 412 377
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Deadwood/765.jsonl
+shot <PROJECT>/Saved/Deadwood/play765.png
+dink.CalAnchor -113 55
+dink.CalCam 101 203 252 0 0 78 68
+wait .8
+shot <PROJECT>/Saved/Deadwood/S765_P02.png
+dink.CalCam -101 -203 181 0 0 78 69
+r.ForceLOD 0
+wait .82
+shot <PROJECT>/Saved/Deadwood/S765_P02_L0.png
+r.ForceLOD 1
+wait .82
+shot <PROJECT>/Saved/Deadwood/S765_P02_L1.png
+r.ForceLOD 2
+wait .82
+shot <PROJECT>/Saved/Deadwood/S765_P02_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor -74 -2961
+dink.CalCam 25 66 94 0 0 11 61
+wait .8
+shot <PROJECT>/Saved/Deadwood/S765_P05.png
+dink.CalCam off
+quit

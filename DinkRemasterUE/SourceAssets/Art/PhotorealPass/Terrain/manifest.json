@@ -1633,8 +1633,8 @@
     0.144,
     0.0378
    ],
-   "lod0_triangles": 1158,
-   "lod1_triangles": 486,
+   "lod0_triangles": 1150,
+   "lod1_triangles": 482,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_BeachPebbles_BC.png",
     "N": "Scatter/Textures/T_Scatter_BeachPebbles_N.png",
@@ -1694,8 +1694,8 @@
     }
    ],
    "status": "finished",
-   "known_weaknesses": "the basalt stones carry a few bright white specks from the scan; stones meet the sand with a hard intersection; smart-projected UV islands; clusters B and C are about 1,500-1,630 triangles (soft target 1,500); validator: 3 clusters still have a few zero-area faces at the ground cut and one has open edges there",
-   "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+   "known_weaknesses": "Basalt retains a few pale scan flecks. At very low angles the sand intersection and some UV seams remain visible.",
+   "review": "Unreal close, low and overhead views plus forced near and distant meshes. See Scripts/PhotorealQA/pebble_beds.txt."
   },
   {
    "name": "SM_BeachPebbles_B",
@@ -1706,8 +1706,8 @@
     0.2234,
     0.0326
    ],
-   "lod0_triangles": 1511,
-   "lod1_triangles": 633,
+   "lod0_triangles": 1360,
+   "lod1_triangles": 570,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_BeachPebbles_BC.png",
     "N": "Scatter/Textures/T_Scatter_BeachPebbles_N.png",
@@ -1720,9 +1720,9 @@
    ],
    "pivot": "base_center",
    "checks": {
-    "non_manifold_edges": 5,
-    "uv_min": 0.0035,
-    "uv_max": 0.9951
+    "non_manifold_edges": 0,
+    "uv_min": 0.0036,
+    "uv_max": 0.9942
    },
    "source_blend": "Scatter/Scatter_BeachPebbles.blend",
    "supersedes": "DinkRemasterUE/SourceAssets/Art/Coastal/BeachPebblesV1 (seven near-identical grey stones on a shared fieldstone material)",
@@ -1767,8 +1767,8 @@
     }
    ],
    "status": "finished",
-   "known_weaknesses": "the basalt stones carry a few bright white specks from the scan; stones meet the sand with a hard intersection; smart-projected UV islands; clusters B and C are about 1,500-1,630 triangles (soft target 1,500); validator: 3 clusters still have a few zero-area faces at the ground cut and one has open edges there",
-   "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+   "known_weaknesses": "Basalt retains a few pale scan flecks. At very low angles the sand intersection and some UV seams remain visible.",
+   "review": "Unreal close, low and overhead views plus forced near and distant meshes. See Scripts/PhotorealQA/pebble_beds.txt."
   },
   {
    "name": "SM_BeachPebbles_C",
@@ -1779,8 +1779,8 @@
     0.3011,
     0.0338
    ],
-   "lod0_triangles": 1618,
-   "lod1_triangles": 678,
+   "lod0_triangles": 1440,
+   "lod1_triangles": 604,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_BeachPebbles_BC.png",
     "N": "Scatter/Textures/T_Scatter_BeachPebbles_N.png",
@@ -1795,7 +1795,7 @@
    "checks": {
     "non_manifold_edges": 0,
     "uv_min": 0.0038,
-    "uv_max": 0.9911
+    "uv_max": 0.9899
    },
    "source_blend": "Scatter/Scatter_BeachPebbles.blend",
    "supersedes": "DinkRemasterUE/SourceAssets/Art/Coastal/BeachPebblesV1 (seven near-identical grey stones on a shared fieldstone material)",
@@ -1840,8 +1840,8 @@
     }
    ],
    "status": "finished",
-   "known_weaknesses": "the basalt stones carry a few bright white specks from the scan; stones meet the sand with a hard intersection; smart-projected UV islands; clusters B and C are about 1,500-1,630 triangles (soft target 1,500); validator: 3 clusters still have a few zero-area faces at the ground cut and one has open edges there",
-   "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+   "known_weaknesses": "Basalt retains a few pale scan flecks. At very low angles the sand intersection and some UV seams remain visible.",
+   "review": "Unreal close, low and overhead views plus forced near and distant meshes. See Scripts/PhotorealQA/pebble_beds.txt."
   },
   {
    "name": "SM_BeachPebbles_D",
@@ -1852,8 +1852,8 @@
     0.1464,
     0.0469
    ],
-   "lod0_triangles": 780,
-   "lod1_triangles": 326,
+   "lod0_triangles": 1150,
+   "lod1_triangles": 482,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_BeachPebbles_BC.png",
     "N": "Scatter/Textures/T_Scatter_BeachPebbles_N.png",
@@ -1868,7 +1868,7 @@
    "checks": {
     "non_manifold_edges": 0,
     "uv_min": 0.5021,
-    "uv_max": 0.998
+    "uv_max": 0.9968
    },
    "source_blend": "Scatter/Scatter_BeachPebbles.blend",
    "supersedes": "DinkRemasterUE/SourceAssets/Art/Coastal/BeachPebblesV1 (seven near-identical grey stones on a shared fieldstone material)",
@@ -1913,8 +1913,8 @@
     }
    ],
    "status": "finished",
-   "known_weaknesses": "the basalt stones carry a few bright white specks from the scan; stones meet the sand with a hard intersection; smart-projected UV islands; clusters B and C are about 1,500-1,630 triangles (soft target 1,500); validator: 3 clusters still have a few zero-area faces at the ground cut and one has open edges there",
-   "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+   "known_weaknesses": "Basalt retains a few pale scan flecks. At very low angles the sand intersection and some UV seams remain visible.",
+   "review": "Unreal close, low and overhead views plus forced near and distant meshes. See Scripts/PhotorealQA/pebble_beds.txt."
   },
   {
    "name": "SM_Pebbles_A",
@@ -1925,8 +1925,8 @@
     0.1532,
     0.0406
    ],
-   "lod0_triangles": 1140,
-   "lod1_triangles": 478,
+   "lod0_triangles": 960,
+   "lod1_triangles": 402,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_Pebbles_BC.png",
     "N": "Scatter/Textures/T_Scatter_Pebbles_N.png",
@@ -1956,8 +1956,8 @@
     }
    ],
    "status": "finished",
-   "known_weaknesses": "the large stone of cluster D is rounder now but still blocky from some angles; clusters B and C are about 1,600-1,750 triangles (over the soft target, under the hard cap); validator: 2 clusters still have a few zero-area faces at the ground cut",
-   "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+   "known_weaknesses": "Path and cave stones use the original baked atlas. Cluster D is an unused prototype outside this refit.",
+   "review": "Unreal close, low and overhead views plus forced near and distant meshes. See Scripts/PhotorealQA/pebble_beds.txt."
   },
   {
    "name": "SM_Pebbles_B",
@@ -1968,8 +1968,8 @@
     0.2535,
     0.0304
    ],
-   "lod0_triangles": 1596,
-   "lod1_triangles": 670,
+   "lod0_triangles": 1310,
+   "lod1_triangles": 550,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_Pebbles_BC.png",
     "N": "Scatter/Textures/T_Scatter_Pebbles_N.png",
@@ -1999,8 +1999,8 @@
     }
    ],
    "status": "finished",
-   "known_weaknesses": "the large stone of cluster D is rounder now but still blocky from some angles; clusters B and C are about 1,600-1,750 triangles (over the soft target, under the hard cap); validator: 2 clusters still have a few zero-area faces at the ground cut",
-   "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+   "known_weaknesses": "Path and cave stones use the original baked atlas. Cluster D is an unused prototype outside this refit.",
+   "review": "Unreal close, low and overhead views plus forced near and distant meshes. See Scripts/PhotorealQA/pebble_beds.txt."
   },
   {
    "name": "SM_Pebbles_C",
@@ -2011,8 +2011,8 @@
     0.3396,
     0.0254
    ],
-   "lod0_triangles": 1744,
-   "lod1_triangles": 732,
+   "lod0_triangles": 1440,
+   "lod1_triangles": 604,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_Pebbles_BC.png",
     "N": "Scatter/Textures/T_Scatter_Pebbles_N.png",
@@ -2042,8 +2042,8 @@
     }
    ],
    "status": "finished",
-   "known_weaknesses": "the large stone of cluster D is rounder now but still blocky from some angles; clusters B and C are about 1,600-1,750 triangles (over the soft target, under the hard cap); validator: 2 clusters still have a few zero-area faces at the ground cut",
-   "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+   "known_weaknesses": "Path and cave stones use the original baked atlas. Cluster D is an unused prototype outside this refit.",
+   "review": "Unreal close, low and overhead views plus forced near and distant meshes. See Scripts/PhotorealQA/pebble_beds.txt."
   },
   {
    "name": "SM_Pebbles_D",
@@ -2168,7 +2168,7 @@
     0.017
    ],
    "lod0_triangles": 1440,
-   "lod1_triangles": 604,
+   "lod1_triangles": 720,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_Starfish_BC.png",
     "N": "Scatter/Textures/T_Scatter_Starfish_N.png",
@@ -2182,17 +2182,17 @@
    "pivot": "base_center",
    "checks": {
     "non_manifold_edges": 0,
-    "uv_min": 0.0553,
-    "uv_max": 0.9501
+    "uv_min": 0.0402,
+    "uv_max": 0.9493
    },
    "source_blend": "Scatter/Scatter_Starfish.blend",
    "supersedes": "none",
    "sprite_frames": "92 beach-01",
    "third_party": [],
-   "status": "interim",
+   "status": "finished",
    "gameplay_note": "one starfish placement is bombable (s5-sec1 secret): keep the family binding visual-only so the hardbox and script stay",
-   "known_weaknesses": "third pass: round knob rows on a millimetre lattice, madreporite, mottled terracotta skin, blunt tips; still reads as a model up close (even knob rows, flat-topped arms). Passes the validator",
-   "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+   "known_weaknesses": "The sculpt is rigid. Uneven sand and water can cover individual tips. Tight close-ups show narrow dark creases at some arm joints. Tiny spines blend into the surface at gameplay distance.",
+   "review": "Unreal material and placement review on dry sand and at the tide line, Scripts/PhotorealQA/sea_stars.txt."
   },
   {
    "name": "SM_Starfish_B",
@@ -2204,7 +2204,7 @@
     0.017
    ],
    "lod0_triangles": 1440,
-   "lod1_triangles": 604,
+   "lod1_triangles": 720,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_Starfish_BC.png",
     "N": "Scatter/Textures/T_Scatter_Starfish_N.png",
@@ -2218,17 +2218,17 @@
    "pivot": "base_center",
    "checks": {
     "non_manifold_edges": 0,
-    "uv_min": 0.0257,
-    "uv_max": 0.9788
+    "uv_min": 0.0208,
+    "uv_max": 0.9427
    },
    "source_blend": "Scatter/Scatter_Starfish.blend",
    "supersedes": "none",
    "sprite_frames": "92 beach-01",
    "third_party": [],
-   "status": "interim",
+   "status": "finished",
    "gameplay_note": "one starfish placement is bombable (s5-sec1 secret): keep the family binding visual-only so the hardbox and script stay",
-   "known_weaknesses": "third pass: round knob rows on a millimetre lattice, madreporite, mottled terracotta skin, blunt tips; still reads as a model up close (even knob rows, flat-topped arms). Passes the validator",
-   "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+   "known_weaknesses": "The sculpt is rigid. Uneven sand and water can cover individual tips. Tight close-ups show narrow dark creases at some arm joints. Tiny spines blend into the surface at gameplay distance.",
+   "review": "Unreal material and placement review on dry sand and at the tide line, Scripts/PhotorealQA/sea_stars.txt."
   },
   {
    "name": "SM_ClamShell_Cluster_A",
@@ -2239,8 +2239,8 @@
     0.2868,
     0.0307
    ],
-   "lod0_triangles": 3617,
-   "lod1_triangles": 1776,
+   "lod0_triangles": 1392,
+   "lod1_triangles": 796,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_Clam_BC.png",
     "N": "Scatter/Textures/T_Scatter_Clam_N.png",
@@ -2253,15 +2253,15 @@
    ],
    "pivot": "base_center",
    "checks": {
-    "note": "open at the sand line (bedded shells are cut at z = 0); UVs are those of the single shells"
+    "note": "Run Scripts/PhotorealQA/check_surf_clams.py for both detail levels."
    },
    "source_blend": "Scatter/Scatter_Clusters.blend",
    "supersedes": "none",
    "sprite_frames": "92 beach-02, beach-03",
    "third_party": [],
    "status": "interim",
-   "known_weaknesses": "Three or four copies of the two delivered shells at 1.1 to 1.9 x (10 to 14 cm), set by hand and cut at the sand line: no sand piled against them, and the same two shells repeat. A cluster replaces what the 1997 sprite draws as one clam, so that the play camera can read it.",
-   "review": "not rendered in Cycles: judged in the game, Docs/Verification of the PR that binds it",
+   "known_weaknesses": "Several shells stand in for one large sprite. The sand contact is flat at the cluster pivot, so slopes can obscure the lower edges.",
+   "review": "Scripts/PhotorealQA/surf_clams.txt",
    "derived_from": [
     "SM_ClamShell_Closed",
     "SM_ClamShell_Open"
@@ -2276,8 +2276,8 @@
     0.3373,
     0.0339
    ],
-   "lod0_triangles": 3658,
-   "lod1_triangles": 1799,
+   "lod0_triangles": 1440,
+   "lod1_triangles": 872,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_Clam_BC.png",
     "N": "Scatter/Textures/T_Scatter_Clam_N.png",
@@ -2290,15 +2290,15 @@
    ],
    "pivot": "base_center",
    "checks": {
-    "note": "open at the sand line (bedded shells are cut at z = 0); UVs are those of the single shells"
+    "note": "Run Scripts/PhotorealQA/check_surf_clams.py for both detail levels."
    },
    "source_blend": "Scatter/Scatter_Clusters.blend",
    "supersedes": "none",
    "sprite_frames": "92 beach-02, beach-03",
    "third_party": [],
    "status": "interim",
-   "known_weaknesses": "Three or four copies of the two delivered shells at 1.1 to 1.9 x (10 to 14 cm), set by hand and cut at the sand line: no sand piled against them, and the same two shells repeat. A cluster replaces what the 1997 sprite draws as one clam, so that the play camera can read it.",
-   "review": "not rendered in Cycles: judged in the game, Docs/Verification of the PR that binds it",
+   "known_weaknesses": "Several shells stand in for one large sprite. The sand contact is flat at the cluster pivot, so slopes can obscure the lower edges.",
+   "review": "Scripts/PhotorealQA/surf_clams.txt",
    "derived_from": [
     "SM_ClamShell_Closed",
     "SM_ClamShell_Open"
@@ -2313,8 +2313,8 @@
     0.2755,
     0.0318
    ],
-   "lod0_triangles": 2832,
-   "lod1_triangles": 1346,
+   "lod0_triangles": 1056,
+   "lod1_triangles": 616,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_Clam_BC.png",
     "N": "Scatter/Textures/T_Scatter_Clam_N.png",
@@ -2327,15 +2327,15 @@
    ],
    "pivot": "base_center",
    "checks": {
-    "note": "open at the sand line (bedded shells are cut at z = 0); UVs are those of the single shells"
+    "note": "Run Scripts/PhotorealQA/check_surf_clams.py for both detail levels."
    },
    "source_blend": "Scatter/Scatter_Clusters.blend",
    "supersedes": "none",
    "sprite_frames": "92 beach-02, beach-03",
    "third_party": [],
    "status": "interim",
-   "known_weaknesses": "Three or four copies of the two delivered shells at 1.1 to 1.9 x (10 to 14 cm), set by hand and cut at the sand line: no sand piled against them, and the same two shells repeat. A cluster replaces what the 1997 sprite draws as one clam, so that the play camera can read it.",
-   "review": "not rendered in Cycles: judged in the game, Docs/Verification of the PR that binds it",
+   "known_weaknesses": "Several shells stand in for one large sprite. The sand contact is flat at the cluster pivot, so slopes can obscure the lower edges.",
+   "review": "Scripts/PhotorealQA/surf_clams.txt",
    "derived_from": [
     "SM_ClamShell_Closed",
     "SM_ClamShell_Open"
@@ -2351,7 +2351,7 @@
     0.0357
    ],
    "lod0_triangles": 1440,
-   "lod1_triangles": 604,
+   "lod1_triangles": 720,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_Starfish_BC.png",
     "N": "Scatter/Textures/T_Scatter_Starfish_N.png",
@@ -2365,17 +2365,17 @@
    "pivot": "base_center",
    "checks": {
     "non_manifold_edges": 0,
-    "uv_min": 0.0553,
-    "uv_max": 0.9501
+    "uv_min": 0.0402,
+    "uv_max": 0.9493
    },
    "source_blend": "Scatter/Scatter_Clusters.blend",
    "supersedes": "none",
    "sprite_frames": "92 beach-01",
    "third_party": [],
-   "status": "interim",
+   "status": "finished",
    "gameplay_note": "one starfish placement is bombable (s5-sec1 secret): keep the family binding visual-only so the hardbox and script stay",
-   "known_weaknesses": "third pass: round knob rows on a millimetre lattice, madreporite, mottled terracotta skin, blunt tips; still reads as a model up close (even knob rows, flat-topped arms). Passes the validator This is the same mesh at 2.1 x (29 cm, a large common starfish) so that the play camera can read it; the knob rows scale with it.",
-   "review": "not rendered in Cycles: judged in the game, Docs/Verification of the PR that binds it",
+   "known_weaknesses": "The sculpt is rigid. Uneven sand and water can cover individual tips. Tight close-ups show narrow dark creases at some arm joints. Tiny spines blend into the surface at gameplay distance.",
+   "review": "Unreal material and placement review on dry sand and at the tide line, Scripts/PhotorealQA/sea_stars.txt.",
    "derived_from": [
     "SM_Starfish_A"
    ]
@@ -2390,7 +2390,7 @@
     0.0357
    ],
    "lod0_triangles": 1440,
-   "lod1_triangles": 604,
+   "lod1_triangles": 720,
    "textures": {
     "BC": "Scatter/Textures/T_Scatter_Starfish_BC.png",
     "N": "Scatter/Textures/T_Scatter_Starfish_N.png",
@@ -2404,17 +2404,17 @@
    "pivot": "base_center",
    "checks": {
     "non_manifold_edges": 0,
-    "uv_min": 0.0257,
-    "uv_max": 0.9788
+    "uv_min": 0.0208,
+    "uv_max": 0.9427
    },
    "source_blend": "Scatter/Scatter_Clusters.blend",
    "supersedes": "none",
    "sprite_frames": "92 beach-01",
    "third_party": [],
-   "status": "interim",
+   "status": "finished",
    "gameplay_note": "one starfish placement is bombable (s5-sec1 secret): keep the family binding visual-only so the hardbox and script stay",
-   "known_weaknesses": "third pass: round knob rows on a millimetre lattice, madreporite, mottled terracotta skin, blunt tips; still reads as a model up close (even knob rows, flat-topped arms). Passes the validator This is the same mesh at 2.1 x (29 cm, a large common starfish) so that the play camera can read it; the knob rows scale with it.",
-   "review": "not rendered in Cycles: judged in the game, Docs/Verification of the PR that binds it",
+   "known_weaknesses": "The sculpt is rigid. Uneven sand and water can cover individual tips. Tight close-ups show narrow dark creases at some arm joints. Tiny spines blend into the surface at gameplay distance.",
+   "review": "Unreal material and placement review on dry sand and at the tide line, Scripts/PhotorealQA/sea_stars.txt.",
    "derived_from": [
     "SM_Starfish_B"
    ]

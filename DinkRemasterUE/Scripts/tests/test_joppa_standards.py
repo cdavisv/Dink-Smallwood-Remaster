@@ -6,15 +6,28 @@ import sys
 import tempfile
 import unittest
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'Scripts/PhotorealQA'))
-from check_joppa import validate_walls  # noqa: E402
+from check_joppa import validate_standard, validate_walls  # noqa: E402
 
 KIT = ROOT/'SourceAssets/Art/PhotorealPass/Standards'
 NATIVE = ROOT/'Content/Dink/Photoreal/Structures'
 
 
 class Standards(unittest.TestCase):
+    def test_standard_exposure_and_pattern(self):
+        field, gold = (96, 8, 12), (170, 124, 50)
+        panel = np.full((40, 60, 3), field, dtype=float)
+        panel[10:30] = gold
+        for light in (.65, 1., 1.25):
+            validate_standard(panel * light)
+        for bad in (panel * .15, np.full_like(panel, field), np.full_like(panel, gold),
+                    np.roll(panel, 20, axis=0), panel[:, :, ::-1]):
+            with self.assertRaises(ValueError):
+                validate_standard(bad)
+
     def test_fit_and_materials(self):
         kit = json.loads((KIT/'manifest.json').read_text())
         self.assertEqual({row['name'] for row in kit['modules']}, {'SM_Standard_Dragon_L', 'SM_Standard_Dragon_R'})

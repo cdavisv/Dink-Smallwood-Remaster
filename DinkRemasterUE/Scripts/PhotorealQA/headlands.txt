@@ -332,16 +332,16 @@ wait 1.8
 dink.SceneAudit <PROJECT>/Saved/Headlands/395W.jsonl SM_Headland_395
 shot <PROJECT>/Saved/Headlands/395W.png
 dink.CalCam off
-dink.Goto 425 300 115
+dink.Goto 425 290 102
 dink.CalAnchor
-dink.CalCam -1254.1 -3185.4 1480 25.9 -985.4 80 88
+dink.CalCam -1151.8 -3069.7 1480 128.2 -869.7 80 88
 wait 1.8
 dink.SceneAudit <PROJECT>/Saved/Headlands/425N.jsonl SM_Headland_425
 shot <PROJECT>/Saved/Headlands/425N.png
 dink.CalCam off
-dink.Goto 426 375 287
+dink.Goto 426 375 315
 dink.CalAnchor
-dink.CalCam -2045.7 -4736.3 1480 -765.7 -2536.3 80 88
+dink.CalCam -2042.6 -4985.9 1480 -762.6 -2785.9 80 88
 wait 1.8
 dink.SceneAudit <PROJECT>/Saved/Headlands/426N.jsonl SM_Headland_426
 shot <PROJECT>/Saved/Headlands/426N.png
@@ -396,9 +396,9 @@ dink.Player
 dink.SceneAudit <PROJECT>/Saved/Headlands/in320.jsonl
 shot <PROJECT>/Saved/Headlands/in320.png
 dink.CalCam off
-dink.Goto 426 375 287
+dink.Goto 426 375 315
 dink.CalAnchor
-dink.CalCam 1217.7 1939.9 1172.0 790.3 800.0 198 83
+dink.CalCam 1220.8 1690.3 1172.0 793.4 550.4 198 83
 wait 1.75
 dink.Player
 dink.SceneAudit <PROJECT>/Saved/Headlands/in426.jsonl

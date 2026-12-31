@@ -1,0 +1,268 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.ScreenScripts 1
+dink.Goto 497 244 376
+dink.View -90 -7
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Arrival/approach497.png
+dink.WalkTo 244 317 4
+wait 5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Arrival/inside497.jsonl
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/inside497.png
+dink.View -125 -14
+wait 1.5
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/turn497.png
+dink.View -90 -7
+dink.WalkTo 299 338 3
+wait 3.6
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/room497.png
+dink.Goto 619 62 328
+dink.View -90 -7
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Arrival/approach619.png
+dink.WalkTo 62 269 4
+wait 5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Arrival/inside619.jsonl
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/inside619.png
+dink.View -125 -14
+wait 1.5
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/turn619.png
+dink.View -90 -7
+dink.WalkTo 299 280 3
+wait 3.6
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/room619.png
+dink.ScreenScripts 0
+dink.Goto 2 292 373
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door2.png
+dink.View -55 -14
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/right2.png
+dink.Goto 3 104 193
+dink.View 0 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door3.png
+dink.View 35 -14
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/right3.png
+dink.Goto 5 300 287
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door5.png
+dink.Goto 6 447 306
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door6.png
+dink.Goto 33 300 287
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door33.png
+dink.Goto 34 297 355
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door34.png
+dink.Goto 35 303 321
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door35.png
+dink.Goto 36 300 301
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door36.png
+dink.Goto 38 241 350
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door38.png
+dink.Goto 65 297 343
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door65.png
+dink.Goto 66 299 377
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door66.png
+dink.View -55 -14
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/right66.png
+dink.Goto 67 303 321
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door67.png
+dink.Goto 68 297 355
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door68.png
+dink.Goto 97 299 318
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door97.png
+dink.Goto 129 299 318
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door129.png
+dink.Goto 130 299 318
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door130.png
+dink.Goto 161 299 328
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door161.png
+dink.View -55 -14
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/right161.png
+dink.Goto 162 297 329
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door162.png
+dink.View -55 -14
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/right162.png
+dink.Goto 163 301 301
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door163.png
+dink.Goto 193 124 200
+dink.View 0 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door193.png
+dink.View 35 -14
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/right193.png
+dink.Goto 194 300 312
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door194.png
+dink.Goto 195 300 287
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door195.png
+dink.Goto 196 297 329
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door196.png
+dink.Goto 225 301 327
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door225.png
+dink.Goto 226 300 287
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door226.png
+dink.Goto 228 300 287
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door228.png
+dink.Goto 260 125 326
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door260.png
+dink.Goto 261 292 317
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door261.png
+dink.Goto 289 496 151
+dink.View -180 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door289.png
+dink.View -145 -14
+wait 1
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/right289.png
+dink.Goto 290 295 310
+dink.View -90 -7
+wait 1.75
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Arrival/door290.png
+wait 1
+quit

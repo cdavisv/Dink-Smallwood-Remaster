@@ -429,14 +429,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "7e7511d3cb958e4df6ef636debccc98d1cd095d4407a92f0f4f33e681b50e6ed",
         "collection": "SM_ChoppingBlock_Axe_01",
-        "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; elm chopping round with an axe bitten into it"
+        "note": "Original chopping round and felling axe from finish_block.py and hand_tools.py. Shared hand tools trim and vegetation kit bark and cut wood (Poly Haven pine_bark and ambientCG TreeEnd003)."
       },
       "tris": {
-        "LOD0": 1364,
-        "LOD1": 682,
-        "LOD2": 340
+        "LOD0": 3960,
+        "LOD1": 1830,
+        "LOD2": 766
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -467,54 +467,113 @@
         ]
       },
       "pivot_rule": "base_center",
-      "nanite": true,
+      "nanite": false,
       "translucent": false,
       "collision": [
         "UCX_SM_ChoppingBlock_Axe_01_LOD0_01"
       ],
       "material_slots": [
-        "MI_S440_ChoppingBlock_Axe_01"
+        "MI_S440_HandTools",
+        "MI_Veg_Deadwood",
+        "MI_Veg_DeadwoodEnd"
       ],
       "textures": [
         {
-          "name": "T_S440_ChoppingBlock_Axe_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_ChoppingBlock_Axe_01_BC.png.png",
+          "name": "T_S440_HandTools_BC",
           "role": "BC",
+          "file": "../Textures/T_S440_HandTools_BC.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": true,
-          "normal_green_flip": false
+          "sha256": "0d54bb2c4d8120a6b56d780dd67691b2c0204166183add12102f0fd6f74ec89e"
         },
         {
-          "name": "T_S440_ChoppingBlock_Axe_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_ChoppingBlock_Axe_01_N.png.png",
+          "name": "T_S440_HandTools_N",
           "role": "N",
+          "file": "../Textures/T_S440_HandTools_N.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": false,
-          "normal_green_flip": true
+          "sha256": "33908b95538fa9eeb31bb021a012310f850e9ea187f44675ade618004813f606"
         },
         {
-          "name": "T_S440_ChoppingBlock_Axe_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_ChoppingBlock_Axe_01_ORM.png.png",
+          "name": "T_S440_HandTools_ORM",
           "role": "ORM",
+          "file": "../Textures/T_S440_HandTools_ORM.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "fcace6de0c1c9639e7071371434cb2ff3e51cf69f780bcd8f9adcaf1d941e4da"
+        },
+        {
+          "name": "T_Veg_Deadwood_BC",
+          "role": "BC",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_Deadwood_BC.png",
+          "size": [
+            1024,
+            2048
+          ],
+          "sha256": "b1161d25409193613f1687cb070391eaa9c0cb11e04772c9741db0fb649dca70"
+        },
+        {
+          "name": "T_Veg_Deadwood_N",
+          "role": "N",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_Deadwood_N.png",
+          "size": [
+            1024,
+            2048
+          ],
+          "sha256": "63a4a6a9e520b7325b48c820e392b27e6d440f04eceb411ffe6b52f8b9bf57a5"
+        },
+        {
+          "name": "T_Veg_Deadwood_ORM",
+          "role": "ORM",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_Deadwood_ORM.png",
+          "size": [
+            1024,
+            2048
+          ],
+          "sha256": "74853cc15736e121fa189162d38f0d2d2cfeef320bcd701451fec8127520fa57"
+        },
+        {
+          "name": "T_Veg_DeadwoodEnd_BC",
+          "role": "BC",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_DeadwoodEnd_BC.png",
           "size": [
             1024,
             1024
           ],
-          "srgb": false,
-          "normal_green_flip": false
+          "sha256": "6767f639e07bae3adc0da9cbb2ff94612ff069c6bd13a6fb4a6a3c6e31f0ba80"
+        },
+        {
+          "name": "T_Veg_DeadwoodEnd_N",
+          "role": "N",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_DeadwoodEnd_N.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "sha256": "3f7a8a84b0af6a62ba23eeedd061c0c06172824ba30aaa8237aa8485bf4cde70"
+        },
+        {
+          "name": "T_Veg_DeadwoodEnd_ORM",
+          "role": "ORM",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_DeadwoodEnd_ORM.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "sha256": "7e3f095e610fbb712c4a7331a6f3c883f861ed1afab7ef8000ae43a2eceef648"
         }
       ],
       "skeleton": null,
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 3,
+        "warnings": 1,
         "forced": false
       },
       "import_hints": {
@@ -524,7 +583,7 @@
         "force_front_x_axis": false,
         "unreal_front_axis": "+Y",
         "generate_lightmap_uvs": false,
-        "build_nanite": true,
+        "build_nanite": false,
         "normal_import": "import_normals",
         "use_custom_collision": true,
         "combine_meshes": true,
@@ -657,14 +716,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "6f1ee725ffd91718d3f84fa14f29ae110da03620b221bc2387e06df0e893df35",
         "collection": "SM_HayBale_01",
-        "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; twine-tied small square straw bale"
+        "note": "Original straw geometry in finish_straw.py. Structures Thatch set (CC0)."
       },
       "tris": {
-        "LOD0": 12912,
-        "LOD1": 7996,
-        "LOD2": 3998
+        "LOD0": 5806,
+        "LOD1": 3534,
+        "LOD2": 2008
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -701,48 +760,45 @@
         "UCX_SM_HayBale_01_LOD0_01"
       ],
       "material_slots": [
-        "MI_S440_HayBale_01"
+        "MI_S440_FieldStraw"
       ],
       "textures": [
         {
-          "name": "T_S440_HayBale_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HayBale_01_BC.png.png",
+          "name": "T_Terrain_Thatch_BC",
           "role": "BC",
+          "file": "../../PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_BC.png",
           "size": [
             2048,
             2048
           ],
-          "srgb": true,
-          "normal_green_flip": false
+          "sha256": "08554f3ecdea41c4be163b2d4059b514ff07aae9bca15ee6e86366d7b473b89e"
         },
         {
-          "name": "T_S440_HayBale_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HayBale_01_N.png.png",
+          "name": "T_Terrain_Thatch_N",
           "role": "N",
+          "file": "../../PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_N.png",
           "size": [
             2048,
             2048
           ],
-          "srgb": false,
-          "normal_green_flip": true
+          "sha256": "af6c62d322a8bbeff2b4deeab152ca9ae26acba490449e31020ca22b5e14152e"
         },
         {
-          "name": "T_S440_HayBale_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_HayBale_01_ORM.png.png",
+          "name": "T_Terrain_Thatch_ORM",
           "role": "ORM",
+          "file": "../../PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_ORM.png",
           "size": [
             2048,
             2048
           ],
-          "srgb": false,
-          "normal_green_flip": false
+          "sha256": "66fae9bfcdafc8611082ec85257949e8812c65713c7c14ab2c19b1b6199a3764"
         }
       ],
       "skeleton": null,
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 4,
+        "warnings": 1,
         "forced": false
       },
       "import_hints": {
@@ -771,14 +827,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "8d46618e0d8b5a0eca20424159c5d1aee0ef5e0ae284b8c30f5205a4e0b95988",
         "collection": "SM_Hoe_Ash_01",
-        "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; swan-neck draw hoe"
+        "note": "Standing hoe from finish_upright.py and FieldTools/build.py. Uses the shared Stonebrook HandTools sheet."
       },
       "tris": {
-        "LOD0": 1316,
-        "LOD1": 658,
-        "LOD2": 328
+        "LOD0": 1976,
+        "LOD1": 886,
+        "LOD2": 476
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -809,55 +865,52 @@
         ]
       },
       "pivot_rule": "base_center",
-      "nanite": true,
+      "nanite": false,
       "translucent": false,
       "collision": [
         "UCX_SM_Hoe_Ash_01_LOD0_01",
         "UCX_SM_Hoe_Ash_01_LOD0_02"
       ],
       "material_slots": [
-        "MI_S440_Hoe_Ash_01"
+        "MI_S440_HandTools"
       ],
       "textures": [
         {
-          "name": "T_S440_Hoe_Ash_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Hoe_Ash_01_BC.png.png",
+          "name": "T_S440_HandTools_BC",
           "role": "BC",
+          "file": "../Textures/T_S440_HandTools_BC.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": true,
-          "normal_green_flip": false
+          "sha256": "0d54bb2c4d8120a6b56d780dd67691b2c0204166183add12102f0fd6f74ec89e"
         },
         {
-          "name": "T_S440_Hoe_Ash_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Hoe_Ash_01_N.png.png",
+          "name": "T_S440_HandTools_N",
           "role": "N",
+          "file": "../Textures/T_S440_HandTools_N.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": false,
-          "normal_green_flip": true
+          "sha256": "33908b95538fa9eeb31bb021a012310f850e9ea187f44675ade618004813f606"
         },
         {
-          "name": "T_S440_Hoe_Ash_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Hoe_Ash_01_ORM.png.png",
+          "name": "T_S440_HandTools_ORM",
           "role": "ORM",
+          "file": "../Textures/T_S440_HandTools_ORM.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": false,
-          "normal_green_flip": false
+          "sha256": "fcace6de0c1c9639e7071371434cb2ff3e51cf69f780bcd8f9adcaf1d941e4da"
         }
       ],
       "skeleton": null,
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 3,
+        "warnings": 0,
         "forced": false
       },
       "import_hints": {
@@ -867,7 +920,7 @@
         "force_front_x_axis": false,
         "unreal_front_axis": "+Y",
         "generate_lightmap_uvs": false,
-        "build_nanite": true,
+        "build_nanite": false,
         "normal_import": "import_normals",
         "use_custom_collision": true,
         "combine_meshes": true,
@@ -886,14 +939,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "8d46618e0d8b5a0eca20424159c5d1aee0ef5e0ae284b8c30f5205a4e0b95988",
         "collection": "SM_Pitchfork_Ash_01",
-        "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; two-tine hay fork, forged iron, polished ash shaft"
+        "note": "Standing pitchfork from finish_upright.py and FieldTools/build.py. Uses the shared Stonebrook HandTools sheet."
       },
       "tris": {
-        "LOD0": 1316,
-        "LOD1": 658,
-        "LOD2": 328
+        "LOD0": 2012,
+        "LOD1": 892,
+        "LOD2": 436
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -924,55 +977,52 @@
         ]
       },
       "pivot_rule": "base_center",
-      "nanite": true,
+      "nanite": false,
       "translucent": false,
       "collision": [
         "UCX_SM_Pitchfork_Ash_01_LOD0_01",
         "UCX_SM_Pitchfork_Ash_01_LOD0_02"
       ],
       "material_slots": [
-        "MI_S440_Pitchfork_Ash_01"
+        "MI_S440_HandTools"
       ],
       "textures": [
         {
-          "name": "T_S440_Pitchfork_Ash_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Pitchfork_Ash_01_BC.png.png",
+          "name": "T_S440_HandTools_BC",
           "role": "BC",
+          "file": "../Textures/T_S440_HandTools_BC.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": true,
-          "normal_green_flip": false
+          "sha256": "0d54bb2c4d8120a6b56d780dd67691b2c0204166183add12102f0fd6f74ec89e"
         },
         {
-          "name": "T_S440_Pitchfork_Ash_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Pitchfork_Ash_01_N.png.png",
+          "name": "T_S440_HandTools_N",
           "role": "N",
+          "file": "../Textures/T_S440_HandTools_N.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": false,
-          "normal_green_flip": true
+          "sha256": "33908b95538fa9eeb31bb021a012310f850e9ea187f44675ade618004813f606"
         },
         {
-          "name": "T_S440_Pitchfork_Ash_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Pitchfork_Ash_01_ORM.png.png",
+          "name": "T_S440_HandTools_ORM",
           "role": "ORM",
+          "file": "../Textures/T_S440_HandTools_ORM.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": false,
-          "normal_green_flip": false
+          "sha256": "fcace6de0c1c9639e7071371434cb2ff3e51cf69f780bcd8f9adcaf1d941e4da"
         }
       ],
       "skeleton": null,
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 3,
+        "warnings": 0,
         "forced": false
       },
       "import_hints": {
@@ -982,7 +1032,7 @@
         "force_front_x_axis": false,
         "unreal_front_axis": "+Y",
         "generate_lightmap_uvs": false,
-        "build_nanite": true,
+        "build_nanite": false,
         "normal_import": "import_normals",
         "use_custom_collision": true,
         "combine_meshes": true,
@@ -1001,14 +1051,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "8d46618e0d8b5a0eca20424159c5d1aee0ef5e0ae284b8c30f5205a4e0b95988",
         "collection": "SM_Scythe_Ash_01",
-        "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; scythe: curved ash snath, two nibs, forged blade"
+        "note": "Standing scythe from finish_upright.py and FieldTools/build.py. Uses the shared Stonebrook HandTools sheet."
       },
       "tris": {
-        "LOD0": 2776,
-        "LOD1": 1388,
-        "LOD2": 694
+        "LOD0": 2892,
+        "LOD1": 1376,
+        "LOD2": 812
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -1039,55 +1089,52 @@
         ]
       },
       "pivot_rule": "base_center",
-      "nanite": true,
+      "nanite": false,
       "translucent": false,
       "collision": [
         "UCX_SM_Scythe_Ash_01_LOD0_01",
         "UCX_SM_Scythe_Ash_01_LOD0_02"
       ],
       "material_slots": [
-        "MI_S440_Scythe_Ash_01"
+        "MI_S440_HandTools"
       ],
       "textures": [
         {
-          "name": "T_S440_Scythe_Ash_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Scythe_Ash_01_BC.png.png",
+          "name": "T_S440_HandTools_BC",
           "role": "BC",
+          "file": "../Textures/T_S440_HandTools_BC.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": true,
-          "normal_green_flip": false
+          "sha256": "0d54bb2c4d8120a6b56d780dd67691b2c0204166183add12102f0fd6f74ec89e"
         },
         {
-          "name": "T_S440_Scythe_Ash_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Scythe_Ash_01_N.png.png",
+          "name": "T_S440_HandTools_N",
           "role": "N",
+          "file": "../Textures/T_S440_HandTools_N.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": false,
-          "normal_green_flip": true
+          "sha256": "33908b95538fa9eeb31bb021a012310f850e9ea187f44675ade618004813f606"
         },
         {
-          "name": "T_S440_Scythe_Ash_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Scythe_Ash_01_ORM.png.png",
+          "name": "T_S440_HandTools_ORM",
           "role": "ORM",
+          "file": "../Textures/T_S440_HandTools_ORM.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": false,
-          "normal_green_flip": false
+          "sha256": "fcace6de0c1c9639e7071371434cb2ff3e51cf69f780bcd8f9adcaf1d941e4da"
         }
       ],
       "skeleton": null,
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 3,
+        "warnings": 0,
         "forced": false
       },
       "import_hints": {
@@ -1097,7 +1144,7 @@
         "force_front_x_axis": false,
         "unreal_front_axis": "+Y",
         "generate_lightmap_uvs": false,
-        "build_nanite": true,
+        "build_nanite": false,
         "normal_import": "import_normals",
         "use_custom_collision": true,
         "combine_meshes": true,
@@ -1116,14 +1163,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "8d46618e0d8b5a0eca20424159c5d1aee0ef5e0ae284b8c30f5205a4e0b95988",
         "collection": "SM_Shovel_Ash_01",
-        "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; D-handle shovel with rolled tread"
+        "note": "Standing shovel from finish_upright.py and FieldTools/build.py. Uses the shared Stonebrook HandTools sheet."
       },
       "tris": {
-        "LOD0": 2036,
-        "LOD1": 1018,
-        "LOD2": 508
+        "LOD0": 2804,
+        "LOD1": 1304,
+        "LOD2": 616
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -1154,55 +1201,52 @@
         ]
       },
       "pivot_rule": "base_center",
-      "nanite": true,
+      "nanite": false,
       "translucent": false,
       "collision": [
         "UCX_SM_Shovel_Ash_01_LOD0_01",
         "UCX_SM_Shovel_Ash_01_LOD0_02"
       ],
       "material_slots": [
-        "MI_S440_Shovel_Ash_01"
+        "MI_S440_HandTools"
       ],
       "textures": [
         {
-          "name": "T_S440_Shovel_Ash_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Shovel_Ash_01_BC.png.png",
+          "name": "T_S440_HandTools_BC",
           "role": "BC",
+          "file": "../Textures/T_S440_HandTools_BC.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": true,
-          "normal_green_flip": false
+          "sha256": "0d54bb2c4d8120a6b56d780dd67691b2c0204166183add12102f0fd6f74ec89e"
         },
         {
-          "name": "T_S440_Shovel_Ash_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Shovel_Ash_01_N.png.png",
+          "name": "T_S440_HandTools_N",
           "role": "N",
+          "file": "../Textures/T_S440_HandTools_N.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": false,
-          "normal_green_flip": true
+          "sha256": "33908b95538fa9eeb31bb021a012310f850e9ea187f44675ade618004813f606"
         },
         {
-          "name": "T_S440_Shovel_Ash_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Shovel_Ash_01_ORM.png.png",
+          "name": "T_S440_HandTools_ORM",
           "role": "ORM",
+          "file": "../Textures/T_S440_HandTools_ORM.png",
           "size": [
-            1024,
-            1024
+            512,
+            512
           ],
-          "srgb": false,
-          "normal_green_flip": false
+          "sha256": "fcace6de0c1c9639e7071371434cb2ff3e51cf69f780bcd8f9adcaf1d941e4da"
         }
       ],
       "skeleton": null,
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 4,
+        "warnings": 0,
         "forced": false
       },
       "import_hints": {
@@ -1212,7 +1256,7 @@
         "force_front_x_axis": false,
         "unreal_front_axis": "+Y",
         "generate_lightmap_uvs": false,
-        "build_nanite": true,
+        "build_nanite": false,
         "normal_import": "import_normals",
         "use_custom_collision": true,
         "combine_meshes": true,
@@ -1345,14 +1389,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "69d770201da2ed343666d0cd776b2b355d9e96446daceba7921a0750e44d51a0",
         "collection": "SM_WaterTrough_Oak_01",
-        "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; iron-banded oak plank trough with water"
+        "note": "Watertight oak trough with folded iron bands and a separate water surface. Original geometry in yard_joinery.py. Shared Stonebrook materials."
       },
       "tris": {
-        "LOD0": 2752,
-        "LOD1": 1376,
-        "LOD2": 688
+        "LOD0": 2576,
+        "LOD1": 1456,
+        "LOD2": 384
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -1383,54 +1427,113 @@
         ]
       },
       "pivot_rule": "base_center",
-      "nanite": true,
+      "nanite": false,
       "translucent": false,
       "collision": [
         "UCX_SM_WaterTrough_Oak_01_LOD0_01"
       ],
       "material_slots": [
-        "MI_S440_WaterTrough_Oak_01"
+        "MI_S440_WorkedOak",
+        "MI_S440_WornIron",
+        "MI_Fields_StreamWater"
       ],
       "textures": [
         {
-          "name": "T_S440_WaterTrough_Oak_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_WaterTrough_Oak_01_BC.png.png",
+          "name": "T_Shared_OakLonggrain2m_BC",
           "role": "BC",
+          "file": "../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_BC.png",
           "size": [
             1024,
             1024
           ],
-          "srgb": true,
-          "normal_green_flip": false
+          "sha256": "53fba25dcef3e56233affaa1648ca311a802b0e06992bfeb5f31d9bd33e66b07"
         },
         {
-          "name": "T_S440_WaterTrough_Oak_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_WaterTrough_Oak_01_N.png.png",
+          "name": "T_Shared_OakLonggrain2m_N_GL",
           "role": "N",
+          "file": "../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_N_GL.png",
           "size": [
             1024,
             1024
           ],
-          "srgb": false,
-          "normal_green_flip": true
+          "sha256": "8fb8cb90ee7c44cdb3792ff619bb893b6792a48cc771e324c6e96bb764a8a0bf"
         },
         {
-          "name": "T_S440_WaterTrough_Oak_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_WaterTrough_Oak_01_ORM.png.png",
+          "name": "T_Shared_OakLonggrain2m_ORM",
           "role": "ORM",
+          "file": "../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_ORM.png",
           "size": [
             1024,
             1024
           ],
-          "srgb": false,
-          "normal_green_flip": false
+          "sha256": "84bff499c0b9d466d72f367f9ab22da9ee6d00757e9e1fd9c5fcb25f48da3e16"
+        },
+        {
+          "name": "T_Stonebrook_WroughtIron_BC",
+          "role": "BC",
+          "file": "../../Stonebrook/Textures/T_Stonebrook_WroughtIron_BC.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "sha256": "33d15f438583097f889b40e2c6d3e5d2e006c5efa5aba342f3ae3de31695f075"
+        },
+        {
+          "name": "T_Stonebrook_WroughtIron_N",
+          "role": "N",
+          "file": "../../Stonebrook/Textures/T_Stonebrook_WroughtIron_N.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "sha256": "588cb87c78c129e1e4e466948e49321c9abc47ad56f8b976f96425d47fffcbe9"
+        },
+        {
+          "name": "T_Stonebrook_WroughtIron_ORM",
+          "role": "ORM",
+          "file": "../../Stonebrook/Textures/T_Stonebrook_WroughtIron_ORM.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "sha256": "9e6e4fb747b444d63ef6384c1f8efe824d055664963a6ecaf28a3cc0735709bb"
+        },
+        {
+          "name": "T_Fields_StreamWater_BC",
+          "role": "BC",
+          "file": "../../StonebrookFields/Textures/T_Fields_StreamWater_BC.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "9d12e99cdca2ee389ec75045d17c7ec4719379d0b64b36786aedd3d75b63f7bc"
+        },
+        {
+          "name": "T_Fields_StreamWater_N",
+          "role": "N",
+          "file": "../../StonebrookFields/Textures/T_Fields_StreamWater_N.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "ccdb0a1b6ff2dd1eb2a0bc4825be1541d6d57a996137b183f5c2fe46abed8ae7"
+        },
+        {
+          "name": "T_Fields_StreamWater_ORM",
+          "role": "ORM",
+          "file": "../../StonebrookFields/Textures/T_Fields_StreamWater_ORM.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "541614713eee236b4d1d87ec37aa3384609012dab69fc946a4293a9eb9e7dc43"
         }
       ],
       "skeleton": null,
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 3,
+        "warnings": 1,
         "forced": false
       },
       "import_hints": {
@@ -1440,7 +1543,7 @@
         "force_front_x_axis": false,
         "unreal_front_axis": "+Y",
         "generate_lightmap_uvs": false,
-        "build_nanite": true,
+        "build_nanite": false,
         "normal_import": "import_normals",
         "use_custom_collision": true,
         "combine_meshes": true,
@@ -1459,14 +1562,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "25682aa1897333179ac77e65180dddf86fec47e60ad1ec3e2c82adbdc7a8c36f",
+        "sha256": "69d770201da2ed343666d0cd776b2b355d9e96446daceba7921a0750e44d51a0",
         "collection": "SM_Wheelbarrow_Oak_01",
-        "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; wooden wheelbarrow, iron-tyred spoked wheel"
+        "note": "Splayed oak wheelbarrow with a spoked wheel, iron tyre and turned handles. Original geometry in yard_joinery.py. Shared Stonebrook materials."
       },
       "tris": {
-        "LOD0": 4172,
-        "LOD1": 2086,
-        "LOD2": 1042
+        "LOD0": 5268,
+        "LOD1": 3356,
+        "LOD2": 1328
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -1505,48 +1608,76 @@
         "UCX_SM_Wheelbarrow_Oak_01_LOD0_03"
       ],
       "material_slots": [
-        "MI_S440_Wheelbarrow_Oak_01"
+        "MI_S440_WorkedOak",
+        "MI_S440_WornIron"
       ],
       "textures": [
         {
-          "name": "T_S440_Wheelbarrow_Oak_01_BC.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Wheelbarrow_Oak_01_BC.png.png",
+          "name": "T_Shared_OakLonggrain2m_BC",
           "role": "BC",
+          "file": "../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_BC.png",
           "size": [
             1024,
             1024
           ],
-          "srgb": true,
-          "normal_green_flip": false
+          "sha256": "53fba25dcef3e56233affaa1648ca311a802b0e06992bfeb5f31d9bd33e66b07"
         },
         {
-          "name": "T_S440_Wheelbarrow_Oak_01_N.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Wheelbarrow_Oak_01_N.png.png",
+          "name": "T_Shared_OakLonggrain2m_N_GL",
           "role": "N",
+          "file": "../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_N_GL.png",
           "size": [
             1024,
             1024
           ],
-          "srgb": false,
-          "normal_green_flip": true
+          "sha256": "8fb8cb90ee7c44cdb3792ff619bb893b6792a48cc771e324c6e96bb764a8a0bf"
         },
         {
-          "name": "T_S440_Wheelbarrow_Oak_01_ORM.png",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Wheelbarrow_Oak_01_ORM.png.png",
+          "name": "T_Shared_OakLonggrain2m_ORM",
           "role": "ORM",
+          "file": "../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_ORM.png",
           "size": [
             1024,
             1024
           ],
-          "srgb": false,
-          "normal_green_flip": false
+          "sha256": "84bff499c0b9d466d72f367f9ab22da9ee6d00757e9e1fd9c5fcb25f48da3e16"
+        },
+        {
+          "name": "T_Stonebrook_WroughtIron_BC",
+          "role": "BC",
+          "file": "../../Stonebrook/Textures/T_Stonebrook_WroughtIron_BC.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "sha256": "33d15f438583097f889b40e2c6d3e5d2e006c5efa5aba342f3ae3de31695f075"
+        },
+        {
+          "name": "T_Stonebrook_WroughtIron_N",
+          "role": "N",
+          "file": "../../Stonebrook/Textures/T_Stonebrook_WroughtIron_N.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "sha256": "588cb87c78c129e1e4e466948e49321c9abc47ad56f8b976f96425d47fffcbe9"
+        },
+        {
+          "name": "T_Stonebrook_WroughtIron_ORM",
+          "role": "ORM",
+          "file": "../../Stonebrook/Textures/T_Stonebrook_WroughtIron_ORM.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "sha256": "9e6e4fb747b444d63ef6384c1f8efe824d055664963a6ecaf28a3cc0735709bb"
         }
       ],
       "skeleton": null,
       "sockets": [],
       "validation": {
         "errors": 0,
-        "warnings": 4,
+        "warnings": 2,
         "forced": false
       },
       "import_hints": {
@@ -1575,14 +1706,14 @@
       },
       "source": {
         "blend": "Stonebrook440/KIT_Stonebrook440.blend",
-        "sha256": "adc7b6d545de8bdf60d3d5a2379e78ef93ea85f849e6fad673899d9db0c86427",
+        "sha256": "73cca4b442a134bcfea4f4369fc0a89423c33ae007892b4c568ce50bec9f4dfb",
         "collection": "SM_Woodpile_Split_01",
-        "note": "Original deterministic Blender geometry; build_440.py seed 440; procedural numpy/Cycles-baked textures; no third-party meshes or images; stacked split firewood on bearers between stakes"
+        "note": "102 split and round billets from finish_firewood.py on two bearers. Shared Vegetation pine_bark and TreeEnd003 maps."
       },
       "tris": {
-        "LOD0": 4008,
-        "LOD1": 2004,
-        "LOD2": 1002
+        "LOD0": 5998,
+        "LOD1": 3804,
+        "LOD2": 2780
       },
       "lod_count": 3,
       "bounds_cm": {
@@ -1613,47 +1744,75 @@
         ]
       },
       "pivot_rule": "base_center",
-      "nanite": true,
+      "nanite": false,
       "translucent": false,
       "collision": [
         "UCX_SM_Woodpile_Split_01_LOD0_01"
       ],
       "material_slots": [
-        "MI_S440_Woodpile_Split_01"
+        "MI_S440_Cordwood",
+        "MI_S440_CutEnds"
       ],
       "textures": [
         {
-          "name": "T_S440_Woodpile_Split_01_BC",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_BC.png",
+          "name": "T_Veg_Deadwood_BC",
           "role": "BC",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_Deadwood_BC.png",
           "size": [
-            2048,
+            1024,
             2048
           ],
-          "srgb": true,
-          "normal_green_flip": false
+          "sha256": "b1161d25409193613f1687cb070391eaa9c0cb11e04772c9741db0fb649dca70"
         },
         {
-          "name": "T_S440_Woodpile_Split_01_N",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_N.png",
+          "name": "T_Veg_Deadwood_N",
           "role": "N",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_Deadwood_N.png",
           "size": [
-            2048,
+            1024,
             2048
           ],
-          "srgb": false,
-          "normal_green_flip": true
+          "sha256": "63a4a6a9e520b7325b48c820e392b27e6d440f04eceb411ffe6b52f8b9bf57a5"
         },
         {
-          "name": "T_S440_Woodpile_Split_01_ORM",
-          "file": "Game/Dink/Props/Stonebrook440/Textures/T_S440_Woodpile_Split_01_ORM.png",
+          "name": "T_Veg_Deadwood_ORM",
           "role": "ORM",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_Deadwood_ORM.png",
           "size": [
-            2048,
+            1024,
             2048
           ],
-          "srgb": false,
-          "normal_green_flip": false
+          "sha256": "74853cc15736e121fa189162d38f0d2d2cfeef320bcd701451fec8127520fa57"
+        },
+        {
+          "name": "T_Veg_DeadwoodEnd_BC",
+          "role": "BC",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_DeadwoodEnd_BC.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "sha256": "6767f639e07bae3adc0da9cbb2ff94612ff069c6bd13a6fb4a6a3c6e31f0ba80"
+        },
+        {
+          "name": "T_Veg_DeadwoodEnd_N",
+          "role": "N",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_DeadwoodEnd_N.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "sha256": "3f7a8a84b0af6a62ba23eeedd061c0c06172824ba30aaa8237aa8485bf4cde70"
+        },
+        {
+          "name": "T_Veg_DeadwoodEnd_ORM",
+          "role": "ORM",
+          "file": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_DeadwoodEnd_ORM.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "sha256": "7e3f095e610fbb712c4a7331a6f3c883f861ed1afab7ef8000ae43a2eceef648"
         }
       ],
       "skeleton": null,
@@ -1670,7 +1829,7 @@
         "force_front_x_axis": false,
         "unreal_front_axis": "+Y",
         "generate_lightmap_uvs": false,
-        "build_nanite": true,
+        "build_nanite": false,
         "normal_import": "import_normals",
         "use_custom_collision": true,
         "combine_meshes": true,

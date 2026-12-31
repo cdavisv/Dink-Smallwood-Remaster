@@ -1453,7 +1453,7 @@
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.04264,
-   "fit_sha256": "c92740e7d85e10363bec252af75e9cfff64a84e9fa0a791986f6b0a36f127de4",
+   "fit_sha256": "6f2aef9c8160deca104fccdb955a619c9dc56f08df7756997381884b67aa5871",
    "class": "kit_piece",
    "lod0_triangles": 828,
    "lod1_triangles": 648,
@@ -1484,7 +1484,7 @@
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.05215,
-   "fit_sha256": "1b72a6a3e7d3582849841cbda6d142debc1a809e8b1b2b58dc889a46b94da7c1",
+   "fit_sha256": "d1ae1f051022af4209e8d6d12a2f9d7417c5c24a9f8baf35e93958fafe98ebfc",
    "class": "kit_piece",
    "lod0_triangles": 2084,
    "lod1_triangles": 1628,
@@ -2393,7 +2393,7 @@
    "name": "SM_Scarp_244",
    "screen": 244,
    "px": [
-    300,
+    290,
     200
    ],
    "source_blend": "Scarps.blend",
@@ -2402,23 +2402,23 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    60.9991,
-    33.3401,
-    3.6068
+    60.483,
+    32.7966,
+    3.6793
    ],
    "materials": [
     "MI_Escarpment_Sandstone"
    ],
-   "stones": 136,
+   "stones": 139,
    "collision_hulls": 0,
    "open_edges": 0,
-   "refitted": 4,
-   "max_shallow_sample_m": 0.06918,
-   "fit_sha256": "fb843564c9103851d1c5d9578811f45036269d9b21e0e2038a6c9615c1e40376",
+   "refitted": 8,
+   "max_shallow_sample_m": 0.0709,
+   "fit_sha256": "1708f0e28b1515f86ce448a61465f59a4c347ae16eef0edbccaedacd760fa61f",
    "class": "kit_piece",
    "lod0_triangles": 2972,
-   "lod1_triangles": 2340,
-   "lod2_triangles": 884
+   "lod1_triangles": 2336,
+   "lod2_triangles": 896
   },
   {
    "name": "SM_Scarp_245",
@@ -2858,7 +2858,7 @@
    "name": "SM_Scarp_276",
    "screen": 276,
    "px": [
-    550,
+    540,
     50
    ],
    "source_blend": "Scarps.blend",
@@ -2867,23 +2867,23 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    14.8196,
-    13.0979,
+    14.5782,
+    13.1033,
     1.8198
    ],
    "materials": [
     "MI_Escarpment_Sandstone"
    ],
-   "stones": 53,
+   "stones": 47,
    "collision_hulls": 0,
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.05216,
-   "fit_sha256": "42331f94e99cd8e133026952bad52615ec33d99061e94b541eec2cbd2b17796b",
+   "fit_sha256": "40dc1ad215b0b55a50f01a1ac92c1c1890d047b5abfae74f52bbddd6a083f306",
    "class": "kit_piece",
-   "lod0_triangles": 976,
-   "lod1_triangles": 756,
-   "lod2_triangles": 324
+   "lod0_triangles": 880,
+   "lod1_triangles": 684,
+   "lod2_triangles": 288
   },
   {
    "name": "SM_Scarp_277",
@@ -3220,7 +3220,7 @@
    "open_edges": 0,
    "refitted": 1,
    "max_shallow_sample_m": 0.05658,
-   "fit_sha256": "606262ccf8bd59a0b82365f60115d405064dade5e389c2caaa7468f335aa92b5",
+   "fit_sha256": "d646cbb7c001a5348665d79d6afb435988946532abc884cc7184e8f59a6cbd97",
    "class": "kit_piece",
    "lod0_triangles": 2972,
    "lod1_triangles": 2324,

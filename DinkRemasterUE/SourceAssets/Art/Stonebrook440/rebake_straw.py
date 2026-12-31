@@ -1,4 +1,4 @@
-"""Rebake the compression and stalk detail on the published mesh without moving any UVs."""
+"""Rebake an archived single-slot bale. The live kit uses finish_straw.py."""
 from pathlib import Path
 import json
 import sys
@@ -16,7 +16,7 @@ def bake(folder):
     obj = bpy.data.objects['SM_HayBale_01_LOD0']
     mesh = obj.data
     if len(mesh.loop_triangles) != 12912 or len(mesh.uv_layers) != 1:
-        raise ValueError('Review the published bale before rebaking')
+        raise ValueError('This is not the archived baked mesh. Use finish_straw.py for the shared straw.')
     # The packaged mesh is one slot. Find the two closed twine loops
     # separately from the main straw volume and loose stalks.
     links = [set() for _ in mesh.vertices]

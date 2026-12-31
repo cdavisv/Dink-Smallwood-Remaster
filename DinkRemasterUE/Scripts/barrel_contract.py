@@ -16,6 +16,26 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def texture_limit(root, asset):
+    """All three barrel maps must use the family-scatter limit, including fresh imports."""
+    spec = json.loads((root / 'Content/Dink/Data/Art/texture_import_caps.json').read_text())
+    require(spec.get('schema') == 'dink-art-texture-import-caps/1', 'Unexpected texture cap schema')
+    for role in ROLES:
+        name = Path(asset['texture_files'][role]).name
+        matches = [v for k, v in spec['caps'].items() if k in name]
+        require(matches == [1024], 'Missing, ambiguous or incorrect barrel texture limit: ' + name)
+    return matches[0]
+
+
+def texture_settings(unreal, role, limit):
+    settings = {'max_texture_size': limit}
+    if role == 'BC':
+        # In UE 5.8 the new resize path skips the sharpening kernel on the largest mip.
+        # Keep the directional grain without sharpening the normals or packed masks.
+        settings.update(use_new_mip_filter=False, mip_gen_settings=unreal.TextureMipGenSettings.TMGS_SHARPEN4)
+    return settings
+
+
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 

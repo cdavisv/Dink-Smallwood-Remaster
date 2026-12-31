@@ -87,7 +87,7 @@
       "fit": "none",
       "yaw_from_sprite": false,
       "scripted": true,
-      "note": "173 bonuses/barrels/barel- frame 1. Kit barrel (library Oak + WroughtIron), not the photoreal V1 (16,648 tris, private material). Scripted barrels included: their scripts hold pickups, the barrel stays a barrel. barrel_broken stays unbound. Photoreal pass: was SM_Barrel_Oak_01."
+      "note": "Frame 173/1. The intact oak barrel retains its approved fitted surface and scripted pickups. Frame 173/6 uses barrel_broken."
     },
     {
       "family": "bed",
@@ -388,7 +388,64 @@
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "65 lands/grass/grass- frame 1. Photoreal pass meadow clumps, three variants.",
+      "actor_meshes": {
+        "S308_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S338_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S340_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S380_P06": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S426_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S463_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S464_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S472_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S477_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S478_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S507_P06": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S539_P14": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S570_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S572_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S604_P07": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S604_P08": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S604_P10": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S604_P15": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S629_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S666_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S691_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S692_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S693_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S693_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S700_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S700_P07": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S700_P10": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S700_P11": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S700_P13": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S700_P14": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S700_P17": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S700_P22": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S744_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01"
+      },
+      "instance_meshes": {
+        "S412_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
+        "S412_P07": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01"
+      },
+      "offset_cm": {
+        "S244_P34": [0, 0, -6.5],
+        "S244_P40": [0, 0, -3],
+        "S413_P02": [0, 0, -3],
+        "S572_P01": [0, 0, 6],
+        "S598_P01": [0, 0, 11],
+        "S602_P01": [0, 0, -26.5],
+        "S604_P06": [0, 0, 8],
+        "S604_P09": [0, 0, -6.5],
+        "S604_P11": [0, 0, -10],
+        "S604_P12": [0, 0, 9],
+        "S604_P13": [0, 0, -4],
+        "S630_P02": [0, 0, -4],
+        "S652_P05": [0, 0, -4],
+        "S668_P01": [0, 0, 7],
+        "S671_P02": [0, 0, -4],
+        "S700_P15": [0, 0, 6]
+      },
+      "note": "65 lands/grass/grass- frame 1. Photoreal pass meadow clumps, three variants. The listed water placements use stream plants.",
       "variants": [
         "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_02.SM_Veg_Grass_Meadow_02",
         "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_03.SM_Veg_Grass_Meadow_03"
@@ -399,7 +456,152 @@
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Weed_Small_01.SM_Veg_Weed_Small_01",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "65 lands/grass/grass- frames 4-6. Photoreal pass weeds. Gate 2 batch 1, 13 Nov 2026: scripted placements included (seen in the game: the mesh goes with its actor when a script removes the sprite).",
+      "offset_cm": {
+        "S244_P35": [
+          19,
+          -50,
+          0
+        ]
+      },
+      "actor_meshes": {
+        "S308_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S315_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S315_P06": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S315_P08": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S315_P11": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S315_P12": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S315_P13": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S320_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S338_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S340_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S347_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S379_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S379_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S380_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S380_P07": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S380_P08": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S410_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S410_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S425_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S426_P06": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S426_P07": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S426_P08": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S426_P09": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S427_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S427_P07": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S427_P08": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S428_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S429_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S461_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S461_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S462_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S462_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S466_P11": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S468_P06": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S468_P07": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S469_P23": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S470_P08": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S470_P09": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S478_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S478_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S479_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S500_P09": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S500_P11": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S506_P09": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S506_P10": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S506_P11": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S506_P12": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S506_P13": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S507_P11": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S507_P14": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S533_P12": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S533_P13": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S533_P14": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S533_P15": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S533_P17": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S533_P19": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S539_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S539_P15": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S539_P16": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S539_P17": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S539_P18": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S539_P19": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S539_P21": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S539_P22": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S539_P23": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S540_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S540_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S597_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S597_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S629_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S666_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S689_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S690_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S693_P18": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S693_P19": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S693_P20": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S693_P21": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S693_P22": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S693_P23": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S693_P24": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S693_P25": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S693_P26": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S693_P27": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S700_P12": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S700_P20": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S700_P21": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S725_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S725_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04"
+      },
+      "instance_meshes": {
+        "S507_P12": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S507_P13": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S507_P15": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S507_P16": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S507_P17": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S507_P18": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S539_P20": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P19": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P20": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P21": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P22": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P23": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P24": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P25": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P26": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P27": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P28": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P29": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
+        "S671_P30": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P31": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P32": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P33": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P34": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P35": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P36": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P37": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P38": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P39": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P40": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P41": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P42": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P43": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
+        "S671_P44": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P45": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P46": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P47": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P48": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P49": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P50": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P51": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P52": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P53": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P54": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P55": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P56": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_04.SM_StreamPlant_04",
+        "S671_P63": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06"
+      },
+      "note": "65 lands/grass/grass- frames 4-6. Photoreal pass weeds. Gate 2 batch 1, 13 Nov 2026: scripted placements included (seen in the game: the mesh goes with its actor when a script removes the sprite). The listed water placements use stream plants.",
       "variants": [
         "/Game/Dink/Photoreal/Vegetation/SM_Veg_Weed_Small_02.SM_Veg_Weed_Small_02"
       ],
@@ -410,7 +612,58 @@
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Weed_Sprig_01.SM_Veg_Weed_Sprig_01",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "65 lands/grass/grass- frame 2. Photoreal pass sprig. Gate 2 batch 1, 13 Nov 2026: scripted placements included (seen in the game: the mesh goes with its actor when a script removes the sprite).",
+      "actor_meshes": {
+        "S308_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S338_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S340_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S379_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S380_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S426_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S426_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S428_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S463_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S470_P07": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S472_P08": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S473_P09": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S474_P24": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S475_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S476_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S477_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S477_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S478_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S500_P10": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S507_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S507_P10": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S533_P07": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S533_P08": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S565_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S597_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S604_P14": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S604_P16": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S604_P17": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S604_P19": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S661_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S666_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S690_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S691_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S692_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S693_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S693_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S693_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S700_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S700_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S700_P18": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S725_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02"
+      },
+      "instance_meshes": {
+        "S412_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S412_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S507_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S507_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S508_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02",
+        "S671_P57": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_02.SM_StreamPlant_02"
+      },
+      "note": "65 lands/grass/grass- frame 2. Photoreal pass sprig. Gate 2 batch 1, 13 Nov 2026: scripted placements included (seen in the game: the mesh goes with its actor when a script removes the sprite). The listed water placements use stream plants.",
       "scripted": true
     },
     {
@@ -418,7 +671,16 @@
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Photoreal pass flowers. flower_bed_row stays unbound (not requested; a single clump is not a row).",
+      "note": "Daisies and mixed buttercups for the single wildflower sprites. Planted rows use flower_bed_row.",
+      "offset_cm": {
+        "S306_P05": [0, 0, -3],
+        "S309_P02": [0, 0, -16],
+        "S347_P09": [552, 220, 0],
+        "S396_P04": [0, 0, -5],
+        "S507_P09": [-1350, -245, 0],
+        "S523_P04": [0, 0, -4],
+        "S628_P01": [-625, -134, 0]
+      },
       "variants": [
         "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_02.SM_Veg_Flowers_02"
       ]
@@ -471,7 +733,7 @@
       "mesh": "/Game/Dink/Photoreal/Scatter/SM_Pebbles_A.SM_Pebbles_A",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "97 lands/rocks pebble scatter. Photoreal pass pebble clusters A-C (D is being reworked).",
+      "note": "97 lands/rocks pebble scatter. Angular path and cave stones in clusters A-C.",
       "variants": [
         "/Game/Dink/Photoreal/Scatter/SM_Pebbles_B.SM_Pebbles_B",
         "/Game/Dink/Photoreal/Scatter/SM_Pebbles_C.SM_Pebbles_C"
@@ -482,7 +744,7 @@
       "mesh": "/Game/Dink/Photoreal/Scatter/SM_BeachPebbles_A.SM_BeachPebbles_A",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "92 lands/details beach scatter. Photoreal pass beach pebble clusters A-D; clams and starfish stay unbound until reworked.",
+      "note": "92 lands/details beach scatter. Water-worn stone clusters A-D. The clam family handles frames 2 and 3 separately.",
       "variants": [
         "/Game/Dink/Photoreal/Scatter/SM_BeachPebbles_B.SM_BeachPebbles_B",
         "/Game/Dink/Photoreal/Scatter/SM_BeachPebbles_C.SM_BeachPebbles_C",
@@ -701,7 +963,61 @@
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Fern_01.SM_Veg_Fern_01",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Photoreal pass ferns. hanging_vines stays unbound: the meshes hang from 2.3 m and the greybox has nothing above them (SM_Veg_HangingVines_01/02 are imported).",
+      "actor_meshes": {
+        "S308_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S340_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S380_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S427_P09": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S427_P10": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S428_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S468_P08": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S476_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S479_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S565_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S597_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S666_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S689_P02": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S692_P01": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S700_P08": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S700_P16": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S700_P19": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03"
+      },
+      "instance_meshes": {
+        "S671_P03": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P04": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P05": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P06": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P07": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P08": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P09": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P10": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P11": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P12": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P13": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P14": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P15": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P16": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P17": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03",
+        "S671_P18": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_03.SM_StreamPlant_03"
+      },
+      "offset_cm": {
+        "S274_P09": [
+          0,
+          144,
+          -6.8
+        ],
+        "S409_P24": [
+          0,
+          160,
+          0
+        ],
+        "S617_P10": [
+          0,
+          147,
+          0
+        ]
+      },
+      "note": "Photoreal pass ferns. hanging_vines stays unbound: the meshes hang from 2.3 m and the greybox has nothing above them (SM_Veg_HangingVines_01/02 are imported). The listed water placements use stream plants.",
       "variants": [
         "/Game/Dink/Photoreal/Vegetation/SM_Veg_Fern_02.SM_Veg_Fern_02"
       ]
@@ -990,11 +1306,126 @@
       "family": "hanging_vines",
       "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_01.SM_Veg_HangingVines_01",
       "variants": [
-        "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_02.SM_Veg_HangingVines_02"
+        "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_02.SM_Veg_HangingVines_02",
+        "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_03.SM_Veg_HangingVines_03",
+        "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_04.SM_Veg_HangingVines_04",
+        "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_05.SM_Veg_HangingVines_05",
+        "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_06.SM_Veg_HangingVines_06"
       ],
       "fit": "none",
       "yaw_from_sprite": true,
-      "note": "80 inside/stnwalls/stonw- frames 21, 22: vines hanging from 2.8 m over the card's ground point (pivot on the floor under them); 01 and 02 by origin hash. Photoreal pass vegetation. Visual only."
+      "actor_meshes": {
+        "S073_P18": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_01.SM_Veg_HangingVines_01",
+        "S105_P13": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_01.SM_Veg_HangingVines_01",
+        "S105_P14": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_03.SM_Veg_HangingVines_03",
+        "S105_P15": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_03.SM_Veg_HangingVines_03",
+        "S106_P10": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_01.SM_Veg_HangingVines_01",
+        "S106_P11": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_04.SM_Veg_HangingVines_04",
+        "S137_P15": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_01.SM_Veg_HangingVines_01",
+        "S137_P16": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_03.SM_Veg_HangingVines_03",
+        "S169_P10": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_01.SM_Veg_HangingVines_01",
+        "S169_P18": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_02.SM_Veg_HangingVines_02",
+        "S202_P10": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_02.SM_Veg_HangingVines_02"
+      },
+      "instance_meshes": {
+        "S244_P57": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_05.SM_Veg_HangingVines_05",
+        "S244_P58": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_06.SM_Veg_HangingVines_06",
+        "S244_P59": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_05.SM_Veg_HangingVines_05",
+        "S244_P60": "/Game/Dink/Photoreal/Vegetation/SM_Veg_HangingVines_06.SM_Veg_HangingVines_06"
+      },
+      "offset_cm": {
+        "S073_P18": [
+          0,
+          -78,
+          32,
+          1
+        ],
+        "S105_P13": [
+          20,
+          -50,
+          73,
+          0.86
+        ],
+        "S105_P14": [
+          179,
+          0,
+          27,
+          1
+        ],
+        "S105_P15": [
+          179,
+          -45,
+          70,
+          0.86
+        ],
+        "S106_P10": [
+          12,
+          -91,
+          5,
+          1.1
+        ],
+        "S106_P11": [
+          -165,
+          0,
+          37,
+          1
+        ],
+        "S137_P15": [
+          -200,
+          -320,
+          42,
+          0.93
+        ],
+        "S137_P16": [
+          199,
+          4,
+          40,
+          0.94
+        ],
+        "S169_P10": [
+          -33,
+          -30,
+          53,
+          0.91
+        ],
+        "S169_P18": [
+          -34,
+          -85,
+          30,
+          1
+        ],
+        "S202_P10": [
+          20,
+          -132,
+          61,
+          0.92
+        ],
+        "S244_P57": [
+          0,
+          0,
+          -20,
+          1
+        ],
+        "S244_P58": [
+          0,
+          0,
+          -17,
+          0.93
+        ],
+        "S244_P59": [
+          0,
+          0,
+          -19,
+          0.82
+        ],
+        "S244_P60": [
+          0,
+          0,
+          -14,
+          1.07
+        ]
+      },
+      "note": "Sequence 80 frames 21 and 22. Four wall orientations for the dungeon and two rooted forms on the open ridge. Visual only."
     },
     {
       "family": "dungeon_arch_freestanding",
@@ -1288,6 +1719,199 @@
       "note": "chst3- frame 6: the chest turned the other way (59 px wide with its shadow). Class chest_large: S098_P07 (ch3-h), S536_P31 (ch1-ap); also the picture ch2-500 opens the 176 chest with (editor_seq 177, frame 6). 17 Nov 2026 (art-fx-2): frame 6 = the lid at 110 degrees (FableF/chest_states, the Props chest with its lid turned on the hinges; \"stands_as\" keeps it where the closed chest stands and turned as it, whatever picture the script plays); the chest stands with its front to the south-east, as 177. Every state stands on the 1997 hardbox (\"anchor\"), not on the middle of a picture that includes the shadow."
     },
     {
+      "family": "448 items/cup/cup-",
+      "frame": 1,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Bowl_Cream_01.SM_Bowl_Cream_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S034_P38": [-15.5, 53.0, 80.7],
+        "S034_P39": [15.0, 44.0, 90.9],
+        "S036_P28": [1.5, 53.0, 80.7],
+        "S225_P22": [-26.0, -26.0, 90.9]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 2,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Dish_Cream_01.SM_Dish_Cream_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S034_P45": [-19.5, 177.5, 100.6],
+        "S036_P29": [83.0, 84.0, 90.9]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 3,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Flask_Celadon_01.SM_Flask_Celadon_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S033_P28": [-18.5, 102.0, 90.9],
+        "S195_P28": [-18.5, 102.0, 90.9],
+        "S225_P28": [-18.5, 97.0, 90.9]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 4,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Cup_Slate_01.SM_Cup_Slate_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S226_P28": [-21.0, 97.0, 90.9]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 5,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Urn_Honey_01.SM_Urn_Honey_01",
+      "fit": "none",
+      "class_blocker": true
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 6,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Crock_Sage_01.SM_Crock_Sage_01",
+      "fit": "none",
+      "class_blocker": true
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 7,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Goblet_Pewter_01.SM_Goblet_Pewter_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S034_P46": [-85.5, 161.0, 90.9],
+        "S034_P47": [-88.5, 205.0, 90.9],
+        "S034_P48": [111.5, 39.0, 90.9],
+        "S036_P34": [36.5, 37.0, 90.9]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 8,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Crock_Slate_01.SM_Crock_Slate_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S226_P24": [-33.5, 71.0, 90.9]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 9,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Crock_Honey_01.SM_Crock_Honey_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S409_P35": [-57, -36, 0]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 10,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Bottle_Honey_01.SM_Bottle_Honey_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S764_P26": [0, -368, 12]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 11,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Bottle_Sage_01.SM_Bottle_Sage_01",
+      "fit": "none",
+      "class_blocker": true
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 12,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Crock_Oxblood_01.SM_Crock_Oxblood_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S033_P26": [-19.0, 218.0, 90.9],
+        "S195_P26": [-19.0, 218.0, 90.9],
+        "S225_P26": [-19.0, 213.0, 90.9],
+        "S663_P09": [-73, -97, 0.45],
+        "S764_P24": [0, -429, 8.9]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 13,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Bottle_Plum_01.SM_Bottle_Plum_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S033_P23": [74.0, 178.0, 90.9],
+        "S195_P23": [74.0, 178.0, 90.9],
+        "S225_P23": [74.0, 173.0, 90.9],
+        "S226_P26": [-24.0, 213.0, 90.9]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 14,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Cup_Cobalt_01.SM_Cup_Cobalt_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S033_P24": [-36.0, 76.0, 90.9],
+        "S036_P32": [11.5, 45.0, 90.9],
+        "S195_P24": [-36.0, 76.0, 90.9],
+        "S225_P24": [-36.0, 71.0, 90.9]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 15,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Flask_Honey_01.SM_Flask_Honey_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S036_P33": [-86.0, 87.0, 90.9],
+        "S226_P23": [76.5, 173.0, 90.9]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 16,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Crock_Cobalt_01.SM_Crock_Cobalt_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S764_P25": [0, -532, 8.8]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 17,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Goblet_Brass_01.SM_Goblet_Brass_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S226_P27": [118.0, 139.0, 90.9]
+      }
+    },
+    {
+      "family": "448 items/cup/cup-",
+      "frame": 18,
+      "mesh": "/Game/Dink/Kits/Pottery/SM_Urn_Celadon_01.SM_Urn_Celadon_01",
+      "fit": "none",
+      "class_blocker": true,
+      "offset_cm": {
+        "S033_P27": [120.5, 144.0, 90.9],
+        "S195_P27": [120.5, 144.0, 90.9],
+        "S225_P27": [120.5, 139.0, 90.9]
+      }
+    },
+    {
       "family": "jar_vase",
       "mesh": "/Game/Dink/Photoreal/Props/SM_Jar_Vase_PR.SM_Jar_Vase_PR",
       "fit": "none",
@@ -1473,10 +2097,10 @@
     },
     {
       "family": "candle",
-      "mesh": "/Game/Dink/Photoreal/Props/SM_Candle_Iron_PR.SM_Candle_Iron_PR",
+      "mesh": "/Game/Dink/Kits/Chandler/SM_Candle_Iron_PR.SM_Candle_Iron_PR",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Photoreal pass props kit (Props/manifest.json, 12 Nov 2026). Unscripted placements only: scripted ones (pickups, chests, things a script moves or kills) keep their card."
+      "note": "Dipped tallow and wrought iron. Only replace unscripted candles."
     },
     {
       "family": "basket_wicker",
@@ -1503,11 +2127,11 @@
     },
     {
       "family": "fireplace_brick",
-      "mesh": "/Game/Dink/Photoreal/Props/SM_Fireplace_Fieldstone_PR.SM_Fireplace_Fieldstone_PR",
+      "mesh": "/Game/Dink/Kits/BrickHearth/SM_Hearth_Common_01.SM_Hearth_Common_01",
       "fit": "footprint",
       "anchor": "hardbox",
       "yaw_from_sprite": true,
-      "note": "64 inside/details/inacc- frame 5, the fireplace against the north wall of the houses on screens 38, 129 and 163 (S038_P16, S129_P24, S163_P23): the fieldstone fireplace the props kit built for this picture (Props/Fireplace_Fieldstone/manifest.json names the family) and that screen 1 already shows through its room manifest; no row bound it, so the three drew the 1997 picture as a card. fit footprint: the room of screen 163 is drawn 2.25/1.75 larger and its fireplace with it. Screen 1 (S001_P19, same class) is dressed by the Stonebrook manifest and is not touched. Stream art-fx-props, 16 Nov 2026."
+      "note": "Brick hearth for sequence 64 frame 5 in rooms 38, 129 and 163. Keep the hardbox centre and footprint fit. Only S163_P24 supplies fire. The original scripted S001_P19 keeps the separate cottage assembly."
     },
     {
       "family": "87 inside/details/table- long table from the front",
@@ -1572,6 +2196,110 @@
       "note": "Photoreal pass props kit (Props/manifest.json, 12 Nov 2026). Unscripted placements only: scripted ones (pickups, chests, things a script moves or kills) keep their card."
     },
     {
+      "family": "64 inside/details/inacc-",
+      "frame": 1,
+      "mesh": "/Game/Dink/Kits/ShopShelves/SM_Shelf_Apothecary_01.SM_Shelf_Apothecary_01",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "class_blocker": true,
+      "scripted": true,
+      "offset_cm": {
+        "S033_P18": [
+          0,
+          -27,
+          0
+        ],
+        "S034_P41": [
+          0,
+          -68,
+          0
+        ],
+        "S034_P42": [
+          0,
+          -68,
+          0
+        ],
+        "S195_P18": [
+          0,
+          -27,
+          0
+        ],
+        "S225_P18": [
+          0,
+          -27,
+          0
+        ],
+        "S226_P18": [
+          0,
+          -27,
+          0
+        ]
+      },
+      "note": "Glazed bottles above a paneled cupboard. Leave room for the tables and barrels. The class row preserves the original movement hull."
+    },
+    {
+      "family": "459 inner/shelf-",
+      "frame": 1,
+      "mesh": "/Game/Dink/Kits/ShopShelves/SM_Shelf_Display_01.SM_Shelf_Display_01",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "class_blocker": true,
+      "note": "Backed display case for the three placed bombs in Joppa."
+    },
+    {
+      "family": "459 inner/shelf-",
+      "frame": 2,
+      "mesh": "/Game/Dink/Kits/ShopShelves/SM_Shelf_Aisle_01.SM_Shelf_Aisle_01",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "class_blocker": true,
+      "yaw_offset": -42,
+      "offset_cm": {
+        "S066_P19": [
+          0,
+          -68,
+          0
+        ],
+        "S196_P22": [
+          0,
+          -68,
+          0
+        ]
+      },
+      "note": "West rack opens toward the aisle."
+    },
+    {
+      "family": "459 inner/shelf-",
+      "frame": 3,
+      "mesh": "/Game/Dink/Kits/ShopShelves/SM_Shelf_Aisle_01.SM_Shelf_Aisle_01",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "class_blocker": true,
+      "yaw_offset": 42,
+      "offset_cm": {
+        "S066_P20": [
+          0,
+          -68,
+          0
+        ],
+        "S162_P31": [
+          0,
+          -68,
+          0
+        ]
+      },
+      "note": "East rack opens toward the aisle."
+    },
+    {
+      "family": "459 inner/shelf-",
+      "frame": 4,
+      "mesh": "/Game/Dink/Kits/ShopShelves/SM_Shelf_Open_01.SM_Shelf_Open_01",
+      "fit": "none",
+      "yaw_from_sprite": true,
+      "class_blocker": true,
+      "note": "Open oak rack with rear braces."
+    },
+    {
       "family": "shelf_bottles",
       "mesh": "/Game/Dink/Photoreal/Props/SM_Shelf_Bottles_PR.SM_Shelf_Bottles_PR",
       "fit": "none",
@@ -1588,10 +2316,21 @@
     },
     {
       "family": "seashell_conch",
-      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Seashell_Conch_PR.SM_Seashell_Conch_PR",
+      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Conch_Striped_A.SM_Conch_Striped_A",
+      "variants": [
+        "/Game/Dink/Photoreal/Unclaimed/SM_Conch_Striped_B.SM_Conch_Striped_B"
+      ],
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 92 lands/details/beach- frame 4. A 14 cm shell at real size with a stable per-origin yaw; the sprite draws it about 37 cm."
+      "instance_meshes": {
+        "S257_P08": "/Game/Dink/Photoreal/Unclaimed/SM_Conch_Striped_B.SM_Conch_Striped_B",
+        "S551_P08": "/Game/Dink/Photoreal/Unclaimed/SM_Conch_Striped_B.SM_Conch_Striped_B",
+        "S725_P05": "/Game/Dink/Photoreal/Unclaimed/SM_Conch_Striped_B.SM_Conch_Striped_B",
+        "S761_P06": "/Game/Dink/Photoreal/Unclaimed/SM_Conch_Striped_B.SM_Conch_Striped_B",
+        "S765_P15": "/Game/Dink/Photoreal/Unclaimed/SM_Conch_Striped_B.SM_Conch_Striped_B"
+      },
+      "ground": "pivot",
+      "note": "Sequence 92 frame 4. Rolled spiral shells on sand, with a shared glaze and a 12 mm buried base."
     },
     {
       "family": "447 items/tools/tool- felling axe frame 5",
@@ -1607,7 +2346,21 @@
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Axe_Felling_PR.SM_Axe_Felling_PR",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). hand_tool_small, frame 6: the felling axe lying on the floor. One row per picture because the class holds three tools."
+      "note": "Display axes on the shop shelves. The fourth offset value fits the turned handle between the back and front edges.",
+      "offset_cm": {
+        "S228_P27": [
+          36,
+          143,
+          156,
+          0.84
+        ],
+        "S229_P14": [
+          -20,
+          -13,
+          77.2,
+          0.58
+        ]
+      }
     },
     {
       "family": "447 items/tools/tool- felling axe frame 10",
@@ -1615,7 +2368,20 @@
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Axe_Felling_PR.SM_Axe_Felling_PR",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). hand_tool_small, frame 10: the felling axe lying on the floor. One row per picture because the class holds three tools."
+      "note": "Display axes on the shop shelves. The fourth offset value fits the turned handle between the back and front edges.",
+      "offset_cm": {
+        "S228_P25": [
+          59,
+          348,
+          209,
+          0.67
+        ],
+        "S228_P26": [
+          0,
+          348,
+          209
+        ]
+      }
     },
     {
       "family": "447 items/tools/tool- felling axe frame 15",
@@ -1631,7 +2397,14 @@
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Hammer_Smith_PR.SM_Hammer_Smith_PR",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). hand_tool_small, frame 8: the smith hammer lying on the floor."
+      "note": "Displayed on the lower Joppa board.",
+      "offset_cm": {
+        "S228_P28": [
+          -10,
+          18,
+          14.3
+        ]
+      }
     },
     {
       "family": "447 items/tools/tool- smith hammer frame 16",
@@ -1639,7 +2412,14 @@
       "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Hammer_Smith_PR.SM_Hammer_Smith_PR",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). hand_tool_small, frame 16: the smith hammer lying on the floor."
+      "note": "Displayed on the lower Joppa board.",
+      "offset_cm": {
+        "S228_P29": [
+          0,
+          3,
+          14.3
+        ]
+      }
     },
     {
       "family": "447 items/tools/tool- tongs frame 7",
@@ -1815,7 +2595,7 @@
     {
       "family": "421 items/food/food- pies on the castle counters",
       "frame": 11,
-      "mesh": "/Game/Dink/Photoreal/Props/SM_Pie_Rustic_PR.SM_Pie_Rustic_PR",
+      "mesh": "/Game/Dink/Kits/Bakery/SM_Pie_Rustic_PR.SM_Pie_Rustic_PR",
       "fit": "none",
       "scale": 1.17,
       "placements_only": true,
@@ -1985,22 +2765,22 @@
       "placements_only": true,
       "offset_cm": {
         "S228_P40": [
-          0,
-          147.2,
+          -37,
+          166,
           102
         ],
         "S228_P41": [
-          0,
-          132.2,
+          -63,
+          151,
           102
         ],
         "S228_P42": [
-          -57.1,
-          252.2,
+          -88,
+          271,
           102
         ]
       },
-      "note": "A209 (30 Nov 2026): the three bombs of the Joppa shop (screen 228) stand on the shelf unit that dresses shelf_empty S228_P24 (SM_Shelf_Bottles_PR): on its dresser top (z 102, the first board at 1.02 m) at its front edge (y 431521, the unit's front is 431516), x kept (S228_P42 clamped 15 cm inside its east end). FOR FABLE: the unit carries bottles on that board, the bombs stand in front of them and may touch one; shelf_empty was meant to be this unit without bottles (Props notes). placements_only: the bomb Dink drops (dam-bom.c creates 420/1) keeps its 1997 card."
+      "note": "Joppa shop display on the 102 cm board of S228_P24. The three placed bombs clear the posts and back, with room between their fuses. The bomb dropped by dam-bom.c keeps its original card."
     },
     {
       "family": "462 inner/poster \"Hark!\" notice",
@@ -2082,7 +2862,7 @@
       "anchor": "hardbox",
       "yaw_from_sprite": true,
       "scripted": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 449 bonuses/save. Static: the original loops an animation (savebot.c, brain 6). Its script only talks or reacts to hits and pushes; it never changes the picture."
+      "note": "Sequence 449 inter/save. The inlay follows the eight-step red pulse in the material. Keep savebot.c, the original hardbox and the talk and hit targets."
     },
     {
       "family": "bookcase",
@@ -2100,7 +2880,7 @@
       "yaw_from_sprite": false,
       "scripted": true,
       "shrink_on_pickup": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 178 bonuses/coins/coin- frame 4. Coins baked onto a smooth mound: reads as a gold heap from the play camera, as a dome close up. The mesh shrinks on pickup with the script."
+      "note": "178 frame 4. Stepped stacks and loose sun coins follow the slope of the beach. The script shrinks the whole pickup."
     },
     {
       "family": "gold_coin",
@@ -2118,7 +2898,7 @@
       "yaw_from_sprite": false,
       "scripted": true,
       "shrink_on_pickup": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 178 frame 2. fit footprint: the scatter is scaled to the card (about 0.7 m) so the pickup can be seen; the coins then show their ten-sided rims close up. The mesh shrinks on pickup with the script."
+      "note": "178 frame 2. Eleven stamped coins in two short stacks and six loose pieces. Fit to the original card footprint and shrink together on pickup."
     },
     {
       "family": "small_heart",
@@ -2128,7 +2908,7 @@
       "scripted": true,
       "fit_script_picture": true,
       "shrink_on_pickup": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 54 bonuses/heart (small). fit footprint: a pickup is a game token, shown at the size the original draws it (0.4 m), not at the 11 cm of the mesh. Static: the original pulses. The mesh shrinks on pickup with the script."
+      "note": "54. Small heal. The same pulsing ruby fits the smaller card and shrinks on pickup."
     },
     {
       "family": "heart_pickup",
@@ -2138,7 +2918,7 @@
       "scripted": true,
       "fit_script_picture": true,
       "shrink_on_pickup": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 52 bonuses/heart. fit footprint (0.8 m), as small_heart. The mesh shrinks on pickup with the script."
+      "note": "52. Full heal. Pulsing ruby fitted to the card footprint. Shrinks on pickup."
     },
     {
       "family": "golden_heart",
@@ -2148,7 +2928,7 @@
       "scripted": true,
       "fit_script_picture": true,
       "shrink_on_pickup": true,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 53 bonuses/heart (gold). The placed and spawned hearts use the 33 px footprint. The pickup grows with the script."
+      "note": "53. Maximum life bonus. Placed and spawned gold hearts pulse at the 33 px footprint and grow on pickup."
     },
     {
       "family": "snake_pillar",
@@ -2160,27 +2940,29 @@
     },
     {
       "family": "pitchfork",
-      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Pitchfork_PR.SM_Pitchfork_PR",
+      "mesh": "/Game/Dink/Kits/FieldTools/SM_Pitchfork_Field_01.SM_Pitchfork_Field_01",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 447 items/tools/tool- frames 1 and 11. The sprite leans upright; the mesh lies flat on the ground at the same spot."
+      "offset_cm": {"S440_P21": [-24, -12, 0], "S762_P07": [0, -48, 0]},
+      "note": "Sequence 447. Frames 1 and 11. Three curved tines and a pinned socket. Clear the split rail on 440 and the lattice on 762. Shared ash and iron trim from Stonebrook440."
     },
     {
       "family": "rake",
-      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Rake_PR.SM_Rake_PR",
+      "mesh": "/Game/Dink/Kits/FieldTools/SM_Rake_Field_01.SM_Rake_Field_01",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 447 frames 3 and 13. Lies flat where the sprite leans."
+      "offset_cm": {"S409_P33": [0, -94, 0]},
+      "note": "Sequence 447. Frames 3 and 13. The bow joins an ash head with fourteen pegged teeth. The shaft stays north of the orchard fence on 409. Shared ash and iron trim from Stonebrook440."
     },
     {
       "family": "scythe",
-      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Scythe_PR.SM_Scythe_PR",
+      "mesh": "/Game/Dink/Kits/FieldTools/SM_Scythe_Field_01.SM_Scythe_Field_01",
       "fit": "none",
       "yaw_from_sprite": false,
       "offset_cm": {
         "S440_P22": [0, -86, 0]
       },
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 447 frame 12. Lies flat where the sprite leans. On 440 the shaft and tip clear the split rail and its stone footing on the yard side."
+      "note": "Sequence 447. Frame 12. The blade lies flat, with a raised back and a ground edge. On 440 the shaft and tip clear the split rail and footing. Shared ash and iron trim from Stonebrook440."
     },
     {
       "family": "idol_statue_small",
@@ -2273,10 +3055,10 @@
     },
     {
       "family": "barrel_broken",
-      "mesh": "/Game/Dink/Photoreal/Unclaimed/SM_Barrel_Smashed_PR.SM_Barrel_Smashed_PR",
+      "mesh": "/Game/Dink/Props/Stonebrook/Cooper/SM_Barrel_Smashed_PR.SM_Barrel_Smashed_PR",
       "fit": "none",
       "yaw_from_sprite": false,
-      "note": "Unclaimed families kit (PhotorealPass/Unclaimed/manifest.json). 173 bonuses/barrels/barel- frame 6: the flat star of staves of a burst barrel, as the sprite draws it; the hoops are missing (source recorded as partial)."
+      "note": "Frame 173/6. Broken oak staves and iron hoops on the room floor and on return to a smashed barrel. The original footprint, pivot and collision hull stay in place."
     },
     {
       "family": "pillbug_corpse",
@@ -2460,6 +3242,20 @@
       ],
       "scale": 1.6
     },
+    {"family": "75 bonuses/bottles/botl-b", "frame": 1, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 2, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 3, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 4, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 5, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 6, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 7, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 8, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 9, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 10, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 11, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 12, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 13, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
+    {"family": "75 bonuses/bottles/botl-b", "frame": 14, "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "fit": "none", "yaw_from_sprite": false, "scripted": true, "shrink_on_pickup": true, "scale": 1.3},
     {
       "family": "potion_red",
       "mesh": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_PR.SM_Potion_Flask_PR",
@@ -2467,7 +3263,7 @@
       "yaw_from_sprite": false,
       "scripted": true,
       "shrink_on_pickup": true,
-      "note": "56 bonuses/bottles (red, strength). The mesh shrinks on pickup with the script. The idle shimmer is still absent. Real size (a 36 cm flask), not the card size. Gate 2 batch 1, 13 Nov 2026: scale 1.3 (a 47 cm flask): at real size it could not be seen from the play camera, at the size of the 1997 picture it would be absurd close up.",
+      "note": "A red strength flask with a cork, moving liquid and a 14-picture hop. The script controls pickup size.",
       "scale": 1.3
     },
     {
@@ -2477,7 +3273,8 @@
       "yaw_from_sprite": false,
       "scripted": true,
       "shrink_on_pickup": true,
-      "note": "57 bonuses/bottles (purple, magic): the flask with the purple glass tint. The mesh shrinks on pickup with the script. The idle shimmer is still absent. Real size (a 36 cm flask), not the card size. Gate 2 batch 1, 13 Nov 2026: scale 1.3 (a 47 cm flask): at real size it could not be seen from the play camera, at the size of the 1997 picture it would be absurd close up.",
+      "actor_meshes": {"S352_P21": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR"},
+      "note": "A purple magic flask with a cork, moving liquid and a 14-picture hop. The named all-stat placements cycle through all three colours. The script controls pickup size.",
       "scale": 1.3
     },
     {
@@ -2487,7 +3284,8 @@
       "yaw_from_sprite": false,
       "scripted": true,
       "shrink_on_pickup": true,
-      "note": "55 bonuses/bottles (blue, defense) and the megapotion that starts on the blue picture: the flask with the blue glass tint. The mesh shrinks on pickup with the script. The idle shimmer is still absent. Real size (a 36 cm flask), not the card size. Gate 2 batch 1, 13 Nov 2026: scale 1.3 (a 47 cm flask): at real size it could not be seen from the play camera, at the size of the 1997 picture it would be absurd close up.",
+      "actor_meshes": {"S127_P11": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR", "S750_P02": "/Game/Dink/Photoreal/Props/SM_Potion_Flask_Mega_PR.SM_Potion_Flask_Mega_PR"},
+      "note": "A blue defence flask with a cork, moving liquid and a 14-picture hop. The named all-stat placements cycle through all three colours. The script controls pickup size.",
       "scale": 1.3
     },
     {
@@ -2577,7 +3375,7 @@
       "effect_placed": true,
       "scripted": true,
       "effect_fit": [0.8, 0.8],
-      "offset_cm": {"S163_P24": [0, 0, 30, 1.5]},
+      "offset_cm": {"S163_P24": [0, 0, 41, 1.08]},
       "fit": "none",
       "yaw_from_sprite": false,
       "note": "The hearth fire (class hearth_fire: S001_P20 with script s1-h1-2, S163_P24). Fable stream art-fx-props, 16 Nov 2026, on the placed-effect path of the burning house's fires: the sprite's own card shows a looping flipbook made from the middle of the simulated wall of flame (FableF/hearth_fire/Hearth: 8 x 8 frames, 3.2 s, translucent, a compact fire tallest in the middle, a few sparks, nearly no smoke). scripted: S001_P20 carries a script that never changes its picture. No effect_light: environment.json indoor.fire already lights the class. S001_P20 was also taken out of the Stonebrook room's hide list (stonebrook.json, room_layout.json), so its card is drawn in the fire back of the authored fireplace."

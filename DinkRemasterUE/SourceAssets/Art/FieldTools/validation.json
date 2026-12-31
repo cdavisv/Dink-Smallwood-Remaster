@@ -1,0 +1,140 @@
+{
+  "tool": "validate",
+  "schema_version": 1,
+  "blender": "5.3.0",
+  "file": "FieldTools.blend",
+  "strict": false,
+  "passed": true,
+  "summary": {
+    "assets": 3,
+    "assets_passed": 3,
+    "errors": 0,
+    "warnings": 0
+  },
+  "scene_findings": [],
+  "assets": [
+    {
+      "name": "SM_Pitchfork_Field_01",
+      "class": "prop",
+      "collection": "SM_Pitchfork_Field_01",
+      "tris_per_lod": {
+        "LOD0": 2120,
+        "LOD1": 960,
+        "LOD2": 472
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -87.235,
+          -8.235,
+          -0.143
+        ],
+        "blender_max_cm": [
+          87.235,
+          8.235,
+          3.546
+        ],
+        "size_cm": [
+          174.47,
+          16.469,
+          3.689
+        ],
+        "unreal_min_cm": [
+          -87.235,
+          -8.235,
+          -0.143
+        ],
+        "unreal_max_cm": [
+          87.235,
+          8.235,
+          3.546
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Rake_Field_01",
+      "class": "prop",
+      "collection": "SM_Rake_Field_01",
+      "tris_per_lod": {
+        "LOD0": 3004,
+        "LOD1": 1412,
+        "LOD2": 784
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -87.69,
+          -31.377,
+          -0.097
+        ],
+        "blender_max_cm": [
+          87.69,
+          31.377,
+          12.101
+        ],
+        "size_cm": [
+          175.381,
+          62.754,
+          12.198
+        ],
+        "unreal_min_cm": [
+          -87.69,
+          -31.377,
+          -0.097
+        ],
+        "unreal_max_cm": [
+          87.69,
+          31.377,
+          12.101
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Scythe_Field_01",
+      "class": "prop",
+      "collection": "SM_Scythe_Field_01",
+      "tris_per_lod": {
+        "LOD0": 3336,
+        "LOD1": 1580,
+        "LOD2": 854
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -77.993,
+          -43.32,
+          -0.354
+        ],
+        "blender_max_cm": [
+          77.993,
+          43.32,
+          6.184
+        ],
+        "size_cm": [
+          155.987,
+          86.64,
+          6.538
+        ],
+        "unreal_min_cm": [
+          -77.993,
+          -43.32,
+          -0.354
+        ],
+        "unreal_max_cm": [
+          77.993,
+          43.32,
+          6.184
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    }
+  ]
+}

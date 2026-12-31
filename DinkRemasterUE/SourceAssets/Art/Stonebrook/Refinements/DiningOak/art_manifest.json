@@ -1,0 +1,60 @@
+{
+  "source": "DiningOak.blend",
+  "screen": 1,
+  "assets": {
+    "SM_Table_Oak_01": {
+      "content_path": "/Game/Dink/Props/Stonebrook/DiningOak/SM_Table_Oak_01",
+      "families": [
+        "87 inside/details/table-"
+      ],
+      "fbx": "SM_Table_Oak_01.fbx",
+      "nanite": false,
+      "triangles": 10024,
+      "dimensions_m": [
+        2.6500000953674316,
+        1.4980000257492065,
+        0.9000000357627869
+      ],
+      "materials": [
+        "MI_Joinery_Oak"
+      ],
+      "collision_hulls": 18,
+      "textures": {
+        "T_Joinery_BC": "../../../ShopShelves/Textures/T_Joinery_BC.png",
+        "T_Joinery_N": "../../../ShopShelves/Textures/T_Joinery_N.png",
+        "T_Joinery_ORM": "../../../ShopShelves/Textures/T_Joinery_ORM.png"
+      },
+      "reference_frames": [
+        9
+      ],
+      "class": "prop"
+    },
+    "SM_Chair_Oak_01": {
+      "content_path": "/Game/Dink/Props/Stonebrook/DiningOak/SM_Chair_Oak_01",
+      "families": [
+        "461 inner/chair-"
+      ],
+      "fbx": "SM_Chair_Oak_01.fbx",
+      "nanite": false,
+      "triangles": 7652,
+      "dimensions_m": [
+        0.6500000357627869,
+        0.5375000238418579,
+        1.0049999952316284
+      ],
+      "materials": [
+        "MI_Joinery_Oak"
+      ],
+      "collision_hulls": 16,
+      "textures": {
+        "T_Joinery_BC": "../../../ShopShelves/Textures/T_Joinery_BC.png",
+        "T_Joinery_N": "../../../ShopShelves/Textures/T_Joinery_N.png",
+        "T_Joinery_ORM": "../../../ShopShelves/Textures/T_Joinery_ORM.png"
+      },
+      "reference_frames": [
+        1
+      ],
+      "class": "prop"
+    }
+  }
+}

@@ -4,6 +4,8 @@
 #include "DinkCollision.h"
 #include "DinkChasm.h"
 #include "DinkEnvironmentSubsystem.h"
+#include "DinkWorldLifeSubsystem.h"
+#include "DinkWeather.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
 #include "Misc/App.h"
@@ -25,6 +27,8 @@
 #include "IImageWrapper.h"
 #include "IImageWrapperModule.h"
 #include "Materials/Material.h"
+#include "LocalVertexFactory.h"
+#include "PSOPrecache.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/Texture.h"
@@ -53,7 +57,7 @@ const FName DinkLandforms::FlatTag(TEXT("DinkLandformsFlat"));
 namespace
 {
 	/** The importer's water surface over a water fill (DinkGreyboxAssets.h WaterSurfaceHeightM). */
-	constexpr double WaterSurfaceCm = 3.0;
+	constexpr double WaterSurfaceCm = DinkWeather::ShoreZ;
 	constexpr double CellCm = 5000.0;
 	/** Mesh step in map pixels: near screens (around the player) and far ones. */
 	constexpr int32 NearStepPx = 5;
@@ -494,6 +498,15 @@ void UDinkLandformsSubsystem::LoadData()
 	if (FApp::CanEverRender() && DinkChasm::Load(Data))
 	{
 		ChasmMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Dink/Materials/Environment/M_Env_Chasm.M_Env_Chasm"));
+		// The procedural cliff section has no static mesh asset to request its base pass.
+		// Start it with the atlas, before a change of view first exposes a cliff.
+		if (ChasmMaterial && RHISupportsManualVertexFetch(GMaxRHIShaderPlatform))
+		{
+			FPSOPrecacheParams Params;
+			Params.bStaticLighting = false;
+			Params.Mobility = uint8(EComponentMobility::Movable);
+			ChasmMaterial->PrecachePSOs(&FLocalVertexFactory::StaticType, Params);
+		}
 	}
 	SurfaceIndex.Build(Data);
 	bLoaded = true;
@@ -607,12 +620,37 @@ void UDinkLandformsSubsystem::RegisterShrub(UStaticMeshComponent& Piece)
 	ShrubOffsets.Add(&Piece, bSnapped && bActive ? SeatShrub(Piece) : 0.f);
 }
 
+// Sequence 178 meshes have a bottom-centre pivot. Only the visible
+// component tilts. The parent and the invisible pickup trigger stay flat.
+void UDinkLandformsSubsystem::SeatCoins(UStaticMeshComponent& Piece) const
+{
+	float Height;
+	FVector Normal;
+	if (DinkLandforms::GroundAt(GetWorld(), FVector2D(Piece.GetComponentLocation()), Height, Normal, false))
+	{
+		const FQuat Tilt = FQuat::FindBetweenNormals(Piece.GetUpVector(), Normal);
+		Piece.SetWorldRotation(Tilt * Piece.GetComponentQuat());
+	}
+}
+
+void UDinkLandformsSubsystem::RegisterCoins(UStaticMeshComponent& Piece)
+{
+	if (CoinRestRotations.Contains(&Piece) || Piece.GetCollisionEnabled() != ECollisionEnabled::NoCollision) return;
+	CoinRestRotations.Add(&Piece, Piece.GetRelativeRotation().Quaternion());
+	if (bSnapped && bActive) SeatCoins(Piece);
+}
+
 void UDinkLandformsSubsystem::SnapPlacedActors(bool bOn)
 {
 	UWorld* World = GetWorld();
 	if (!World) return;
 	if (!bOn)
 	{
+		for (auto It = CoinRestRotations.CreateIterator(); It; ++It)
+		{
+			if (UStaticMeshComponent* Piece = It.Key().Get()) Piece->SetRelativeRotation(It.Value());
+			else It.RemoveCurrent();
+		}
 		for (auto It = ShrubOffsets.CreateIterator(); It; ++It)
 		{
 			if (UStaticMeshComponent* Piece = It.Key().Get())
@@ -673,6 +711,11 @@ void UDinkLandformsSubsystem::SnapPlacedActors(bool bOn)
 	{
 		if (Data.Screens.Contains(It->ScreenNumber)) Lift(*It);
 	}
+	for (auto It = CoinRestRotations.CreateIterator(); It; ++It)
+	{
+		if (UStaticMeshComponent* Piece = It.Key().Get()) SeatCoins(*Piece);
+		else It.RemoveCurrent();
+	}
 	for (auto It = ShrubOffsets.CreateIterator(); It; ++It)
 	{
 		if (UStaticMeshComponent* Piece = It.Key().Get()) It.Value() = SeatShrub(*Piece);
@@ -696,6 +739,10 @@ int32 UDinkLandformsSubsystem::LiftScreenDecor(ADinkGreyboxScreen& Screen)
 	{
 		if (!ISM || ISM->GetInstanceCount() == 0) continue;
 		if (DecorLift.ContainsByPredicate([ISM](const auto& Pair) { return Pair.Key.Get() == ISM; })) continue;   // lifted before
+		// The stream fans share the placement actors' lower limit. Their roots sit
+		// just below the water sheet even when the riverbed is metres deeper.
+		const UStaticMesh* Mesh = ISM->GetStaticMesh();
+		const bool bStreamPlant = Mesh && Mesh->GetName().StartsWith(TEXT("SM_StreamPlant_"));
 		TArray<float> Lifts;
 		Lifts.SetNumZeroed(ISM->GetInstanceCount());
 		bool bAny = false;
@@ -704,7 +751,8 @@ int32 UDinkLandformsSubsystem::LiftScreenDecor(ADinkGreyboxScreen& Screen)
 			FTransform T;
 			ISM->GetInstanceTransform(I, T, true);
 			// a card's base is its placement point: the card's own lift (offset_z) rides on the ground under its centre
-			const float H = HeightCmAt(FVector2D(T.GetLocation()));
+			const float Ground = HeightCmAt(FVector2D(T.GetLocation()));
+			const float H = bStreamPlant ? FMath::Max(Ground, 0.f) : Ground;
 			if (FMath::Abs(H) < 0.05f) continue;
 			if (!bAny && ISM->Mobility != EComponentMobility::Movable) ISM->SetMobility(EComponentMobility::Movable);
 			bAny = true;
@@ -886,7 +934,8 @@ namespace
 			FString Name = Tile->GetStaticMesh()->GetName();
 			// S471_P05-P07 were rooted at the old water level. Move only their visible
 			// foliage, leaving any proxies in the same place as their authored components.
-			if (Screen == 471 && Name == TEXT("SM_Grass_Meadow_01") && Tile->GetComponentLocation().Z < -70.)
+			if (Screen == 471 && Tile->GetComponentLocation().Z < -70. &&
+				(Name.StartsWith(TEXT("SM_StreamPlant_")) || Name == TEXT("SM_Grass_Meadow_01")))
 			{
 				TInlineComponentArray<UStaticMeshComponent*> Parts(*It);
 				for (UStaticMeshComponent* Part : Parts)
@@ -1077,6 +1126,7 @@ bool UDinkLandformsSubsystem::BuildScreen(int32 Screen, bool bNear)
 	{
 		DinkLandforms::CreateWaterSection(*Mesh, 1, S->Corners, Pivot, WaterSurfaceCm);
 		Mesh->SetMaterial(1, Water);
+		if (auto* Life = World->GetSubsystem<UDinkWorldLifeSubsystem>()) Life->RegisterShore(Mesh, 1);
 	}
 	if (!Bank.IsEmpty())
 	{

@@ -1,0 +1,86 @@
+{
+  "source": "BrickHearth.blend",
+  "assets": {
+    "SM_Hearth_Common_01": {
+      "content_path": "/Game/Dink/Kits/BrickHearth/SM_Hearth_Common_01",
+      "dimensions_m": [
+        3.99774277,
+        1.57471794,
+        4.14856445
+      ],
+      "fbx": "Export/SM_Hearth_Common_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Hearth_Common_01_LOD0.fbx",
+        "Export/SM_Hearth_Common_01_LOD1.fbx",
+        "Export/SM_Hearth_Common_01_LOD2.fbx"
+      ],
+      "triangles": 16468,
+      "triangles_per_lod": [
+        16468,
+        12668,
+        10208
+      ],
+      "materials": [
+        "MI_Hearth_Russet",
+        "MI_Hearth_Lime",
+        "MI_Hearth_Coal",
+        "MI_S440_WornIron"
+      ],
+      "families": [
+        "fireplace_brick"
+      ],
+      "reference_frames": [
+        5
+      ],
+      "collision_mode": "visual",
+      "collision_hulls": 0,
+      "import_normals": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.5288,
+        0.2644
+      ],
+      "nanite": false,
+      "class": "prop_large"
+    }
+  },
+  "materials": {
+    "MI_Hearth_Russet": {
+      "library_textures": "/Game/Dink/Refinements/FireplaceFiredClayV4/Textures",
+      "wear_uv1": true,
+      "normal_strength": 0.83,
+      "specular": 0.28,
+      "textures": {
+        "BC": "../../../SharedMaterials/FiredClay2mV1/Textures/T_Shared_FiredClay2m_BC.png",
+        "N": "../../../SharedMaterials/FiredClay2mV1/Textures/T_Shared_FiredClay2m_N_GL.png",
+        "ORM": "../../../SharedMaterials/FiredClay2mV1/Textures/T_Shared_FiredClay2m_ORM.png"
+      }
+    },
+    "MI_Hearth_Lime": {
+      "library_textures": "/Game/Dink/Refinements/FireplaceFiredClayV4/Textures",
+      "wear_uv1": true,
+      "normal_strength": 0.76,
+      "specular": 0.28,
+      "textures": {
+        "BC": "../../../SharedMaterials/MineralMasonry2mV1/Textures/T_Shared_LimeMortar2m_BC.png",
+        "N": "../../../SharedMaterials/MineralMasonry2mV1/Textures/T_Shared_LimeMortar2m_N_GL.png",
+        "ORM": "../../../SharedMaterials/MineralMasonry2mV1/Textures/T_Shared_LimeMortar2m_ORM.png"
+      }
+    },
+    "MI_Hearth_Coal": {
+      "library_textures": "/Game/Dink/Textures/Embers",
+      "wear_uv1": true,
+      "normal_strength": 0.7,
+      "specular": 0.28,
+      "textures": {
+        "BC": "../Embers/Textures/T_Embers_BankedFire_BC.png",
+        "N": "../Embers/Textures/T_Embers_BankedFire_N.png",
+        "ORM": "../Embers/Textures/T_Embers_BankedFire_ORM.png"
+      }
+    },
+    "MI_S440_WornIron": {
+      "reuse_existing": true,
+      "package": "/Game/Dink/Materials/Stonebrook440/MI_S440_WornIron"
+    }
+  }
+}

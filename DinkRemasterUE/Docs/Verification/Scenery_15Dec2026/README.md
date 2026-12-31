@@ -1,5 +1,65 @@
 # Scenery during travel, 15 December 2026
 
+## Collision verification and the 246 m approach
+
+The earlier 192.98 ms frame happened during the first crossing into 469 after a teleport. Collision admission used 144.90 ms of game-thread time. Reading the layer took 43.13 ms and verifying inputs took 100.62 ms. The GPU sample was 28 ms. The incident occurred under high I/O pressure. These nested measurements locate the slow calls but cannot tell how much time the thread spent descheduled.
+
+The preloaded Linux game now asks the operating system to keep the relevant pages of the mounted pak in memory. The request covers both shared tables and the descriptor and three vision layers for each marked screen. It includes the serialized header and compressed payload, with a 2 MiB total allowance counting page rounding and overlap. It releases the mappings at world teardown and never changes the process lock limit. A denied lock, a loose file or a different platform still uses the normal Unreal file path. Both creation and rearming read the live files and check the current world geometry. Verification reuses a bounded read buffer between calls. The game never consumes bytes from the mapping.
+
+The first shoreline visit now uses a reflection target allocated at startup when the current settings allow planar reflections and the map has shores. Only a visible shoreline triggers a capture. The initial scatter load also requests instanced mesh pipelines for the actual vegetation materials. The starting door view cannot see every biome and skips the short grass. The normal graphics settings, vegetation density, fade bands and draw limits stay in place.
+
+Forward preparation follows 34 seconds of movement capped at 184 m, with the existing 38 m offset and a 24 m patch radius. This gives up to 246 m at speed. Each four-cell batch goes into the queue once with its highest priority and full visible count. The immediate area and the one-cell buffer still come first. For distant work, the queue follows the intersected cells first, choosing one row at a shared edge. The prediction drops the old direction on reversal. The game can use a second ready batch on 25–32 ms frames when rendering or the GPU took at least 20 ms and gameplay used less than 9 ms. With that much spare time and frame intervals of at least 40 ms it can process three batches. On a busy game thread between 12 and 18 ms, a second batch requires a frame of 40 ms or longer and at least 18 ms of headroom relative to the render thread. The existing time limit still applies. Ready jobs on arrival can also use the last completed GPU time to estimate spare time. A frame with at least 38 ms elapsed, 30 ms spent rendering or on the GPU and less than 14 ms spent on gameplay qualifies for up to ten ready visible batches. The previous twelve-batch case for very slow frames remains. Neither path blocks on a GPU query.
+
+### Measurements
+
+Times are milliseconds. The Linux Development build used the same cooked river and weather content as the reference package. Tests ran offscreen with Vulkan on an RX 6800, sound off and graphics quality detection disabled. The runner kept the standard quality settings and its usual Vulkan submission flags. The 720p and 4K runs were limited to four logical CPUs. The 1080p runs used all available CPUs. Each route started in a new game process. First visits kept the original 0.32 second pause. For the cold driver run the process used an empty Mesa cache and skipped the saved Vulkan pipeline cache.
+
+The frame columns include the landings except for peak walk. Setup includes live verification. Extra instances are peak registered details outside the previous 28-second prediction during movement. That boundary changes with speed. At 23 fps the requested interval alone is 43.5 ms. The cap tests a short landing with fewer chances to finish work. Workstation load and available CPU time varied between runs, so these timings cannot isolate the effect of an individual change.
+
+On the original crossing into 469 at 4K and 23 fps, the recent reference recorded 55.19 ms for the frame, 2.29 ms for collision setup and 0.67 ms for verification. The updated capture recorded 51.61 ms, 2.06 ms and 0.58 ms respectively. With repeated pak eviction those measurements were 50.01 ms, 1.76 ms and 0.49 ms. The 192.98 ms outlier came from an earlier run and did not recur in the recent reference. Both updated 23 fps runs missed the farthest woodland band, although all nearby grass was ready before movement.
+
+| Route | Frames | Frame p99 | Peak frame | Peak walk | GPU p99 | Collision setup | Input checks | Extra instances |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Reference, 720p first visits | 337 | 70.2 | 79.2 | 79.2 | 38.1 | 4.22 | 1.88 | — |
+| Reference, 720p dense riverbank | 613 | 46.4 | 57.0 | 57.0 | 27.9 | 5.79 | 3.08 | — |
+| Reference, 4K at 23 fps | 215 | 55.9 | 58.8 | 58.8 | 46.6 | 8.48 | 2.77 | — |
+| 720p first visits, disk pressure | 483 | 96.9 | 271.6 | 174.5 | 19.2 | 78.23 | 0.55 | 747 |
+| 720p first visits, CPU pressure | 140 | 150.9 | 160.4 | 160.4 | 29.1 | 9.80 | 1.77 | 55 |
+| 720p first visits, isolated | 543 | 20.4 | 27.3 | 23.5 | 19.1 | 1.54 | 0.67 | 747 |
+| 720p first visits, cold driver | 372 | 51.2 | 67.9 | 67.9 | 24.2 | 4.75 | 2.67 | 747 |
+| 720p returns | 638 | 30.5 | 37.8 | 35.0 | 19.1 | 3.78 | 1.89 | 450 |
+| 720p dense riverbank | 643 | 47.9 | 123.5 | 123.5 | 19.0 | 6.85 | 2.26 | 706 |
+| 720p dense riverbank, repeat | 901 | 20.4 | 25.4 | 24.8 | 14.7 | 2.04 | 0.63 | 845 |
+| 1080p house, village and forest | 1640 | 31.2 | 58.5 | 44.1 | 19.4 | 1.70 | 1.06 | 764 |
+| 1080p riverbank, heavy rain | 717 | 37.2 | 138.9 | 47.9 | 19.9 | 3.04 | 1.66 | 795 |
+| 1080p rapid reset | 307 | 22.8 | 26.8 | 22.8 | 21.8 | 1.54 | 0.58 | 359 |
+| 4K first visits, 60 fps cap | 353 | 66.7 | 95.7 | 67.6 | 28.8 | 5.68 | 2.66 | 764 |
+| 4K first visits, 23 fps cap | 211 | 52.1 | 55.9 | 54.1 | 31.1 | 4.18 | 0.65 | 747 |
+| 4K at 23 fps with repeated eviction | 212 | 52.1 | 79.8 | 79.8 | 32.0 | 2.17 | 0.57 | 747 |
+
+### Checks and limits
+
+The 13 runs with the final executable recorded 7,160 frames including 4,446 on foot. The 50 ms target did not hold across all workloads. The isolated first visits, dense riverbank repeat, return teleports and rapid reset stayed within the target. All four had zero missing or newly built cells in range during movement, all with scripts enabled. The isolated four-CPU first visits excluded other Unreal jobs and had a 27.29 ms peak. The dense repeat had a 25.45 ms peak under lighter host load. The highest extra count was 845 on that route. The game reported zero synchronous package loads across the timed routes. Scenery preparation at startup took about 2.9–11.8 seconds across those runs.
+
+The separate 1080p screenshot run showed grass at the doorway, ferns on both sides of the woodland crossing, and reeds and reflections on arrival at the stream. The first field and basement exit frames were closer to the character than the settled view. The first field view also brightened as the exposure settled. Changing camera distance and lighting limit direct image comparisons. These checks cannot rule out visible changes on every frame or on other routes.
+
+All 174 supporting native and Python tests passed. The broader Unreal suite passed 65 of 65 tests before the final scheduling adjustment. Two tests reported warnings for a deliberately missing mesh and a network connectivity timeout. The landscape suite passed 19 of 19 on the final revision without warnings. The Linux game and editor both built. The packaged game used the existing cooked river and weather assets to keep the content consistent across measurements.
+
+### What still stutters
+
+- Under forced file eviction at 4K, the first field crossing into 469 recorded 1.76 ms of collision setup and 0.49 ms of input checks. The worst setup anywhere in that run was 2.17 ms. The woodland walk reached 221 instances beyond the 22-second lead but missed the new 28-second check. No cell finished in range while walking. A pipeline hitch occurred on frame 381. Frame 395 took 79.84 ms as the player entered 280, including 32.16 ms in `Dink_Story_EnterPlacements`. These are separate events.
+- On the 720p run with the most disk contention the ten-second Linux full I/O pressure reading averaged 47.9% during the route. Only 7 of 25 requested shared vegetation textures were ready when testing began. The field had a 271.56 ms frame with two slow pipeline creations. File checks stayed below 0.56 ms but total collision setup reached 78.23 ms in that segment. The exact cause outside the measured reads remains unresolved. The woodland landing had a 210.1 ms frame with 193.9 ms in story placement. After only four landing frames, two frames of walking had pending grass and 49 cells finished in range. This run missed the readiness and timing targets.
+- With an empty driver cache all four landing segments stayed below 46 ms and all 320 walking frames had the full nearby grass window. The slowest walking frame took 67.9 ms including 62.1 ms in story placement. The 4K run with the 60 fps cap registered vegetation beyond the former maximum prediction on all four walks. The first village view still had a 95.65 ms frame including 87 ms on the render thread.
+- The four-CPU return route passed the full checks, with no late grass or pipeline hitches and a 37.79 ms peak. The first dense riverbank run had three slow pipeline creations during walking. Its 123.51 ms peak occurred on the turn. In the separate heavy rain run, the logs showed full precipitation and a live mirror outdoors, then neither indoors. The worst walk took 47.9 ms, but a basement cut took 138.89 ms with a slow pipeline creation.
+- With less I/O pressure but heavy CPU contention the repeat on four logical CPUs started with all textures ready. Linux CPU pressure averaged 43% over the sampled intervals, and GPU utilization averaged 24%. The 160.42 ms peak had a 21.11 ms GPU sample. The grass missed all four landing deadlines and 90 cells finished in range. Only the woodland walk reached beyond the 28-second prediction.
+- On the 1080p house, village and forest route all 532 walking frames had nearby grass ready. Frame time on foot was 29.8 ms at the 99th percentile with one frame over 33.4 ms. The slowest frame was at the stream cut. The rapid reset test drained the resident grass batches at zero density and restored the window before walking. Its 307 frames peaked at 26.77 ms.
+
+### Residency and work under load
+
+For a separate check, each test used its own independent copy of the 3,753-page pak. After startup a helper requested eviction of only that file every quarter second and sampled residency immediately afterward. With page locking off, zero pages remained after all 92 attempts. With locking on, 119 pages remained after all 95 attempts in the paired run. The game reported 154 of 154 files locked and 932 KiB charged, counting overlapping mappings. Verification peaked at 1.62 ms off and 1.82 ms on. This shows that the pages survived eviction. The 193 ms frame did not reproduce in the control.
+
+Both early runs of the same binary missed the extended woodland reach. During the next iteration at 4K one cell finished when movement began and the slowest frame took 101.5 ms, including 94.3 ms on the render thread. During a separate four-CPU 720p run, host load averaged about 31 on 12 hardware threads at launch. The 240.1 ms frame had a 23.7 ms GPU sample. Verification peaked at 7.52 ms, setup peaked at 12.72 ms and 147 cells finished in range during movement. The last change adjusted the ready work limits and the priority of two rows that share an edge. The original 192.98 ms recording fails the new 10 ms collision guard on all three scopes.
+
 ## First outdoor frames and the 214 m approach
 
 ### What changed
@@ -608,19 +668,19 @@ Use the full-world Linux Development stage. From the Unreal project, substitute 
 ```bash
 DINK_RESX=1280 DINK_RESY=720 DINK_NOSOUND=1 DINK_EXCLUSIVE=1 \
   Saved/Gate2Coord/unreal_turn.sh Scripts/perf/run_bench.sh packaged "$STAGE" Scripts/perf/scenery.txt "$OUT"
-python3 -I Scripts/perf/check_scenery.py --path-ahead "$OUT"
+python3 -I Scripts/perf/check_scenery.py --extended-path --max-collision-ms 10 "$OUT"
 
 DINK_RESX=1280 DINK_RESY=720 DINK_NOSOUND=1 DINK_EXCLUSIVE=1 \
   Saved/Gate2Coord/unreal_turn.sh Scripts/perf/run_bench.sh packaged "$STAGE" Scripts/perf/dense_walk.txt "$DENSE_OUT"
-python3 -I Scripts/perf/check_scenery.py --dense --path-ahead "$DENSE_OUT"
+python3 -I Scripts/perf/check_scenery.py --dense --extended-path --max-collision-ms 10 "$DENSE_OUT"
 
 DINK_RESX=1280 DINK_RESY=720 DINK_NOSOUND=1 DINK_EXCLUSIVE=1 \
   Saved/Gate2Coord/unreal_turn.sh Scripts/perf/run_bench.sh packaged "$STAGE" Scripts/perf/teleport_walk.txt "$TELEPORT_OUT"
-python3 -I Scripts/perf/check_scenery.py --teleport --path-ahead "$TELEPORT_OUT"
+python3 -I Scripts/perf/check_scenery.py --teleport --extended-path --max-collision-ms 10 "$TELEPORT_OUT"
 
 DINK_RESX=1280 DINK_RESY=720 DINK_NOSOUND=1 DINK_EXCLUSIVE=1 \
   Saved/Gate2Coord/unreal_turn.sh Scripts/perf/run_bench.sh packaged "$STAGE" Scripts/perf/first_visit.txt "$FIRST_OUT"
-python3 -I Scripts/perf/check_scenery.py --first-visit --path-ahead "$FIRST_OUT"
+python3 -I Scripts/perf/check_scenery.py --first-visit --extended-path --max-collision-ms 10 "$FIRST_OUT"
 ```
 
 For timing checks, add `--max-frame-ms 50` to the checker. A single long frame anywhere in the recording fails that check. Omit the limit when checking the foreground and path independently. For the separate cold-cache diagnostic set `DINK_COLD=1 DINK_TRACE=1` and use a fresh output directory. To combine both teleport routes, concatenate the first-visit route up to but excluding `end` with the return route starting at `segment room`. The combined diagnostic has two bank labels. Use the individual routes for crossing assertions.
@@ -629,4 +689,4 @@ For the four-CPU runs prefix the launcher with `DINK_CPUS=0-3`. To reproduce the
 
 For the [rapid teleport check](rapid-teleports.txt), use the same command with `Docs/Verification/Scenery_15Dec2026/rapid-teleports.txt` as the route. In the CSV, inspect the `off` segment for a zero resident count, the end of `reset` for loaded batches with no backlog, and `field_walk` for the crossing from 437 to 469 without visible rebuilds.
 
-The queue wrapper belongs to the shared workstation. On a standalone machine run `Scripts/perf/run_bench.sh` directly. The checker uses per-frame vegetation counts. With `--path-ahead`, every outdoor walk must prepare instances beyond the old seven patches. The benchmark must also include runtime pipeline counters. Use `--distant` for the 182 m build. Use `--long-lead` for the 150 m build. For the 134 m build use `--extended` to check beyond the ten-second patch. The first-visit test requires a background batch at each landing, no missing cells by the end of each 0.32 s landing and no late cell builds while walking. Use `--first-visit` alone to measure an older baseline. For ten-second captures, `--horizon` requires detail beyond the seven-second patch and checks the resident batch count. It rejects cells first built inside draw range during the standard walks and on each immediate return. The teleport test allows pending cells on first visits, logs them separately and requires them to clear. Use `--teleport` alone to measure a seven-second baseline. On the other routes use `--forward` for the seven-second build, `--ahead` for the four-second build or `--preloaded` for captures with only the outer foliage count. Omit the distance flag for earlier captures. The stricter check also requires some extended detail on each outdoor walk and rejects entry-time layer parsing or mesh copying at the village crossings. The route must keep screen scripts enabled to exercise the fitted physics work on 440 and 408. The editor screen-entry test visits ten locations and counts synchronous package loads. It runs headlessly, so use the rendered route to assess foliage and pacing.
+The queue wrapper belongs to the shared workstation. On a standalone machine run `Scripts/perf/run_bench.sh` directly. The checker uses per-frame vegetation counts. Use `--extended-path` to require vegetation past all nine earlier patches on every outdoor walk. Use `--max-collision-ms 10` to check the worst collision setup, layer read and input verification times. Use `--path-ahead` with recordings made with the 214 m prediction to check beyond seven patches. The benchmark must also include runtime pipeline counters. Use `--distant` for the 182 m build. Use `--long-lead` for the 150 m build. For the 134 m build use `--extended` to check beyond the ten-second patch. The first-visit test requires a background batch at each landing, no missing cells by the end of each 0.32 s landing and no late cell builds while walking. Use `--first-visit` alone to measure an older baseline. For ten-second captures, `--horizon` requires detail beyond the seven-second patch and checks the resident batch count. It rejects cells first built inside draw range during the standard walks and on each immediate return. The teleport test allows pending cells on first visits, logs them separately and requires them to clear. Use `--teleport` alone to measure a seven-second baseline. On the other routes use `--forward` for the seven-second build, `--ahead` for the four-second build or `--preloaded` for captures with only the outer foliage count. Omit the distance flag for earlier captures. The stricter check also requires some extended detail on each outdoor walk and rejects entry-time layer parsing or mesh copying at the village crossings. The route must keep screen scripts enabled to exercise the fitted physics work on 440 and 408. The editor screen-entry test visits ten locations and counts synchronous package loads. It runs headlessly, so use the rendered route to assess foliage and pacing.

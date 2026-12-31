@@ -27,9 +27,9 @@ class WindemereStones(unittest.TestCase):
                     self.assertEqual((str(p['seq']), p['frame']), (family['family'].split()[0], family['frame']), origin)
                 else:
                     self.assertEqual(p['class_id'], family['family'], origin)
-                self.assertIn(origin, family['offset_cm'])
                 self.assertTrue((ROOT / 'Content' / (mesh.split('.')[0].removeprefix('/Game/')+'.uasset')).is_file())
                 if mesh.split('.')[-1] in self.modules:
+                    self.assertIn(origin, family.get('offset_cm', {}))     # the stones need offsets; flasks and the like may sit on the sprite's own spot
                     used[origin] = mesh.split('.')[-1]
         self.assertEqual(used, {
             'S535_P12': 'SM_HeartSlab_PR', 'S536_P15': 'SM_OchreFault_PR', 'S536_P02': 'SM_OchreBank_PR',

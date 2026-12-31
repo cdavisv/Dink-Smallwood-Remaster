@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess
 import tempfile
+import sys
 import unittest
 
 class RuntimeHardnessCoreTests(unittest.TestCase):
@@ -13,6 +14,10 @@ class RuntimeHardnessCoreTests(unittest.TestCase):
 
     def test_native_original_open_shell(self):
         self.compile_run('runtime_hardness_shell.cpp', 'PASS original open-bottom shell')
+
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux packaged game only')
+    def test_collision_page_residency(self):
+        self.compile_run('collision_pages.cpp', 'PASS collision page budget and fallback')
 
     def compile_run(self, filename, expected):
         project = Path(__file__).resolve().parents[2]

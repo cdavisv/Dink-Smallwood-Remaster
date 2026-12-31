@@ -1,6 +1,8 @@
 # Cross the bank after a cold arrival, a basement visit and a return from the stream.
-# Check with python3 -I Scripts/perf/check_scenery.py --teleport --path-ahead <output-dir>.
+# Check with python3 -I Scripts/perf/check_scenery.py --teleport --extended-path --max-collision-ms 10 <output-dir>.
 # Include each teleport in the timings. Allow the quarter-second logical screen update before input.
+# wait 0 yields one tick after the timer expires. A hitch can otherwise
+# start the walk from the old screen before the landing has been sampled.
 t.MaxFPS 60
 r.VSync 0
 dink.ScreenInfo 0
@@ -15,6 +17,7 @@ segment cold
 goto 437 451 316
 dink.View 93 -13
 wait 0.32
+wait 0
 segment cold_walk
 walk 451 490 6
 wait 0.4
@@ -26,6 +29,7 @@ segment return
 goto 437 451 316
 dink.View 93 -13
 wait 0.32
+wait 0
 segment return_walk
 walk 451 490 6
 wait 0.4
@@ -38,6 +42,7 @@ segment bank
 goto 469 451 73
 dink.View -87 -13
 wait 0.32
+wait 0
 segment back_walk
 walk 451 -85 6
 wait 0.4

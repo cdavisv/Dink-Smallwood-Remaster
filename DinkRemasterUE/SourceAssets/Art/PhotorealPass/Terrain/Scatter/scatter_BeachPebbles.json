@@ -8,8 +8,8 @@
    0.144,
    0.0378
   ],
-  "lod0_triangles": 1158,
-  "lod1_triangles": 486,
+  "lod0_triangles": 1150,
+  "lod1_triangles": 482,
   "textures": {
    "BC": "Scatter/Textures/T_Scatter_BeachPebbles_BC.png",
    "N": "Scatter/Textures/T_Scatter_BeachPebbles_N.png",
@@ -37,8 +37,8 @@
    0.2234,
    0.0326
   ],
-  "lod0_triangles": 1511,
-  "lod1_triangles": 633,
+  "lod0_triangles": 1360,
+  "lod1_triangles": 570,
   "textures": {
    "BC": "Scatter/Textures/T_Scatter_BeachPebbles_BC.png",
    "N": "Scatter/Textures/T_Scatter_BeachPebbles_N.png",
@@ -51,9 +51,9 @@
   ],
   "pivot": "base_center",
   "checks": {
-   "non_manifold_edges": 5,
-   "uv_min": 0.0035,
-   "uv_max": 0.9951
+   "non_manifold_edges": 0,
+   "uv_min": 0.0036,
+   "uv_max": 0.9942
   },
   "source_blend": "Scatter/Scatter_BeachPebbles.blend"
  },
@@ -66,8 +66,8 @@
    0.3011,
    0.0338
   ],
-  "lod0_triangles": 1618,
-  "lod1_triangles": 678,
+  "lod0_triangles": 1440,
+  "lod1_triangles": 604,
   "textures": {
    "BC": "Scatter/Textures/T_Scatter_BeachPebbles_BC.png",
    "N": "Scatter/Textures/T_Scatter_BeachPebbles_N.png",
@@ -82,7 +82,7 @@
   "checks": {
    "non_manifold_edges": 0,
    "uv_min": 0.0038,
-   "uv_max": 0.9911
+   "uv_max": 0.9899
   },
   "source_blend": "Scatter/Scatter_BeachPebbles.blend"
  },
@@ -95,8 +95,8 @@
    0.1464,
    0.0469
   ],
-  "lod0_triangles": 780,
-  "lod1_triangles": 326,
+  "lod0_triangles": 1150,
+  "lod1_triangles": 482,
   "textures": {
    "BC": "Scatter/Textures/T_Scatter_BeachPebbles_BC.png",
    "N": "Scatter/Textures/T_Scatter_BeachPebbles_N.png",
@@ -111,7 +111,7 @@
   "checks": {
    "non_manifold_edges": 0,
    "uv_min": 0.5021,
-   "uv_max": 0.998
+   "uv_max": 0.9968
   },
   "source_blend": "Scatter/Scatter_BeachPebbles.blend"
  }

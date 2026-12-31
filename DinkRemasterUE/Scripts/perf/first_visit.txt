@@ -1,6 +1,8 @@
 # Four cold landings followed by border crossings. The last returns to an evicted area.
-# Check with python3 -I Scripts/perf/check_scenery.py --first-visit --path-ahead <output-dir>.
+# Check with python3 -I Scripts/perf/check_scenery.py --first-visit --extended-path --max-collision-ms 10 <output-dir>.
 # Allow the quarter-second logical screen refresh before issuing the walk.
+# wait 0 yields one tick after the timer expires. A hitch can otherwise
+# start the walk from the old screen before the landing has been sampled.
 t.MaxFPS 60
 r.VSync 0
 dink.ScreenInfo 0
@@ -15,6 +17,7 @@ segment field
 goto 437 451 316
 dink.View 93 -13
 wait 0.32
+wait 0
 segment field_walk
 walk 451 490 6
 wait 0.45
@@ -23,6 +26,7 @@ segment woodland
 goto 312 301 60
 dink.View -90 -13
 wait 0.32
+wait 0
 segment woodland_walk
 walk 301 -80 6
 wait 0.45
@@ -31,6 +35,7 @@ segment village
 goto 439 540 158
 dink.View 0 -13
 wait 0.32
+wait 0
 segment village_walk
 walk 680 158 6
 wait 0.45
@@ -39,6 +44,7 @@ segment bank
 goto 469 451 73
 dink.View -87 -13
 wait 0.32
+wait 0
 segment bank_walk
 walk 451 -85 6
 wait 0.45

@@ -99,7 +99,7 @@ struct DINKCORE_API FDinkFamilyBinding
 	 * (cm; x east, y south, z up) after the anchor and every other rule. For the few placements whose 1997 point is not
 	 * where the thing stands in the built world: the fires the picture paints on the cottage roof (their points lie on
 	 * the ground north of the real-size cottage), flames and burn marks on a wall face, a flight of stairs against the
-	 * drawn wall. Presentation only. An optional fourth number is a size factor for that placement (actor placements):
+	 * drawn wall. Presentation only. An optional fourth number is a size factor for that placement, including instanced decor:
 	 * the roof fires of screen 439 are 2.2 times their picture, as the cottage is real size on a layout four times the
 	 * picture's.
 	 */
@@ -166,6 +166,8 @@ struct DINKCORE_API FDinkFamilyBinding
 	 * drops (dam-bom.c, 420/1) is not; the table-top food and the notices likewise.
 	 */
 	bool bPlacementsOnly = false;
+	/** A frame-specific appearance keeps the existing class variant's player footprint at the card origin. */
+	bool bClassBlocker = false;
 	FVector2D EffectFit = FVector2D(1.0, 1.0);
 	double EffectSink = 0.0;
 	bool bEffectGround = false;
@@ -410,6 +412,9 @@ public:
 	 * True once the whole screen is dressed. Presentation only: the dressed result is ApplyScreen's.
 	 */
 	bool ApplyScreenUntil(int32 ScreenNumber, double DeadlineSeconds);
+	/** Dressed middle piece of a dungeon wall span, including the visible copy across screen boundaries. */
+	const UStaticMesh* FindWallPiece(const FString& Origin, FTransform& OutWorld) const;
+
 	/** The screen is completely dressed (a screen ApplyScreenUntil has begun but not finished is not). */
 	bool IsScreenApplied(int32 ScreenNumber) const { return AppliedScreens.Contains(ScreenNumber) && !PartialScreens.Contains(ScreenNumber); }
 	/** The screen has been activated: dressed, or begun by ApplyScreenUntil (a placement changed there is dressed at once). */
@@ -457,6 +462,13 @@ protected:
 
 private:
     friend class FDinkHardnessFittedLifecycle; // native scratch-policy fixture; no public bypass
+	struct FWallPiece
+	{
+		TWeakObjectPtr<UStaticMeshComponent> Component;
+		int32 InstanceIndex = INDEX_NONE;
+	};
+	TMap<FString, FWallPiece> WallPieces;
+
 	friend class UDinkFamilyDuplicatesSubsystem; // A208 copies: their pictures, DressActor when a copy draws again
     static UStaticMeshComponent* MakeUnpublishedReleasedVisual(ADinkPlaceholderActor& Actor,UStaticMesh& Mesh);
     bool LoadCollisionFitPolicy(const FString& File,FString& Text,FString& Error);
@@ -471,6 +483,7 @@ private:
 	UStaticMesh* MeshFor(const FDinkFamilyBinding& Binding);
 	/** The binding's mesh or one of its variants for this origin; falls back to the main mesh when a variant is missing. */
 	UStaticMesh* MeshFor(const FDinkFamilyBinding& Binding, const FString& Origin);
+	UStaticMesh* ClassBlocker(FName ClassId, const FString& Origin, const FVector& Ground, double CardYaw, FTransform& Out);
 	UStaticMesh* LoadFamilyMesh(const FString& Path, const FString& Family);
 	bool DressActor(ADinkPlaceholderActor& Actor);
 	/** What the resolver is told about a placement actor: its imported picture, or the one SetPlacementPicture registered. */

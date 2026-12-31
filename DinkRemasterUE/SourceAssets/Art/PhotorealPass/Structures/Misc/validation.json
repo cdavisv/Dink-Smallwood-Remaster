@@ -7,9 +7,9 @@
   "passed": false,
   "summary": {
     "assets": 17,
-    "assets_passed": 0,
-    "errors": 28,
-    "warnings": 267
+    "assets_passed": 1,
+    "errors": 25,
+    "warnings": 265
   },
   "scene_findings": [],
   "assets": [
@@ -1872,9 +1872,9 @@
       "class": "building",
       "collection": "SM_Cottage_Thatched_LShape_PR",
       "tris_per_lod": {
-        "LOD0": 63110,
-        "LOD1": 28398,
-        "LOD2": 12622
+        "LOD0": 59448,
+        "LOD1": 28820,
+        "LOD2": 12446
       },
       "bounds": {
         "blender_min_cm": [
@@ -1903,66 +1903,18 @@
           921.541
         ]
       },
-      "errors": 3,
-      "warnings": 23,
+      "errors": 0,
+      "warnings": 21,
       "findings": [
-        {
-          "code": "TRIS_OVER_TARGET",
-          "severity": "warning",
-          "asset": "SM_Cottage_Thatched_LShape_PR",
-          "message": "LOD0 has 63110 triangles, target for building is 60000 (hard max 200000)",
-          "object": "SM_Cottage_Thatched_LShape_PR_LOD0",
-          "data": {
-            "tris": 63110,
-            "target": 60000
-          }
-        },
-        {
-          "code": "ZERO_AREA",
-          "severity": "error",
-          "asset": "SM_Cottage_Thatched_LShape_PR",
-          "message": "13 zero-area faces (area < 1e-8 m2)",
-          "object": "SM_Cottage_Thatched_LShape_PR_LOD0",
-          "data": {
-            "faces": 13
-          }
-        },
         {
           "code": "DUPLICATE_VERTS",
           "severity": "warning",
           "asset": "SM_Cottage_Thatched_LShape_PR",
-          "message": "224 vertices coincide with another vertex (within 0.01 mm); merge by distance",
+          "message": "214 vertices coincide with another vertex (within 0.01 mm); merge by distance",
           "object": "SM_Cottage_Thatched_LShape_PR_LOD0",
           "data": {
-            "vertices": 224
+            "vertices": 214
           }
-        },
-        {
-          "code": "ZERO_AREA",
-          "severity": "error",
-          "asset": "SM_Cottage_Thatched_LShape_PR",
-          "message": "2 zero-area faces (area < 1e-8 m2)",
-          "object": "SM_Cottage_Thatched_LShape_PR_LOD1",
-          "data": {
-            "faces": 2
-          }
-        },
-        {
-          "code": "ZERO_AREA",
-          "severity": "error",
-          "asset": "SM_Cottage_Thatched_LShape_PR",
-          "message": "1 zero-area faces (area < 1e-8 m2)",
-          "object": "SM_Cottage_Thatched_LShape_PR_LOD2",
-          "data": {
-            "faces": 1
-          }
-        },
-        {
-          "code": "UV_DEGENERATE",
-          "severity": "warning",
-          "asset": "SM_Cottage_Thatched_LShape_PR",
-          "message": "1112 triangles are collapsed in UV space",
-          "object": "SM_Cottage_Thatched_LShape_PR_LOD0"
         },
         {
           "code": "UV_OVERLAP",
@@ -2098,7 +2050,9 @@
           "message": "building uses Nanite: the LOD chain is only a fallback; keep it only if the fallback matters"
         }
       ],
-      "passed": false
+      "passed": true,
+      "blender": "5.3.0",
+      "postprocess": "tools/village_thatch.py"
     },
     {
       "name": "SM_Island_Hut_Round_PR",

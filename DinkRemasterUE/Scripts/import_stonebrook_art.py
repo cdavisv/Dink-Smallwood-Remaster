@@ -49,6 +49,7 @@ def runtime_element(row, mesh):
         location[1] += math.cos(math.radians(rotation[1])) * offset
     camera_occluder = row.get('camera_occluder', SPEC['assets'].get(row['mesh'], {}).get('class') in ('kit_wall', 'kit_ceiling', 'kit_piece'))
     return {'name': row['name'], 'mesh': mesh, 'world_cm': location,
+            **({'visual_mesh': row['visual_mesh']} if row.get('visual_mesh') else {}),
             'rotation_deg': rotation, 'scale': scale,
             'collision': row.get('collision', True), 'camera_occluder': camera_occluder}
 
@@ -116,6 +117,71 @@ def expression(material, cls, x=0, y=0, **properties):
     return node
 
 
+def link(source, output, target, pin):
+    # MaterialEditingLibrary compares the shortened editor pin name. A
+    # TextureSample exposes "UVs" here, even though the C++ field is Coordinates.
+    if not EDIT.connect_material_expressions(source, output, target, pin):
+        raise RuntimeError(f'Cannot wire {source.get_path_name()}.{output} to {target.get_path_name()}.{pin}')
+
+
+def basin_normal(mat, data, stream):
+    """Cross two wind ripples over the long stream wave and quiet the sides."""
+    env = LIB.load_asset(data['normal_map'])
+    if not isinstance(env, unreal.Texture2D):
+        raise ValueError('Missing shared water normal')
+    normals = []
+    for i, (scale, speed_x, speed_y) in enumerate(data['waves']):
+        y = 920 + 300*i
+        uv = expression(mat, unreal.MaterialExpressionTextureCoordinate, -1250, y,
+                        u_tiling=scale, v_tiling=scale)
+        pan = expression(mat, unreal.MaterialExpressionPanner, -1000, y,
+                         speed_x=speed_x, speed_y=speed_y)
+        sample = expression(mat, unreal.MaterialExpressionTextureSample, -740, y,
+                            texture=env, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+        link(uv, '', pan, 'Coordinate')
+        link(pan, '', sample, 'UVs')
+        normals.append(sample)
+    # The water chart is stable over all three detail levels. Measure
+    # inward from the oak walls and bend the meniscus up at the seam.
+    code = """
+float2 offset = (Chart - float2(.20023, .36288)) * 3.475;
+float2 gap = max(float2(.225, .7015) - abs(offset), 0.0);
+float2 slope = LongWave.xy * .15 + Wind.xy * .119 + ReturnWave.xy * .073;
+slope *= lerp(.14, 1., smoothstep(0., .055, min(gap.x, gap.y)));
+slope -= sign(offset) * .11 * exp(-gap * 230.);
+return normalize(float3(slope, 1.));
+"""
+    node = expression(mat, unreal.MaterialExpressionCustom, -360, 970, code=code,
+                      description='Still water at oak rim', output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    pins = []
+    for name in ('LongWave', 'Wind', 'ReturnWave', 'Chart'):
+        pin = unreal.CustomInput()
+        pin.set_editor_property('input_name', name)
+        pins.append(pin)
+    node.set_editor_property('inputs', pins)
+    link(stream, 'RGB', node, 'LongWave')
+    link(normals[0], 'RGB', node, 'Wind')
+    link(normals[1], 'RGB', node, 'ReturnWave')
+    link(expression(mat, unreal.MaterialExpressionTextureCoordinate, -740, 1510), '', node, 'Chart')
+    return node
+
+
+def shallow_water(mat, data):
+    """The oak floor is 27.5 cm below the surface. Coefficients are per cm."""
+    mat.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SINGLE_LAYER_WATER)
+    mat.set_editor_property('refraction_method', unreal.RefractionMode.RM_PIXEL_NORMAL_OFFSET)
+    mat.set_editor_property('tangent_space_normal', True)
+    layer = expression(mat, unreal.MaterialExpressionSingleLayerWaterMaterialOutput, 320, 830)
+    for i, (key, pin) in enumerate((('scatter', 'ScatteringCoefficients'), ('absorb', 'AbsorptionCoefficients'))):
+        color = expression(mat, unreal.MaterialExpressionConstant3Vector, 20, 810 + 165*i,
+                           constant=unreal.LinearColor(*data[key], 1.))
+        link(color, '', layer, pin)
+    link(expression(mat, unreal.MaterialExpressionConstant, 20, 1150, r=.18), '', layer, 'PhaseG')
+    link(expression(mat, unreal.MaterialExpressionConstant, 20, 1250, r=1.), '', layer, 'ColorScaleBehindWater')
+    scalar(mat, .04, unreal.MaterialProperty.MP_OPACITY, 1390)
+    scalar(mat, 1.333, unreal.MaterialProperty.MP_REFRACTION, 1480)
+
+
 def scalar(material, value, prop, y):
     node = expression(material, unreal.MaterialExpressionConstant, -200, y, r=float(value))
     EDIT.connect_material_property(node, '', prop)
@@ -136,12 +202,17 @@ for name, data in SPEC['materials'].items():
 
 materials = {}
 for name, data in SPEC['materials'].items():
-    mat = LIB.load_asset(MATS + '/' + name) if LIB.does_asset_exist(MATS + '/' + name) else None
+    # The chopping round references two material instances in the vegetation kit.
+    # Only a read-only binding may resolve outside this import's target folder.
+    package = MATS + '/' + name
     if data.get('reuse_existing'):
-        if not isinstance(mat, unreal.Material):
+        package = data.get('package', package)
+        mat = LIB.load_asset(package) if LIB.does_asset_exist(package) else None
+        if not isinstance(mat, unreal.MaterialInterface) or mat.get_name() != name:
             raise RuntimeError('Missing installed material for mesh refresh: ' + name)
         materials[name] = mat
         continue
+    mat = LIB.load_asset(package) if LIB.does_asset_exist(package) else None
     if mat is None:
         mat = TOOLS.create_asset(name, MATS, unreal.Material, unreal.MaterialFactoryNew())
     EDIT.delete_all_material_expressions(mat)
@@ -154,44 +225,80 @@ for name, data in SPEC['materials'].items():
     channels = {}
     speed = data.get('uv_pan_speed', [0.,0.])
     panner = expression(mat, unreal.MaterialExpressionPanner, -1000, 100, speed_x=float(speed[0]), speed_y=float(speed[1])) if any(speed) else None
+    coordinates = panner
+    if 'uv_scale' in data:
+        scale = float(data['uv_scale'])
+        uv = expression(mat, unreal.MaterialExpressionTextureCoordinate, -1240, 100, u_tiling=scale, v_tiling=scale)
+        if panner is not None:
+            link(uv, '', panner, 'Coordinate')
+        else:
+            coordinates = uv
     for suffix, filename in data.get('textures', {}).items():
-        texture = import_file(filename, TEX, Path(filename).stem)
-        texture.set_editor_property('srgb', suffix == 'BC')
-        if suffix == 'BC' and masked:
-            # Fine needle silhouettes must survive both compression and distant mips.
-            texture.set_editor_property('compression_no_alpha', False)
-            coverage = bool(data.get('preserve_alpha_coverage', False))
-            texture.set_editor_property('do_scale_mips_for_alpha_coverage', coverage)
-            if coverage:
-                texture.set_editor_property('alpha_coverage_thresholds', unreal.Vector4(0., 0., 0., clip))
-        if suffix == 'N':
-            texture.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_NORMALMAP)
-            texture.set_editor_property('flip_green_channel', data.get('normal_flip_green', True))
-        elif suffix == 'ORM':
-            texture.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_MASKS)
-        save(texture)
+        if data.get('library_textures'):
+            # Keep the library maps and their compression settings under the
+            # original importer's control. Only this material graph is new.
+            package = data['library_textures'] + '/' + Path(filename).stem
+            texture = LIB.load_asset(package)
+            if not isinstance(texture, unreal.Texture2D):
+                raise RuntimeError('Missing shared map ' + package)
+        else:
+            texture = import_file(filename, TEX, Path(filename).stem)
+            texture.set_editor_property('srgb', suffix == 'BC')
+            if suffix == 'BC' and masked:
+                # Fine needle silhouettes must survive both compression and distant mips.
+                texture.set_editor_property('compression_no_alpha', False)
+                coverage = bool(data.get('preserve_alpha_coverage', False))
+                texture.set_editor_property('do_scale_mips_for_alpha_coverage', coverage)
+                if coverage:
+                    texture.set_editor_property('alpha_coverage_thresholds', unreal.Vector4(0., 0., 0., clip))
+            if suffix == 'N':
+                texture.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_NORMALMAP)
+                texture.set_editor_property('flip_green_channel', data.get('normal_flip_green', True))
+            elif suffix == 'ORM':
+                texture.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_MASKS)
+            save(texture)
         node = expression(mat, unreal.MaterialExpressionTextureSample, -600, len(channels) * 240, texture=texture)
         node.set_editor_property('sampler_type', {
             'BC': unreal.MaterialSamplerType.SAMPLERTYPE_COLOR,
             'ORM': unreal.MaterialSamplerType.SAMPLERTYPE_MASKS,
             'N': unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL,
         }[suffix])
-        if panner is not None:
-            EDIT.connect_material_expressions(panner, '', node, 'Coordinates')
+        if coordinates is not None:
+            link(coordinates, '', node, 'UVs')
         channels[suffix] = node
-    if 'BC' in channels:
-        if data.get('weathering'):
-            # a straw set weathered in the material (Scripts/thatch_weathering.py): the two-storey house of 440 and 618
-            _tw_spec = importlib.util.spec_from_file_location('dink_thatch_weathering', ROOT / 'Scripts/thatch_weathering.py')
-            _tw = importlib.util.module_from_spec(_tw_spec)
-            _tw_spec.loader.exec_module(_tw)
-            EDIT.connect_material_property(_tw.colour(mat, channels['BC'], channels.get('ORM'), data['weathering'], expression), '', unreal.MaterialProperty.MP_BASE_COLOR)
+    finish = data.get('house_finish')
+    if finish:
+        # Both the full kit and the material refresh use these graphs.
+        spec = importlib.util.spec_from_file_location('dink_house_finish', ROOT / 'Scripts/thatch_weathering.py')
+        house = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(house)
+        house.finish(mat, channels, finish)
+    elif 'BC' in channels:
+        if data.get('wear_uv1'):
+            wear = expression(mat, unreal.MaterialExpressionTextureCoordinate, -610, -270, coordinate_index=1)
+            weight = expression(mat, unreal.MaterialExpressionComponentMask, -390, -220, r=True, g=False, b=False, a=False)
+            surface = expression(mat, unreal.MaterialExpressionMultiply, -150, -90)
+            link(wear, '', weight, '')
+            link(weight, '', surface, 'A')
+            base, output = channels['BC'], 'RGB'
+            if 'fibre_colour' in data:
+                # Soften the deep roof shadows on cut fibres before applying the
+                # separate compression and binding values carried by the mesh.
+                straw = expression(mat, unreal.MaterialExpressionConstant3Vector, -630, -480,
+                                   constant=unreal.LinearColor(*data['fibre_colour'], 1.))
+                mix = expression(mat, unreal.MaterialExpressionLinearInterpolate, -360, -440,
+                                 const_alpha=float(data['fibre_blend']))
+                link(base, output, mix, 'A')
+                link(straw, '', mix, 'B')
+                base, output = mix, ''
+            link(base, output, surface, 'B')
+            EDIT.connect_material_property(surface, '', unreal.MaterialProperty.MP_BASE_COLOR)
         elif data.get('base_tint'):
             # optional colour trim of a baked set (linear RGB multiplier), decided in the game: the 440 kit's thatch
             tint = expression(mat, unreal.MaterialExpressionConstant3Vector, -350, -160, constant=unreal.LinearColor(*[float(v) for v in data['base_tint']], 1.0))
             tinted = expression(mat, unreal.MaterialExpressionMultiply, -150, -80)
-            EDIT.connect_material_expressions(channels['BC'], 'RGB', tinted, 'A')
-            EDIT.connect_material_expressions(tint, '', tinted, 'B')
+            link(channels['BC'], 'RGB', tinted, 'A')
+            link(tint, '', tinted, 'B')
             EDIT.connect_material_property(tinted, '', unreal.MaterialProperty.MP_BASE_COLOR)
         else:
             EDIT.connect_material_property(channels['BC'], 'RGB', unreal.MaterialProperty.MP_BASE_COLOR)
@@ -202,27 +309,42 @@ for name, data in SPEC['materials'].items():
         node = expression(mat, unreal.MaterialExpressionConstant3Vector, -600, 0,
                           constant=unreal.LinearColor(*rgb, 1.0))
         EDIT.connect_material_property(node, '', unreal.MaterialProperty.MP_BASE_COLOR)
-    if 'ORM' in channels:
+    if 'ORM' in channels and not finish:
         for output, prop in [('R', unreal.MaterialProperty.MP_AMBIENT_OCCLUSION),
                              ('G', unreal.MaterialProperty.MP_ROUGHNESS),
                              ('B', unreal.MaterialProperty.MP_METALLIC)]:
             EDIT.connect_material_property(channels['ORM'], output, prop)
-    else:
+    elif 'ORM' not in channels:
         scalar(mat, data.get('roughness', 0.75), unreal.MaterialProperty.MP_ROUGHNESS, 200)
         scalar(mat, data.get('metallic', 0.0), unreal.MaterialProperty.MP_METALLIC, 350)
-    if 'N' in channels:
+    if 'basin' in data:
+        shallow_water(mat, data['basin'])
+        normal = basin_normal(mat, data['basin'], channels['N'])
+        if not EDIT.connect_material_property(normal, '', unreal.MaterialProperty.MP_NORMAL):
+            raise RuntimeError('Cannot connect basin normal')
+    elif 'N' in channels and not finish:
         # Match the Blender preview's restrained bump strength rather than
         # exaggerating the grain into deep carved grooves at game scale.
         strength = expression(mat, unreal.MaterialExpressionConstant3Vector, -350, 650,
                               constant=unreal.LinearColor(float(data.get('normal_strength', .35)), float(data.get('normal_strength', .35)), 1.0, 1.0))
         multiply = expression(mat, unreal.MaterialExpressionMultiply, -150, 650)
         normal = expression(mat, unreal.MaterialExpressionNormalize, 50, 650)
-        EDIT.connect_material_expressions(channels['N'], 'RGB', multiply, 'A')
-        EDIT.connect_material_expressions(strength, '', multiply, 'B')
-        EDIT.connect_material_expressions(multiply, '', normal, 'VectorInput')
+        link(channels['N'], 'RGB', multiply, 'A')
+        link(strength, '', multiply, 'B')
+        link(multiply, '', normal, 'VectorInput')
         EDIT.connect_material_property(normal, '', unreal.MaterialProperty.MP_NORMAL)
-    scalar(mat, data.get('specular', 0.35), unreal.MaterialProperty.MP_SPECULAR, 500)
-    EDIT.set_base_material_usage(mat, unreal.MaterialUsage.MATUSAGE_NANITE, True)
+    if 'emission_from_orm_alpha' in data:
+        # Extra channel on opaque trim sheets. Only exposed fissures emit light.
+        rgb = data['emission_from_orm_alpha']
+        heat = expression(mat, unreal.MaterialExpressionConstant3Vector, -350, 780,
+                          constant=unreal.LinearColor(*rgb, 1.))
+        glow = expression(mat, unreal.MaterialExpressionMultiply, -130, 750)
+        link(channels['ORM'], 'A', glow, 'A')
+        link(heat, '', glow, 'B')
+        EDIT.connect_material_property(glow, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    scalar(mat, data.get('specular', 0.92 if finish == 'LeadedGlass' else 0.35), unreal.MaterialProperty.MP_SPECULAR, 500)
+    if 'basin' not in data:
+        EDIT.set_base_material_usage(mat, unreal.MaterialUsage.MATUSAGE_NANITE, True)
     if os.environ.get('DINK_ART_INSTANCED_USAGE') == '1':
         # a kit whose meshes are drawn by instanced components (the structure sets): without this flag the game draws the default material
         EDIT.set_base_material_usage(mat, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
@@ -315,6 +437,12 @@ for name, data in SPEC['assets'].items():
         if mesh_subsystem.get_simple_collision_count(mesh) + mesh_subsystem.get_convex_collision_count(mesh) <= 0:
             raise RuntimeError(f'{name}: simple collision requested but source hull missing')
         body.set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX)
+    elif collision_mode == 'visual':
+        # A pickup inherits its actor's original interaction and hardness.
+        hull = body.get_editor_property('agg_geom')
+        if data.get('collision_hulls') != 0 or hull.export_text() != type(hull)().export_text():
+            raise RuntimeError(f'{name}: visual mesh must have an empty collision aggregate')
+        body.set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_DEFAULT)
     elif collision_mode == 'complex':
         body.set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
     else:
@@ -327,10 +455,22 @@ for name, data in SPEC['assets'].items():
     if any(abs(a - b) > tolerance for a, b in zip(actual, expected)):
         raise RuntimeError(f'{name} scale/axis mismatch: expected{expected}cm imported{actual}cm')
     nanite = mesh.get_editor_property('nanite_settings')
-    nanite.set_editor_property('enabled', data['class'] not in ('foliage', 'prop_small', 'weapon'))
+    nanite.set_editor_property('enabled', data['class'] not in ('foliage', 'prop_small', 'weapon')
+                               and data.get('nanite', True))
     nanite.set_editor_property('fallback_percent_triangles', 1.0)
     nanite.set_editor_property('fallback_relative_error', 0.0)
     mesh.set_editor_property('nanite_settings', nanite)
+    if 'lod_screen_sizes' in data:
+        # Auto distances can switch a hand-made lip to its far silhouette at arm's length.
+        sizes = data['lod_screen_sizes']
+        if (len(sizes) != actual_lods or sizes[0] != 1.0
+                or any(not 0 < b < a for a, b in zip(sizes, sizes[1:]))):
+            raise RuntimeError(f'{name}: invalid detail thresholds {sizes}')
+        if not mesh_subsystem.set_lod_screen_sizes(mesh, sizes):
+            raise RuntimeError(f'{name}: could not set detail thresholds')
+        saved = mesh_subsystem.get_lod_screen_sizes(mesh)
+        if len(saved) != len(sizes) or any(abs(a-b) > .0001 for a,b in zip(saved,sizes)):
+            raise RuntimeError(f'{name}: expected detail thresholds {sizes}, got {saved}')
     save(mesh)
     meshes[name] = mesh.get_path_name()
     checks.append({'mesh': mesh.get_path_name(), 'expected_size_cm': expected,

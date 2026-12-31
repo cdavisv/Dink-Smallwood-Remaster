@@ -133,8 +133,11 @@ struct FDinkGrassWindow
 	// the existing time allowance. Preserve the old 215 + 8 high water mark.
 	static int32 ArrivalLimit(int32 Resident, double FrameSeconds, float GameMs, float RenderMs)
 	{
-		if (FrameSeconds < .050 || RenderMs < 40.f || GameMs <= 0.f || GameMs >= 12.f) return 8;
-		return FMath::Clamp(223 - Resident, 8, 12);
+		// A cold view can alternate between 16 and 25 fps. Avoid dropping
+		// straight from twelve to eight while ready jobs still fit.
+		if (FrameSeconds < .038 || RenderMs < 30.f || GameMs <= 0.f || GameMs >= 14.f) return 8;
+		const int32 Limit = FrameSeconds >= .050 && RenderMs >= 40.f && GameMs < 12.f ? 12 : 10;
+		return FMath::Clamp(223 - Resident, 8, Limit);
 	}
 
 	// Keep retirement out of a cold fill. Above the retirement threshold
@@ -152,14 +155,24 @@ struct FDinkGrassWindow
 	{
 		// The render thread can finish long before a saturated GPU.
 		// Require a slow frame too, since the GPU sample can lag the view.
-		if (GameMs <= 0.f || GameMs >= 12.f || FrameSeconds < .032 || FMath::Max(RenderMs, GpuMs) < 20.f) return 1;
-		if (FrameSeconds >= .050 || (FrameSeconds >= .040 && GpuMs >= 32.f)) return 3;
+		if (GameMs <= 0.f || FMath::Max(RenderMs, GpuMs) < 20.f) return 1;
+		// A long render thread can leave room for one more completed
+		// batch even with busy gameplay. Require direct CPU timings
+		// here, since a stale GPU sample alone cannot justify the work.
+		if (GameMs >= 12.f)
+			return FrameSeconds >= .040 && GameMs < 18.f && RenderMs >= GameMs + 18.f ? 2 : 1;
+		// At 30–40 fps a single publication per frame falls behind on short
+		// legs. Only take a second ready group when gameplay has ample slack.
+		if (FrameSeconds < .032) return FrameSeconds >= .025 && GameMs < 9.f ? 2 : 1;
+		// At 23–25 fps there may be fewer than 30 ticks before the next
+		// border. A GPU below 32 ms can still leave most of a frame free.
+		if (FrameSeconds >= .050 || (FrameSeconds >= .040 && (GpuMs >= 32.f || GameMs < 9.f))) return 3;
 		return 2;
 	}
 
 	// Each successive disc adds up to two cells along the actual path.
 	// Keep old disc centres stable when extending the outermost request.
-	static constexpr int32 PatchCount = 9;
+	static constexpr int32 PatchCount = 11;
 	static FVector2D Lead(FVector2D Velocity, double Size, int32 Index = PatchCount - 1)
 	{
 		return (Velocity * (4. + 3. * Index)).GetClampedToMaxSize((3. + 2. * Index) * Size);
@@ -180,7 +193,8 @@ struct FDinkGrassWindow
 		Search = FBox2D(Eye - Margin, Eye + Margin);
 		if (bExtended)
 		{
-			const FVector2D Base = Eye + Offset.GetSafeNormal() * (DrawCm - 2. * CellCm);
+			Direction = Offset.GetSafeNormal();
+			const FVector2D Base = Eye + Direction * (DrawCm - 2. * CellCm);
 			for (int32 I = 0; I < PatchCount; ++I)
 				Patches[I] = Base + Lead(Travel, CellCm, I);
 			const FVector2D& End = Patches[PatchCount - 1];
@@ -233,15 +247,8 @@ struct FDinkGrassWindow
 		return Box(Cell).ComputeSquaredDistanceToPoint(Patches[4]) > FMath::Square(3. * CellCm);
 	}
 
-	// Only count the new reach after excluding every earlier disc. A
-	// diagonal path can touch either of the last two old discs at a corner.
-	bool BeyondTwentyTwoSeconds(FIntPoint Cell) const
-	{
-		const FBox2D Bounds = Box(Cell);
-		const double R2 = FMath::Square(3. * CellCm);
-		return Bounds.ComputeSquaredDistanceToPoint(Patches[5]) > R2 &&
-			Bounds.ComputeSquaredDistanceToPoint(Patches[6]) > R2;
-	}
+	bool BeyondTwentyTwoSeconds(FIntPoint Cell) const { return BeyondPatchPair(Cell, 5); }
+	bool BeyondTwentyEightSeconds(FIntPoint Cell) const { return BeyondPatchPair(Cell, 7); }
 
 	bool InDrawRange(FIntPoint Cell) const { return Box(Cell).ComputeSquaredDistanceToPoint(Eye) <= DrawSq; }
 
@@ -281,14 +288,21 @@ struct FDinkGrassWindow
 	int32 Fill(FVector2D Forward, bool bForceNear, IsReady&& Ready, BuildCell&& Build, Spent&& OutOfTime, bool bDeferAdvance = false, bool bGrouped = false,
 		Prepare Enqueue = nullptr, Available CanPublish = nullptr, int32 AdvanceCount = 1, int32 VisibleLimit = 8) const
 	{
-		enum class EBand : uint8 { Near, Visible, Advance, Distant };
+		enum class EBand : uint8 { Near, Visible, Advance, Distant, Shoulder };
 		struct FRequest
 		{
 			FIntPoint Cell;
 			EBand Band;
 			double Score;
+			int32 VisibleCells;
+
+			bool operator<(const FRequest& Other) const
+			{
+				return Band != Other.Band ? Band < Other.Band : Score < Other.Score;
+			}
 		};
 		TArray<FRequest, TInlineAllocator<64>> Missing;
+		TMap<FIntPoint, int32, TInlineSetAllocator<64>> Groups;
 		int32 Pending = 0;
 		Visit([&](FIntPoint Cell, double D)
 		{
@@ -296,39 +310,54 @@ struct FDinkGrassWindow
 			const bool bVisible = D <= DrawSq;
 			if (bDeferAdvance && !bVisible) return;
 			Pending += bVisible;
-			const EBand Band = bVisible ? (D <= CellCm * CellCm ? EBand::Near : EBand::Visible)
+			EBand Band = bVisible ? (D <= CellCm * CellCm ? EBand::Near : EBand::Visible)
 				: (BeyondOldLead(Cell) ? EBand::Distant : EBand::Advance);
 			// Favour the view on a cold arrival. Once the disc is full, lead the pawn even
 			// when strafing or running away from the camera.
 			const FVector2D Target = bVisible ? Eye + Forward * (bGrouped ? 2. * CellCm : CellCm) : Ahead;
-			Missing.Add({Cell, Band, FVector2D::DistSquared(Box(Cell).GetCenter(), Target)});
+			const FVector2D Delta = Box(Cell).GetCenter() - Target;
+			// Fill the centre of the forward corridor before its outer edges.
+			// This never promotes speculative work over the one-cell buffer.
+			if (Band == EBand::Distant)
+			{
+				// Prioritize one continuous line of intersected cells. On
+				// an exact edge pick one side, so parallel rows do not
+				// double the time to cover a short, straight run.
+				const double Side = FVector2D::CrossProduct(Direction, Delta);
+				const double Reach = .5 * CellCm * (FMath::Abs(Direction.X) + FMath::Abs(Direction.Y));
+				if (Side <= -Reach || Side > Reach) Band = EBand::Shoulder;
+			}
+			FRequest Request{Cell, Band, Delta.SizeSquared(), int32(bVisible)};
+			if (bGrouped)
+			{
+				// Only sort, enqueue and poll once per actual render batch.
+				// Retain the best child priority and count all missing siblings.
+				const FIntPoint Key = FDinkGrassBatch::Origin(Cell);
+				if (const int32* Index = Groups.Find(Key))
+				{
+					FRequest& Previous = Missing[*Index];
+					const int32 Total = Previous.VisibleCells + Request.VisibleCells;
+					if (Request < Previous) Previous = Request;
+					Previous.VisibleCells = Total;
+					return;
+				}
+				Groups.Add(Key, Missing.Num());
+			}
+			Missing.Add(Request);
 		});
-		Missing.Sort([](const FRequest& A, const FRequest& B)
-		{
-			return A.Band != B.Band ? A.Band < B.Band : A.Score < B.Score;
-		});
+		Missing.Sort();
 		// Start the closest jobs before handling the mandatory foreground.
 		// The publication pass can skip an unfinished group without waiting.
 		if constexpr (!std::is_same_v<Prepare, std::nullptr_t>)
 		{
-			TArray<FIntPoint, TInlineAllocator<32>> Scheduled;
-			// At most four requests can share a group. Keep their sorted
-			// first occurrence without searching the whole queue on each insert.
-			TSet<FIntPoint, DefaultKeyFuncs<FIntPoint>, TInlineSetAllocator<32>> Seen;
+			TArray<FIntPoint, TInlineAllocator<64>> Scheduled;
 			for (const FRequest& Request : Missing)
-			{
-				const FIntPoint Key = bGrouped ? FDinkGrassBatch::Origin(Request.Cell) : Request.Cell;
-				bool bDuplicate = false;
-				if (bGrouped) Seen.Add(Key, &bDuplicate);
-				if (!bDuplicate) Scheduled.Add(Key);
-			}
+				Scheduled.Add(bGrouped ? FDinkGrassBatch::Origin(Request.Cell) : Request.Cell);
 			Enqueue(TConstArrayView<FIntPoint>(Scheduled));
 		}
 		int32 Built = 0;
 		for (const FRequest& Request : Missing)
 		{
-			// A preceding request can satisfy three other cells in this batch.
-			if (bGrouped && Ready(Request.Cell)) continue;
 			// Visible work also counts towards the speculative limit.
 			if (Request.Band >= EBand::Advance && Built >= AdvanceCount && Ahead != Eye) break;
 			// Always make progress. Only the immediate foreground can overrun the deadline.
@@ -341,17 +370,7 @@ struct FDinkGrassWindow
 			}
 			Build(Request.Cell);
 			++Built;
-			if (Request.Band < EBand::Advance) --Pending;
-		}
-		if (bGrouped && Pending)
-		{
-			// The last batch may include cells past the budget cutoff.
-			Pending = 0;
-			for (const FRequest& Request : Missing)
-			{
-				if (Request.Band >= EBand::Advance) break;
-				Pending += !Ready(Request.Cell);
-			}
+			Pending -= Request.VisibleCells;
 		}
 		return Pending;
 	}
@@ -363,14 +382,30 @@ private:
 		return FBox2D(Min, Min + FVector2D(CellCm));
 	}
 
+	// Only count the new reach after excluding every earlier disc. A
+	// diagonal path can touch either of the last two old discs at a corner.
+	bool BeyondPatchPair(FIntPoint Cell, int32 First) const
+	{
+		const FBox2D Bounds = Box(Cell);
+		const double R2 = FMath::Square(3. * CellCm);
+		return Bounds.ComputeSquaredDistanceToPoint(Patches[First]) > R2 &&
+			Bounds.ComputeSquaredDistanceToPoint(Patches[First + 1]) > R2;
+	}
+
 	bool InPatch(const FBox2D& Bounds, double RadiusCells) const
 	{
+		// A diagonal journey leaves most of the search rectangle outside
+		// the path. Reject only boxes beyond the strip, including corners.
+		const FVector2D Half = Bounds.GetExtent();
+		const double Side = FMath::Abs(FVector2D::CrossProduct(Direction, Bounds.GetCenter() - Eye));
+		if (Side > RadiusCells * CellCm + FMath::Abs(Direction.X) * Half.Y + FMath::Abs(Direction.Y) * Half.X + .001) return false;
 		const double RadiusSq = FMath::Square(RadiusCells * CellCm);
 		for (const FVector2D& Centre : Patches)
 			if (Bounds.ComputeSquaredDistanceToPoint(Centre) <= RadiusSq) return true;
 		return false;
 	}
 
+	FVector2D Direction = FVector2D::ZeroVector;
 	FVector2D Patches[PatchCount]{};
 	FBox2D Search;
 	bool bExtended;

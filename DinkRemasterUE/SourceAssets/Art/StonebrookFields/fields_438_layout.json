@@ -1777,6 +1777,7 @@
     },
     {
       "name": "S438_P01_Tree",
+      "visual_mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Willow_01.SM_Veg_Willow_01",
       "mesh": "SM_Oak_Stonebrook_01",
       "source_pixel": [
         236,

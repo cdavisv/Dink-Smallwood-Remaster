@@ -15,6 +15,40 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
+#if PLATFORM_LINUX && !WITH_EDITOR
+#include "DinkCollisionPages.h"
+#include "HAL/PlatformFileManager.h"
+#include "IPlatformFilePak.h"
+#include "Misc/Paths.h"
+
+static TAutoConsoleVariable<int32> CVarDinkCollisionPages(TEXT("dink.Perf.CollisionPages"), 1,
+    TEXT("Keep up to 2 MiB of collision input pages resident during play on Linux. Set at startup."));
+
+static TSharedPtr<FDinkCollisionPages> KeepCollisionPages(const TArray<FString>& Files)
+{
+    if (Files.IsEmpty() || !CVarDinkCollisionPages.GetValueOnGameThread()) return nullptr;
+    auto* Paks = static_cast<FPakPlatformFile*>(FPlatformFileManager::Get().FindPlatformFile(FPakPlatformFile::GetTypeName()));
+    if (!Paks) return nullptr;
+
+    auto Pages = MakeShared<FDinkCollisionPages>();
+    int32 Pinned = 0;
+    for (const FString& File : Files)
+    {
+        TRefCountPtr<FPakFile> Pak;
+        FPakEntry Entry;
+        if (!Paks->FindFileInPakFiles(*File, &Pak, &Entry) || !Pak || Entry.Size <= 0 || Entry.Size > 2 * 1024 * 1024)
+            continue;
+        // Include the serialized header and the on-disk (possibly compressed)
+        // payload. A missing or unpinnable entry uses the usual read path.
+        const FString Path = FPaths::ConvertRelativePathToFull(Pak->GetFilename());
+        if (Pages->Pin(TCHAR_TO_UTF8(*Path), Entry.Offset, Entry.GetSerializedSize(Pak->GetInfo().Version) + Entry.Size))
+            ++Pinned;
+    }
+    UE_LOG(LogTemp, Display, TEXT("DINK HARDNESS: pinned %d/%d collision inputs (%lld KiB)"), Pinned, Files.Num(), (long long)(Pages->Bytes() / 1024));
+    return Pages;
+}
+#endif
+
 struct UDinkRuntimeHardnessWorldSubsystem::FEntry
 {
     TSharedPtr<FDinkRegisteredHardnessOwner> Owner;
@@ -50,10 +84,16 @@ void UDinkRuntimeHardnessWorldSubsystem::PreloadCollision()
     RebuildHostIndex();
     TSet<int32> Versioned;
     bool bTablesPrimed = false;
+    TArray<FString> Inputs;
     for (const auto& Pair : HostIndex)
     {
         const auto* Host = Pair.Value.Get();
         if (!Host || !Host->ActorHasTag(TEXT("DinkHardnessWorldV1")) || Versioned.Contains(Pair.Key)) continue;
+        if (Versioned.IsEmpty())
+        {
+            Inputs.Add(FDinkGameplayData::GetDataPath(TEXT("frames.csv")));
+            Inputs.Add(FDinkGameplayData::GetDataPath(TEXT("placements.csv")));
+        }
         Versioned.Add(Pair.Key);
         FDinkRuntimeHardnessSource Layer;
         FString Error;
@@ -62,15 +102,20 @@ void UDinkRuntimeHardnessWorldSubsystem::PreloadCollision()
         {
             const FString File = Vision == 0 ? FString::Printf(TEXT("Hardness/SCR_%03d_layers.json"), Pair.Key)
                 : FString::Printf(TEXT("Hardness/SCR_%03d_v%d_layers.json"), Pair.Key, Vision);
-            FDinkRuntimeHardnessSource::Load(FDinkGameplayData::GetDataPath(*File), Vision, Layer, Error);
+            Inputs.Add(FDinkGameplayData::GetDataPath(*File));
+            FDinkRuntimeHardnessSource::Load(Inputs.Last(), Vision, Layer, Error);
         }
         // Touch the individual descriptors while loading. Only the first
         // successful verification needs to warm the two shared CSV tables.
         FDinkHardnessFoundationSource Foundation;
         const FString Descriptor = FString::Printf(TEXT("Hardness/Foundations/SCR_%03d.json"), Pair.Key);
-        if (FDinkHardnessFoundationSource::Load(FDinkGameplayData::GetDataPath(*Descriptor), Pair.Key, Foundation, Error)
+        Inputs.Add(FDinkGameplayData::GetDataPath(*Descriptor));
+        if (FDinkHardnessFoundationSource::Load(Inputs.Last(), Pair.Key, Foundation, Error)
             && !bTablesPrimed) bTablesPrimed = Foundation.VerifyGameplayInputs(Error);
     }
+#if PLATFORM_LINUX && !WITH_EDITOR
+    CollisionPages = KeepCollisionPages(Inputs);
+#endif
     // Preparation grants no capability. Entering a screen still validates its
     // current sources, placement, pose and physics policy before registration.
     const auto* Families = GetWorld()->GetSubsystem<UDinkArtFamilySubsystem>();
@@ -177,6 +222,7 @@ void UDinkRuntimeHardnessWorldSubsystem::Deinitialize()
     for(auto& Pair:Owners)if(Pair.Value && Pair.Value->Owner)Pair.Value->Owner->InvalidateForScreenRebuild();
     Owners.Reset();
     CookedCopies.Reset();
+    CollisionPages.Reset();
     if (UWorld* World = GetWorld()) World->OnWorldBeginPlay.RemoveAll(this);
     if(UWorld* World=GetWorld();World&&SpawnHandle.IsValid())World->RemoveOnActorSpawnedHandler(SpawnHandle);
     FWorldDelegates::LevelAddedToWorld.Remove(LevelAddedHandle);

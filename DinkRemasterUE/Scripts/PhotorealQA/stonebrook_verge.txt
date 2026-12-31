@@ -1,0 +1,106 @@
+t.MaxFPS 45
+dink.World.Rain 0
+dink.Wind 0
+wait 16
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/home-SM_VistaGround_8m_XP0_YN8.jsonl SM_VistaGround_8m_XP0_YN8
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/home-SM_VistaGround_8m_XN8_YN16.jsonl SM_VistaGround_8m_XN8_YN16
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/home-SM_Path_Earth_8m_01.jsonl SM_Path_Earth_8m_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/home-Grass_Meadow_01.jsonl SM_Veg_Grass_Meadow_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/home-GrassPatch_Tall_01.jsonl SM_Veg_GrassPatch_Tall_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/home-GrassPatch_Short_01.jsonl SM_Veg_GrassPatch_Short_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/home-Flowers_01.jsonl SM_Veg_Flowers_01
+dink.CalAnchorOrigin S001_P22
+wait 1
+dink.CalCam 68 705 154 -1270 3060 225 64
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/door.png
+dink.CalCam 20 741 151 -606 1950 42 74
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/walk.png
+dink.CalCam 6 827 172 67 1746 36 82
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/gate.png
+dink.CalCam -279 1165 189 -1310 3150 230 70
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/south.png
+dink.CalCam -810 1120 120 -1360 1724 55 75
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/west.png
+dink.CalCam 1298 1910 134 992 1497 28 72
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/rail.png
+dink.CalCam -48 1657 142 -186 2598 46 76
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/lane.png
+dink.CalCam 175 1930 127 -437 2341 60 74
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/oak.png
+dink.CalCam -1377 1982 143 -1487 3210 46 75
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/stairs.png
+dink.CalCam 1608 2480 84 2890 2730 40 68
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/bank.png
+dink.CalCam 2520 2110 132 2840 2730 32 77
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/bluff.png
+dink.CalCam -1564 2612 51 -1862 2990 32 78
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/approach.png
+dink.CalCam -2188 2894 22 -1765 2982 20 68
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/threshold.png
+dink.CalCam -276 2025 282 80 2654 1 76
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/crossing.png
+dink.CalCam 210 1690 83 -100 1676 10 81
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/join.png
+dink.CalCam 776 -185 166 2390 -108 178 65
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/east.png
+dink.CalCam 748 262 155 2420 485 185 63
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/bed.png
+dink.CalCam 753 221 178 2250 845 183 52
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/entry.png
+dink.CalCam 1022 -226 185 2310 297 170 78
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/yard.png
+dink.CalCam 1733 891 156 2014 -30 30 73
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/side.png
+dink.CalCam 0 1583 3300 0 1585 -15 87
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/overhead.png
+dink.CalCam off
+dink.Skip
+wait .5
+dink.Skip
+wait .5
+dink.Skip
+wait .5
+dink.ScreenScripts 0
+dink.Goto 439 300 385
+wait 2
+dink.View -90 -3
+wait 1
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/outside.jsonl SM_Veg_Grass_Meadow_01
+shot <PROJECT>/Saved/StonebrookVerge/outside.png
+dink.Goto 1 314 161
+wait 2
+dink.CalAnchorOrigin S001_P22
+wait 1
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/return-SM_VistaGround_8m_XP0_YN8.jsonl SM_VistaGround_8m_XP0_YN8
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/return-SM_VistaGround_8m_XN8_YN16.jsonl SM_VistaGround_8m_XN8_YN16
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/return-SM_Path_Earth_8m_01.jsonl SM_Path_Earth_8m_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/return-Grass_Meadow_01.jsonl SM_Veg_Grass_Meadow_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/return-GrassPatch_Tall_01.jsonl SM_Veg_GrassPatch_Tall_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/return-GrassPatch_Short_01.jsonl SM_Veg_GrassPatch_Short_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookVerge/return-Flowers_01.jsonl SM_Veg_Flowers_01
+dink.CalCam 68 705 154 -1270 3060 225 64
+wait 1.7
+shot <PROJECT>/Saved/StonebrookVerge/back.png
+dink.CalCam off
+quit

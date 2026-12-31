@@ -1,4 +1,4 @@
-"""Rebuild just the two hedge meshes at middle and far detail, preserving the original near assets."""
+"""Rebuild just the two hedge meshes at all three detail levels."""
 import bpy
 import json
 import numpy as np
@@ -24,7 +24,7 @@ for asset in rows['assets']:
     master = bpy.data.objects[name+'_LOD0']
     lo,hi = tree.bounds(master)
     assert tree.tri_count(master)==asset['lod0_triangles']
-    for level in (1,2):
+    for level in (0,1,2):
         row = asset['lods'][level]
         key = name+f'_LOD{level}'
         old = bpy.data.objects[key]
@@ -35,11 +35,15 @@ for asset in rows['assets']:
         ob = veg_under.build(name,level)
         assert ob.name==key and [m.name for m in ob.data.materials]==asset['materials']
         bounds = np.array(tree.bounds(ob))
-        assert np.isfinite(bounds).all() and np.max(abs(bounds-[lo,hi]))<.25
+        assert np.isfinite(bounds).all() and np.max(abs(bounds-[lo,hi]))<.0001
         uv = np.array([d.uv[:] for d in ob.data.uv_layers[0].data])
         assert uv.min()>=-.0001 and uv.max()<=1.0001
         triangles = tree.tri_count(ob)
-        assert triangles<asset['lods'][level-1]['triangles']
+        if level==0:
+            assert triangles<=8000
+            asset.update(lod0_triangles=triangles, known_weaknesses=json.loads((ROOT/'src/weaknesses.json').read_text())[name])
+        else:
+            assert triangles<asset['lods'][level-1]['triangles']
         row.update(triangles=triangles,vertices=len(ob.data.vertices),issues=[])
         print(name,level,triangles,'triangles',bounds.round(2).tolist())
         tree.export_fbx(ob,str(ROOT/row['fbx']))

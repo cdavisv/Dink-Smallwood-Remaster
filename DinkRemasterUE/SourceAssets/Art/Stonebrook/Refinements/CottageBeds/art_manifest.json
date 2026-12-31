@@ -1,0 +1,43 @@
+{
+  "source": "CottageBeds.blend",
+  "screen": 1,
+  "assets": {
+    "SM_Bed_Oak_01": {
+      "content_path": "/Game/Dink/Props/Stonebrook/CottageBeds/SM_Bed_Oak_01",
+      "fbx": "SM_Bed_Oak_01.fbx",
+      "families": [
+        "bed"
+      ],
+      "example_origins": [
+        "S001_P23",
+        "S001_P24"
+      ],
+      "nanite": false,
+      "vertex_masks": true,
+      "materials": [
+        "MI_Joinery_Oak",
+        "MI_Prop_Linen",
+        "MI_Stonebrook_Linen"
+      ],
+      "textures": {
+        "T_Joinery_BC": "../../../ShopShelves/Textures/T_Joinery_BC.png",
+        "T_Joinery_N": "../../../ShopShelves/Textures/T_Joinery_N.png",
+        "T_Joinery_ORM": "../../../ShopShelves/Textures/T_Joinery_ORM.png",
+        "T_Terrain_Linen_BC": "../../../PhotorealPass/Props/Sets/Linen/T_Terrain_Linen_BC.png",
+        "T_Terrain_Linen_N": "../../../PhotorealPass/Props/Sets/Linen/T_Terrain_Linen_N.png",
+        "T_Terrain_Linen_ORM": "../../../PhotorealPass/Props/Sets/Linen/T_Terrain_Linen_ORM.png",
+        "T_Stonebrook_Linen_BC": "../../../Stonebrook/Textures/T_Stonebrook_Linen_BC.png",
+        "T_Stonebrook_Linen_N": "../../../Stonebrook/Textures/T_Stonebrook_Linen_N.png",
+        "T_Stonebrook_Linen_ORM": "../../../Stonebrook/Textures/T_Stonebrook_Linen_ORM.png"
+      },
+      "dimensions_m": [
+        2.510000228881836,
+        1.3700001239776611,
+        1.1200000047683716
+      ],
+      "triangles": 18924,
+      "collision_hulls": 13,
+      "class": "prop"
+    }
+  }
+}

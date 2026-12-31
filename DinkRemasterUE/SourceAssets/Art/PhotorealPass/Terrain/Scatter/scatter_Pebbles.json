@@ -8,8 +8,8 @@
    0.1532,
    0.0406
   ],
-  "lod0_triangles": 1140,
-  "lod1_triangles": 478,
+  "lod0_triangles": 960,
+  "lod1_triangles": 402,
   "textures": {
    "BC": "Scatter/Textures/T_Scatter_Pebbles_BC.png",
    "N": "Scatter/Textures/T_Scatter_Pebbles_N.png",
@@ -37,8 +37,8 @@
    0.2535,
    0.0304
   ],
-  "lod0_triangles": 1596,
-  "lod1_triangles": 670,
+  "lod0_triangles": 1310,
+  "lod1_triangles": 550,
   "textures": {
    "BC": "Scatter/Textures/T_Scatter_Pebbles_BC.png",
    "N": "Scatter/Textures/T_Scatter_Pebbles_N.png",
@@ -66,8 +66,8 @@
    0.3396,
    0.0254
   ],
-  "lod0_triangles": 1744,
-  "lod1_triangles": 732,
+  "lod0_triangles": 1440,
+  "lod1_triangles": 604,
   "textures": {
    "BC": "Scatter/Textures/T_Scatter_Pebbles_BC.png",
    "N": "Scatter/Textures/T_Scatter_Pebbles_N.png",

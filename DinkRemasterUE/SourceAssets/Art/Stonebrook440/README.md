@@ -4,18 +4,184 @@ Original Blender source art for screen 440 in Stonebrook, east of Dink's cottage
 notes said this screen "needs a taller house, tools and Quackers". This folder holds the house and the
 tools. Quackers (S440_P02, `s1-oldd`, vision 2) is built by a separate agent; this layout leaves the duck live and does not change it.
 
+## Standing tools, 29 December 2026
+
+The upright models belong to the original layout study. The playable farm uses
+the separate [ground poses](../FieldTools/README.md) at S440_P21 and S440_P22.
+Keep the two tines of the upright fork distinct from the three on the field fork.
+
+All four tools share the installed 512 px `MI_S440_HandTools` maps. Each has
+three hand-built meshes with the same base-centre pivot and two original UCX
+hulls on LOD0. Check the fork tips, the scythe's raised spine and two grips,
+the bent neck of the hoe and the shovel's dished blade and D grip. The screen
+size thresholds are 0.15 and 0.075. Nanite stays off for these meshes.
+
+From the Unreal project, with the assembled kit and hand tool material installed,
+run the following to rebuild just the standing variants. The import leaves
+textures, materials and world placement alone.
+
+```sh
+blender -b --factory-startup -t 3 --python-exit-code 1 -P SourceAssets/Art/Stonebrook440/finish_upright.py
+DINK_440_UPRIGHT_ONLY=1 bash Scripts/import_stonebrook440.sh
+python3 -I Scripts/tests/test_upright_tools.py
+```
+
+## Two-storey house, 28 December 2026
+
+The fieldstone house appears on 440 and 500 and spans 586 and 618 in Kernsin. Frame 5 on 500 mirrors the doorway. The house mesh owns the casements, door and step. Its pivot, real-world scale and five hulls are unchanged.
+
+### Finishes
+
+The four tileable sets apply to both storeys and every instance. `Scripts/thatch_weathering.py` builds the same surfaces for the kit and the material-only refresh.
+
+- Lay the [scanned thatch](../PhotorealPass/Structures/Sets/Thatch/set.json) over the 2 m courses at its 1.08 m scale. The shell UVs measure distance around the eaves and up the pitch. V equals 1 at the lip in Unreal. Keep the lower outer edge darker. The roof still casts a mapped shadow. Only this house opts out of contact shadows because grazing rays strike the same slope.
+- Keep the fitted rubble and its original mortar joints. The [field boulder](../PhotorealPass/Structures/Sets/FieldBoulder/set.json) supplies smaller mineral flecks and surface relief.
+- Follow the plank axis with the installed OakLonggrain2m maps on the lintels, doors and casement frames.
+- The 48 cm glass repeat contains four diamonds across and three high. Vary the tilt of each pane separately and retain the flat lead strips.
+
+### Shared entrance
+
+The smaller second house once projected through the roof on 618. The drawing S586_P04 now points to S618_cottage2. Screen 618 supplies the mesh, clearance, doorway and yard. Preserve both source drawings, all fences and the original hardness. The visible wall is five pixels inside the south lip of the S618_P11 trigger. The stone projects 59 cm beyond that wall. In the capture the step ends within 3 cm of the trigger edge.
+
+### Rebuild and check
+
+Run in `DinkRemasterUE` with the 440 kit, Structures maps and shared oak installed. The first command rebuilds four materials without touching the mesh or textures. Omit the environment variable for the roof alone. The assembler updates just the shared building and its grass clearance.
+
+```sh
+DINK_440_HOUSE_SURFACES=1 bash Scripts/import_thatch_weathering.sh
+python3 -I Scripts/assemble_structures.py --kernsin-house
+python3 -m unittest discover -s Scripts/tests -p test_two_storey.py
+bash Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/two_storey.txt"
+python3 -I Scripts/PhotorealQA/check_two_storey.py
+```
+
+Run the checker before the next capture replaces the log. Pass `--before` with an earlier capture directory to compare the player masks and blocker shapes on both screens. Inspect the eaves, ridge and chimney from the farm, the mirrored entrance on 500 and both views of Kernsin. The walk starts on 618 and must use S618_P11 into 130. The route returns to Stonebrook after the crossing.
+
+## Tied straw, 28 December 2026
+
+The three instances of `SM_HayBale_01` stand on two 36 cm high cores with the
+third bale laid across one of them. The 46.069 cm overall height includes
+loose stalks. Keep the upper instance at 36 cm. Both closed loops fit inside
+the core height and the stalks that survive each transition retain their exact
+bends. The stack uses the original mesh bounds, pivot and collision hull.
+
+`MI_S440_FieldStraw` samples the installed [Structures Thatch maps](../PhotorealPass/Structures/Sets/Thatch/set.json)
+at a finer scale for the cut straw. The [source ledger](../PhotorealPass/ThirdParty/downloads.csv)
+credits Rob Tuytel and Dimitrios Savva for Poly Haven’s CC0 `thatch_roof_angled`.
+UV0 follows the stalk direction. UV1.U controls brightness on folds, ties and tips.
+Keep the authored normals on the tapered ends. The Blender validator measures
+1,122 px/m on the unscaled 2K sheet against its 512 px/m target.
+
+Run from the Unreal project with the Structures textures already installed.
+
+```sh
+blender -b --factory-startup -t 3 --python-exit-code 1 -P SourceAssets/Art/Stonebrook440/finish_straw.py
+python3 -m unittest discover -s Scripts/tests -p 'test_yard_joinery.py'
+DINK_440_STRAW_ONLY=1 Scripts/import_stonebrook440.sh
+```
+
+Use the farm capture below. Check the two loops and the compressed faces in
+`bands.png`, then check the stack and the separate bale in `straw.png`.
+The older `rebake_straw.py` only applies to the archived baked mesh.
+
+## Trough and wheelbarrow, 28 December 2026
+
+The trough has fitted boards, iron hoops folded over the rim and a separate
+water surface 405 mm above the ground. The wheelbarrow rests on both feet
+and a round iron tyre. The raked front clears the tyre by about 10.5 mm at
+all three detail levels. Both props keep their original bounds, pivots,
+collision hulls and map placement.
+
+The two meshes share `MI_S440_WorkedOak` and `MI_S440_WornIron` in
+`/Game/Dink/Materials/Stonebrook440`. The oak uses the installed
+[OakLonggrain2m maps](../SharedMaterials/manifest.json) in
+`/Game/Dink/Materials/Shared/Textures`. UV0 follows each board. The U component
+of UV1 (`UVMask`) darkens handled wood, damp areas and cut ends in Unreal.
+Keep lightmap generation off to preserve that channel. The exterior iron
+samples the existing Stonebrook440 wrought iron maps. The trough uses
+`/Game/Dink/Materials/Stonebrook440/MI_Fields_StreamWater`, a shallow water
+variant of the field shader. The native material uses Single Layer Water.
+The shared stream maps contribute surface colour, roughness and one long
+wave. Two smaller ripples sample the existing environment water normal and
+drift in different directions. They fade at the timber. Pixel normal offset
+refraction distorts the boards beneath the surface. The basin floor lies
+275.5 mm below the water. The GLB provides a static preview.
+
+The trough uses three conventional mesh LODs because Single Layer Water
+cannot render on Nanite in this engine. Keep the water chart aligned with
+the inside rim on all three levels. The original UCX and placements are unchanged.
+
+For the trough alone, use `-- --trough-only` on the Blender command below
+and `DINK_440_WATER_ONLY=1 Scripts/import_stonebrook440.sh` after installing the
+oak, iron, stream maps and `/Game/Dink/Textures/Environment/T_Env_WaterNormal`.
+This updates only the trough mesh and the local water material. Run
+`Scripts/PhotorealQA/check_stonebrook_surfaces.py` with the Unreal Python
+commandlet to verify the saved material and its connections.
+
+Run from the Unreal project after installing the Stonebrook440 house, shared
+maps and field kit. The scoped import rebuilds two meshes and three material
+graphs without reimporting the shared textures.
+
+```sh
+blender -b --factory-startup -t 3 --python-exit-code 1 -P SourceAssets/Art/Stonebrook440/finish_yard.py
+python3 -m unittest discover -s Scripts/tests -p 'test_yard_joinery.py'
+DINK_440_YARD_ONLY=1 Scripts/import_stonebrook440.sh
+qa=Scripts/PhotorealQA
+"$qa/run_capture.sh" "$PWD/$qa/stonebrook_farm.txt" -ForceRes
+python3 -I "$qa/check_stonebrook_farm.py" Saved/StonebrookFarm --log Saved/PhotorealPass/lighting/tools/capture.log
+```
+
+Compare `basin.png` through `basin4.png` for movement against the dry rim.
+Inspect `overhead.png` and `low.png` for gaps at the waterline. The close-up
+check rejects a static surface and repeating bands in the water.
+Use `cart.png`, `tray.png` and `wheel.png` for the legs, planks and axle.
+Pass `--before` with the previous capture directory to check placements.
+
+## Chopping block, 28 December 2026
+
+The axe shares the loose felling axe's ash handle, leather binding and forged head.
+The chopping round has a flared base, a chipped rim and twelve tapered cuts at close
+range. The blade sits about 47 mm below the top. All three levels retain the original
+bounds. The map placement and collision hull are unchanged.
+Use the three authored LODs for this prop. The vegetation parent lacks Nanite
+support and can show the default material in a cooked build if Nanite is enabled.
+
+Run from the Unreal project after installing the loose tools and the vegetation kit.
+
+```sh
+blender -b --factory-startup -t 3 --python-exit-code 1 -P SourceAssets/Art/Stonebrook440/finish_block.py
+python3 -m unittest discover -s Scripts/tests -p 'test_stonebrook_farm.py'
+DINK_440_BLOCK_ONLY=1 Scripts/import_stonebrook440.sh
+```
+
+Check `chop.png`, `round.png` and `bit.png` on the farm route below. The block
+uses the installed `MI_S440_HandTools`, `MI_Veg_Deadwood` and `MI_Veg_DeadwoodEnd`.
+The [vegetation source records](../PhotorealPass/ThirdParty/downloads.csv) cover
+Dimitrios Savva's pine bark from Poly Haven and TreeEnd003 from ambientCG, both CC0.
+The GLB embeds the nine maps. The export manifest points to their library files.
+Blender's kit validator assumes a single square sheet at the longest edge.
+The farm test measures each slot using the dimensions of its actual maps.
+
 ## Firewood rack, 28 December 2026
 
-The 102 billets now rest on the bearer poles and each other. Wood covers 76% of
-the end elevation between the posts, up from 63%. The rack keeps its footprint,
-depth variation, UVs and triangle counts. The same poses apply at all three
-detail levels. The GLB and loose export maps use the current bark and end grain.
+The two stakes, both bearers and all 102 billets use the Vegetation kit's
+[Deadwood and DeadwoodEnd](../PhotorealPass/Vegetation/manifest.json) maps.
+`MI_S440_Cordwood` wraps bark around the arcs and exposes checked grain on the
+riven faces. `MI_S440_CutEnds` centres rings on the pith of each round, half
+or quarter. Three cells per piece on an 18 × 18 grid keep UV0 islands unique.
+Both materials repeat the shared maps at that scale. Unreal reads the weathering
+multiplier from UV1.U. The GLB embeds the six library PNGs and their UV scale.
+The older individual bake and loose copies are historical.
 
-Run from the Unreal project with Blender and `uv` on PATH. The Blender pass reads
-the original vertex positions from `rack_rest` in the assembled kit. It invokes
-`settle_firewood.py` with pinned dependencies and increases the original billet
-diameters by 5% once, even across repeat runs. It checks for support and overlap
-before publishing. The scoped import requires the existing woodpile material.
+The close mesh rolls the yard-facing rims and both ends of the rack poles.
+The wall-facing caps stay flat. Simplification preserves the contact edges and
+every axis extremum. Wood fills 76.1% of the opening at LOD0 and LOD1, and
+73.6% at LOD2. The rack keeps its footprint, bearer heights and original UCX.
+
+Run from the Unreal project with Blender and `uv` on PATH. The collection's
+`rack_profiles` stores the original unexpanded prisms from the former
+`rack_rest` attribute. `settle_firewood.py` solves from these same profiles
+on each build. The scoped import requires the installed Vegetation textures.
 
 ```sh
 blender -b --factory-startup -t 3 --python-exit-code 1 -P SourceAssets/Art/Stonebrook440/finish_firewood.py
@@ -32,8 +198,8 @@ The two-storey house and yard props are installed through `Scripts/import_stoneb
 The live positions come from `Scripts/assemble_structures.py`. The original layout in this
 directory remains a study. The scene uses the original map hardness.
 
-The three bales share a 2048 px texture set. The chopping block, wheelbarrow, trough
-and woodpile keep their individual bakes. Their current graphs are in `mat440.py`.
+The three bales share the Structures Thatch set. The woodpile and chopping round share Vegetation bark and cut wood.
+The previous bale, trough and wheelbarrow bakes remain as source history.
 The Blender file links the resulting images and retains the earlier procedural graphs.
 
 The loose felling axe, hatchet and tongs use one 512 px BC/N/ORM sheet. The two
@@ -47,11 +213,10 @@ blender -b --factory-startup -t 3 --python-exit-code 1 -P SourceAssets/Art/Stone
 DINK_440_TOOLS_ONLY=1 Scripts/import_stonebrook440.sh
 ```
 
-Run the following from the Unreal project to rebake the yard on its existing UVs.
-Either bake accepts an optional destination directory after `--` for comparisons.
+Run the following from the Unreal project to rebake the split logs and check the yard.
+The bake accepts an optional destination directory after `--` for comparisons.
 
 ```sh
-blender -b --factory-startup -t 6 --python-exit-code 1 -P SourceAssets/Art/Stonebrook440/rebake_straw.py
 blender -b --factory-startup -t 6 --python-exit-code 1 -P SourceAssets/Art/Stonebrook440/rebake_timber.py
 Scripts/import_stonebrook440.sh
 Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/stonebrook_farm.txt"
@@ -68,7 +233,7 @@ study below are separate meshes. Check the shaft and blade in `rail.png`
 and `scythe.png`. The 86 cm visual offset on S440_P22 avoids the stone at the
 fence post. Its original sprite and the pitchfork remain in place.
 
-All thirteen kit members pass source validation. The three loose tools have
+All thirteen kit members pass source validation. The three loose tools and four standing variants have
 zero warnings. Current warnings on other members and the rendered checks are
 recorded in the [art review](../../../Docs/Verification/ArtReview_19Dec2026/README.md).
 
@@ -81,7 +246,7 @@ The composite of tiles and placements from `tools/dinkex/out/screens/SCR_440.jso
 | two-storey thatched cottage `home-04` (seq 63/4, split into P03 background + P11 live) | S440_P03, S440_P11 | `SM_House_Stonebrook_TwoStorey_01` |
 | door art + warp door (`warp_map` 3) | S440_P04, S440_P06 | modelled recessed double door; `warp_overrides` row for P06 |
 | two small lattice windows (`cabin-03`) | S440_P08, S440_P09 | leaded-glass windows on the east face, lower and upper (plus others) |
-| leaning pitchfork, leaning long hook/scythe | S440_P21, S440_P22 (live, hard) | replacements, leaning on the east wall |
+| leaning pitchfork, leaning long hook/scythe | S440_P21, S440_P22 (live, hard) | lean against the east wall in the study only |
 | axe, tongs, hatchet on the ground | S440_P23/P24/P25 | replacements at the original pixels |
 | two `bar-sh` barrels | S440_P14, S440_P15 | existing `SM_Barrel_Oak_01`, original pixels, scripts retained |
 | rail fence ×5, oak, weeds, tall grass | P01/P16/P18-20, P12, weeds | existing StonebrookExterior fence/oak/grass, reused by path |
@@ -116,8 +281,8 @@ silhouette relief matches the texture.
 
 ## Props
 
-The props use a base-centre pivot. Outside the shared hand-tool sheet, the prop
-sets are Cycles bakes of procedural node materials driven by per-part mesh attributes.
+The props use a base-centre pivot. The original yard study used Cycles
+bakes of procedural node materials driven by per-part mesh attributes.
 Each wooden part stores its own grain frame, so ring and fibre direction follow
 the part, and log ends show rings, radial checks and a bark ring. Hand-polish masks make the handle grips
 darker and glossier. Edge masks mark sharpened metal. Rust follows cavities, and convex edges wear bright.
@@ -126,18 +291,18 @@ The procedural `SRC_S440_*` materials stay in the .blend with fake users for re-
 | Asset | Class | Size m (x × y × z) | LOD0 / LOD1 / LOD2 tris | UCX | Origin |
 |---|---|---|---|---|---|
 | `SM_House_Stonebrook_TwoStorey_01` | building | 13.27 × 10.78 × 11.61 | 143396 / 71697 / 35847 | 5 | house |
-| `SM_Pitchfork_Ash_01` | prop | 0.19 × 0.08 × 1.66 | 1316 / 658 / 328 | 2 | S440_P21 |
-| `SM_Scythe_Ash_01` | prop | 0.81 × 0.24 × 1.56 | 2776 / 1388 / 694 | 2 | S440_P22 |
-| `SM_Hoe_Ash_01` | prop | 0.17 × 0.18 × 1.43 | 1316 / 658 / 328 | 2 | new dressing |
-| `SM_Shovel_Ash_01` | prop | 0.28 × 0.06 × 1.08 | 2036 / 1018 / 508 | 2 | new dressing |
+| `SM_Pitchfork_Ash_01` | prop | 0.19 × 0.08 × 1.66 | 2012 / 892 / 436 | 2 | layout study |
+| `SM_Scythe_Ash_01` | prop | 0.81 × 0.24 × 1.56 | 2892 / 1376 / 812 | 2 | layout study |
+| `SM_Hoe_Ash_01` | prop | 0.17 × 0.18 × 1.43 | 1976 / 886 / 476 | 2 | layout study |
+| `SM_Shovel_Ash_01` | prop | 0.28 × 0.06 × 1.08 | 2804 / 1304 / 616 | 2 | layout study |
 | `SM_Axe_Felling_01` | prop | 0.87 × 0.24 × 0.04 | 2308 / 1188 / 568 | 2 | S440_P23 |
 | `SM_Hatchet_01` | prop_small | 0.41 × 0.17 × 0.04 | 1472 / 784 / 396 | 1 | S440_P25 |
 | `SM_Tongs_Iron_01` | prop_small | 0.45 × 0.07 × 0.02 | 1368 / 680 / 420 | 1 | S440_P24 |
-| `SM_ChoppingBlock_Axe_01` | prop | 0.92 × 0.58 × 0.85 | 1364 / 682 / 340 | 1 | new dressing |
-| `SM_Wheelbarrow_Oak_01` | prop | 0.65 × 1.69 × 0.77 | 4172 / 2086 / 1042 | 3 | new dressing |
-| `SM_HayBale_01` | prop | 1.12 × 0.69 × 0.46 | 12912 / 7996 / 3998 | 1 | new dressing |
-| `SM_WaterTrough_Oak_01` | prop | 1.50 × 0.66 × 0.50 | 2752 / 1376 / 688 | 1 | new dressing |
-| `SM_Woodpile_Split_01` | prop | 2.20 × 0.47 × 1.12 | 4008 / 2004 / 1002 | 1 | new dressing |
+| `SM_ChoppingBlock_Axe_01` | prop | 0.92 × 0.58 × 0.85 | 3960 / 1830 / 766 | 1 | new dressing |
+| `SM_Wheelbarrow_Oak_01` | prop | 0.65 × 1.69 × 0.77 | 5268 / 3356 / 1328 | 3 | new dressing |
+| `SM_HayBale_01` | prop | 1.12 × 0.69 × 0.46 | 5806 / 3534 / 2008 | 1 | new dressing |
+| `SM_WaterTrough_Oak_01` | prop | 1.50 × 0.66 × 0.50 | 2576 / 1456 / 384 | 1 | new dressing |
+| `SM_Woodpile_Split_01` | prop | 2.20 × 0.47 × 1.12 | 5998 / 3804 / 2780 | 1 | new dressing |
 
 ## Files
 
@@ -218,16 +383,8 @@ camera occlusion by the deep eaves, and rendered gameplay screenshots.
 
 ## Realism pass 2 (owner-approved refinement)
 
-1. **Hay bale.** The bale is now one continuous compressed body (`lib440.rounded_box`, 12.9k LOD0 triangles):
-   - rounded edges and faces bulging up to 1.4 cm;
-   - two sisal bands seated in 9 mm grooves around the bale;
-   - faint 1.5 mm flake creases;
-   - straw fibres running continuously along the bale, baked at 2048 px;
-   - 110 loose protruding stalks.
-
-   The stalks are tagged with a `stalk` face attribute. `keep_stalk_lods` in `build_440.py` builds LOD1/2
-   as a decimated body plus copied stalks (all of them in LOD1, every second one in LOD2), so the
-   silhouette keeps its stalks.
+1. **Hay bale.** The original baked version used 12,912 triangles, including
+   110 loose stalks. The tied straw pass above supersedes that mesh.
 2. **Bark and end grain** (`mat440.wood_material`):
    - **Bark:** interlacing vertical furrows from two scales of ridged noise along the grain, cross-checks
      splitting the plates into irregular blocks, per-plate tone, moss in crevices, crustose grey-green
@@ -274,8 +431,7 @@ prop can be re-baked without the ~25 min full build. The full build reproduces e
 - The thatch is seamless now, but at close range it still shows faint horizontal course banding. The strands
   converge strongly near the top of the hips, so the texture looks compressed there.
 - One quoin face per corner maps onto a wedge-shaped stone from the atlas, which looks odd at ground level.
-- The bale reads as straw. The loose stalks are thicker than real straw so they survive at distance, and
-  they look stiff at arm's length. LOD0 is 12.9k triangles, against a 6k prop target and 20k hard limit.
+- The three bales share one mesh. Their larger surface details repeat at identical viewing angles.
 - The bark is now furrowed and irregular. The firewood end grain is plausible but uniformly pale across
   pieces.
 - Tool handles are clean ash with grip polish; the iron is dark forged steel with cavity rust.

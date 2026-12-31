@@ -78,12 +78,17 @@ bool FDinkHardnessFoundationSource::VerifyGameplayInputs(FString& Error) const
     // against a previously verified digest, never a timestamp or a path alone.
     struct FVerifiedTable { TArray<uint8> Bytes; FString Digest; };
     static FVerifiedTable Frames, Placements;
+    // Reuse the destination of the live read. Move it out for the duration
+    // of the call so a nested verification cannot share a writable buffer.
+    static TArray<uint8> Scratch;
+    const bool bReuse = IsInGameThread() && DinkPerf::FixesEnabled();
+    TArray<uint8> Bytes;
+    if (bReuse) Bytes = MoveTemp(Scratch);
     for (const auto& Pair : GameplaySha1)
     {
-        TArray<uint8> Bytes;
         const bool bRead = FFileHelper::LoadFileToArray(Bytes, *FDinkGameplayData::GetDataPath(*Pair.Key));
         FVerifiedTable* Table = nullptr;
-        if (bRead && Bytes.Num() <= 1024 * 1024 && IsInGameThread() && DinkPerf::FixesEnabled())
+        if (bRead && Bytes.Num() <= 1024 * 1024 && bReuse)
         {
             if (Pair.Key == TEXT("frames.csv")) Table = &Frames;
             if (Pair.Key == TEXT("placements.csv")) Table = &Placements;
@@ -96,6 +101,7 @@ bool FDinkHardnessFoundationSource::VerifyGameplayInputs(FString& Error) const
         }
         if (Table) *Table = {MoveTemp(Bytes), Pair.Value};
     }
+    if (bReuse && Bytes.Max() <= 1024 * 1024) Scratch = MoveTemp(Bytes);
     Error.Reset();return true;
 }
 

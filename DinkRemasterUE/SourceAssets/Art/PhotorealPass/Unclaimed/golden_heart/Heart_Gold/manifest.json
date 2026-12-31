@@ -100,6 +100,7 @@
  "supersedes": "none (placeholder greybox cards)",
  "dresses": "golden heart (max life up) as a cast-gold heart, 12 cm, burnished on the lobes",
  "third_party": [],
- "status": "source delivered; not imported into Unreal, not bound in families.json",
- "known_weaknesses": "Same form as the red heart in cast gold: no chasing, hallmark or suspension loop. In game it should float; not authored here."
+ "status": "Bound. See HeartPickups.md for the animated material and gameplay review.",
+ "known_weaknesses": "Cast gold with a warm edge reflection.",
+ "material_kind": "heart_pulse"
 }

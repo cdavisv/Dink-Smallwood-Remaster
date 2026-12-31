@@ -2,8 +2,8 @@
  "name": "SM_Gold_Coins_Few_PR",
  "class": "prop_small",
  "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coins_small/Gold_Coins_Few/SM_Gold_Coins_Few_PR.fbx",
- "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coins_small/Gold_Coins_Few/SM_Gold_Coins_Few_PR.blend",
- "build": "Unclaimed/tools/bl.sh build_props.py Gold_Coins_Few final",
+ "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/SM_Gold_Coin_PR.blend",
+ "build": "blender -b --factory-startup --python-exit-code 1 -P Unclaimed/tools/finish_coins.py",
  "dimensions_m": [
   0.1844,
   0.1631,
@@ -19,15 +19,15 @@
   0.0816,
   0.011
  ],
- "lod0_triangles": 2112,
+ "lod0_triangles": 1408,
  "triangle_budget": {
   "soft": 1500,
   "hard": 5000,
-  "within_soft": false
+  "within_soft": true
  },
  "textures": [
   {
-   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coins_small/Gold_Coins_Few/T_Gold_Coins_Few_PR_BC.png",
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_BC.png",
    "size_px": [
     512,
     512
@@ -35,7 +35,7 @@
    "channels": "base colour sRGB"
   },
   {
-   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coins_small/Gold_Coins_Few/T_Gold_Coins_Few_PR_N.png",
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_N.png",
    "size_px": [
     512,
     512
@@ -43,7 +43,7 @@
    "channels": "tangent normal, OpenGL (green up; flip green on import)"
   },
   {
-   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coins_small/Gold_Coins_Few/T_Gold_Coins_Few_PR_ORM.png",
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_ORM.png",
    "size_px": [
     512,
     512
@@ -54,7 +54,6 @@
  "materials": [
   "MI_Gold_Coins_Few_PR"
  ],
- "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library",
  "collision_hulls": 0,
  "validation": {
   "non_manifold_edges": 0,
@@ -63,24 +62,24 @@
   "zero_area_faces": 0,
   "signed_volume_positive": true,
   "uv_range": [
-   0.0099,
-   0.9901
+   0.0277,
+   0.9889
   ],
   "transforms_applied": true
  },
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 171.8,
-   "p99": 201.9
+   "mean": 138.2,
+   "p99": 201.8
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.279,
-   "p95": 0.339
+   "mean": 0.348,
+   "p95": 0.524
   },
-  "metallic_mean": 0.871,
-  "ao_mean": 0.821
+  "metallic_mean": 0.679,
+  "ao_mean": 0.745
  },
  "pivot": "base centre (bbox centre in X/Y, mesh bottom at z = 0), front on -Y",
  "families": [
@@ -93,8 +92,10 @@
   ]
  },
  "supersedes": "none (placeholder greybox cards)",
- "dresses": "eleven gold coins spilled over 25 cm",
+ "dresses": "Eleven sun coins including two short stacks",
  "third_party": [],
- "status": "source delivered; not imported into Unreal, not bound in families.json",
- "known_weaknesses": "Eleven identical-profile coins laid by rule (three leaning); they do not overlap or stack as spilled coins would. Relief is in the normal map only."
+ "status": "Bound to sequence 178. See CoinHeaps.md for geometry and the shared struck sun sheet.",
+ "known_weaknesses": "The long edges of the stacks use shaded grooves. Only the top faces are individual stamps.",
+ "material_kind": "coin_edges",
+ "coin_count": 11
 }

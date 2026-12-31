@@ -1256,7 +1256,7 @@ bool FDinkPlacedPickupShrinkTest::RunTest(const FString&)
 	const int32 Handle = E.D->HandleForActor(Actor);
 	FDinkSprite* Sprite = E.D->FindSprite(Handle);
 	if (!TestNotNull(TEXT("placed sprite"), Sprite)) return false;
-	E.D->PresentPickupShrink(*Sprite, 80, 60);
+	E.D->PresentPickupScale(*Sprite, 80, 60);
 	TestTrue(TEXT("untagged mesh untouched"), Mesh->GetRelativeTransform().Equals(Rest));
 	Mesh->ComponentTags.Add(UDinkArtFamilySubsystem::PickupMeshTag);
 	// The touch handler in 1gold.c sets brain 12, target 10. Exercise the real brain with a non-default starting size.
@@ -1273,7 +1273,25 @@ bool FDinkPlacedPickupShrinkTest::RunTest(const FString&)
 	TestTrue(TEXT("hidden pickup returns to original size"), Actor->IsHidden() && Mesh->GetRelativeTransform().Equals(Rest));
 	Sprite->bActive = true;
 	Actor->SetActorHiddenInGame(false);
-	E.D->PresentPickupShrink(*Sprite, 80, 30);
+	// gheart.c uses the same brain in the other direction. Only the
+	// non-colliding visual grows. Its base and the trigger stay fixed.
+	const FDinkFamilyBinding* Heart = Bindings.FindByPredicate([](const FDinkFamilyBinding& B) { return B.Family == TEXT("golden_heart"); });
+	TestTrue(TEXT("placed gold heart opts into pickup motion"), Heart && Heart->bScripted && Heart->bShrinkOnPickup);
+	const FTransform ActorPose = Actor->GetActorTransform();
+	Sprite->Props.Add(TEXT("size"), 100);
+	Sprite->Props.Add(TEXT("brain"), 12);
+	Sprite->Props.Add(TEXT("brain_parm"), 500);
+	for (int32 Frame = 16; Frame <= 95; ++Frame) E.G->ThinkSprite(Handle, Frame * 17.);
+	TestEqual(TEXT("gold heart reaches its script target"), Sprite->GetProp(TEXT("size")), 500);
+	TestTrue(TEXT("five times the rest size"), Mesh->GetRelativeScale3D().Equals(Rest.GetScale3D() * 5., .001));
+	TestTrue(TEXT("growing heart stays centred"), Mesh->GetRelativeTransform().TransformPosition(Base).Equals(Rest.TransformPosition(Base), .001));
+	TestTrue(TEXT("actor unchanged by growth"), Actor->GetActorTransform().Equals(ActorPose));
+	TestTrue(TEXT("no pickup collision"), Mesh->GetCollisionEnabled() == ECollisionEnabled::NoCollision);
+	E.G->ThinkSprite(Handle, 96. * 17.);
+	TestTrue(TEXT("growth restores the hidden visual"), Actor->IsHidden() && Mesh->GetRelativeTransform().Equals(Rest));
+	Sprite->bActive = true;
+	Actor->SetActorHiddenInGame(false);
+	E.D->PresentPickupScale(*Sprite, 80, 30);
 	E.D->ResetSprites();
 	TestTrue(TEXT("load during pickup restores art"), Mesh->GetRelativeTransform().Equals(Rest));
 	return true;

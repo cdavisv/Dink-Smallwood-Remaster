@@ -86,7 +86,7 @@
   "binding": "178 frame 1, 1gold, shrinks on pickup"
  },
  "gold_coins_small": {
-  "why": "1 mesh: eleven spilled coins",
+  "why": "1 mesh: eleven stamped coins with two short stacks",
   "binding": "fit footprint"
  },
  "bomb_item": {
@@ -98,18 +98,18 @@
   "binding": "The ten counter samples and four field arrows use the same mesh as the hero’s bow. This alternate source remains unused."
  },
  "gold_pile": {
-  "why": "1 mesh: a heap of about 430 coins baked onto a smooth mound, eighteen stray coins as real discs"
+  "why": "1 mesh: stepped stacks of struck sun coins, with loose pieces at the foot"
  },
  "heart_pickup": {
-  "why": "1 mesh: ruby-red glass heart, 12 cm (opaque in the game material)",
+  "why": "1 mesh: polished ruby with the eight-frame heartbeat",
   "binding": "fit footprint: shown at the size the original draws the pickup"
  },
  "small_heart": {
-  "why": "same mesh as heart_pickup (SM_Heart_Red_PR) at half scale, set at placement",
+  "why": "shared pulsing ruby at the small footprint",
   "binding": "fit footprint: shown at the size the original draws the pickup"
  },
  "golden_heart": {
-  "why": "1 mesh: cast-gold heart, 12 cm",
+  "why": "1 mesh: cast gold with the eight-frame heartbeat",
   "binding": "fit footprint: shown at the size the original draws the pickup"
  },
  "dragon_statue": {
@@ -214,7 +214,7 @@
   "SM_King_On_Throne_PR": "the seated king is a character frozen into the set piece: his four material slots plus the throne set make five, each with its own UV space, and his garments, hair cards and the cloak wings are open sheets; visual set dressing with one hull"
  },
  "save_machine": {
-  "why": "1 mesh with UCX hull: stone hearth ring with scrolls, spokes and grating; static, no glow or animation"
+  "why": "Three levels of detail, six iron scrolls, oak spokes and open rails. The red glow follows the eight frames of sequence 449."
  },
  "cave_hole_warp": {
   "why": "Timber shoring, sloping planks, stone fragments and a dark floor. Entrances keep their original triggers.",

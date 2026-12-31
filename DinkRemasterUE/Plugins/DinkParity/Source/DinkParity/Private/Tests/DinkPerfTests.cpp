@@ -236,7 +236,7 @@ namespace
 			Test->TestTrue(TEXT("summary has percentiles"), Json.Contains(TEXT("p99_ms")));
 			Test->TestTrue(TEXT("summary counts frames waiting for grass"), Json.Contains(TEXT("frames_grass_pending")));
 			Test->TestTrue(TEXT("CSV reports per-frame ground cover backlog and distant details"),
-				Lines.Num() && Lines[0].EndsWith(TEXT(",grass_pending,outer_detail_instances,ahead_detail_instances,far_detail_instances,grass_built_in_range,horizon_detail_instances,resident_grass_batches,trail_detail_instances,long_detail_instances,distant_detail_instances,path_detail_instances,pso_creates,pso_hitches")));
+				Lines.Num() && Lines[0].EndsWith(TEXT(",grass_pending,outer_detail_instances,ahead_detail_instances,far_detail_instances,grass_built_in_range,horizon_detail_instances,resident_grass_batches,trail_detail_instances,long_detail_instances,distant_detail_instances,path_detail_instances,pso_creates,pso_hitches,extended_path_instances")));
 			if (Lines.Num() > 1)
 			{
 				TArray<FString> Header, Frame;

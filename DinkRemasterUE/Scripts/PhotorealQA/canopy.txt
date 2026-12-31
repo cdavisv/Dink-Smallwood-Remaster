@@ -1,0 +1,99 @@
+t.MaxFPS 45
+dink.World.Rain 0
+dink.Wind 0
+wait 15
+dink.Skip
+wait .5
+dink.Skip
+wait .5
+dink.Skip
+wait .5
+dink.ScreenScripts 0
+dink.Goto 183 300 200
+dink.View 45 8
+wait 4
+dink.SceneAudit <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_trees183.jsonl SM_Veg_
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_game183.png
+dink.View 180 12
+wait 2
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_reverse183.png
+dink.Goto 664 300 200
+dink.View 45 8
+wait 4
+dink.SceneAudit <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_trees664.jsonl SM_Veg_
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_game664.png
+dink.View 180 12
+wait 2
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_reverse664.png
+dink.Goto 299 300 200
+wait 4
+dink.Player
+dink.GrassDensity 0
+dink.CameraFoliageFade 0
+dink.CalAnchor 0 0
+dink.CalSpawn /Game/Dink/Photoreal/Vegetation/SM_Veg_Pine_Large_01.SM_Veg_Pine_Large_01 0 0 4500 90 1.0
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -1100 100 4860 0 0 4760 83.27
+wait 3.5
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_pine.png
+dink.CalCam -740 80 4930 0 0 5040 58
+wait 2
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Pine_Large_01_near.png
+dink.EnvPost sunyaw 165
+wait 3
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Pine_Large_01_rim.png
+dink.CalAnchor 0 0
+dink.CalSpawn /Game/Dink/Photoreal/Vegetation/SM_Veg_Oak_Large_01.SM_Veg_Oak_Large_01 0 0 4500 90 1.0
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -1100 100 4860 0 0 4760 83.27
+wait 3.5
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_oak.png
+dink.CalCam -740 80 4930 0 0 5040 58
+wait 2
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Oak_Large_01_near.png
+dink.EnvPost sunyaw 165
+wait 3
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Oak_Large_01_rim.png
+dink.CalAnchor 0 0
+dink.CalSpawn /Game/Dink/Photoreal/Vegetation/SM_Veg_Pine_Dry_01.SM_Veg_Pine_Dry_01 0 0 4500 90 1.0
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -1100 100 4860 0 0 4760 83.27
+wait 3.5
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Pine_Dry_01.png
+dink.CalCam -740 80 4930 0 0 5040 58
+wait 2
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Pine_Dry_01_near.png
+dink.EnvPost sunyaw 165
+wait 3
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Pine_Dry_01_rim.png
+dink.CalAnchor 0 0
+dink.CalSpawn /Game/Dink/Photoreal/Vegetation/SM_Veg_Oak_Large_02.SM_Veg_Oak_Large_02 0 0 4500 90 1.0
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -1100 100 4860 0 0 4760 83.27
+wait 3.5
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Oak_Large_02.png
+dink.CalCam -740 80 4930 0 0 5040 58
+wait 2
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Oak_Large_02_near.png
+dink.EnvPost sunyaw 165
+wait 3
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Oak_Large_02_rim.png
+dink.CalAnchor 0 0
+dink.CalSpawn /Game/Dink/Photoreal/Vegetation/SM_Veg_Pine_Medium_01.SM_Veg_Pine_Medium_01 0 0 4500 90 1.0
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -1100 100 4860 0 0 4760 83.27
+wait 3.5
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Pine_Medium_01.png
+dink.CalCam -740 80 4930 0 0 5040 58
+wait 2
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Pine_Medium_01_near.png
+dink.EnvPost sunyaw 165
+wait 3
+shot <PROJECT>/Saved/PhotorealPass/lighting/cal/canopy_Pine_Medium_01_rim.png
+dink.CalCam off
+quit

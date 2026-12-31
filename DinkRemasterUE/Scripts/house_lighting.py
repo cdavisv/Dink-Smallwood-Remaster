@@ -14,6 +14,7 @@ import struct
 PROFILE = 'SourceAssets/Art/Stonebrook/LightingV1/lighting.json'
 WINDOW_NAMES = {'NorthWall_1', 'NorthWall_6', 'WestWall_2', 'WestWall_4', 'EastWall_2', 'EastWall_4'}
 WINDOW_MESH = '/Game/Dink/Kits/Stonebrook/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01'
+HEWN_WINDOW = WINDOW_MESH.replace('/Stonebrook/', '/Stonebrook/Refinements/HewnFrame/')
 SOURCE_FILES = {'SourceAssets/Art/tools/build_stonebrook.py',
                 'SourceAssets/Art/Stonebrook/Export/Game/Dink/Kits/Stonebrook/SM_Window_Limewash_2m_01.fbx'}
 
@@ -157,10 +158,15 @@ def light_rows(profile, manifest):
             manifest['screen'] != 1 or 'context' in manifest):
         raise ValueError('Wrong physical starting-house manifest')
     expected = {b['expected_runtime']['name']: b['expected_runtime'] for b in profile['windows']}
-    actual = [x for x in manifest['elements'] if x.get('mesh') == WINDOW_MESH]
-    if len(actual) != 6 or {x['name'] for x in actual} != set(expected):
+    # The original layout is still the authority for light positions. Both
+    # kits have an 88 x 136 cm opening. A room must use one complete set.
+    actual = [x for x in manifest['elements'] if x.get('mesh') in (WINDOW_MESH, HEWN_WINDOW)
+              or x.get('name') in expected]
+    meshes = {x.get('mesh') for x in actual}
+    if (len(actual) != 6 or {x['name'] for x in actual} != set(expected)
+            or meshes not in ({WINDOW_MESH}, {HEWN_WINDOW})):
         raise ValueError('Runtime window membership changed')
-    if any(canonical(x) != canonical(expected[x['name']]) for x in actual):
+    if any(canonical(dict(x, mesh=WINDOW_MESH)) != canonical(expected[x['name']]) for x in actual):
         raise ValueError('Runtime window placement changed')
     return _derive_rows(profile)
 

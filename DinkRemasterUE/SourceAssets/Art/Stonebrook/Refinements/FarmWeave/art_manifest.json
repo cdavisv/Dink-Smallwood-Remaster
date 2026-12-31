@@ -1,0 +1,70 @@
+{
+  "source": "FarmWeave.blend",
+  "assets": {
+    "SM_FeedSack_Jute_01": {
+      "content_path": "/Game/Dink/Props/Stonebrook/FarmWeave/SM_FeedSack_Jute_01",
+      "fbx": "SM_FeedSack_Jute_01.fbx",
+      "donor": "PhotorealFeedSackV1",
+      "nanite": false,
+      "vertex_masks": true,
+      "materials": [
+        "MI_Prop_Hessian",
+        "MI_Prop_Hessian_Red",
+        "MI_Struct_Rope"
+      ],
+      "textures": {
+        "T_Terrain_Hessian_BC": "../../../PhotorealPass/Props/Sets/Hessian/T_Terrain_Hessian_BC.png",
+        "T_Terrain_Hessian_N": "../../../PhotorealPass/Props/Sets/Hessian/T_Terrain_Hessian_N.png",
+        "T_Terrain_Hessian_ORM": "../../../PhotorealPass/Props/Sets/Hessian/T_Terrain_Hessian_ORM.png",
+        "T_Terrain_Thatch_BC": "../../../PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_BC.png",
+        "T_Terrain_Thatch_N": "../../../PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_N.png",
+        "T_Terrain_Thatch_ORM": "../../../PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_ORM.png"
+      },
+      "dimensions_m": [
+        0.7228283882141113,
+        0.5546854138374329,
+        0.75
+      ],
+      "triangles": 14176,
+      "collision_hulls": 1,
+      "class": "prop",
+      "families": [
+        "422 items/paper/paper-"
+      ],
+      "reference_frames": [
+        12
+      ],
+      "example_origins": [
+        "S001_P52",
+        "S439_P45"
+      ]
+    },
+    "SM_Basket_Wicker_01": {
+      "content_path": "/Game/Dink/Props/Stonebrook/FarmWeave/SM_Basket_Wicker_01",
+      "fbx": "SM_Basket_Wicker_01.fbx",
+      "donor": "PhotorealBasketV1",
+      "nanite": false,
+      "vertex_masks": true,
+      "materials": [
+        "MI_Prop_Wicker",
+        "MI_Struct_Rope"
+      ],
+      "textures": {
+        "T_Terrain_Thatch_BC": "../../../PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_BC.png",
+        "T_Terrain_Thatch_N": "../../../PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_N.png",
+        "T_Terrain_Thatch_ORM": "../../../PhotorealPass/Structures/Sets/Thatch/T_Terrain_Thatch_ORM.png"
+      },
+      "dimensions_m": [
+        1.1440000534057617,
+        0.9419999718666077,
+        0.671999990940094
+      ],
+      "triangles": 19864,
+      "collision_hulls": 1,
+      "class": "prop",
+      "families": [
+        "basket_wicker"
+      ]
+    }
+  }
+}

@@ -3323,7 +3323,7 @@
     },
     {
       "name": "S471_P05_Grass",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05.SM_StreamPlant_05",
       "world_cm": [
         123240.69620599998,
         52485.3386265,
@@ -3335,15 +3335,16 @@
         0
       ],
       "scale": [
-        0.8,
-        0.8,
-        0.8
+        1,
+        1,
+        1
       ],
-      "collision": false
+      "collision": false,
+      "can_affect_navigation": false
     },
     {
       "name": "S471_P06_Grass",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06.SM_StreamPlant_06",
       "world_cm": [
         124087.23872549999,
         52493.52955012501,
@@ -3355,15 +3356,16 @@
         0
       ],
       "scale": [
-        0.8,
-        0.8,
-        0.8
+        1,
+        1,
+        1
       ],
-      "collision": false
+      "collision": false,
+      "can_affect_navigation": false
     },
     {
       "name": "S471_P07_Grass",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01.SM_StreamPlant_01",
       "world_cm": [
         125741.346206,
         51236.811847333345,
@@ -3375,11 +3377,12 @@
         0
       ],
       "scale": [
-        0.8,
-        0.8,
-        0.8
+        1,
+        1,
+        1
       ],
-      "collision": false
+      "collision": false,
+      "can_affect_navigation": false
     },
     {
       "name": "SourceLowRock_0",

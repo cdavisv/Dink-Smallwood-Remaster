@@ -1,0 +1,294 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 105 300 215
+wait 1.8
+dink.View -90 -7
+wait .95
+dink.Player
+shot <PROJECT>/Saved/Vines/play105.png
+dink.SceneAudit <PROJECT>/Saved/Vines/105.jsonl
+dink.CalAnchor 1937.0 719.5
+dink.CalCam 0.0 330.0 168.0 0 0 147.0 67
+wait .78
+shot <PROJECT>/Saved/Vines/S105_P13.png
+dink.CalAnchor 1937.0 719.5
+dink.CalCam -253.0 175.0 198.0 0 0 184.0 72
+wait .78
+shot <PROJECT>/Saved/Vines/S105_P13_side.png
+dink.CalCam off
+dink.CalAnchor -1670.5 -330.8
+dink.CalCam 330.0 0.0 168.0 0 0 147.0 67
+wait .78
+shot <PROJECT>/Saved/Vines/S105_P14.png
+dink.CalAnchor -1670.5 -330.8
+dink.CalCam 175.0 -263.0 198.0 0 0 184.0 72
+wait .78
+shot <PROJECT>/Saved/Vines/S105_P14_side.png
+dink.CalAnchor -1670.5 -330.8
+dink.CalCam 367.0 48.0 169.0 0 0 155.0 66
+wait .78
+r.ForceLOD 0
+wait .95
+shot <PROJECT>/Saved/Vines/S105_P14_L0.png
+r.ForceLOD 1
+wait .95
+shot <PROJECT>/Saved/Vines/S105_P14_L1.png
+r.ForceLOD 2
+wait .95
+shot <PROJECT>/Saved/Vines/S105_P14_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor -1670.5 380.2
+dink.CalCam 330.0 0.0 168.0 0 0 147.0 67
+wait .78
+shot <PROJECT>/Saved/Vines/S105_P15.png
+dink.CalAnchor -1670.5 380.2
+dink.CalCam 175.0 -263.0 198.0 0 0 184.0 72
+wait .78
+shot <PROJECT>/Saved/Vines/S105_P15_side.png
+dink.CalCam off
+dink.Goto 137 300 215
+wait 1.8
+dink.View -90 -7
+wait .95
+dink.Player
+shot <PROJECT>/Saved/Vines/play137.png
+dink.SceneAudit <PROJECT>/Saved/Vines/137.jsonl
+dink.CalAnchor 569.5 422.5
+dink.CalCam 0.0 330.0 168.0 0 0 147.0 67
+wait .78
+shot <PROJECT>/Saved/Vines/S137_P15.png
+dink.CalAnchor 569.5 422.5
+dink.CalCam 263.0 175.0 198.0 0 0 184.0 72
+wait .78
+shot <PROJECT>/Saved/Vines/S137_P15_side.png
+dink.CalCam off
+dink.CalAnchor -1670.7 436.0
+dink.CalCam 330.0 0.0 168.0 0 0 147.0 67
+wait .78
+shot <PROJECT>/Saved/Vines/S137_P16.png
+dink.CalAnchor -1670.7 436.0
+dink.CalCam 175.0 -263.0 198.0 0 0 184.0 72
+wait .78
+shot <PROJECT>/Saved/Vines/S137_P16_side.png
+dink.CalCam off
+dink.Goto 169 300 215
+wait 1.8
+dink.View -90 -7
+wait .95
+dink.Player
+shot <PROJECT>/Saved/Vines/play169.png
+dink.SceneAudit <PROJECT>/Saved/Vines/169.jsonl
+dink.CalAnchor 1263.0 -900.8
+dink.CalCam 0.0 330.0 168.0 0 0 147.0 67
+wait .78
+shot <PROJECT>/Saved/Vines/S169_P10.png
+dink.CalAnchor 1263.0 -900.8
+dink.CalCam -253.0 175.0 198.0 0 0 184.0 72
+wait .78
+shot <PROJECT>/Saved/Vines/S169_P10_side.png
+dink.CalCam off
+dink.CalAnchor -553.8 1055.8
+dink.CalCam 0.0 -330.0 168.0 0 0 147.0 67
+wait .78
+shot <PROJECT>/Saved/Vines/S169_P18.png
+dink.CalAnchor -553.8 1055.8
+dink.CalCam -263.0 -175.0 198.0 0 0 184.0 72
+wait .78
+shot <PROJECT>/Saved/Vines/S169_P18_side.png
+dink.CalAnchor -553.8 1055.8
+dink.CalCam 48.0 -367.0 169.0 0 0 155.0 66
+wait .78
+r.ForceLOD 0
+wait .95
+shot <PROJECT>/Saved/Vines/S169_P18_L0.png
+r.ForceLOD 1
+wait .95
+shot <PROJECT>/Saved/Vines/S169_P18_L1.png
+r.ForceLOD 2
+wait .95
+shot <PROJECT>/Saved/Vines/S169_P18_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 73 300 215
+wait 1.8
+dink.View -90 -7
+wait .95
+dink.Player
+shot <PROJECT>/Saved/Vines/play73.png
+dink.SceneAudit <PROJECT>/Saved/Vines/73.jsonl
+dink.CalAnchor 1728.0 144.8
+dink.CalCam 0.0 330.0 168.0 0 0 147.0 67
+wait .78
+shot <PROJECT>/Saved/Vines/S073_P18.png
+dink.CalAnchor 1728.0 144.8
+dink.CalCam 263.0 175.0 198.0 0 0 184.0 72
+wait .78
+shot <PROJECT>/Saved/Vines/S073_P18_side.png
+dink.CalAnchor 1728.0 144.8
+dink.CalCam -48.0 367.0 169.0 0 0 155.0 66
+wait .78
+r.ForceLOD 0
+wait .95
+shot <PROJECT>/Saved/Vines/S073_P18_L0.png
+r.ForceLOD 1
+wait .95
+shot <PROJECT>/Saved/Vines/S073_P18_L1.png
+r.ForceLOD 2
+wait .95
+shot <PROJECT>/Saved/Vines/S073_P18_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 106 300 215
+wait 1.8
+dink.View -90 -7
+wait .95
+dink.Player
+shot <PROJECT>/Saved/Vines/play106.png
+dink.SceneAudit <PROJECT>/Saved/Vines/106.jsonl
+dink.CalAnchor 781.5 617.8
+dink.CalCam 0.0 330.0 168.0 0 0 147.0 67
+wait .78
+shot <PROJECT>/Saved/Vines/S106_P10.png
+dink.CalAnchor 781.5 617.8
+dink.CalCam 263.0 175.0 198.0 0 0 184.0 72
+wait .78
+shot <PROJECT>/Saved/Vines/S106_P10_side.png
+dink.CalCam off
+dink.CalAnchor 1671.0 -931.5
+dink.CalCam -330.0 0.0 168.0 0 0 147.0 67
+wait .78
+shot <PROJECT>/Saved/Vines/S106_P11.png
+dink.CalAnchor 1671.0 -931.5
+dink.CalCam -175.0 263.0 198.0 0 0 184.0 72
+wait .78
+shot <PROJECT>/Saved/Vines/S106_P11_side.png
+dink.CalAnchor 1671.0 -931.5
+dink.CalCam -367.0 -48.0 169.0 0 0 155.0 66
+wait .78
+r.ForceLOD 0
+wait .95
+shot <PROJECT>/Saved/Vines/S106_P11_L0.png
+r.ForceLOD 1
+wait .95
+shot <PROJECT>/Saved/Vines/S106_P11_L1.png
+r.ForceLOD 2
+wait .95
+shot <PROJECT>/Saved/Vines/S106_P11_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 202 300 215
+wait 1.8
+dink.View -90 -7
+wait .95
+dink.Player
+shot <PROJECT>/Saved/Vines/play202.png
+dink.SceneAudit <PROJECT>/Saved/Vines/202.jsonl
+dink.CalAnchor -1249.0 1056.0
+dink.CalCam 0.0 -330.0 168.0 0 0 147.0 67
+wait .78
+shot <PROJECT>/Saved/Vines/S202_P10.png
+dink.CalAnchor -1249.0 1056.0
+dink.CalCam 253.0 -175.0 198.0 0 0 184.0 72
+wait .78
+shot <PROJECT>/Saved/Vines/S202_P10_side.png
+dink.CalCam off
+dink.Goto 244 252 372
+wait 1.8
+dink.View -90 -7
+wait .95
+dink.Player
+shot <PROJECT>/Saved/Vines/play244.png
+dink.SceneAudit <PROJECT>/Saved/Vines/244.jsonl
+dink.CalAnchor -94.1 -1382.2
+dink.CalCam 0.0 250.0 336.5 0 0 255.5 69
+wait .78
+shot <PROJECT>/Saved/Vines/S244_P57.png
+dink.CalAnchor -94.1 -1382.2
+dink.CalCam 240.0 110.0 291.5 0 0 239.5 70
+wait .78
+shot <PROJECT>/Saved/Vines/S244_P57_side.png
+dink.CalAnchor -94.1 -1382.2
+dink.CalCam -48.0 280.0 324.5 0 0 243.5 66
+wait .78
+r.ForceLOD 0
+wait .95
+shot <PROJECT>/Saved/Vines/S244_P57_L0.png
+r.ForceLOD 1
+wait .95
+shot <PROJECT>/Saved/Vines/S244_P57_L1.png
+r.ForceLOD 2
+wait .95
+shot <PROJECT>/Saved/Vines/S244_P57_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Vines/S244_P57_wind.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor 709.3 -1255.8
+dink.CalCam 0.0 250.0 201.1 0 0 120.1 69
+wait .78
+shot <PROJECT>/Saved/Vines/S244_P58.png
+dink.CalAnchor 709.3 -1255.8
+dink.CalCam 240.0 110.0 156.1 0 0 104.1 70
+wait .78
+shot <PROJECT>/Saved/Vines/S244_P58_side.png
+dink.CalAnchor 709.3 -1255.8
+dink.CalCam -48.0 280.0 189.1 0 0 108.1 66
+wait .78
+r.ForceLOD 0
+wait .95
+shot <PROJECT>/Saved/Vines/S244_P58_L0.png
+r.ForceLOD 1
+wait .95
+shot <PROJECT>/Saved/Vines/S244_P58_L1.png
+r.ForceLOD 2
+wait .95
+shot <PROJECT>/Saved/Vines/S244_P58_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Vines/S244_P58_wind.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor 289.6 -1757.4
+dink.CalCam 0.0 250.0 306.8 0 0 225.8 69
+wait .78
+shot <PROJECT>/Saved/Vines/S244_P59.png
+dink.CalAnchor 289.6 -1757.4
+dink.CalCam 240.0 110.0 261.8 0 0 209.8 70
+wait .78
+shot <PROJECT>/Saved/Vines/S244_P59_side.png
+dink.CalCam off
+dink.CalAnchor 446.1 -2135.3
+dink.CalCam 0.0 250.0 384.0 0 0 303.0 69
+wait .78
+shot <PROJECT>/Saved/Vines/S244_P60.png
+dink.CalAnchor 446.1 -2135.3
+dink.CalCam 240.0 110.0 339.0 0 0 287.0 70
+wait .78
+shot <PROJECT>/Saved/Vines/S244_P60_side.png
+dink.CalCam off
+dink.CalAnchor 300 -1770
+dink.CalCam 125 1200 750 0 0 200 78
+wait 1
+shot <PROJECT>/Saved/Vines/scarp.png
+dink.CalCam off
+quit

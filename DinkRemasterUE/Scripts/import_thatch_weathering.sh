@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the weathered straw material of the two-storey house (440, 618) alone: Scripts/import_thatch_weathering.py. One Unreal step.
+# Rebuild only the roof, or set DINK_440_HOUSE_SURFACES=1 for the oak, glass and stone too.
 set -uo pipefail
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 UE_ROOT="${UE_ROOT:-$HOME/UnrealEngine/UE_5.8.4}"

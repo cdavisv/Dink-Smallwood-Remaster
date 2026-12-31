@@ -1,0 +1,125 @@
+{
+  "schema": "dink-fired-clay-native-delivery/1",
+  "source": "../FireplaceFiredClayV4/source_manifest.json",
+  "shared_bindings": "../FireplaceFiredClayV4/shared_bindings.json",
+  "assembly_origin": "S001_P19",
+  "assets": [
+    {
+      "name": "SM_Chimney_Stonebrook_V8",
+      "content_path": "/Game/Dink/Refinements/FireplaceFiredClayV4/Meshes/SM_Chimney_Stonebrook_V8",
+      "class": "kit_piece",
+      "source_meshes": [
+        "SM_Chimney_Stonebrook_V8"
+      ],
+      "tris_per_lod": {
+        "LOD0": 1486
+      },
+      "materials": [
+        "MI_Shared_FiredClayMasonry2m",
+        "MI_Shared_IronLead2m",
+        "MI_Shared_Soot2m"
+      ],
+      "textures": [
+        {
+          "library_material": "MI_Shared_FiredClayMasonry2m",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "library_material": "MI_Shared_IronLead2m",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "library_material": "MI_Shared_Soot2m",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "authored_architecture": {
+        "screens": [
+          1
+        ],
+        "purpose": "Extend the brick fireplace at S001_P19 through the exposed roof of the starting house."
+      },
+      "dimensions_m": [
+        1.786549687385559,
+        0.8945789337158203,
+        2.319999933242798
+      ]
+    },
+    {
+      "name": "SM_Fireplace_Stonebrook_FiredClayV4",
+      "content_path": "/Game/Dink/Refinements/FireplaceFiredClayV4Assembly/Meshes/SM_Fireplace_Stonebrook_FiredClayV4",
+      "class": "prop_large",
+      "source_meshes": [
+        "SM_Fireplace_Stonebrook_V3Contact_LOD0",
+        "SM_Fireplace_Stonebrook_V3Contact_LOD1",
+        "SM_Fireplace_Stonebrook_V3Contact_LOD2"
+      ],
+      "tris_per_lod": {
+        "LOD0": 57296,
+        "LOD1": 37908,
+        "LOD2": 19998
+      },
+      "materials": [
+        "MI_Shared_FiredClay2m",
+        "MI_Shared_IronLead2m",
+        "MI_Shared_LimeMortar2m",
+        "MI_Shared_OakLonggrain2m",
+        "MI_Shared_Soot2m"
+      ],
+      "textures": [
+        {
+          "library_material": "MI_Shared_FiredClay2m",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "library_material": "MI_Shared_IronLead2m",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "library_material": "MI_Shared_LimeMortar2m",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "library_material": "MI_Shared_OakLonggrain2m",
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "library_material": "MI_Shared_Soot2m",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "families": [
+        "fireplace_brick"
+      ],
+      "dimensions_m": [
+        2.510611057281494,
+        1.1152336597442627,
+        2.802102565765381
+      ]
+    }
+  ]
+}

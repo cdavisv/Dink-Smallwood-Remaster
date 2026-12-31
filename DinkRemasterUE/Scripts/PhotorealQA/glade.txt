@@ -17,6 +17,8 @@ dink.Player
 dink.CameraProbe
 shot <PROJECT>/Saved/Glade/ridge.png
 dink.SceneAudit <PROJECT>/Saved/Glade/ridge.jsonl
+dink.SceneAudit <PROJECT>/Saved/Glade/ridge-1.jsonl SM_Glade_Pine_01
+dink.SceneAudit <PROJECT>/Saved/Glade/ridge-2.jsonl SM_Glade_Pine_02
 dink.CalAnchor
 dink.CalCam 935 16 1920 935 6 15 83
 wait 2
@@ -77,6 +79,8 @@ dink.View 153 -14
 wait 2.1
 shot <PROJECT>/Saved/Glade/return.png
 dink.SceneAudit <PROJECT>/Saved/Glade/return.jsonl
+dink.SceneAudit <PROJECT>/Saved/Glade/return-1.jsonl SM_Glade_Pine_01
+dink.SceneAudit <PROJECT>/Saved/Glade/return-2.jsonl SM_Glade_Pine_02
 dink.Goto 505 465 199
 dink.View 155 -15
 wait 2

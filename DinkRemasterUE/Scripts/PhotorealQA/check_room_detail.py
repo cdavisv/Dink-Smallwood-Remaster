@@ -44,7 +44,11 @@ def check(directory):
         drawn = [p['o'] for p in grove[screen] if p['o'] in origins and 'SM_Veg_Willow' in p['mesh']]
         require(drawn == [owner], f"Willow at {screen} drawn by {drawn}")
     nuts = instances(grove[474], 'SM_Acorn_Hanging_PR')
-    require(len({p['o'] for p in nuts}) == len(nuts) == 34, f"Found {len(nuts)} AlkTree nuts")
+    # S442_P18 begins at y=401, outside its playfield. check_willow.py also
+    # verifies all 34 with parking off, then checks normal visibility again.
+    expected = {f'S442_P{i:02}' for i in range(2, 24) if i not in (3, 13, 14, 18)}
+    expected.update(f'S474_P{i:02}' for i in range(2, 18) if i != 14)
+    require({p['o'] for p in nuts} == expected and len(nuts) == len(expected), f"Found {len(nuts)} AlkTree nuts")
     for p in nuts:
         require(550 < p['min'][2] < p['max'][2] < 850, f"Nut outside crown at {p['o']}")
     require(any(p['o'] == 'S693_P06' and 'SM_Veg_Oak' in p['mesh'] for p in grove[693]), 'Missing talking oak')

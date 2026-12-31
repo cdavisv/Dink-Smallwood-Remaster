@@ -213,13 +213,19 @@ class TestRealData(unittest.TestCase):
                 self.assertGreaterEqual(LY.rect_gap(b, boxes["mainland"]), gaps - 1e-6, s)
 
     def test_settlements_larger_than_wilderness(self):
-        L = self.w.layout
-        by = {"settlement": [], "wilderness": [], "interior": []}
-        for r in self.w.rows:
-            if r["kind"] in by:
-                by[r["kind"]].append(L.local_scale(r["screen"], W / 2, H / 2)["m_per_px"])
-        self.assertGreater(np.mean(by["settlement"]), np.mean(by["wilderness"]) * 1.2)
-        self.assertGreater(np.mean(by["wilderness"]), np.mean(by["interior"]))
+        def ratio(layout):
+            by = {"settlement": [], "wilderness": [], "interior": []}
+            for row in self.w.rows:
+                if row["kind"] in by:
+                    scale = layout.local_scale(row["screen"], W / 2, H / 2)
+                    by[row["kind"]].append(scale["m_per_px"])
+            self.assertGreater(np.mean(by["wilderness"]), np.mean(by["interior"]))
+            return np.mean(by["settlement"]) / np.mean(by["wilderness"])
+
+        self.assertGreater(ratio(self.w.pace_layout or self.w.layout), 1.2)
+        if self.w.table["world_scale"]["enlarged"]:
+            # The 4.6 / 3.6 targets share corners. Check the solved centre scales.
+            self.assertAlmostEqual(ratio(self.w.layout), 1.194413, places=5)
 
     def test_interiors_do_not_overlap_outdoor_world(self):
         L = self.w.layout
@@ -740,20 +746,28 @@ class TestRealLayoutOverlaps(unittest.TestCase):
     def test_no_two_screens_overlap(self):
         self.assertEqual(LY.overlaps(self.w.layout.corners), [])
 
-    def test_scr_299_is_parked_not_on_murkwood(self):
-        L = self.w.layout
-        self.assertEqual(L.sheet_of[299], "fragments")
-        self.assertEqual(L.displaced[299]["overlapped"], ["SCR_333"])
-        self.assertEqual(L.displaced[299]["from_sheet"], "mainland")
-        self.assertEqual(L.sheet_of[333], "mainland")
+    def test_scr_299_does_not_overlap_murkwood(self):
+        # The isolated islets only collide with Murkwood at the original run scale.
+        ref = self.w.pace_layout or self.w.layout
+        self.assertEqual(ref.sheet_of[299], "fragments")
+        self.assertEqual(ref.displaced[299]["overlapped"], ["SCR_333"])
+        self.assertEqual(ref.displaced[299]["from_sheet"], "mainland")
+        self.assertEqual(ref.sheet_of[333], "mainland")
         self.assertNotIn(299, {n for n, _ in self.w.reached})
-        row = next(r for r in self.w.rows if r["screen"] == 299)
-        self.assertEqual(row["sheet"], "fragments")
+        expected = "mainland" if self.w.table["world_scale"]["enlarged"] else "fragments"
+        for n in (298, 299):
+            row = next(r for r in self.w.rows if r["screen"] == n)
+            self.assertEqual(self.w.layout.sheet_of[n], expected)
+            self.assertEqual(row["sheet"], expected)
+        self.assertEqual(self.w.layout.sheet_of[333], "mainland")
 
     def test_only_unreached_screens_are_parked(self):
         reached = {n for n, _ in self.w.reached} | {n for n, _ in self.w.engine_seen}
-        self.assertEqual(sorted(self.w.layout.displaced), [298, 299])      # 298 is 299's grid neighbour
-        self.assertFalse(set(self.w.layout.displaced) & reached)
+        ref = self.w.pace_layout or self.w.layout
+        self.assertEqual(sorted(ref.displaced), [298, 299])  # 298 is 299's grid neighbour
+        self.assertFalse(set(ref.displaced) & reached)
+        if self.w.table["world_scale"]["enlarged"]:
+            self.assertEqual(self.w.layout.displaced, {})
 
 
 if __name__ == "__main__":

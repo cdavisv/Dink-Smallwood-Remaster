@@ -1,0 +1,43 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.World.Stats 1
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Rain 0
+dink.World.Planar 0
+dink.Goto 438 379 233
+dink.View 72 -19
+wait 5
+dink.Player
+shot <PROJECT>/Saved/Weather/clear.png
+dink.World.Planar 1
+wait 3
+fps mirror
+shot <PROJECT>/Saved/Weather/mirror.png
+dink.World.Rain 1
+wait 6
+fps rain
+shot <PROJECT>/Saved/Weather/pond.png
+dink.World.Planar 0
+dink.Goto 439 300 385
+dink.View -91 -17
+wait 4
+dink.Player
+shot <PROJECT>/Saved/Weather/yard.png
+dink.Goto 13 300 200
+dink.View -90 -18
+wait 4
+dink.Player
+shot <PROJECT>/Saved/Weather/flurries.png
+dink.Goto 1 314 161
+wait 4
+dink.Player
+shot <PROJECT>/Saved/Weather/room.png
+quit

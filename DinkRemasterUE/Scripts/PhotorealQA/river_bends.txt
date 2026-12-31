@@ -1,0 +1,105 @@
+wait 15
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 40
+dink.World.Rain 0
+dink.World.Planar 0
+dink.Wind 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 428 300 90
+dink.View 36 -19
+wait 2
+dink.Player
+dink.CalAnchor
+dink.CalCam 0 -1850 5450 0 1375 0 74
+wait 2
+shot <PROJECT>/Saved/RiverBends/b428.png
+dink.CalCam off
+dink.Goto 469 451 73
+dink.View 93 -13
+wait 2
+dink.Player
+dink.CalAnchor
+dink.CalCam -1840 -1500 5300 -1840 1650 0 76
+wait 2
+shot <PROJECT>/Saved/RiverBends/b469.png
+dink.CalCam off
+dink.Goto 471 100 105
+dink.View 36 -19
+wait 2
+dink.Player
+dink.CalAnchor
+dink.CalCam 2470 -2285 3850 2470 915 0 78
+wait 1.6
+shot <PROJECT>/Saved/RiverBends/b471.png
+dink.CalCam off
+dink.Goto 472 497 120
+dink.View 36 -19
+wait 2
+dink.Player
+dink.CalAnchor
+dink.CalCam -2300 -2480 3850 -2300 720 0 78
+wait 1.6
+shot <PROJECT>/Saved/RiverBends/b472.png
+dink.CalCam off
+dink.Goto 473 300 145
+dink.View 36 -19
+wait 2
+dink.Player
+dink.CalAnchor
+dink.CalCam 140 -2270 3850 140 930 0 78
+wait 1.6
+shot <PROJECT>/Saved/RiverBends/b473.png
+dink.CalCam off
+dink.Goto 429 473 170
+dink.View 36 -19
+wait 2
+dink.Player
+dink.CalAnchor
+dink.CalCam -1460 -2610 3850 -1460 590 0 78
+wait 1.6
+shot <PROJECT>/Saved/RiverBends/b429.png
+dink.CalCam off
+dink.Goto 338 167 199
+dink.View 36 -19
+wait 2
+dink.Player
+dink.CalAnchor
+dink.CalCam 2130 -3200 3850 2130 0 0 78
+wait 1.6
+shot <PROJECT>/Saved/RiverBends/b338.png
+dink.CalCam off
+dink.Goto 500 240 225
+dink.View 36 -19
+wait 2
+dink.Player
+dink.CalAnchor
+dink.CalCam 1100 -3440 3850 1100 -240 0 78
+wait 1.6
+shot <PROJECT>/Saved/RiverBends/b500.png
+dink.CalCam off
+dink.Goto 603 355 170
+dink.View 36 -19
+wait 2
+dink.Player
+dink.CalAnchor
+dink.CalCam -840 -2950 3850 -840 250 0 78
+wait 1.6
+shot <PROJECT>/Saved/RiverBends/b603.png
+dink.CalCam off
+dink.Goto 533 395 180
+dink.View 36 -19
+wait 2
+dink.Player
+dink.CalAnchor
+dink.CalCam 0 -3200 3850 0 0 0 78
+wait 1.6
+shot <PROJECT>/Saved/RiverBends/b533.png
+dink.CalCam off
+quit

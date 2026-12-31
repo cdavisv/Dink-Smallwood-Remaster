@@ -128,6 +128,26 @@ ONLY = {n for n in os.environ.get('DINK_ENV_ONLY', '').split(',') if n}
 def want(name):
     return not ONLY or name in ONLY
 
+
+def weather_input(mat, name, x, y):
+    # Separate collection so rebuilding water never invalidates the foliage and cloth shaders.
+    path = MATS + '/MPC_Dink_Weather'
+    if LIB.does_asset_exist(path):
+        collection = LIB.load_asset(path)
+    else:
+        collection = TOOLS.create_asset('MPC_Dink_Weather', MATS, unreal.MaterialParameterCollection,
+                                        unreal.MaterialParameterCollectionFactoryNew())
+        params = []
+        for key in ('Weather', 'MirrorEye', 'MirrorForward'):
+            item = unreal.CollectionVectorParameter()
+            item.set_editor_property('parameter_name', key)
+            item.set_editor_property('default_value', unreal.LinearColor(0, 0, 0, 0))
+            params.append(item)
+        collection.set_editor_property('vector_parameters', params)
+        save(collection)
+    return expr(mat, unreal.MaterialExpressionCollectionParameter, x, y, collection=collection, parameter_name=name)
+
+
 # ---------------------------------------------------------------------------------------------- textures
 support = {
     'WaterNormal': import_texture(ENV / 'Textures/T_Env_WaterNormal.png', 'T_Env_WaterNormal', 'N'),
@@ -309,7 +329,14 @@ link(blend_k, '', weights, 'K'); link(blend_depth, '', weights, 'Depth')
 wet = custom(mat, -1100, -760, '''
 float wz = saturate((WetZ - Z) / max(Range, 1.0));
 float ws = Shore * smoothstep(0.74, 0.5, A);
-return saturate(max(wz, ws));''', F1, ['Z', 'WetZ', 'Range', 'Shore', 'A'], 'Wetness')
+// A thin film forms first in the low parts of the existing world-space noise.
+// Keep the authored waterline, frozen layers and vertical faces independent of rain.
+float pooling = smoothstep(0.32, 0.67, Macro.g * 0.72 + Fine.r * 0.28);
+float film = Climate.y * (0.46 + 0.54 * pooling) * smoothstep(0.55, 0.96, Up.z);
+return saturate(max(max(wz, ws), film * (1.0 - saturate(Snow + Ice))));''', F1,
+             ['Z', 'WetZ', 'Range', 'Shore', 'A', 'Macro', 'Fine', 'Climate', 'Up', 'Snow', 'Ice'], 'Wetness')
+link(warp_tex, 'RGB', wet, 'Macro'); link(fine_tex, 'RGB', wet, 'Fine')
+link(weather_input(mat, 'Weather', -1500, -1200), '', wet, 'Climate')
 link(wz, '', wet, 'Z'); link(scalar_param(mat, 'WetZ', -1000000.0, -1300, -840), '', wet, 'WetZ')
 link(scalar_param(mat, 'WetRangeCm', 25.0, -1300, -760), '', wet, 'Range')
 link(scalar_param(mat, 'ShoreWet', 1.0, -1300, -680), '', wet, 'Shore'); link(mask, 'A', wet, 'A')
@@ -405,6 +432,7 @@ link(weights, '', color, 'W'); link(far, '', color, 'Far'); link(macro_strength,
 out(color, '', MP.MP_BASE_COLOR)
 
 vnormal = expr(mat, unreal.MaterialExpressionVertexNormalWS, -1300, 400)
+link(vnormal, '', wet, 'Up'); link(snow_w, '', wet, 'Snow'); link(gloss, '', wet, 'Ice')
 wp_rel = expr(mat, unreal.MaterialExpressionWorldPosition, -1300, 480,
               world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE)
 normal = custom(mat, -900, 400, '''
@@ -601,8 +629,26 @@ def water_normal(mat):
         samples.append(s)
     strength = scalar_param(mat, 'WaveStrength', 0.09, -1200, 700, group='Water')
     n = custom(mat, -900, 200, '''
-float2 d = (N0.xy + N1.xy * 0.75 + N2.xy * 0.6) * Strength;
-return normalize(float3(d.x, -d.y, 1.0));''', F3, ['N0', 'N1', 'N2', 'Strength'], 'World ripple normal')
+float2 d = (N0.xy + N1.xy * 0.75 + N2.xy * 0.6) * Strength * (1.0 + Climate.z);
+// One randomly phased expanding wavelet per 36 cm cell. Fade before the cell
+// boundary and at distance, where the ring would be narrower than a pixel.
+float rain = Climate.x * (1.0 - smoothstep(650.0, 1800.0, Depth));
+if (rain > 0.001)
+{
+    float2 q = XY / 36.0;
+    float3 h = frac(floor(q).xyx * float3(0.1031, 0.1030, 0.0973));
+    h += dot(h, h.yzx + 33.33);
+    h = frac((h.xxy + h.yzz) * h.zyx);
+    float2 p = frac(q) - 0.5 - (h.xy - 0.5) * 0.38;
+    float r = length(p);
+    float t = frac(T * 1.65 + h.z);
+    float wave = (r - t * 0.29) * 33.0;
+    d += p / max(r, 0.001) * wave * exp(-wave * wave) * (1.0 - t) * smoothstep(0.0, 0.08, t) * rain * 0.38;
+}
+return normalize(float3(d.x, -d.y, 1.0));''', F3, ['N0', 'N1', 'N2', 'Strength', 'Climate', 'XY', 'T', 'Depth'], 'World ripple normal')
+    link(weather_input(mat, 'Weather', -1200, 800), '', n, 'Climate')
+    link(xy, '', n, 'XY'); link(time, '', n, 'T')
+    link(expr(mat, unreal.MaterialExpressionPixelDepth, -1200, 900), '', n, 'Depth')
     for i, s in enumerate(samples):
         link(s, 'RGB', n, f'N{i}')
     link(strength, '', n, 'Strength')
@@ -740,7 +786,39 @@ out(shore_top, '', MP.MP_BASE_COLOR)
 out(expr(mat, unreal.MaterialExpressionConstant, -400, -200, r=0.0), '', MP.MP_METALLIC)
 shore_spec = expr(mat, unreal.MaterialExpressionComponentMask, -100, -520, r=False, g=False, b=True, a=False)
 link(shore, '', shore_spec, '')
-out(shore_spec, '', MP.MP_SPECULAR)
+# The reflected view uses a 16:9 perspective, fixed roll and a padded horizontal FOV.
+# Project in world space so the reflection stays put between capture updates.
+project = custom(mat, -400, 1550, '''
+float3 v = World.xyz - Eye.xyz;
+float3 right = normalize(float3(-Fwd.y, Fwd.x, 0.0) + float3(1e-7, 0, 0));
+float3 up = cross(Fwd.xyz, right);
+float z = dot(v, Fwd.xyz);
+float2 uv = 0.5 + (float2(dot(v, right), -dot(v, up)) / max(1.0, z)
+                    + N.xy * 0.44) * float2(1.0, 1.777778) * Fwd.w;
+float2 border = min(uv, 1.0 - uv);
+float weight = Eye.w * Enabled * smoothstep(0.0, 0.09, min(border.x, border.y))
+             * smoothstep(2.0, 50.0, z) * (1.0 - smoothstep(2800.0, 4800.0, z));
+return float3(saturate(uv), weight);''', F3, ['World', 'Eye', 'Fwd', 'N', 'Enabled'], 'Shore mirror projection')
+link(expr(mat, unreal.MaterialExpressionWorldPosition, -750, 1500), '', project, 'World')
+link(weather_input(mat, 'MirrorEye', -750, 1600), '', project, 'Eye')
+link(weather_input(mat, 'MirrorForward', -750, 1700), '', project, 'Fwd')
+link(scalar_param(mat, 'MirrorBound', 0.0, -750, 1800, group='Water'), '', project, 'Enabled')
+link(n, '', project, 'N')
+mirror_uv = expr(mat, unreal.MaterialExpressionComponentMask, -150, 1550, r=True, g=True, b=False, a=False)
+link(project, '', mirror_uv, '')
+mirror = tex_param(mat, 'ShoreMirror', BLACK, ST.SAMPLERTYPE_MASKS, mirror_uv, 50, 1550, CLAMP)
+# Preserve the native water response outside the capture and in the foam.
+reflected = custom(mat, 300, 1550, '''
+float f = 0.0204 + 0.9796 * pow(1.0 - saturate(dot(N, V)), 5.0);
+float k = UVW.z * saturate(S.z / 0.255) * (1.0 - S.y);
+return min(RGB, 8.0) * f * k;''', F3, ['N', 'V', 'UVW', 'S', 'RGB'], 'Reflected shore radiance')
+link(n, '', reflected, 'N'); link(project, '', reflected, 'UVW'); link(shore, '', reflected, 'S')
+link(expr(mat, unreal.MaterialExpressionCameraVectorWS, 40, 1730), '', reflected, 'V')
+link(mirror, 'RGB', reflected, 'RGB')
+out(reflected, '', MP.MP_EMISSIVE_COLOR)
+native_spec = custom(mat, 160, -520, 'return Spec * (1.0 - UVW.z);', F1, ['Spec', 'UVW'], 'Native reflection fallback')
+link(shore_spec, '', native_spec, 'Spec'); link(project, '', native_spec, 'UVW')
+out(native_spec, '', MP.MP_SPECULAR)
 shore_rough = custom(mat, -100, -420, 'return lerp(Base, 0.6, S.y);', F1, ['Base', 'S'], 'Roughness')
 link(scalar_param(mat, 'Roughness', 0.05, -400, -40, group='Water'), '', shore_rough, 'Base'); link(shore, '', shore_rough, 'S')
 out(shore_rough, '', MP.MP_ROUGHNESS)

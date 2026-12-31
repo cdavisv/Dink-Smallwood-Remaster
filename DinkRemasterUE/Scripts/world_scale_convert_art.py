@@ -20,8 +20,8 @@ Size rule (WORLD_SCALE.md, "per-family size rule"):
     of 439 (its own collision, with a camera portal that needs a uniform scale) grows as a whole.
   - OBJECTS: furniture, barrels, candles, baskets, chimneys, boulders, trees, grass clumps, feed: real size, moved only.
 Postprocess volumes grow in X/Y with the ratio (they cover the room); light radii and warp trigger extents are kept.
-Without --write it prints what would change. The mesh `offset_cm` of `replacements` are relative to their origin
-placement and stay.
+Without --write it prints what would change. Replacement offsets stay relative to their origins, except for the
+pie on the physical tabletop and the beds aligned with the side windows.
 """
 import argparse, json, math, sys
 from pathlib import Path
@@ -33,6 +33,15 @@ SPACE = ("SM_Floor_", "SM_IndoorRoof_", "SM_Ground_", "SM_Fields_", "SM_Path_", 
 # height stay real
 RUNS = ("SM_Wall_", "SM_Window_", "SM_Doorway_", "SM_Fence_SplitRail")
 UNIFORM = ("SM_Cottage_Stonebrook",)
+# The hearth stays full size. Its chimney pivot is at the old room centre,
+# hundreds of cm from the brickwork, and the candle stands on the mantel.
+# Move all fitted parts with S001_P19, preserving their physical fit.
+HEARTH_PIXEL = (288, 120)
+HEARTH_PARTS = {"Firebox_01", "Chimney_Stonebrook_V8", "Chimney_Flashing_01", "Candle2"}
+TABLE_PIXEL = (299, 243)
+PIE_PIXEL = (302, 207)
+BED_PIXELS = {"S001_P23": (215, 298), "S001_P24": (428, 297)}
+TABLE_PARTS = {"Chair1", "Chair2", "Candle1"}
 
 
 def bilinear(c, u, v):
@@ -151,8 +160,48 @@ def convert_manifest(d, old_sc, new_sc, report):
     co, cn = old_sc[screen]["corners"], new_sc[screen]["corners"]
     if co == cn:
         return False
+
+    def movement(pixel):
+        old = generator_world(co, pixel, 0)
+        new = generator_world(cn, pixel, 0)
+        return [b - a for a, b in zip(old, new)]
+
+    replacements = {e.get("origin"): e for e in d.get("replacements", [])}
+    table = screen == 1 and "S001_P22" in replacements
+    if table and "S001_P51" in replacements:
+        # S001_P51 stays a scripted pickup. Compensate for the change in
+        # distance between its actor and the table as the room changes size.
+        pie = replacements["S001_P51"]
+        pie["offset_cm"] = [o + (t - p) for o, t, p in zip(
+            pie["offset_cm"], movement(TABLE_PIXEL), movement(PIE_PIXEL))]
+
+    # Keep the bed centres on the same row of planks by the side windows.
+    # The original sprite origins are several pixels south of the beds.
+    if screen == 1:
+        for origin, pixel in BED_PIXELS.items():
+            bed = replacements.get(origin)
+            if bed and bed.get("mesh", "").endswith(".SM_Bed_Oak_01"):
+                old = generator_world(co, pixel, 0)
+                center = [a + b for a, b in zip(old, bed["offset_cm"])]
+                moved, _, _ = convert_point(co, cn, center)
+                new = generator_world(cn, pixel, 0)
+                bed["offset_cm"] = [a - b for a, b in zip(moved, new)]
+
+    candle_xy = None
     for e in d.get("elements", []):
         if "world_cm" not in e:
+            continue
+        anchor = None
+        if screen == 1 and e.get("name") in HEARTH_PARTS:
+            anchor = HEARTH_PIXEL
+        elif table and e.get("name") in TABLE_PARTS:
+            anchor = TABLE_PIXEL
+            if e["name"] == "Candle1":
+                candle_xy = e["world_cm"][:2]
+        if anchor:
+            e["world_cm"] = [p + delta for p, delta in zip(e["world_cm"], movement(anchor))]
+            report["object"] += 1
+            report["ratio"].append(linear_ratio(co, cn, anchor[0] / 600, anchor[1] / 400))
             continue
         e["world_cm"], r, px = convert_point(co, cn, e["world_cm"])
         if rescale(e, r, layout_map(co, cn, px[0] / 600.0, px[1] / 400.0)):
@@ -162,6 +211,10 @@ def convert_manifest(d, old_sc, new_sc, report):
         report["ratio"].append(r)
     for key in ("lights", "warp_overrides"):
         for e in d.get(key, []):
+            if key == "lights" and e["world_cm"][:2] == candle_xy:
+                e["world_cm"] = [p + delta for p, delta in zip(e["world_cm"], movement(TABLE_PIXEL))]
+                report[key] += 1
+                continue
             e["world_cm"], r, _ = convert_point(co, cn, e["world_cm"])
             if key == "warp_overrides" and "extent_cm" in e:
                 # a warp trigger is a 1997 pixel box: it follows the layout in X/Y (its height stays)

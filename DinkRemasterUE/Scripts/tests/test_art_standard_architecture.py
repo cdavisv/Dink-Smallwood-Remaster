@@ -55,6 +55,24 @@ class ArchitecturePolicy(unittest.TestCase):
         self.assertFalse(exempt)
         self.assertTrue(any(kind == 'family' for values in violations.values() for kind, _ in values))
 
+    def test_indoor_light_prop_is_also_a_runtime_use(self):
+        path = self.data.parent / 'Environment/environment.json'
+        path.parent.mkdir()
+        path.write_text(json.dumps({'indoor': {'props': {'lantern_short': {'mesh': OBJECT}}}}))
+        self.assert_family_refused()
+        self.assertEqual(C.load_deliveries()[0][PACKAGE], {'environment.json', 'room.json'})
+
+    def test_missing_indoor_light_mesh_in_an_environment_only_project(self):
+        path = self.data.parent / 'Environment/environment.json'
+        path.parent.mkdir()
+        props = {'lantern_hall': {'mesh': '/Game/Dink/Fixtures/SM_Missing.SM_Missing',
+                                  'note': OBJECT}, 'note': OBJECT, 'empty': {}}
+        path.write_text(json.dumps({'indoor': {'props': props}}))
+        self.data.rmdir()
+        self.assertEqual(dict(C.load_deliveries()[0]), {'/Game/Dink/Fixtures/SM_Missing': {'environment.json'}})
+        violations = C.check(argparse.Namespace())[2]
+        self.assertTrue(any(kind == 'missing' for kind, _ in violations['/Game/Dink/Fixtures/SM_Missing']))
+
     def test_three_kit_classes_require_actual_matching_elements(self):
         for kind in ('kit_piece', 'kit_wall', 'kit_ceiling'):
             with self.subTest(kind=kind):

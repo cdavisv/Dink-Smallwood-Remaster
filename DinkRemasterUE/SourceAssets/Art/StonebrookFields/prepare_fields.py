@@ -114,6 +114,8 @@ for sid in [471,438]:
   if 'pine' in cl:add(p['id']+'_Pine','SM_Pine_Stonebrook_01',xy,yaw=rng.uniform(0,360))
   elif p['category']=='flora_tree':
    add(p['id']+'_Tree','SM_Oak_Stonebrook_01',xy,yaw=rng.uniform(0,360),scale=(1.1,1.1,1.1),collision=sid==438)
+   if cl=='tree_willow':
+    layout['elements'][-1]['visual_mesh']='/Game/Dink/Photoreal/Vegetation/SM_Veg_Willow_01.SM_Veg_Willow_01'
   else:
    add(p['id']+'_Grass','SM_Grass_Meadow_01',xy,z=-80 if water.contains(Point(world(xy))) else 0,yaw=rng.uniform(0,360),scale=(.8,.8,.8))
  # Dress source low-rock islands with fitted nonblocking fieldstones. The

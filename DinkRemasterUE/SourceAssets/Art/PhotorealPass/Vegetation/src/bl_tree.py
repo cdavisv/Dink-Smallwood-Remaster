@@ -6,7 +6,7 @@ Wind vertex colour convention (colour attribute 'Wind', linear):
   A = branch bend weight (0 at the trunk, 1 at the limb tip)
 Second UV channel 'UVMask' (trees, stumps): U = ground blend weight (1 at and below ground level, fading to 0 about 0.9 m up the bark),
   for blending soil / moss darkening in the material; V = 0 (spare).
-Trees and stumps extend BELOW_GROUND metres below the pivot (buttress roots dive into the soil) so they sit on uneven terrain.
+Trees extend BELOW_GROUND metres below the pivot and stumps extend 0.52 m (buttress roots dive into the soil) so they sit on uneven terrain.
 """
 import bpy, numpy as np, math, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -210,7 +210,7 @@ class MeshB:
         for f in faces:
             s.faces.append(tuple(base + i for i in f)); s.uv.append(tuple(tuple(uvs[i]) for i in f)); s.mat.append(mat)
 
-    def build(s, name, materials):
+    def build(s, name, materials, orient=True):
         me = bpy.data.meshes.new(name)
         used = np.zeros(len(s.v), bool); used[np.fromiter((i for f in s.faces for i in f), dtype=np.int64)] = True
         if not used.all():        # drop vertices no face uses (faces removed for bark holes etc.)
@@ -221,7 +221,7 @@ class MeshB:
         Nq = np.asarray(s.n, dtype=np.float32)
         for fi, f in enumerate(s.faces):
             g = np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]])
-            if np.dot(g, Nq[list(f)].sum(0)) < 0:
+            if orient and np.dot(g, Nq[list(f)].sum(0)) < 0:
                 s.faces[fi] = tuple(reversed(f)); s.uv[fi] = tuple(reversed(s.uv[fi]))
         me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel())
         tot = sum(len(f) for f in s.faces)
@@ -305,13 +305,23 @@ def export_fbx(ob, path):
     for o in bpy.context.scene.objects: o.select_set(False)
     ob.select_set(True); bpy.context.view_layer.objects.active = ob
     loc = ob.location.copy(); ob.location = (0, 0, 0)
-    bpy.ops.export_scene.fbx(
-        filepath=path, use_selection=True, object_types={'MESH'}, use_mesh_modifiers=True, mesh_smooth_type='OFF',
-        use_triangles=True, use_tspace=False, use_custom_props=False, colors_type='LINEAR',
-        apply_unit_scale=True, global_scale=1.0, apply_scale_options='FBX_SCALE_ALL', axis_forward='Y', axis_up='Z',
-        bake_space_transform=False, use_space_transform=True, add_leaf_bones=False, bake_anim=False,
-        path_mode='STRIP', embed_textures=False, batch_mode='OFF')
-    ob.location = loc
+    # Shrubs and stumps ship as one file per level. Interchange treats an LOD
+    # suffix on the FBX node as a malformed multi-level group.
+    name, data_name = ob.name, ob.data.name
+    single_level = name.startswith(('SM_Veg_Bush_', 'SM_Veg_Stump_', 'SM_Veg_Fallen', 'SM_Veg_TwigCluster_', 'SM_Veg_Weed_', 'SM_Veg_Fern_', 'SM_Veg_HangingVines_', 'SM_Veg_Grass_Meadow_', 'SM_Veg_Flower'))
+    if single_level:
+        ob.name = ob.data.name = name.rsplit('_LOD', 1)[0]
+    try:
+        bpy.ops.export_scene.fbx(
+            filepath=path, use_selection=True, object_types={'MESH'}, use_mesh_modifiers=True, mesh_smooth_type='FACE' if single_level else 'OFF',
+            use_triangles=True, use_tspace=False, use_custom_props=False, colors_type='LINEAR',
+            apply_unit_scale=True, global_scale=1.0, apply_scale_options='FBX_SCALE_ALL', axis_forward='Y', axis_up='Z',
+            bake_space_transform=False, use_space_transform=True, add_leaf_bones=False, bake_anim=False,
+            path_mode='STRIP', embed_textures=False, batch_mode='OFF')
+    finally:
+        if single_level:
+            ob.name, ob.data.name = name, data_name
+        ob.location = loc
 
 def bounds(ob):
     V = np.array([v.co[:] for v in ob.data.vertices]); return V.min(0), V.max(0)

@@ -1,0 +1,113 @@
+t.MaxFPS 45
+dink.World.Rain 0
+wait 11
+dink.SceneAudit <PROJECT>/Saved/CottageMeal/house.jsonl
+dink.CalAnchorOrigin S001_P22
+dink.CalCam 323 327 170 -1 40 107 62
+wait 1.1
+shot <PROJECT>/Saved/CottageMeal/meal.png
+dink.CalCam 173 -248 164 8 -77 109 48
+wait 1.1
+shot <PROJECT>/Saved/CottageMeal/north.png
+dink.CalCam 110 -176 125 41 -93 97 40
+wait 1.1
+shot <PROJECT>/Saved/CottageMeal/edge.png
+dink.CalCam -114 -111 94 20 -110 95 43
+wait 1.1
+shot <PROJECT>/Saved/CottageMeal/tray.png
+dink.CalCam 5 2 143 5 -60 134 30
+wait 1.1
+shot <PROJECT>/Saved/CottageMeal/wick.png
+wait .35
+shot <PROJECT>/Saved/CottageMeal/wick2.png
+dink.CalCam -62 -43 134 5 -60 135 32
+wait 1.1
+shot <PROJECT>/Saved/CottageMeal/side.png
+dink.CalCam 44 -33 232 9 -68 90 65
+wait 1.1
+shot <PROJECT>/Saved/CottageMeal/top.png
+dink.CalCam -250 83 161 10 -55 103 55
+wait 1.1
+shot <PROJECT>/Saved/CottageMeal/supper.png
+dink.CalCam 45 9 129 5 -60 114 60
+r.ForceLOD 0
+wait 1.5
+shot <PROJECT>/Saved/CottageMeal/holder.png
+r.ForceLOD 1
+wait 1.5
+shot <PROJECT>/Saved/CottageMeal/holderLOD1.png
+r.ForceLOD 2
+wait 1.5
+shot <PROJECT>/Saved/CottageMeal/holderLOD2.png
+r.ForceLOD -1
+dink.CalCam 34 -22 127 5 -60 123 42
+wait 1.4
+shot <PROJECT>/Saved/CottageMeal/wax.png
+dink.CalCam -25 -95 111 5 -60 102 43
+wait 1.4
+shot <PROJECT>/Saved/CottageMeal/iron.png
+dink.CalCam 21 -40 153 5.5 -60 134 32
+wait 1.4
+shot <PROJECT>/Saved/CottageMeal/pool.png
+dink.CalCam 2 -113 133 5 -60 123 38
+wait 1.4
+shot <PROJECT>/Saved/CottageMeal/back.png
+dink.CalCam -107 -498 221 -128 -605 191 51
+wait 1.4
+shot <PROJECT>/Saved/CottageMeal/mantel.png
+dink.CalCam -184 -583 211 -128 -605 202 40
+wait 1.4
+shot <PROJECT>/Saved/CottageMeal/mantelSide.png
+dink.CalCam -16 -181 176 41 -93 96 38
+r.ForceLOD 0
+wait 2
+shot <PROJECT>/Saved/CottageMeal/lod0.png
+r.ForceLOD 1
+wait 2
+shot <PROJECT>/Saved/CottageMeal/lod1.png
+r.ForceLOD 2
+wait 2
+shot <PROJECT>/Saved/CottageMeal/lod2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Skip
+wait .5
+dink.Skip
+wait .5
+dink.Skip
+wait .5
+dink.Fact lifemax 10
+dink.Fact life 5
+dink.Goto 1 319 169
+dink.View 90 -16
+wait 1
+dink.Player
+dink.Origin S001_P51
+dink.Inventory
+dink.WalkTo 319 207 1
+wait 2
+dink.Player
+dink.Origin S001_P51
+dink.Inventory
+dink.SceneAudit <PROJECT>/Saved/CottageMeal/afterMeal.jsonl
+dink.CalAnchorOrigin S001_P22
+dink.CalCam 173 -248 164 8 -77 109 48
+wait 1.1
+shot <PROJECT>/Saved/CottageMeal/eaten.png
+dink.CalCam off
+dink.ScreenScripts 0
+dink.Goto 70 300 321
+dink.View -90 -10
+wait 4
+dink.SceneAudit <PROJECT>/Saved/CottageMeal/castle.jsonl
+shot <PROJECT>/Saved/CottageMeal/hall.png
+dink.CalAnchor -904 -353
+dink.CalCam 92 102 197 0 0 106 56
+wait 1.5
+shot <PROJECT>/Saved/CottageMeal/left.png
+dink.CalAnchor 1080 -339
+dink.CalCam -85 107 209 0 0 106 54
+wait 1.5
+shot <PROJECT>/Saved/CottageMeal/right.png
+dink.CalCam off
+quit

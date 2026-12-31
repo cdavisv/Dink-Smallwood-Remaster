@@ -308,6 +308,38 @@ bool FDinkLandformsVisualOnlyTest::RunTest(const FString&)
 	DinkLandforms::KeepCollisionFlat(*Prop, 37.5f, -12.5f);
 	TestEqual(TEXT("after a second move the body shape is still on the flat floor"), Shape->GetComponentLocation().Z, ShapeZ, 1e-3);
 	TestEqual(TEXT("and the blocker"), Blocker->GetComponentLocation().Z, BlockerZ, 1e-3);
+	// The gold on 352 spans a sloping bank. Turning off the visual
+	// heightfield must restore the exact original yaw and not move the root.
+	if (UDinkLandformsSubsystem* Land = World->GetSubsystem<UDinkLandformsSubsystem>())
+	{
+		FDinkLandformsData Data;
+		FDinkLandformsScreen& Bank = Data.Screens.Add(352);
+		Bank.Screen = 352;
+		Bank.Corners.NW = FVector2D(-15,-10);
+		Bank.Corners.NE = FVector2D(15,-10);
+		Bank.Corners.SW = FVector2D(-15,10);
+		Bank.Corners.SE = FVector2D(15,10);
+		Bank.BoundsCm = FBox2D(FVector2D(-1500,-1000), FVector2D(1500,1000));
+		for (int32 Y = 0; Y < Data.GridH; ++Y)
+			for (int32 X = 0; X < Data.GridW; ++X)
+				Bank.HeightsM.Add(.05f * Y);
+		Land->SetDataForTest(MoveTemp(Data), true);
+		const FTransform RootPose = Prop->GetActorTransform();
+		Card->SetWorldLocationAndRotation(FVector(0,0,100), FRotator(0,37,0));
+		Card->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		const FTransform Rest = Card->GetComponentTransform();
+		Land->RegisterCoins(*Card);
+		Land->RegisterCoins(*Card);
+		const FVector Up = FVector(0,-.1,1).GetSafeNormal();
+		TestTrue(TEXT("coin follows the slope once"), Card->GetUpVector().Equals(Up,.001));
+		TestTrue(TEXT("coin pivot stays planted"), Card->GetComponentLocation().Equals(Rest.GetLocation(),.001));
+		TestTrue(TEXT("root unchanged"), Prop->GetActorTransform().Equals(RootPose));
+		Land->SetActive(false);
+		TestTrue(TEXT("flat mode restores the pose"), Card->GetComponentTransform().Equals(Rest,.001));
+		Land->SetActive(true);
+		TestTrue(TEXT("slope returns with terrain"), Card->GetUpVector().Equals(Up,.001));
+	}
+	else AddError(TEXT("Missing landforms subsystem for coin slope test"));
 	GI->Shutdown();
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(false);

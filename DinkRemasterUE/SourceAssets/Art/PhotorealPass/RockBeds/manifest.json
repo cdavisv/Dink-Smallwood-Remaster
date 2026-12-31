@@ -199,7 +199,7 @@
     0.7775
    ],
    "stones": 92,
-   "fit_sha256": "5f2c663126d3f6a80b8529344ff9aa4a8c8dd101370d1fb03083f25d443b7eab",
+   "fit_sha256": "62af4062aa553876017679192cab1e86f5619a3c38932fc515ff1577e47dce5a",
    "class": "kit_piece",
    "lod0_triangles": 3000,
    "lod1_triangles": 2128,
@@ -257,7 +257,7 @@
     1.7709
    ],
    "stones": 95,
-   "fit_sha256": "efaf567c0b5f2dd0fb1a212670dd330c17face42722f6b47ed29be4090372529",
+   "fit_sha256": "d0d1343e996d4a4221805f64a8c27306a09de10540ade71bb45c7b853344a7c5",
    "class": "kit_piece",
    "lod0_triangles": 3000,
    "lod1_triangles": 2140,
@@ -286,7 +286,7 @@
     1.1363
    ],
    "stones": 89,
-   "fit_sha256": "2d6f9d0392b3b90addef29047469313491bbdf003d30e1165adb60b0258ad43a",
+   "fit_sha256": "c922fc307952e4be9d628d9d8e4d34a6d5e1ded1512f5229509e2afbe4d5bf2c",
    "class": "kit_piece",
    "lod0_triangles": 3000,
    "lod1_triangles": 2136,
@@ -344,7 +344,7 @@
     0.4825
    ],
    "stones": 94,
-   "fit_sha256": "54370c228ef04f2a59843f849abbbf60a0123a76015a1a889ef70c75434e4f7c",
+   "fit_sha256": "912ca977ead6a3cfb93eedb3ca14e8e22b9674932aece8e4d9cc93426fa73bda",
    "class": "kit_piece",
    "lod0_triangles": 3000,
    "lod1_triangles": 2116,
@@ -460,7 +460,7 @@
     1.0413
    ],
    "stones": 81,
-   "fit_sha256": "2077dc3fd0eaff16859139599a15abdcd4e3d54aacdf0d63443bc844f5911876",
+   "fit_sha256": "ae8787335d425344643731b710abc4f333ea0547a676832a4fc8cde435597c41",
    "class": "kit_piece",
    "lod0_triangles": 3000,
    "lod1_triangles": 2164,

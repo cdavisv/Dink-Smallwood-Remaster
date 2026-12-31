@@ -1,0 +1,53 @@
+{
+  "source": "TorchIron.blend",
+  "assets": {
+    "SM_Torch_Wall_Iron": {
+      "class": "prop",
+      "content_path": "/Game/Dink/Kits/TorchIron/SM_Torch_Wall_Iron",
+      "dimensions_m": [
+        0.15689553320407867,
+        0.36743733286857605,
+        0.9513343572616577
+      ],
+      "fbx": "Export/SM_Torch_Wall_Iron_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Torch_Wall_Iron_LOD0.fbx",
+        "Export/SM_Torch_Wall_Iron_LOD1.fbx",
+        "Export/SM_Torch_Wall_Iron_LOD2.fbx"
+      ],
+      "triangles": 2994,
+      "triangles_per_lod": [
+        2994,
+        1510,
+        700
+      ],
+      "materials": [
+        "MI_Prop_Torch_Wall_01",
+        "MI_S440_WornIron"
+      ],
+      "material_exception": "Reuses the original wall torch bake on the identical ash stave, bracket and charred cloth UV islands. The new shield uses shared worn iron.",
+      "families": [
+        "wall torch / sconce (dungeon wall light sources)"
+      ],
+      "collision_mode": "visual",
+      "collision_hulls": 0,
+      "import_normals": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.12,
+        0.044
+      ],
+      "nanite": false
+    }
+  },
+  "materials": {
+    "MI_Prop_Torch_Wall_01": {
+      "reuse_existing": true,
+      "package": "/Game/Dink/Photoreal/Props/MI_Prop_Torch_Wall_01"
+    },
+    "MI_S440_WornIron": {
+      "reuse_existing": true,
+      "package": "/Game/Dink/Materials/Stonebrook440/MI_S440_WornIron"
+    }
+  }
+}

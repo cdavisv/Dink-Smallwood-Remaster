@@ -1,6 +1,7 @@
 #include "DinkArtSubsystem.h"
 #include "Misc/ScopeExit.h"
 #include "DinkArtContextActor.h"
+#include "DinkCandleFlameComponent.h"
 #include "DinkEarlyPostureAnimInstance.h"
 #include "DinkPostureComponent.h"
 #include "Animation/AnimBlueprintGeneratedClass.h"
@@ -111,7 +112,15 @@ int32 DinkEnvMeshSwap::Apply(UStaticMeshComponent* Component, const FOptions& Op
 	UStaticMeshComponent* Visual = NewObject<UStaticMeshComponent>(Component->GetOwner(), Name);
 	Visual->SetMobility(Component->Mobility);
 	Visual->SetupAttachment(Component);
-	Visual->SetStaticMesh(Mesh);
+	// An authored placement can specify the species while keeping the existing
+	// collision pair. The ordinary swap remains the fallback on partial installs.
+	UStaticMesh* Drawn = Mesh;
+	if (!Options.VisualMesh.IsEmpty() && FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Options.VisualMesh)))
+	{
+		if (UStaticMesh* Override = LoadObject<UStaticMesh>(nullptr, *Options.VisualMesh, nullptr, LOAD_NoWarn | LOAD_Quiet))
+			Drawn = Override;
+	}
+	Visual->SetStaticMesh(Drawn);
 	Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Visual->SetGenerateOverlapEvents(false);
 	Visual->SetCanEverAffectNavigation(false);
@@ -249,14 +258,30 @@ static void DinkApplyEnvironmentMaterials(UStaticMeshComponent* Component)
 			{
 				Cached = LoadObject<UMaterialInterface>(nullptr, *(FString(Row.Value) + TEXT(".") + FPackageName::GetShortName(FString(Row.Value))));
 			}
-			// The pen and its gate share a single worn outline across 31 overlapping strips.
+			// Only the vista and the pig pen have layouts fitted to these path materials.
 			const AActor* EarthOwner = Component->GetOwner();
-			if (FCString::Strstr(Row.Value, TEXT("EarthWorn")) && EarthOwner && EarthOwner->ActorHasTag(TEXT("DinkArtScreen_407"))
-				&& Component->GetStaticMesh() && Component->GetStaticMesh()->GetFName() == TEXT("SM_Path_Earth_8m_01"))
+			if (FCString::Strstr(Row.Value, TEXT("EarthWorn")) && EarthOwner &&
+				Component->GetStaticMesh() && Component->GetStaticMesh()->GetFName() == TEXT("SM_Path_Earth_8m_01"))
 			{
-				static TWeakObjectPtr<UMaterialInterface> Soil;
-				if (!Soil.IsValid()) Soil = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Dink/Materials/Environment/M_Env_Terrain_EarthPen.M_Env_Terrain_EarthPen"));
-				if (Soil.IsValid()) { Component->SetMaterial(Slot, Soil.Get()); break; }
+				if (EarthOwner->ActorHasTag(TEXT("DinkArtManifest_stonebrook_vista_v4.json")))
+				{
+					static TWeakObjectPtr<UMaterialInterface> Lane;
+					if (!Lane.IsValid()) Lane = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Dink/Materials/Environment/MI_Env_Terrain_EarthLane.MI_Env_Terrain_EarthLane"));
+					if (Lane.IsValid())
+					{
+						// Soil is a thin overlay. Its 2.5 cm sides cast a false black kerb.
+						Component->SetCastShadow(false);
+						Component->SetMaterial(Slot, Lane.Get());
+						break;
+					}
+				}
+				else if (EarthOwner->ActorHasTag(TEXT("DinkArtScreen_407")))
+				{
+					// The pen and its gate share a single worn outline across 31 overlapping strips.
+					static TWeakObjectPtr<UMaterialInterface> Soil;
+					if (!Soil.IsValid()) Soil = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Dink/Materials/Environment/M_Env_Terrain_EarthPen.M_Env_Terrain_EarthPen"));
+					if (Soil.IsValid()) { Component->SetMaterial(Slot, Soil.Get()); break; }
+				}
 			}
 			if (Cached.IsValid())
 			{
@@ -442,6 +467,29 @@ void UDinkArtSubsystem::ApplyManifest(UWorld& World, const TSharedPtr<FJsonObjec
 					return;
 				}
 			}
+			if (Row->HasField(TEXT("camera_box_cm")))
+			{
+				const TSharedPtr<FJsonObject>* Box = nullptr;
+				FVector Center, Extent;
+				if (Manifest->HasField(TEXT("context")) || FCString::Strcmp(Field, TEXT("replacements")) != 0 ||
+					!Row->TryGetObjectField(TEXT("camera_box_cm"), Box) ||
+					!LightVector(*Box, TEXT("center"), Center) || !LightVector(*Box, TEXT("extent"), Extent) ||
+					Extent.GetMin() <= 0)
+				{
+					UE_LOG(LogDink, Warning, TEXT("Art: invalid camera box; retaining scene (%s)"), *ManifestFile);
+					return;
+				}
+			}
+			if (Row->HasField(TEXT("wick_cm")))
+			{
+				FVector Wick;
+				if (Manifest->HasField(TEXT("context")) || FCString::Strcmp(Field, TEXT("elements")) != 0 ||
+					!LightVector(Row, TEXT("wick_cm"), Wick))
+				{
+					UE_LOG(LogDink, Warning, TEXT("Art: invalid candle wick; retaining scene (%s)"), *ManifestFile);
+					return;
+				}
+			}
 			if (!Meshes.Contains(Path))
 			{
 				UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Path);
@@ -458,7 +506,17 @@ void UDinkArtSubsystem::ApplyManifest(UWorld& World, const TSharedPtr<FJsonObjec
     if (Manifest->HasField(TEXT("context")))
     {
         if (ADinkArtContextActor* Context=ADinkArtContextActor::CreateFromManifest(World,Manifest,Meshes,TargetScreen))
+        {
             Context->Tags.Add(FName(*FString::Printf(TEXT("DinkArtManifest_%s"),*ManifestFile)));
+            // Context meshes bypass the authored element loop below. Give the
+            // meadow and paths the same surfaces as their outdoor counterparts.
+            if (FApp::CanEverRender())
+            {
+                TInlineComponentArray<UStaticMeshComponent*> Elements(Context);
+                for (UStaticMeshComponent* Element : Elements)
+                    DinkApplyEnvironmentMaterials(Element);
+            }
+        }
         else UE_LOG(LogDink,Warning,TEXT("Art: invalid render-only context %s; skipped without changing scene"),*ManifestFile);
         return;
     }
@@ -481,6 +539,27 @@ void UDinkArtSubsystem::ApplyManifest(UWorld& World, const TSharedPtr<FJsonObjec
 			A->Card->SetRelativeTransform(RowTransform(Row, TEXT("offset_cm")));
 			A->Card->SetCollisionProfileName(TEXT("BlockAll"));
 			A->Card->SetGenerateOverlapEvents(false);
+			// Replacements can supersede an earlier kit on the same card. Keep the
+			// boom out of overhangs missed by the walk hulls, only for the current kit.
+			static const FName CameraBoxTag(TEXT("DinkArtCameraBox"));
+			if (UBoxComponent* Previous = A->FindComponentByTag<UBoxComponent>(CameraBoxTag))
+				Previous->DestroyComponent();
+			const TSharedPtr<FJsonObject>* Box = nullptr;
+			if (Row->TryGetObjectField(TEXT("camera_box_cm"), Box))
+			{
+				UBoxComponent* Guard = NewObject<UBoxComponent>(A);
+				Guard->ComponentTags.Add(CameraBoxTag);
+				Guard->SetupAttachment(A->Card);
+				Guard->SetRelativeLocation(VectorField(*Box, TEXT("center")));
+				Guard->InitBoxExtent(VectorField(*Box, TEXT("extent")));
+				Guard->SetCanEverAffectNavigation(false);
+				Guard->SetGenerateOverlapEvents(false);
+				Guard->SetCollisionResponseToAllChannels(ECR_Ignore);
+				Guard->SetCollisionResponseToChannel(ECC_Camera, ECR_Block);
+				Guard->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+				A->AddInstanceComponent(Guard);
+				Guard->RegisterComponent();
+			}
 			DressAuthoredProp(*A->Card, *Row);
 			Replaced++;
 		}
@@ -575,11 +654,15 @@ void UDinkArtSubsystem::ApplyManifest(UWorld& World, const TSharedPtr<FJsonObjec
 			Component->SetGenerateOverlapEvents(false);
 			if (Navigation.IsValid() && !bDisableNavigation) Component->SetCanEverAffectNavigation(true);
 			RegisterExteriorCameraRule(ManifestFile,Row,TargetScreen,Component);
-			MeshSwaps += DinkEnvMeshSwap::Apply(Component, DinkEnvMeshSwap::FOptions());
+			DinkEnvMeshSwap::FOptions Swap;
+			Row->TryGetStringField(TEXT("visual_mesh"), Swap.VisualMesh);
+			MeshSwaps += DinkEnvMeshSwap::Apply(Component, Swap);
 			// A solid-looking element (a boulder, a trunk) stops the player even when it has no collision, or when its mesh
 			// carries none to block with (the Stonebrook boulders: the 14 Nov 2026 walk audit walked into them). Player only;
 			// Data/Art/player_blockers.json lists the meshes; after the photoreal swap, which may change the mesh.
 			DinkPlayerBlockers::Add(*A, *Component, FTransform::Identity, Component->GetStaticMesh());
+			if (Row->HasField(TEXT("wick_cm")))
+				UDinkCandleFlameComponent::AttachToWick(*Component, VectorField(Row, TEXT("wick_cm")));
 			Added++;
 		}
 	}

@@ -1,0 +1,34 @@
+{
+  "assets": [
+    {
+      "name": "SM_Chimney_Flashing_01",
+      "content_path": "/Game/Dink/Refinements/HearthFlashingV1/SM_Chimney_Flashing_01",
+      "dimensions_m": [
+        1.42,
+        1.06,
+        0.457697
+      ],
+      "triangles": 96,
+      "fbx": "SM_Chimney_Flashing_01.fbx",
+      "materials": [
+        "MI_Shared_IronLead2m"
+      ],
+      "textures": [
+        {
+          "library_material": "MI_Shared_IronLead2m",
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "authored_architecture": {
+        "screens": [
+          1
+        ],
+        "purpose": "Close the enlarged roof opening around the fixed-width brick flue."
+      },
+      "class": "kit_piece"
+    }
+  ]
+}

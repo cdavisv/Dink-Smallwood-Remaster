@@ -1,0 +1,572 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 257 342 368
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s257.jsonl
+shot <PROJECT>/Saved/Conch/play257.png
+dink.CalAnchor -489.5 -324.0
+dink.CalCam -12 -22 24.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S257_P08.png
+dink.CalCam 23 27 11.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S257_P08_low.png
+r.Shadow.Virtual.Cache 0
+r.ForceLOD 0
+dink.CalCam -16 22 20.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S257_P08_L0.png
+r.ForceLOD 1
+dink.CalCam -16 22 20.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S257_P08_L1.png
+r.ForceLOD -1
+r.Shadow.Virtual.Cache 1
+dink.CalCam 0 1 39.8 0 0 2.6 49
+wait .86
+shot <PROJECT>/Saved/Conch/S257_P08_top.png
+dink.CalCam -45 -122 75.8 0 0 2.6 60
+wait .86
+shot <PROJECT>/Saved/Conch/S257_P08_coast.png
+dink.CalCam off
+dink.Goto 385 153 377
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s385.jsonl
+shot <PROJECT>/Saved/Conch/play385.png
+dink.CalAnchor -833.7 -551.9
+dink.CalCam -12 -22 24.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S385_P06.png
+dink.CalCam 23 27 11.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S385_P06_low.png
+r.Shadow.Virtual.Cache 0
+r.ForceLOD 0
+dink.CalCam -16 22 20.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S385_P06_L0.png
+r.ForceLOD 1
+dink.CalCam -16 22 20.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S385_P06_L1.png
+r.ForceLOD -1
+r.Shadow.Virtual.Cache 1
+dink.CalCam 0 1 39.8 0 0 2.6 49
+wait .86
+shot <PROJECT>/Saved/Conch/S385_P06_top.png
+dink.CalCam -45 -122 75.8 0 0 2.6 60
+wait .86
+shot <PROJECT>/Saved/Conch/S385_P06_coast.png
+dink.CalCam off
+dink.Goto 388 526 395
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s388.jsonl
+shot <PROJECT>/Saved/Conch/play388.png
+dink.CalAnchor -879.8 -241.5
+dink.CalCam -12 -22 24.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S388_P03.png
+dink.CalCam 23 27 11.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S388_P03_low.png
+dink.CalCam off
+dink.Goto 417 178 395
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s417.jsonl
+shot <PROJECT>/Saved/Conch/play417.png
+dink.CalAnchor -833.8 -275.9
+dink.CalCam -12 -22 24.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S417_P08.png
+dink.CalCam 23 27 11.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S417_P08_low.png
+dink.CalCam off
+dink.Goto 449 299 212
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s449.jsonl
+shot <PROJECT>/Saved/Conch/play449.png
+dink.CalAnchor -817.2 -551.9
+dink.CalCam -12 -22 24.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S449_P08.png
+dink.CalCam 23 27 11.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S449_P08_low.png
+dink.CalCam off
+dink.Goto 481 399 70
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s481.jsonl
+shot <PROJECT>/Saved/Conch/play481.png
+dink.CalAnchor -833.7 -552.0
+dink.CalCam -12 -22 24.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S481_P07.png
+dink.CalCam 23 27 11.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S481_P07_low.png
+r.Shadow.Virtual.Cache 0
+r.ForceLOD 0
+dink.CalCam -16 22 20.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S481_P07_L0.png
+r.ForceLOD 1
+dink.CalCam -16 22 20.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S481_P07_L1.png
+r.ForceLOD -1
+r.Shadow.Virtual.Cache 1
+dink.CalCam 0 1 39.9 0 0 2.7 49
+wait .86
+shot <PROJECT>/Saved/Conch/S481_P07_top.png
+dink.CalCam -45 -122 75.9 0 0 2.7 60
+wait .86
+shot <PROJECT>/Saved/Conch/S481_P07_coast.png
+dink.CalCam off
+dink.Goto 482 512 185
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s482.jsonl
+shot <PROJECT>/Saved/Conch/play482.png
+dink.CalAnchor -833.8 -551.9
+dink.CalCam -12 -22 24.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S482_P07.png
+dink.CalCam 23 27 11.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S482_P07_low.png
+dink.CalCam off
+dink.Goto 518 540 395
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s518.jsonl
+shot <PROJECT>/Saved/Conch/play518.png
+dink.CalAnchor 38.0 -409.9
+dink.CalCam -12 -22 42.0 0 0 19.8 52
+wait .86
+shot <PROJECT>/Saved/Conch/S518_P02.png
+dink.CalCam 23 27 29.0 0 0 19.8 52
+wait .86
+shot <PROJECT>/Saved/Conch/S518_P02_low.png
+r.Shadow.Virtual.Cache 0
+r.ForceLOD 0
+dink.CalCam -16 22 38.0 0 0 19.8 52
+wait .86
+shot <PROJECT>/Saved/Conch/S518_P02_L0.png
+r.ForceLOD 1
+dink.CalCam -16 22 38.0 0 0 19.8 52
+wait .86
+shot <PROJECT>/Saved/Conch/S518_P02_L1.png
+r.ForceLOD -1
+r.Shadow.Virtual.Cache 1
+dink.CalCam 0 1 57.0 0 0 19.8 49
+wait .86
+shot <PROJECT>/Saved/Conch/S518_P02_top.png
+dink.CalCam -45 -122 93.0 0 0 19.8 60
+wait .86
+shot <PROJECT>/Saved/Conch/S518_P02_coast.png
+dink.CalCam off
+dink.Goto 519 121 284
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s519.jsonl
+shot <PROJECT>/Saved/Conch/play519.png
+dink.CalAnchor -646.2 -472.3
+dink.CalCam -12 -22 43.1 0 0 20.9 52
+wait .86
+shot <PROJECT>/Saved/Conch/S519_P02.png
+dink.CalCam 23 27 30.1 0 0 20.9 52
+wait .86
+shot <PROJECT>/Saved/Conch/S519_P02_low.png
+dink.CalCam off
+dink.Goto 520 200 127
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s520.jsonl
+shot <PROJECT>/Saved/Conch/play520.png
+dink.CalAnchor -826.3 -545.9
+dink.CalCam -12 -22 24.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S520_P03.png
+dink.CalCam 23 27 11.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S520_P03_low.png
+dink.CalCam off
+dink.Goto 550 540 395
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s550.jsonl
+shot <PROJECT>/Saved/Conch/play550.png
+dink.CalAnchor 46.1 -372.3
+dink.CalCam -12 -22 42.1 0 0 19.9 52
+wait .86
+shot <PROJECT>/Saved/Conch/S550_P02.png
+dink.CalCam 23 27 29.1 0 0 19.9 52
+wait .86
+shot <PROJECT>/Saved/Conch/S550_P02_low.png
+dink.CalCam off
+dink.Goto 551 125 263
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s551.jsonl
+shot <PROJECT>/Saved/Conch/play551.png
+dink.CalAnchor -678.6 -455.1
+dink.CalCam -12 -22 43.1 0 0 20.9 52
+wait .86
+shot <PROJECT>/Saved/Conch/S551_P07.png
+dink.CalCam 23 27 30.1 0 0 20.9 52
+wait .86
+shot <PROJECT>/Saved/Conch/S551_P07_low.png
+dink.CalCam off
+dink.CalAnchor 3808.9 -2798.4
+dink.CalCam -12 -22 55.4 0 0 33.2 52
+wait .86
+shot <PROJECT>/Saved/Conch/S551_P08.png
+dink.CalCam 23 27 42.4 0 0 33.2 52
+wait .86
+shot <PROJECT>/Saved/Conch/S551_P08_low.png
+dink.CalCam off
+dink.Goto 582 502 167
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s582.jsonl
+shot <PROJECT>/Saved/Conch/play582.png
+dink.CalAnchor -650.5 -507.2
+dink.CalCam -12 -22 27.5 0 0 5.3 52
+wait .86
+shot <PROJECT>/Saved/Conch/S582_P01.png
+dink.CalCam 23 27 14.5 0 0 5.3 52
+wait .86
+shot <PROJECT>/Saved/Conch/S582_P01_low.png
+dink.CalCam off
+dink.Goto 614 472 326
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s614.jsonl
+shot <PROJECT>/Saved/Conch/play614.png
+dink.CalAnchor -704.2 -522.5
+dink.CalCam -12 -22 23.5 0 0 1.3 52
+wait .86
+shot <PROJECT>/Saved/Conch/S614_P08.png
+dink.CalCam 23 27 10.5 0 0 1.3 52
+wait .86
+shot <PROJECT>/Saved/Conch/S614_P08_low.png
+r.Shadow.Virtual.Cache 0
+r.ForceLOD 0
+dink.CalCam -16 22 19.5 0 0 1.3 52
+wait .86
+shot <PROJECT>/Saved/Conch/S614_P08_L0.png
+r.ForceLOD 1
+dink.CalCam -16 22 19.5 0 0 1.3 52
+wait .86
+shot <PROJECT>/Saved/Conch/S614_P08_L1.png
+r.ForceLOD -1
+r.Shadow.Virtual.Cache 1
+dink.CalCam 0 1 38.5 0 0 1.3 49
+wait .86
+shot <PROJECT>/Saved/Conch/S614_P08_top.png
+dink.CalCam -45 -122 74.5 0 0 1.3 60
+wait .86
+shot <PROJECT>/Saved/Conch/S614_P08_coast.png
+dink.CalCam off
+dink.Goto 646 540 302
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s646.jsonl
+shot <PROJECT>/Saved/Conch/play646.png
+dink.CalAnchor 31.3 -553.7
+dink.CalCam -12 -22 24.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S646_P02.png
+dink.CalCam 23 27 11.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S646_P02_low.png
+dink.CalCam off
+dink.Goto 678 418 359
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s678.jsonl
+shot <PROJECT>/Saved/Conch/play678.png
+dink.CalAnchor -831.2 -552.1
+dink.CalCam -12 -22 24.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S678_P08.png
+dink.CalCam 23 27 11.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S678_P08_low.png
+dink.CalCam off
+dink.Goto 679 453 198
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s679.jsonl
+shot <PROJECT>/Saved/Conch/play679.png
+dink.CalAnchor -832.8 -551.3
+dink.CalCam -12 -22 24.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S679_P01.png
+dink.CalCam 23 27 11.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S679_P01_low.png
+dink.CalCam off
+dink.Goto 710 339 395
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s710.jsonl
+shot <PROJECT>/Saved/Conch/play710.png
+dink.CalAnchor -833.6 -252.4
+dink.CalCam -12 -22 24.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S710_P03.png
+dink.CalCam 23 27 11.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S710_P03_low.png
+r.Shadow.Virtual.Cache 0
+r.ForceLOD 0
+dink.CalCam -16 22 20.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S710_P03_L0.png
+r.ForceLOD 1
+dink.CalCam -16 22 20.8 0 0 2.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S710_P03_L1.png
+r.ForceLOD -1
+r.Shadow.Virtual.Cache 1
+dink.CalCam 0 1 39.8 0 0 2.6 49
+wait .86
+shot <PROJECT>/Saved/Conch/S710_P03_top.png
+dink.CalCam -45 -122 75.8 0 0 2.6 60
+wait .86
+shot <PROJECT>/Saved/Conch/S710_P03_coast.png
+dink.CalCam off
+dink.Goto 725 540 346
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s725.jsonl
+shot <PROJECT>/Saved/Conch/play725.png
+dink.CalAnchor 390.5 -483.1
+dink.CalCam -12 -22 28.5 0 0 6.3 52
+wait .86
+shot <PROJECT>/Saved/Conch/S725_P05.png
+dink.CalCam 23 27 15.5 0 0 6.3 52
+wait .86
+shot <PROJECT>/Saved/Conch/S725_P05_low.png
+dink.CalCam off
+dink.Goto 728 521 170
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s728.jsonl
+shot <PROJECT>/Saved/Conch/play728.png
+dink.CalAnchor -729.0 -828.4
+dink.CalCam -12 -22 43.9 0 0 21.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S728_P03.png
+dink.CalCam 23 27 30.9 0 0 21.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S728_P03_low.png
+dink.CalCam off
+dink.Goto 729 484 333
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s729.jsonl
+shot <PROJECT>/Saved/Conch/play729.png
+dink.CalAnchor -713.2 -850.8
+dink.CalCam -12 -22 24.4 0 0 2.2 52
+wait .86
+shot <PROJECT>/Saved/Conch/S729_P01.png
+dink.CalCam 23 27 11.4 0 0 2.2 52
+wait .86
+shot <PROJECT>/Saved/Conch/S729_P01_low.png
+dink.CalCam off
+dink.Goto 732 196 395
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s732.jsonl
+shot <PROJECT>/Saved/Conch/play732.png
+dink.CalAnchor -678.1 -601.7
+dink.CalCam -12 -22 53.8 0 0 31.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S732_P06.png
+dink.CalCam 23 27 40.8 0 0 31.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S732_P06_low.png
+dink.CalCam off
+dink.Goto 742 540 183
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s742.jsonl
+shot <PROJECT>/Saved/Conch/play742.png
+dink.CalAnchor -178.5 -551.3
+dink.CalCam -12 -22 24.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S742_P02.png
+dink.CalCam 23 27 11.9 0 0 2.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S742_P02_low.png
+dink.CalCam off
+dink.Goto 752 111 241
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s752.jsonl
+shot <PROJECT>/Saved/Conch/play752.png
+dink.CalAnchor -729.8 -427.1
+dink.CalCam -12 -22 29.9 0 0 7.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S752_P04.png
+dink.CalCam 23 27 16.9 0 0 7.7 52
+wait .86
+shot <PROJECT>/Saved/Conch/S752_P04_low.png
+dink.CalCam off
+dink.Goto 761 187 326
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s761.jsonl
+shot <PROJECT>/Saved/Conch/play761.png
+dink.CalAnchor -768.0 -496.3
+dink.CalCam -12 -22 37.2 0 0 15.0 52
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P03.png
+dink.CalCam 23 27 24.2 0 0 15.0 52
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P03_low.png
+r.Shadow.Virtual.Cache 0
+r.ForceLOD 0
+dink.CalCam -16 22 33.2 0 0 15.0 52
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P03_L0.png
+r.ForceLOD 1
+dink.CalCam -16 22 33.2 0 0 15.0 52
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P03_L1.png
+r.ForceLOD -1
+r.Shadow.Virtual.Cache 1
+dink.CalCam 0 1 52.2 0 0 15.0 49
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P03_top.png
+dink.CalCam -45 -122 88.2 0 0 15.0 60
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P03_coast.png
+dink.CalCam off
+dink.CalAnchor -620.8 -379.1
+dink.CalCam -12 -22 32.8 0 0 10.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P06.png
+dink.CalCam 23 27 19.8 0 0 10.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P06_low.png
+r.Shadow.Virtual.Cache 0
+r.ForceLOD 0
+dink.CalCam -16 22 28.8 0 0 10.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P06_L0.png
+r.ForceLOD 1
+dink.CalCam -16 22 28.8 0 0 10.6 52
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P06_L1.png
+r.ForceLOD -1
+r.Shadow.Virtual.Cache 1
+dink.CalCam 0 1 47.8 0 0 10.6 49
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P06_top.png
+dink.CalCam -45 -122 83.8 0 0 10.6 60
+wait .86
+shot <PROJECT>/Saved/Conch/S761_P06_coast.png
+dink.CalCam off
+dink.Goto 764 540 395
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s764.jsonl
+shot <PROJECT>/Saved/Conch/play764.png
+dink.CalAnchor 198.7 25.8
+dink.CalCam -12 -22 21.7 0 0 -0.5 52
+wait .86
+shot <PROJECT>/Saved/Conch/S764_P16.png
+dink.CalCam 23 27 8.7 0 0 -0.5 52
+wait .86
+shot <PROJECT>/Saved/Conch/S764_P16_low.png
+dink.CalCam off
+dink.Goto 765 275 262
+dink.View 90 -20
+wait 1.7
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/Conch/s765.jsonl
+shot <PROJECT>/Saved/Conch/play765.png
+dink.CalAnchor -675.4 -424.3
+dink.CalCam -12 -22 26.0 0 0 3.8 52
+wait .86
+shot <PROJECT>/Saved/Conch/S765_P15.png
+dink.CalCam 23 27 13.0 0 0 3.8 52
+wait .86
+shot <PROJECT>/Saved/Conch/S765_P15_low.png
+dink.CalCam off
+quit

@@ -1,5 +1,5 @@
 # Run with Scripts/perf/run_bench.sh on a full world. No screenshots in timed segments.
-# Check the result with python3 -I Scripts/perf/check_scenery.py --path-ahead <output-dir>.
+# Check the result with python3 -I Scripts/perf/check_scenery.py --extended-path --max-collision-ms 10 <output-dir>.
 # Keep scripts enabled to exercise the real screen-entry and collision costs.
 # Walk through the house door, then cross two Stonebrook edges and the north forest edge.
 t.MaxFPS 60

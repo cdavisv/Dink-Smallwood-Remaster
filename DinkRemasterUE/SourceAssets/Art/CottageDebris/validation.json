@@ -1,0 +1,140 @@
+{
+  "tool": "validate",
+  "schema_version": 1,
+  "blender": "5.3.0",
+  "file": "CottageDebris.blend",
+  "strict": false,
+  "passed": true,
+  "summary": {
+    "assets": 3,
+    "assets_passed": 3,
+    "errors": 0,
+    "warnings": 0
+  },
+  "scene_findings": [],
+  "assets": [
+    {
+      "name": "SM_Cottage_Rafter_01",
+      "class": "kit_piece",
+      "collection": "SM_Cottage_Rafter_01",
+      "tris_per_lod": {
+        "LOD0": 1120,
+        "LOD1": 624,
+        "LOD2": 256
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -72.187,
+          -39.409,
+          0.0
+        ],
+        "blender_max_cm": [
+          70.12,
+          40.298,
+          12.881
+        ],
+        "size_cm": [
+          142.307,
+          79.707,
+          12.881
+        ],
+        "unreal_min_cm": [
+          -72.187,
+          -40.298,
+          0.0
+        ],
+        "unreal_max_cm": [
+          70.12,
+          39.409,
+          12.881
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Cottage_Laths_01",
+      "class": "kit_piece",
+      "collection": "SM_Cottage_Laths_01",
+      "tris_per_lod": {
+        "LOD0": 1120,
+        "LOD1": 624,
+        "LOD2": 256
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -54.46,
+          -29.707,
+          0.0
+        ],
+        "blender_max_cm": [
+          49.15,
+          30.111,
+          13.789
+        ],
+        "size_cm": [
+          103.61,
+          59.819,
+          13.789
+        ],
+        "unreal_min_cm": [
+          -54.46,
+          -30.111,
+          0.0
+        ],
+        "unreal_max_cm": [
+          49.15,
+          29.707,
+          13.789
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Cottage_Cinders_01",
+      "class": "kit_piece",
+      "collection": "SM_Cottage_Cinders_01",
+      "tris_per_lod": {
+        "LOD0": 928,
+        "LOD1": 496,
+        "LOD2": 224
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -27.219,
+          -23.362,
+          0.0
+        ],
+        "blender_max_cm": [
+          32.766,
+          22.304,
+          3.304
+        ],
+        "size_cm": [
+          59.984,
+          45.666,
+          3.304
+        ],
+        "unreal_min_cm": [
+          -27.219,
+          -22.304,
+          0.0
+        ],
+        "unreal_max_cm": [
+          32.766,
+          23.362,
+          3.304
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    }
+  ]
+}

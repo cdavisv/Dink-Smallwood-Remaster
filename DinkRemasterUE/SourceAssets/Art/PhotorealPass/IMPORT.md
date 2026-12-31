@@ -28,6 +28,23 @@ Order after a terrain change: environment materials, then the world. Vegetation,
 - **Trunk feet:** bark materials blend their foot (UVMask) toward `GroundColour`, custom primitive data 0-2, written by the family layer from `ground_colour.json`.
 - **Texture import caps:** `Content/Dink/Data/Art/texture_import_caps.json` (read by the importer and by `Scripts/art_standard_check.py`).
 
+## Oak barrel textures
+
+The intact barrel uses 1024 px base colour, normal and packed ORM maps. Keep the 2048 px source PNGs and the embedded Unreal source pixels intact. The colour map uses Sharpen4 with the legacy mip filter to preserve grain at 1024 px. Normal and ORM maps retain their own filters. Fresh imports apply the cap from `texture_import_caps.json`.
+
+To check an existing installation, set `UE_ROOT` to the Unreal installation directory and run this from `DinkRemasterUE` on a machine with Vulkan.
+
+```bash
+DINK_BARREL_LIMIT=verify "$UE_ROOT/Engine/Binaries/Linux/UnrealEditor-Cmd" \
+  "$PWD/DinkRemaster.uproject" -run=pythonscript \
+  -script="$PWD/Scripts/limit_barrel_textures.py" \
+  -AllowCommandletRendering -vulkan -RenderOffscreen -unattended -nosound
+```
+
+Check all three built sizes and source hashes in `Saved/Art/BarrelTextureLimit/verify/report.json`. A headless `-nullrhi` run can report source dimensions in place of built dimensions.
+
+To migrate an uncapped installation, close the editor and use the same command with `DINK_BARREL_LIMIT=apply`. This saves only the affected texture packages. Run verification in a fresh process, refresh their hashes in `SourceAssets/asset_ledger.csv` and check the `Scripts/PhotorealQA/stonebrook_yard.txt` route.
+
 ## Calibration against the Cycles review renders
 
 `Scripts/PhotorealQA/cal.sh <tag> [--only oak,pine,willow,bush,grassgrid,carpet,carpetgame,plaster,dungeon] [--var name='cmd;cmd' ...]` rebuilds the Blender review cameras and sun on the empty meadow screen 299 (`dink.CalAnchor`, `dink.CalSpawn`, `dink.CalCam`; `dink.MatParam <material part> <parameter> <value> [g b]` overrides a material parameter live, so one session captures several candidates). `cal_compare.py <tag>` prints mean and percentile RGB of the foliage against the reference render. The values it led to are `FOLIAGE_LOOK` in `Scripts/import_photoreal_art.py`.
@@ -208,7 +225,7 @@ Evidence: `Docs/Verification/Gate2StaticBatch1_13Nov2026/`.
 |---|---|---|---|
 | Unclaimed boulders after a rebuild (`Unclaimed/tools/bl.sh build_props.py <names> final`, the five boulder names from the script's table) | `python3 -I SourceAssets/Art/PhotorealPass/Unclaimed/tools/make_kit_manifest.py`, then `DINK_KIT=Unclaimed DINK_KIT_FOLDER=Unclaimed Scripts/import_town_exteriors.sh` | `Unclaimed/manifest.json` | `/Game/Dink/Photoreal/Unclaimed` (meshes, textures, `M_Struct_Baked`) |
 | Stumps and thorn bushes after a re-export (`blender -b -t 4 --python Vegetation/src/export_all.py -- deadwood under`) | `DINK_PHOTOREAL_ONLY=vegetation Scripts/import_photoreal_art.sh` | `Vegetation/manifest.json` | `SM_Veg_Stump_01/02`, `SM_Veg_ThornBush_01/02` |
-| Shell clusters and large starfish (`blender -b -t 4 --python Terrain/tools/scatter_clusters.py`) | `DINK_PHOTOREAL_ONLY=scatter Scripts/import_photoreal_art.sh` | `Terrain/manifest.json` | `/Game/Dink/Photoreal/Scatter/SM_ClamShell_Cluster_A/B/C`, `SM_Starfish_Large_A/B`, `MI_Scatter_Clam`, `MI_Scatter_Starfish` |
+| [Surf clam clusters](Terrain/SurfClams.md) (`blender -b --factory-startup --python-exit-code 1 -P Terrain/tools/scatter_clusters.py -- --clams`) | `DINK_PHOTOREAL_ONLY=clams bash Scripts/import_photoreal_art.sh` | `Terrain/manifest.json`, installed `MI_Scatter_Clam` | `/Game/Dink/Photoreal/Scatter/SM_ClamShell_Cluster_A/B/C` |
 | Field boulders after an occlusion rebake (`blender -b -t 4 --python Structures/tools/boulder_bake.py`) | `DINK_KIT=Structures/Stonebrook DINK_KIT_FOLDER=Structures Scripts/import_town_exteriors.sh` | `Structures/Stonebrook/manifest.json` | the kit's packages; only `Textures/T_Boulder_Field_A/B/C_PR_ORM` were committed |
 | Signposts | same Structures kit import | same | `SM_SignPost_Single/Double/Triple_PR`, `MI_Struct_OakDark` |
 

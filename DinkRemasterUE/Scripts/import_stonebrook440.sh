@@ -13,19 +13,32 @@ m = json.load(open(src + '/art_manifest.json'))
 for name, a in m['assets'].items():      # the importer's field names
     a['class'] = {'building': 'building', 'prop': 'prop', 'prop_small': 'prop_small'}.get(a.get('cls'), 'prop')
     a['collision_mode'] = 'complex'
-# Seen in the game (16 Nov 2026): the baked thatch is a pale cream in the sun of Stonebrook, the 1997 roofs of 440 are golden straw.
-# 23 Dec 2026: that golden tint read as yellow foam from above (440, 618). Weathered grey-gold straw, darker as in the 1997 picture
-# (Scripts/thatch_weathering.py); the tint and amounts are repeated in Scripts/import_thatch_weathering.py's default row.
-m['materials']['MI_S440_Thatch']['weathering'] = {'tint': [0.74, 0.66, 0.56], 'grey': 0.62, 'damp': 0.55, 'occlusion': 0.75}
-m['materials']['MI_S440_Thatch']['normal_strength'] = 1.6
-if os.environ.get('DINK_440_WOODPILE_ONLY') == '1':
-    if os.environ.get('DINK_440_TOOLS_ONLY') == '1':
-        raise ValueError('Choose only one 440 subset')
-    name = 'SM_Woodpile_Split_01'
-    m['assets'] = {name: m['assets'][name]}
-    material, = m['assets'][name]['materials']
-    m['materials'] = {material: dict(m['materials'][material], reuse_existing=True)}
-elif os.environ.get('DINK_440_TOOLS_ONLY') == '1':
+# Use the same graphs as the material-only import.
+for finish in ('Thatch', 'Rubble', 'WeatheredOak', 'LeadedGlass'):
+    m['materials']['MI_S440_' + finish]['house_finish'] = finish
+wood, tools, block, yard, straw, water, upright = [os.environ.get('DINK_440_' + key + '_ONLY') == '1'
+                           for key in ('WOODPILE', 'TOOLS', 'BLOCK', 'YARD', 'STRAW', 'WATER', 'UPRIGHT')]
+if sum((wood, tools, block, yard, straw, water, upright)) > 1:
+    raise ValueError('Choose only one 440 subset')
+if upright:
+    names = [f'SM_{kind}_Ash_01' for kind in ('Pitchfork', 'Scythe', 'Hoe', 'Shovel')]
+    m['assets'] = {name: m['assets'][name] for name in names}
+    if any(row['materials'] != ['MI_S440_HandTools'] for row in m['assets'].values()):
+        raise ValueError('Rebuild the upright tools with finish_upright.py first')
+    m['materials'] = {'MI_S440_HandTools': dict(m['materials']['MI_S440_HandTools'], reuse_existing=True)}
+elif wood or block or yard or straw or water:
+    if water:
+        names = ['SM_WaterTrough_Oak_01']
+    elif straw:
+        names = ['SM_HayBale_01']
+    elif yard:
+        names = ['SM_WaterTrough_Oak_01', 'SM_Wheelbarrow_Oak_01']
+    else:
+        names = ['SM_ChoppingBlock_Axe_01' if block else 'SM_Woodpile_Split_01']
+    m['assets'] = {name: m['assets'][name] for name in names}
+    m['materials'] = {key: dict(m['materials'][key], reuse_existing=block or (water and key != 'MI_Fields_StreamWater'))
+                      for asset in m['assets'].values() for key in asset['materials']}
+elif tools:
     names = ['SM_Axe_Felling_01', 'SM_Hatchet_01', 'SM_Tongs_Iron_01']
     m['assets'] = {name:m['assets'][name] for name in names}
     m['materials'] = {'MI_S440_HandTools':m['materials']['MI_S440_HandTools']}

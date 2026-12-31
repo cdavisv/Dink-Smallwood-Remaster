@@ -1,0 +1,106 @@
+{
+  "source": "HewnFrame.blend",
+  "screen": 1,
+  "assets": {
+    "SM_Wall_Limewash_2m_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01",
+      "families": [
+        "int_wall_plaster"
+      ],
+      "example_origins": [
+        "S001_P02"
+      ],
+      "nanite": false,
+      "materials": [
+        "MI_Shared_LimePlaster2m",
+        "MI_Shared_OakLonggrain2m",
+        "MI_Shared_OakEndgrain2m"
+      ],
+      "textures": {
+        "T_Shared_LimePlaster2m_BC": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_LimePlaster2m_BC.png",
+        "T_Shared_LimePlaster2m_N_GL": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_LimePlaster2m_N_GL.png",
+        "T_Shared_LimePlaster2m_ORM": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_LimePlaster2m_ORM.png",
+        "T_Shared_OakLonggrain2m_BC": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_BC.png",
+        "T_Shared_OakLonggrain2m_N_GL": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_N_GL.png",
+        "T_Shared_OakLonggrain2m_ORM": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_ORM.png",
+        "T_Shared_OakEndgrain2m_BC": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakEndgrain2m_BC.png",
+        "T_Shared_OakEndgrain2m_N_GL": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakEndgrain2m_N_GL.png",
+        "T_Shared_OakEndgrain2m_ORM": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakEndgrain2m_ORM.png"
+      },
+      "triangles": 1088,
+      "dimensions_m": [
+        2.0,
+        0.38,
+        3.5
+      ],
+      "fbx": "SM_Wall_Limewash_2m_01.fbx",
+      "class": "kit_wall"
+    },
+    "SM_Window_Limewash_2m_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Window_Limewash_2m_01",
+      "families": [
+        "int_wall_plaster_side"
+      ],
+      "note": "Window bay in the side walls of room 1.",
+      "nanite": false,
+      "materials": [
+        "MI_Shared_LimePlaster2m",
+        "MI_Shared_OakLonggrain2m",
+        "MI_Shared_OakEndgrain2m"
+      ],
+      "textures": {
+        "T_Shared_LimePlaster2m_BC": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_LimePlaster2m_BC.png",
+        "T_Shared_LimePlaster2m_N_GL": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_LimePlaster2m_N_GL.png",
+        "T_Shared_LimePlaster2m_ORM": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_LimePlaster2m_ORM.png",
+        "T_Shared_OakLonggrain2m_BC": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_BC.png",
+        "T_Shared_OakLonggrain2m_N_GL": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_N_GL.png",
+        "T_Shared_OakLonggrain2m_ORM": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_ORM.png",
+        "T_Shared_OakEndgrain2m_BC": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakEndgrain2m_BC.png",
+        "T_Shared_OakEndgrain2m_N_GL": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakEndgrain2m_N_GL.png",
+        "T_Shared_OakEndgrain2m_ORM": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakEndgrain2m_ORM.png"
+      },
+      "triangles": 1140,
+      "dimensions_m": [
+        2.0,
+        0.42,
+        3.5
+      ],
+      "fbx": "SM_Window_Limewash_2m_01.fbx",
+      "class": "kit_wall"
+    },
+    "SM_Doorway_Limewash_4m_01": {
+      "content_path": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Doorway_Limewash_4m_01",
+      "families": [
+        "int_wall_plaster_doorjamb"
+      ],
+      "example_origins": [
+        "S001_P09"
+      ],
+      "nanite": false,
+      "materials": [
+        "MI_Shared_LimePlaster2m",
+        "MI_Shared_OakLonggrain2m",
+        "MI_Shared_OakEndgrain2m"
+      ],
+      "textures": {
+        "T_Shared_LimePlaster2m_BC": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_LimePlaster2m_BC.png",
+        "T_Shared_LimePlaster2m_N_GL": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_LimePlaster2m_N_GL.png",
+        "T_Shared_LimePlaster2m_ORM": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_LimePlaster2m_ORM.png",
+        "T_Shared_OakLonggrain2m_BC": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_BC.png",
+        "T_Shared_OakLonggrain2m_N_GL": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_N_GL.png",
+        "T_Shared_OakLonggrain2m_ORM": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_ORM.png",
+        "T_Shared_OakEndgrain2m_BC": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakEndgrain2m_BC.png",
+        "T_Shared_OakEndgrain2m_N_GL": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakEndgrain2m_N_GL.png",
+        "T_Shared_OakEndgrain2m_ORM": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakEndgrain2m_ORM.png"
+      },
+      "triangles": 1204,
+      "dimensions_m": [
+        4.0,
+        0.32,
+        3.5
+      ],
+      "fbx": "SM_Doorway_Limewash_4m_01.fbx",
+      "class": "kit_piece"
+    }
+  }
+}

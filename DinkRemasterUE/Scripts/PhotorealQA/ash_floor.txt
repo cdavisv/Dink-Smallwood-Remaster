@@ -1,0 +1,195 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 1 314 161
+wait 2
+dink.View 180 -4
+dink.Player
+dink.Vision 1 0
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/AshFloor/0.jsonl
+dink.CalAnchor -70 445.5
+dink.CalCam -12 593 162 -158 10 6 87
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/entry0.png
+dink.CalCam -80 -17 278 -438 -500 0 73
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/hearth0.png
+dink.CalCam 355 185 203 596 -183 1 80
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/window0.png
+dink.CalCam -225 486 259 90 237 0 74
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/middle0.png
+dink.CalCam -420 220 211 -682 5 0 75
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/wall0.png
+dink.CalCam -205 -524 154 -120 166 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/walk0.png
+dink.CalCam -245 121 152 -425 -109 0 58
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/grain0.png
+dink.CalCam 86 -205 119 83 -134 0 63
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/oak0.png
+dink.CalCam 411 -64 103 510 -155 1 60
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/ash0.png
+dink.CalCam -570 -213 175 180 249 68 94
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/room0.png
+dink.CalCam 105 120 142 -140 85 466 93
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/ceiling0.png
+dink.CalCam -230 -83 267 -232 -84 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/west0.png
+dink.CalCam 367 74 267 367 73 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/east0.png
+dink.CalCam off
+dink.Vision 1 1
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/AshFloor/1.jsonl
+dink.CalAnchor -70 445.5
+dink.CalCam -12 593 162 -158 10 6 87
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/entry1.png
+dink.CalCam -80 -17 278 -438 -500 0 73
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/hearth1.png
+dink.CalCam 355 185 203 596 -183 1 80
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/window1.png
+dink.CalCam -225 486 259 90 237 0 74
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/middle1.png
+dink.CalCam -420 220 211 -682 5 0 75
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/wall1.png
+dink.CalCam -205 -524 154 -120 166 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/walk1.png
+dink.CalCam -245 121 152 -425 -109 0 58
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/grain1.png
+dink.CalCam 86 -205 119 83 -134 0 63
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/oak1.png
+dink.CalCam 411 -64 103 510 -155 1 60
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/ash1.png
+dink.CalCam -570 -213 175 180 249 68 94
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/room1.png
+dink.CalCam 105 120 142 -140 85 466 93
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/ceiling1.png
+dink.CalCam -230 -83 267 -232 -84 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/west1.png
+dink.CalCam 367 74 267 367 73 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/east1.png
+dink.CalCam off
+dink.Vision 1 2
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/AshFloor/2.jsonl
+dink.CalAnchor -70 445.5
+dink.CalCam -12 593 162 -158 10 6 87
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/entry2.png
+dink.CalCam -80 -17 278 -438 -500 0 73
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/hearth2.png
+dink.CalCam 355 185 203 596 -183 1 80
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/window2.png
+dink.CalCam -225 486 259 90 237 0 74
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/middle2.png
+dink.CalCam -420 220 211 -682 5 0 75
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/wall2.png
+dink.CalCam -205 -524 154 -120 166 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/walk2.png
+dink.CalCam -245 121 152 -425 -109 0 58
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/grain2.png
+dink.CalCam 86 -205 119 83 -134 0 63
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/oak2.png
+dink.CalCam 411 -64 103 510 -155 1 60
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/ash2.png
+dink.CalCam -570 -213 175 180 249 68 94
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/room2.png
+dink.CalCam 105 120 142 -140 85 466 93
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/ceiling2.png
+dink.CalCam -230 -83 267 -232 -84 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/west2.png
+dink.CalCam 367 74 267 367 73 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/east2.png
+dink.CalCam off
+dink.Vision 1 0
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/AshFloor/reset.jsonl
+dink.CalAnchor -70 445.5
+dink.CalCam -12 593 162 -158 10 6 87
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/entryreset.png
+dink.CalCam -245 121 152 -425 -109 0 58
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/grainreset.png
+dink.CalCam -230 -83 267 -232 -84 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/westreset.png
+dink.CalCam 367 74 267 367 73 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/eastreset.png
+dink.CalCam off
+dink.Goto 439 300 385
+wait 2
+dink.Goto 1 314 161
+wait 2
+dink.Vision 1 2
+wait 2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/AshFloor/return.jsonl
+dink.CalAnchor -70 445.5
+dink.CalCam -12 593 162 -158 10 6 87
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/entryreturn.png
+dink.CalCam -245 121 152 -425 -109 0 58
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/grainreturn.png
+dink.CalCam -230 -83 267 -232 -84 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/westreturn.png
+dink.CalCam 367 74 267 367 73 0 77
+wait 1.1
+shot <PROJECT>/Saved/AshFloor/eastreturn.png
+dink.CalCam off
+dink.Vision 1 0
+wait 1
+quit

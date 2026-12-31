@@ -1,0 +1,58 @@
+{
+  "source": "Embers.blend",
+  "assets": {
+    "SM_Firebox_01": {
+      "content_path": "/Game/Dink/Kits/Embers/SM_Firebox_01",
+      "dimensions_m": [
+        1.208,
+        0.79932,
+        1.12657
+      ],
+      "fbx": "Export/SM_Firebox_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Firebox_01_LOD0.fbx",
+        "Export/SM_Firebox_01_LOD1.fbx",
+        "Export/SM_Firebox_01_LOD2.fbx"
+      ],
+      "triangles": 2978,
+      "triangles_per_lod": [
+        2978,
+        1590,
+        814
+      ],
+      "materials": [
+        "MI_Embers_BankedFire"
+      ],
+      "families": [
+        "fireplace_brick"
+      ],
+      "origin": "S001_P19",
+      "collision_mode": "visual",
+      "collision_hulls": 0,
+      "import_normals": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.16,
+        0.065
+      ],
+      "nanite": false,
+      "class": "kit_piece"
+    }
+  },
+  "materials": {
+    "MI_Embers_BankedFire": {
+      "textures": {
+        "BC": "Textures/T_Embers_BankedFire_BC.png",
+        "N": "Textures/T_Embers_BankedFire_N.png",
+        "ORM": "Textures/T_Embers_BankedFire_ORM.png"
+      },
+      "normal_strength": 0.78,
+      "specular": 0.26,
+      "emission_from_orm_alpha": [
+        1.32,
+        0.085,
+        0.004
+      ]
+    }
+  }
+}

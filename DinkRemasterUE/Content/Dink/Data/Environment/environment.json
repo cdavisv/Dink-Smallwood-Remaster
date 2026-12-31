@@ -209,7 +209,7 @@
         1.0
       ],
       "lamps_per_screen": 3,
-      "lamp_intensity": 22.5,
+      "lamp_intensity": 9.0,
       "lamp_radius_cm": 1000,
       "lamp_height_cm": 210,
       "lamp_colour": [
@@ -289,7 +289,6 @@
     },
     "fire": {
       "classes": [
-        "fireplace_brick",
         "hearth_fire",
         "fire_fx",
         "small_fire_fx"
@@ -303,21 +302,52 @@
       ]
     },
     "lit_card_material": "/Game/Dink/Photoreal/WallKits/M_Env_SpriteLit.M_Env_SpriteLit",
+    "torch_flame_material": "/Game/Dink/Photoreal/WallKits/M_Env_WallTorch.M_Env_WallTorch",
     "flame_material": "/Game/Dink/Photoreal/WallKits/M_Env_Flame.M_Env_Flame",
     "props": {
       "note": "Light props of Props/manifest.json, wired by name. socket_cm is the flame socket in Unreal mesh space (Blender x, -y, z in cm); mount_cm the pivot height above the floor; flame_cm the flame card width and height.",
       "wall_torch": {
-        "mesh": "/Game/Dink/Photoreal/Props/SM_Prop_Torch_Wall_01.SM_Prop_Torch_Wall_01",
+        "mesh": "/Game/Dink/Kits/TorchIron/SM_Torch_Wall_Iron.SM_Torch_Wall_Iron",
         "socket_cm": [
           0,
           32.9,
           76.8
         ],
         "mount_cm": 145,
+        "wall_note": "Wall seats are local X, Y in cm and outward yaw in degrees at the iron foot. Offsets in world XY cm select a neighbouring socket. 170 shares its span with 169, 579 meets a cross wall, 577 and 610 sit behind closing walls.",
+        "wall_offsets_cm": {
+          "S170_P05": [-225, 0],
+          "S577_P03": [-14, 197],
+          "S579_P18": [0, 225],
+          "S610_P07": [48, -102]
+        },
+        "wall_seats": {
+          "SM_Wall_Dungeon_Straight_A": [[125, 34.3, 90], [125, -33.8, -90]],
+          "SM_Wall_Dungeon_Straight_B": [[125, 34.6, 90], [125, -34.6, -90]],
+          "SM_Wall_Dungeon_Straight_C": [[125, 34.2, 90], [125, -34.8, -90]],
+          "SM_Wall_Dungeon_Straight_D": [[125, 34.4, 90], [125, -34.8, -90]],
+          "SM_Wall_Dungeon_Half": [[62.5, 34.6, 90], [62.5, -33.9, -90]],
+          "SM_Wall_Dungeon_Curve_NE": [[208.61, 390.52, -149.68]],
+          "SM_Wall_Dungeon_Curve_NW": [[385.80, 209.04, -120.61]],
+          "SM_Wall_Dungeon_Curve_SE": [[382.28, 272.48, -126.71]],
+          "SM_Wall_Dungeon_Curve_SW": [[272.72, 382.46, -143.29]]
+        },
         "flame_cm": [
           15,
           32
         ]
+      },
+      "lantern_short": {
+        "mesh": "/Game/Dink/Kits/LanternIron/SM_Lantern_Stem_Short.SM_Lantern_Stem_Short",
+        "mount_cm": 18.5
+      },
+      "lantern_hall": {
+        "mesh": "/Game/Dink/Kits/LanternIron/SM_Lantern_Stem_Hall.SM_Lantern_Stem_Hall",
+        "mount_cm": 74.5
+      },
+      "lantern_vault": {
+        "mesh": "/Game/Dink/Kits/LanternIron/SM_Lantern_Stem_Vault.SM_Lantern_Stem_Vault",
+        "mount_cm": 218.5
       },
       "hanging_lantern": {
         "mesh": "/Game/Dink/Photoreal/Props/SM_Prop_Lantern_Hanging_01.SM_Prop_Lantern_Hanging_01",
@@ -346,7 +376,7 @@
         ]
       },
       "candle": {
-        "mesh": "/Game/Dink/Photoreal/Props/SM_Prop_Candle_Holder_01.SM_Prop_Candle_Holder_01",
+        "mesh": "/Game/Dink/Kits/Chandler/SM_Candle_Iron_PR.SM_Candle_Iron_PR",
         "socket_cm": [
           0.3,
           0,
@@ -379,6 +409,26 @@
   "mesh_swap_only_tag": {
     "/Game/Dink/Kits/StonebrookExterior/SM_Cottage_Stonebrook_01": "DinkArtScreen_439"
   },
+  "cottage_fire": {
+    "note": "SCR_001 vision 2. Cold fragments around the six original burn marks. Offsets are measured from the room centre at map pixel (300, 250). S001_P44 gates them with the soot.",
+    "details": [
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Rafter_01.SM_Cottage_Rafter_01", "offset_cm": [-493, -628, 0.1], "yaw_deg": -11, "scale": 1.0},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Cinders_01.SM_Cottage_Cinders_01", "offset_cm": [-379, -474, 0.1], "yaw_deg": 116, "scale": 1.0},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Cinders_01.SM_Cottage_Cinders_01", "offset_cm": [-561, -523, 0.1], "yaw_deg": 65, "scale": 0.8},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Laths_01.SM_Cottage_Laths_01", "offset_cm": [-735, -61, 0.1], "yaw_deg": -82, "scale": 0.89},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Cinders_01.SM_Cottage_Cinders_01", "offset_cm": [-690, 63, 0.1], "yaw_deg": 13, "scale": 0.96},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Laths_01.SM_Cottage_Laths_01", "offset_cm": [243, 296, 0.1], "yaw_deg": 40, "scale": 0.76},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Cinders_01.SM_Cottage_Cinders_01", "offset_cm": [173, 201, 0.1], "yaw_deg": -26, "scale": 0.76},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Rafter_01.SM_Cottage_Rafter_01", "offset_cm": [729, -197, 0.1], "yaw_deg": 62, "scale": 1.04},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Cinders_01.SM_Cottage_Cinders_01", "offset_cm": [611, -238, 0.1], "yaw_deg": 145, "scale": 1.13},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Cinders_01.SM_Cottage_Cinders_01", "offset_cm": [644, -68, 0.1], "yaw_deg": -12, "scale": 0.83},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Laths_01.SM_Cottage_Laths_01", "offset_cm": [-577, -100, 0.1], "yaw_deg": -51, "scale": 0.96},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Cinders_01.SM_Cottage_Cinders_01", "offset_cm": [-436, -67, 0.1], "yaw_deg": 122, "scale": 1.0},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Rafter_01.SM_Cottage_Rafter_01", "offset_cm": [-558, 669, 0.1], "yaw_deg": 3, "scale": 0.92},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Laths_01.SM_Cottage_Laths_01", "offset_cm": [-456, 667, 0.1], "yaw_deg": -33, "scale": 0.74},
+      {"mesh": "/Game/Dink/Kits/CottageDebris/SM_Cottage_Cinders_01.SM_Cottage_Cinders_01", "offset_cm": [-573, 590, 0.1], "yaw_deg": 72, "scale": 0.91}
+    ]
+  },
   "state_swaps": [
     {
       "note": "Screen 439 while the house burns (s1-h1-o.c: &story 3-4 sets &vision 1, which shows the fire placements and the first burn hole S439_P29): the swapped-in cottage becomes its burning mesh, the same stones with a hole eaten into the front slope of the thatch, and the burn-hole cards it models are hidden. The flames are placed effects (fire_fx rows), not this mesh. Read-only, as the vision 2 row below.",
@@ -397,6 +447,24 @@
       "vision": 2,
       "from": "/Game/Dink/Photoreal/Structures/SM_Cottage_Stonebrook_PR.SM_Cottage_Stonebrook_PR",
       "to": "/Game/Dink/Photoreal/Structures/SM_Cottage_Stonebrook_PR_Burnt.SM_Cottage_Stonebrook_PR_Burnt",
+      "details": [
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_3m_01.SM_Decal_Scorch_Ground_3m_01", "offset_cm": [-120.52, 666.38, 2.9], "yaw_deg": 19, "scale": 1.23},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_2m_01.SM_Decal_Scorch_Ground_2m_01", "offset_cm": [-119.0, 677.43, 2.38], "yaw_deg": -31, "scale": 1.14},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_1m5_01.SM_Decal_Scorch_Ground_1m5_01", "offset_cm": [-221.62, 429.85, 2.1], "yaw_deg": 98, "scale": 0.84},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_2m_02.SM_Decal_Scorch_Ground_2m_02", "offset_cm": [142.09, 684.19, 2.07], "yaw_deg": -102, "scale": 1.08},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_3m_01.SM_Decal_Scorch_Ground_3m_01", "offset_cm": [766.14, 761.14, 2.4], "yaw_deg": -36, "scale": 0.96},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_1m5_01.SM_Decal_Scorch_Ground_1m5_01", "offset_cm": [691.12, 805.51, 2.05], "yaw_deg": -12, "scale": 0.95},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_2m_01.SM_Decal_Scorch_Ground_2m_01", "offset_cm": [815.99, -58.9, 2.4], "yaw_deg": 22, "scale": 1.16},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_2m_02.SM_Decal_Scorch_Ground_2m_02", "offset_cm": [305.87, -590.17, 2.7], "yaw_deg": 64, "scale": 1.22},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Decal_Scorch_Ground_1m5_01.SM_Decal_Scorch_Ground_1m5_01", "offset_cm": [222.87, 411.86, 1.92], "yaw_deg": 125, "scale": 0.93},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Debris_AshPile_Large_01.SM_Debris_AshPile_Large_01", "offset_cm": [136, 551, -0.75], "yaw_deg": 13, "scale": 0.92},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Debris_AshPile_Small_01.SM_Debris_AshPile_Small_01", "offset_cm": [-103, 504, -0.75], "yaw_deg": -39, "scale": 1.07},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Debris_AshPile_Small_01.SM_Debris_AshPile_Small_01", "offset_cm": [19, 606, -0.75], "yaw_deg": 61, "scale": 0.69},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Debris_AshPile_Large_01.SM_Debris_AshPile_Large_01", "offset_cm": [972, -118, -0.75], "yaw_deg": 92, "scale": 0.89},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Debris_AshPile_Small_01.SM_Debris_AshPile_Small_01", "offset_cm": [849, 511, -0.75], "yaw_deg": 159, "scale": 1.08},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Debris_AshPile_Large_01.SM_Debris_AshPile_Large_01", "offset_cm": [470, -519, -0.75], "yaw_deg": -24, "scale": 0.82},
+        {"mesh": "/Game/Dink/Kits/StonebrookRuins/SM_Door_Cottage_Fallen_01.SM_Door_Cottage_Fallen_01", "offset_cm": [783, 662, 0.5], "yaw_deg": -18, "scale": 1}
+      ],
       "hide_classes": [
         "burn_hole_decal",
         "burnt_floor_hole"

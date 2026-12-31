@@ -1,0 +1,122 @@
+{
+  "source": "LanternIron.blend",
+  "assets": {
+    "SM_Lantern_Stem_Short": {
+      "content_path": "/Game/Dink/Kits/LanternIron/SM_Lantern_Stem_Short",
+      "dimensions_m": [
+        0.14134499430656433,
+        0.14134499430656433,
+        0.20509999990463257
+      ],
+      "fbx": "Export/SM_Lantern_Stem_Short_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Lantern_Stem_Short_LOD0.fbx",
+        "Export/SM_Lantern_Stem_Short_LOD1.fbx",
+        "Export/SM_Lantern_Stem_Short_LOD2.fbx"
+      ],
+      "triangles": 1284,
+      "triangles_per_lod": [
+        1284,
+        580,
+        172
+      ],
+      "materials": [
+        "MI_S440_WornIron"
+      ],
+      "families": [
+        "hanging lantern (integrator light sources)"
+      ],
+      "collision_mode": "visual",
+      "collision_hulls": 0,
+      "import_normals": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.13,
+        0.044
+      ],
+      "nanite": false,
+      "mount_cm": 18.5,
+      "class": "prop_small"
+    },
+    "SM_Lantern_Stem_Hall": {
+      "content_path": "/Game/Dink/Kits/LanternIron/SM_Lantern_Stem_Hall",
+      "dimensions_m": [
+        0.14134499430656433,
+        0.14134499430656433,
+        0.7651000022888184
+      ],
+      "fbx": "Export/SM_Lantern_Stem_Hall_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Lantern_Stem_Hall_LOD0.fbx",
+        "Export/SM_Lantern_Stem_Hall_LOD1.fbx",
+        "Export/SM_Lantern_Stem_Hall_LOD2.fbx"
+      ],
+      "triangles": 1424,
+      "triangles_per_lod": [
+        1424,
+        624,
+        216
+      ],
+      "materials": [
+        "MI_S440_WornIron"
+      ],
+      "families": [
+        "hanging lantern (integrator light sources)"
+      ],
+      "collision_mode": "visual",
+      "collision_hulls": 0,
+      "import_normals": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.13,
+        0.044
+      ],
+      "nanite": false,
+      "mount_cm": 74.5,
+      "class": "prop"
+    },
+    "SM_Lantern_Stem_Vault": {
+      "content_path": "/Game/Dink/Kits/LanternIron/SM_Lantern_Stem_Vault",
+      "dimensions_m": [
+        0.14134499430656433,
+        0.14134499430656433,
+        2.2050998210906982
+      ],
+      "fbx": "Export/SM_Lantern_Stem_Vault_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Lantern_Stem_Vault_LOD0.fbx",
+        "Export/SM_Lantern_Stem_Vault_LOD1.fbx",
+        "Export/SM_Lantern_Stem_Vault_LOD2.fbx"
+      ],
+      "triangles": 1704,
+      "triangles_per_lod": [
+        1704,
+        712,
+        304
+      ],
+      "materials": [
+        "MI_S440_WornIron"
+      ],
+      "families": [
+        "hanging lantern (integrator light sources)"
+      ],
+      "collision_mode": "visual",
+      "collision_hulls": 0,
+      "import_normals": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.13,
+        0.044
+      ],
+      "nanite": false,
+      "mount_cm": 218.5,
+      "class": "prop"
+    }
+  },
+  "materials": {
+    "MI_S440_WornIron": {
+      "reuse_existing": true,
+      "package": "/Game/Dink/Materials/Stonebrook440/MI_S440_WornIron"
+    }
+  }
+}

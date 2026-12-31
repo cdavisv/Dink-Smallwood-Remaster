@@ -90,6 +90,41 @@ bool FDinkArtContextMeshSwapTest::RunTest(const FString&)
 	TestTrue(TEXT("outer posts meet at the actual pitch"), FMath::IsNearlyEqual(400. * Visual->GetComponentScale().X, 314.39, .02));
 	TestEqual(TEXT("post assembly is visual only"), Visual->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
 
+	// Screen 438 has one willow dressed over the authored oak proxy. Compare
+	// both renders at the actual coordinates so the variant hash is identical.
+	UStaticMesh* Oak = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Dink/Kits/StonebrookExterior/SM_Oak_Stonebrook_01.SM_Oak_Stonebrook_01"));
+	if (!TestNotNull(TEXT("pond proxy"), Oak)) return false;
+	const FString Willow = TEXT("/Game/Dink/Photoreal/Vegetation/SM_Veg_Willow_01.SM_Veg_Willow_01");
+	const UStaticMesh* FirstHull = nullptr;
+	for (const FString& Model : {FString(), Willow, FString(TEXT("/Game/Dink/Missing/Tree.Tree"))})
+	{
+		AActor* Tree = World->SpawnActor<AActor>();
+		Tree->Tags.Add(TEXT("DinkArtScreen_438"));
+		UStaticMeshComponent* Trunk = NewObject<UStaticMeshComponent>(Tree);
+		Tree->SetRootComponent(Trunk);
+		Trunk->SetStaticMesh(Oak);
+		Trunk->SetWorldTransform(FTransform(FRotator(0., 74.9006185, 0.), FVector(117508.62952, 47915.9085, 0.), FVector(1.1)));
+		Trunk->RegisterComponent();
+		const FTransform Before = Trunk->GetComponentTransform();
+		const auto Solid = Trunk->GetCollisionEnabled();
+		DinkEnvMeshSwap::FOptions Pond;
+		Pond.bIgnoreRenderCheck = true;
+		Pond.VisualMesh = Model;
+		TestEqual(TEXT("pond swap"), DinkEnvMeshSwap::Apply(Trunk, Pond), 1);
+		auto* Crown = Cast<UStaticMeshComponent>(Trunk->GetChildComponent(0));
+		auto* Block = Tree->FindComponentByClass<UDinkPlayerBlockerComponent>();
+		if (!TestNotNull(TEXT("pond crown"), Crown) || !TestNotNull(TEXT("pond blocker"), Block)) return false;
+		if (!FirstHull) FirstHull = Block->Mesh.Get();
+		if (!TestNotNull(TEXT("ordinary oak hull"), FirstHull)) return false;
+		TestTrue(TEXT("original solid trunk stays"), Trunk->GetStaticMesh() == Oak && Trunk->GetComponentTransform().Equals(Before));
+		TestEqual(TEXT("tree collision unchanged"), Trunk->GetCollisionEnabled(), Solid);
+		TestTrue(TEXT("trunk blocker follows the same tree"), Block->Mesh.Get() == FirstHull && Block->Drawn.Get() == Crown);
+		TestEqual(TEXT("crown species and fallback"), Crown->GetStaticMesh()->GetPathName(), Model == Willow ? Willow : FirstHull->GetPathName());
+		TestEqual(TEXT("no new crown collision"), Crown->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+		TestTrue(TEXT("root position and natural scale"), Crown->GetComponentLocation().Equals(Before.GetLocation(), .01)
+			&& Crown->GetComponentScale().Equals(FVector::OneVector, 1.e-4));
+	}
+
 	// without the test override a headless process keeps the manifest as written
 	ADinkArtContextActor* AsWritten = ADinkArtContextActor::CreateFromManifest(*World, SwapContextSpec(Rows), Meshes, 1);
 	if (!TestNotNull(TEXT("context builds"), AsWritten)) return false;

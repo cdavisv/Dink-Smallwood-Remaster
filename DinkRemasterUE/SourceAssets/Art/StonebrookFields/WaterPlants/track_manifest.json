@@ -1,0 +1,17 @@
+{
+  "name": "SM_Path_StreamBank_01",
+  "content_path": "/Game/Dink/Kits/StonebrookFields/SM_Path_StreamBank_01",
+  "triangles": 960,
+  "dimensions_m": [
+    10.992424,
+    2.448594,
+    0.0
+  ],
+  "materials": [
+    "MI_Env_Terrain_EarthLane"
+  ],
+  "fbx": "SM_Path_StreamBank_01.fbx",
+  "source_blend": "BankTrack.blend",
+  "collision_hulls": 0,
+  "class": "kit_floor"
+}

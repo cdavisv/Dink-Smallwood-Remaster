@@ -1,0 +1,69 @@
+# Scripts/perf/run_bench.sh packaged <stage> Scripts/perf/weather.txt <output>
+# Uncapped 1080p by default. Keep wetting, PSO setup and warps out of the steady samples.
+r.VSync 0
+t.MaxFPS 0
+dink.ScreenInfo 0
+dink.World.Life 1
+dink.World.Particles 1
+dink.World.Rain 0
+dink.World.Planar 0
+dink.World.Stats 1
+wait 10
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+goto 438 374 206
+dink.View 72 -19
+wait 6
+dink.Player
+segment clear
+wait 8
+segment start_rain
+dink.World.Rain 1
+wait 7
+segment rain
+wait 8
+segment start_mirror
+dink.World.Planar 1
+wait 3
+segment rain_mirror
+wait 8
+segment pan
+dink.View 45 -15
+wait 1
+dink.View 28 -12
+wait 1
+dink.View 72 -19
+wait 2
+segment rain_mirror_repeat
+wait 8
+segment stop_mirror
+dink.World.Planar 0
+wait 2
+segment rain_repeat
+wait 8
+segment to_yard
+goto 439 300 385
+dink.View -91 -17
+wait 4
+dink.Player
+segment yard
+wait 6
+segment to_ice
+goto 13 300 200
+dink.View -90 -18
+wait 4
+dink.Player
+segment snow
+wait 6
+segment to_room
+goto 1 314 161
+wait 4
+dink.Player
+segment inside
+wait 5
+end
+quit

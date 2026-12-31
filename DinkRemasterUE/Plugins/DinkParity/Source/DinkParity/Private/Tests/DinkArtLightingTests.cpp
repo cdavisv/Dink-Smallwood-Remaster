@@ -9,8 +9,10 @@
 #include "Engine/Engine.h"
 #include "Engine/Light.h"
 #include "Engine/PointLight.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Materials/Material.h"
 #include <limits>
 
 struct FDinkArtLightTestAccess
@@ -131,6 +133,52 @@ bool FDinkAuthoredLightKinds::RunTest(const FString&)
     const int32 Before = Other.Actors();
     FDinkArtLightTestAccess::Apply(*Other.Art, *Other.World, LightManifest({MakeShared<FJsonValueObject>(LightRow(true))}));
     TestEqual(TEXT("no lights on unrelated world screen"), Other.Actors(), Before);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkAuthoredWick, "Dink.Art.Lighting.CandleWick", DINK_TEST_FLAGS)
+bool FDinkAuthoredWick::RunTest(const FString&)
+{
+    FLightFixture F;
+    auto Manifest = LightManifest({MakeShared<FJsonValueObject>(LightRow())});
+    auto Unlit = MakeShared<FJsonObject>();
+    Unlit->SetStringField(TEXT("mesh"), TEXT("/Engine/BasicShapes/Cube.Cube"));
+    Unlit->SetArrayField(TEXT("world_cm"), LightVector(FVector(0, 0, 0)));
+    auto Lit = MakeShared<FJsonObject>();
+    Lit->SetStringField(TEXT("mesh"), TEXT("/Engine/BasicShapes/Cube.Cube"));
+    Lit->SetArrayField(TEXT("world_cm"), LightVector(FVector(200, 100, 90)));
+    Lit->SetArrayField(TEXT("rotation_deg"), LightVector(FVector(0, 90, 0)));
+    Manifest->SetArrayField(TEXT("elements"), {MakeShared<FJsonValueObject>(Unlit), MakeShared<FJsonValueObject>(Lit)});
+    const int32 Before = F.Actors();
+    Lit->SetArrayField(TEXT("wick_cm"), {});
+    AddExpectedMessage(TEXT("Art: invalid candle wick"), EAutomationExpectedMessageFlags::Contains, 1);
+    FDinkArtLightTestAccess::Apply(*F.Art, *F.World, Manifest);
+    TestEqual(TEXT("bad wick rejected before spawning any elements or lights"), F.Actors(), Before);
+
+    const FVector Wick(0.8, -0.1, 44.5);
+    Lit->SetArrayField(TEXT("wick_cm"), LightVector(Wick));
+    FDinkArtLightTestAccess::Apply(*F.Art, *F.World, Manifest);
+    TestEqual(TEXT("two props and only the existing light"), F.Actors(), Before + 3);
+    int32 Faces = 0;
+    for (TActorIterator<AStaticMeshActor> It(F.World); It; ++It)
+    {
+        if (!It->ActorHasTag(TEXT("DinkAuthoredArt"))) continue;
+        auto* Holder = It->GetStaticMeshComponent();
+        TInlineComponentArray<UStaticMeshComponent*> Meshes(*It);
+        for (auto* Face : Meshes)
+        {
+            if (Face == Holder) continue;
+            ++Faces;
+            TestTrue(TEXT("only lit holder has a flame"), It->GetActorLocation().X == 200);
+            TestTrue(TEXT("follows holder"), Face->GetAttachParent() == Holder);
+            const FVector Foot = Face->GetComponentTransform().TransformPosition(FVector(-50, 0, 0));
+            TestTrue(TEXT("flame starts at turned wick"), Foot.Equals(Holder->GetComponentTransform().TransformPosition(Wick), 0.01));
+            TestTrue(TEXT("uses lamp shader"), Face->GetMaterial(0) && Face->GetMaterial(0)->GetMaterial()->GetName() == TEXT("M_Env_Flame"));
+            TestFalse(TEXT("visual only"), Face->CanEverAffectNavigation() || Face->GetGenerateOverlapEvents() ||
+                Face->IsCollisionEnabled() || Face->CastShadow);
+        }
+    }
+    TestEqual(TEXT("one upright flame"), Faces, 1);
     return true;
 }
 
