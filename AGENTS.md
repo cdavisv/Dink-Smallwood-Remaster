@@ -2,6 +2,178 @@
 
 Project operating instructions for AI assistants working in this repository.
 
+## Spiral shells (30 December 2026)
+
+Use the [spiral shell rebuild and field review](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/seashell_conch/Strand/README.md) for sequence 92 frame 4. Import both meshes with `DINK_PHOTOREAL_ONLY=conch`. Keep the 12 mm buried base and inspect the rolled edges at both detail levels. Check the paired shells on 551 and 761.
+
+## Hanging vines (30 December 2026)
+
+Use the [vine rebuild and placement checks](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Vegetation/Vines.md) for sequence 80 frames 21 and 22. Import the six meshes with `DINK_PHOTOREAL_ONLY=vines`. Keep the 11 wall actors and four ridge instances on their assigned meshes. Inspect the curved wall at S137_P15 and the outer roots on screen 244 from the side.
+
+## Meadow clumps (30 December 2026)
+
+Use the [meadow grass rebuild and field review](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Vegetation/Tufts.md) for sequence 65 frame 1 and scattered meadow clumps. Import the three meshes with `DINK_PHOTOREAL_ONLY=tufts`. Preserve the 16 visual height corrections and the water overrides. Check tip alignment across all three detail levels on screens 244 and 604.
+
+## Dry-ground ferns (30 December 2026)
+
+See the [fern rebuild and survey](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Vegetation/Ferns.md) for sequence 65 frame 3. Import both meshes with `DINK_PHOTOREAL_ONLY=ferns`. Keep the three fence offsets and the water overrides. Check the 98 glade ferns on screen 134 and the forced detail views for disappearing fronds.
+
+## Shore plants (30 December 2026)
+
+See the [sequence 65 stream plants and field checks](DinkRemasterUE/SourceAssets/Art/StonebrookFields/ShorePlants/README.md) for all six water shapes. Preserve the per-placement overrides in the four plant families. Use `DINK_PLANTS_MODE=verify_shore` for frames 2–4. Check the submerged roots on screens 507 and 671 and compare dry plants against the prior survey.
+
+## Wildflowers and planted beds (30 December 2026)
+
+Use the [sequence 66 export and survey](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Vegetation/Flowers.md) for daisies, buttercups and the planted row. Use `DINK_PHOTOREAL_ONLY=flowers` for all three meshes. Preserve the four hillside and three bank offsets and check the downhill stems on screen 309 and the beds on 437 and 683.
+
+## Roadside herbs (30 December 2026)
+
+See the [sequence 65 plant export and survey](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Vegetation/Herbs.md) for plantain, dock and nettles. Use `DINK_PHOTOREAL_ONLY=herbs`. Preserve the S244_P35 offset that clears the forked branch. Run `roadside_herbs.txt` and `roadside_details.txt` together to check regular placements, alternate visions, scatter, wind and all three detail levels.
+
+## Fallen wood (30 December 2026)
+
+Use the [sequence 91 rebuild and review](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Vegetation/FallenWood.md) for the log, forked branch and twig cluster. Import them with `DINK_PHOTOREAL_ONLY=deadwood`. Keep the existing near bounds at every detail level. Check S470_P04 on 502 and verify the submerged log on 671 through the scene audit.
+
+## Sawn stumps (30 December 2026)
+
+See the [stump export and survey](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Vegetation/Stumps.md) for sequence 32 frames 11–13. Use `DINK_PHOTOREAL_ONLY=stumps` for the two models. Keep the pivot at ground level and the 52 cm root depth. Check the forks against the slopes on 181 and 184 at all three detail levels.
+
+## Treasure chests (30 December 2026)
+
+See the [chest material and opening checks](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Props/Chest_Small/README.md) for sequences 175–177. Use `DINK_KIT_CHESTS=1` in Props then FableF. Keep the same iron on all six poses and retain the darker interior on the opening poses. Check both potion drops and the gold heart in `treasure_chests.txt`.
+
+## Potion flasks (30 December 2026)
+
+See the [flask rebuild and pickup checks](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Props/Potion_Flask/README.md) for sequences 55–57 and 75. Use the focused Props export, publisher and `DINK_KIT_POTIONS=1` import. Keep the all-stat actor overrides for the three ordinary starting pictures and the sequence 75 frame bindings for drops. Verify the four rewards and both chests with `potion_flasks.txt`.
+
+## Stonebrook cottage floor after the fire (30 December 2026)
+
+Use the [cottage floor review](DinkRemasterUE/SourceAssets/Art/CottageDebris/README.md) after changes to the oak mesh or soot material. The decal follows the widths and staggered ends from LaidOak. Run `ash_floor.txt` and its checker before the full `cottage_fire.txt` route. Look across the boards in `east2` for straight seams where the bark texture repeats.
+
+## Sea stars and the map 481 secret (30 December 2026)
+
+Use the [sea star rebuild and review](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Terrain/SeaStars.md) for sequence 92 frame 1. The focused importer uses `DINK_PHOTOREAL_ONLY=starfish`. Keep S481_P02 as an individual scripted actor and verify the bomb reveals the gold heart.
+
+## Beach and path stones (30 December 2026)
+
+Follow the [pebble rebuild and review](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Terrain/PebbleBeds.md) after baking scatter. Use `DINK_PHOTOREAL_ONLY=pebbles` for the seven active clusters. Check the cut bases, the beach profiles and the angular inland silhouettes at both detail levels.
+
+## Surf clam clusters (30 December 2026)
+
+Use the [clam rebuild and survey](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Terrain/SurfClams.md) for beach frames 92/2 and 92/3. The targeted importer uses `DINK_PHOTOREAL_ONLY=clams`. Check the open interiors at the tide line and the lighting on the closed shells at both detail levels.
+
+## Dungeon wall torches (30 December 2026)
+
+Run the [stone contact and room checks](DinkRemasterUE/Scripts/PhotorealQA/README.md#dungeon-wall-torches) when changing the dungeon wall kit, shared spans or torch sockets. Check the four junctions as well as the curved walls. The [shield and flame](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Props/TorchIron/README.md) use a separate mesh and material from the hanging lanterns.
+
+## Hanging lanterns (30 December 2026)
+
+See the [lantern ironwork review](DinkRemasterUE/SourceAssets/Art/Stonebrook/Refinements/LanternIron/README.md) for the timber, castle and church drops. Keep the direct roof mounts in the caves. Retest the clearance and the fixture lighting when changing indoor ceilings or timber spacing.
+
+## Common brick hearth (30 December 2026)
+
+See the [brick hearth review](DinkRemasterUE/SourceAssets/Art/Stonebrook/Refinements/BrickHearth/README.md) for rooms 38, 129 and 163. Only the separate flame supplies indoor firelight. Check the scripted starting house separately.
+
+## Banked cottage fire (30 December 2026)
+
+Use the [firebox rebuild and review](DinkRemasterUE/SourceAssets/Art/Stonebrook/Refinements/Embers/README.md) for the ash, lining and carbonized logs inside S001_P19. Check coal contact against all three levels, keep the flue open and leave the scripted flame at S001_P20.
+
+## Cottage candlesticks (30 December 2026)
+
+Follow the [candlestick build and review](DinkRemasterUE/SourceAssets/Art/Stonebrook/Refinements/Chandler/README.md) for the table, mantel and shared indoor holder. Keep the mantel unlit. Check the wick from both directions, the iron foot and the wax runs at all three detail levels.
+
+## Lattice pie (30 December 2026)
+
+Follow the [bakery build and review](DinkRemasterUE/SourceAssets/Art/Stonebrook/Refinements/Bakery/README.md) for sequence 421 frame 11. Keep S001_P51 as the original pickup and the two counter instances on 70 decorative. Check the dish at all three levels, the three-point heal and both counters.
+
+## Shrub silhouettes (30 December 2026)
+
+Follow the [sequence 179 rebuild and review](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Vegetation/Shrubs.md). Keep the four shapes distinct across detail levels. Seat the visual at its own terrain sample while retaining the original anchor and script on each actor. Check all 15 shrub positions, including the slope on 183. Run the five-angle coverage check after changes to leaf spacing or mesh detail.
+
+## Pond willow (30 December 2026)
+
+Keep S438_P01 on its authored oak collision proxy and preserve the position-selected player blocker. Both 438 layouts and the importer supply the willow through `visual_mesh`. Follow the [willow review](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Vegetation/Canopy.md#willow-review) after changing the pond or either willow size.
+
+## Stream plants and farm track (29 December 2026)
+
+Follow the [stream rebuild and review](DinkRemasterUE/SourceAssets/Art/StonebrookFields/WaterPlants/README.md) after regenerating the 439 yard or 471 field. Run `Scripts/fit_stream_plants.py --write` from DinkRemasterUE to restore the track and three clumps. Keep the old water height in the layout. Check both visits to the stream and retain the original Low water collision.
+
+## Smashed oak barrel (29 December 2026)
+
+Use the [Cooper workflow](DinkRemasterUE/SourceAssets/Art/Stonebrook/Refinements/Cooper/README.md) for frame 173/6. Keep the original FBX hull for comparison and the native mesh free of collision. Leave all 85 fitted intact barrel records unchanged. Verify the heart and saved picture at S060_P08 and the instanced debris on the floor at S193_P26.
+
+## Living pine and oak canopies (29 December 2026)
+
+Use the [canopy refresh and review](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Vegetation/Canopy.md) to update the living tree materials. Keep dry needles separate. Check both pine variants against the southwest cottage roof and the ground at every detail level after a roof or tree refit.
+
+## Stonebrook feed sacks and basket (29 December 2026)
+
+Follow the [FarmWeave workflow](DinkRemasterUE/SourceAssets/Art/Stonebrook/Refinements/FarmWeave/README.md). The script at S001_P52 handles the feed sack. WickerBasket is separate scenery. Change only the visual mesh at S439_P45 and keep the original yard blocker. Run both furniture and yard captures and Dink.Gameplay.Controls.PigFeedingByInput.
+
+## Screen 1 beds (29 December 2026)
+
+Use the [CottageBeds workflow](DinkRemasterUE/SourceAssets/Art/Stonebrook/Refinements/CottageBeds/README.md) for S001_P23 and S001_P24. Retain the 13 original blockers, the opposite rotations and the angled faces under the rail caps. Run the Blender contact test and the furniture route with its floor-level window glare check.
+
+## Screen 1 dining set (29 December 2026)
+
+Follow the [DiningOak rebuild and verification steps](DinkRemasterUE/SourceAssets/Art/Stonebrook/Refinements/DiningOak/README.md) for S001_P22, Chair1 and Chair2. Keep the original PhotorealPropsV1 files as collision references. Run the furniture, meal and hearth routes together after changing this set.
+
+## Standing farm tools (29 December 2026)
+
+Use the [standing tools workflow](DinkRemasterUE/SourceAssets/Art/Stonebrook440/README.md#standing-tools-29-december-2026) and `DINK_440_UPRIGHT_ONLY=1` for the four upright variants. Preserve their two UCX hulls and shared `MI_S440_HandTools` slot. The live pitchfork and scythe use the separate FieldTools meshes. Keep the study layout out of runtime manifests.
+
+## Screen 1 wall framing (29 December 2026)
+
+Use the [HewnFrame workflow](DinkRemasterUE/SourceAssets/Art/Stonebrook/Refinements/HewnFrame/README.md) for the 22 walls, six windows and one doorway. The original kit still supplies collision and the window layout. Keep the new bays on the same draw path as the roof so the shared oak and lime camera materials work. Check `house_lighting.py` after rebinding the six windows. Run the three cottage routes and inspect the brace, sill, doorway and fire reset.
+
+## Doorway camera (28 December 2026)
+
+Keep the landing pixels for S497_P12 and S619_P09. The painted threshold can cover open space on the hardness map. Clip the camera against the same portal used for the drawing. At the closest landings Dink briefly leaves the frame. He should reappear as the arm extends. From DinkRemasterUE, run `bash Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/arrivals.txt" -ForceRes`, then `python3 -I Scripts/PhotorealQA/check_arrivals.py`. Save the old capture log before the next run and pass it with `--before` to compare player positions.
+
+## Screen 1 oak boards (28 December 2026)
+
+Use the [floor rebuild and verification steps](DinkRemasterUE/Scripts/FLOOR_SURFACE_PIPELINE.md) for the current house. Keep the FloorOakV1 material and base mesh available. The staggered boards use the same 56 placements and simple collision. Run `lay_home_floor.py` after verifying the new mesh in a clean process. Check the nails and the continuous grain in the four floor views of the furniture route and verify the fire reset.
+
+## Stonebrook roof fire (28 December 2026)
+
+Use [the home rebuild steps](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/VillageThatch.md) after rebuilding the three screen 439 shells. Run `home_thatch.py` on the Blender masters and import each state from the Stonebrook kit. The shared straw shader uses vertex alpha for the fire damage. Keep the vision 1 ember slot and four placed fires. Compare all three states and the reset with `Scripts/PhotorealQA/cottage_fire.txt`.
+
+## Village cottages (28 December 2026)
+
+After rebuilding the Stonebrook or Misc cottage shells, follow the [village thatch instructions](DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/VillageThatch.md). The final FBXs use the 440 straw finish and the split normals from the shared cottage cleanup. Restore camera collision after import. Keep the L-shaped house under 60,000 triangles at the highest level of detail.
+
+Run `python3 -I Scripts/assemble_structures.py --village-cottages` from DinkRemasterUE to refit the twelve small, large and L-shaped houses without rebuilding the yards. The adjoining map drawings keep their hides and refer to the owner through `twin_of` and `stands_for`. Keep a single visible shell and grass exclusion per house. The hinge is at the left edge of the leaf. Check the front wing on 350 and 734 and the shared roof on 469 from both sides. Use the [capture route](DinkRemasterUE/Scripts/PhotorealQA/village_cottages.txt) and [checker](DinkRemasterUE/Scripts/PhotorealQA/check_village_cottages.py) with `--before` for movement parity.
+
+## Two-storey house (28 December 2026)
+
+Use [the 440 kit instructions](DinkRemasterUE/SourceAssets/Art/Stonebrook440/README.md) for the four finishes and `assemble_structures.py --kernsin-house` for the shared entrance. S586_P04 points to S618_cottage2. Keep one mesh and one grass clearance on 618. The two-storey route checks the mirrored house on 500, the walk into 130 and the return to 440.
+
+## Burnt cottage (28 December 2026)
+
+Keep the fallen door and exterior debris separate from the cottage mesh. They follow the vision 2 swap on 439 in local space. The [ruin kit notes](DinkRemasterUE/SourceAssets/Art/StonebrookRuins/README.md) describe the seven live meshes and the two-cycle check. The draft transforms predate the current yard.
+
+On screen 1, S001_P44 owns the [room debris](DinkRemasterUE/SourceAssets/Art/CottageDebris/README.md) in vision 2. Measure offsets from map pixel (300, 250), independent of the card transform. Preserve the original S001_P44–P49 damage marks and keep the fragments visual only.
+
+## Shop shelves (28 December 2026)
+
+Keep the class rows for both shelf types. The visible frame models use them for player collision. The [shelf route](DinkRemasterUE/SourceAssets/Art/ShopShelves/README.md) checks the two invisible story markers, the 24 visible cases and the nine display items on 228 and 229. Use its `--before` option to compare movement across all 21 screens.
+
+## Tableware and field tools (28 December 2026)
+
+In the Unreal remaster, sequence 448 selects a separate model per frame. Keep the original bowl and jar class rows and their variant order. The frame option `class_blocker` uses them to preserve the player’s footprint when the visible item moves onto furniture or sand. See the [tableware checks](DinkRemasterUE/SourceAssets/Art/Pottery/README.md) for the 14-screen route and collision comparison. The [field tools](DinkRemasterUE/SourceAssets/Art/FieldTools/README.md) use separate ground models for sequence 447. Run each route and its checker before the next capture replaces the log.
+
+## Unreal weather (28 December 2026)
+
+Check the river guides on 428 and 469 and the narrow crossing test in `DinkRemasterUE/Scripts/tests/test_ground_export_helpers.py`. For the Linux Vulkan exit check, finish the packaged weather benchmark inside screen 1 and retain the complete log through RHI shutdown. See `DinkRemasterUE/AGENTS.md` for the UE 5.8.4 workaround.
+
+The weather controls, material rebuild and six-frame route are documented in `DinkRemasterUE/AGENTS.md`. For repeatable dry outdoor art comparisons, set `dink.World.Rain 0` before leaving the starting room. Automatic showers begin after two minutes of game time.
+
+Use `DinkRemasterUE/Scripts/perf/weather.txt` and `check_weather.py` for the packaged weather comparison. Keep the rendered route separate from the headless story tests. For asset verification, the LFS inventory reads the Git index. An unstaged material edit will disagree with the previous pointer. Use a temporary index to verify the proposed assets without changing the user's staging area.
+
+The analysis tests check both the enlarged world and the original pace reference. Screens 298 and 299 require the fragments sheet only at the original scale. After a base story update, check `cd tools/expanded && python3 -m expanded build --check` so the optional pack retains the same fixes.
+
+When changing river shapes, save the previous import bundle and fitted height atlas first. Use the paired terrain export and seam checks in the River bends section of `DinkRemasterUE/AGENTS.md`. Keep the source collision, warps, placement records and simulation samples unchanged.
+
 ## Unreal project delivery
 
 The owner chose this GitHub repository for the Unreal remaster on7Nov2026. `DinkRemasterUE/` contains the UE5.8.4 project, source art/audio and imported assets in Git LFS; read its AGENTS.md before changes. The original engine remains at the repository root and is not replaced. Unreal extraction defaults discover this parent repo; standalone sibling layouts also work. Never commit Engine, generated worlds, builds, caches or local credentials.
@@ -30,7 +202,7 @@ The 20 December [granite and hedge routes](DinkRemasterUE/Docs/Verification/ArtR
 
 ## Unreal movement and scenery (15 December 2026)
 
-Run the four packaged routes from the Unreal project. Use `python3 -I Scripts/perf/check_scenery.py --path-ahead <output-dir>` for the house, village and forest. Add `--dense` for repeated nine-prop riverbank crossings, `--first-visit` for cuts into uncached areas followed immediately by walking, or `--teleport` for quick returns. Keep scripts enabled. The tests check that details load beyond the previous 182 m prediction, that the draw radius fills before walking and that crossings avoid synchronous package loads. The maximum request extends to 214 m at speed. Include the optional `--max-frame-ms 50` to enforce a per-frame ceiling on a controlled run. A missed ceiling must be reported separately from readiness. For GPU pass averages use the final Unreal CSV header and include earlier data rows with fewer columns. Record GPU percentiles separately from frame times and check the sky on the first outdoor frame after a room. Include cold landings when reporting frame times and use `DINK_CPUS=0-3` for the four-core comparison. See the [travel measurements](DinkRemasterUE/Docs/Verification/Scenery_15Dec2026/README.md) and `DinkRemasterUE/AGENTS.md` for the preload settings, test filters and screen numbers.
+Run the four packaged routes from the Unreal project. Use `python3 -I Scripts/perf/check_scenery.py --extended-path --max-collision-ms 10 <output-dir>` for the house, village and forest. Add `--dense` for repeated nine-prop riverbank crossings, `--first-visit` for cuts into uncached areas followed immediately by walking, or `--teleport` for quick returns. Keep scripts enabled. The tests check that details load beyond the previous 214 m prediction, that the draw radius fills before walking and that crossings avoid synchronous package loads. The maximum request extends to 246 m at speed. The optional collision check covers admission and the live file reads on creation and rearming. On packaged Linux the engine can keep up to 2 MiB of collision input pages resident during play. Use `--path-ahead` for the previous 214 m benchmark. Include the optional `--max-frame-ms 50` to enforce a per-frame ceiling on a controlled run. A missed ceiling must be reported separately from readiness. For GPU pass averages use the final Unreal CSV header and include earlier data rows with fewer columns. Record GPU percentiles separately from frame times and check the sky on the first outdoor frame after a room. Include cold landings when reporting frame times and use `DINK_CPUS=0-3` for the four-core comparison. See the [travel measurements](DinkRemasterUE/Docs/Verification/Scenery_15Dec2026/README.md) and `DinkRemasterUE/AGENTS.md` for the preload settings, test filters and screen numbers.
 
 ## Hero motion (13 December 2026)
 

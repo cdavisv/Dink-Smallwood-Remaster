@@ -1,0 +1,607 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 244 252 372
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play244.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/244.jsonl
+dink.CalAnchor 1276 181
+dink.CalCam 45 91 83 0 0 28 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S244_P34.png
+dink.CalCam -46 -91 68 0 0 28 66
+r.ForceLOD 0
+wait .84
+shot <PROJECT>/Saved/Tufts/S244_P34_L0.png
+r.ForceLOD 1
+wait .84
+shot <PROJECT>/Saved/Tufts/S244_P34_L1.png
+r.ForceLOD 2
+wait .84
+shot <PROJECT>/Saved/Tufts/S244_P34_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Tufts/S244_P34_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor -804 -931
+dink.CalCam 41 82 160 0 0 107 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S244_P39.png
+dink.CalCam -41 -82 147 0 0 107 66
+r.ForceLOD 0
+wait .84
+shot <PROJECT>/Saved/Tufts/S244_P39_L0.png
+r.ForceLOD 1
+wait .84
+shot <PROJECT>/Saved/Tufts/S244_P39_L1.png
+r.ForceLOD 2
+wait .84
+shot <PROJECT>/Saved/Tufts/S244_P39_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Tufts/S244_P39_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor -798 -363
+dink.CalCam 45 91 91 0 0 36 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S244_P40.png
+dink.CalCam off
+dink.CalAnchor -594 -17
+dink.CalCam 45 91 86 0 0 31 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S244_P41.png
+dink.CalCam off
+dink.CalAnchor 1670 42
+dink.CalCam 83 166 126 0 0 65 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S244_P42.png
+dink.CalCam -83 -166 105 0 0 65 66
+r.ForceLOD 0
+wait .84
+shot <PROJECT>/Saved/Tufts/S244_P42_L0.png
+r.ForceLOD 1
+wait .84
+shot <PROJECT>/Saved/Tufts/S244_P42_L1.png
+r.ForceLOD 2
+wait .84
+shot <PROJECT>/Saved/Tufts/S244_P42_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Tufts/S244_P42_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor -1199 -674
+dink.CalCam 45 91 94 0 0 39 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S244_P44.png
+dink.CalCam off
+dink.Goto 604 183 333
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play604.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/604.jsonl
+dink.CalAnchor -712 -976
+dink.CalCam 45 91 165 0 0 110 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S604_P05.png
+dink.CalCam -46 -91 150 0 0 110 66
+r.ForceLOD 0
+wait .84
+shot <PROJECT>/Saved/Tufts/S604_P05_L0.png
+r.ForceLOD 1
+wait .84
+shot <PROJECT>/Saved/Tufts/S604_P05_L1.png
+r.ForceLOD 2
+wait .84
+shot <PROJECT>/Saved/Tufts/S604_P05_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor -339 -211
+dink.CalCam 45 91 100 0 0 45 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S604_P06.png
+dink.CalCam off
+dink.CalAnchor 2004 -343
+dink.CalCam 45 91 141 0 0 86 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S604_P09.png
+dink.CalCam off
+dink.CalAnchor 1562 -528
+dink.CalCam 41 82 95 0 0 42 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S604_P11.png
+dink.CalCam -41 -82 82 0 0 42 66
+r.ForceLOD 0
+wait .84
+shot <PROJECT>/Saved/Tufts/S604_P11_L0.png
+r.ForceLOD 1
+wait .84
+shot <PROJECT>/Saved/Tufts/S604_P11_L1.png
+r.ForceLOD 2
+wait .84
+shot <PROJECT>/Saved/Tufts/S604_P11_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor -48 -1946
+dink.CalCam 41 82 103 0 0 50 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S604_P12.png
+dink.CalCam off
+dink.CalAnchor 2117 -719
+dink.CalCam 83 166 156 0 0 95 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S604_P13.png
+dink.CalCam -83 -166 135 0 0 95 66
+r.ForceLOD 0
+wait .84
+shot <PROJECT>/Saved/Tufts/S604_P13_L0.png
+r.ForceLOD 1
+wait .84
+shot <PROJECT>/Saved/Tufts/S604_P13_L1.png
+r.ForceLOD 2
+wait .84
+shot <PROJECT>/Saved/Tufts/S604_P13_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 440 570 372
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play440.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/440.jsonl
+dink.CalAnchor -765 -1238
+dink.CalCam 83 166 103 0 0 42 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S440_P26.png
+dink.CalCam off
+dink.Goto 134 58 193
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play134.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/134.jsonl
+dink.CalAnchor -42 -200
+dink.CalCam 83 166 103 0 0 42 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S134_P42.png
+dink.CalCam off
+dink.Goto 671 49 286
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play671.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/671.jsonl
+dink.CalAnchor 615 48
+dink.CalCam 41 82 80 0 0 27 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S671_P02.png
+dink.CalCam off
+dink.Goto 409 125 270
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play409.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/409.jsonl
+dink.CalAnchor 1023 403
+dink.CalCam 45 91 71 0 0 16 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S409_P27.png
+dink.CalCam off
+dink.CalAnchor -693 752
+dink.CalCam 45 91 71 0 0 16 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S409_P28.png
+dink.CalCam off
+dink.Goto 315 125 151
+wait 2
+dink.View 90 -21
+wait 1
+dink.Player
+shot <PROJECT>/Saved/Tufts/play315.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/315.jsonl
+dink.CalAnchor 33 230
+dink.CalCam 45 91 73 0 0 18 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S315_P09.png
+dink.CalCam off
+dink.Goto 695 122 277
+wait 1.6
+dink.View -90 -18
+wait .68
+wait 1
+wait 1
+wait 1
+shot <PROJECT>/Saved/Tufts/play695.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/695.jsonl
+dink.CalAnchor 4273 -1214
+dink.CalCam 83 166 125 0 0 64 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S695_P01.png
+dink.CalCam off
+dink.CalAnchor 4012 -697
+dink.CalCam 83 166 126 0 0 65 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S695_P02.png
+dink.CalCam off
+dink.CalAnchor 322 -560
+dink.CalCam 45 91 97 0 0 42 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S695_P04.png
+dink.CalCam off
+dink.Goto 180 477 194
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/180.jsonl
+dink.CalAnchor -649 -389
+dink.CalCam 41 82 88 0 0 35 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S180_P07.png
+dink.CalCam off
+dink.Goto 209 234 254
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/209.jsonl
+dink.CalAnchor 40 -926
+dink.CalCam 83 166 140 0 0 79 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S209_P06.png
+dink.CalCam off
+dink.Goto 274 355 243
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/274.jsonl
+dink.CalAnchor -1601 535
+dink.CalCam 45 91 120 0 0 65 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S274_P04.png
+dink.CalCam off
+dink.Goto 288 391 348
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/288.jsonl
+dink.CalAnchor -670 -532
+dink.CalCam 41 82 91 0 0 38 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S288_P06.png
+dink.CalCam off
+dink.Goto 350 154 231
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/350.jsonl
+dink.CalAnchor 1019 94
+dink.CalCam 41 82 141 0 0 88 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S350_P03.png
+dink.CalCam off
+dink.Goto 351 116 160
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/351.jsonl
+dink.CalAnchor 1307 50
+dink.CalCam 41 82 89 0 0 36 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S351_P09.png
+dink.CalCam off
+dink.Goto 352 173 126
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/352.jsonl
+dink.CalAnchor 1312 -692
+dink.CalCam 45 91 93 0 0 38 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S352_P12.png
+dink.CalCam off
+dink.Goto 408 138 160
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/408.jsonl
+dink.CalAnchor 517 1489
+dink.CalCam 83 166 103 0 0 42 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S408_P15.png
+dink.CalCam off
+dink.Goto 413 365 171
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/413.jsonl
+dink.CalAnchor 528 -454
+dink.CalCam 41 82 173 0 0 120 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S413_P02.png
+dink.CalCam off
+dink.Goto 441 209 372
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/441.jsonl
+dink.CalAnchor 2895 -375
+dink.CalCam 83 166 103 0 0 42 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S441_P20.png
+dink.CalCam off
+dink.CalAnchor 1577 -1610
+dink.CalCam 41 82 64 0 0 11 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S441_P21.png
+dink.CalCam off
+dink.Goto 469 190 270
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play469.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/469.jsonl
+dink.CalAnchor -595 -348
+dink.CalCam 45 91 71 0 0 16 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S469_P11.png
+dink.CalCam off
+dink.Goto 500 452 195
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/500.jsonl
+dink.CalAnchor -2921 221
+dink.CalCam 45 91 71 0 0 16 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S500_P07.png
+dink.CalCam off
+dink.Goto 502 63 176
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play502.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/502.jsonl
+dink.CalAnchor 3406 -187
+dink.CalCam 83 166 103 0 0 42 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S502_P09.png
+dink.CalCam off
+dink.CalAnchor 4929 2225
+dink.CalCam 45 91 71 0 0 16 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S502_P10.png
+dink.CalCam off
+dink.Goto 503 91 154
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/503.jsonl
+dink.CalAnchor 1313 1921
+dink.CalCam 41 82 64 0 0 11 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S503_P15.png
+dink.CalCam off
+dink.Goto 506 459 76
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/506.jsonl
+dink.CalAnchor 407 2392
+dink.CalCam 41 82 64 0 0 11 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S506_P19.png
+dink.CalCam off
+dink.Goto 530 164 311
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play530.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/530.jsonl
+dink.CalAnchor -1297 -1082
+dink.CalCam 83 166 103 0 0 42 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S530_P06.png
+dink.CalCam off
+dink.Goto 532 455 307
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/532.jsonl
+dink.CalAnchor 1342 -1109
+dink.CalCam 83 166 103 0 0 42 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S532_P03.png
+dink.CalCam off
+dink.Goto 536 79 155
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/536.jsonl
+dink.CalAnchor 4760 -521
+dink.CalCam 41 82 64 0 0 11 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S536_P64.png
+dink.CalCam off
+dink.Goto 572 121 354
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/572.jsonl
+dink.CalAnchor -30 -1468
+dink.CalCam -50 -112 143 0 0 81 66
+wait .85
+shot <PROJECT>/Saved/Tufts/S572_P01.png
+dink.CalCam off
+dink.Goto 598 434 173
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/598.jsonl
+dink.CalAnchor -2200 1647
+dink.CalCam 83 166 153 0 0 92 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S598_P01.png
+dink.CalCam off
+dink.Goto 600 163 372
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/600.jsonl
+dink.CalAnchor 1784 -2199
+dink.CalCam 41 82 86 0 0 33 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S600_P07.png
+dink.CalCam off
+dink.Goto 601 461 206
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/601.jsonl
+dink.CalAnchor 683 -356
+dink.CalCam 83 166 127 0 0 66 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S601_P02.png
+dink.CalCam off
+dink.CalAnchor -4456 661
+dink.CalCam 45 91 99 0 0 44 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S601_P05.png
+dink.CalCam off
+dink.Goto 602 159 383
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/602.jsonl
+dink.CalAnchor -32 -178
+dink.CalCam 0 142 31 0 0 11 66
+wait .85
+shot <PROJECT>/Saved/Tufts/S602_P01.png
+dink.CalCam off
+dink.Goto 630 25 117
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play630.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/630.jsonl
+dink.CalAnchor 3496 2152
+dink.CalCam 83 166 138 0 0 77 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S630_P02.png
+dink.CalCam off
+dink.Goto 632 474 129
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/632.jsonl
+dink.CalAnchor -3736 1645
+dink.CalCam 41 82 90 0 0 37 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S632_P08.png
+dink.CalCam off
+dink.Goto 652 207 270
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/652.jsonl
+dink.CalAnchor 926 -800
+dink.CalCam 45 91 114 0 0 59 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S652_P05.png
+dink.CalCam off
+dink.Goto 668 381 132
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play668.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/668.jsonl
+dink.CalAnchor -585 1801
+dink.CalCam 45 91 134 0 0 79 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S668_P01.png
+dink.CalCam off
+dink.CalAnchor -325 1256
+dink.CalCam 83 166 204 0 0 143 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S668_P03.png
+dink.CalCam off
+dink.CalAnchor -1478 2183
+dink.CalCam 45 91 163 0 0 108 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S668_P06.png
+dink.CalCam off
+dink.Goto 700 121 154
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/700.jsonl
+dink.CalAnchor 1299 -960
+dink.CalCam 41 82 101 0 0 48 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S700_P15.png
+dink.CalCam off
+dink.Goto 734 447 372
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/734.jsonl
+dink.CalAnchor -3678 92
+dink.CalCam 45 91 97 0 0 42 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S734_P14.png
+dink.CalCam off
+dink.CalAnchor -3528 -2381
+dink.CalCam 45 91 100 0 0 45 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S734_P15.png
+dink.CalCam off
+dink.CalAnchor 341 -3489
+dink.CalCam 45 91 98 0 0 43 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S734_P16.png
+dink.CalCam off
+dink.Goto 760 374 244
+wait 1.6
+dink.View -90 -18
+wait .68
+dink.SceneAudit <PROJECT>/Saved/Tufts/760.jsonl
+dink.CalAnchor -83 -353
+dink.CalCam 41 82 80 0 0 27 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S760_P05.png
+dink.CalCam off
+dink.Goto 766 238 287
+wait 1.6
+dink.View -90 -18
+wait .68
+shot <PROJECT>/Saved/Tufts/play766.png
+dink.SceneAudit <PROJECT>/Saved/Tufts/766.jsonl
+dink.CalAnchor 1016 451
+dink.CalCam 83 166 148 0 0 87 66
+wait .75
+shot <PROJECT>/Saved/Tufts/S766_P09.png
+dink.CalCam off
+quit

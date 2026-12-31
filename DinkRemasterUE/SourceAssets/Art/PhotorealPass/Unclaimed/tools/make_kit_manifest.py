@@ -109,7 +109,7 @@ def build(everything=False):
                 raise SystemExit('%s: missing %s' % (m['name'], f))
         if mats[0] in materials:
             raise SystemExit('material name used twice: ' + mats[0])
-        materials[mats[0]] = {'baked': True, 'kind': 'opaque', 'files': files}
+        materials[mats[0]] = {'baked': True, 'kind': m.get('material_kind', 'opaque'), 'files': files}
         assets.append({'name': m['name'], 'class': m['class'], 'fbx': m['fbx'], 'materials': mats,
                        'dimensions_m': [round(float(v), 3) for v in m['dimensions_m']],
                        'collision_hulls': m.get('collision_hulls', 0),
@@ -119,14 +119,14 @@ def build(everything=False):
         'root': ROOT,
         'generated_by': 'Unclaimed/tools/make_kit_manifest.py (do not edit by hand)',
         'summary': '%d static meshes of the unclaimed gate 2 families used by families.json and structure_sets.json, each with one baked opaque set (BC / N OpenGL / ORM). '
-                   'Every FBX holds one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull '
+                   'The save machine has three authored LODs. Other FBXs hold one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull '
                    'that the importer drops: the family layer is visual only.' % len(assets),
         'assets': assets,
         'flipbooks': flipbooks,
         'not_imported': skipped,
         'integration': {
             'contract': {'textures': 'BC sRGB; N linear OpenGL (flip green on import); ORM linear (R occlusion, G roughness, B metallic)',
-                         'uv': 'UV0, unique bake, no tiling', 'collision': 'none imported; placements keep their hardbox'},
+                         'uv': 'UV0, unique bake except for reused stone and oak patches on the save machine', 'collision': 'none imported; placements keep their hardbox'},
             'materials': materials,
         },
     }

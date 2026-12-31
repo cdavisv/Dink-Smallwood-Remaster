@@ -7,6 +7,7 @@ Imports the photoreal town-house kit (SourceAssets/Art/PhotorealPass/TownExterio
 with its three LODs. Collision hulls (UCX) are dropped: family art is visual only. Re-runnable; a module is
 re-imported when its FBX changes. Refuses to run while the manifest has no `integration` block or an FBX is newer
 than the manifest (an export in progress). DINK_KIT_MESH_ONLY=1 reuses the installed materials and skips decals and flipbooks.
+DINK_KIT_SCREENS selects comma-separated screen numbers for a fitted cliff or rock mesh refresh.
 DINK_KIT_TEXTURE_SET names one installed baked BC/N/ORM set for a texture-only refresh.
 Report: Saved/PhotorealPass/import_town.json.
 """
@@ -297,7 +298,130 @@ def baked_master(defaults, name='M_Struct_Baked', emissive=False, kind='opaque')
         glow = custom(mat, -300, 600, 'return E * Nits * Scale;', F3, ['E', 'Nits', 'Scale'], 'Emissive')
         link(em, 'RGB', glow, 'E'); link(nits, '', glow, 'Nits'); link(scale, '', glow, 'Scale')
         EDIT.connect_material_property(glow, '', MP.MP_EMISSIVE_COLOR)
-    if kind == 'subsurface':
+    if kind == 'heart_pulse':
+        # Dink.ini plays pictures 1 2 3 4 5 4 3 2 at 75 ms per picture.
+        # Follow the coloured silhouette, excluding the checkered drop shadow.
+        # Unreal provides the real shadow. Keep the movement within mesh bounds.
+        clock = expr(mat, unreal.MaterialExpressionTime, -1150, 690)
+        vertex = expr(mat, unreal.MaterialExpressionWorldPosition, -1150, 860)
+        centre = expr(mat, unreal.MaterialExpressionObjectPositionWS, -1150, 1030)
+        radius = expr(mat, unreal.MaterialExpressionObjectRadius, -1150, 1200)
+        beat = custom(mat, -400, 760, """
+float phase = 4.0 - abs(frac(Seconds / .60) * 8.0 - 4.0);
+float width = 27.0 + phase + max(0.0, phase - 1.0);
+float height = 20.0 - saturate(phase) - saturate(phase - 2.0);
+float3 local = Vertex - Centre;
+float3 scale = float3(width/34.0, width/34.0, height/29.0);
+float lift = (.14 - .051*phase) * Radius;
+return local * (scale-1.0) + float3(0,0,lift);
+""", F3, ['Seconds','Vertex','Centre','Radius'], 'Heart silhouette')
+        for node,pin in ((clock,'Seconds'),(vertex,'Vertex'),(centre,'Centre'),(radius,'Radius')):
+            link(node,'',beat,pin)
+        # A restrained internal reflection keeps red glass and gold distinct
+        # even in unlit caves. Avoid moving lights on the eight-heart screen.
+        surface = expr(mat, unreal.MaterialExpressionPixelNormalWS, -1130, -700)
+        view = expr(mat, unreal.MaterialExpressionCameraVectorWS, -1130, -880)
+        shine = custom(mat, -390, -750, """
+float press = .5 - .5*cos(Seconds * 10.4719755);
+float rim = 1.0 - saturate(dot(Surface,View));
+float3 reflected = reflect(-View,Surface);
+float sky = smoothstep(.12,.65,reflected.z);
+float edge = rim*rim;
+float foot = saturate(-Surface.z);
+float glint = pow(saturate(dot(reflected,float3(-.455,-.546,.703))),32.0);
+float ruby = .014 + .044*foot + .067*edge + .014*sky;
+float gold = .004 + .021*sky + .012*edge;
+float3 tint = lerp(float3(1,.06,.025),float3(1,.64,.21),Metal);
+float3 glow = BC * tint * lerp(ruby,gold,Metal) * (.80 + .35*press);
+return glow + glint*lerp(float3(.038,.019,.013),BC*.052,Metal);
+""", F3, ['Seconds','BC','Metal','Surface','View'], 'Light through the heart')
+        link(clock,'',shine,'Seconds')
+        link(bc,'RGB',shine,'BC')
+        link(orm,'B',shine,'Metal')
+        link(surface,'',shine,'Surface')
+        link(view,'',shine,'View')
+        rough = custom(mat, -250, 500, 'return clamp(R,.19,.54);',F1,['R'],'Polished surface')
+        link(orm,'G',rough,'R')
+        for node,prop in ((beat,MP.MP_WORLD_POSITION_OFFSET),(shine,MP.MP_EMISSIVE_COLOR),
+                          (rough,MP.MP_ROUGHNESS)):
+            if not EDIT.connect_material_property(node,'',prop):
+                raise RuntimeError('Missing heart material output '+str(prop))
+    elif kind == 'chest_iron':
+        # The old iron base is as dark as a dielectric. Recover a steel
+        # reflection on bare metal, retaining rust, pits and worn highlights.
+        steel = custom(mat, -240, -300, """
+            float iron = smoothstep(0.12, 0.94, Packed.b);
+            float high = saturate((0.64 - Packed.g) * 3.5);
+            float3 finish = min(0.74, Base * 1.54 + float3(0.25,0.27,0.29) + high * 0.09);
+            return lerp(Base, finish, iron);
+        """, F3, ['Base','Packed'], 'Worn chest iron')
+        link(bc,'RGB',steel,'Base')
+        link(orm,'RGB',steel,'Packed')
+        polish = custom(mat, -240, 280, """
+            float iron = smoothstep(0.12, 0.94, Packed.b);
+            return lerp(Packed.g, clamp(Packed.g - 0.065, 0.30, 0.75), iron);
+        """, F1, ['Packed'], 'Polished straps')
+        link(orm,'RGB',polish,'Packed')
+        if not (EDIT.connect_material_property(steel,'',MP.MP_BASE_COLOR)
+                and EDIT.connect_material_property(polish,'',MP.MP_ROUGHNESS)):
+            raise RuntimeError('Missing chest material output')
+    elif kind == 'coin_edges':
+        # UV1 separates the stamped caps from the cylindrical edges. The
+        # edge V coordinate counts coins, even on a single tall cylinder.
+        band = expr(mat, unreal.MaterialExpressionTextureCoordinate, -980, 690, coordinate_index=1)
+        profile = """
+float r = frac(Band.y + .5) - .5;
+float pixel = fwidth(Band.y);
+float visibility = 1.0 - smoothstep(.28,.84,pixel);
+"""
+        colour = custom(mat, -350, -640, profile + """
+float seam = 1.0 - smoothstep(.02,.107+min(.25,pixel)*.42,abs(r));
+float tone = frac(6.19 * frac(floor(Band.y)*.618));
+float shade = lerp(.88, (.90 + .18*tone)*(1.0-.76*seam), visibility);
+return BC * (Band.x > 1.5 ? shade : 1.0);
+""", F3, ['Band','BC'], 'Coin seams')
+        normal = custom(mat, -350, 650, profile + """
+float lip = sign(r) * (1.0 - smoothstep(.025,.22,abs(r)));
+float cuts = 104.0 * Band.x;
+float milling = sin(cuts*6.2831853) * (1.0-smoothstep(.14,.48,fwidth(cuts)));
+float3 edge = normalize(float3(.18*milling, -.91*lip*visibility, 1.0));
+return Band.x > 1.5 ? edge : N;
+""", F3, ['Band','N'], 'Milled rims')
+        for node,sample,pin,prop in ((colour,bc,'BC',MP.MP_BASE_COLOR),(normal,nm,'N',MP.MP_NORMAL)):
+            link(band, '', node, 'Band')
+            link(sample, 'RGB', node, pin)
+            if not EDIT.connect_material_property(node,'',prop):
+                raise RuntimeError('Missing coin material output '+str(prop))
+    elif kind == 'save_pulse':
+        # Sequence 449 runs 1 2 3 4 5 4 3 2 at 135 ms per frame. Use
+        # world time so the glow survives LOD changes and pauses with play.
+        mask = expr(mat, unreal.MaterialExpressionVertexColor, -1180, 740)
+        clock = expr(mat, unreal.MaterialExpressionTime, -1180, 1030)
+        glow = custom(mat, -490, 970, """
+float frame = floor(frac(Seconds / 1.08) * 8.0);
+float heat = 1.0 - abs(frame - 4.0) * .25;
+float grain = clamp(.43 + 7.5 * Surface.g,.5,1.06);
+return float3(.95,.002,.0006) * grain * heat * heat * Inlay.r * Inlay.r;
+""", F3, ['Seconds','Inlay','Surface'], 'Save machine, red hot iron')
+        link(clock, '', glow, 'Seconds')
+        link(mask, '', glow, 'Inlay')
+        link(bc, 'RGB', glow, 'Surface')
+        colour = custom(mat, -320, -660, """
+float3 metal = lerp(float3(.095,.085,.078), float3(.44,.218,.057), Paint.b);
+return lerp(BC*1.32, metal*(.66+BC.g*5.0), Paint.g)*Tone;
+""", F3, ['BC','Paint','Tone'], 'Stone, oak and burnished iron')
+        link(bc, 'RGB', colour, 'BC')
+        link(mask, '', colour, 'Paint')
+        link(mask, 'A', colour, 'Tone')
+        rough = custom(mat, -300, 520, 'return lerp(clamp(R,.45,.92),.32+.24*R,Paint.g);',
+                       F1,['R','Paint'],'Worn edges')
+        link(orm, 'G', rough, 'R')
+        link(mask, '', rough, 'Paint')
+        for node,pin,prop in ((glow,'',MP.MP_EMISSIVE_COLOR),(colour,'',MP.MP_BASE_COLOR),
+                              (rough,'',MP.MP_ROUGHNESS),(mask,'G',MP.MP_METALLIC)):
+            if not EDIT.connect_material_property(node,pin,prop):
+                raise RuntimeError('Missing save machine material output '+str(prop))
+    elif kind == 'subsurface':
         mat.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SUBSURFACE)
         sss = custom(mat, -300, -500, 'return C * 0.9;', F3, ['C'], 'Subsurface colour')
         link(bc, 'RGB', sss, 'C')
@@ -630,6 +754,119 @@ def stairwell_material(name, row):
     return finish_opening_material(mat, pit, row.get('glow', 1.0))
 
 
+def potion_master():
+    """Shared opaque glass, liquid and stopper for sequences 55–57 and 75."""
+    name = 'M_Potion_Flask'
+    path = FOLDER + '/' + name
+    mat = LIB.load_asset(path) if LIB.does_asset_exist(path) else None
+    if mat is None:
+        mat = TOOLS.create_asset(name, FOLDER, unreal.Material, unreal.MaterialFactoryNew())
+    EDIT.delete_all_material_expressions(mat)
+    mat.set_editor_property('used_with_instanced_static_meshes', True)
+
+    clock = expr(mat, unreal.MaterialExpressionTime, -1680, -840)
+    vertex = expr(mat, unreal.MaterialExpressionWorldPosition, -1680, -630,
+                  world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
+    centre = expr(mat, unreal.MaterialExpressionObjectPositionWS, -1680, -450)
+    radius = expr(mat, unreal.MaterialExpressionObjectRadius, -1680, -300)
+    local = expr(mat, unreal.MaterialExpressionTransformPosition, -1370, -300,
+                 transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD,
+                 transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE)
+    link(vertex, '', local, '')
+    vc = expr(mat, unreal.MaterialExpressionVertexColor, -1370, 240)
+    camera = expr(mat, unreal.MaterialExpressionCameraVectorWS, -1370, 400)
+    normal = expr(mat, unreal.MaterialExpressionPixelNormalWS, -1370, 530)
+    dye = expr(mat, unreal.MaterialExpressionVectorParameter, -1680, 50,
+               parameter_name='Dye', default_value=unreal.LinearColor(1., .018, .035, 1.))
+    mega = expr(mat, unreal.MaterialExpressionScalarParameter, -1680, 240, parameter_name='AllStats')
+    # Fourteen pictures at 75 ms. Compress at the foot, rise, then settle.
+    # All displacement scales with the actor, including a shrinking pickup.
+    hop = custom(mat, -680, -820, """
+float phase = frac(Seconds/1.05)*14.;
+float t = saturate((phase-4.)/10.);
+float arc = 4.*t*(1.-t);
+float press = 1.-smoothstep(0.,3.5,abs(phase-3.5));
+float3 q = Vertex-Centre;
+float bottom = q.z + .846*Radius;
+return float3(q.xy*(.078*press-.023*arc), .171*Radius*arc-.116*bottom*press);
+""", F3, ['Vertex', 'Centre', 'Radius', 'Seconds'], 'Flask hop')
+    for node, pin in ((vertex,'Vertex'), (centre,'Centre'), (radius,'Radius'), (clock,'Seconds')):
+        link(node, '', hop, pin)
+
+    colour = custom(mat, -1110, -30, """
+// Cross-fade only the all-stat flask through the three original colours.
+float phase = frac(Seconds/1.05)*3.;
+float3 red = float3(1.,.018,.035);
+float3 blue = float3(.022,.29,1.);
+float3 violet = float3(.49,.037,1.);
+float3 cycle = phase<1. ? lerp(blue,red,smoothstep(.3,1.,phase)) :
+               phase<2. ? lerp(red,violet,smoothstep(1.3,2.,phase)) :
+                          lerp(violet,blue,smoothstep(2.3,3.,phase));
+return lerp(Dye,cycle,AllStats);
+""", F3, ['Seconds','Dye','AllStats'], 'Potion colour')
+    for node, pin in ((clock,'Seconds'), (dye,'Dye'), (mega,'AllStats')):
+        link(node, '', colour, pin)
+    # Use the original local centimetres even during the hop. The FBX has a
+    # single material slot. Alpha separates the stopper and whipping from glass.
+    body = custom(mat, -690, -360, """
+if (Stopper > .5)
+{
+    float3 cell = floor(P*float3(9.,9.,17.));
+    float3 h = frac(cell*.1031);
+    h += dot(h,h.yzx+33.33);
+    float pits = frac((h.x+h.y)*h.z);
+    float grain = sin(P.z*32.+.6*sin(P.x*11.+P.y*8.));
+    float cork = (.64+.3*pits+.08*grain)*(.4+.6*smoothstep(.07,.17,pits));
+    float binding = 1.-smoothstep(30.,31.,P.z);
+    return lerp(float3(.56,.29,.109)*cork, float3(.39,.18,.045)*(.72+.24*grain), binding);
+}
+float z = P.z;
+float meniscus = 12.1 + .55*sin(Seconds*5.984+P.x*.24) + .017*dot(P.xy,P.xy);
+float fill = 1.-smoothstep(meniscus-.12,meniscus+.08,z);
+float lip = smoothstep(29.7,30.2,z)*(1.-smoothstep(31.,31.55,z));
+float3 emptyGlass = float3(.017,.021,.024) + Tint*.038;
+return lerp(emptyGlass,Tint*.137,fill) + lip*(.025+.1*Tint);
+""", F3, ['P','Tint','Stopper','Seconds'], 'Cork, twine and tinted glass')
+    light = custom(mat, -690, 90, """
+if (Stopper > .5) return float3(0.,0.,0.);
+float phase = Seconds*5.984;
+float z = P.z;
+float meniscus = 12.1 + .55*sin(phase+P.x*.24) + .017*dot(P.xy,P.xy);
+float depth = meniscus-z;
+float full = smoothstep(-.10,.16,depth);
+float levelEdge = 1.-smoothstep(.03,.27,abs(depth));
+float facing = saturate(dot(N,V));
+float rim = pow(1.-facing,3.);
+float side = dot(N.xy,float2(V.y,-V.x));
+float pool = smoothstep(.4,3.4,z)*(1.-smoothstep(8.,13.,z));
+float lens = (1.-rim)*(.30+.50*pool+.48*side*side);
+float foot = 1.-smoothstep(.15,.85,abs(z-2.4));
+float3 liquid = Tint*(.032+full*(.055+.63*lens+.30*foot)+.24*levelEdge);
+float3 edge = lerp(Tint,float3(.77,.91,1.),.45)*(.145*rim+.21*levelEdge);
+float shine = 1.-smoothstep(.009,.098,abs(side-.48));
+float streak = shine*smoothstep(1.,6.,z)*(1.-smoothstep(14.,27.,z));
+float spot = length(float2(side-.48,.14*(z-9.-1.4*sin(phase))));
+float flash = (1.-smoothstep(.015,.12,spot))*(.6+1.1*pow(saturate(sin(phase)),6.));
+return .024*liquid + .041*edge + (.003*streak+.059*flash)*float3(.86,.95,1.);
+""", F3, ['P','Tint','Stopper','Seconds','V','N'], 'Liquid depth, meniscus and glint')
+    for shader in (body, light):
+        link(local, '', shader, 'P')
+        link(colour, '', shader, 'Tint')
+        link(vc, 'A', shader, 'Stopper')
+        link(clock, '', shader, 'Seconds')
+    link(camera, '', light, 'V')
+    link(normal, '', light, 'N')
+    rough = custom(mat, -380, 480, 'return lerp(.147,.82,Stopper);', F1, ['Stopper'], 'Glass polish')
+    link(vc, 'A', rough, 'Stopper')
+    for node, prop in ((body,MP.MP_BASE_COLOR), (rough,MP.MP_ROUGHNESS),
+                       (hop,MP.MP_WORLD_POSITION_OFFSET), (light,MP.MP_EMISSIVE_COLOR)):
+        if not EDIT.connect_material_property(node,'',prop):
+            raise RuntimeError('Missing potion output ' + str(prop))
+    EDIT.recompile_material(mat)
+    save(mat)
+    return mat
+
+
 def instance(name, parent, textures, scalars, vectors):
     path = FOLDER + '/' + name
     mi = LIB.load_asset(path) if LIB.does_asset_exist(path) else None
@@ -669,6 +906,14 @@ def import_module(fbx, name):
         opts.set_editor_property(k, v)
     if KIT.name == 'Corpses' and name.startswith(('SM_Corpse_', 'SM_Dink_Dead_')) and name != 'SM_Corpse_Knight_PR':
         # The fitted bodies carry Blender's tangent space on every LOD.
+        opts.set_editor_property('normal_import_method', unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS)
+    if (KIT.name, name) in {('Stonebrook', 'SM_Cottage_Stonebrook_PR'),
+                             ('Stonebrook', 'SM_Cottage_Stonebrook_PR_Burning'),
+                             ('Stonebrook', 'SM_Cottage_Stonebrook_PR_Burnt'),
+                             ('Stonebrook', 'SM_Cottage_Thatched_Small_PR'),
+                             ('Stonebrook', 'SM_Cottage_Thatched_Large_PR'),
+                             ('Misc', 'SM_Cottage_Thatched_LShape_PR')}:
+        # Preserve the split tangents on the rolled thatch and timber ends.
         opts.set_editor_property('normal_import_method', unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS)
     task = unreal.AssetImportTask()
     task.filename = str(Path(fbx).resolve())
@@ -742,6 +987,76 @@ if wall_refit:
     if {m['name'] for m in manifest['modules']} != solid_bays:
         raise ValueError('Incomplete set of exterior walls')
 mesh_only = wall_refit or os.environ.get('DINK_KIT_MESH_ONLY') == '1'
+# Rebuild a named Unclaimed group against the already installed maps.
+# Check every requested name and slot before importing any assets.
+groups = {
+    'DINK_KIT_HEARTS': ('heart_pulse', {'SM_Heart_Red_PR','SM_Heart_Gold_PR'}),
+    'DINK_KIT_COIN_HEAPS': ('coin_edges', {'SM_Gold_Pile_PR','SM_Gold_Coins_Few_PR'}),
+    'DINK_KIT_SAVE_MACHINE': ('save_pulse', {'SM_Save_Machine_PR'}),
+}
+selected = [key for key in groups if os.environ.get(key)=='1']
+if selected:
+    if len(selected)!=1 or KIT.name!='Unclaimed' or FOLDER!='/Game/Dink/Photoreal/Unclaimed' or mesh_only:
+        raise ValueError('Select one Unclaimed group in its own folder with materials enabled')
+    required_kind, names = groups[selected[0]]
+    assets = [m for m in manifest['assets'] if m['name'] in names]
+    if len(assets)!=len(names) or {m['name'] for m in assets}!=names:
+        raise ValueError('Missing or duplicate Unclaimed meshes for '+selected[0])
+    slots = {}
+    for asset in assets:
+        slot, = asset['materials']
+        mat = integration['materials'][slot]
+        if mat.get('kind')!=required_kind:
+            raise ValueError('Rebuild the asset before importing '+slot)
+        slots[slot] = dict(mat,files={k:TEX+'/'+Path(v).stem for k,v in mat['files'].items()})
+    manifest = {'assets':assets}
+    integration = {'materials':slots}
+if os.environ.get('DINK_KIT_CHESTS') == '1':
+    # Material-only pass. The five opening meshes keep their cavity colour
+    # and use the very same parent as the closed chest, even on a full rebuild.
+    slots = {'Props': 'MI_Chest_Small', 'FableF': 'MI_Chest_Small_Open'}
+    if (KIT.name not in slots or FOLDER != '/Game/Dink/Photoreal/' + KIT.name
+            or mesh_only or selected or os.environ.get('DINK_KIT_POTIONS') == '1'):
+        raise ValueError('Select only the Props or FableF chest material in its own folder')
+    slot = slots[KIT.name]
+    row = integration['materials'][slot]
+    if not row.get('baked') or row.get('kind') != 'chest_iron' or set(row['files']) != {'BC','N','ORM'}:
+        raise ValueError('Expected a baked chest material for ' + slot)
+    maps = {k: v if v.startswith('/Game/') else TEX + '/' + Path(v).stem for k,v in row['files'].items()}
+    manifest = {'assets': []}
+    integration = {'materials': {slot: dict(row, files=maps)}}
+if os.environ.get('DINK_KIT_POTIONS') == '1':
+    if selected or KIT.name != 'Props' or FOLDER != '/Game/Dink/Photoreal/Props' or mesh_only:
+        raise ValueError('Select only the Props kit and folder with materials for potion flasks')
+    names = {'SM_Potion_Flask'+suffix+'_PR' for suffix in ('', '_Blue', '_Purple', '_Mega')}
+    assets = [m for m in manifest['assets'] if m['name'] in names]
+    if len(assets) != 4 or {m['name'] for m in assets} != names:
+        raise ValueError('Missing or duplicate potion flask')
+    slots = {}
+    for asset in assets:
+        slot, = asset['materials']
+        row = integration['materials'][slot]
+        if row.get('procedural') != 'potion' or not slot.startswith('MI_Prop_PotionGlass_'):
+            raise ValueError('Invalid potion material ' + slot)
+        slots[slot] = row
+    if len(slots) != 4:
+        raise ValueError('Expected four distinct potion finishes')
+    manifest = {'assets': assets}
+    integration = {'materials': slots}
+if os.environ.get('DINK_KIT_ONLY'):
+    only = os.environ['DINK_KIT_ONLY']
+    if not mesh_only or wall_refit or os.environ.get('DINK_KIT_SCREENS'):
+        raise ValueError('DINK_KIT_ONLY requires a single mesh-only import')
+    manifest['modules'] = [m for m in manifest['modules'] if m['name'] == only]
+    if len(manifest['modules']) != 1:
+        raise ValueError('Expected one module named ' + only)
+if os.environ.get('DINK_KIT_SCREENS'):
+    if not mesh_only or KIT.name not in ('Headlands', 'LowCliffs', 'Scarps', 'RockBeds'):
+        raise ValueError('DINK_KIT_SCREENS requires a mesh-only terrain kit import')
+    screens = {int(n) for n in os.environ['DINK_KIT_SCREENS'].split(',')}
+    manifest['modules'] = [m for m in manifest['modules'] if m['screen'] in screens]
+    if {m['screen'] for m in manifest['modules']} != screens:
+        raise ValueError('Requested screens missing from ' + KIT.name)
 # The posed bodies share the already installed corpse masters. Leave the
 # dragon, knight, pits, decals and their material graphs alone on a refit.
 refit = os.environ.get('DINK_KIT_REFIT_BODIES') == '1'
@@ -793,6 +1108,7 @@ if shared_parent:
     parent = LIB.load_asset(shared_parent)
     if parent is None:
         raise RuntimeError(f'Missing surface parent {shared_parent}. Import the base kit first.')
+flask_parent = None
 baked_parents = {}
 for mat_name, row in integration['materials'].items():
     if refit and mat_name in ('MI_Dink_Dead_Pool','MI_Dink_Dead_PR','MI_Corpse_Soldier_PR'):
@@ -810,6 +1126,13 @@ for mat_name, row in integration['materials'].items():
         materials[mat_name] = LIB.load_asset(installed + '/' + mat_name)
         if not materials[mat_name]:
             raise RuntimeError(f'Missing installed {mat_name}. Import the full kit first.')
+        continue
+    if row.get('procedural') == 'potion':
+        if flask_parent is None:
+            flask_parent = potion_master()
+        materials[mat_name] = instance(mat_name, flask_parent, {}, {'AllStats': row['cycle']},
+                                       {'Dye': row['glass_tint']})
+        report['materials'].append(mat_name)
         continue
     if row.get('procedural') == 'lava':
         materials[mat_name] = lava_material(mat_name, row)
@@ -837,8 +1160,16 @@ for mat_name, row in integration['materials'].items():
         if 'E' in row['files']:
             tex['E'] = import_texture(REPO / row['files']['E'], 'BC')
         key = (kind, 'E' in tex)
-        if key not in baked_parents:
-            baked_parents[key] = baked_master(tex, 'M_Struct_Baked' + {'opaque': '', 'subsurface': '_Wax', 'translucent': '_Pane', 'masked': '_Cut', 'pit': '_Pit', 'soak': '_Soak'}.get(kind, '') + ('_Glow' if 'E' in tex else ''), 'E' in tex, kind)
+        if kind == 'chest_iron':
+            name = 'M_Struct_Baked_ChestIron'
+            if KIT.name == 'Props':
+                baked_parents[key] = baked_master(tex, name, kind=kind)
+            else:
+                baked_parents[key] = LIB.load_asset('/Game/Dink/Photoreal/Props/' + name)
+                if not baked_parents[key]:
+                    raise RuntimeError('Import the Props chest iron before the opening poses')
+        elif key not in baked_parents:
+            baked_parents[key] = baked_master(tex, 'M_Struct_Baked' + {'opaque': '', 'subsurface': '_Wax', 'translucent': '_Pane', 'masked': '_Cut', 'pit': '_Pit', 'soak': '_Soak', 'save_pulse': '_SavePulse', 'coin_edges': '_CoinEdges', 'heart_pulse': '_HeartPulse'}.get(kind, '') + ('_Glow' if 'E' in tex else ''), 'E' in tex, kind)
         textures = {k: tex[k] for k in ('BC', 'N', 'ORM', 'E') if k in tex}
         scalars = {'EmissiveNits': row.get('emissive_nits') or 0.0} if 'E' in tex else {}
         if kind == 'pit':                             # the pit shader reads the same two maps as texture objects, and the depths of this hole
@@ -886,7 +1217,7 @@ for row in (manifest.get('modules') or manifest['assets']):
     # UE defaults for three imported levels (0.75, 0.5625) show the most
     # reduced props even at the usual 4 m camera. Share the 10/20 m rule
     # with the generated levels, including when updating an installed kit.
-    if KIT.name in ('Props', 'ShopSigns', 'Standards', 'Drainage', 'SecretPassage', 'Windemere', 'Corpses', 'Basalt', 'Thresholds', 'RockBeds', 'LowCliffs', 'Headlands', 'Scarps') and MESHES.get_lod_count(mesh) == 3:
+    if (row['name']=='SM_Save_Machine_PR' or KIT.name in ('Props', 'ShopSigns', 'Standards', 'Drainage', 'SecretPassage', 'Windemere', 'Corpses', 'Basalt', 'Thresholds', 'RockBeds', 'LowCliffs', 'Headlands', 'Scarps')) and MESHES.get_lod_count(mesh) == 3:
         sizes = kit_lods.screen_sizes(mesh)
         if not MESHES.set_lod_screen_sizes(mesh, sizes):
             raise RuntimeError(f'Could not set LOD distances for {mesh.get_name()}')

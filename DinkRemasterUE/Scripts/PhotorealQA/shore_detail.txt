@@ -1,0 +1,591 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 308 521 235
+wait 1.6
+dink.View -90 -18
+wait .7
+shot <PROJECT>/Saved/ShorePlants/play308.png
+dink.CalAnchor -3327 581
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S308_P01.png
+dink.CalCam -28 -93 28 0 0 16 66
+r.ForceLOD 0
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P01_L0.png
+r.ForceLOD 1
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P01_L1.png
+r.ForceLOD 2
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P01_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/ShorePlants/S308_P01_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor -3472 -257
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S308_P02.png
+dink.CalCam -54 -143 41 0 0 29 66
+r.ForceLOD 0
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P02_L0.png
+r.ForceLOD 1
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P02_L1.png
+r.ForceLOD 2
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P02_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor -2740 -869
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S308_P03.png
+dink.CalCam -28 -93 28 0 0 16 66
+r.ForceLOD 0
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P03_L0.png
+r.ForceLOD 1
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P03_L1.png
+r.ForceLOD 2
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P03_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/ShorePlants/S308_P03_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor -3344 -1283
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S308_P05.png
+dink.CalCam -54 -143 41 0 0 29 66
+r.ForceLOD 0
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P05_L0.png
+r.ForceLOD 1
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P05_L1.png
+r.ForceLOD 2
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S308_P05_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/ShorePlants/S308_P05_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.Goto 315 158 372
+wait 1.6
+dink.View -90 -18
+wait .7
+shot <PROJECT>/Saved/ShorePlants/play315.png
+dink.CalAnchor -40 116
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S315_P05.png
+dink.CalCam off
+dink.CalAnchor -904 -282
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S315_P06.png
+dink.CalCam -28 -93 28 0 0 16 66
+r.ForceLOD 0
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S315_P06_L0.png
+r.ForceLOD 1
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S315_P06_L1.png
+r.ForceLOD 2
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S315_P06_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor -1410 -1208
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S315_P08.png
+dink.CalCam -28 -93 28 0 0 16 66
+r.ForceLOD 0
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S315_P08_L0.png
+r.ForceLOD 1
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S315_P08_L1.png
+r.ForceLOD 2
+wait .83
+shot <PROJECT>/Saved/ShorePlants/S315_P08_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor -813 -1686
+dink.CalCam 54 143 84 0 0 31 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S315_P09.png
+dink.CalCam off
+dink.CalAnchor 508 -728
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S315_P11.png
+dink.CalCam off
+dink.CalAnchor -856 -473
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S315_P13.png
+dink.CalCam off
+dink.Goto 507 83 229
+wait 1.6
+dink.View -90 -18
+wait .7
+shot <PROJECT>/Saved/ShorePlants/play507.png
+dink.CalAnchor -30 -471
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S507_P01.png
+dink.CalCam off
+dink.CalAnchor 1329 -1551
+dink.CalCam 29 111 57 0 0 18 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S507_P02.png
+dink.CalCam off
+dink.CalAnchor 1564 1178
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S507_P06.png
+dink.CalCam off
+dink.CalAnchor 2223 1726
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S507_P10.png
+dink.CalCam off
+dink.CalAnchor 1259 1213
+dink.CalCam 28 93 53 0 0 15 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S507_P12.png
+dink.CalCam off
+dink.CalAnchor 2473 1572
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S507_P14.png
+dink.CalCam off
+dink.CalAnchor 2739 -555
+dink.CalCam 29 111 57 0 0 18 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S507_P15.png
+dink.CalCam off
+dink.CalAnchor 1243 -1773
+dink.CalCam 28 93 46 0 0 8 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S507_P17.png
+dink.CalCam off
+dink.Goto 671 49 286
+wait 1.6
+dink.View -90 -18
+wait .7
+shot <PROJECT>/Saved/ShorePlants/play671.png
+dink.CalAnchor 615 48
+dink.CalCam 54 143 98 0 0 45 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P02.png
+dink.CalCam off
+dink.CalAnchor 2597 664
+dink.CalCam 39 124 65 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P03.png
+dink.CalCam off
+dink.CalAnchor 2806 837
+dink.CalCam 39 124 65 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P06.png
+dink.CalCam off
+dink.CalAnchor 4139 1442
+dink.CalCam 39 124 65 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P11.png
+dink.CalCam off
+dink.CalAnchor 4356 -602
+dink.CalCam 39 124 65 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P14.png
+dink.CalCam off
+dink.CalAnchor 1865 -1488
+dink.CalCam 39 124 65 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P18.png
+dink.CalCam off
+dink.CalAnchor 4269 350
+dink.CalCam 28 93 50 0 0 12 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P24.png
+dink.CalCam off
+dink.CalAnchor 527 1276
+dink.CalCam 29 111 57 0 0 18 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P27.png
+dink.CalCam off
+dink.CalAnchor 4294 757
+dink.CalCam 28 93 49 0 0 11 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P37.png
+dink.CalCam off
+dink.CalAnchor 4422 -178
+dink.CalCam 29 111 57 0 0 18 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P50.png
+dink.CalCam off
+dink.CalAnchor 4229 989
+dink.CalCam 28 93 50 0 0 12 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P51.png
+dink.CalCam off
+dink.CalAnchor 225 -1201
+dink.CalCam 28 93 57 0 0 19 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P58.png
+dink.CalCam off
+dink.CalAnchor 3839 -310
+dink.CalCam 28 93 58 0 0 20 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P59.png
+dink.CalCam off
+dink.CalAnchor 3584 986
+dink.CalCam 28 93 56 0 0 18 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P60.png
+dink.CalCam off
+dink.CalAnchor 1834 939
+dink.CalCam 28 93 62 0 0 24 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P61.png
+dink.CalCam off
+dink.CalAnchor 1970 938
+dink.CalCam 28 93 59 0 0 21 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P62.png
+dink.CalCam off
+dink.CalAnchor 3982 -265
+dink.CalCam 28 93 55 0 0 17 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S671_P63.png
+dink.CalCam off
+dink.Goto 346 497 372
+wait 1.6
+dink.View -90 -18
+wait .7
+dink.CalAnchor -17 -113
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S346_P05.png
+dink.CalCam off
+dink.Goto 347 313 152
+wait 1.6
+dink.View -90 -18
+wait .7
+dink.CalAnchor -2011 442
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S347_P03.png
+dink.CalCam off
+dink.CalAnchor -704 546
+dink.CalCam 28 93 57 0 0 19 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S347_P04.png
+dink.CalCam off
+dink.Goto 379 26 176
+wait 1.6
+dink.View -90 -18
+wait .7
+dink.Vision 379 1
+wait 1.35
+dink.CalAnchor -534 -994
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S379_P04.png
+dink.CalCam off
+dink.Vision 379 0
+dink.Goto 427 93 230
+wait 1.6
+dink.View -90 -18
+wait .7
+dink.CalAnchor -22 -883
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S427_P01.png
+dink.CalCam off
+dink.CalAnchor 2200 127
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S427_P07.png
+dink.CalCam off
+dink.CalAnchor 4134 -92
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S427_P08.png
+dink.CalCam off
+dink.CalAnchor 1252 -632
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S427_P09.png
+dink.CalCam off
+dink.CalAnchor 3062 88
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S427_P10.png
+dink.CalCam off
+dink.Goto 469 190 270
+wait 1.6
+dink.View -90 -18
+wait .7
+dink.CalAnchor -595 -348
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S469_P11.png
+dink.CalCam off
+dink.Goto 477 76 365
+wait 1.6
+dink.View -90 -18
+wait .7
+dink.Vision 477 1
+wait 1.35
+dink.CalAnchor -82 -608
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S477_P02.png
+dink.CalCam off
+dink.Vision 477 0
+dink.Goto 478 340 134
+wait 1.6
+dink.View -90 -18
+wait .7
+dink.Vision 478 1
+wait 1.35
+dink.CalAnchor 1373 867
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S478_P01.png
+dink.CalCam off
+dink.Vision 478 0
+dink.Goto 500 452 195
+wait 1.6
+dink.View -90 -18
+wait .7
+dink.CalAnchor -2921 221
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S500_P07.png
+dink.CalCam off
+dink.Goto 533 316 322
+wait 1.6
+dink.View -90 -18
+wait .7
+shot <PROJECT>/Saved/ShorePlants/play533.png
+dink.CalAnchor -27 -480
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S533_P04.png
+dink.CalCam off
+dink.CalAnchor 2514 -1581
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S533_P07.png
+dink.CalCam off
+dink.CalAnchor -2872 -3074
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S533_P08.png
+dink.CalCam off
+dink.CalAnchor -202 -697
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S533_P10.png
+dink.CalCam off
+dink.CalAnchor -1276 -714
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S533_P11.png
+dink.CalCam off
+dink.CalAnchor 2348 -1786
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S533_P13.png
+dink.CalCam off
+dink.CalAnchor 927 -646
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S533_P15.png
+dink.CalCam off
+dink.CalAnchor -2859 -1037
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S533_P17.png
+dink.CalCam off
+dink.CalAnchor 1552 473
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S533_P19.png
+dink.CalCam off
+dink.Goto 572 121 354
+wait 1.6
+dink.View -90 -18
+wait .7
+dink.CalAnchor 1627 -2806
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S572_P02.png
+dink.CalCam off
+dink.CalAnchor 1616 -3165
+dink.CalCam 28 93 60 0 0 22 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S572_P04.png
+dink.CalCam off
+dink.Goto 604 183 333
+wait 1.6
+dink.View -90 -18
+wait .7
+shot <PROJECT>/Saved/ShorePlants/play604.png
+dink.CalAnchor 1378 -1929
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S604_P07.png
+dink.CalCam off
+dink.CalAnchor 2730 -1701
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S604_P08.png
+dink.CalCam off
+dink.CalAnchor 826 -437
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S604_P10.png
+dink.CalCam off
+dink.CalAnchor 1562 -528
+dink.CalCam 54 143 113 0 0 60 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S604_P11.png
+dink.CalCam off
+dink.CalAnchor 471 -497
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S604_P14.png
+dink.CalCam off
+dink.CalAnchor 463 -40
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S604_P15.png
+dink.CalCam off
+dink.CalAnchor 759 -1913
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S604_P16.png
+dink.CalCam off
+dink.CalAnchor 530 350
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S604_P17.png
+dink.CalCam off
+dink.CalAnchor 1834 -922
+dink.CalCam 28 93 82 0 0 44 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S604_P18.png
+dink.CalCam off
+dink.CalAnchor 2986 -2311
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S604_P19.png
+dink.CalCam off
+dink.Goto 666 392 323
+wait 1.6
+dink.View -90 -18
+wait .7
+dink.Vision 666 2
+wait 1.35
+dink.CalAnchor -3701 -1775
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S666_P03.png
+dink.CalCam off
+dink.Vision 666 0
+dink.Goto 693 205 255
+wait 1.6
+dink.View -90 -18
+wait .7
+shot <PROJECT>/Saved/ShorePlants/play693.png
+dink.CalAnchor 1492 105
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S693_P01.png
+dink.CalCam off
+dink.CalAnchor -34 -395
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S693_P03.png
+dink.CalCam off
+dink.CalAnchor 1770 198
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S693_P19.png
+dink.CalCam off
+dink.CalAnchor 2438 -1701
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S693_P21.png
+dink.CalCam off
+dink.CalAnchor 1578 -894
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S693_P27.png
+dink.CalCam off
+dink.Goto 700 121 154
+wait 1.6
+dink.View -90 -18
+wait .7
+shot <PROJECT>/Saved/ShorePlants/play700.png
+dink.CalAnchor 23 -200
+dink.CalCam 28 93 71 0 0 33 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S700_P01.png
+dink.CalCam off
+dink.CalAnchor 1537 1204
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S700_P02.png
+dink.CalCam off
+dink.CalAnchor 307 1005
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S700_P07.png
+dink.CalCam off
+dink.CalAnchor 1184 1720
+dink.CalCam 54 143 82 0 0 29 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S700_P08.png
+dink.CalCam off
+dink.CalAnchor -291 2111
+dink.CalCam 28 93 54 0 0 16 66
+wait .78
+shot <PROJECT>/Saved/ShorePlants/S700_P12.png
+dink.CalCam off
+quit

@@ -157,9 +157,12 @@ def main():
             world=U.get_editor_subsystem(U.UnrealEditorSubsystem).get_editor_world();U.SystemLibrary.execute_console_command(world,'Interchange.FeatureFlags.Import.FBX 0')
             C.require(U.SystemLibrary.get_console_variable_int_value('Interchange.FeatureFlags.Import.FBX')==0,'Cannot select legacy FBX')
             for a in plan['assets']:
+                limit=C.texture_limit(root,a)
                 textures={}
                 for role in C.ROLES:
                     tex=imp(a['texture_files'][role],a['textures'][role]);C.require(isinstance(tex,U.Texture2D),'Texture type')
+                    for key,value in C.texture_settings(U,role,limit).items():
+                        tex.set_editor_property(key,value)
                     tex.set_editor_property('srgb',role=='BC');tex.set_editor_property('flip_green_channel',role=='N')
                     tex.set_editor_property('compression_settings',{'BC':U.TextureCompressionSettings.TC_DEFAULT,'N':U.TextureCompressionSettings.TC_NORMALMAP,'ORM':U.TextureCompressionSettings.TC_MASKS}[role]);save(tex);textures[role]=tex
                 mat=create_material(a,textures)
@@ -183,7 +186,16 @@ def main():
                 for role in C.ROLES:
                     tex=U.load_asset(a['textures'][role]);C.require(isinstance(tex,U.Texture2D),'Saved texture type')
                     report['native_source_filenames'][a['name']+'/'+role]=source_filename(tex,a['texture_files'][role])
-                    C.require(tex.blueprint_get_size_x()==2048 and tex.blueprint_get_size_y()==2048,'Saved texture resolution')
+                    limit=C.texture_limit(root,a)
+                    for key,value in C.texture_settings(U,role,limit).items():
+                        C.require(tex.get_editor_property(key)==value,'Saved barrel texture setting '+key)
+                    # Without platform data, Blueprint_GetSizeX/Y estimates from Texture.Source.
+                    # The dedicated rendering pass checks the actual platform sizes.
+                    flags=U.SystemLibrary.get_command_line().lower().split()
+                    if '-allowcommandletrendering' in flags and '-nullrhi' not in flags:
+                        world=U.get_editor_subsystem(U.UnrealEditorSubsystem).get_editor_world()
+                        U.SystemLibrary.execute_console_command(world,'Editor.AsyncTextureCompilationFinishAll')
+                        C.require(tex.blueprint_get_size_x()==limit and tex.blueprint_get_size_y()==limit,'Built texture resolution')
                     C.require(tex.get_editor_property('srgb')==(role=='BC') and tex.get_editor_property('flip_green_channel')==(role=='N'),'Saved texture color/normal flags')
                     C.require(tex.get_editor_property('compression_settings')=={'BC':U.TextureCompressionSettings.TC_DEFAULT,'N':U.TextureCompressionSettings.TC_NORMALMAP,'ORM':U.TextureCompressionSettings.TC_MASKS}[role],'Saved texture compression')
                     diagnostic=root/'Saved/Art/PhotorealBarrelTextureSource'/mode/(tex.get_name()+'.png');diagnostic.parent.mkdir(parents=True,exist_ok=True)

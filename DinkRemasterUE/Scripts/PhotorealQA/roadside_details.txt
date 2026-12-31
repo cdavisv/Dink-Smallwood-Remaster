@@ -1,0 +1,298 @@
+dink.Goto 244 252 372
+wait 1.5
+dink.View -90 -18
+dink.CalAnchor -43 93
+dink.CalCam 65 114 98 0 0 10 69
+wait .9
+shot <PROJECT>/Saved/Herbs/fork.png
+dink.CalCam -62 -120 58 0 0 10 65
+wait .9
+shot <PROJECT>/Saved/Herbs/roots.png
+dink.CalCam off
+wait .65
+dink.CalAnchor -13 67
+dink.CalCam 24 54 52 0 0 11 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S244_P35.png
+dink.CalCam -24 -70 29 0 0 11 58
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Herbs/S244_P35_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Herbs/S244_P35_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Herbs/S244_P35_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Herbs/S244_P35_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor 930 113
+dink.CalCam 24 54 52 0 0 11 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S244_P37.png
+dink.CalCam off
+dink.CalAnchor -1289 -405
+dink.CalCam 18 44 79 0 0 28 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S244_P47.png
+dink.CalCam off
+dink.CalAnchor -2277 93
+dink.CalCam 22 59 66 0 0 42 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S244_P49.png
+dink.CalCam off
+dink.CalAnchor -1128 -1034
+dink.CalCam 22 59 171 0 0 147 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S244_P50.png
+dink.CalCam off
+dink.Goto 533 316 322
+wait 1.5
+dink.View -90 -18
+wait .65
+dink.CalAnchor -27 -480
+dink.CalCam 22 59 43 0 0 19 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S533_P04.png
+dink.CalCam off
+dink.CalAnchor 944 -2900
+dink.CalCam 22 59 43 0 0 19 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S533_P06.png
+dink.CalCam -22 -75 37 0 0 19 58
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Herbs/S533_P06_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Herbs/S533_P06_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Herbs/S533_P06_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Herbs/S533_P06_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor 1154 -2707
+dink.CalCam 24 54 52 0 0 11 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S533_P09.png
+dink.CalCam off
+dink.CalAnchor -202 -697
+dink.CalCam 18 44 59 0 0 8 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S533_P10.png
+dink.CalCam -18 -60 30 0 0 12 58
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Herbs/S533_P10_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Herbs/S533_P10_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Herbs/S533_P10_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Herbs/S533_P10_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor -2935 -3291
+dink.CalCam 18 44 59 0 0 8 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S533_P12.png
+dink.CalCam off
+dink.CalAnchor 2348 -1786
+dink.CalCam 24 54 52 0 0 11 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S533_P13.png
+dink.CalCam off
+dink.Goto 765 546 90
+wait 1.5
+dink.View -90 -18
+wait .65
+dink.CalAnchor -24 -378
+dink.CalCam 18 44 87 0 0 36 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S765_P36.png
+dink.CalCam -18 -60 58 0 0 40 58
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Herbs/S765_P36_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Herbs/S765_P36_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Herbs/S765_P36_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor -1082 1129
+dink.CalCam 24 54 69 0 0 28 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S765_P38.png
+dink.CalCam off
+dink.Goto 184 342 291
+wait 1.5
+dink.View -90 -18
+wait .65
+dink.CalAnchor -36 -412
+dink.CalCam 18 44 86 0 0 35 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S184_P04.png
+dink.CalCam off
+dink.CalAnchor -2224 -364
+dink.CalCam 24 54 77 0 0 36 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S184_P12.png
+dink.CalCam off
+dink.CalAnchor -982 -1974
+dink.CalCam 22 59 113 0 0 89 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S184_P23.png
+dink.CalCam -22 -75 107 0 0 89 58
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Herbs/S184_P23_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Herbs/S184_P23_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Herbs/S184_P23_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 693 205 255
+wait 1.5
+dink.View -90 -18
+wait .65
+dink.CalAnchor -34 -395
+dink.CalCam 22 59 43 0 0 19 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S693_P03.png
+dink.CalCam off
+dink.CalAnchor 1770 198
+dink.CalCam 18 44 59 0 0 8 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S693_P19.png
+dink.CalCam off
+dink.CalAnchor 2438 -1701
+dink.CalCam 24 54 52 0 0 11 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S693_P21.png
+dink.CalCam -24 -70 29 0 0 11 58
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Herbs/S693_P21_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Herbs/S693_P21_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Herbs/S693_P21_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 440 570 372
+wait 1.5
+dink.View -90 -18
+wait .65
+dink.CalAnchor -5222 -1810
+dink.CalCam 24 54 52 0 0 11 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S440_P10.png
+dink.CalCam off
+dink.CalAnchor -2199 -601
+dink.CalCam 22 59 43 0 0 19 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S440_P13.png
+dink.CalCam off
+dink.CalAnchor -611 -1146
+dink.CalCam 18 44 59 0 0 8 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S440_P27.png
+dink.CalCam off
+dink.Goto 446 427 153
+wait 1.5
+dink.View -90 -18
+wait .65
+dink.CalAnchor -25 -415
+dink.CalCam 24 54 151 0 0 110 60
+wait .79
+shot <PROJECT>/Saved/Herbs/446_04_0.png
+dink.CalCam off
+dink.CalAnchor -2598 1366
+dink.CalCam 24 54 188 0 0 147 60
+wait .79
+shot <PROJECT>/Saved/Herbs/446_06_0.png
+dink.CalCam off
+dink.Goto 441 209 372
+wait 1.5
+dink.View -90 -18
+wait .65
+dink.CalAnchor -34 46
+dink.CalCam 22 59 43 0 0 19 60
+wait .79
+shot <PROJECT>/Saved/Herbs/441_02_0.png
+dink.CalCam off
+dink.CalAnchor -2038 -93
+dink.CalCam 22 59 43 0 0 19 60
+wait .79
+shot <PROJECT>/Saved/Herbs/441_02_1.png
+dink.CalCam off
+dink.CalAnchor -1696 -3124
+dink.CalCam 22 59 43 0 0 19 60
+wait .79
+shot <PROJECT>/Saved/Herbs/441_02_2.png
+dink.CalCam off
+dink.CalAnchor 1017 -1142
+dink.CalCam 22 59 43 0 0 19 60
+wait .79
+shot <PROJECT>/Saved/Herbs/441_02_3.png
+dink.CalCam off
+dink.Goto 601 461 206
+wait 1.5
+dink.View -90 -18
+wait .65
+dink.CalAnchor -1702 1054
+dink.CalCam 24 54 74 0 0 33 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S601_P04.png
+dink.CalCam off
+dink.CalAnchor -2861 721
+dink.CalCam 18 44 86 0 0 35 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S601_P17.png
+dink.CalCam off
+dink.CalAnchor -495 297
+dink.CalCam 22 59 64 0 0 40 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S601_P21.png
+dink.CalCam off
+dink.Goto 507 83 229
+wait 1.5
+dink.View -90 -18
+wait .65
+dink.CalAnchor 2223 1726
+dink.CalCam 22 59 43 0 0 19 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S507_P10.png
+dink.CalCam off
+dink.CalAnchor 2473 1572
+dink.CalCam 24 54 52 0 0 11 60
+wait .79
+shot <PROJECT>/Saved/Herbs/S507_P14.png
+dink.CalCam off
+quit

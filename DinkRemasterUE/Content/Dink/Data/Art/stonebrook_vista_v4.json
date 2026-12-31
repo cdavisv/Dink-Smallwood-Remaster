@@ -1154,7 +1154,7 @@
         0
       ],
       "scale": [
-        1.1428571428571428,
+        1.15,
         1.1428571428571428,
         1
       ],
@@ -1165,7 +1165,7 @@
       "name": "Vista_055_Vista_DirtPath1",
       "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01",
       "world_cm": [
-        -185091.25981209523,
+        -185102.0779509524,
         408399.05837274285,
         -2.6231669403885176
       ],
@@ -1175,7 +1175,7 @@
         0
       ],
       "scale": [
-        1.1428571428571428,
+        1.22,
         1.1428571428571428,
         1
       ],
@@ -1772,1743 +1772,1743 @@
     },
     {
       "name": "Vista_084_Vista_Grass000",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186759.59083610575,
-        406780.60255231167,
-        -4.160295472702027
+        -185143,
+        407674,
+        -4.7
       ],
       "rotation_deg": [
         0,
-        51.719704089400196,
+        251.4,
         0
       ],
       "scale": [
-        0.6702409393140808,
-        0.6702409393140808,
-        0.6702409393140808
+        1.29,
+        0.87,
+        1.05
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_085_Vista_Grass001",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185270.72194909185,
-        408462.9435275399,
-        -0.24561198133006246
+        -185136,
+        407747,
+        -4.3
       ],
       "rotation_deg": [
         0,
-        200.90889950485544,
+        92.4,
         0
       ],
       "scale": [
-        1.1156784589628472,
-        1.1156784589628472,
-        1.1156784589628472
+        1.0,
+        0.76,
+        0.82
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_086_Vista_Grass002",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -187571.330204531,
-        404572.77916753694,
-        140.26185269251025
+        -185153,
+        407813,
+        -4.7
       ],
       "rotation_deg": [
         0,
-        212.63226155540633,
+        273.1,
         0
       ],
       "scale": [
-        0.8711956620648488,
-        0.8711956620648488,
-        0.8711956620648488
+        1.07,
+        0.67,
+        0.91
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_087_Vista_Grass003",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186583.93308056463,
-        405537.5704514435,
-        28.613901581805656
+        -185124,
+        407890,
+        -4.6
       ],
       "rotation_deg": [
         0,
-        226.0291556997306,
+        237.5,
         0
       ],
       "scale": [
-        0.6541774077963542,
-        0.6541774077963542,
-        0.6541774077963542
+        1.23,
+        0.84,
+        0.89
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_088_Vista_Grass004",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -182776.2384844613,
-        407717.9809945547,
-        4.0
+        -185133,
+        407959,
+        -4.1
       ],
       "rotation_deg": [
         0,
-        256.92782652664863,
+        299.4,
         0
       ],
       "scale": [
-        0.8717574830817327,
-        0.8717574830817327,
-        0.8717574830817327
+        1.63,
+        0.91,
+        0.63
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_089_Vista_Grass005",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185720.68117281355,
-        404687.1327733861,
-        108.37774801365524
+        -185131,
+        408032,
+        -5.0
       ],
       "rotation_deg": [
         0,
-        48.96691163070956,
+        94.9,
         0
       ],
       "scale": [
-        1.0623692054984595,
-        1.0623692054984595,
-        1.0623692054984595
+        1.23,
+        0.73,
+        1.15
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_090_Vista_Grass006",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -183107.79340728687,
-        404353.9763834692,
-        149.02805845340353
+        -185142,
+        408161,
+        -3.9
       ],
       "rotation_deg": [
         0,
-        132.10303656287175,
+        81.4,
         0
       ],
       "scale": [
-        1.01799704537846,
-        1.01799704537846,
-        1.01799704537846
+        1.68,
+        1.1,
+        0.52
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_091_Vista_Grass007",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186833.03739301272,
-        408460.59192674136,
-        -1.051486129735452
+        -185140,
+        408495,
+        -4.0
       ],
       "rotation_deg": [
         0,
-        12.799719389505082,
+        272.2,
         0
       ],
       "scale": [
-        0.9865110813787996,
-        0.9865110813787996,
-        0.9865110813787996
+        1.5,
+        1.08,
+        0.61
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_092_Vista_Grass008",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186057.80989195695,
-        405754.99577201525,
-        -8.099925924403715
+        -185146,
+        408559,
+        -4.8
       ],
       "rotation_deg": [
         0,
-        123.67118932488505,
+        93.3,
         0
       ],
       "scale": [
-        0.751680812794959,
-        0.751680812794959,
-        0.751680812794959
+        1.49,
+        0.99,
+        1.15
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_093_Vista_Grass009",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -187312.46978847942,
-        404487.1418254815,
-        127.11808430134768
+        -185135,
+        408689,
+        -4.0
       ],
       "rotation_deg": [
         0,
-        186.41152410626376,
+        261.8,
         0
       ],
       "scale": [
-        0.7730392949871462,
-        0.7730392949871462,
-        0.7730392949871462
+        1.45,
+        0.83,
+        0.56
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_094_Vista_Grass011",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186896.90413049192,
-        407939.0309067894,
-        -2.0143928433855818
+        -185124,
+        408718,
+        -5.2
       ],
       "rotation_deg": [
         0,
-        181.40261103195448,
+        231.4,
         0
       ],
       "scale": [
-        0.867476524864516,
-        0.867476524864516,
-        0.867476524864516
+        1.29,
+        0.77,
+        1.1
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_095_Vista_Grass012",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -183457.9468832472,
-        407574.4184165009,
-        -2.963865453744372
+        -185135,
+        408862,
+        -3.9
       ],
       "rotation_deg": [
         0,
-        357.52167180201087,
+        105.9,
         0
       ],
       "scale": [
-        0.6655811464791865,
-        0.6655811464791865,
-        0.6655811464791865
+        1.15,
+        0.84,
+        0.47
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_096_Vista_Grass013",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -186955.96945417565,
-        404563.45683197293,
-        114.81543495053606
+        -185128,
+        408917,
+        -6.4
       ],
       "rotation_deg": [
         0,
-        153.51015158459796,
+        273.2,
         0
       ],
       "scale": [
-        1.157198013913765,
-        1.157198013913765,
-        1.157198013913765
+        1.26,
+        0.7,
+        1.61
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_097_Vista_Grass014",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -187025.05800201625,
-        408092.36702922353,
-        -2.7165398934907143
+        -185124,
+        409021,
+        -4.3
       ],
       "rotation_deg": [
         0,
-        203.00443949745122,
+        58.4,
         0
       ],
       "scale": [
-        1.1569717556513792,
-        1.1569717556513792,
-        1.1569717556513792
+        1.86,
+        0.92,
+        0.5
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_098_Vista_Grass015",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185740.9858186198,
-        407755.0406321203,
-        -0.6490030684449782
+        -185124,
+        409103,
+        -5.6
       ],
       "rotation_deg": [
         0,
-        156.7837407707018,
+        66.8,
         0
       ],
       "scale": [
-        1.2484545072668274,
-        1.2484545072668274,
-        1.2484545072668274
+        1.21,
+        0.75,
+        1.27
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_099_Vista_Grass016",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -187548.14695300712,
-        406809.402527354,
-        35.949010774783794
+        -185262,
+        407764,
+        -3.9
       ],
       "rotation_deg": [
         0,
-        236.24158487591913,
+        283.1,
         0
       ],
       "scale": [
-        0.6803746961941692,
-        0.6803746961941692,
-        0.6803746961941692
+        1.54,
+        1.25,
+        0.87
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_100_Vista_Grass017",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183835.64922682766,
-        405083.12836616463,
-        224.53309249341206
+        -185227,
+        407884,
+        -3.9
       ],
       "rotation_deg": [
         0,
-        236.49706124358048,
+        103.1,
         0
       ],
       "scale": [
-        0.886352378651137,
-        0.886352378651137,
-        0.886352378651137
+        1.76,
+        1.08,
+        0.94
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_101_Vista_Grass018",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -185394.99974845143,
-        404363.505477489,
-        113.58320174590304
+        -185240,
+        407937,
+        -2.8
       ],
       "rotation_deg": [
         0,
-        108.83667413225619,
+        94.7,
         0
       ],
       "scale": [
-        1.0780393293754504,
-        1.0780393293754504,
-        1.0780393293754504
+        1.6,
+        1.17,
+        0.39
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_102_Vista_Grass019",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -182826.1229194681,
-        407231.4584377802,
-        4.0
+        -185228,
+        407998,
+        -3.0
       ],
       "rotation_deg": [
         0,
-        64.05734654004449,
+        124.0,
         0
       ],
       "scale": [
-        0.8790048653177647,
-        0.8790048653177647,
-        0.8790048653177647
+        1.31,
+        1.31,
+        0.48
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_103_Vista_Grass020",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -187323.28901540537,
-        408470.68754942145,
-        -4.1284302747895225
+        -185239,
+        408565,
+        -2.3
       ],
       "rotation_deg": [
         0,
-        103.06028609466543,
+        116.5,
         0
       ],
       "scale": [
-        0.907380041548034,
-        0.907380041548034,
-        0.907380041548034
+        1.51,
+        1.52,
+        0.47
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_104_Vista_Grass022",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -185909.25259191223,
-        404586.19998109783,
-        103.01077692801606
+        -185227,
+        408652,
+        -2.6
       ],
       "rotation_deg": [
         0,
-        318.87750850118476,
+        118.8,
         0
       ],
       "scale": [
-        1.1199388118069524,
-        1.1199388118069524,
-        1.1199388118069524
+        1.64,
+        1.2,
+        0.6
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_105_Vista_Grass023",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -183605.52661232342,
-        405315.2463137197,
-        145.7663187004502
+        -185256,
+        408743,
+        -1.7
       ],
       "rotation_deg": [
         0,
-        339.7282908494682,
+        120.9,
         0
       ],
       "scale": [
-        0.9281546101705267,
-        0.9281546101705267,
-        0.9281546101705267
+        1.59,
+        1.49,
+        0.33
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_106_Vista_Grass024",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183249.51723361795,
-        404486.2152247396,
-        156.04519847775305
+        -185267,
+        408836,
+        -2.7
       ],
       "rotation_deg": [
         0,
-        338.42691222602986,
+        278.2,
         0
       ],
       "scale": [
-        0.7074835818431964,
-        0.7074835818431964,
-        0.7074835818431964
+        1.63,
+        1.32,
+        0.79
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_107_Vista_Grass025",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186794.71518274068,
-        407800.6886866392,
-        -1.787894545895119
+        -184844,
+        407700,
+        -4.4
       ],
       "rotation_deg": [
         0,
-        233.60537865495473,
+        87.2,
         0
       ],
       "scale": [
-        0.6932754138176348,
-        0.6932754138176348,
-        0.6932754138176348
+        1.28,
+        0.99,
+        0.66
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_108_Vista_Grass026",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -187121.60513172124,
-        407778.5702366322,
-        -2.9402850137895387
+        -184846,
+        407744,
+        -4.9
       ],
       "rotation_deg": [
         0,
-        66.17130807499272,
+        301.2,
         0
       ],
       "scale": [
-        0.7609827514090968,
-        0.7609827514090968,
-        0.7609827514090968
+        1.19,
+        0.57,
+        0.85
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_109_Vista_Grass027",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -182915.13767957716,
-        408530.6666716953,
-        -1.6672454445682785
+        -184844,
+        407799,
+        -4.5
       ],
       "rotation_deg": [
         0,
-        312.9335737956516,
+        234.4,
         0
       ],
       "scale": [
-        0.8420988678897603,
-        0.8420988678897603,
-        0.8420988678897603
+        1.23,
+        1.08,
+        0.66
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_110_Vista_Grass029",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -182340.6268837293,
-        405435.1728161781,
-        64.16483162281949
+        -184814,
+        407883,
+        -4.2
       ],
       "rotation_deg": [
         0,
-        198.72926731657918,
+        289.0,
         0
       ],
       "scale": [
-        1.2394713844022056,
-        1.2394713844022056,
-        1.2394713844022056
+        1.22,
+        0.83,
+        0.47
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_111_Vista_Grass030",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -185183.28821514538,
-        405342.3504133023,
-        99.96185053411428
+        -184826,
+        407957,
+        -4.4
       ],
       "rotation_deg": [
         0,
-        9.931566003688989,
+        71.6,
         0
       ],
       "scale": [
-        1.0906596986865105,
-        1.0906596986865105,
-        1.0906596986865105
+        0.92,
+        0.77,
+        0.56
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_112_Vista_Grass032",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -183229.59180585732,
-        405787.90138788335,
-        -0.36711897350183675
+        -184843,
+        408028,
+        -3.9
       ],
       "rotation_deg": [
         0,
-        261.1567003145244,
+        289.7,
         0
       ],
       "scale": [
-        1.017978740739643,
-        1.017978740739643,
-        1.017978740739643
+        1.15,
+        0.75,
+        0.31
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_113_Vista_Grass033",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185592.81146221148,
-        408212.98380155355,
-        1.385218941697138
+        -184846,
+        408145,
+        -4.8
       ],
       "rotation_deg": [
         0,
-        339.08375140644927,
+        92.7,
         0
       ],
       "scale": [
-        1.0361231203014483,
-        1.0361231203014483,
-        1.0361231203014483
+        1.29,
+        0.76,
+        0.76
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_114_Vista_Grass034",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -183599.65455584595,
-        408423.23795570683,
-        -7.115610248719211
+        -184846,
+        408459,
+        -5.0
       ],
       "rotation_deg": [
         0,
-        252.99192963046875,
+        299.3,
         0
       ],
       "scale": [
-        0.8120406246200701,
-        0.8120406246200701,
-        0.8120406246200701
+        1.66,
+        0.86,
+        0.66
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_115_Vista_Grass035",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -185173.42911854677,
-        405200.0697120109,
-        144.37552705688347
+        -184803,
+        408580,
+        -5.5
       ],
       "rotation_deg": [
         0,
-        9.594790064353681,
+        246.1,
         0
       ],
       "scale": [
-        0.853035050317992,
-        0.853035050317992,
-        0.853035050317992
+        1.45,
+        1.0,
+        0.73
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_116_Vista_Grass036",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -182482.77533480042,
-        404680.9581648717,
-        130.33590406033636
+        -184801,
+        408659,
+        -5.5
       ],
       "rotation_deg": [
         0,
-        171.99798833364994,
+        297.3,
         0
       ],
       "scale": [
-        0.6972277657785005,
-        0.6972277657785005,
-        0.6972277657785005
+        1.35,
+        0.85,
+        0.74
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_117_Vista_Grass037",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -182349.7333588311,
-        404316.3126069968,
-        119.39887026539719
+        -184793,
+        408734,
+        -4.9
       ],
       "rotation_deg": [
         0,
-        173.59973954146975,
+        234.7,
         0
       ],
       "scale": [
-        1.0837424552154635,
-        1.0837424552154635,
-        1.0837424552154635
+        1.41,
+        0.83,
+        0.46
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_118_Vista_Grass038",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186453.65924022425,
-        405072.6369559671,
-        139.5932162306923
+        -184826,
+        408831,
+        -5.8
       ],
       "rotation_deg": [
         0,
-        15.741618207764706,
+        295.6,
         0
       ],
       "scale": [
-        0.7396820984687099,
-        0.7396820984687099,
-        0.7396820984687099
+        1.14,
+        0.92,
+        0.97
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_119_Vista_Grass039",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -183624.12502610454,
-        407181.68095246004,
-        -0.7121395785950897
+        -184822,
+        408946,
+        -6.5
       ],
       "rotation_deg": [
         0,
-        175.79100580738734,
+        291.5,
         0
       ],
       "scale": [
-        0.8365081888828685,
-        0.8365081888828685,
-        0.8365081888828685
+        1.35,
+        0.67,
+        1.2
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_120_Vista_Grass040",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -183818.7988490412,
-        406842.1666559383,
-        1.6315730032805371
+        -184832,
+        409051,
+        -5.3
       ],
       "rotation_deg": [
         0,
-        275.85641785759,
+        243.3,
         0
       ],
       "scale": [
-        1.047650108059708,
-        1.047650108059708,
-        1.047650108059708
+        1.84,
+        1.05,
+        0.66
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_121_Vista_Grass041",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186772.6496997814,
-        405295.19718423166,
-        101.61612677860892
+        -184780,
+        409139,
+        -5.8
       ],
       "rotation_deg": [
         0,
-        150.1619899772376,
+        103.9,
         0
       ],
       "scale": [
-        0.8864692171146862,
-        0.8864692171146862,
-        0.8864692171146862
+        1.12,
+        0.8,
+        0.89
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_122_Vista_Grass042",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186498.2490054904,
-        408188.3754142646,
-        0.7950081799980511
+        -184718,
+        407807,
+        -4.9
       ],
       "rotation_deg": [
         0,
-        65.3733380872532,
+        288.3,
         0
       ],
       "scale": [
-        1.2027743643717708,
-        1.2027743643717708,
-        1.2027743643717708
+        1.67,
+        1.22,
+        0.61
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_123_Vista_Grass043",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -188036.0892603219,
-        404861.78538333747,
-        199.63973720247236
+        -184727,
+        407888,
+        -4.9
       ],
       "rotation_deg": [
         0,
-        137.46797972880054,
+        82.5,
         0
       ],
       "scale": [
-        0.8114829441893653,
-        0.8114829441893653,
-        0.8114829441893653
+        1.98,
+        1.55,
+        0.52
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_124_Vista_Grass044",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186043.9609054948,
-        404420.0213633437,
-        99.0895241591591
+        -184742,
+        407948,
+        -5.2
       ],
       "rotation_deg": [
         0,
-        143.597698974516,
+        281.9,
         0
       ],
       "scale": [
-        1.0979807804494734,
-        1.0979807804494734,
-        1.0979807804494734
+        1.28,
+        1.24,
+        0.59
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_125_Vista_Grass045",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -187557.12844825274,
-        408275.9786706999,
-        24.16206217464468
+        -184713,
+        408026,
+        -6.0
       ],
       "rotation_deg": [
         0,
-        15.386499083436135,
+        305.1,
         0
       ],
       "scale": [
-        1.2452537274232203,
-        1.2452537274232203,
-        1.2452537274232203
+        1.34,
+        1.23,
+        0.82
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_126_Vista_Grass046",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186756.00388577083,
-        406555.1114679286,
-        -4.54960899051347
+        -184713,
+        408616,
+        -6.3
       ],
       "rotation_deg": [
         0,
-        314.01539852297424,
+        108.6,
         0
       ],
       "scale": [
-        1.0607553199058466,
-        1.0607553199058466,
-        1.0607553199058466
+        1.88,
+        1.69,
+        0.47
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_127_Vista_Grass048",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -186044.72254486865,
-        404646.2216240956,
-        102.16260625987815
+        -184715,
+        408686,
+        -7.1
       ],
       "rotation_deg": [
         0,
-        77.33306791444865,
+        239.5,
         0
       ],
       "scale": [
-        1.0337105671099045,
-        1.0337105671099045,
-        1.0337105671099045
+        1.26,
+        1.3,
+        0.91
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_128_Vista_Grass049",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -187956.35505172063,
-        405055.0319622068,
-        215.6194301757231
+        -184698,
+        408714,
+        -6.1
       ],
       "rotation_deg": [
         0,
-        354.1168302650418,
+        287.2,
         0
       ],
       "scale": [
-        0.8176703356423409,
-        0.8176703356423409,
-        0.8176703356423409
+        1.97,
+        1.33,
+        0.31
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_129_Vista_Grass051",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -188151.29926485193,
-        404454.5399704278,
-        157.24723740359823
+        -184717,
+        408801,
+        -6.1
       ],
       "rotation_deg": [
         0,
-        89.92054987422367,
+        301.6,
         0
       ],
       "scale": [
-        0.8712409497179163,
-        0.8712409497179163,
-        0.8712409497179163
+        1.99,
+        1.38,
+        0.38
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_130_Vista_Grass052",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -182855.7409174885,
-        405828.7110069867,
-        2.3373448414929547
+        -187026,
+        408223,
+        -4.8
       ],
       "rotation_deg": [
         0,
-        53.23517986082003,
+        7.2,
         0
       ],
       "scale": [
-        1.0331991219615062,
-        1.0331991219615062,
-        1.0331991219615062
+        1.5,
+        1.07,
+        0.94
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_131_Vista_Grass053",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187861.74684967936,
-        407923.22969519295,
-        106.99139837225256
+        -186928,
+        408271,
+        -3.6
       ],
       "rotation_deg": [
         0,
-        105.68694580795416,
+        28.1,
         0
       ],
       "scale": [
-        1.0724735909893075,
-        1.0724735909893075,
-        1.0724735909893075
+        1.5,
+        1.37,
+        0.73
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_132_Vista_Grass054",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -182178.13508435123,
-        406609.0246519151,
-        4.0
+        -186833,
+        408284,
+        -2.8
       ],
       "rotation_deg": [
         0,
-        133.42073004993128,
+        175.3,
         0
       ],
       "scale": [
-        0.7068876801210975,
-        0.7068876801210975,
-        0.7068876801210975
+        1.37,
+        1.13,
+        0.58
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_133_Vista_Grass055",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -187851.64890936197,
-        405811.1214305434,
-        132.85031868022065
+        -186694,
+        408242,
+        -2.7
       ],
       "rotation_deg": [
         0,
-        320.72481580886017,
+        -19.0,
         0
       ],
       "scale": [
-        1.243043508371313,
-        1.243043508371313,
-        1.243043508371313
+        1.77,
+        1.84,
+        0.99
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_134_Vista_Grass056",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -185520.72064190698,
-        404672.75352239766,
-        114.14944547340443
+        -186574,
+        408247,
+        -2.7
       ],
       "rotation_deg": [
         0,
-        83.21222294516862,
+        35.6,
         0
       ],
       "scale": [
-        0.6834576622173737,
-        0.6834576622173737,
-        0.6834576622173737
+        1.64,
+        0.96,
+        1.35
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_135_Vista_Grass057",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -182553.7342131985,
-        406492.8694132881,
-        4.0
+        -186481,
+        408260,
+        -0.4
       ],
       "rotation_deg": [
         0,
-        177.0374529736989,
+        149.9,
         0
       ],
       "scale": [
-        1.1957270038269676,
-        1.1957270038269676,
-        1.1957270038269676
+        1.75,
+        1.03,
+        0.62
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_136_Vista_Grass059",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -182598.6331323877,
-        408404.67426070146,
-        7.296432835643748
+        -186420,
+        408241,
+        -2.3
       ],
       "rotation_deg": [
         0,
-        147.81927623178345,
+        2.1,
         0
       ],
       "scale": [
-        0.8101558241841647,
-        0.8101558241841647,
-        0.8101558241841647
+        1.35,
+        1.18,
+        1.61
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_137_Vista_Grass060",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -184731.29095284245,
-        408148.03109232034,
-        -3.9602463302851567
+        -186300,
+        408290,
+        -1.8
       ],
       "rotation_deg": [
         0,
-        29.91375382678052,
+        169.3,
         0
       ],
       "scale": [
-        0.6593205891301889,
-        0.6593205891301889,
-        0.6593205891301889
+        1.25,
+        1.36,
+        1.7
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_138_Vista_Grass062",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185270.1282803181,
-        407952.9815054651,
-        -1.2413827904007082
+        -186239,
+        408297,
+        0.3
       ],
       "rotation_deg": [
         0,
-        12.39440858225393,
+        7.4,
         0
       ],
       "scale": [
-        0.79006141096302,
-        0.79006141096302,
-        0.79006141096302
+        1.85,
+        1.17,
+        0.92
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_139_Vista_Grass064",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183067.99046777046,
-        404577.85296365386,
-        152.50258657643502
+        -186131,
+        408227,
+        -0.3
       ],
       "rotation_deg": [
         0,
-        48.748661363371724,
+        203.5,
         0
       ],
       "scale": [
-        0.8970546341024164,
-        0.8970546341024164,
-        0.8970546341024164
+        1.56,
+        1.22,
+        1.17
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_140_Vista_Grass065",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -182294.3033372879,
-        407657.3258653603,
-        4.0
+        -186001,
+        408291,
+        1.0
       ],
       "rotation_deg": [
         0,
-        212.9505492120789,
+        6.8,
         0
       ],
       "scale": [
-        1.213619133194082,
-        1.213619133194082,
-        1.213619133194082
+        1.31,
+        1.08,
+        0.72
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_141_Vista_Grass066",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -182203.1047825613,
-        408326.32003076916,
-        54.09068432642321
+        -185958,
+        408312,
+        -0.3
       ],
       "rotation_deg": [
         0,
-        40.40187689192472,
+        186.9,
         0
       ],
       "scale": [
-        1.0972272080796996,
-        1.0972272080796996,
-        1.0972272080796996
+        1.65,
+        1.05,
+        1.5
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_142_Vista_Grass067",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -183645.44248961355,
-        407398.18514098454,
-        -1.995651619371902
+        -185859,
+        408230,
+        0.3
       ],
       "rotation_deg": [
         0,
-        25.079994471713206,
+        -12.4,
         0
       ],
       "scale": [
-        1.0122818766634842,
-        1.0122818766634842,
-        1.0122818766634842
+        1.23,
+        1.31,
+        0.83
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_143_Vista_Grass068",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -182714.12105060252,
-        407396.56507750676,
-        4.0
+        -185776,
+        408233,
+        0.3
       ],
       "rotation_deg": [
         0,
-        37.85480296244568,
+        -16.7,
         0
       ],
       "scale": [
-        0.9977817278127672,
-        0.9977817278127672,
-        0.9977817278127672
+        1.52,
+        1.25,
+        0.71
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_144_Vista_Grass069",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187669.05452236612,
-        405602.11393294414,
-        70.5465630005164
+        -185685,
+        408314,
+        0.8
       ],
       "rotation_deg": [
         0,
-        329.1800169711637,
+        161.0,
         0
       ],
       "scale": [
-        0.9684151829031947,
-        0.9684151829031947,
-        0.9684151829031947
+        1.43,
+        1.13,
+        0.56
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_145_Vista_Grass070",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -188062.4020889694,
-        404620.1507284266,
-        159.5182174824569
+        -185558,
+        408259,
+        -0.1
       ],
       "rotation_deg": [
         0,
-        333.17038250019755,
+        2.7,
         0
       ],
       "scale": [
-        0.9185364314162934,
-        0.9185364314162934,
-        0.9185364314162934
+        1.62,
+        1.37,
+        0.54
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_146_Vista_Grass071",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -186468.48348975866,
-        406266.4290866878,
-        -7.185916561722102
+        -185443,
+        408254,
+        -0.9
       ],
       "rotation_deg": [
         0,
-        106.2370609399298,
+        199.0,
         0
       ],
       "scale": [
-        0.9152808649595638,
-        0.9152808649595638,
-        0.9152808649595638
+        1.43,
+        1.14,
+        0.75
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_147_Vista_Grass072",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -183561.89507015966,
-        407449.9726668838,
-        -2.336018133022313
+        -185345,
+        408282,
+        -1.7
       ],
       "rotation_deg": [
         0,
-        6.045282325408445,
+        -13.4,
         0
       ],
       "scale": [
-        1.2317794346715363,
-        1.2317794346715363,
-        1.2317794346715363
+        1.42,
+        1.3,
+        0.69
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_148_Vista_Grass074",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -182793.6672898314,
-        407805.22838375147,
-        4.0
+        -186519,
+        408329,
+        -1.6
       ],
       "rotation_deg": [
         0,
-        45.80993613012208,
+        187.7,
         0
       ],
       "scale": [
-        1.0611449982438474,
-        1.0611449982438474,
-        1.0611449982438474
+        1.5,
+        0.96,
+        1.07
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_149_Vista_Grass075",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -184695.08543368304,
-        405170.7369335611,
-        177.2581748196402
+        -186396,
+        408372,
+        0.7
       ],
       "rotation_deg": [
         0,
-        292.0724623971842,
+        -17.0,
         0
       ],
       "scale": [
-        0.9620185357876252,
-        0.9620185357876252,
-        0.9620185357876252
+        1.32,
+        1.03,
+        0.43
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_150_Vista_Grass076",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -186632.6535199339,
-        404567.03619501734,
-        105.34491168966964
+        -186304,
+        408344,
+        0.9
       ],
       "rotation_deg": [
         0,
-        349.69689878675626,
+        20.9,
         0
       ],
       "scale": [
-        1.2194303891838285,
-        1.2194303891838285,
-        1.2194303891838285
+        1.22,
+        0.91,
+        0.54
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_151_Vista_Grass078",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -182908.70960346164,
-        404297.62195772334,
-        141.22916786512616
+        -186213,
+        408375,
+        0.5
       ],
       "rotation_deg": [
         0,
-        55.44563650599911,
+        162.4,
         0
       ],
       "scale": [
-        0.6554228566802772,
-        0.6554228566802772,
-        0.6554228566802772
+        1.62,
+        1.26,
+        0.97
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_152_Vista_Grass079",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187372.4248043706,
-        407158.5259452785,
-        3.9982395839718556
+        -186144,
+        408370,
+        1.4
       ],
       "rotation_deg": [
         0,
-        295.38862544207564,
+        -2.5,
         0
       ],
       "scale": [
-        0.8162883324315068,
-        0.8162883324315068,
-        0.8162883324315068
+        1.47,
+        1.01,
+        0.58
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_153_Vista_Grass080",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -183364.08984934373,
-        404492.26275545446,
-        158.98478244274816
+        -186052,
+        408357,
+        1.1
       ],
       "rotation_deg": [
         0,
-        314.2981561591841,
+        -2.0,
         0
       ],
       "scale": [
-        0.8891912659153072,
-        0.8891912659153072,
-        0.8891912659153072
+        1.74,
+        1.32,
+        0.71
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_154_Vista_Grass081",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187514.74878323852,
-        408206.5242122155,
-        16.932470292297076
+        -185933,
+        408315,
+        1.7
       ],
       "rotation_deg": [
         0,
-        141.47083724996534,
+        14.1,
         0
       ],
       "scale": [
-        0.9686979668960389,
-        0.9686979668960389,
-        0.9686979668960389
+        1.45,
+        1.06,
+        0.35
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_155_Vista_Grass082",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183994.10139243552,
-        407671.64610301534,
-        -3.9148170408751195
+        -185803,
+        408306,
+        0.3
       ],
       "rotation_deg": [
         0,
-        266.85342324887415,
+        195.9,
         0
       ],
       "scale": [
-        0.7613778189531404,
-        0.7613778189531404,
-        0.7613778189531404
+        1.34,
+        1.34,
+        0.99
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_156_Vista_Grass083",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187007.75680650098,
-        407143.49380715686,
-        -2.4404745869641236
+        -185741,
+        408354,
+        1.1
       ],
       "rotation_deg": [
         0,
-        58.49066838306838,
+        -14.7,
         0
       ],
       "scale": [
-        0.9015754656901745,
-        0.9015754656901745,
-        0.9015754656901745
+        1.46,
+        1.14,
+        0.5
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_157_Vista_Grass084",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -184205.83610887203,
-        404649.24053214263,
-        163.4239777041218
+        -185638,
+        408336,
+        0.7
       ],
       "rotation_deg": [
         0,
-        174.13087883669513,
+        190.1,
         0
       ],
       "scale": [
-        0.8463980606022221,
-        0.8463980606022221,
-        0.8463980606022221
+        1.09,
+        1.19,
+        0.54
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_158_Vista_Grass085",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -187816.493537046,
-        404721.696932837,
-        154.26752458508415
+        -184597,
+        408280,
+        -8.1
       ],
       "rotation_deg": [
         0,
-        335.0458842872417,
+        -5.2,
         0
       ],
       "scale": [
-        0.9392552601900008,
-        0.9392552601900008,
-        0.9392552601900008
+        1.6,
+        0.99,
+        1.04
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_159_Vista_Grass086",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -183180.38529642843,
-        405422.6723041171,
-        92.02942465019265
+        -184493,
+        408346,
+        -8.0
       ],
       "rotation_deg": [
         0,
-        314.5948975735165,
+        156.3,
         0
       ],
       "scale": [
-        1.0622446672529064,
-        1.0622446672529064,
-        1.0622446672529064
+        1.6,
+        1.42,
+        0.68
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_160_Vista_Grass087",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187275.22418932905,
-        405916.4590058286,
-        0.2971554804729893
+        -184410,
+        408348,
+        -8.4
       ],
       "rotation_deg": [
         0,
-        224.01149029062242,
+        167.8,
         0
       ],
       "scale": [
-        1.0830224843245209,
-        1.0830224843245209,
-        1.0830224843245209
+        1.59,
+        0.94,
+        0.68
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_161_Vista_Grass088",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183772.91864537032,
-        405484.3123861104,
-        74.78730847084111
+        -184260,
+        408281,
+        -9.8
       ],
       "rotation_deg": [
         0,
-        79.01298922615115,
+        4.0,
         0
       ],
       "scale": [
-        0.6666690346871987,
-        0.6666690346871987,
-        0.6666690346871987
+        1.71,
+        1.17,
+        1.2
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_162_Vista_Grass089",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186768.22243381315,
-        405537.1659897086,
-        31.37110245893983
+        -184181,
+        408289,
+        -9.4
       ],
       "rotation_deg": [
         0,
-        311.1568955773911,
+        -35.2,
         0
       ],
       "scale": [
-        0.9558264709481109,
-        0.9558264709481109,
-        0.9558264709481109
+        1.87,
+        1.1,
+        0.82
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_163_Vista_Grass090",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -184968.9711890113,
-        404643.7025195132,
-        135.9284894492256
+        -184116,
+        408300,
+        -9.0
       ],
       "rotation_deg": [
         0,
-        140.18595312666224,
+        214.0,
         0
       ],
       "scale": [
-        0.7263821340241965,
-        0.7263821340241965,
-        0.7263821340241965
+        1.68,
+        1.3,
+        0.56
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_164_Vista_Grass091",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -184354.91262191962,
-        405086.9131890521,
-        212.8889620409264
+        -184008,
+        408309,
+        -10.1
       ],
       "rotation_deg": [
         0,
-        6.0737221897310345,
+        154.6,
         0
       ],
       "scale": [
-        0.7650311338438768,
-        0.7650311338438768,
-        0.7650311338438768
+        1.73,
+        1.32,
+        1.12
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_165_Vista_Grass093",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -182994.877429342,
-        404302.05179625377,
-        144.3335618194127
+        -183928,
+        408336,
+        -9.9
       ],
       "rotation_deg": [
         0,
-        38.526803025370874,
+        150.1,
         0
       ],
       "scale": [
-        1.126317344184102,
-        1.126317344184102,
-        1.126317344184102
+        2.28,
+        1.73,
+        0.85
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_166_Vista_Grass094",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -182736.1364151405,
-        407424.5585573016,
-        4.0
+        -183820,
+        408269,
+        -9.7
       ],
       "rotation_deg": [
         0,
-        335.9579950023203,
+        -21.1,
         0
       ],
       "scale": [
-        1.178569901850146,
-        1.178569901850146,
-        1.178569901850146
+        1.74,
+        1.49,
+        1.07
       ],
       "collision": false,
       "camera_occluder": false
@@ -3527,7 +3527,7 @@
         0
       ],
       "scale": [
-        1.1428571428571428,
+        1.215,
         1.1428571428571428,
         1
       ],
@@ -3538,7 +3538,7 @@
       "name": "Vista_168_Vista_Street_1",
       "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01",
       "world_cm": [
-        -186826.04142857148,
+        -186768.32714285728,
         409535.88285714266,
         -2.8
       ],
@@ -3548,7 +3548,7 @@
         0
       ],
       "scale": [
-        1.1428571428571428,
+        1.215,
         1.1428571428571428,
         1
       ],
@@ -3559,7 +3559,7 @@
       "name": "Vista_169_Vista_Street_2",
       "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01",
       "world_cm": [
-        -185911.7557142857,
+        -185796.32714285728,
         409535.8828571429,
         -2.8
       ],
@@ -3569,7 +3569,7 @@
         0
       ],
       "scale": [
-        1.142857142857143,
+        1.215,
         1.142857142857143,
         1
       ],
@@ -3580,7 +3580,7 @@
       "name": "Vista_170_Vista_Street_3",
       "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01",
       "world_cm": [
-        -184997.47000000003,
+        -184824.32714285728,
         409535.88285714283,
         -2.8
       ],
@@ -3590,7 +3590,7 @@
         0
       ],
       "scale": [
-        1.142857142857143,
+        1.215,
         1.142857142857143,
         1
       ],
@@ -3601,7 +3601,7 @@
       "name": "Vista_171_Vista_Street_4",
       "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01",
       "world_cm": [
-        -184083.18428571423,
+        -183852.32714285728,
         409535.8828571428,
         -2.8
       ],
@@ -3611,7 +3611,7 @@
         0
       ],
       "scale": [
-        1.142857142857143,
+        1.215,
         1.142857142857143,
         1
       ],
@@ -3622,7 +3622,7 @@
       "name": "Vista_172_Vista_Street_5",
       "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01",
       "world_cm": [
-        -183168.89857142855,
+        -182880.32714285728,
         409535.88285714295,
         -2.8
       ],
@@ -3632,7 +3632,7 @@
         0
       ],
       "scale": [
-        1.142857142857143,
+        1.215,
         1.142857142857143,
         1
       ],
@@ -3643,17 +3643,17 @@
       "name": "Vista_173_Vista_Street_6",
       "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01",
       "world_cm": [
-        -182254.6128571428,
-        409535.88285714266,
-        121.3168933791118
+        -186997.4700000001,
+        409478.7399999997,
+        -2.69
       ],
       "rotation_deg": [
         0,
-        -0.0,
+        90,
         0
       ],
       "scale": [
-        1.1428571428571428,
+        0.074,
         1.1428571428571428,
         1
       ],
@@ -3662,11 +3662,11 @@
     },
     {
       "name": "Vista_174_Vista_Neighbor_East",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Cottage_Stonebrook_01.SM_Cottage_Stonebrook_01",
+      "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Stonebrook_PR.SM_Cottage_Stonebrook_PR",
       "world_cm": [
         -182254.6128571429,
         407021.59714285715,
-        4.0
+        -1.35
       ],
       "rotation_deg": [
         0,
@@ -3683,11 +3683,11 @@
     },
     {
       "name": "Vista_175_Vista_Neighbor_SouthWest",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Cottage_Stonebrook_01.SM_Cottage_Stonebrook_01",
+      "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Stonebrook_PR.SM_Cottage_Stonebrook_PR",
       "world_cm": [
         -186368.89857142855,
         410335.88285714306,
-        4.0
+        -1.35
       ],
       "rotation_deg": [
         0,
@@ -3707,16 +3707,16 @@
       "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01",
       "world_cm": [
         -186997.4700000001,
-        409478.7399999997,
-        4.8
+        409535.7399999997,
+        -2.71
       ],
       "rotation_deg": [
-        0,
+        1.72,
         90.0,
         0
       ],
       "scale": [
-        0.5714285714285714,
+        0.307,
         1.1428571428571428,
         1
       ],
@@ -3769,19 +3769,19 @@
       "name": "Vista_179_Vista_PineLayer_0",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -187626.04142857133,
-        410793.0257142858,
-        212.76432258359037
+        -187820,
+        410774,
+        219.8
       ],
       "rotation_deg": [
         0,
-        -0.9758891704671655,
+        18,
         0
       ],
       "scale": [
-        0.8,
-        0.8,
-        0.8
+        0.91,
+        0.91,
+        0.91
       ],
       "collision": false,
       "camera_occluder": false
@@ -3790,19 +3790,19 @@
       "name": "Vista_180_Vista_PineLayer_1",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -186483.18428571432,
-        410907.3114285716,
-        14.000460844675743
+        -188220,
+        410139,
+        198.0
       ],
       "rotation_deg": [
         0,
-        124.37283648204821,
+        138,
         0
       ],
       "scale": [
-        0.75,
-        0.75,
-        0.75
+        1.02,
+        1.02,
+        1.02
       ],
       "collision": false,
       "camera_occluder": false
@@ -3811,19 +3811,19 @@
       "name": "Vista_181_Vista_PineLayer_2",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -185340.3271428572,
-        410793.02571428573,
-        45.21771967960368
+        -184828,
+        410829,
+        205.0
       ],
       "rotation_deg": [
         0,
-        -102.3613509661316,
+        -79,
         0
       ],
       "scale": [
-        0.85,
-        0.85,
-        0.85
+        0.94,
+        0.94,
+        0.94
       ],
       "collision": false,
       "camera_occluder": false
@@ -3832,19 +3832,19 @@
       "name": "Vista_182_Vista_PineLayer_3",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -184654.6128571429,
-        410907.3114285714,
-        214.76777240413873
+        -184463,
+        410984,
+        203.0
       ],
       "rotation_deg": [
         0,
-        95.58601755851406,
+        163,
         0
       ],
       "scale": [
-        0.7,
-        0.7,
-        0.7
+        0.91,
+        0.91,
+        0.91
       ],
       "collision": false,
       "camera_occluder": false
@@ -3855,7 +3855,7 @@
       "world_cm": [
         -183397.4700000002,
         410793.0257142859,
-        236.80860593011795
+        234.3
       ],
       "rotation_deg": [
         0,
@@ -3876,7 +3876,7 @@
       "world_cm": [
         -182140.32714285722,
         410564.45428571425,
-        136.4073437909383
+        133.5
       ],
       "rotation_deg": [
         0,
@@ -3895,19 +3895,19 @@
       "name": "Vista_185_Vista_PineLayer_6",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -188197.47000000003,
-        406678.7399999998,
-        231.49685878640258
+        -188230,
+        406659,
+        234.0
       ],
       "rotation_deg": [
         0,
-        55.3485501831965,
+        68,
         0
       ],
       "scale": [
-        0.8,
-        0.8,
-        0.8
+        0.88,
+        0.88,
+        0.88
       ],
       "collision": false,
       "camera_occluder": false
@@ -3918,7 +3918,7 @@
       "world_cm": [
         -188197.47000000003,
         405764.45428571425,
-        235.62971185709603
+        227.3
       ],
       "rotation_deg": [
         0,
@@ -4863,7 +4863,7 @@
       "world_cm": [
         -188197.47000000003,
         410678.73999999993,
-        222.26608484546335
+        221.2
       ],
       "rotation_deg": [
         0,
@@ -4882,19 +4882,19 @@
       "name": "Vista_232_Vista_Pine_1",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -187054.6128571429,
-        410907.3114285716,
-        15.752042206130273
+        -187990,
+        408294,
+        129.0
       ],
       "rotation_deg": [
         0,
-        -125.064522140953,
+        -125,
         0
       ],
       "scale": [
-        0.83,
-        0.83,
-        0.83
+        0.77,
+        0.77,
+        0.77
       ],
       "collision": false,
       "camera_occluder": false
@@ -4903,19 +4903,19 @@
       "name": "Vista_233_Vista_Pine_2",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -185911.75571428577,
-        410793.0257142855,
-        4.0
+        -188340,
+        408884,
+        191.1
       ],
       "rotation_deg": [
         0,
-        28.898995179077446,
+        29,
         0
       ],
       "scale": [
-        0.9,
-        0.9,
-        0.9
+        0.66,
+        0.66,
+        0.66
       ],
       "collision": false,
       "camera_occluder": false
@@ -4924,13 +4924,13 @@
       "name": "Vista_234_Vista_Pine_3",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -184083.18428571432,
-        410907.3114285713,
-        238.5842438399166
+        -184048,
+        410794,
+        241.0
       ],
       "rotation_deg": [
         0,
-        -17.027538460818807,
+        -17,
         0
       ],
       "scale": [
@@ -4947,7 +4947,7 @@
       "world_cm": [
         -182711.75571428565,
         410678.73999999976,
-        187.07555142634152
+        178.8
       ],
       "rotation_deg": [
         0,
@@ -4966,19 +4966,19 @@
       "name": "Vista_236_Vista_Pine_5",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -181683.1842857142,
-        409650.1685714284,
-        127.62318297747939
+        -181705,
+        409744,
+        127.5
       ],
       "rotation_deg": [
         0,
-        12.277265418215332,
+        12,
         0
       ],
       "scale": [
-        0.9,
-        0.9,
-        0.9
+        0.92,
+        0.92,
+        0.92
       ],
       "collision": false,
       "camera_occluder": false
@@ -4989,7 +4989,7 @@
       "world_cm": [
         -188197.4700000001,
         405307.31142857147,
-        226.5397166233971
+        223.0
       ],
       "rotation_deg": [
         0,
@@ -5010,7 +5010,7 @@
       "world_cm": [
         -185797.47,
         404964.4542857142,
-        148.63716673655912
+        143.4
       ],
       "rotation_deg": [
         0,
@@ -5031,7 +5031,7 @@
       "world_cm": [
         -184426.04142857148,
         404964.45428571414,
-        221.4539418237632
+        207.5
       ],
       "rotation_deg": [
         0,
@@ -5050,1573 +5050,1573 @@
       "name": "Vista_240_Vista_Pine_9",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -182940.32714285713,
-        404964.45428571425,
-        208.42414522918938
+        -182550,
+        405014,
+        178.9
       ],
       "rotation_deg": [
         0,
-        27.09986532573169,
+        27,
         0
       ],
       "scale": [
-        0.76,
-        0.76,
-        0.76
+        0.78,
+        0.78,
+        0.78
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_241_Vista_GrassExtra_0",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187124.4911297627,
-        409052.78998185624,
-        -3.8128951878686554
+        -183711,
+        408284,
+        -8.4
       ],
       "rotation_deg": [
         0,
-        -30.294384547991562,
+        -16.4,
         0
       ],
       "scale": [
-        1,
-        1,
-        1.0064764068787908
+        1.7,
+        1.29,
+        0.56
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_242_Vista_GrassExtra_1",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -182125.7799941257,
-        410038.45591357094,
-        86.996093191348
+        -183631,
+        408339,
+        -9.2
       ],
       "rotation_deg": [
         0,
-        -6.257891099900611,
+        18.7,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6984255520541349
+        2.33,
+        1.89,
+        0.9
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_243_Vista_GrassExtra_2",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -188028.22981351663,
-        406763.5486698724,
-        186.4082103650616
+        -183547,
+        408350,
+        -9.7
       ],
       "rotation_deg": [
         0,
-        99.03450810323855,
+        -29.4,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6588237940489624
+        1.7,
+        1.37,
+        1.32
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_244_Vista_GrassExtra_3",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -187372.8582970033,
-        406462.1270685042,
-        6.47109989077659
+        -183441,
+        408335,
+        -8.6
       ],
       "rotation_deg": [
         0,
-        -122.1858578531174,
+        174.0,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.885340496436201
+        1.56,
+        1.35,
+        1.22
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_245_Vista_GrassExtra_5",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187965.03225406155,
-        409544.8929137123,
-        12.799928842573294
+        -183286,
+        408307,
+        -6.0
       ],
       "rotation_deg": [
         0,
-        -3.2981764668857965,
+        -26.8,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9533080124002712
+        1.58,
+        1.13,
+        0.5
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_246_Vista_GrassExtra_6",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -182283.0520620146,
-        408501.583878589,
-        55.01018171850072
+        -183249,
+        408334,
+        -5.9
       ],
       "rotation_deg": [
         0,
-        0.6320751195215532,
+        158.3,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8957644606151701
+        1.29,
+        1.13,
+        0.5
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_247_Vista_GrassExtra_7",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -183856.0430207494,
-        406525.4932841739,
-        3.098558928192757
+        -184227,
+        408216,
+        -8.2
       ],
       "rotation_deg": [
         0,
-        49.39687575265411,
+        -4.8,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.819569829033062
+        1.15,
+        0.8,
+        0.46
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_248_Vista_GrassExtra_8",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -183991.32394664013,
-        406682.5034968459,
-        2.614156093693894
+        -184137,
+        408229,
+        -8.6
       ],
       "rotation_deg": [
         0,
-        145.8021773018455,
+        167.7,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7453354402634602
+        1.37,
+        1.15,
+        0.48
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_249_Vista_GrassExtra_9",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -186968.95480660748,
-        407821.1000030774,
-        -2.409934331804288
+        -184045,
+        408222,
+        -8.6
       ],
       "rotation_deg": [
         0,
-        -122.57883608000361,
+        -27.7,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7310802639845746
+        1.32,
+        0.86,
+        0.52
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_250_Vista_GrassExtra_10",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -182142.461519543,
-        409546.2111413528,
-        6.977666233262767
+        -183927,
+        408237,
+        -8.7
       ],
       "rotation_deg": [
         0,
-        75.66321016917446,
+        160.2,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8582614902608372
+        1.2,
+        1.0,
+        0.46
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_251_Vista_GrassExtra_11",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186582.77114411962,
-        408012.83084625186,
-        -0.2700389914671454
+        -183802,
+        408278,
+        -8.8
       ],
       "rotation_deg": [
         0,
-        140.98850908625676,
+        9.7,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9546713397370699
+        1.32,
+        1.21,
+        0.54
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_252_Vista_GrassExtra_13",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -186986.66796365104,
-        407346.2558060348,
-        -2.508397938406317
+        -183770,
+        408272,
+        -8.3
       ],
       "rotation_deg": [
         0,
-        94.80330700219268,
+        153.8,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9556488084855926
+        1.37,
+        1.1,
+        0.29
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_253_Vista_GrassExtra_16",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -183555.24193087668,
-        409892.936120392,
-        6.2483887774261255
+        -186346,
+        407714,
+        -2.5
       ],
       "rotation_deg": [
         0,
-        -32.80406294211241,
+        220.9,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9121821838056619
+        1.63,
+        1.71,
+        0.54
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_254_Vista_GrassExtra_17",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -185259.4931488721,
-        409648.39911013696,
-        -1.1700523372020908
+        -186214,
+        407704,
+        -1.9
       ],
       "rotation_deg": [
         0,
-        43.862998644507314,
+        200.8,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8304904156443271
+        1.61,
+        0.86,
+        0.28
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_255_Vista_GrassExtra_18",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -184099.4705776026,
-        409019.7298222659,
-        -8.814475942163114
+        -186164,
+        407718,
+        -2.3
       ],
       "rotation_deg": [
         0,
-        -152.34745390673234,
+        168.7,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7924166308566765
+        1.84,
+        1.45,
+        0.54
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_256_Vista_GrassExtra_19",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186174.06308182387,
-        407689.83745140786,
-        -1.0153591934849413
+        -186059,
+        407726,
+        -2.3
       ],
       "rotation_deg": [
         0,
-        -100.60779227502614,
+        39.1,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8558485615478921
+        2.15,
+        1.2,
+        0.54
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_257_Vista_GrassExtra_22",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -183122.92119827803,
-        405505.7197278028,
-        58.139780993679366
+        -185961,
+        407768,
+        -2.4
       ],
       "rotation_deg": [
         0,
-        62.9767545711497,
+        2.5,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9657016114443945
+        1.3,
+        1.31,
+        0.79
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_258_Vista_GrassExtra_23",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -182204.52493403494,
-        408519.7773724769,
-        68.49977595905224
+        -185839,
+        408049,
+        -0.4
       ],
       "rotation_deg": [
         0,
-        175.2135513440636,
+        190.2,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8100122967107481
+        1.21,
+        1.35,
+        0.61
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_259_Vista_GrassExtra_24",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -182176.17385921304,
-        405520.16504348215,
-        84.26734859848565
+        -185788,
+        408017,
+        -0.1
       ],
       "rotation_deg": [
         0,
-        -7.537061868716855,
+        -12.1,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6904052947712772
+        1.39,
+        0.89,
+        0.34
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_260_Vista_GrassExtra_25",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -186165.25095953394,
-        409919.1274308676,
-        4.0
+        -185660,
+        408008,
+        -1.2
       ],
       "rotation_deg": [
         0,
-        -174.7095833442673,
+        35.8,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6633237595626232
+        1.33,
+        1.08,
+        0.72
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_261_Vista_GrassExtra_26",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -185024.2202776729,
-        409510.9109456708,
-        -3.598622248981251
+        -185623,
+        408002,
+        -0.4
       ],
       "rotation_deg": [
         0,
-        98.24158312075167,
+        170.5,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8072752350157698
+        1.25,
+        1.07,
+        0.29
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_262_Vista_GrassExtra_27",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -184172.26922564884,
-        408082.6795170472,
-        -6.4717731014070825
+        -185484,
+        408044,
+        -1.8
       ],
       "rotation_deg": [
         0,
-        -161.27283191816173,
+        215.0,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8072137339093781
+        1.59,
+        1.3,
+        0.82
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_263_Vista_GrassExtra_28",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -186744.36392011034,
-        408510.9321716697,
-        -0.2193652066267784
+        -185432,
+        408058,
+        -1.2
       ],
       "rotation_deg": [
         0,
-        -155.80572965355952,
+        -21.6,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.654428374161118
+        1.29,
+        1.2,
+        0.39
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_264_Vista_GrassExtra_29",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183124.75333074524,
-        405458.1812846985,
-        76.42246073338819
+        -185496,
+        408796,
+        -0.6
       ],
       "rotation_deg": [
         0,
-        4.565445071861579,
+        202.9,
         0
       ],
       "scale": [
-        1,
-        1,
-        1.0373643280940292
+        1.77,
+        1.34,
+        1.27
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_265_Vista_GrassExtra_30",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187725.17474443754,
-        410300.74371033534,
-        102.50413626640014
+        -185448,
+        408896,
+        0.5
       ],
       "rotation_deg": [
         0,
-        -143.884299960834,
+        226.6,
         0
       ],
       "scale": [
-        1,
-        1,
-        1.0153396563045125
+        1.22,
+        1.24,
+        0.52
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_266_Vista_GrassExtra_31",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183064.16950459225,
-        406447.09843421326,
-        -0.11802607826167602
+        -185383,
+        408886,
+        -1.5
       ],
       "rotation_deg": [
         0,
-        -116.01283134696119,
+        60.4,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.729247505379873
+        1.38,
+        1.4,
+        1.25
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_267_Vista_GrassExtra_33",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -183671.79967720903,
-        410379.65553932684,
-        141.90656995058723
+        -185370,
+        408990,
+        -1.3
       ],
       "rotation_deg": [
         0,
-        2.816626993526247,
+        232.3,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7949475757479837
+        2.19,
+        1.51,
+        0.96
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_268_Vista_GrassExtra_34",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -187133.4341317883,
-        405829.7501736228,
-        -1.1315151778631791
+        -185268,
+        408993,
+        -2.9
       ],
       "rotation_deg": [
         0,
-        10.051066456288483,
+        251.4,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.898027472931394
+        1.59,
+        1.42,
+        1.05
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_269_Vista_GrassExtra_35",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183879.0410387003,
-        406657.30860799213,
-        2.6326988984251156
+        -185289,
+        409053,
+        -2.8
       ],
       "rotation_deg": [
         0,
-        25.118077714538167,
+        42.3,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8215425044213496
+        1.73,
+        1.16,
+        1.12
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_270_Vista_GrassExtra_36",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -182833.57818821314,
-        409967.87402810075,
-        18.240086128038993
+        -185622,
+        409140,
+        0.5
       ],
       "rotation_deg": [
         0,
-        -112.73616144039316,
+        125.6,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7768379879685728
+        1.07,
+        0.84,
+        0.41
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_271_Vista_GrassExtra_37",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186989.9962628143,
-        404983.339827348,
-        166.7679485482673
+        -185574,
+        409115,
+        0.2
       ],
       "rotation_deg": [
         0,
-        109.10272480697505,
+        -50.0,
         0
       ],
       "scale": [
-        1,
-        1,
-        1.0353482866432653
+        1.09,
+        1.03,
+        0.61
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_272_Vista_GrassExtra_39",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -186895.00502312885,
-        408008.93780600856,
-        -1.9382105908931988
+        -185482,
+        409069,
+        0.6
       ],
       "rotation_deg": [
         0,
-        -96.3844437098111,
+        114.2,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9674293521995484
+        1.34,
+        0.85,
+        0.38
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_273_Vista_GrassExtra_40",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -183516.66082556482,
-        410164.2900678987,
-        70.13640236271024
+        -185480,
+        408985,
+        0.7
       ],
       "rotation_deg": [
         0,
-        -96.19516608527509,
+        -75.0,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7680766223160802
+        1.56,
+        1.44,
+        0.43
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_274_Vista_GrassExtra_42",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -187884.67745728546,
-        406561.83816503634,
-        142.54550679529194
+        -185435,
+        408980,
+        0.0
       ],
       "rotation_deg": [
         0,
-        158.15333359668148,
+        -36.5,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8428154604540227
+        1.47,
+        1.32,
+        0.48
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_275_Vista_GrassExtra_43",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -182750.48490688446,
-        408361.6000626961,
-        0.03662621766420886
+        -184138,
+        408015,
+        -8.8
       ],
       "rotation_deg": [
         0,
-        14.205425536639936,
+        -31.1,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8972154523605695
+        1.31,
+        0.85,
+        1.1
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_276_Vista_GrassExtra_44",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -183230.9560946902,
-        407094.33272513025,
-        -1.5320823305609843
+        -184077,
+        408016,
+        -7.4
       ],
       "rotation_deg": [
         0,
-        116.76755868587846,
+        10.8,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7439809262477426
+        1.75,
+        1.48,
+        0.42
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_277_Vista_GrassExtra_45",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183939.35751500117,
-        406972.77387353894,
-        1.021653177672504
+        -184014,
+        407958,
+        -7.9
       ],
       "rotation_deg": [
         0,
-        25.71012550153568,
+        195.5,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8948467605756412
+        1.53,
+        1.2,
+        0.89
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_278_Vista_GrassExtra_47",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -184445.372028689,
-        409540.8291416409,
-        -3.8613097730459773
+        -183924,
+        407973,
+        -6.9
       ],
       "rotation_deg": [
         0,
-        79.21910075937755,
+        -34.4,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7691991828575336
+        1.12,
+        1.21,
+        0.33
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_279_Vista_GrassExtra_49",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186701.6233093373,
-        405728.9684257392,
-        -3.3465526479731604
+        -183819,
+        407987,
+        -8.2
       ],
       "rotation_deg": [
         0,
-        40.38911435002209,
+        23.1,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6940042569195829
+        1.24,
+        1.3,
+        0.99
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_280_Vista_GrassExtra_50",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186942.954440658,
-        406633.9895736795,
-        -2.9122745576813798
+        -184119,
+        407812,
+        -6.5
       ],
       "rotation_deg": [
         0,
-        -132.02331768613388,
+        18.8,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7051922879140557
+        1.62,
+        1.17,
+        0.64
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_281_Vista_GrassExtra_51",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186955.8116281424,
-        409431.69208314613,
-        -3.59999190633038
+        -184002,
+        407730,
+        -5.5
       ],
       "rotation_deg": [
         0,
-        -151.4387533753324,
+        -25.7,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9367354253141043
+        1.71,
+        1.28,
+        0.38
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_282_Vista_GrassExtra_52",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186733.86071975296,
-        407276.21570609824,
-        -3.087227823124645
+        -183926,
+        407703,
+        -5.8
       ],
       "rotation_deg": [
         0,
-        -36.639153557287344,
+        16.6,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7514411546557204
+        1.67,
+        0.93,
+        0.64
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_283_Vista_GrassExtra_53",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -187963.488918565,
-        409436.897296484,
-        -3.59592732934631
+        -183818,
+        407656,
+        -5.1
       ],
       "rotation_deg": [
         0,
-        -86.37945097675097,
+        182.1,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6613450292975769
+        1.48,
+        1.33,
+        0.47
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_284_Vista_GrassExtra_56",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -187727.60827554975,
-        408235.164743346,
-        64.05462604084691
+        -183701,
+        407691,
+        -5.7
       ],
       "rotation_deg": [
         0,
-        75.11915412628784,
+        5.5,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8104246188321159
+        1.69,
+        1.17,
+        0.69
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_285_Vista_GrassExtra_58",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186746.9070484676,
-        410365.0571498706,
-        4.0
+        -183661,
+        407684,
+        -5.8
       ],
       "rotation_deg": [
         0,
-        51.19825124855839,
+        -8.5,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9617971342664635
+        1.64,
+        1.13,
+        0.82
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_286_Vista_GrassExtra_59",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -186645.81973123457,
-        406794.04302020173,
-        -4.868804188437784
+        -183362,
+        405776,
+        -0.7
       ],
       "rotation_deg": [
         0,
-        -26.078452023738862,
+        103.1,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8255638744322984
+        1.58,
+        0.86,
+        0.63
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_287_Vista_GrassExtra_60",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -185799.38518197433,
-        407928.1841261408,
-        0.5307568515160742
+        -183356,
+        405835,
+        -0.9
       ],
       "rotation_deg": [
         0,
-        163.18364273881775,
+        118.9,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8316155875253235
+        2.06,
+        1.17,
+        0.61
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_288_Vista_GrassExtra_61",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -182227.6487601831,
-        409659.4055168402,
-        54.38789703501414
+        -183362,
+        405978,
+        -1.2
       ],
       "rotation_deg": [
         0,
-        -68.81565426203339,
+        95.3,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6618507177496954
+        1.36,
+        1.09,
+        0.94
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_289_Vista_GrassExtra_62",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183256.7000123298,
-        410349.53800522914,
-        125.44720300371736
+        -183336,
+        406014,
+        -1.4
       ],
       "rotation_deg": [
         0,
-        127.86277553717237,
+        86.7,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9859765196110286
+        1.58,
+        1.05,
+        0.94
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_290_Vista_GrassExtra_63",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -185639.5213677922,
-        409731.0799509245,
-        3.342476195992325
+        -183362,
+        406154,
+        -0.5
       ],
       "rotation_deg": [
         0,
-        -75.60666758188665,
+        294.9,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7116266094200164
+        1.27,
+        1.27,
+        0.6
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_291_Vista_GrassExtra_64",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183484.11231102224,
-        406787.4260949795,
-        0.6629966549172771
+        -183362,
+        406261,
+        -1.3
       ],
       "rotation_deg": [
         0,
-        120.98413980546859,
+        278.7,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8875565718482464
+        1.39,
+        1.21,
+        0.87
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_292_Vista_GrassExtra_65",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186172.0839234644,
-        406912.3932736533,
-        -6.25254458921939
+        -183362,
+        406322,
+        -1.1
       ],
       "rotation_deg": [
         0,
-        -83.42085631265043,
+        238.0,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8718775859399743
+        2.02,
+        1.56,
+        0.77
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_293_Vista_GrassExtra_66",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -187912.80872473298,
-        408787.8222365045,
-        110.66948317406691
+        -183335,
+        406416,
+        -2.1
       ],
       "rotation_deg": [
         0,
-        4.0247321669112734,
+        243.8,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8345920649518777
+        1.23,
+        1.09,
+        1.2
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_294_Vista_GrassExtra_67",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -187517.749112923,
-        408240.93922725227,
-        17.2331328423464
+        -183344,
+        406497,
+        -1.1
       ],
       "rotation_deg": [
         0,
-        -48.90829788726427,
+        301.3,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9271900104308588
+        2.16,
+        1.56,
+        0.63
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_295_Vista_GrassExtra_68",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185951.12864882062,
-        408777.4720447753,
-        3.956311959514449
+        -183352,
+        406611,
+        -1.8
       ],
       "rotation_deg": [
         0,
-        42.53034965212654,
+        69.8,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9569583471196054
+        1.44,
+        1.14,
+        0.89
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_296_Vista_GrassExtra_69",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -187580.69462541863,
-        407654.12941673887,
-        34.85878329438326
+        -183346,
+        406652,
+        -1.9
       ],
       "rotation_deg": [
         0,
-        85.9819117194179,
+        117.9,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6762558270076482
+        1.31,
+        1.03,
+        0.92
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_297_Vista_GrassExtra_70",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187795.2384205807,
-        409378.20186279016,
-        -3.432272135819323
+        -183362,
+        406793,
+        -1.5
       ],
       "rotation_deg": [
         0,
-        -178.18843795066476,
+        68.2,
         0
       ],
       "scale": [
-        1,
-        1,
-        1.0156352000031035
+        1.6,
+        1.08,
+        0.52
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_298_Vista_GrassExtra_73",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -187516.5890362142,
-        410372.4647563866,
-        97.62996229185998
+        -183362,
+        406860,
+        -3.9
       ],
       "rotation_deg": [
         0,
-        170.0801782519795,
+        119.3,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6703831756853856
+        1.4,
+        1.1,
+        1.61
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_299_Vista_GrassExtra_74",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -184224.65017855342,
-        410342.4442864546,
-        125.96472741698499
+        -183362,
+        406972,
+        -2.3
       ],
       "rotation_deg": [
         0,
-        -162.34120290584593,
+        57.8,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9993057256215986
+        1.41,
+        1.13,
+        0.64
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_300_Vista_GrassExtra_75",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -185295.487330115,
-        405607.71932739584,
-        15.980788554027253
+        -183340,
+        407055,
+        -2.5
       ],
       "rotation_deg": [
         0,
-        -151.1702264844341,
+        301.6,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6710248126716291
+        1.53,
+        1.65,
+        0.56
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_301_Vista_GrassExtra_76",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186958.6080585145,
-        405462.31088055123,
-        56.30122226240471
+        -183360,
+        407158,
+        -3.9
       ],
       "rotation_deg": [
         0,
-        146.1143810891194,
+        284.6,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7954246128155321
+        1.64,
+        1.48,
+        1.22
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_302_Vista_GrassExtra_77",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -185694.5229682342,
-        405673.9442904464,
-        -0.07017492181305429
+        -183362,
+        407262,
+        -2.9
       ],
       "rotation_deg": [
         0,
-        -26.02300236327827,
+        301.5,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.781172829394282
+        1.45,
+        0.9,
+        0.47
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_303_Vista_GrassExtra_78",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -186558.65906626254,
-        407655.7873767273,
-        -1.6796882417176744
+        -183362,
+        407301,
+        -4.9
       ],
       "rotation_deg": [
         0,
-        0.9097768130085524,
+        56.3,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9228478410014338
+        1.18,
+        0.92,
+        1.32
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_304_Vista_GrassExtra_79",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -182196.9275849109,
-        409920.4030811614,
-        73.06745858979312
+        -183263,
+        405971,
+        -2.1
       ],
       "rotation_deg": [
         0,
-        92.91551970107277,
+        264.4,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8550428958156203
+        1.4,
+        1.22,
+        0.87
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_305_Vista_GrassExtra_80",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -186197.54600616707,
-        407150.2998044983,
-        -4.752381154396909
+        -183212,
+        406060,
+        -3.0
       ],
       "rotation_deg": [
         0,
-        -52.71638226110723,
+        285.6,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9054443574184154
+        1.3,
+        0.88,
+        1.01
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_306_Vista_GrassExtra_81",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185397.36260268177,
-        409680.6121951171,
-        1.9595416160494274
+        -183242,
+        406180,
+        -2.2
       ],
       "rotation_deg": [
         0,
-        152.55447705179122,
+        73.5,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6717549332611918
+        1.17,
+        0.85,
+        0.92
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_307_Vista_GrassExtra_82",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183738.05783379456,
-        407516.9325680252,
-        -2.758587318492517
+        -183218,
+        406229,
+        -2.7
       ],
       "rotation_deg": [
         0,
-        25.152790187507364,
+        302.2,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9588820349271012
+        1.2,
+        0.85,
+        1.02
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_308_Vista_GrassExtra_83",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187242.6082650568,
-        407786.0670935086,
-        -3.3556707666443324
+        -183231,
+        406324,
+        -1.3
       ],
       "rotation_deg": [
         0,
-        39.812998634096715,
+        286.1,
         0
       ],
       "scale": [
-        1,
-        1,
-        1.019440231185443
+        1.3,
+        1.01,
+        0.33
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_309_Vista_GrassExtra_84",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -187095.49107491798,
-        407561.1469257461,
-        -2.598605594364381
+        -183253,
+        406376,
+        -1.3
       ],
       "rotation_deg": [
         0,
-        54.37906214387914,
+        113.6,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8388136674311023
+        1.03,
+        0.96,
+        0.35
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_310_Vista_GrassExtra_85",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -186365.67024599243,
-        406102.75023123575,
-        -7.922203143903717
+        -183268,
+        406474,
+        -2.0
       ],
       "rotation_deg": [
         0,
-        107.92105506197807,
+        257.3,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.6813046989426683
+        1.18,
+        1.08,
+        0.69
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_311_Vista_GrassExtra_86",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185175.86981938375,
-        405749.957499148,
-        -3.482202547447491
+        -183260,
+        406561,
+        -2.6
       ],
       "rotation_deg": [
         0,
-        -37.450051637692646,
+        75.5,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.9823017834844056
+        1.34,
+        0.92,
+        1.05
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_312_Vista_GrassExtra_87",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -182000.0251438885,
-        408906.2825678093,
-        98.57701646464204
+        -183195,
+        406494,
+        -2.3
       ],
       "rotation_deg": [
         0,
-        -58.85648741788436,
+        250.6,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.8819563963581203
+        1.58,
+        1.32,
+        0.54
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_313_Vista_GrassExtra_88",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186403.78149407744,
-        408471.44041984744,
-        2.1988910052410118
+        -183195,
+        406591,
+        -2.1
       ],
       "rotation_deg": [
         0,
-        10.35413655198525,
+        277.5,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.7314187986155491
+        1.56,
+        1.16,
+        0.43
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "Vista_314_Vista_GrassExtra_89",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -184296.53278833214,
-        404984.6439938561,
-        226.68931415256358
+        -183195,
+        406653,
+        -2.2
       ],
       "rotation_deg": [
         0,
-        50.83371623932209,
+        104.2,
         0
       ],
       "scale": [
-        1,
-        1,
-        0.925723236122665
+        1.43,
+        0.87,
+        0.48
       ],
       "collision": false,
       "camera_occluder": false
@@ -6644,735 +6644,735 @@
     },
     {
       "name": "VistaV4_CrestGrass_00",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186506.4510153364,
-        410937.047616426,
-        28.484460711479187
+        -183195,
+        406750,
+        -2.4
       ],
       "rotation_deg": [
         0,
-        37.02724779258284,
+        63.6,
         0
       ],
       "scale": [
-        1.1890533904647942,
-        1.1890533904647942,
-        1.7374754960578982
+        1.61,
+        0.96,
+        0.47
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_01",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186407.07014826112,
-        410996.67096489505,
-        63.10766339302063
+        -183195,
+        406854,
+        -2.6
       ],
       "rotation_deg": [
         0,
-        -41.209150640233624,
+        278.6,
         0
       ],
       "scale": [
-        1.1783397131915403,
-        1.1783397131915403,
-        1.9640755924595712
+        1.08,
+        1.16,
+        0.51
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_02",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186328.03601655673,
-        410755.99570575985,
-        3.999999910593033
+        -183195,
+        406885,
+        -2.9
       ],
       "rotation_deg": [
         0,
-        69.48166344527465,
+        100.7,
         0
       ],
       "scale": [
-        1.5223235405663118,
-        1.5223235405663118,
-        2.0671768252279805
+        1.8,
+        0.96,
+        0.56
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_03",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186217.21014634022,
-        410868.8232155262,
-        4.273673519492149
+        -183247,
+        407251,
+        -3.4
       ],
       "rotation_deg": [
         0,
-        19.864020597094644,
+        104.8,
         0
       ],
       "scale": [
-        1.1276103924665621,
-        1.1276103924665621,
-        1.6163482850834505
+        1.82,
+        1.45,
+        0.57
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_04",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -186139.29500120148,
-        410845.16481701174,
-        3.999999910593033
+        -183205,
+        407328,
+        -4.3
       ],
       "rotation_deg": [
         0,
-        -79.63502651444374,
+        270.3,
         0
       ],
       "scale": [
-        1.3741987155403363,
-        1.3741987155403363,
-        2.0733802325410826
+        1.29,
+        1.23,
+        0.97
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_05",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -186047.99467763465,
-        410914.00409374136,
-        16.523079574108124
+        -183244,
+        407419,
+        -4.5
       ],
       "rotation_deg": [
         0,
-        23.105073424312632,
+        290.5,
         0
       ],
       "scale": [
-        1.2813921335767162,
-        1.2813921335767162,
-        1.8634560319789213
+        1.85,
+        1.29,
+        0.87
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_06",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185964.71794373434,
-        410957.34335003025,
-        39.44810330867767
+        -183207,
+        407491,
+        -4.1
       ],
       "rotation_deg": [
         0,
-        62.57538596790795,
+        259.5,
         0
       ],
       "scale": [
-        1.2218662708856396,
-        1.2218662708856396,
-        1.9996151231680401
+        1.19,
+        1.18,
+        0.69
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_07",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -185878.63811760215,
-        410972.9457371802,
-        49.273255467414856
+        -183248,
+        407576,
+        -4.5
       ],
       "rotation_deg": [
         0,
-        168.97580648098895,
+        293.5,
         0
       ],
       "scale": [
-        1.3129024463828611,
-        1.3129024463828611,
-        1.834903086577511
+        1.88,
+        1.31,
+        0.66
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_08",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -185799.7590801258,
-        410768.0179097805,
-        3.999999910593033
+        -183256,
+        407685,
+        -4.6
       ],
       "rotation_deg": [
         0,
-        -142.39426751443008,
+        257.2,
         0
       ],
       "scale": [
-        1.5342629540384574,
-        1.5342629540384574,
-        1.7792629622729
+        1.45,
+        1.11,
+        0.64
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_09",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185678.87281259598,
-        410863.11331329437,
-        4.013082385063171
+        -183233,
+        407739,
+        -4.9
       ],
       "rotation_deg": [
         0,
-        -66.88477088132244,
+        73.5,
         0
       ],
       "scale": [
-        1.5978563044898122,
-        1.5978563044898122,
-        1.6116550794998403
+        1.52,
+        0.97,
+        0.71
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_10",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -185615.4350999333,
-        410830.41033176816,
-        3.999999910593033
+        -187156,
+        409222,
+        -5.4
       ],
       "rotation_deg": [
         0,
-        128.0312402937287,
+        -15.1,
         0
       ],
       "scale": [
-        1.1275987127050233,
-        1.1275987127050233,
-        1.6730388022559848
+        1.7,
+        1.28,
+        0.52
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_11",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185534.83117862383,
-        410859.1445229935,
-        3.999999910593033
+        -187065,
+        409177,
+        -5.6
       ],
       "rotation_deg": [
         0,
-        69.13473081657301,
+        171.9,
         0
       ],
       "scale": [
-        1.2351836934453162,
-        1.2351836934453162,
-        2.0874613418499184
+        1.48,
+        1.2,
+        0.97
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_12",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185435.06674095194,
-        410993.9287941137,
-        69.1233217716217
+        -186913,
+        409181,
+        -4.1
       ],
       "rotation_deg": [
         0,
-        44.46714062904596,
+        185.2,
         0
       ],
       "scale": [
-        1.303158045856879,
-        1.303158045856879,
-        2.0360237328327724
+        1.55,
+        1.1,
+        0.74
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_13",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185338.49058689535,
-        410816.0779741685,
-        46.99036478996277
+        -186770,
+        409197,
+        -3.4
       ],
       "rotation_deg": [
         0,
-        -129.50444379580875,
+        176.6,
         0
       ],
       "scale": [
-        1.3425015532978697,
-        1.3425015532978697,
-        1.977211004147659
+        1.61,
+        1.28,
+        0.92
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_14",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185280.52328888286,
-        410834.970553891,
-        99.74223971366882
+        -186638,
+        409210,
+        -2.8
       ],
       "rotation_deg": [
         0,
-        40.147561658295224,
+        171.6,
         0
       ],
       "scale": [
-        1.5456808146612517,
-        1.5456808146612517,
-        1.7607982740732564
+        1.21,
+        1.23,
+        0.79
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_15",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185192.71204362164,
-        410805.2673443334,
-        171.3721752166748
+        -186577,
+        409211,
+        -3.6
       ],
       "rotation_deg": [
         0,
-        -52.812757530587774,
+        6.1,
         0
       ],
       "scale": [
-        1.1173989738457402,
-        1.1173989738457402,
-        2.0681848288417153
+        1.74,
+        1.42,
+        0.79
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_16",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -185085.43049007386,
-        410776.9160124387,
-        189.07854557037354
+        -186374,
+        409134,
+        0.4
       ],
       "rotation_deg": [
         0,
-        81.29076682209238,
+        -28.5,
         0
       ],
       "scale": [
-        1.560073631733298,
-        1.560073631733298,
-        1.8869319192642955
+        1.51,
+        1.29,
+        0.51
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_17",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -184985.49654008998,
-        410830.77218100725,
-        198.75609874725342
+        -186273,
+        409211,
+        -2.5
       ],
       "rotation_deg": [
         0,
-        50.89182829822422,
+        27.8,
         0
       ],
       "scale": [
-        1.3555801647688024,
-        1.3555801647688024,
-        1.635047071300281
+        1.59,
+        1.19,
+        0.64
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_18",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -184919.51934524428,
-        410864.6377681063,
-        203.12743186950684
+        -186155,
+        409201,
+        -0.5
       ],
       "rotation_deg": [
         0,
-        55.24090344090565,
+        150.1,
         0
       ],
       "scale": [
-        1.2114058290435117,
-        1.2114058290435117,
-        1.8136613366229364
+        1.32,
+        1.03,
+        0.37
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_19",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -184817.4916196313,
-        410916.46346622467,
-        203.35872173309326
+        -185983,
+        409207,
+        -0.7
       ],
       "rotation_deg": [
         0,
-        -92.88837339126067,
+        217.1,
         0
       ],
       "scale": [
-        1.4457275333549358,
-        1.4457275333549358,
-        1.91770782077205
+        1.54,
+        1.19,
+        0.63
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_20",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -184764.66513364203,
-        410923.5255615762,
-        205.24213314056396
+        -185874,
+        409213,
+        -1.1
       ],
       "rotation_deg": [
         0,
-        13.279313548494027,
+        149.3,
         0
       ],
       "scale": [
-        1.5921402503890332,
-        1.5921402503890332,
-        2.075321356670503
+        1.31,
+        0.99,
+        0.74
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_21",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -184675.9632252179,
-        410751.1670679005,
-        212.0396375656128
+        -185821,
+        409186,
+        -0.9
       ],
       "rotation_deg": [
         0,
-        97.50267843979204,
+        -2.5,
         0
       ],
       "scale": [
-        1.1434566375942712,
-        1.1434566375942712,
-        1.7164290139789098
+        1.64,
+        1.1,
+        0.66
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_22",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -184588.22624998298,
-        410810.87410908623,
-        222.41528034210205
+        -185640,
+        409221,
+        -1.7
       ],
       "rotation_deg": [
         0,
-        102.48920830752158,
+        208.8,
         0
       ],
       "scale": [
-        1.4593148838242813,
-        1.4593148838242813,
-        1.8023362416532869
+        1.21,
+        0.94,
+        0.37
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_23",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -184478.10038343185,
-        410902.9756690019,
-        224.99315738677979
+        -186492,
+        409703,
+        0.2
       ],
       "rotation_deg": [
         0,
-        159.33246729752304,
+        181.4,
         0
       ],
       "scale": [
-        1.1240911255392563,
-        1.1240911255392563,
-        1.973097719675675
+        1.23,
+        1.01,
+        0.69
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_24",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -184419.6722339596,
-        410755.72594351706,
-        225.9521245956421
+        -186432,
+        409683,
+        0.4
       ],
       "rotation_deg": [
         0,
-        -136.94872161371902,
+        161.3,
         0
       ],
       "scale": [
-        1.5815687949012363,
-        1.5815687949012363,
-        1.8925959343045862
+        1.87,
+        1.71,
+        0.7
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_25",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -184305.7375796686,
-        410971.86511977005,
-        216.2431240081787
+        -186288,
+        409709,
+        0.2
       ],
       "rotation_deg": [
         0,
-        0.45105667480350353,
+        164.0,
         0
       ],
       "scale": [
-        1.1662126592787583,
-        1.1662126592787583,
-        1.851925076707078
+        1.74,
+        1.43,
+        0.84
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_26",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -184239.38689191153,
-        410917.5994701129,
-        232.21044540405273
+        -186242,
+        409651,
+        -0.7
       ],
       "rotation_deg": [
         0,
-        21.035642219014658,
+        163.0,
         0
       ],
       "scale": [
-        1.12345639640219,
-        1.12345639640219,
-        1.7495079593110363
+        1.29,
+        0.89,
+        0.35
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_27",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -184132.7773389958,
-        410903.1587851035,
-        238.16869258880615
+        -186127,
+        409688,
+        1.2
       ],
       "rotation_deg": [
         0,
-        8.04725204048086,
+        184.9,
         0
       ],
       "scale": [
-        1.3908499111498973,
-        1.3908499111498973,
-        2.0663996644893006
+        1.82,
+        1.48,
+        0.45
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_28",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -184054.2915885037,
-        410760.0385474385,
-        238.60337734222412
+        -186013,
+        409669,
+        0.2
       ],
       "rotation_deg": [
         0,
-        -9.181715725768713,
+        203.8,
         0
       ],
       "scale": [
-        1.4983852283698287,
-        1.4983852283698287,
-        1.9948136879347698
+        2.05,
+        1.6,
+        0.8
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_29",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -183962.62645075007,
-        410913.59629277315,
-        239.35315608978271
+        -185879,
+        409654,
+        -1.4
       ],
       "rotation_deg": [
         0,
-        -56.18938449018864,
+        204.9,
         0
       ],
       "scale": [
-        1.1247757803498644,
-        1.1247757803498644,
-        1.602254574339486
+        1.52,
+        0.93,
+        1.07
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_30",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -183899.76379479576,
-        410852.7531501701,
-        247.08492755889893
+        -185803,
+        409689,
+        1.1
       ],
       "rotation_deg": [
         0,
-        153.4425766101676,
+        154.5,
         0
       ],
       "scale": [
-        1.1757776423211859,
-        1.1757776423211859,
-        1.7370200891417134
+        1.88,
+        1.32,
+        0.49
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_31",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Grass_Meadow_01.SM_Veg_Grass_Meadow_01",
       "world_cm": [
-        -183770.1929455337,
-        410852.17235398124,
-        247.21670150756836
+        -185684,
+        409680,
+        0.5
       ],
       "rotation_deg": [
         0,
-        -38.93280568421929,
+        155.8,
         0
       ],
       "scale": [
-        1.2611469095061638,
-        1.2611469095061638,
-        1.6251271485960763
+        1.93,
+        1.54,
+        0.7
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_32",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_Flowers_01.SM_Veg_Flowers_01",
       "world_cm": [
-        -183717.5729264734,
-        410971.44399392145,
-        224.75848197937012
+        -185595,
+        409695,
+        -0.5
       ],
       "rotation_deg": [
         0,
-        -177.709036617929,
+        -32.9,
         0
       ],
       "scale": [
-        1.144377704535361,
-        1.144377704535361,
-        1.8069893430936468
+        1.59,
+        1.1,
+        1.23
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_33",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Tall_01.SM_Veg_GrassPatch_Tall_01",
       "world_cm": [
-        -183627.16842925752,
-        410773.710465633,
-        240.85967540740967
+        -187211,
+        409666,
+        -1.7
       ],
       "rotation_deg": [
         0,
-        18.386211839966712,
+        -42.3,
         0
       ],
       "scale": [
-        1.1818525404879057,
-        1.1818525404879057,
-        1.6589354787404242
+        0.85,
+        0.76,
+        0.46
       ],
       "collision": false,
       "camera_occluder": false
     },
     {
       "name": "VistaV4_CrestGrass_34",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Grass_Meadow_01.SM_Grass_Meadow_01",
+      "mesh": "/Game/Dink/Photoreal/Vegetation/SM_Veg_GrassPatch_Short_01.SM_Veg_GrassPatch_Short_01",
       "world_cm": [
-        -183540.09551637725,
-        410797.53981158684,
-        241.34573936462402
+        -187139,
+        409662,
+        -2.2
       ],
       "rotation_deg": [
         0,
-        -170.76653181720457,
+        -25.2,
         0
       ],
       "scale": [
-        1.4887265553633289,
-        1.4887265553633289,
-        1.8800283609023885
+        1.08,
+        0.76,
+        0.92
       ],
       "collision": false,
       "camera_occluder": false
@@ -7381,19 +7381,19 @@
       "name": "VistaV4_Woodland_00",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -186368.89857142855,
-        410990.5815138254,
-        59.23512578010559
+        -186470,
+        411069,
+        77.4
       ],
       "rotation_deg": [
         0,
-        65.8818873753003,
+        66,
         0
       ],
       "scale": [
-        1.0513525355753635,
-        1.0513525355753635,
-        1.0513525355753635
+        0.48,
+        0.48,
+        0.94
       ],
       "collision": false,
       "camera_occluder": false
@@ -7402,19 +7402,19 @@
       "name": "VistaV4_Woodland_01",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -186003.18428571426,
-        410831.6729797367,
-        3.999999910593033
+        -187070,
+        411044,
+        93.1
       ],
       "rotation_deg": [
         0,
-        58.351071060605975,
+        123,
         0
       ],
       "scale": [
-        1.10312424994446,
-        1.10312424994446,
-        1.10312424994446
+        0.53,
+        0.53,
+        1.03
       ],
       "collision": false,
       "camera_occluder": false
@@ -7423,19 +7423,19 @@
       "name": "VistaV4_Woodland_02",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -185626.04142857157,
-        410904.91273055866,
-        13.547246158123016
+        -185145,
+        405104,
+        163.4
       ],
       "rotation_deg": [
         0,
-        58.4682975973309,
+        -17,
         0
       ],
       "scale": [
-        1.1307536363284636,
-        1.1307536363284636,
-        1.1307536363284636
+        0.68,
+        0.68,
+        0.68
       ],
       "collision": false,
       "camera_occluder": false
@@ -7444,19 +7444,19 @@
       "name": "VistaV4_Woodland_03",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -185237.46999999997,
-        410880.45691532886,
-        139.35647010803223
+        -181830,
+        405224,
+        139.1
       ],
       "rotation_deg": [
         0,
-        -27.465631822536146,
+        -27,
         0
       ],
       "scale": [
-        1.130070299573151,
-        1.130070299573151,
-        1.130070299573151
+        0.83,
+        0.83,
+        0.83
       ],
       "collision": false,
       "camera_occluder": false
@@ -7465,19 +7465,19 @@
       "name": "VistaV4_Woodland_04",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -184826.0414285714,
-        410969.2048733776,
-        191.10589027404785
+        -185197,
+        410604,
+        112.3
       ],
       "rotation_deg": [
         0,
-        -177.17538027769757,
+        160,
         0
       ],
       "scale": [
-        1.0076104683768945,
-        1.0076104683768945,
-        1.0076104683768945
+        0.46,
+        0.46,
+        0.64
       ],
       "collision": false,
       "camera_occluder": false
@@ -7486,19 +7486,19 @@
       "name": "VistaV4_Woodland_05",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -184426.04142857148,
-        410986.1321867512,
-        207.48047828674316
+        -185232,
+        410104,
+        26.0
       ],
       "rotation_deg": [
         0,
-        17.804873949139417,
+        18,
         0
       ],
       "scale": [
-        1.021688319309153,
-        1.021688319309153,
-        1.021688319309153
+        0.48,
+        0.48,
+        0.68
       ],
       "collision": false,
       "camera_occluder": false
@@ -7507,19 +7507,19 @@
       "name": "VistaV4_Woodland_06",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -184026.04142857148,
-        410928.01745553734,
-        235.27579307556152
+        -181760,
+        408744,
+        117.3
       ],
       "rotation_deg": [
         0,
-        -32.450607822229514,
+        -52,
         0
       ],
       "scale": [
-        0.9741870568520715,
-        0.9741870568520715,
-        0.9741870568520715
+        0.91,
+        0.91,
+        0.91
       ],
       "collision": false,
       "camera_occluder": false
@@ -7528,19 +7528,19 @@
       "name": "VistaV4_Woodland_07",
       "mesh": "/Game/Dink/Foliage/StonebrookFields/Refinements/SM_Pine_Stonebrook_V3.SM_Pine_Stonebrook_V3",
       "world_cm": [
-        -183626.04142857148,
-        410896.6998597182,
-        241.57423973083496
+        -183660,
+        410434,
+        147.2
       ],
       "rotation_deg": [
         0,
-        -37.175213595667415,
+        -37,
         0
       ],
       "scale": [
-        1.0946789008326696,
-        1.0946789008326696,
-        1.0946789008326696
+        0.99,
+        0.99,
+        0.99
       ],
       "collision": false,
       "camera_occluder": false

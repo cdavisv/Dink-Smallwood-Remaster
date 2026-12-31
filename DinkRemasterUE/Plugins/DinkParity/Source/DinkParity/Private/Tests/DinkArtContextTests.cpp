@@ -195,7 +195,17 @@ class FContextPIE : public IAutomationLatentCommand
             FHitResult Hit;RuntimeContext->GetWorld()->LineTraceSingleByChannel(Hit,M->Bounds.Origin+FVector(0,0,100),M->Bounds.Origin-FVector(0,0,100),ECC_Visibility);
             T->TestTrue(TEXT("world trace never hits any actual render-only vista component"),Hit.GetActor()!=RuntimeContext);
         }
-        T->TestEqual(TEXT("actual359 component set references62 meshes"),Assets.Num(),62);
+        // Four planted meshes replace one meadow proxy. The placement count is unchanged.
+        T->TestEqual(TEXT("359 context components reference 65 meshes"), Assets.Num(), 65);
+        for (const TCHAR* Model : {TEXT("SM_Veg_GrassPatch_Short_01"), TEXT("SM_Veg_GrassPatch_Tall_01"),
+                                   TEXT("SM_Veg_Grass_Meadow_01"), TEXT("SM_Veg_Flowers_01")})
+        {
+            const bool bFound = Components.ContainsByPredicate([Model](const UStaticMeshComponent* Part)
+            {
+                return Part->GetStaticMesh() && Part->GetStaticMesh()->GetFName() == FName(Model);
+            });
+            T->TestTrue(FString::Printf(TEXT("Context planting includes %s"), Model), bFound);
+        }
     }
     void CheckOriginals()
     {

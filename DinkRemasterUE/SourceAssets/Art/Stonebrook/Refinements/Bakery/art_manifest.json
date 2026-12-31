@@ -1,0 +1,61 @@
+{
+  "source": "Bakery.blend",
+  "assets": {
+    "SM_Pie_Rustic_PR": {
+      "content_path": "/Game/Dink/Kits/Bakery/SM_Pie_Rustic_PR",
+      "dimensions_m": [
+        0.50225,
+        0.50225,
+        0.1235792
+      ],
+      "fbx": "Export/SM_Pie_Rustic_PR_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Pie_Rustic_PR_LOD0.fbx",
+        "Export/SM_Pie_Rustic_PR_LOD1.fbx",
+        "Export/SM_Pie_Rustic_PR_LOD2.fbx"
+      ],
+      "triangles": 4684,
+      "triangles_per_lod": [
+        4684,
+        2228,
+        1208
+      ],
+      "materials": [
+        "MI_Kiln_Cobalt",
+        "MI_Bakery_Pastry"
+      ],
+      "families": [
+        "421 items/food/food-"
+      ],
+      "reference_frames": [
+        11
+      ],
+      "collision_mode": "visual",
+      "collision_hulls": 0,
+      "pivot": "base_center",
+      "import_normals": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.0448,
+        0.0224
+      ],
+      "nanite": false,
+      "class": "prop_small"
+    }
+  },
+  "materials": {
+    "MI_Kiln_Cobalt": {
+      "reuse_existing": true,
+      "package": "/Game/Dink/Materials/Pottery/MI_Kiln_Cobalt"
+    },
+    "MI_Bakery_Pastry": {
+      "textures": {
+        "BC": "Textures/T_Bakery_Pastry_BC.png",
+        "N": "Textures/T_Bakery_Pastry_N.png",
+        "ORM": "Textures/T_Bakery_Pastry_ORM.png"
+      },
+      "normal_strength": 0.95,
+      "specular": 0.36
+    }
+  }
+}

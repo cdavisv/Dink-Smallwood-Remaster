@@ -63,11 +63,11 @@
       "bounds_tolerance_cm": 1.0
     },
     {
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01",
+      "mesh": "/Game/Dink/Kits/StonebrookFields/SM_Path_StreamBank_01.SM_Path_StreamBank_01",
       "expected_size_cm": [
-        800.0,
-        200.0,
-        2.500000037252903
+        1099.2424,
+        244.8594,
+        0.0
       ],
       "expected_lods": 1,
       "bounds_tolerance_cm": 1.0
@@ -119,7 +119,7 @@
     },
     {
       "origin": "S439_P45",
-      "visual_mesh": "/Game/Dink/Props/Stonebrook/PhotorealFeedSackV1/SM_FeedSack_Jute_01.SM_FeedSack_Jute_01",
+      "visual_mesh": "/Game/Dink/Props/Stonebrook/FarmWeave/SM_FeedSack_Jute_01.SM_FeedSack_Jute_01",
       "mesh": "/Game/Dink/Kits/Stonebrook/SM_FeedSack_Jute_01.SM_FeedSack_Jute_01",
       "offset_cm": [
         -0.004767499995068647,
@@ -282,7 +282,7 @@
     },
     {
       "name": "DirtPath0",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01",
+      "mesh": "/Game/Dink/Kits/StonebrookFields/SM_Path_StreamBank_01.SM_Path_StreamBank_01",
       "world_cm": [
         125407.5637776667,
         49067.175336333334,
@@ -294,31 +294,12 @@
         0
       ],
       "scale": [
-        1.1529198308024733,
-        1.1556292912450292,
+        1,
+        1,
         1
       ],
-      "collision": false
-    },
-    {
-      "name": "DirtPath1",
-      "mesh": "/Game/Dink/Kits/StonebrookExterior/SM_Path_Earth_8m_01.SM_Path_Earth_8m_01",
-      "world_cm": [
-        125415.13728286666,
-        49991.09434259999,
-        0.4
-      ],
-      "rotation_deg": [
-        0,
-        90,
-        0
-      ],
-      "scale": [
-        1.1529219926724203,
-        1.1557285364341152,
-        1
-      ],
-      "collision": false
+      "collision": false,
+      "can_affect_navigation": false
     },
     {
       "name": "FenceWest0",

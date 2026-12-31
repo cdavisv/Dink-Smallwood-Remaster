@@ -117,8 +117,8 @@
    "known_weaknesses": "Unique bake from a 20k-triangle fractured source: bedding ledges are too regular (reads as a stack of beds on every side), split faces are soft-edged after decimation, lichen rosettes are small and sparse from the game camera, the soil skirt is a baked tint (no modelled soil or grass). Three separate stones in one mesh, 1024 px shared."
   },
   "SM_Cottage_Stonebrook_PR_Burnt": {
-   "status": "new in round 3; two review rounds (sb4, sb5) and the final render, not three full rounds",
-   "known_weaknesses": "Rafters, laths and fallen timbers are charred six-sided poles with little break-up: no alligator cracking, no burnt-through sections, laths read as a ladder. The surviving thatch ends in a ragged but clean-cut black edge, no hanging straw. Heaps of burnt thatch and ash are smooth domes. Soot is a vertex-colour layer (0.2 m): plumes above openings are soft. Walls are intact to full height (no fallen masonry, no spalled stones). The fallen door is the intact leaf blackened. No embers, smoke or glow (emitters). Collision keeps the intact walls. 63,000 triangles."
+   "status": "Rebuilt separately in Stonebrook_Burnt.blend for the vision 2 swap. The yard follows the same swap in environment.json.",
+   "known_weaknesses": "Interior ash heaps are smooth. Smoke deposits have vertex-level resolution. The masonry stays at wall height to match the intact collision."
   },
   "SM_Fence_SplitRail_4m_Broken_PR": {
    "status": "new in round 3; one review round",
@@ -137,10 +137,10 @@
   "result": "Stonebrook.blend: 11 assets, 20 errors. By design: 8 UV_OVERLAP, 3 PIVOT (below). NOT by design and not fixed: ZERO_AREA, 1-5 degenerate faces per LOD on the four cottages (thatch plane apexes and decimated LODs; LOD0 of the Stonebrook cottage has 5). Boulders.blend: 3 assets, all pass.",
   "errors_by_design": {
    "UV_OVERLAP on door, fences, gate, gate post, well, shaft cap": "classes prop, prop_large and door ask for unique UVs; these use tiling library sets (ART_STANDARD section 2)",
-   "PIVOT on the two Stonebrook cottages": "bounds include the earth apron, flagstones and (burnt) the fallen door in front; the pivot stays at the centre of the 18 x 9 m walls so the asset swaps in place",
+   "PIVOT on the two Stonebrook cottages": "The apron and flagstones project in front of the wall. The ground pivot remains at the centre of the 18 x 9 m walls.",
    "PIVOT on SM_Well_Stone_PR": "the shaft goes 3.7 m below the ground pivot",
    "PIVOT on SM_Fence_SplitRail_4m_Broken_PR": "the fallen rail lies 0.2 m to one side, so the bounds are 11 cm off the post line; the pivot stays on the post line like the intact run",
-   "PIVOT on SM_Cottage_Stonebrook_PR_Burnt": "the burnt door lies 3 m in front of the doorway; pivot kept at the centre of the walls"
+   "PIVOT on SM_Cottage_Stonebrook_PR_Burnt": "The separate fallen door, ash and scorch marks use the same wall-centred pivot for placement."
   }
  },
  "not_done": "Family 63: two-storey (frames 4, 5) and L-shaped (frame 10) cottages, chimney sprites (frames 11-13). Netting on the thatch. Nothing imported into Unreal; exterior_layout.json and families.json untouched.",
@@ -499,23 +499,22 @@
      "MI_Struct_Fieldstone",
      "MI_Struct_OakWeathered",
      "MI_Struct_Thatch",
-     "MI_Town_DoorPlanks",
      "MI_Struct_Earth"
     ],
     "lod_triangles": [
-     63954,
-     28778,
-     12790
+     63494,
+     28296,
+     11906
     ],
     "bounds_min_m": [
      -9.8,
-     -10.132,
+     -7.139,
      0.0
     ],
     "bounds_max_m": [
-     10.8,
-     6.3,
-     7.954
+     9.8,
+     5.3,
+     7.951
     ],
     "collision_hulls": 4
    },

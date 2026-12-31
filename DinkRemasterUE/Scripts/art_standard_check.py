@@ -12,6 +12,7 @@ Inputs:
         materials / material_slots, LOD0 triangles (tris, triangles, triangles_per_lod, candidate_triangles, LOD
         reports), texture sizes (export manifest `textures[].size`, or the PNG files a manifest names), families
   Content/Dink/Data/Art/*.json            which meshes are delivered (referenced at runtime), and families.json
+  Content/Dink/Data/Environment/environment.json   light props, state swaps and cottage fire details
   Content/Dink/**.uasset                  whether a referenced mesh exists
 
 Violations (per source asset; an asset is a name inside one source package, e.g. Stonebrook/Refinements/
@@ -166,6 +167,7 @@ class Asset:
         self.materials = {}       # priority -> set; 2 = export material_slots, 1 = manifest materials
         self.tris = None
         self.tex = None
+        self.tex_cap = None
         self.tex_from = ""
         self.families = set()
         self.files = set()
@@ -316,14 +318,27 @@ def load_sources():
 
 # --- runtime deliveries ----------------------------------------------------------------------------------------------------
 
+def environment_data():
+    return read_json(os.path.join(os.path.dirname(DATA_ART), "Environment", "environment.json")) or {}
+
+
+def indoor_prop_meshes(env):
+    """The environment subsystem loads the direct mesh field of each indoor prop."""
+    indoor = env.get("indoor")
+    props = indoor.get("props") if isinstance(indoor, dict) else None
+    if isinstance(props, dict):
+        for key, row in props.items():
+            path = row.get("mesh") if isinstance(row, dict) else None
+            if isinstance(path, str) and GAME_MESH_RE.match(path):
+                yield key, path
+
+
 def load_deliveries():
     """-> {package path: set(uses)}, families.json mesh packages, parsed family rows, render-only context files."""
     delivered = collections.defaultdict(set)
     context_files = set()
     family_meshes = collections.defaultdict(list)
     family_rows = []
-    if not os.path.isdir(DATA_ART):
-        return delivered, family_meshes, family_rows, context_files
 
     def strings(node, field, out):
         if isinstance(node, dict):
@@ -335,7 +350,8 @@ def load_deliveries():
         elif isinstance(node, str) and GAME_MESH_RE.match(node):
             out.append((field, node))
 
-    for fn in sorted(os.listdir(DATA_ART)):
+    art_files = os.listdir(DATA_ART) if os.path.isdir(DATA_ART) else []
+    for fn in sorted(art_files):
         if not fn.lower().endswith(".json"):
             continue
         data = read_json(os.path.join(DATA_ART, fn))
@@ -364,6 +380,18 @@ def load_deliveries():
             if field in ("source", "skeleton", "reference_skeleton"):
                 continue
             delivered[path.split(".")[0]].add(fn)
+    # Environment swaps can deliver a mesh and child meshes only in a story state.
+    # Keep the same family and material requirements as other runtime deliveries.
+    env = environment_data()
+    for _, path in indoor_prop_meshes(env):
+        delivered[path.split(".")[0]].add("environment.json")
+    for swap in [*env.get("state_swaps", []), env.get("cottage_fire", {})]:
+        found = []
+        strings(swap.get("to"), "to", found)
+        strings(swap.get("details"), "details", found)
+        for field, path in found:
+            if field in ("to", "mesh"):
+                delivered[path.split(".")[0]].add("environment.json")
     return delivered, family_meshes, family_rows, context_files
 
 
@@ -392,6 +420,9 @@ def architecture_runtime_uses():
                 data = read_json(os.path.join(DATA_ART, filename))
                 if isinstance(data, dict):
                     walk(data, (), data, filename)
+    env = environment_data()
+    for key, path in indoor_prop_meshes(env):
+        walk(path, ("indoor", "props", key, "mesh"), env, "environment.json")
     return uses
 
 
@@ -516,10 +547,10 @@ def check(args):
                     a.key, format(a.tris, ","), cls, format(budgets[cls][0], ","), format(budgets[cls][1], ",")))
         paths = delivered_by_asset.get(a.key, set())
         scatter = bool(paths & family_pkgs)
-        if cls in caps and a.tex:
-            cap = caps[cls][1] if scatter else caps[cls][0]
-            if a.tex > cap:
-                violations[a.key].append(("texture", "%d px texture > %s %scap %d" % (a.tex, cls, "family-scatter " if scatter else "", cap)))
+        if cls in caps:
+            a.tex_cap = caps[cls][1] if scatter else caps[cls][0]
+            if a.tex and a.tex > a.tex_cap:
+                violations[a.key].append(("texture", "%d px texture > %s %scap %d" % (a.tex, cls, "family-scatter " if scatter else "", a.tex_cap)))
         render_only = paths and all(delivered[p] <= context_files for p in paths)
         if paths and not a.families and not (paths & family_pkgs) and not TERRAIN_RE.search(a.name) and not render_only and not authored_architecture_exempt(a, paths, architecture_uses):
             violations[a.key].append(("family", "delivered (%s), declares no sprite family" % ", ".join(sorted(paths))))
@@ -542,7 +573,7 @@ def main():
             continue
         cls, _ = assumed_class(a)
         budget = budgets.get(cls, (None, None))[1] if cls else None
-        cap = caps.get(cls, ("-", "-"))[0] if cls else "-"
+        cap = a.tex_cap if a.tex_cap is not None else "-"
         table.append([a.key, cls or "?", "yes" if a.key in delivered else "no",
                       "%s/%s" % (format(a.tris, ",") if a.tris is not None else "-", format(budget, ",") if budget else "-"),
                       "%s/%s" % (a.tex or "-", cap),

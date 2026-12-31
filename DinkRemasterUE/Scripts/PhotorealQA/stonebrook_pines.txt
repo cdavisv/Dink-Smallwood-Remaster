@@ -1,0 +1,81 @@
+t.MaxFPS 45
+dink.World.Rain 0
+dink.Wind 0
+wait 15
+dink.SceneAudit <PROJECT>/Saved/StonebrookPines/home-large.jsonl SM_Veg_Pine_Large_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookPines/home-medium.jsonl SM_Veg_Pine_Medium_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookPines/home.jsonl SM_Pine_Stonebrook_V3
+dink.CalAnchorOrigin S001_P22
+wait 1
+dink.CalCam 68 705 154 -1270 3060 225 64
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/door.png
+dink.CalCam 20 730 154 -1370 3160 249 46
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/lane.png
+dink.CalCam -360 1200 224 0 4000 656 74
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/grove.png
+dink.CalCam 545 2940 402 220 4110 504 76
+wait 2
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/edge.png
+dink.CalCam 590 -832 1045 330 -1680 741 84
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/north.png
+dink.CalCam -1320 870 538 -3060 420 527 76
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/west.png
+dink.CalCam -1240 4406 244 -1240 3995 241 94
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/wall.png
+dink.CalCam -1384 4265 1624 -1330 3900 170 78
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/roof.png
+dink.CalCam -278 4324 280 -1564 4100 194 84
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/eaves.png
+dink.CalCam -279 1165 189 -1310 3150 230 70
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/south.png
+dink.CalCam 776 -185 166 2390 -108 178 65
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/east.png
+dink.CalCam off
+dink.Skip
+wait .5
+dink.Skip
+wait .5
+dink.Skip
+wait .5
+dink.ScreenScripts 0
+dink.Goto 471 220 340
+dink.View 90 5
+wait 3
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/StonebrookPines/fields-large.jsonl SM_Veg_Pine_Large_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookPines/fields-medium.jsonl SM_Veg_Pine_Medium_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookPines/fields.jsonl SM_Pine_Stonebrook_V3
+dink.CalCam 100 -1400 330 100 1068 550 72
+wait 1.6
+shot <PROJECT>/Saved/StonebrookPines/field.png
+dink.CalCam 190 223 170 0 1068 380 68
+wait 1.6
+shot <PROJECT>/Saved/StonebrookPines/branch.png
+dink.CalCam 100 -1140 2280 100 1130 122 84
+wait 1.6
+shot <PROJECT>/Saved/StonebrookPines/across.png
+dink.CalCam off
+dink.Goto 1 314 161
+wait 2
+dink.SceneAudit <PROJECT>/Saved/StonebrookPines/return-large.jsonl SM_Veg_Pine_Large_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookPines/return-medium.jsonl SM_Veg_Pine_Medium_01
+dink.SceneAudit <PROJECT>/Saved/StonebrookPines/return.jsonl SM_Pine_Stonebrook_V3
+dink.CalAnchorOrigin S001_P22
+wait 1
+dink.CalCam 20 730 154 -1370 3160 249 46
+wait 1.5
+shot <PROJECT>/Saved/StonebrookPines/returned.png
+dink.CalCam off
+quit

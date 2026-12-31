@@ -25,7 +25,7 @@
    "stones": 133,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "00ac664df25138fdd58547c20bbc66955acaa5b4893061dacc7d3e0ceb060358",
+   "fit_sha256": "4de9b6b943b133c1ca58ab8f0d4373a6ff68017745f8dc6f3cdcbcfe989ef81d",
    "class": "kit_piece",
    "lod0_triangles": 2994,
    "lod1_triangles": 2346,
@@ -143,7 +143,7 @@
    "stones": 26,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "e623af88cf1f8ab5e5cd7b11c7a932641692c93bf3880680d799451e59e52dd1",
+   "fit_sha256": "4a48d3e4116315364ae049f143dc1abb7f61c89798da7f81f499371543e39a68",
    "class": "kit_piece",
    "lod0_triangles": 1550,
    "lod1_triangles": 1264,
@@ -164,7 +164,7 @@
    "dimensions_m": [
     58.5387,
     8.996,
-    4.0545
+    4.0555
    ],
    "materials": [
     "MI_Outcrop_Granite",
@@ -173,7 +173,7 @@
    "stones": 28,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "db5eee34851c2b9203d4089052d460bec3cc1a1d38584e2efdd6a97a23cb3f89",
+   "fit_sha256": "eaa7c5078b91dc7822140132182f199b643bb90f166693bcb101f5d3ba39f92f",
    "class": "kit_piece",
    "lod0_triangles": 1874,
    "lod1_triangles": 1548,
@@ -726,7 +726,7 @@
    "stones": 34,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "5f42ca05483845da170ad394146e0fae854758e649ce11a72be8d1f2f8dafa62",
+   "fit_sha256": "0f2415afc4e2b17f11663013f46f795d5c681bfc66a9f87677f7db1f03e47e31",
    "class": "kit_piece",
    "lod0_triangles": 2708,
    "lod1_triangles": 2232,
@@ -745,9 +745,9 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    33.6115,
+    33.6033,
     30.8266,
-    4.5196
+    4.5061
    ],
    "materials": [
     "MI_Escarpment_Sandstone"
@@ -755,7 +755,7 @@
    "stones": 115,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "927f14fd0dc93351491a17d40b62c001e67c37ca882ce18ea3b544da89a70f6c",
+   "fit_sha256": "d9f3b65e0ce4163719b0bb285abc6e5b046ea0a919b43668ca377fc8abd60e69",
    "class": "kit_piece",
    "lod0_triangles": 2548,
    "lod1_triangles": 1916,
@@ -784,7 +784,7 @@
    "stones": 51,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "e08a1b63f66e15fb90cbf5bb2ef932e796e74c2cb8d127f4111ba6f9f9beb986",
+   "fit_sha256": "8933c32a68fba6b22b481939c3a24d0fb658f7ff792826663dc3963a00cfb8bb",
    "class": "kit_piece",
    "lod0_triangles": 2984,
    "lod1_triangles": 2536,
@@ -832,9 +832,9 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    6.16,
+    6.1562,
     12.0848,
-    4.0439
+    4.0417
    ],
    "materials": [
     "MI_Outcrop_Lichen"
@@ -842,7 +842,7 @@
    "stones": 8,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "dd623ec82c74cbe57832f611bdfc3398874d3ff4c66f73df0e5138f506a0aac9",
+   "fit_sha256": "baa73fc11408b16ee3980bd3744be564d7760a0fb52ec03423e9a8882b3d8585",
    "class": "kit_piece",
    "lod0_triangles": 500,
    "lod1_triangles": 438,
@@ -958,7 +958,7 @@
    "stones": 23,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "7586be8be956dd5c70149aeb2ee93ae8fffeb605383f128d4128c030f2e89fd2",
+   "fit_sha256": "aadbc5cd9f1f855a2d1d2b82cd17928d499d2c1538f655defb5855ceaa62c993",
    "class": "kit_piece",
    "lod0_triangles": 1424,
    "lod1_triangles": 1172,
@@ -987,7 +987,7 @@
    "stones": 24,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "31275eb3634c70dae048316c2328affafa7e8606efdf165a52a5e07a4cb5b23c",
+   "fit_sha256": "1f267696e81a9d84acd053d41136e69662c327975833ee3a41d07ddfb76d25d0",
    "class": "kit_piece",
    "lod0_triangles": 1582,
    "lod1_triangles": 1314,
@@ -1008,7 +1008,7 @@
    "dimensions_m": [
     64.3045,
     8.9529,
-    3.6347
+    3.6337
    ],
    "materials": [
     "MI_Escarpment_Sandstone"
@@ -1016,7 +1016,7 @@
    "stones": 25,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "167f37e6da825918a0f75deb80f43aff671d5904f6f020cbc20230374681003f",
+   "fit_sha256": "6ef6895c745fa203c1774a88320d34ce8ad6c54fba43a8cafd46d11df3781c37",
    "class": "kit_piece",
    "lod0_triangles": 1736,
    "lod1_triangles": 1410,
@@ -1045,7 +1045,7 @@
    "stones": 12,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "5bbfdfe10b7653f00d247db2eaf14238e15818f69f1b26c085e4f5ebfa3e232a",
+   "fit_sha256": "eebbf9d39b7835e49093ec7718269a4f454216a9d652b4201bdc72de3f4ad897",
    "class": "kit_piece",
    "lod0_triangles": 786,
    "lod1_triangles": 672,
@@ -1074,7 +1074,7 @@
    "stones": 14,
    "collision_hulls": 0,
    "open_edges": 0,
-   "fit_sha256": "3d20965ee17bd7b3ab916496264f7e3d28645085e3ddd80a8782dfbc9ce08c62",
+   "fit_sha256": "1890a9c82897854b3c41867b422537a186cf97ed0dfe27696e4d1ee98fc99e30",
    "class": "kit_piece",
    "lod0_triangles": 914,
    "lod1_triangles": 754,

@@ -1,4 +1,6 @@
 #include "DinkEnvironmentSubsystem.h"
+#include "DinkWorldLifeSubsystem.h"
+#include "DinkWeather.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "DinkGrassWindow.h"
 #include "DinkFamilyAnchor.h"
@@ -359,6 +361,7 @@ void UDinkEnvironmentSubsystem::LoadConfig()
 			};
 			LitCardMaterial = IndoorMaterial(TEXT("lit_card_material"));
 			FlameMaterial = IndoorMaterial(TEXT("flame_material"));
+			TorchFlameMaterial = IndoorMaterial(TEXT("torch_flame_material"));
 			const TSharedPtr<FJsonObject>* Props = nullptr;
 			if ((*Indoor)->TryGetObjectField(TEXT("props"), Props) && Props)
 			{
@@ -378,6 +381,26 @@ void UDinkEnvironmentSubsystem::LoadConfig()
 					if ((*Row)->TryGetArrayField(TEXT("socket_cm"), V) && V && V->Num() == 3) Prop.SocketCm = FVector((*V)[0]->AsNumber(), (*V)[1]->AsNumber(), (*V)[2]->AsNumber());
 					if ((*Row)->TryGetArrayField(TEXT("flame_cm"), V) && V && V->Num() == 2) Prop.FlameCm = FVector2D((*V)[0]->AsNumber(), (*V)[1]->AsNumber());
 					Number(*Row, TEXT("mount_cm"), Prop.MountCm);
+					const TSharedPtr<FJsonObject>* Seats = nullptr;
+					if ((*Row)->TryGetObjectField(TEXT("wall_seats"), Seats) && Seats)
+					{
+						for (const auto& Entry : (*Seats)->Values)
+						{
+							const TArray<TSharedPtr<FJsonValue>>* Faces = nullptr;
+							if (!Entry.Value->TryGetArray(Faces) || !Faces) continue;
+							for (const auto& Face : *Faces)
+							{
+								if (Face->TryGetArray(V) && V && V->Num() == 3)
+									Prop.WallSeats.FindOrAdd(FName(*Entry.Key)).Emplace((*V)[0]->AsNumber(), (*V)[1]->AsNumber(), (*V)[2]->AsNumber());
+							}
+						}
+					}
+					if ((*Row)->TryGetObjectField(TEXT("wall_offsets_cm"), Seats) && Seats)
+					{
+						for (const auto& Entry : (*Seats)->Values)
+							if (Entry.Value->TryGetArray(V) && V && V->Num() == 2)
+								Prop.WallOffsets.Emplace(FString(Entry.Key.ToView()), FVector2D((*V)[0]->AsNumber(), (*V)[1]->AsNumber()));
+					}
 					LightProps.Add(FName(*FString(Pair.Key.ToView())), Prop);
 				}
 			}
@@ -458,6 +481,42 @@ void UDinkEnvironmentSubsystem::LoadConfig()
 			if ((*Burn)->TryGetStringField(TEXT("fire_material"), Text2))
 				BurnFire = LoadObject<UMaterialInterface>(nullptr, *Text2, nullptr, LOAD_NoWarn | LOAD_Quiet);
 		}
+		auto SwapMesh = [](const FJsonObject& Object, const TCHAR* Key) -> UStaticMesh*
+		{
+			FString Path;
+			if (!Object.TryGetStringField(Key, Path) || !FPackageName::DoesPackageExist(Path.Left(Path.Find(TEXT("."))))) return nullptr;
+			return LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+		};
+		auto ReadDetails = [&](const FJsonObject& Row, int32 Screen, int32 Vision, TArray<FDinkStateDetail>& Out)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Details = nullptr;
+			if (Row.TryGetArrayField(TEXT("details"), Details))
+			{
+				for (const TSharedPtr<FJsonValue>& Value : *Details)
+				{
+					const TSharedPtr<FJsonObject>* Item = nullptr;
+					if (!Value->TryGetObject(Item)) continue;
+					UStaticMesh* Mesh = SwapMesh(**Item, TEXT("mesh"));
+					const TArray<TSharedPtr<FJsonValue>>* Offset = nullptr;
+					double X, Y, Z, Yaw = 0., Scale = 1.;
+					(*Item)->TryGetNumberField(TEXT("yaw_deg"), Yaw);
+					(*Item)->TryGetNumberField(TEXT("scale"), Scale);
+					if (!Mesh || Scale <= 0. || !(*Item)->TryGetArrayField(TEXT("offset_cm"), Offset)
+						|| Offset->Num() != 3 || !(*Offset)[0]->TryGetNumber(X)
+						|| !(*Offset)[1]->TryGetNumber(Y) || !(*Offset)[2]->TryGetNumber(Z))
+					{
+						UE_LOG(LogDink, Warning, TEXT("DINK ENV: invalid detail for screen %d vision %d"), Screen, Vision);
+						continue;
+					}
+					Out.Add(FDinkStateDetail{Mesh, FTransform(FRotator(0., Yaw, 0.), FVector(X, Y, Z), FVector(Scale))});
+					StateSwapMeshes.Add(Mesh);
+				}
+			}
+		};
+		const TSharedPtr<FJsonObject>* Room = nullptr;
+		if (Root->TryGetObjectField(TEXT("cottage_fire"), Room) && Room)
+			ReadDetails(**Room, 1, 2, CottageDebris);
+
 		const TArray<TSharedPtr<FJsonValue>>* Swaps = nullptr;
 		if (Root->TryGetArrayField(TEXT("state_swaps"), Swaps) && Swaps)
 		{
@@ -468,17 +527,12 @@ void UDinkEnvironmentSubsystem::LoadConfig()
 				FDinkStateSwap Swap;
 				Swap.Screen = (*Row)->GetIntegerField(TEXT("screen"));
 				Swap.Vision = (*Row)->GetIntegerField(TEXT("vision"));
-				auto SwapMesh = [&](const TCHAR* Key) -> UStaticMesh*
-				{
-					FString Path;
-					if (!(*Row)->TryGetStringField(Key, Path) || !FPackageName::DoesPackageExist(Path.Left(Path.Find(TEXT("."))))) return nullptr;
-					return LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
-				};
-				Swap.From = SwapMesh(TEXT("from"));
-				Swap.To = SwapMesh(TEXT("to"));
+				Swap.From = SwapMesh(**Row, TEXT("from"));
+				Swap.To = SwapMesh(**Row, TEXT("to"));
 				const TArray<TSharedPtr<FJsonValue>>* Classes = nullptr;
 				if ((*Row)->TryGetArrayField(TEXT("hide_classes"), Classes) && Classes) for (const auto& C : *Classes) Swap.HideClasses.Add(FName(*C->AsString()));
 				if (!Swap.From || !Swap.To) continue;
+				ReadDetails(**Row, Swap.Screen, Swap.Vision, Swap.Details);
 				StateSwapMeshes.Add(Swap.From); StateSwapMeshes.Add(Swap.To);
 				StateSwaps.Add(MoveTemp(Swap));
 			}
@@ -749,6 +803,48 @@ void UDinkEnvironmentSubsystem::ClearIndoor()
 	IndoorScreen = -1;
 }
 
+const TCHAR* UDinkEnvironmentSubsystem::FRoomEdge::FloorPath() const
+{
+	return bStone ? TEXT("/Game/Dink/Materials/Environment/M_Env_RoomStone.M_Env_RoomStone")
+		: TEXT("/Game/Dink/Materials/Environment/M_Env_RoomOak.M_Env_RoomOak");
+}
+
+const TCHAR* UDinkEnvironmentSubsystem::FRoomEdge::ThresholdPath() const
+{
+	return bStone ? TEXT("/Game/Dink/Photoreal/Structures/SM_Threshold_Abbey.SM_Threshold_Abbey")
+		: bCarved ? TEXT("/Game/Dink/Photoreal/Structures/SM_Threshold_Carved.SM_Threshold_Carved")
+		: TEXT("/Game/Dink/Photoreal/Structures/SM_Threshold_Oak.SM_Threshold_Oak");
+}
+
+void UDinkEnvironmentSubsystem::PreloadRoomAssets()
+{
+	// The set itself depends on the active room. Only warm the shared assets, using
+	// the same paths as the on-demand path when scenery preloading is disabled.
+	TSet<FString> Paths;
+	for (const auto& Pair : RoomEdges)
+	{
+		const FRoomEdge& Edge = Pair.Value;
+		if (!Edge.bEmpty) Paths.Add(Edge.FloorPath());
+		if (Edge.Portal.A > 0.f) Paths.Add(Edge.ThresholdPath());
+	}
+	for (const FDinkIndoorLook* Look : {&InteriorLook, &DungeonLook})
+	{
+		Paths.Add(Look->FloorMaterial);
+		Paths.Add(Look->CeilingMaterial);
+		Paths.Append(Look->Beams);
+		Paths.Append(Look->Joists);
+		Paths.Append(Look->OuterWalls);
+		Paths.Append(Look->Rubble);
+		for (const auto& Pair : Look->WallHeads) Paths.Append(Pair.Value);
+	}
+	for (const FString& Path : Paths)
+	{
+		if (Path.IsEmpty()) continue;
+		if (UObject* Asset = LoadObject<UObject>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet))
+			RoomAssets.Add(Asset);
+	}
+}
+
 void UDinkEnvironmentSubsystem::DressRoomEdge(const FScreenInfo& Screen, const FRoomEdge& Edge)
 {
 	const ADinkGreyboxScreen* Grey = FindGreyboxScreen(Screen.Number);
@@ -759,9 +855,7 @@ void UDinkEnvironmentSubsystem::DressRoomEdge(const FScreenInfo& Screen, const F
 	UMaterialInterface* Mat = IndoorBlack;
 	if (!Edge.bEmpty)
 	{
-		const TCHAR* Path = Edge.bStone ? TEXT("/Game/Dink/Materials/Environment/M_Env_RoomStone.M_Env_RoomStone")
-			: TEXT("/Game/Dink/Materials/Environment/M_Env_RoomOak.M_Env_RoomOak");
-		UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, Path);
+		UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, Edge.FloorPath());
 		if (!Base) return;
 		UMaterialInstanceDynamic* Finish = UMaterialInstanceDynamic::Create(Base, IndoorSet);
 		Finish->SetVectorParameterValue(TEXT("MapOrigin"), FLinearColor(Origin.X, Origin.Y, Scale, 1.));
@@ -781,10 +875,7 @@ void UDinkEnvironmentSubsystem::DressRoomEdge(const FScreenInfo& Screen, const F
 			RoomWallRestore.Add(Volume);
 		}
 	if (Edge.Portal.A <= 0.f) return;
-	const TCHAR* Path = Edge.bStone ? TEXT("/Game/Dink/Photoreal/Structures/SM_Threshold_Abbey.SM_Threshold_Abbey")
-		: Edge.bCarved ? TEXT("/Game/Dink/Photoreal/Structures/SM_Threshold_Carved.SM_Threshold_Carved")
-		: TEXT("/Game/Dink/Photoreal/Structures/SM_Threshold_Oak.SM_Threshold_Oak");
-	UStaticMesh* Arch = LoadObject<UStaticMesh>(nullptr, Path);
+	UStaticMesh* Arch = LoadObject<UStaticMesh>(nullptr, Edge.ThresholdPath());
 	if (!Arch) return;
 	auto* Trim = NewObject<UStaticMeshComponent>(IndoorSet);
 	Trim->SetupAttachment(IndoorSet->GetRootComponent());
@@ -931,6 +1022,23 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 	const bool bDressLamps = bDress && KitLook->bBeamLampLight;
 	TMap<UStaticMesh*, UInstancedStaticMeshComponent*> DressParts;
 	TMap<FString, UStaticMesh*> DressAssets;
+	// Only needed while placing the hanging lights. These timbers have no collision.
+	TArray<FBox> LanternExclusions;
+	const FDinkLightProp* Torch = Look.bLampsAtWalls ? LightProps.Find(TEXT("wall_torch")) : nullptr;
+	struct FWallSeat { FName Mesh; FVector Point; FVector Normal; };
+	TArray<FWallSeat> AdjacentSeats;
+	auto Seat = [](FName Mesh, const FTransform& Wall, const FVector& Face)
+	{
+		// Spans stretch along the run. Transform normals by the inverse transpose.
+		const FVector LocalNormal = FRotator(0.0, Face.Z, 0.0).Vector() * FTransform::GetSafeScaleReciprocal(Wall.GetScale3D());
+		return FWallSeat{Mesh, Wall.TransformPosition(FVector(Face.X, Face.Y, 0.0)), Wall.TransformVectorNoScale(LocalNormal).GetSafeNormal2D()};
+	};
+	auto RecordWall = [&](FName Mesh, const FTransform& Wall)
+	{
+		if (!Torch || Torch->WallOffsets.IsEmpty()) return;
+		if (const TArray<FVector>* Faces = Torch->WallSeats.Find(Mesh))
+			for (const FVector& Face : *Faces) AdjacentSeats.Add(Seat(Mesh, Wall, Face));
+	};
 	auto DressMesh = [&](const FString& Path, const FTransform& At, bool bShadow, bool bLamps)
 	{
 		UStaticMesh** Known = DressAssets.Find(Path);
@@ -980,6 +1088,7 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 				auto One = [&](const FTransform& At)
 				{
 					const uint32 Hash = PointHash(At.GetLocation(), 11u);
+					RecordWall(Asset->GetFName(), At);
 					DressMesh(Pick(*Heads, Hash), At, true, true);
 					if (bStraight) Heap(At, SameCentres.FindRef(Screen), PointHash(At.GetLocation(), 23u));
 				};
@@ -1040,6 +1149,7 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 						FString Name = Wall;
 						int32 Dot = INDEX_NONE;
 						if (Name.FindLastChar(TEXT('.'), Dot)) Name.RightChopInline(Dot + 1);
+						RecordWall(FName(*Name), At);
 						if (const TArray<FString>* Heads = KitLook->WallHeads.Find(FName(*Name)); Heads && !Heads->IsEmpty()) DressMesh(Pick(*Heads, Hash >> 3), At, true, true);
 						Heap(At, S.Centre, PointHash(At.GetLocation(), 41u));
 					}
@@ -1078,7 +1188,15 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 						{
 							const double Step = Piece * Length / Pieces;
 							const FVector At = bAlongY ? FVector(Rect.Min.X + Offset, Rect.Min.Y + Step, Z) : FVector(Rect.Min.X + Step, Rect.Min.Y + Offset, Z);
-							DressMesh(Pick(Paths, PointHash(At, Salt)), FTransform(Turn, At, FVector(Length / (Pieces * 500.0), Section, Section)), false, bDressLamps);
+							const FString& Path = Pick(Paths, PointHash(At, Salt));
+							const FTransform Placement(Turn, At, FVector(Length / (Pieces * 500.0), Section, Section));
+							DressMesh(Path, Placement, false, bDressLamps);
+							if (!Look.bLampsAtWalls)
+							{
+								// Clear the 7.1 cm radius of the ceiling flange, including its rolled edge.
+								if (UStaticMesh* Timber = DressAssets.FindRef(Path))
+									LanternExclusions.Add(Timber->GetBoundingBox().TransformBy(Placement).ExpandBy(8.0));
+							}
 						}
 					}
 				};
@@ -1145,10 +1263,13 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 		C->SetGenerateOverlapEvents(false);
 		C->SetCanEverAffectNavigation(false);
 		C->SetCastShadow(false);   // its own flame sits inside or on it: no shadow cage around the light
+		// Lanterns and wall torches enclose or nearly touch their own light.
+		// Keep the broad room fill and the short reflection on the ironwork.
+		C->SetLightingChannels(false, true, true);
 		C->SetWorldTransform(At);
 		C->RegisterComponent();
 	};
-	auto Fill = [&](const FVector& At, float Intensity, const FLinearColor& Colour)
+	auto Fill = [&](const FVector& At, float Intensity, const FLinearColor& Colour, bool bFixture = false)
 	{
 		if (Intensity <= 0.f) return;
 		// an even fill: no inverse-square falloff, so it has no hot spot on the floor under it or the ceiling over it
@@ -1160,12 +1281,14 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 		L->SetLightFalloffExponent(1.2f);
 		L->SetIntensity(Intensity * Gain);
 		L->SetLightColor(Colour);
-		L->SetAttenuationRadius(4500.f);
-		L->SetSourceRadius(80.f);
+		L->SetAttenuationRadius(bFixture ? 148.f : 4500.f);
+		L->SetSourceRadius(bFixture ? 6.f : 80.f);
 		L->SetCastShadows(false);
-		L->SetSpecularScale(0.f);
+		L->SetSpecularScale(bFixture ? .18f : 0.f);
 		// the even fill is the only direct light of a ceiling that the lamps leave alone (lighting channel 1)
-		L->SetLightingChannels(true, true, false);
+		// Channel 2 gives the iron a short, warm reflection from the wick.
+		// It does not illuminate the ceiling, floor or any other room surface.
+		L->SetLightingChannels(!bFixture, !bFixture, bFixture);
 		L->RegisterComponent();
 	};
 	TMap<int32, FVector> Centres;
@@ -1211,7 +1334,30 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 		auto HangLantern = [&](const FVector& Flame, double Yaw)
 		{
 			Light(Flame, Look.LampIntensity, Look.LampColour, Look.LampRadiusCm, true, true);
-			if (Lantern && Lantern->Mesh) Prop(Lantern->Mesh, FTransform(FRotator(0.0, Yaw, 0.0), Flame - Lantern->SocketCm));
+			if (Lantern && Lantern->Mesh)
+			{
+				const FVector Hook = Flame - Lantern->SocketCm;
+				const FRotator Facing(0.0, Yaw, 0.0);
+				Prop(Lantern->Mesh, FTransform(Facing, Hook));
+				Fill(Flame, Look.LampIntensity * .66f, Look.LampColour, true);
+				// Keep the light, wick and hanging chain together at their authored height.
+				// Floor plans with a raised masonry ceiling need a longer forged support.
+				// Cave lanterns already mount flush to their ceiling.
+				const double Gap = RoomTop - Hook.Z;
+				if (Gap > 1.0)
+				{
+					static const FName Stems[] = {TEXT("lantern_short"), TEXT("lantern_hall"), TEXT("lantern_vault")};
+					for (const FName Key : Stems)
+					{
+						const FDinkLightProp* Stem = LightProps.Find(Key);
+						if (Stem && Stem->Mesh && FMath::Abs(Gap - Stem->MountCm) < 0.5)
+						{
+							Prop(Stem->Mesh, FTransform(Facing, Hook));
+							break;
+						}
+					}
+				}
+			}
 			SpawnFlame(Flame - FVector(0.0, 0.0, 3.0), Lantern ? Lantern->FlameCm : FVector2D(5.0, 9.0));
 		};
 		if (const TArray<FVector2D>* Points = Look.LanternPositions.Find(S.Number))
@@ -1229,13 +1375,22 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 		{
 			for (int32 I = 0; I < Look.LampsPerScreen; ++I)
 			{
-				const FVector At = DinkLayout::MapPixelToUnreal(S.Corners, 600.0 * (I + 0.5) / Look.LampsPerScreen, 215.0);
+				FVector At = DinkLayout::MapPixelToUnreal(S.Corners, 600.0 * (I + 0.5) / Look.LampsPerScreen, 215.0);
+				// The two courses are orthogonal. Slide across a timber to its closer
+				// edge, never along its length to a seam between adjoining pieces.
+				for (const FBox& BoundsCm : LanternExclusions)
+				{
+					if (!BoundsCm.IsInsideXY(At)) continue;
+					const FVector Span = BoundsCm.GetSize();
+					const int32 Axis = Span.X < Span.Y ? 0 : 1;
+					At[Axis] = At[Axis] < BoundsCm.GetCenter()[Axis] ? BoundsCm.Min[Axis] : BoundsCm.Max[Axis];
+				}
 				HangLantern(FVector(At.X, At.Y, Look.LampHeightCm), 37.0 * I);
 			}
 		}
 	}
 	// fire sprites (hearths, flames) light their surroundings; dungeon lamps stand off the wall placements
-	auto FromPlacement = [&](FName ClassId, const FString& Origin, const FVector& At, const FVector& Centre, const FBox* Dressed = nullptr)
+	auto FromPlacement = [&](FName ClassId, const FString& Origin, const FVector& At, const FVector& Centre)
 	{
 		const FVector Inward = (FVector(Centre.X, Centre.Y, 0.0) - FVector(At.X, At.Y, 0.0)).GetSafeNormal();
 		if (FireClasses.Contains(ClassId))
@@ -1247,28 +1402,67 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 			// a stable share of the wall segments carries a torch pool
 			if (FCrc::StrCrc32(*Origin) % uint32(FMath::Max(Look.LampsPerScreen, 1)) == 0u)
 			{
-				// a wall torch: the bracket on the wall face, the stave leaning into the room (mesh +Y), the flame on its head
-				const FVector Axis = FMath::Abs(Inward.X) > FMath::Abs(Inward.Y) ? FVector(FMath::Sign(Inward.X), 0.0, 0.0) : FVector(0.0, FMath::Sign(Inward.Y), 0.0);
-				const FDinkLightProp* Torch = LightProps.Find(TEXT("wall_torch"));
+				const auto* WallFamilies = World->GetSubsystem<UDinkArtFamilySubsystem>();
+				FTransform WallToWorld;
+				const UStaticMesh* Wall = WallFamilies ? WallFamilies->FindWallPiece(Origin, WallToWorld) : nullptr;
+				// Undressed sprite fallback until the family pass has built this screen.
+				FVector Axis = FMath::Abs(Inward.X) > FMath::Abs(Inward.Y) ? FVector(FMath::Sign(Inward.X), 0.0, 0.0) : FVector(0.0, FMath::Sign(Inward.Y), 0.0);
+				FVector Pivot = At + Axis * 125.0;
+				// The coping and corner stones project beyond the masonry. Seat the plate on
+				// the actual course, choosing the room side of a two-sided straight run.
+				FName SeatMesh;
+				const TArray<FVector>* Faces = Wall && Torch ? Torch->WallSeats.Find(Wall->GetFName()) : nullptr;
+				if (Faces && !Faces->IsEmpty())
+				{
+					double Best = -UE_DOUBLE_BIG_NUMBER;
+					for (const FVector& Face : *Faces)
+					{
+						const FWallSeat Candidate = Seat(Wall->GetFName(), WallToWorld, Face);
+						const double Score = FVector::DotProduct(Candidate.Normal, Centre - Candidate.Point);
+						if (Score > Best)
+						{
+							Best = Score;
+							SeatMesh = Candidate.Mesh;
+							Pivot = Candidate.Point;
+							Axis = Candidate.Normal;
+						}
+					}
+					// At a junction, snap only to a real wall face near the authored target.
+					if (const FVector2D* Offset = Torch->WallOffsets.Find(Origin))
+					{
+						const FVector Target = Pivot + FVector(*Offset, 0.0);
+						double Limit = FMath::Square(20.0);
+						for (const FWallSeat& Other : AdjacentSeats)
+						{
+							const double Distance = FVector::DistSquared2D(Other.Point, Target);
+							if (Distance < Limit)
+							{
+								Limit = Distance;
+								SeatMesh = Other.Mesh;
+								Pivot = Other.Point;
+								Axis = Other.Normal;
+							}
+						}
+					}
+				}
+				Pivot.Z = Torch ? Torch->MountCm : Look.LampHeightCm - 77.0;
 				const FRotator Facing(0.0, Axis.Rotation().Yaw - 90.0, 0.0);
-				// out of the wall: to the face of the mesh that dresses the placement when there is one (dungeon blocks are over a metre deep)
-				double Out = 125.0;
-				if (Dressed && Dressed->IsValid) Out = (Axis.X > 0.5 ? Dressed->Max.X - At.X : Axis.X < -0.5 ? At.X - Dressed->Min.X : Axis.Y > 0.5 ? Dressed->Max.Y - At.Y : At.Y - Dressed->Min.Y) + 2.0;
-				const FVector Pivot = FVector(At.X, At.Y, Torch ? Torch->MountCm : Look.LampHeightCm - 77.0) + Axis * FMath::Clamp(Out, 5.0, 400.0);
+				UE_LOG(LogDink, Verbose, TEXT("Wall torch %s %s at %s axis %s"), *Origin, SeatMesh.IsNone() ? TEXT("fallback") : *SeatMesh.ToString(), *Pivot.ToString(), *Axis.ToString());
 				const FVector Flame = Pivot + Facing.RotateVector(Torch ? Torch->SocketCm : FVector(0.0, 33.0, 77.0));
-				if (Torch && Torch->Mesh) Prop(Torch->Mesh, FTransform(Facing, Pivot));
+				if (Torch && Torch->Mesh)
+				{
+					Prop(Torch->Mesh, FTransform(Facing, Pivot));
+					Fill(Flame + FVector(0.0, 0.0, 6.0), Look.LampIntensity * .45f, Look.LampColour, /*bFixture*/ true);
+				}
 				Light(Flame + Axis * 18.0 + FVector(0.0, 0.0, 12.0), Look.LampIntensity, Look.LampColour, Look.LampRadiusCm, true, true);
-				SpawnFlame(Flame, Torch ? Torch->FlameCm : FVector2D(14.0, 30.0));
+				SpawnFlame(Flame, Torch ? Torch->FlameCm : FVector2D(14.0, 30.0), /*bWallTorch*/ true);
 			}
 		}
 	};
 	for (TActorIterator<ADinkPlaceholderActor> It(World); It; ++It)
 	{
 		if (!LitNumbers.Contains(It->ScreenNumber) || !It->Origin || !It->Card || It->PlacementKind == TEXT("hardness_only")) continue;
-		FBox Dressed(ForceInit);
-		TInlineComponentArray<UStaticMeshComponent*> Parts(*It);
-		for (const UStaticMeshComponent* Part : Parts) if (Part != It->Card && Part->ComponentHasTag(UDinkArtFamilySubsystem::FamilyTag)) Dressed += Part->Bounds.GetBox();
-		FromPlacement(It->Origin->ClassId, It->Origin->OriginId.ToString(), It->Card->GetComponentLocation(), Centres[It->ScreenNumber], &Dressed);
+		FromPlacement(It->Origin->ClassId, It->Origin->OriginId.ToString(), It->Card->GetComponentLocation(), Centres[It->ScreenNumber]);
 	}
 	for (TActorIterator<ADinkGreyboxScreen> It(World); It; ++It)
 	{
@@ -1514,18 +1708,23 @@ void UDinkEnvironmentSubsystem::UpdateBurnables()
 // ---------------------------------------------------------------------------------------------------------------------
 // Indoor: flames, light props, lit sprite cards
 
-void UDinkEnvironmentSubsystem::SpawnFlame(const FVector& At, const FVector2D& SizeCm)
+void UDinkEnvironmentSubsystem::SpawnFlame(const FVector& At, const FVector2D& SizeCm, bool bWallTorch)
 {
 	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
-	if (!IndoorSet || !FlameMaterial || !Plane) return;
-	// two crossed upright cards (the plane's local X stands up); additive, unlit, no shadow
-	for (const double Yaw : {20.0, 110.0})
+	const bool bUpright = bWallTorch && TorchFlameMaterial;
+	UMaterialInterface* Material = bUpright ? TorchFlameMaterial.Get() : FlameMaterial.Get();
+	if (!IndoorSet || !Material || !Plane) return;
+	// The torch vertex shader turns one upright sheet around the wick. Lanterns
+	// and the fallback still use the original pair of crossed additive cards.
+	for (int32 Index = 0; Index < (bUpright ? 1 : 2); ++Index)
 	{
+		const double Yaw = bUpright ? 0.0 : 20.0 + 90.0 * Index;
 		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(IndoorSet);
 		C->SetMobility(EComponentMobility::Movable);
 		C->SetupAttachment(IndoorSet->GetRootComponent());
 		C->SetStaticMesh(Plane);
-		C->SetMaterial(0, FlameMaterial);
+		C->SetMaterial(0, Material);
+		if (bUpright) C->SetBoundsScale(1.2f);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetGenerateOverlapEvents(false);
 		C->SetCanEverAffectNavigation(false);
@@ -1610,6 +1809,22 @@ void UDinkEnvironmentSubsystem::RelightIndoorCards(const TSet<int32>& ScreenNumb
 // ---------------------------------------------------------------------------------------------------------------------
 // State swaps (the burnt cottage): read-only on the screen's &vision as the placements show it
 
+UStaticMeshComponent* UDinkEnvironmentSubsystem::FDinkStateDetail::Place(USceneComponent* Parent) const
+{
+	UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(Parent->GetOwner());
+	Part->SetMobility(EComponentMobility::Movable);
+	Part->SetupAttachment(Parent);
+	Part->SetRelativeTransform(Relative);
+	Part->SetStaticMesh(Mesh);
+	Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Part->SetGenerateOverlapEvents(false);
+	Part->SetCanEverAffectNavigation(false);
+	Part->SetReceivesDecals(false);
+	Parent->GetOwner()->AddInstanceComponent(Part);
+	Part->RegisterComponent();
+	return Part;
+}
+
 void UDinkEnvironmentSubsystem::UpdateStateSwaps()
 {
 	DINK_PERF_SCOPE(Dink_Env_StateSwaps);
@@ -1633,12 +1848,26 @@ void UDinkEnvironmentSubsystem::UpdateStateSwaps()
 				// the swap visual took the authored component's Static mobility: a static component refuses a new mesh
 				M->SetMobility(EComponentMobility::Movable);
 				if (!M->SetStaticMesh(bOn ? S.To : S.From)) continue;
+				// Local coordinates follow the actual house, including any landform lift.
+				// Register once per transition. The intact body still handles movement and the camera.
+				if (bOn)
+				{
+					for (const FDinkStateDetail& Detail : S.Details)
+					{
+						S.ActiveDetails.Add(Detail.Place(M));
+					}
+				}
 				++Changed;
 			}
 		}
 		// the swap visual may not exist yet (art is applied after begin play): try again until it does
 		if (Changed == 0 && S.State < 0 && !bOn) { S.State = 0; continue; }
 		if (Changed == 0 && bOn) continue;
+		if (!bOn)
+		{
+			for (const auto& Part : S.ActiveDetails) if (Part.IsValid()) Part->DestroyComponent();
+			S.ActiveDetails.Reset();
+		}
 		S.State = int32(bOn);
 		int32 Hidden = 0;
 		if (bOn)
@@ -1836,6 +2065,12 @@ void UDinkEnvironmentSubsystem::ApplyTownHouses(int32 ScreenNumber, const FDinkS
 				if (bVariant) Component->SetAbsolute(true, true, true);
 				Component->SetStaticMesh(Mesh);
 				Component->SetReverseCulling(bReflected);
+				// At grazing angles the short screen-space rays hit the same
+				// thatch slope, leaving dark spots. Retain the full shadow map.
+				if (Package == TEXT("/Game/Dink/Kits/Stonebrook440/SM_House_Stonebrook_TwoStorey_01"))
+				{
+					Component->bCastContactShadow = false;
+				}
 				if (Package.StartsWith(TEXT("/Game/Dink/Photoreal/Structures/SM_Lava_Flow_")))
 				{
 					// Let the raised bed own the glow. The coarse ground mask
@@ -2409,6 +2644,8 @@ void UDinkEnvironmentSubsystem::ApplyRelief(int32 ScreenNumber, const FDinkScree
 			Sheet->SetWorldLocation(Pivot);
 			DinkLandforms::CreateWaterSection(*Sheet, 0, Corners, Pivot, WaterTileHeightCm);
 			Sheet->SetMaterial(0, Shore);
+			if (FMath::IsNearlyEqual(double(WaterTileHeightCm), DinkWeather::ShoreZ))
+				if (auto* Life = GetWorld()->GetSubsystem<UDinkWorldLifeSubsystem>()) Life->RegisterShore(Sheet, 0);
 			Sheet->RegisterComponent();
 			++Sheets;
 		}
@@ -2601,7 +2838,7 @@ void UDinkEnvironmentSubsystem::DecalGroundFit(TFunctionRef<double(const FVector
 // The two original visions already gate the fires and the remains. Keep
 // the soot with one static placement in each vision so a reset, revisit
 // or save restore also restores the intact room without polling the story.
-static void DressCottageFire(UWorld* World, const FVector& Centre)
+void UDinkEnvironmentSubsystem::DressCottageFire(UWorld* World, const FVector& Centre)
 {
 	UMaterialInterface* Finish = LoadObject<UMaterialInterface>(nullptr,
 		TEXT("/Game/Dink/Materials/Environment/M_Env_HouseSoot.M_Env_HouseSoot"));
@@ -2633,6 +2870,17 @@ static void DressCottageFire(UWorld* World, const FVector& Centre)
 		Stain->SetDecalMaterial(Surface);
 		P->AddInstanceComponent(Stain);
 		Stain->RegisterComponent();
+		if (bRuins && !CottageDebris.IsEmpty())
+		{
+			// Use the room coordinates, independent of P44's card scale and rotation.
+			// Hidden-in-game on the original vision actor gates the entire assembly.
+			USceneComponent* Floor = NewObject<USceneComponent>(P, TEXT("CottageDebris"));
+			Floor->SetAbsolute(true, true, true);
+			Floor->SetWorldLocation(Centre);
+			P->AddInstanceComponent(Floor);
+			Floor->RegisterComponent();
+			for (const FDinkStateDetail& Detail : CottageDebris) Detail.Place(Floor);
+		}
 	}
 }
 
@@ -4064,6 +4312,8 @@ void UDinkEnvironmentSubsystem::RegisterGrass(FIntPoint Origin, const FDinkGrass
 		Component->SetupAttachment(Holder->GetRootComponent());
 		Component->SetStaticMesh(GrassStream->Palette[Table[Index]]);
 		const bool bDetail = Index >= FirstAccent;
+		// Ground tufts are subpixel in the water capture. Keep tall accents.
+		if (!bDetail) Component->SetHiddenInSceneCapture(true);
 		const bool bFade = bDetail && bSceneryPreloaded;
 		// A cell rebuilt after a reversal must pick the same per-instance
 		// thinning order. Unreal replaces a zero seed with a random one.
@@ -4159,7 +4409,7 @@ void UDinkEnvironmentSubsystem::UpdateGrass(const FVector& Camera, FVector2D For
 		ClearGrass();
 	}
 	const int32 PreviousPending = GrassPending;
-	GrassPending = OuterDetails = AheadDetails = FarDetails = BuiltInRange = HorizonDetails = TrailDetails = LongDetails = DistantDetails = PathDetails = 0;
+	GrassPending = OuterDetails = AheadDetails = FarDetails = BuiltInRange = HorizonDetails = TrailDetails = LongDetails = DistantDetails = PathDetails = ExtendedPath = 0;
 	if (!FMath::IsNearlyEqual(Density, LastGrassDensity))
 	{
 		ClearGrass();
@@ -4191,7 +4441,7 @@ void UDinkEnvironmentSubsystem::UpdateGrass(const FVector& Camera, FVector2D For
 	{
 		const double Frame = FApp::GetDeltaTime();
 		// This is the last completed GPU timing. Never wait on a query.
-		const float GpuMs = Frame >= .032 ? FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0)) : 0.f;
+		const float GpuMs = Frame >= .025 ? FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0)) : 0.f;
 		AdvanceCount = FDinkGrassWindow::AdvanceLimit(Frame, FPlatformTime::ToMilliseconds(GGameThreadTime),
 			FPlatformTime::ToMilliseconds(GRenderThreadTime), GpuMs);
 	}
@@ -4204,12 +4454,15 @@ void UDinkEnvironmentSubsystem::UpdateGrass(const FVector& Camera, FVector2D For
 		float Extra = FDinkGrassWindow::IdleAllowance(Budget, Boost, PreviousPending, Frame, GameMs, RenderMs);
 		if (PreviousPending > 0 && Frame >= .025)
 		{
-			const float Ready = GrassStream->ReadyAllowance(Budget, Boost, GameMs, RenderMs);
+			// When the GPU is behind, the render thread can finish early even
+			// on the first outdoor frames. Only boost completed, visible jobs.
+			const float BusyMs = FMath::Max(RenderMs, float(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0))));
+			const float Ready = GrassStream->ReadyAllowance(Budget, Boost, GameMs, BusyMs);
 			if (Ready > Extra)
 			{
 				DINK_PERF_SCOPE(Dink_Env_ReadyAllowance);
 				bVisibleOnly = true;
-				VisibleLimit = FDinkGrassWindow::ArrivalLimit(GrassCells.Num(), Frame, GameMs, RenderMs);
+				VisibleLimit = FDinkGrassWindow::ArrivalLimit(GrassCells.Num(), Frame, GameMs, BusyMs);
 				Extra = Ready;
 			}
 		}
@@ -4293,7 +4546,11 @@ void UDinkEnvironmentSubsystem::UpdateGrass(const FVector& Camera, FVector2D For
 								if (Window.BeyondFifthPatch(Cell))
 								{
 									DistantDetails += Details;
-									if (Window.BeyondTwentyTwoSeconds(Cell)) PathDetails += Details;
+									if (Window.BeyondTwentyTwoSeconds(Cell))
+									{
+										PathDetails += Details;
+										if (Window.BeyondTwentyEightSeconds(Cell)) ExtendedPath += Details;
+									}
 								}
 							}
 						}
@@ -4357,6 +4614,7 @@ void UDinkEnvironmentSubsystem::PreloadScenery()
 	}
 	if (const auto* Families = GetWorld()->GetSubsystem<UDinkArtFamilySubsystem>()) Families->PreloadFitFootprints();
 	FindBurnables();
+	PreloadRoomAssets();
 	PreloadScatterMaterials();
 	ApplyTravelGpuSettings();
 	DinkPerf::GPendingInView = DinkPerf::GLateInViewDressed = 0;

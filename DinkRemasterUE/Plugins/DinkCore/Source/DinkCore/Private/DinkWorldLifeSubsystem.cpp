@@ -1,4 +1,6 @@
 #include "DinkWorldLifeSubsystem.h"
+#include "DinkWeatherState.h"
+#include "Components/MeshComponent.h"
 #include "DinkLandforms.h"
 #include "DinkPerfScope.h"
 #include "DinkCoreModule.h"
@@ -248,6 +250,20 @@ void UDinkWorldLifeSubsystem::LoadConfig()
 	}
 }
 
+void UDinkWorldLifeSubsystem::PreloadShoreCapture()
+{
+	if (Weather) Weather->PrepareMirror();
+}
+
+void UDinkWorldLifeSubsystem::RegisterShore(UMeshComponent* Mesh, int32 Slot)
+{
+	if (!FApp::CanEverRender() || !Mesh) return;
+	if (!Weather) Weather = MakeShared<FDinkWeatherState>();
+	for (const auto& Shore : Weather->Shores)
+		if (Shore.Mesh == Mesh && Shore.Slot == Slot) return;
+	Weather->Shores.Add({Mesh, Slot, nullptr});
+}
+
 void UDinkWorldLifeSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
@@ -294,6 +310,10 @@ void UDinkWorldLifeSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 			Holder->AddInstanceComponent(P);
 			return P;
 		};
+		if (!Weather) Weather = MakeShared<FDinkWeatherState>();
+		WeatherCollection = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/Dink/Materials/Environment/MPC_Dink_Weather.MPC_Dink_Weather"));
+		Weather->Initialize(*Holder, WeatherCollection);
+		Weather->Pool = MakePool(TEXT("WeatherInstances"), Lit);
 		LitPool = MakePool(TEXT("WorldLifeLit"), Lit);
 		GlowPool = MakePool(TEXT("WorldLifeGlow"), Glow);
 		if (!LitPool || !GlowPool) UE_LOG(LogDink, Warning, TEXT("DINK WORLD: particle materials missing under /Game/Dink/WorldLife (run Scripts/import_world_life.sh): no particles"));
@@ -312,6 +332,7 @@ void UDinkWorldLifeSubsystem::Deinitialize()
 
 void UDinkWorldLifeSubsystem::ClearAll()
 {
+	if (Weather) Weather->Clear();
 	RestoreFoliageShadows();
 	Particles.Reset();
 	if (IsValid(LitPool)) LitPool->ClearInstances();
@@ -459,11 +480,11 @@ void UDinkWorldLifeSubsystem::UpdateWind(float DeltaTime, const ADinkScreenVolum
 	UWorld* World = GetWorld();
 	const FDinkWindProfile* Region = Current ? RegionWind.Find(Current->Region) : nullptr;
 	FDinkWindProfile Target = Region ? *Region : DefaultWind;
-	const bool bIndoor = Current && Current->bIndoor;
+	const bool bIndoor = Current && Current->bIndoor && (!Weather || !Weather->bOutside);
 	const int32 Foliage = Scalability::GetQualityLevels().FoliageQuality;
 	if (!bWindSeeded) { WindNow = Target; bWindSeeded = true; }
 	WindNow = DinkWorldLife::EaseProfile(WindNow, Target, FMath::Clamp(DeltaTime / WindEaseSeconds, 0.f, 1.f));
-	const float Raw = DinkWorldLife::EffectiveStrength(WindNow.Strength, CVarDinkWorldWind.GetValueOnGameThread(), bIndoor, Foliage);
+	const float Raw = DinkWorldLife::EffectiveStrength(WindNow.Strength * (1.f + (Weather ? Weather->Storm * .65f : 0.f)), CVarDinkWorldWind.GetValueOnGameThread(), bIndoor, Foliage);
 	// ease indoors/outdoors too, so a door does not snap the trees still
 	WindStrength = FMath::FInterpTo(WindStrength, Raw, DeltaTime, 1.5f);
 	if (FMath::Abs(WindStrength - Raw) < 0.002f) WindStrength = Raw;
@@ -779,7 +800,7 @@ void UDinkWorldLifeSubsystem::UpdateAmbient(float DeltaTime, const ADinkScreenVo
 			FLinearColor Ground(0.4f, 0.36f, 0.3f);
 			UDinkEnvironmentSubsystem* Env = World->GetSubsystem<UDinkEnvironmentSubsystem>();
 			const bool bHasGround = Env && Env->GroundColourAt(FVector2D(P), Ground);
-			const float Dusty = bHasGround ? DinkWorldLife::DustinessOfGround(Ground) : 0.f;
+			const float Dusty = bHasGround ? (1.f - (Weather ? Weather->Wetness : 0.f)) * DinkWorldLife::DustinessOfGround(Ground) : 0.f;
 			if (Dusty > 0.05f)
 			{
 				const float Z = GroundZ(P, float(P.Z) - 90.f);
@@ -831,7 +852,7 @@ void UDinkWorldLifeSubsystem::UpdateAmbient(float DeltaTime, const ADinkScreenVo
 
 	// pollen and seed fluff drifting on the wind over meadows (a few at a time, near the player)
 	MoteTimer += DeltaTime;
-	if (Player && !bIndoor && WindStrength > 0.05f && MoteTimer >= 0.35f / Budget)
+	if (Player && !bIndoor && (!Weather || Weather->Storm < .1f) && WindStrength > 0.05f && MoteTimer >= 0.35f / Budget)
 	{
 		MoteTimer = 0.f;
 		const FVector P = Player->GetActorLocation();
@@ -1027,7 +1048,27 @@ void UDinkWorldLifeSubsystem::Tick(float DeltaTime)
 
 	const UDinkGreyboxSubsystem* Grey = World->GetSubsystem<UDinkGreyboxSubsystem>();
 	const ADinkScreenVolume* Current = Grey ? Grey->GetCurrentScreen() : nullptr;
-	UpdateWind(DeltaTime, Current);
+	// A physical warp can precede the logical screen change. Stop weather on the first indoor frame.
+	const ADinkScreenVolume* Sky = Current;
+	if (Grey && PC && PC->GetPawn() && PC->GetViewTarget() == PC->GetPawn())
+	{
+		const FVector Position = PC->GetPawn()->GetActorLocation();
+		if (!Sky || !Sky->ContainsWorldLocation(Position)) Sky = Grey->FindScreenAt(Position);
+	}
+	const auto* Env = World->GetSubsystem<UDinkEnvironmentSubsystem>();
+	const bool bExposed = Sky && PC && PC->PlayerCameraManager && (!Sky->bIndoor || (Env && Env->IsOpenAirRoom(Sky->ScreenNumber)));
+	if (Weather) Weather->Update(DeltaTime, bExposed, Sky && Sky->Sheet == TEXT("snow_isle"), World->GetTimeSeconds());
+	UpdateWind(DeltaTime, Sky);
+	if (Weather)
+	{
+		if (bExposed)
+		{
+			const FRotator View = PC->PlayerCameraManager->GetCameraRotation();
+			Weather->Draw(Camera, View.Vector(), GetWindVelocityAt(Camera), Budget, DeltaTime);
+			Weather->Reflect(Camera, View, DeltaTime);
+		}
+		PushPool(Weather->Pool.Get(), Weather->Transforms, Weather->Data, Weather->bParked);
+	}
 	RefreshNearby(Current ? Current->ScreenNumber : -1, PC ? PC->GetPawn() : nullptr);
 	UpdatePushers(DeltaTime);
 	UpdateAmbient(DeltaTime, Current);
@@ -1038,6 +1079,8 @@ void UDinkWorldLifeSubsystem::Tick(float DeltaTime)
 	if (CVarDinkWorldStats.GetValueOnGameThread() != 0 && World->GetTimeSeconds() >= NextStats)
 	{
 		NextStats = World->GetTimeSeconds() + 2.0;
+		if (Weather) UE_LOG(LogDink, Display, TEXT("DINK WEATHER: outside %d snow %d precipitation %.2f wetness %.2f instances %d mirror %d"),
+			Weather->bOutside, Weather->bFrozen, Weather->Storm, Weather->Wetness, Weather->Transforms.Num(), Weather->IsReflecting());
 		UE_LOG(LogDink, Display, TEXT("DINK WORLD: screen %d region %s wind %.2f dir %.0f gust %.2f | particles %d lights %d emitted %lld nonfinite %lld chimneys %d fires %d rigidshadows %d | actors %d | tick %.3f ms"),
 			Current ? Current->ScreenNumber : -1, Current ? *Current->Region.ToString() : TEXT("-"), WindStrength,
 			FMath::RadiansToDegrees(FMath::Atan2(WindDir.Y, WindDir.X)), WindGustNow, Particles.Num(), GetLiveLights(), EmittedTotal, NonFinite, Chimneys.Num(), PlacedFires.Num(), RigidShadows.Num(), World->GetActorCount(), Ms);

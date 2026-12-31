@@ -1,6 +1,7 @@
 """Install the hand tools into the assembled 440 source. Rebuild only their exports."""
 
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -85,23 +86,7 @@ def assemble():
         data['materials'] = [MATERIAL]
         data['tex_px'] = 512
         data.pop('bake', None)
-        bm = bmesh.new()
-        bm.from_mesh(a.renders[0].data)
-        hull = bmesh.ops.convex_hull(bm, input=bm.verts[:])
-        data['hull_points_m'] = sorted(
-            {tuple(round(c, 4) for c in v.co) for v in hull['geom'] if isinstance(v, bmesh.types.BMVert)}
-        )
-        bm.free()
-        data['triangles_per_lod'] = {o.name: common.tri_count(o) for o in a.renders}
-        base = common.tri_count(a.renders[0])
-        manifest['lod_log'][a.name] = [
-            {
-                'name': o.name,
-                'tris': common.tri_count(o),
-                'ratio_achieved': round(common.tri_count(o) / base, 4),
-            }
-            for o in a.renders[1:]
-        ]
+        update_geometry(manifest, a)
         manifest['materials'].pop('MI_S440_' + a.name[3:], None)
     manifest['materials'][MATERIAL] = {
         'name': MATERIAL,
@@ -121,7 +106,38 @@ def assemble():
     publish(manifest, assets, blend)
 
 
-def publish(manifest, assets, blend):
+def library_material(manifest, name, maps, folder, strength, scale, **settings):
+    manifest['materials'][name] = dict(
+        name=name, textures=maps, normal_flip_green=True, normal_strength=strength,
+        library_textures='/Game/Dink/' + folder, uv_scale=scale, **settings)
+    mat = bpy.data.materials.get(name)
+    if mat is None:
+        mat = image_material(name, {k: ROOT / f for k, f in maps.items()}, normal_strength=strength)
+    for node in mat.node_tree.nodes:
+        if node.type == 'TEX_IMAGE':
+            node.image.filepath = '//' + maps[node.label]
+            node.image.reload()
+        if node.type == 'NORMAL_MAP':
+            node.inputs['Strength'].default_value = strength
+    return mat
+
+
+def update_geometry(manifest, asset):
+    """Refresh the layout hull and per-LOD counts, retaining the hand-authored UCX."""
+    row = manifest['assets'][asset.name]
+    bm = bmesh.new()
+    bm.from_mesh(asset.renders[0].data)
+    hull = bmesh.ops.convex_hull(bm, input=bm.verts[:])
+    row['hull_points_m'] = sorted({tuple(round(c, 4) for c in v.co) for v in hull['geom']
+                                   if isinstance(v, bmesh.types.BMVert)})
+    bm.free()
+    row['triangles_per_lod'] = {o.name: common.tri_count(o) for o in asset.renders}
+    base = common.tri_count(asset.renders[0])
+    manifest['lod_log'][asset.name] = [dict(name=o.name, tris=common.tri_count(o),
+        ratio_achieved=round(common.tri_count(o)/base, 4)) for o in asset.renders[1:]]
+
+
+def publish(manifest, assets, blend, *, shared_maps=False):
     """Validate the assembled kit and replace only the selected exports."""
     bpy.context.view_layer.update()
     checks = validate.validate_scene()
@@ -145,10 +161,20 @@ def publish(manifest, assets, blend):
             'all',
             'Stonebrook440/' + blend.name,
             digest,
-            False,
+            shared_maps,
             None,
             False,
         )
+        if shared_maps:
+            # Refer to the canonical library files, including their real dimensions.
+            # The GLB already embeds them. Avoid copying whole sets into this kit.
+            for mat in a.renders[0].data.materials:
+                for node in mat.node_tree.nodes:
+                    if node.type == 'TEX_IMAGE':
+                        path = Path(bpy.path.abspath(node.image.filepath)).resolve()
+                        entry['textures'].append(dict(name=path.stem, role=node.label,
+                            file=Path(os.path.relpath(path, ROOT / 'Export')).as_posix(),
+                            size=list(node.image.size), sha256=common.sha256_file(str(path))))
         i = next(i for i, v in enumerate(combined['assets']) if v['name'] == a.name)
         combined['assets'][i] = entry
         for level, obj in enumerate(a.renders):

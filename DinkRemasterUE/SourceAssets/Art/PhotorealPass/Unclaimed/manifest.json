@@ -2,7 +2,7 @@
  "schema": "dink-props/1",
  "root": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed",
  "generated_by": "Unclaimed/tools/make_kit_manifest.py (do not edit by hand)",
- "summary": "62 static meshes of the unclaimed gate 2 families used by families.json and structure_sets.json, each with one baked opaque set (BC / N OpenGL / ORM). Every FBX holds one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull that the importer drops: the family layer is visual only.",
+ "summary": "62 static meshes of the unclaimed gate 2 families used by families.json and structure_sets.json, each with one baked opaque set (BC / N OpenGL / ORM). The save machine has three authored LODs. Other FBXs hold one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull that the importer drops: the family layer is visual only.",
  "assets": [
   {
    "name": "SM_Axe_Throwing_PR",
@@ -773,14 +773,14 @@
     "MI_Save_Machine_PR"
    ],
    "dimensions_m": [
-    2.96,
-    2.96,
-    0.991
+    2.948,
+    2.948,
+    0.994
    ],
    "collision_hulls": 1,
    "families": [
     "save_machine",
-    "449 inter/save/save- frame 1"
+    "449 inter/save/save- frames 1-8"
    ],
    "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/save_machine/Save_Machine"
   },
@@ -1349,7 +1349,7 @@
   {
    "name": "SM_Arrow_PR",
    "class": "prop",
-   "why": "no families.json row uses it: The ten counter samples and four field arrows use the same mesh as the hero’s bow. This alternate source remains unused."
+   "why": "no families.json row uses it: The ten counter samples and four field arrows use the same mesh as the hero\u2019s bow. This alternate source remains unused."
   },
   {
    "name": "Decal_Blood_Drips_01",
@@ -1655,7 +1655,7 @@
  "integration": {
   "contract": {
    "textures": "BC sRGB; N linear OpenGL (flip green on import); ORM linear (R occlusion, G roughness, B metallic)",
-   "uv": "UV0, unique bake, no tiling",
+   "uv": "UV0, unique bake except for reused stone and oak patches on the save machine",
    "collision": "none imported; placements keep their hardbox"
   },
   "materials": {
@@ -1895,20 +1895,20 @@
    },
    "MI_Gold_Coins_Few_PR": {
     "baked": true,
-    "kind": "opaque",
+    "kind": "coin_edges",
     "files": {
-     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coins_small/Gold_Coins_Few/T_Gold_Coins_Few_PR_BC.png",
-     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coins_small/Gold_Coins_Few/T_Gold_Coins_Few_PR_N.png",
-     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coins_small/Gold_Coins_Few/T_Gold_Coins_Few_PR_ORM.png"
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_ORM.png"
     }
    },
    "MI_Gold_Pile_PR": {
     "baked": true,
-    "kind": "opaque",
+    "kind": "coin_edges",
     "files": {
-     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_pile/Gold_Pile/T_Gold_Pile_PR_BC.png",
-     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_pile/Gold_Pile/T_Gold_Pile_PR_N.png",
-     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_pile/Gold_Pile/T_Gold_Pile_PR_ORM.png"
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_ORM.png"
     }
    },
    "MI_Duck_Statue_Gold_PR": {
@@ -1922,7 +1922,7 @@
    },
    "MI_Heart_Gold_PR": {
     "baked": true,
-    "kind": "opaque",
+    "kind": "heart_pulse",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/golden_heart/Heart_Gold/T_Heart_Gold_PR_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/golden_heart/Heart_Gold/T_Heart_Gold_PR_N.png",
@@ -1958,7 +1958,7 @@
    },
    "MI_Heart_Red_PR": {
     "baked": true,
-    "kind": "opaque",
+    "kind": "heart_pulse",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/heart_pickup/Heart_Red/T_Heart_Red_PR_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/heart_pickup/Heart_Red/T_Heart_Red_PR_N.png",
@@ -2021,7 +2021,7 @@
    },
    "MI_Save_Machine_PR": {
     "baked": true,
-    "kind": "opaque",
+    "kind": "save_pulse",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/save_machine/Save_Machine/T_Save_Machine_PR_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/save_machine/Save_Machine/T_Save_Machine_PR_N.png",

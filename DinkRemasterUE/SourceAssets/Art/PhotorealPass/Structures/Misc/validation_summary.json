@@ -1,9 +1,9 @@
 {
  "summary": {
   "assets": 17,
-  "assets_passed": 0,
-  "errors": 28,
-  "warnings": 267
+  "assets_passed": 1,
+  "errors": 25,
+  "warnings": 265
  },
  "errors": {
   "PIVOT": [
@@ -17,7 +17,6 @@
    "SignPost_Triple_PR"
   ],
   "ZERO_AREA": [
-   "Cottage_Thatched_LShape_PR",
    "Cottage_Thatched_TwoStorey_PR"
   ],
   "SLOTS_OVER": [

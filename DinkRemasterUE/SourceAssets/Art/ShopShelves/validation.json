@@ -1,0 +1,189 @@
+{
+  "tool": "validate",
+  "schema_version": 1,
+  "blender": "5.3.0",
+  "file": "ShopShelves.blend",
+  "strict": false,
+  "passed": true,
+  "summary": {
+    "assets": 4,
+    "assets_passed": 4,
+    "errors": 0,
+    "warnings": 0
+  },
+  "scene_findings": [],
+  "assets": [
+    {
+      "name": "SM_Shelf_Apothecary_01",
+      "class": "prop_large",
+      "collection": "SM_Shelf_Apothecary_01",
+      "tris_per_lod": {
+        "LOD0": 18984,
+        "LOD1": 9520,
+        "LOD2": 3768
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -191.0,
+          -34.6,
+          0.0
+        ],
+        "blender_max_cm": [
+          191.0,
+          28.0,
+          258.0
+        ],
+        "size_cm": [
+          382.0,
+          62.6,
+          258.0
+        ],
+        "unreal_min_cm": [
+          -191.0,
+          -28.0,
+          0.0
+        ],
+        "unreal_max_cm": [
+          191.0,
+          34.6,
+          258.0
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [
+        {
+          "code": "UV_OVERLAP",
+          "severity": "info",
+          "asset": "SM_Shelf_Apothecary_01",
+          "message": "UV overlap test truncated (very dense UVs); result is a lower bound",
+          "object": "SM_Shelf_Apothecary_01_LOD0"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "SM_Shelf_Display_01",
+      "class": "prop_large",
+      "collection": "SM_Shelf_Display_01",
+      "tris_per_lod": {
+        "LOD0": 3876,
+        "LOD1": 1428,
+        "LOD2": 540
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -192.0,
+          -33.7,
+          0.0
+        ],
+        "blender_max_cm": [
+          192.0,
+          32.3,
+          257.0
+        ],
+        "size_cm": [
+          384.0,
+          66.0,
+          257.0
+        ],
+        "unreal_min_cm": [
+          -192.0,
+          -32.3,
+          0.0
+        ],
+        "unreal_max_cm": [
+          192.0,
+          33.7,
+          257.0
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Shelf_Aisle_01",
+      "class": "prop_large",
+      "collection": "SM_Shelf_Aisle_01",
+      "tris_per_lod": {
+        "LOD0": 3576,
+        "LOD1": 1288,
+        "LOD2": 480
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -131.0,
+          -28.5,
+          0.0
+        ],
+        "blender_max_cm": [
+          131.0,
+          27.1,
+          258.0
+        ],
+        "size_cm": [
+          262.0,
+          55.6,
+          258.0
+        ],
+        "unreal_min_cm": [
+          -131.0,
+          -27.1,
+          0.0
+        ],
+        "unreal_max_cm": [
+          131.0,
+          28.5,
+          258.0
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Shelf_Open_01",
+      "class": "prop_large",
+      "collection": "SM_Shelf_Open_01",
+      "tris_per_lod": {
+        "LOD0": 3192,
+        "LOD1": 1064,
+        "LOD2": 384
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -174.25,
+          -28.4,
+          0.0
+        ],
+        "blender_max_cm": [
+          174.25,
+          27.0,
+          255.0
+        ],
+        "size_cm": [
+          348.5,
+          55.4,
+          255.0
+        ],
+        "unreal_min_cm": [
+          -174.25,
+          -27.0,
+          0.0
+        ],
+        "unreal_max_cm": [
+          174.25,
+          28.4,
+          255.0
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 440 300 330
+wait 2
+dink.CalAnchor 491 -1155
+dink.SceneAudit <PROJECT>/Saved/Thatch/farm.jsonl
+dink.CalCam -60 2163 801 50 -72 422 68
+wait 2
+shot <PROJECT>/Saved/Thatch/farm.png
+dink.CalCam -251 1184 183 -34 288 406 76
+wait 1.5
+shot <PROJECT>/Saved/Thatch/porch.png
+dink.CalCam 622 923 551 404 253 394 68
+wait 1.5
+shot <PROJECT>/Saved/Thatch/corner.png
+dink.CalCam 184 796 542 122 351 405 57
+wait 1.5
+shot <PROJECT>/Saved/Thatch/lower.png
+dink.CalCam -281 848 911 -136 164 837 64
+wait 1.5
+shot <PROJECT>/Saved/Thatch/upper.png
+dink.CalCam 682 -384 1342 183 -63 891 64
+wait 1.5
+shot <PROJECT>/Saved/Thatch/ridge.png
+dink.CalCam -108 628 309 -109 418 320 52
+wait 1.5
+shot <PROJECT>/Saved/Thatch/edge.png
+dink.CalCam 502 1220 219 224 398 181 55
+wait 1.5
+shot <PROJECT>/Saved/Thatch/window.png
+dink.CalCam -170 674 154 -173 400 130 67
+wait 1.8
+shot <PROJECT>/Saved/Thatch/latch.png
+dink.CalCam 301 596 171 226 406 157 52
+wait 1.8
+shot <PROJECT>/Saved/Thatch/lead.png
+dink.CalCam 292 642 111 100 425 100 50
+wait 1.8
+shot <PROJECT>/Saved/Thatch/quoin.png
+dink.CalCam off
+dink.Goto 500 215 393
+wait 2
+dink.CalAnchor 7 -1105
+dink.SceneAudit <PROJECT>/Saved/Thatch/reverse.jsonl
+dink.CalCam 768 2287 710 72 22 462 66
+wait 2
+shot <PROJECT>/Saved/Thatch/reverse.png
+dink.CalCam -994 901 692 -306 188 414 63
+wait 1.5
+shot <PROJECT>/Saved/Thatch/west.png
+dink.CalCam off
+dink.Goto 586 155 365
+wait 2
+dink.CalAnchor -215 2119
+dink.SceneAudit <PROJECT>/Saved/Thatch/north.jsonl
+dink.CalCam -299 -2635 843 51 -30 515 67
+wait 2
+shot <PROJECT>/Saved/Thatch/north.png
+dink.CalCam off
+dink.Goto 618 201 254
+wait 2
+dink.CalAnchor -779 -1180
+dink.SceneAudit <PROJECT>/Saved/Thatch/south.jsonl
+dink.CalCam 1156 1907 577 57 0 492 68
+wait 2
+shot <PROJECT>/Saved/Thatch/south.png
+dink.CalCam -410 1480 222 -205 402 154 60
+wait 2
+shot <PROJECT>/Saved/Thatch/steps.png
+dink.CalCam off
+dink.ScreenScripts 1
+dink.Goto 618 105 242
+dink.View -90 -7
+wait 2.5
+dink.Player
+shot <PROJECT>/Saved/Thatch/entry.png
+dink.WalkTo 105 186 5
+wait 6
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Thatch/inside.jsonl
+shot <PROJECT>/Saved/Thatch/inside.png
+dink.ScreenScripts 0
+dink.Goto 440 300 330
+wait 2
+dink.CalAnchor 491 -1155
+dink.CalCam 1982 1624 1341 -45 0 418 60
+wait 1.5
+shot <PROJECT>/Saved/Thatch/return.png
+dink.CalCam off
+dink.WalkAudit 586 586 <PROJECT>/Saved/Thatch/walk586
+wait 1
+dink.WalkAudit 618 618 <PROJECT>/Saved/Thatch/walk618 quit

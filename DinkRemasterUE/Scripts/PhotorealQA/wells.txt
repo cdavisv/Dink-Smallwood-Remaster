@@ -1,0 +1,90 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 408 143 368
+dink.View -90 -9
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Wells/s408.jsonl
+shot <PROJECT>/Saved/Wells/play408.png
+dink.CalAnchor 1 -652
+dink.CalCam -211 493 165 0 0 133 54
+wait 1.45
+shot <PROJECT>/Saved/Wells/well408.png
+dink.CalCam 1 164 148 25 65 110 54
+wait 1.45
+shot <PROJECT>/Saved/Wells/pail408.png
+dink.CalCam 88 208 175 0 22 144 61
+wait 1.45
+shot <PROJECT>/Saved/Wells/drum408.png
+dink.CalCam 245 163 157 107 0 143 48
+wait 1.45
+shot <PROJECT>/Saved/Wells/crank408.png
+dink.CalCam -93 170 207 0 9 80 62
+wait 1.45
+shot <PROJECT>/Saved/Wells/shaft408.png
+dink.CalCam 81 -346 172 0 0 135 58
+wait 1.45
+shot <PROJECT>/Saved/Wells/rear408.png
+r.ForceLOD 1
+dink.CalCam -211 493 165 0 0 133 54
+wait 1.45
+shot <PROJECT>/Saved/Wells/lod1_408.png
+r.ForceLOD 2
+dink.CalCam -211 493 165 0 0 133 54
+wait 1.45
+shot <PROJECT>/Saved/Wells/lod2_408.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 432 303 175
+dink.View -90 -9
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Wells/s432.jsonl
+shot <PROJECT>/Saved/Wells/play432.png
+dink.CalAnchor 51 -486
+dink.CalCam -211 493 198 0 0 166 54
+wait 1.45
+shot <PROJECT>/Saved/Wells/well432.png
+dink.CalCam off
+dink.Goto 497 482 352
+dink.View -90 -9
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Wells/s497.jsonl
+shot <PROJECT>/Saved/Wells/play497.png
+dink.CalAnchor 4 -653
+dink.CalCam -211 493 165 0 0 133 54
+wait 1.45
+shot <PROJECT>/Saved/Wells/well497.png
+dink.CalCam off
+dink.Goto 600 203 260
+dink.View -90 -9
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Wells/s600.jsonl
+shot <PROJECT>/Saved/Wells/play600.png
+dink.CalAnchor 56 -484
+dink.CalCam -211 493 183 0 0 151 54
+wait 1.45
+shot <PROJECT>/Saved/Wells/well600.png
+dink.CalCam off
+dink.Goto 766 250 279
+dink.View -90 -9
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Wells/s766.jsonl
+shot <PROJECT>/Saved/Wells/play766.png
+dink.CalAnchor 5 -513
+dink.CalCam -211 493 193 0 0 161 54
+wait 1.45
+shot <PROJECT>/Saved/Wells/well766.png
+dink.CalCam off
+wait 1
+quit

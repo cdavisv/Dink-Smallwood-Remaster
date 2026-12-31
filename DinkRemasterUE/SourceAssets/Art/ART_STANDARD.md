@@ -23,12 +23,45 @@ Static meshes (props, kit modules, foliage, buildings, doors, weapons) use mater
 
 | Material | Use | Defined in |
 |---|---|---|
+| `MI_Ruin_Timber` | Scorched oak and charred rafters on the 2048 px T_Ruin_Timber BC/N/ORM atlas, shared by the fallen door, collapsed beams and burnt room fragments | `StonebrookRuins/ruins_manifest.json`, `CottageDebris/art_manifest.json` |
+| `MI_Ruin_Thatch` | Smoke-stained reed and charred thatch from the 2048 px T_Ruin_Thatch BC/N/ORM atlas | `StonebrookRuins/ruins_manifest.json` |
+| `MI_Ruin_AshEmber` | Cold ash and charcoal for the two debris piles, 2048 px T_Ruin_AshEmber BC/N/ORM. The room soot decal also samples the base colour. The optional ember mask stays off after the fire. | `StonebrookRuins/ruins_manifest.json` |
+| `MI_Ruin_ScorchGround` | Four feathered ground patches sharing T_Ruin_ScorchGround BC/N/ORM, 2048 px with masked base colour | `StonebrookRuins/ruins_manifest.json` |
+| `MI_Joinery_Oak` | Cabinet oak, the screen 1 table and chairs, cut ends, forged fittings and glazed stock on one shared 2048 px T_Joinery BC/N/ORM sheet | `ShopShelves/art_manifest.json` |
+| `MI_Bakery_Pastry` | Reusable 1024 px T_Bakery_Pastry BC/N/ORM trim sheet for rolled pastry, folded crust and glazed fruit preserves. Pair with the existing cobalt tableware. | `Stonebrook/Refinements/Bakery/art_manifest.json` |
+| `MI_Hearth_Russet` | FiredClay2m with soot and individual brick tones in UV1. | `Stonebrook/Refinements/BrickHearth/art_manifest.json` |
+| `MI_Hearth_Lime` | LimeMortar2m for recessed joints and the vaulted firebox ceiling. | `Stonebrook/Refinements/BrickHearth/art_manifest.json` |
+| `MI_Hearth_Coal` | Non-emissive ash and carbonized wood using the BankedFire atlas. | `Stonebrook/Refinements/BrickHearth/art_manifest.json` |
+| `MI_Embers_BankedFire` | Heat-stained firebrick, charcoal, glowing cracks and ash on the reusable 2048 px T_Embers_BankedFire trim sheet. ORM alpha controls ember intensity. | `Stonebrook/Refinements/Embers/art_manifest.json` |
+| `MI_Chandler_Tallow` | Reusable 1024 px tallow trim for dipped candles, cooled runs, molten wax and burnt cotton. Pair with the shared worn iron. | `Stonebrook/Refinements/Chandler/art_manifest.json` |
+| `MI_Kiln_Cream` | Cream finish for wheel-thrown ceramics on the shared 1024 px T_Kiln_Wheel BC/N/ORM sheet | `Pottery/art_manifest.json` |
+| `MI_Kiln_Celadon` | Celadon finish for wheel-thrown ceramics on the shared 1024 px T_Kiln_Wheel BC/N/ORM sheet | `Pottery/art_manifest.json` |
+| `MI_Kiln_Honey` | Honey finish for wheel-thrown ceramics on the shared 1024 px T_Kiln_Wheel BC/N/ORM sheet | `Pottery/art_manifest.json` |
+| `MI_Kiln_Cobalt` | Cobalt finish for wheel-thrown ceramics on the shared 1024 px T_Kiln_Wheel BC/N/ORM sheet | `Pottery/art_manifest.json` |
+| `MI_Kiln_Oxblood` | Oxblood finish for wheel-thrown ceramics on the shared 1024 px T_Kiln_Wheel BC/N/ORM sheet | `Pottery/art_manifest.json` |
+| `MI_Kiln_Plum` | Plum finish for wheel-thrown ceramics on the shared 1024 px T_Kiln_Wheel BC/N/ORM sheet | `Pottery/art_manifest.json` |
+| `MI_Kiln_Sage` | Sage finish for wheel-thrown ceramics on the shared 1024 px T_Kiln_Wheel BC/N/ORM sheet | `Pottery/art_manifest.json` |
+| `MI_Kiln_Slate` | Slate finish for wheel-thrown ceramics on the shared 1024 px T_Kiln_Wheel BC/N/ORM sheet | `Pottery/art_manifest.json` |
+| `MI_Kiln_Pewter` | Pewter finish for table metal on the shared 1024 px T_Kiln_Wheel BC/N/ORM sheet | `Pottery/art_manifest.json` |
+| `MI_Prop_PotionGlass_Red` | Strength on shared procedural M_Potion_Flask glass, liquid and cork | `PhotorealPass/Props/Potion_Flask/README.md` |
+| `MI_Prop_PotionGlass_Blue` | Defence on shared procedural M_Potion_Flask glass, liquid and cork | `PhotorealPass/Props/Potion_Flask/README.md` |
+| `MI_Prop_PotionGlass_Purple` | Magic on shared procedural M_Potion_Flask glass, liquid and cork | `PhotorealPass/Props/Potion_Flask/README.md` |
+| `MI_Prop_PotionGlass_Mega` | Cycling all-stat finish on shared procedural M_Potion_Flask glass, liquid and cork | `PhotorealPass/Props/Potion_Flask/README.md` |
+| `MI_Gold_Coin_PR` | Struck sun face and reverse on the shared 512 px T_Gold_Coin_PR BC/N/ORM sheet | `PhotorealPass/Unclaimed/CoinHeaps.md` |
+| `MI_Gold_Coins_Few_PR` | Eleven bevelled coins with milled rims on the shared 512 px T_Gold_Coin_PR BC/N/ORM sheet | `PhotorealPass/Unclaimed/CoinHeaps.md` |
+| `MI_Gold_Pile_PR` | Layered stacks with shaded seams on the shared 512 px T_Gold_Coin_PR BC/N/ORM sheet | `PhotorealPass/Unclaimed/CoinHeaps.md` |
+| `MI_Kiln_Brass` | Brass finish for table metal on the shared 1024 px T_Kiln_Wheel BC/N/ORM sheet | `Pottery/art_manifest.json` |
 | `MI_PigPen_Wheat` | Loose wheat for static grain spills and thrown feed. One 512 px BC/N/ORM atlas with paired islands for each kernel. | `PigPen/art_manifest.json` |
-| `MI_S440_HandTools` | Reusable ash grain, leather binding, forged iron, rivets and honed bevels for the felling axe, hatchet and tongs. 512 px BC/N/ORM trim sheet. | `Stonebrook440/art_manifest.json` and `Stonebrook440/tool_surfaces.py` |
+| `MI_S440_HandTools` | Reusable ash grain, leather binding, forged iron, rivets and honed bevels for the felling axe, hatchet, tongs, rake, hoe, shovel and both poses of the scythe and pitchfork. 512 px BC/N/ORM trim sheet. | `Stonebrook440/art_manifest.json`, `Stonebrook440/tool_surfaces.py` and `FieldTools/art_manifest.json` |
+| `MI_Stonebrook_FloorOakV1` | Worn oak for the short and staggered boards in screen 1. T_Stonebrook_FloorOakV1 BC/N/ORM, 2048 px. Map each continuous board within one strip of the atlas. | `Stonebrook/Refinements/FloorOakV1/material_manifest.json` |
 | `MI_Stonebrook_Oak` | oak timber: planks, beams, furniture, staves, fence rails, bark | `Stonebrook/art_manifest.json` |
 | `MI_Stonebrook_Limewash` | limewashed plaster and timber walls | `Stonebrook/art_manifest.json` |
 | `MI_Stonebrook_Fieldstone` | fieldstone masonry, hearths, boulders | `Stonebrook/art_manifest.json` |
 | `MI_Stonebrook_Linen` | cloth: bedding, sacks, covers | `Stonebrook/art_manifest.json` |
+| `MI_Prop_Linen` | Undyed woven linen for mattress ticking, pillowcases and woven stripes. Uses the town Linen tiles at 40 cm with clear dirt and moss masks. | `PhotorealPass/Props/manifest.json` |
+| `MI_Prop_Hessian` | Undyed jute for grain and feed sacks. Tile the weave every 30 cm. | `PhotorealPass/Props/manifest.json` |
+| `MI_Prop_Hessian_Red` | Madder stripes on the same woven jute | `PhotorealPass/Props/manifest.json` |
+| `MI_Prop_Wicker` | Split cane for baskets, with the shared Thatch fibres running along each strip | `PhotorealPass/Props/manifest.json` |
 | `MI_Stonebrook_WroughtIron` | iron: hoops, hinges, fittings, candle holders | `Stonebrook/art_manifest.json` |
 | `MI_Stonebrook_Wicker` | wicker, woven straw, pastry crust | `Stonebrook/art_manifest.json` |
 | `MI_Stonebrook_Soot` | soot and fire-blackened surfaces | `Stonebrook/art_manifest.json` |
@@ -36,7 +69,9 @@ Static meshes (props, kit modules, foliage, buildings, doors, weapons) use mater
 | `MI_Stonebrook_OakLeaf` | leaf cards, grass blades | `StonebrookExterior/exterior_manifest.json` |
 | `MI_Stonebrook_Meadow` | meadow ground (tiling) | `StonebrookExterior/exterior_manifest.json` |
 | `MI_Stonebrook_Earth` | earth paths (tiling) | `StonebrookExterior/exterior_manifest.json` |
-| `MI_Fields_StreamWater` | opaque flowing water on the field kit, 256 px BC/N/ORM | `StonebrookFields/art_manifest.json` |
+| `MI_Fields_StreamWater` | field stream and the Stonebrook440 shallow water variant, shared 256 px BC/N/ORM. The trough also samples the shared 1024 px environment water normal. | `StonebrookFields/art_manifest.json` and `Stonebrook440/art_manifest.json` |
+| `MI_S440_WornIron` | tyre, straps, axle and rivets. Exterior finish using the shared Stonebrook WroughtIron BC/N/ORM maps. | `Stonebrook440/art_manifest.json` |
+| `MI_S440_WorkedOak` | trough boards, wheelbarrow tray, braces, wheel and grips. Shared OakLonggrain2m 1024 px BC/N/ORM with wear and water stains in UV1. | `Stonebrook440/art_manifest.json` |
 | `MI_Shared_Ground_Meadow` | tiling meadow for distant terrain, 1.25 m repeat | [Vista ground](Stonebrook/Refinements/SharedStonebrookVistaV1/SharedGroundV1/native_contract_v2.json) |
 | `MI_Shared_Ground_WetBank` | tiling shoreline soil, 2 m repeat | [Vista ground](Stonebrook/Refinements/SharedStonebrookVistaV1/SharedGroundV1/native_contract_v2.json) |
 | `MI_Shared_Ground_Water` | still opaque water for distant terrain, 2 m repeat | [Vista ground](Stonebrook/Refinements/SharedStonebrookVistaV1/SharedGroundV1/native_contract_v2.json) |
@@ -50,6 +85,7 @@ Static meshes (props, kit modules, foliage, buildings, doors, weapons) use mater
 | `MI_Veg_PineBarkDry` | photoreal pass vegetation: dry/dead pine bark | `PhotorealPass/Vegetation/manifest.json` |
 | `MI_Veg_OakBark` | photoreal pass vegetation: oak bark | `PhotorealPass/Vegetation/manifest.json` |
 | `MI_Veg_WillowBark` | photoreal pass vegetation: willow bark | `PhotorealPass/Vegetation/manifest.json` |
+| `MI_Veg_Shrub` | Four shrubs from sequence 179 use the same 2048 px T_Veg_Shrub BC/N/ORM/SSS atlas. Ovate and lobed sprays occupy separate rows. | `PhotorealPass/Vegetation/manifest.json` |
 | `MI_Veg_DarkBark` | photoreal pass vegetation: dark dead-tree bark | `PhotorealPass/Vegetation/manifest.json` |
 | `MI_Veg_CharredBark` | photoreal pass vegetation: burnt bark | `PhotorealPass/Vegetation/manifest.json` |
 | `MI_Veg_FrostBark` | photoreal pass vegetation: frosted bark | `PhotorealPass/Vegetation/manifest.json` |
@@ -69,6 +105,13 @@ Static meshes (props, kit modules, foliage, buildings, doors, weapons) use mater
 | `MI_ShopSign_Ale` | amber tankard relief on the shared OakWeathered tiles | `PhotorealPass/ShopSigns/manifest.json` |
 | `MI_Struct_OakDark` | dark joists, piles and rail posts in the shared OakWeathered set | `PhotorealPass/Structures/Misc/manifest.json` |
 | `MI_Struct_OakWeathered` | exposed planks and braces in the shared OakWeathered set | `PhotorealPass/Structures/Misc/manifest.json` |
+| `MI_S440_Cordwood` | Bark and riven faces of split timber, poles and branches. Shared Vegetation Deadwood BC/N/ORM, with UV1.U controlling weathering. | [Vegetation](PhotorealPass/Vegetation/manifest.json) |
+| `MI_S440_CutEnds` | Sawn cross sections of rounds, wedges and poles. Shared Vegetation DeadwoodEnd BC/N/ORM, with UV1.U controlling weathering. | [Vegetation](PhotorealPass/Vegetation/manifest.json) |
+| `MI_S440_Thatch` | Rounded eaves and pitched roofs. The repeating 2 m T_S440_Thatch courses carry fine 1.08 m Structures Thatch fibres. | [Fieldstone house](Stonebrook440/README.md), [Thatch set](PhotorealPass/Structures/Sets/Thatch/set.json) |
+| `MI_S440_Rubble` | Lime mortar, sills, chimney blocks and coursed stone. T_S440_Rubble repeats at 2.4 × 4.8 m with Structures FieldBoulder grain. | [House surfaces](Stonebrook440/art_manifest.json), [FieldBoulder set](PhotorealPass/Structures/Sets/FieldBoulder/set.json) |
+| `MI_S440_WeatheredOak` | Planked doors, lintels and casement frames. T_S440_WeatheredOak and shared OakLonggrain2m run along the board. | [House surfaces](Stonebrook440/art_manifest.json) |
+| `MI_S440_LeadedGlass` | Casements with 12 × 16 cm crown glass diamonds and lead strips on the repeating 48 cm T_S440_LeadedGlass BC/N/ORM set. | [House surfaces](Stonebrook440/art_manifest.json) |
+| `MI_S440_FieldStraw` | Cut straw, loose stems and sisal bindings. Shares the Structures Thatch BC/N/ORM maps with roofs and rope. UV1.U controls fibre brightness. | [Thatch set](PhotorealPass/Structures/Sets/Thatch/set.json) |
 | `MI_Struct_Rope` | wound rope and lashings using the shared Thatch set | `PhotorealPass/Structures/Misc/manifest.json` |
 | `MI_Charred_Shoring` | burnt posts, passage lining and iron pins, shared OakWeathered set | `PhotorealPass/SecretPassage/manifest.json` |
 | `MI_Ash_Bank` | scorched soil and broken stones, shared FieldBoulder set | `PhotorealPass/SecretPassage/manifest.json` |
@@ -94,12 +137,14 @@ Static meshes (props, kit modules, foliage, buildings, doors, weapons) use mater
 | `MI_Hellfire_Basalt` | jointed lava columns, broken slopes and basalt walls using the shared 2 m FieldBoulder set | `PhotorealPass/Basalt/manifest.json` |
 | `MI_Struct_CastleAshlar` | castle walls, towers, gatehouse, stone bridge and dressed abbey arch | `PhotorealPass/Structures/Sets/CastleAshlar/set.json` |
 | `MI_Cave_Shale` | cave rock faces, shared 2 m FieldBoulder tiles with weathering from vertex colours | `PhotorealPass/Caverns/manifest.json` |
+| `MI_Seashell_Conch_PR` | Banded ivory, chestnut and salmon throat for the two spiral shells. Both use T_Seashell_Conch_PR BC/N/ORM at 1024 px. | `PhotorealPass/Unclaimed/seashell_conch/Strand/manifest.json` |
 | `MI_Scatter_BeachPebbles` | photoreal pass beach pebble clusters | `PhotorealPass/Terrain/manifest.json` |
 | `MI_Scatter_Pebbles` | photoreal pass pebble clusters | `PhotorealPass/Terrain/manifest.json` |
 | `MI_Wall_DungeonMasonry` | photoreal pass dungeon wall modules (masonry, damp blend by vertex colour) | `PhotorealPass/WallKits/manifest.json` |
 | `MI_Wall_Plaster` | photoreal pass interior wall modules: lime plaster, fallen-plaster blend by vertex colour B, damp (R) and soot (G) | `PhotorealPass/WallKits/manifest.json` |
 | `MI_Wall_Timber` | photoreal pass interior wall modules: timber frame, limewash (B), handling (R) and soot (G) by vertex colour | `PhotorealPass/WallKits/manifest.json` |
 | `MI_Wall_Ivy` | photoreal pass dungeon wall ivy cards (masked, two-sided; the ivy module is interim and not imported yet) | `PhotorealPass/WallKits/manifest.json` |
+| `MI_Env_Terrain_EarthLane` | Worn tracks for the 8 × 2 m path kit. Uses the EarthPath and MeadowTurf layers of `MI_Env_Terrain_EarthWorn` with the repeating 128 px `T_Env_LaneWeights` mask. | [Layer weights](../../Scripts/lane_weights.py) and [material import](../../Scripts/import_lane.py) |
 | `MI_Env_Terrain_<Layer>` | photoreal pass ground: one instance of the master terrain material per layer of `PhotorealPass/Environment/terrain_layers.json` (MeadowTurf, EarthPath, PondMud, ...), plus `MI_Env_Terrain_EarthWorn` and `MI_Env_Terrain_Backdrop` | `PhotorealPass/Terrain/manifest.json` |
 | `M_Env_Water`, `M_Env_WaterShore`, `M_Env_WaterFlat` | photoreal pass water (single-layer water for ponds, shore-aware greybox water, opaque fallback) | `Scripts/import_environment_materials.py` |
 
@@ -183,6 +228,8 @@ A source texture larger than its class cap may ship when the importer caps it: l
 
 - **Every delivered mesh declares the sprite family or families it dresses.** A family is an original sprite sequence, written as the audit writes it (`173 bonuses/barrels/barel-`, the `dink.ini` number and path), or a class id from the data repo's `tools/data/sprite_classes.csv` (`barrel`, `tree_pine_large`). The declaration is a `families` list on the asset's entry in its source manifest, or a row in `Content/Dink/Data/Art/families.json` naming the mesh. A mesh with neither is a violation once it is imported under `Content/Dink`.
 - **Exempt:** screen-fitted terrain that exists for one screen only: meshes named `SM_<Area>_<screen>_{Land,Bank,Water}_*`, `SM_Vista*`, `SM_Ground_*` and `SM_Path_*`. They dress that screen's ground.
+- **Frame-specific tableware** uses `class_blocker: true` to retain the original class variant’s player hull and yaw at the card origin. The option is for a single frame mesh with a plain, unscaled class fallback at the card. Keep the fallback and its variants in order. The placement offsets on these frame rows affect the visible mesh only. See [Pottery](Pottery/README.md).
+
 - **`families.json` binds a family to one mesh** for every greybox placement that no origin or screen binding handles. A class row wins over a sequence row. Rows: `family`, `mesh` (`/Game/Dink/...`), `fit` (default and normal choice `none`: the mesh's authored real size, standing at the card's ground point; opt-in only: `footprint`, uniform scale to fit the layout-scaled sprite card's width and height, and `height`, to the card's height), `yaw_from_sprite` (default false: a stable per-origin yaw; true: the mesh front faces the sprite's view), optional `scripted` (true: also dress placements with a script; default false, so scripted variants stay distinct), `note`.
 - **Bind only what reads right.** A family is bound to a mesh only when the mesh is that thing at that silhouette. A boulder is not pebbles, a chair is not a stool, a leafy oak is not a dead tree, a wicker basket is not a grave: leave those unbound and say so in the row notes of the nearest bound family.
 - **Precedence.** Origin bindings (`replacements`, `hide_origins`, `hide_origins_by_vision`, `warp_overrides`, creature and character `placements`) and screen dressing (`hide_screen_visuals`, `authored_collision_screens`, any manifest with `elements`) win over a family row. The family layer only touches what is still greybox.

@@ -1,0 +1,137 @@
+{
+  "source": "WaterPlants.blend",
+  "assets": {
+    "SM_StreamPlant_05": {
+      "content_path": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_05",
+      "families": [
+        "weed_small"
+      ],
+      "reference_frames": [
+        5
+      ],
+      "origin": "S471_P05",
+      "materials": [
+        "MI_Veg_GroundCover"
+      ],
+      "dimensions_m": [
+        0.645299,
+        0.681617,
+        0.596879
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 1152,
+          "fbx": "SM_StreamPlant_05_LOD0.fbx"
+        },
+        {
+          "lod": 1,
+          "triangles": 288,
+          "fbx": "SM_StreamPlant_05_LOD1.fbx"
+        },
+        {
+          "lod": 2,
+          "triangles": 72,
+          "fbx": "SM_StreamPlant_05_LOD2.fbx"
+        }
+      ],
+      "triangles": 1152,
+      "collision_hulls": 0,
+      "textures": {
+        "T_Veg_GroundCover_BC": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_BC.png",
+        "T_Veg_GroundCover_N": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_N.png",
+        "T_Veg_GroundCover_ORM": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_ORM.png",
+        "T_Veg_GroundCover_SSS": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_SSS.png"
+      },
+      "class": "foliage"
+    },
+    "SM_StreamPlant_06": {
+      "content_path": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_06",
+      "families": [
+        "weed_small"
+      ],
+      "reference_frames": [
+        6
+      ],
+      "origin": "S471_P06",
+      "materials": [
+        "MI_Veg_GroundCover"
+      ],
+      "dimensions_m": [
+        0.708413,
+        0.631161,
+        0.579852
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 1344,
+          "fbx": "SM_StreamPlant_06_LOD0.fbx"
+        },
+        {
+          "lod": 1,
+          "triangles": 336,
+          "fbx": "SM_StreamPlant_06_LOD1.fbx"
+        },
+        {
+          "lod": 2,
+          "triangles": 84,
+          "fbx": "SM_StreamPlant_06_LOD2.fbx"
+        }
+      ],
+      "triangles": 1344,
+      "collision_hulls": 0,
+      "textures": {
+        "T_Veg_GroundCover_BC": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_BC.png",
+        "T_Veg_GroundCover_N": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_N.png",
+        "T_Veg_GroundCover_ORM": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_ORM.png",
+        "T_Veg_GroundCover_SSS": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_SSS.png"
+      },
+      "class": "foliage"
+    },
+    "SM_StreamPlant_01": {
+      "content_path": "/Game/Dink/Foliage/StonebrookFields/SM_StreamPlant_01",
+      "families": [
+        "grass_tall"
+      ],
+      "reference_frames": [
+        1
+      ],
+      "origin": "S471_P07",
+      "materials": [
+        "MI_Veg_GroundCover"
+      ],
+      "dimensions_m": [
+        1.267378,
+        1.133152,
+        0.898345
+      ],
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 6720,
+          "fbx": "SM_StreamPlant_01_LOD0.fbx"
+        },
+        {
+          "lod": 1,
+          "triangles": 1680,
+          "fbx": "SM_StreamPlant_01_LOD1.fbx"
+        },
+        {
+          "lod": 2,
+          "triangles": 420,
+          "fbx": "SM_StreamPlant_01_LOD2.fbx"
+        }
+      ],
+      "triangles": 6720,
+      "collision_hulls": 0,
+      "textures": {
+        "T_Veg_GroundCover_BC": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_BC.png",
+        "T_Veg_GroundCover_N": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_N.png",
+        "T_Veg_GroundCover_ORM": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_ORM.png",
+        "T_Veg_GroundCover_SSS": "../../PhotorealPass/Vegetation/Export/Textures/T_Veg_GroundCover_SSS.png"
+      },
+      "class": "foliage"
+    }
+  }
+}

@@ -1,0 +1,207 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 37 383 314
+dink.View -90 -14
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SaveMachine/s37.jsonl
+shot <PROJECT>/Saved/SaveMachine/play37.png
+dink.CalAnchor 2 -297
+dink.CalCam -194 350 224 0 0 28 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/machine37.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_00.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_01.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_02.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_03.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_04.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_05.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_06.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_07.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_08.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_09.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_10.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse37_11.png
+dink.CalCam 156 323 93 0 0 42 60
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/profile37.png
+dink.CalCam off
+dink.Goto 213 202 214
+dink.View -90 -14
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SaveMachine/s213.jsonl
+shot <PROJECT>/Saved/SaveMachine/play213.png
+dink.CalAnchor 12 -545
+dink.CalCam -194 350 246 0 0 50 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/machine213.png
+dink.CalCam off
+dink.Goto 252 233 225
+dink.View -90 -14
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SaveMachine/s252.jsonl
+shot <PROJECT>/Saved/SaveMachine/play252.png
+dink.CalAnchor 6 -683
+dink.CalCam -194 350 224 0 0 28 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/machine252.png
+dink.CalCam off
+dink.Goto 254 332 138
+dink.View -90 -14
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SaveMachine/s254.jsonl
+shot <PROJECT>/Saved/SaveMachine/play254.png
+dink.CalAnchor 4 -536
+dink.CalCam -194 350 243 0 0 47 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/machine254.png
+dink.CalCam off
+dink.Goto 344 302 267
+dink.View -90 -14
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SaveMachine/s344.jsonl
+shot <PROJECT>/Saved/SaveMachine/play344.png
+dink.CalAnchor -77 -524
+dink.CalCam -194 350 246 0 0 50 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/machine344.png
+dink.CalCam off
+dink.Goto 349 309 252
+dink.View -90 -14
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SaveMachine/s349.jsonl
+shot <PROJECT>/Saved/SaveMachine/play349.png
+dink.CalAnchor -10 -564
+dink.CalCam -194 350 249 0 0 53 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/machine349.png
+dink.CalCam off
+dink.Goto 408 113 209
+dink.View -90 -14
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SaveMachine/s408.jsonl
+shot <PROJECT>/Saved/SaveMachine/play408.png
+dink.CalAnchor 1 -681
+dink.CalCam -194 350 224 0 0 28 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/machine408.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_00.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_01.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_02.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_03.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_04.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_05.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_06.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_07.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_08.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_09.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_10.png
+wait 0.09
+shot <PROJECT>/Saved/SaveMachine/pulse408_11.png
+dink.CalCam 156 323 93 0 0 42 60
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/profile408.png
+dink.Run savebot talk S408_P25
+wait 0.8
+dink.BeatShots <PROJECT>/Saved/SaveMachine/dialogue
+wait 0.7
+dink.Story
+wait 0.7
+dink.Choose 2
+wait 0.5
+dink.Story
+dink.BeatShots off
+shot <PROJECT>/Saved/SaveMachine/leave.png
+wait 0.7
+dink.CalCam 0 30 458 0 0 8 69
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/plan408.png
+dink.CalCam 20 206 120 0 0 44 49
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/inlay408.png
+r.ForceLOD 1
+dink.CalCam -194 350 224 0 0 28 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/lod1_408.png
+r.ForceLOD 2
+dink.CalCam -194 350 224 0 0 28 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/lod2_408.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 569 350 262
+dink.View -90 -14
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SaveMachine/s569.jsonl
+shot <PROJECT>/Saved/SaveMachine/play569.png
+dink.CalAnchor 13 -679
+dink.CalCam -194 350 224 0 0 28 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/machine569.png
+dink.CalCam off
+dink.Goto 588 239 257
+dink.View -90 -14
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SaveMachine/s588.jsonl
+shot <PROJECT>/Saved/SaveMachine/play588.png
+dink.CalAnchor 2 -681
+dink.CalCam -194 350 224 0 0 28 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/machine588.png
+dink.CalCam off
+dink.Goto 768 302 178
+dink.View -90 -14
+wait 2.25
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/SaveMachine/s768.jsonl
+shot <PROJECT>/Saved/SaveMachine/play768.png
+dink.CalAnchor 9 -538
+dink.CalCam -194 350 263 0 0 67 57
+wait 1.3
+shot <PROJECT>/Saved/SaveMachine/machine768.png
+dink.CalCam off
+wait 1
+quit

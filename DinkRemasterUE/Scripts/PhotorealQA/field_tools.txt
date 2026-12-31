@@ -1,0 +1,125 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 35 300 220
+wait 2.4
+dink.SceneAudit <PROJECT>/Saved/FieldTools/site35.jsonl
+dink.CalAnchorOrigin S035_P30 65.0 0.0
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S035_P30.png
+dink.CalCam off
+dink.CalAnchorOrigin S035_P31 25.0 0.0
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S035_P31.png
+dink.CalCam -122 -25 84 -38 -61 7 68
+wait 1.6
+shot <PROJECT>/Saved/FieldTools/S035_P31-head.png
+dink.CalCam off
+dink.Goto 196 300 220
+wait 2.4
+dink.SceneAudit <PROJECT>/Saved/FieldTools/site196.jsonl
+dink.CalAnchorOrigin S196_P39 65.0 -0.0
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S196_P39.png
+dink.CalCam off
+dink.Goto 228 300 220
+wait 2.4
+dink.SceneAudit <PROJECT>/Saved/FieldTools/site228.jsonl
+dink.CalAnchorOrigin S228_P30 -35.0 0.0
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S228_P30.png
+dink.CalCam -97 38 109 -40 13 3 65
+wait 1.6
+shot <PROJECT>/Saved/FieldTools/S228_P30-head.png
+dink.CalCam off
+dink.Goto 229 300 220
+wait 2.4
+dink.SceneAudit <PROJECT>/Saved/FieldTools/site229.jsonl
+dink.CalAnchorOrigin S229_P10 65.0 -0.0
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S229_P10.png
+dink.CalCam off
+dink.Goto 274 300 220
+wait 2.4
+dink.SceneAudit <PROJECT>/Saved/FieldTools/site274.jsonl
+dink.CalAnchorOrigin S274_P12 139.2 0.0
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S274_P12.png
+dink.CalCam off
+dink.Goto 409 300 220
+wait 2.4
+dink.SceneAudit <PROJECT>/Saved/FieldTools/site409.jsonl
+dink.CalAnchorOrigin S409_P33 56.9 0.2
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S409_P33-fixed.png
+dink.CalAnchorOrigin S409_P33 56.9 -93.8
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S409_P33.png
+dink.CalCam 68 -78 94 9 -62 7 64
+wait 1.6
+shot <PROJECT>/Saved/FieldTools/S409_P33-head.png
+dink.CalCam off
+dink.Goto 440 300 220
+wait 2.4
+dink.SceneAudit <PROJECT>/Saved/FieldTools/site440.jsonl
+dink.CalAnchorOrigin S440_P21 -45.4 -0.1
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S440_P21-fixed.png
+dink.CalAnchorOrigin S440_P21 -69.4 -12.1
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S440_P21.png
+dink.CalCam 48 73 64 68 24 2 65
+wait 1.6
+shot <PROJECT>/Saved/FieldTools/S440_P21-head.png
+dink.CalCam off
+dink.CalAnchorOrigin S440_P22 -79.6 -86.2
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S440_P22.png
+dink.CalCam 129 -16 82 56 -9 3 70
+wait 1.6
+shot <PROJECT>/Saved/FieldTools/S440_P22-head.png
+dink.CalCam off
+dink.Goto 734 300 220
+wait 2.4
+dink.SceneAudit <PROJECT>/Saved/FieldTools/site734.jsonl
+dink.CalAnchorOrigin S734_P07 -74.0 0.8
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S734_P07.png
+dink.CalCam off
+dink.Goto 762 300 220
+wait 2.4
+dink.SceneAudit <PROJECT>/Saved/FieldTools/site762.jsonl
+dink.CalAnchorOrigin S762_P07 -39.5 -0.1
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S762_P07-fixed.png
+dink.CalAnchorOrigin S762_P07 -39.5 -48.1
+dink.CalCam 0 60 311 0 0 4 64
+wait 1.7
+shot <PROJECT>/Saved/FieldTools/S762_P07.png
+dink.CalCam off
+dink.Goto 1 315 166
+wait 2
+quit

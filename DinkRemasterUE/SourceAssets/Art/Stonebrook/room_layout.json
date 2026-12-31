@@ -74,8 +74,8 @@
       "origin": "S001_P23",
       "mesh": "SM_Bed_Oak_01",
       "source_pixel": [
-        194.5,
-        287.5
+        197.0615,
+        292
       ],
       "rotation_deg": [
         0,
@@ -92,12 +92,12 @@
       "origin": "S001_P24",
       "mesh": "SM_Bed_Oak_01",
       "source_pixel": [
-        407.5,
-        286.5
+        410.0625,
+        292
       ],
       "rotation_deg": [
         0,
-        0,
+        180,
         0
       ],
       "scale": [
@@ -2833,7 +2833,7 @@
       "height_cm": 0,
       "rotation_deg": [
         0,
-        180,
+        0,
         0
       ],
       "scale": [
@@ -2852,7 +2852,7 @@
       "height_cm": 0,
       "rotation_deg": [
         0,
-        0,
+        180,
         0
       ],
       "scale": [

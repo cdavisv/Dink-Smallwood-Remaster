@@ -671,6 +671,13 @@ bool DinkArtFamily::ParseFamilies(const FString& Json, TArray<FDinkFamilyBinding
 			}
 			B.Frame = int32(FrameNumber);
 		}
+		if ((*Row)->HasField(TEXT("class_blocker")) &&
+			(!(*Row)->TryGetBoolField(TEXT("class_blocker"), B.bClassBlocker) ||
+			 (B.bClassBlocker && (!bHasFrame || B.Span != 0 || B.Mesh.IsEmpty()))))
+		{
+			Errors.Add(FString::Printf(TEXT("%s: class_blocker needs a single frame mesh and a boolean"), *B.Family));
+			continue;
+		}
 		const FString Key = B.Sequence != INDEX_NONE ? FString::Printf(TEXT("seq %d frame %d"), B.Sequence, B.Frame) : B.ClassId.ToString().ToLower();
 		if (Seen.Contains(Key))
 		{
@@ -1000,8 +1007,24 @@ void UDinkArtFamilySubsystem::PreloadFitFootprints() const
 	}
 }
 
+const UStaticMesh* UDinkArtFamilySubsystem::FindWallPiece(const FString& Origin, FTransform& OutWorld) const
+{
+	const auto* Copies = GetWorld()->GetSubsystem<UDinkFamilyDuplicatesSubsystem>();
+	const FWallPiece* Piece = WallPieces.Find(Copies ? Copies->GetDrawer(Origin) : Origin);
+	const UStaticMeshComponent* Part = Piece ? Piece->Component.Get() : nullptr;
+	if (!Part || !Part->IsRegistered()) return nullptr;
+	if (Piece->InstanceIndex == INDEX_NONE) OutWorld = Part->GetComponentTransform();
+	else
+	{
+		const auto* Batch = Cast<UInstancedStaticMeshComponent>(Part);
+		if (!Batch || !Batch->GetInstanceTransform(Piece->InstanceIndex, OutWorld, /*bWorldSpace*/ true)) return nullptr;
+	}
+	return Part->GetStaticMesh();
+}
+
 void UDinkArtFamilySubsystem::Deinitialize()
 {
+	WallPieces.Reset();
 	StartupPictures.Reset();
 	if (FamilyArtChangedHandle.IsValid()) CVarDinkFamilyArt.AsVariable()->OnChangedDelegate().Remove(FamilyArtChangedHandle);
 	FamilyArtChangedHandle.Reset();
@@ -1325,6 +1348,19 @@ UStaticMesh* UDinkArtFamilySubsystem::MeshFor(const FDinkFamilyBinding& Binding,
 	return Variant ? Variant : Main;
 }
 
+// The presentation can change from a randomly selected vase to a specific piece of pottery.
+// Keep the exact original yaw and pivot of the player hull, including variants without one.
+UStaticMesh* UDinkArtFamilySubsystem::ClassBlocker(FName ClassId, const FString& Origin, const FVector& Ground, double CardYaw, FTransform& Out)
+{
+	const FDinkFamilyBinding* Base = DinkArtFamily::Resolve(Bindings, 0, ClassId, 0);
+	if (!Base || Base->ClassId.IsNone()) return nullptr;
+	UStaticMesh* Original = MeshFor(*Base, Origin);
+	if (!Original || !DinkPlayerBlockers::Find(Original)) return nullptr;
+	const double Yaw = CardYaw + (Base->bYawFromSprite ? 0. : DinkArtFamily::StableYaw(Origin)) + Base->YawOffset;
+	Out = DinkArtFamily::MeshTransform(Original->GetBoundingBox(), Ground, Yaw, Base->Scale);
+	return Original;
+}
+
 bool UDinkArtFamilySubsystem::SetPlacementPicture(ADinkPlaceholderActor& Actor, int32 Sequence, int32 Frame, bool bScripted)
 {
 	UWorld* World = GetWorld();
@@ -1507,6 +1543,14 @@ void UDinkArtFamilySubsystem::FollowCardVisibility(const USceneComponent* Card)
 	}
 }
 
+// The optional fourth offset_cm value belongs to a placement. Apply it before
+// calculating spans, including when the placement is in a shared decor batch.
+static double FamilyPlacementFactor(const FDinkFamilyBinding& Binding, FName Origin)
+{
+	const double* Factor = Binding.OffsetScale.Find(Origin);
+	return Factor ? *Factor : 1.0;
+}
+
 bool UDinkArtFamilySubsystem::DressActor(ADinkPlaceholderActor& Actor)
 {
 	DINK_PERF_SCOPE(Dink_Family_DressActor);
@@ -1560,8 +1604,7 @@ bool UDinkArtFamilySubsystem::DressActor(ADinkPlaceholderActor& Actor)
 		AnchorFrame = Actor.Origin->Frame;
 		if (const FDinkFamilyBinding* Own = DinkArtFamily::Resolve(Bindings, Actor.Origin->Sequence, Actor.Origin->ClassId, Actor.Origin->Frame)) YawOffset = Own->YawOffset;
 	}
-	const double* Larger = B->OffsetScale.Find(FName(*P.Origin));      // "offset_cm" fourth number: this placement's size factor
-	const float Scale = float(B->Scale * (Larger ? *Larger : 1.0)) * DinkArtFamily::FitScale(B->Fit, CardScale.X * 100.0, CardScale.Z * 100.0, PlaceBounds.GetSize(), B->bYawFromSprite);
+	const float Scale = float(B->Scale * FamilyPlacementFactor(*B, FName(*P.Origin))) * DinkArtFamily::FitScale(B->Fit, CardScale.X * 100.0, CardScale.Z * 100.0, PlaceBounds.GetSize(), B->bYawFromSprite);
 	const double Yaw = ((Model || B->bYawFromSprite) ? 0.0 : DinkArtFamily::StableYaw(P.Origin)) + YawOffset;
 
 	// +Y is south, towards the original camera: a front-anchored mesh moves back by half its depth
@@ -1612,11 +1655,26 @@ bool UDinkArtFamilySubsystem::DressActor(ADinkPlaceholderActor& Actor)
 		if (B->bCameraBody) StopCamera(*Part, *PieceMesh, Part->GetRelativeScale3D().Z);
 		Actor.AddInstanceComponent(Part);
 		Part->RegisterComponent();
+		if (Index == Pieces.Num() / 2 && P.ClassId.ToString().StartsWith(TEXT("dungeon_wall_stone")))
+			WallPieces.Add(P.Origin, FWallPiece{Part, INDEX_NONE});
 		// A drawn solid body larger than the placement's 1997 hardbox stops the player (player only; unscripted placements,
 		// whose scripts never move or remove them; scripted barrels keep the fitted barrel lifecycle of DinkFamilyCollisionFit,
 		// which checks the barrel actor's components, untouched).
-		if (!P.bScripted) DinkPlayerBlockers::Add(Actor, *Part, FTransform::Identity, PieceMesh, P.Origin);
-		if (P.ClassId == TEXT("thorn_bush") || P.ClassId == TEXT("bush_small"))
+		if (!P.bScripted && B->bClassBlocker)
+		{
+			FTransform Hull;
+			if (UStaticMesh* Original = ClassBlocker(P.ClassId, P.Origin, FVector(CardLocation.X, CardLocation.Y, 0.), 0., Hull))
+				DinkPlayerBlockers::Add(Actor, *Part, Hull.GetRelativeTransform(Part->GetRelativeTransform()), Original, P.Origin);
+		}
+		else if (!P.bScripted) DinkPlayerBlockers::Add(Actor, *Part, FTransform::Identity, PieceMesh, P.Origin);
+		if (P.Sequence == 178 && Part->ComponentHasTag(PickupMeshTag))
+		{
+			if (auto* Land = Actor.GetWorld()->GetSubsystem<UDinkLandformsSubsystem>()) Land->RegisterCoins(*Part);
+		}
+		// The visual may stand on the hardbox several metres from the actor.
+		// Sample the ground at each shrub's base, including all four 179 pictures.
+		if (P.ClassId == TEXT("thorn_bush") || P.ClassId == TEXT("bush_small") ||
+			P.ClassId == TEXT("bush_round_large") || P.ClassId == TEXT("bush_round_medium") || P.ClassId == TEXT("bush_wide"))
 		{
 			if (auto* Land = Actor.GetWorld()->GetSubsystem<UDinkLandformsSubsystem>()) Land->RegisterShrub(*Part);
 		}
@@ -1643,8 +1701,7 @@ bool UDinkArtFamilySubsystem::DressPlacedEffect(ADinkPlaceholderActor& Actor, co
 	const FVector OldScale = Card->GetRelativeScale3D();
 	const FVector OldLocation = Card->GetRelativeLocation();
 	const FName OriginName = Actor.Origin ? FName(*Actor.Origin->OriginId.ToString()) : NAME_None;
-	const double* Larger = Binding.OffsetScale.Find(OriginName);      // "offset_cm" fourth number: this placement's size factor
-	const double Grow = Larger ? *Larger : 1.0;
+	const double Grow = FamilyPlacementFactor(Binding, OriginName);
 	const FVector NewScale(OldScale.X / Binding.EffectFit.X * Grow, OldScale.Y, OldScale.Z / Binding.EffectFit.Y * Grow);
 	const double Width = Unit.GetSize().X * NewScale.X;
 	const double Height = Unit.GetSize().Z * NewScale.Z;
@@ -1831,13 +1888,15 @@ int32 UDinkArtFamilySubsystem::DressInstances(ADinkGreyboxScreen& Screen)
 			FTransform Card;
 			if (!Decor->GetInstanceTransform(O->InstanceIndex, Card, /*bWorldSpace*/ false)) continue;
 			if (UDinkFamilyDuplicatesSubsystem::IsDroppedInstance(*this, O->OriginId.ToString())) continue;  // A208: another copy draws it
-			const FString* Model = Shared->InstanceMeshes.IsEmpty() ? nullptr : Shared->InstanceMeshes.Find(FName(*O->OriginId.ToString()));
+			const FName OriginKey(*O->OriginId.ToString());
+			const float PlacementScale = float(Shared->Scale * FamilyPlacementFactor(*Shared, OriginKey));
+			const FString* Model = Shared->InstanceMeshes.IsEmpty() ? nullptr : Shared->InstanceMeshes.Find(OriginKey);
 			UStaticMesh* MainMesh = Model ? LoadFamilyMesh(*Model, Shared->Family) : MeshFor(*Shared, O->OriginId.ToString());
 			if (!MainMesh) continue;
 			TArray<DinkArtFamily::FSpanPiece> Pieces;
 			{
-				const float MainScale = float(Shared->Scale) * DinkArtFamily::FitScale(Shared->Fit, Card.GetScale3D().X * 100.0, Card.GetScale3D().Z * 100.0, MainMesh->GetBoundingBox().GetSize(), Shared->bYawFromSprite);
-				const double* Run = Shared->SpanCm.IsEmpty() ? nullptr : Shared->SpanCm.Find(FName(*O->OriginId.ToString()));
+				const float MainScale = PlacementScale * DinkArtFamily::FitScale(Shared->Fit, Card.GetScale3D().X * 100.0, Card.GetScale3D().Z * 100.0, MainMesh->GetBoundingBox().GetSize(), Shared->bYawFromSprite);
+				const double* Run = Shared->SpanCm.IsEmpty() ? nullptr : Shared->SpanCm.Find(OriginKey);
 				DinkArtFamily::SpanPieces(*Shared, Run ? *Run : (Shared->Span == 2 ? Card.GetScale3D().Z : Card.GetScale3D().X) * 100.0, MainMesh->GetBoundingBox().GetSize().X * MainScale, Pieces);
 			}
 			for (int32 PieceIndex = 0; PieceIndex < Pieces.Num(); ++PieceIndex)
@@ -1863,7 +1922,7 @@ int32 UDinkArtFamilySubsystem::DressInstances(ADinkGreyboxScreen& Screen)
 			const FBox Bounds = Mesh->GetBoundingBox();
 			// Instance = card relative to the screen root: placement yaw, card centre, scale (width, 1, height) in metres.
 			const FVector At = Card.GetLocation();
-			const float Scale = float(Shared->Scale) * DinkArtFamily::FitScale(Shared->Fit, Card.GetScale3D().X * 100.0, Card.GetScale3D().Z * 100.0, Bounds.GetSize(), Shared->bYawFromSprite);
+			const float Scale = PlacementScale * DinkArtFamily::FitScale(Shared->Fit, Card.GetScale3D().X * 100.0, Card.GetScale3D().Z * 100.0, Bounds.GetSize(), Shared->bYawFromSprite);
 			const double Yaw = Card.Rotator().Yaw + (Shared->bYawFromSprite ? 0.0 : DinkArtFamily::StableYaw(O->OriginId.ToString())) + Shared->YawOffset;
 			// The greybox ground is world Z 0; the screen root sits on it.
 			const double Back = Shared->AnchorFront * 0.5 * DinkArtFamily::DepthAfterYaw(Bounds.GetSize(), Yaw - Card.Rotator().Yaw, Scale);
@@ -1882,13 +1941,21 @@ int32 UDinkArtFamilySubsystem::DressInstances(ADinkGreyboxScreen& Screen)
 				}
 			}
 			// families.json "offset_cm": this one placement stands elsewhere (hangings on the drawn wall)
-			if (const FVector* Offset = Shared->OffsetCm.Find(FName(*O->OriginId.ToString()))) Ground += Screen.GetActorTransform().InverseTransformVector(*Offset);
+			if (const FVector* Offset = Shared->OffsetCm.Find(OriginKey)) Ground += Screen.GetActorTransform().InverseTransformVector(*Offset);
 			const FTransform InstanceTransform = DinkArtFamily::SpanTransform(DinkArtFamily::SeatBounds(Bounds, Shared->bGroundAtPivot), Ground, Yaw, Scale, Pieces[PieceIndex],
-				Shared->PitchDegrees.FindRef(FName(*O->OriginId.ToString())));
-			Family->AddInstance(InstanceTransform, /*bWorldSpace*/ false);
+				Shared->PitchDegrees.FindRef(OriginKey));
+			const int32 Added = Family->AddInstance(InstanceTransform, /*bWorldSpace*/ false);
+			if (PieceIndex == Pieces.Num() / 2 && O->ClassId.ToString().StartsWith(TEXT("dungeon_wall_stone")))
+				WallPieces.Add(O->OriginId.ToString(), FWallPiece{Family, Added});
 			if (Shared->bCameraBody) StopCamera(*Family, *Mesh, InstanceTransform.GetScale3D().Z);
 			// instance transforms are relative to the screen root, as the family component is (player-only blocker, see above)
-			if (O->ScriptName.IsNone()) DinkPlayerBlockers::Add(Screen, *Family, InstanceTransform, Mesh, O->OriginId.ToString());
+			if (O->ScriptName.IsNone() && Shared->bClassBlocker)
+			{
+				FTransform Hull;
+				if (UStaticMesh* Original = ClassBlocker(O->ClassId, O->OriginId.ToString(), FVector(At.X, At.Y, -Screen.GetActorLocation().Z), Card.Rotator().Yaw, Hull))
+					DinkPlayerBlockers::Add(Screen, *Family, Hull, Original, O->OriginId.ToString());
+			}
+			else if (O->ScriptName.IsNone()) DinkPlayerBlockers::Add(Screen, *Family, InstanceTransform, Mesh, O->OriginId.ToString());
 			}
 			++Count;
 		}

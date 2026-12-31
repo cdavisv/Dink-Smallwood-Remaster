@@ -1,0 +1,601 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 179 119 313
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/179.jsonl
+shot <PROJECT>/Saved/Stumps/play179.png
+dink.CalAnchorOrigin S179_P04
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S179_P04.png
+dink.CalAnchor 36 -404
+dink.CalCam 122 166 183 0 0 67 64
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Stumps/S179_P04_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Stumps/S179_P04_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Stumps/S179_P04_L2.png
+r.ForceLOD -1
+dink.CalCam 17 -41 178 0 0 88 55
+wait .85
+shot <PROJECT>/Saved/Stumps/S179_P04_cap.png
+dink.CalCam off
+dink.CalAnchorOrigin S179_P05
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S179_P05.png
+dink.CalAnchor 3814 0
+dink.CalCam 122 166 236 0 0 120 64
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Stumps/S179_P05_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Stumps/S179_P05_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Stumps/S179_P05_L2.png
+r.ForceLOD -1
+dink.CalCam 17 -41 231 0 0 141 55
+wait .85
+shot <PROJECT>/Saved/Stumps/S179_P05_cap.png
+dink.CalCam off
+dink.Goto 180 449 215
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/180.jsonl
+shot <PROJECT>/Saved/Stumps/play180.png
+dink.CalAnchorOrigin S180_P02
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S180_P02.png
+dink.CalCam -84 -111 77 0 0 23 62
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Stumps/S180_P02_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Stumps/S180_P02_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Stumps/S180_P02_L2.png
+r.ForceLOD -1
+dink.CalCam 28 -54 120 0 0 34 55
+wait .85
+shot <PROJECT>/Saved/Stumps/S180_P02_cap.png
+dink.CalCam off
+dink.CalAnchorOrigin S180_P09
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S180_P09.png
+dink.CalAnchor -3693 -147
+dink.CalCam 122 166 226 0 0 110 64
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Stumps/S180_P09_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Stumps/S180_P09_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Stumps/S180_P09_L2.png
+r.ForceLOD -1
+dink.CalCam 17 -41 221 0 0 131 55
+wait .85
+shot <PROJECT>/Saved/Stumps/S180_P09_cap.png
+dink.CalAnchor -3693 -147
+dink.CalCam 132 154 189 0 0 105 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S180_P09_toe.png
+dink.CalCam -149 -136 217 0 0 105 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S180_P09_away.png
+dink.CalCam off
+dink.CalAnchorOrigin S180_P10
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S180_P10.png
+dink.CalAnchor -1569 855
+dink.CalCam 122 166 242 0 0 126 64
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Stumps/S180_P10_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Stumps/S180_P10_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Stumps/S180_P10_L2.png
+r.ForceLOD -1
+dink.CalCam 17 -41 237 0 0 147 55
+wait .85
+shot <PROJECT>/Saved/Stumps/S180_P10_cap.png
+dink.CalAnchor -1569 855
+dink.CalCam 132 154 205 0 0 121 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S180_P10_toe.png
+dink.CalCam -149 -136 233 0 0 121 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S180_P10_away.png
+dink.CalCam off
+dink.Goto 181 154 133
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/181.jsonl
+shot <PROJECT>/Saved/Stumps/play181.png
+dink.CalAnchorOrigin S181_P03
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S181_P03.png
+dink.CalAnchor 49 -429
+dink.CalCam 122 166 199 0 0 83 64
+r.ForceLOD 0
+wait .85
+shot <PROJECT>/Saved/Stumps/S181_P03_L0.png
+r.ForceLOD 1
+wait .85
+shot <PROJECT>/Saved/Stumps/S181_P03_L1.png
+r.ForceLOD 2
+wait .85
+shot <PROJECT>/Saved/Stumps/S181_P03_L2.png
+r.ForceLOD -1
+dink.CalCam 17 -41 194 0 0 104 55
+wait .9
+shot <PROJECT>/Saved/Stumps/S181_P03_cap.png
+dink.CalAnchor 49 -429
+dink.CalCam 132 154 124 0 0 78 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S181_P03_toe.png
+dink.CalCam -149 -136 190 0 0 78 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S181_P03_away.png
+dink.CalCam off
+dink.CalAnchorOrigin S181_P04
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S181_P04.png
+dink.CalCam off
+dink.CalAnchorOrigin S181_P05
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S181_P05.png
+dink.CalAnchor 532 -340
+dink.CalCam 122 166 181 0 0 65 64
+r.ForceLOD 0
+wait .85
+shot <PROJECT>/Saved/Stumps/S181_P05_L0.png
+r.ForceLOD 1
+wait .85
+shot <PROJECT>/Saved/Stumps/S181_P05_L1.png
+r.ForceLOD 2
+wait .85
+shot <PROJECT>/Saved/Stumps/S181_P05_L2.png
+r.ForceLOD -1
+dink.CalCam 17 -41 176 0 0 86 55
+wait .9
+shot <PROJECT>/Saved/Stumps/S181_P05_cap.png
+dink.CalCam off
+dink.Goto 182 433 355
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/182.jsonl
+shot <PROJECT>/Saved/Stumps/play182.png
+dink.CalAnchorOrigin S182_P11
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S182_P11.png
+dink.CalCam off
+dink.CalAnchorOrigin S182_P12
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S182_P12.png
+dink.CalCam off
+dink.Goto 184 433 250
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/184.jsonl
+shot <PROJECT>/Saved/Stumps/play184.png
+dink.CalAnchor 55 -482
+dink.CalCam 87 159 143 0 0 57 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S184_P08.png
+dink.CalCam off
+dink.CalAnchor 370 -483
+dink.CalCam 87 159 133 0 0 47 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S184_P09.png
+dink.CalCam off
+dink.CalAnchorOrigin S184_P27
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S184_P27.png
+dink.CalAnchor -3537 -1380
+dink.CalCam 122 166 177 0 0 61 64
+r.ForceLOD 0
+wait .85
+shot <PROJECT>/Saved/Stumps/S184_P27_L0.png
+r.ForceLOD 1
+wait .85
+shot <PROJECT>/Saved/Stumps/S184_P27_L1.png
+r.ForceLOD 2
+wait .85
+shot <PROJECT>/Saved/Stumps/S184_P27_L2.png
+r.ForceLOD -1
+dink.CalCam 17 -41 172 0 0 82 55
+wait .9
+shot <PROJECT>/Saved/Stumps/S184_P27_cap.png
+dink.CalAnchor -3537 -1380
+dink.CalCam 132 154 140 0 0 56 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S184_P27_toe.png
+dink.CalCam -149 -136 168 0 0 56 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S184_P27_away.png
+dink.CalCam off
+dink.CalAnchorOrigin S184_P29
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S184_P29.png
+dink.CalCam off
+dink.Goto 209 331 217
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/209.jsonl
+shot <PROJECT>/Saved/Stumps/play209.png
+dink.CalAnchorOrigin S209_P11
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S209_P11.png
+dink.CalCam off
+dink.CalAnchorOrigin S209_P12
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S209_P12.png
+dink.CalCam off
+dink.Goto 211 176 349
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/211.jsonl
+shot <PROJECT>/Saved/Stumps/play211.png
+dink.CalAnchorOrigin S211_P05
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S211_P05.png
+dink.CalCam off
+dink.CalAnchorOrigin S211_P06
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S211_P06.png
+dink.CalCam off
+dink.CalAnchorOrigin S211_P07
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S211_P07.png
+dink.CalCam off
+dink.Goto 212 190 367
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/212.jsonl
+shot <PROJECT>/Saved/Stumps/play212.png
+dink.CalAnchorOrigin S212_P04
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S212_P04.png
+dink.CalCam off
+dink.CalAnchorOrigin S212_P05
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S212_P05.png
+dink.CalCam off
+dink.Goto 214 211 377
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/214.jsonl
+shot <PROJECT>/Saved/Stumps/play214.png
+dink.CalAnchorOrigin S214_P10
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S214_P10.png
+dink.CalCam off
+dink.Goto 215 336 375
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/215.jsonl
+shot <PROJECT>/Saved/Stumps/play215.png
+dink.CalAnchorOrigin S215_P02
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S215_P02.png
+dink.CalCam off
+dink.CalAnchorOrigin S215_P08
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S215_P08.png
+dink.CalCam off
+dink.CalAnchorOrigin S215_P09
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S215_P09.png
+dink.CalCam off
+dink.Goto 216 406 377
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/216.jsonl
+shot <PROJECT>/Saved/Stumps/play216.png
+dink.CalAnchorOrigin S216_P07
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S216_P07.png
+dink.CalCam off
+dink.CalAnchorOrigin S216_P12
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S216_P12.png
+dink.CalCam off
+dink.Goto 217 109 204
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/217.jsonl
+shot <PROJECT>/Saved/Stumps/play217.png
+dink.CalAnchorOrigin S217_P05
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S217_P05.png
+dink.CalCam off
+dink.Goto 242 142 216
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/242.jsonl
+shot <PROJECT>/Saved/Stumps/play242.png
+dink.CalAnchorOrigin S242_P06
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S242_P06.png
+dink.CalAnchor 62 -418
+dink.CalCam 132 154 176 0 0 92 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S242_P06_toe.png
+dink.CalCam -149 -136 204 0 0 92 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S242_P06_away.png
+dink.CalCam off
+dink.CalAnchorOrigin S242_P07
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S242_P07.png
+dink.CalCam off
+dink.Goto 243 324 102
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/243.jsonl
+shot <PROJECT>/Saved/Stumps/play243.png
+dink.CalAnchorOrigin S243_P02
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S243_P02.png
+dink.CalCam off
+dink.Goto 246 111 100
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/246.jsonl
+shot <PROJECT>/Saved/Stumps/play246.png
+dink.CalAnchorOrigin S246_P01
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S246_P01.png
+dink.CalAnchor -84 -436
+dink.CalCam 132 154 149 0 0 65 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S246_P01_toe.png
+dink.CalCam -149 -136 177 0 0 65 65
+wait 1.05
+shot <PROJECT>/Saved/Stumps/S246_P01_away.png
+dink.CalCam off
+dink.Goto 283 432 157
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/283.jsonl
+shot <PROJECT>/Saved/Stumps/play283.png
+dink.CalAnchorOrigin S283_P08
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S283_P08.png
+dink.CalCam off
+dink.Goto 307 323 226
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/307.jsonl
+shot <PROJECT>/Saved/Stumps/play307.png
+dink.CalAnchorOrigin S307_P02
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S307_P02.png
+dink.CalCam off
+dink.Goto 316 267 191
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/316.jsonl
+shot <PROJECT>/Saved/Stumps/play316.png
+dink.CalAnchorOrigin S316_P06
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S316_P06.png
+dink.CalCam off
+dink.Goto 334 269 257
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/334.jsonl
+shot <PROJECT>/Saved/Stumps/play334.png
+dink.CalAnchorOrigin S334_P08
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S334_P08.png
+dink.CalCam off
+dink.Goto 503 513 375
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/503.jsonl
+shot <PROJECT>/Saved/Stumps/play503.png
+dink.CalAnchorOrigin S503_P01
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S503_P01.png
+dink.CalAnchor -86 -538
+dink.CalCam 122 166 135 0 0 19 64
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Stumps/S503_P01_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Stumps/S503_P01_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Stumps/S503_P01_L2.png
+r.ForceLOD -1
+dink.CalCam 17 -41 130 0 0 40 55
+wait .85
+shot <PROJECT>/Saved/Stumps/S503_P01_cap.png
+dink.CalCam off
+dink.CalAnchorOrigin S503_P02
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S503_P02.png
+dink.CalAnchor -2572 -151
+dink.CalCam 122 166 135 0 0 19 64
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Stumps/S503_P02_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Stumps/S503_P02_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Stumps/S503_P02_L2.png
+r.ForceLOD -1
+dink.CalCam 17 -41 130 0 0 40 55
+wait .85
+shot <PROJECT>/Saved/Stumps/S503_P02_cap.png
+dink.CalCam off
+dink.CalAnchorOrigin S503_P03
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S503_P03.png
+dink.CalAnchor -1748 -1254
+dink.CalCam 122 166 135 0 0 19 64
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Stumps/S503_P03_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Stumps/S503_P03_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Stumps/S503_P03_L2.png
+r.ForceLOD -1
+dink.CalCam 17 -41 130 0 0 40 55
+wait .85
+shot <PROJECT>/Saved/Stumps/S503_P03_cap.png
+dink.CalCam off
+dink.Goto 523 319 180
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/523.jsonl
+shot <PROJECT>/Saved/Stumps/play523.png
+dink.CalAnchor -129 -552
+dink.CalCam 87 159 141 0 0 55 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S523_P02.png
+dink.CalCam off
+dink.CalAnchor 2097 942
+dink.CalCam 87 159 141 0 0 55 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S523_P03.png
+dink.CalCam off
+dink.Goto 535 191 210
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/535.jsonl
+shot <PROJECT>/Saved/Stumps/play535.png
+dink.CalAnchorOrigin S535_P03
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S535_P03.png
+dink.CalCam off
+dink.CalAnchorOrigin S535_P09
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S535_P09.png
+dink.CalCam off
+dink.Goto 605 104 176
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/605.jsonl
+shot <PROJECT>/Saved/Stumps/play605.png
+dink.CalAnchorOrigin S605_P04
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S605_P04.png
+dink.CalCam off
+dink.Goto 654 165 377
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/654.jsonl
+shot <PROJECT>/Saved/Stumps/play654.png
+dink.CalAnchor 37 -236
+dink.CalCam 87 159 151 0 0 65 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S654_P02.png
+dink.CalCam off
+dink.Goto 671 431 216
+wait 1.6
+dink.View -90 -18
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Stumps/671.jsonl
+shot <PROJECT>/Saved/Stumps/play671.png
+dink.CalAnchorOrigin S671_P69
+dink.CalCam 87 159 106 0 0 20 64
+wait .75
+shot <PROJECT>/Saved/Stumps/S671_P69.png
+dink.CalCam off
+quit

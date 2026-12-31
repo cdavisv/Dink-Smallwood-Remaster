@@ -259,6 +259,11 @@ if [[ $rc -eq 0 ]]; then
 		fi
 		content_note="$(head -1 <<<"$content_note")"
 	fi
+	# Ship the optional travel settings beside the unmodified Unreal launcher.
+	if [[ "$TARGET" == DinkRemaster && "$CONFIG" == Development ]]; then
+		[[ -x "$STAGE/Linux/DinkRemaster.sh" ]] || fail "missing Linux launcher"
+		install -m 755 "$PROJECT_DIR/Scripts/DinkRemaster-Performance.sh" "$STAGE/Linux/" || fail "could not stage performance launcher"
+	fi
 	echo "PACKAGE OK: $TARGET Linux $CONFIG in ${secs}s (${uat_result:-no result line}; ${warnings} warnings; $staged_note; $content_note) binary: $BIN log: $LOG"
 else
 	echo "PACKAGE FAILED (exit $rc) in ${secs}s: ${errors} errors, ${warnings} warnings (${uat_result:-no result line}). First errors:"

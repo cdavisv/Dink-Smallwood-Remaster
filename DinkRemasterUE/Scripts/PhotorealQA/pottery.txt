@@ -1,0 +1,258 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 3 300 310
+wait 4
+dink.SceneAudit <PROJECT>/Saved/Pottery/site3.jsonl
+dink.CalAnchorOrigin S003_P31 0 0
+dink.CalCam 70 161 124 0 0 36 52
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S003_P31.png
+dink.CalCam off
+dink.CalAnchorOrigin S003_P32 0 0
+dink.CalCam 54 -158 126 0 0 31 55
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S003_P32.png
+dink.CalCam off
+dink.Goto 6 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site6.jsonl
+dink.CalAnchorOrigin S006_P25 0 0
+dink.CalCam 70 161 124 0 0 36 52
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S006_P25.png
+dink.CalCam off
+dink.Goto 33 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site33.jsonl
+dink.CalAnchorOrigin S033_P27 0 0
+dink.CalCam 72 405 237 80 166 109 61
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S033_P27.png
+dink.CalCam off
+dink.Goto 34 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site34.jsonl
+dink.CalAnchorOrigin S034_P46 0 0
+dink.CalCam -212 336 311 -74 122 95 49
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S034_P46.png
+dink.CalCam off
+dink.CalAnchorOrigin S034_P48 0 0
+dink.CalCam 35 180 160 111 39 109 48
+wait 1.7
+shot <PROJECT>/Saved/Pottery/S034_P48-detail.png
+dink.CalCam off
+dink.CalAnchorOrigin S034_P45 0 0
+dink.CalCam 29 385 178 -20 174 106 48
+wait 1.7
+shot <PROJECT>/Saved/Pottery/S034_P45-detail.png
+dink.CalCam off
+dink.CalAnchorOrigin S034_P38 0 0
+dink.CalCam 10 272 249 0 54 65 50
+wait 1.6
+shot <PROJECT>/Saved/Pottery/S034_P38-extra.png
+dink.CalCam off
+dink.CalAnchorOrigin S034_P40 0 0
+dink.CalCam 70 161 124 0 0 36 52
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S034_P40.png
+dink.CalCam off
+dink.Goto 35 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site35.jsonl
+dink.CalAnchorOrigin S035_P25 0 0
+dink.CalCam 70 161 124 0 0 36 52
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S035_P25.png
+dink.CalCam off
+dink.Goto 36 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site36.jsonl
+dink.CalAnchorOrigin S036_P33 0 0
+dink.CalCam -296 228 239 -82 118 104 55
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S036_P33.png
+dink.CalCam off
+dink.CalAnchorOrigin S036_P31 0 0
+dink.CalCam -180 -37 110 0 0 20 53
+wait 1.7
+shot <PROJECT>/Saved/Pottery/S036_P31-detail.png
+dink.CalCam off
+dink.CalAnchorOrigin S036_P29 0 0
+dink.CalCam 0 269 301 90 67 66 56
+wait 1.6
+shot <PROJECT>/Saved/Pottery/S036_P29-extra.png
+dink.CalCam off
+dink.Goto 195 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site195.jsonl
+dink.CalAnchorOrigin S195_P27 0 0
+dink.CalCam -79 336 238 78 167 109 60
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S195_P27.png
+dink.CalCam off
+dink.Goto 225 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site225.jsonl
+dink.CalAnchorOrigin S225_P31 0 0
+dink.CalCam 230 278 260 76 41 21 65
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S225_P31.png
+dink.CalCam off
+dink.CalAnchorOrigin S225_P31 0 0
+dink.CalCam 115 103 133 19 -9 24 56
+wait 1.7
+shot <PROJECT>/Saved/Pottery/S225_P31-detail.png
+dink.CalCam off
+dink.CalAnchorOrigin S225_P27 0 0
+dink.CalCam 120 345 207 78 153 105 62
+wait 1.6
+shot <PROJECT>/Saved/Pottery/S225_P27-extra.png
+dink.CalCam off
+dink.CalAnchorOrigin S225_P22 0 0
+dink.CalCam 204 195 237 -3 -5 51 52
+wait 1.6
+shot <PROJECT>/Saved/Pottery/S225_P22-extra.png
+dink.CalCam off
+dink.CalAnchorOrigin S225_P27 0 0
+dink.CalCam 87 413 267 82 165 99 55
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S225_P27.png
+dink.CalCam off
+dink.Goto 226 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site226.jsonl
+dink.CalAnchorOrigin S226_P32 0 0
+dink.CalCam 150 282 269 -34 0 30 62
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S226_P32.png
+dink.CalCam off
+dink.CalAnchorOrigin S226_P27 0 0
+dink.CalCam 120 331 187 80 139 111 54
+wait 1.7
+shot <PROJECT>/Saved/Pottery/S226_P27-detail.png
+dink.CalCam off
+dink.CalAnchorOrigin S226_P27 0 0
+dink.CalCam 0 376 223 80 166 105 60
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S226_P27.png
+dink.CalCam off
+dink.Goto 261 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site261.jsonl
+dink.CalAnchorOrigin S261_P33 0 0
+dink.CalCam 70 161 124 0 0 36 52
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S261_P33.png
+dink.CalCam off
+dink.Goto 409 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site409.jsonl
+dink.CalAnchorOrigin S409_P35 0 0
+dink.CalCam -162 -224 183 -18 -13 20 56
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S409_P35.png
+dink.CalCam off
+dink.Vision 409 1
+wait 1.5
+dink.SceneAudit <PROJECT>/Saved/Pottery/site409v1.jsonl
+dink.CalAnchorOrigin S409_P36 0 0
+dink.CalCam 70 161 124 0 0 36 52
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S409_P36.png
+dink.CalCam off
+dink.Vision 409 0
+wait 0.6
+dink.Goto 537 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site537.jsonl
+dink.CalAnchorOrigin S537_P06 0 0
+dink.CalCam 70 161 124 0 0 36 52
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S537_P06.png
+dink.CalCam off
+dink.Goto 663 300 310
+wait 2.0
+dink.SceneAudit <PROJECT>/Saved/Pottery/site663.jsonl
+dink.CalAnchorOrigin S663_P09 0 0
+dink.CalCam 0 359 376 0 -30 24 77
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S663_P09.png
+dink.CalCam off
+dink.CalAnchorOrigin S663_P14 0 0
+dink.CalCam 0 220 177 0 3 48 56
+wait 1.7
+shot <PROJECT>/Saved/Pottery/S663_P14-detail.png
+dink.CalCam off
+dink.CalAnchorOrigin S663_P09 0 0
+dink.CalCam 66 -248 184 -60 -79 21 55
+wait 1.6
+shot <PROJECT>/Saved/Pottery/S663_P09-extra.png
+dink.CalCam off
+dink.CalAnchorOrigin S663_P10 0 0
+dink.CalCam 0 325 258 -24 0 28 62
+wait 1.6
+shot <PROJECT>/Saved/Pottery/S663_P10-extra.png
+dink.CalCam off
+dink.WalkAudit 764 764 <PROJECT>/Saved/Pottery/land764
+wait 3.5
+dink.SceneAudit <PROJECT>/Saved/Pottery/site764.jsonl
+dink.CalAnchorOrigin S764_P25 0 0
+dink.CalCam 0 -1320 1490 35 -314 5 67
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S764_P25.png
+dink.CalCam off
+dink.CalAnchorOrigin S764_P24 0 0
+dink.CalCam 125 -612 144 0 -430 30 44
+wait 1.7
+shot <PROJECT>/Saved/Pottery/S764_P24-detail.png
+dink.CalCam off
+dink.CalAnchorOrigin S764_P25 0 0
+dink.CalCam -68 -766 207 0 -529 32 48
+wait 1.7
+shot <PROJECT>/Saved/Pottery/S764_P25-detail.png
+dink.CalCam off
+dink.CalAnchorOrigin S764_P26 0 0
+dink.CalCam 24 -702 290 12 -358 18 52
+wait 1.6
+shot <PROJECT>/Saved/Pottery/S764_P26-extra.png
+dink.CalCam off
+dink.CalAnchorOrigin S764_P14 0 0
+dink.CalCam 70 161 124 0 0 36 52
+wait 1.5
+shot <PROJECT>/Saved/Pottery/S764_P14.png
+dink.CalCam off
+dink.Goto 1 300 330
+wait 1.8
+dink.WalkAudit 3 3 <PROJECT>/Saved/Pottery/walk3
+wait 2.5
+dink.WalkAudit 6 6 <PROJECT>/Saved/Pottery/walk6
+wait 2.5
+dink.WalkAudit 33 36 <PROJECT>/Saved/Pottery/walk33
+wait 6.0
+dink.WalkAudit 195 195 <PROJECT>/Saved/Pottery/walk195
+wait 2.5
+dink.WalkAudit 225 226 <PROJECT>/Saved/Pottery/walk225
+wait 4.0
+dink.WalkAudit 261 261 <PROJECT>/Saved/Pottery/walk261
+wait 2.5
+dink.WalkAudit 409 409 <PROJECT>/Saved/Pottery/walk409
+wait 2.5
+dink.WalkAudit 537 537 <PROJECT>/Saved/Pottery/walk537
+wait 2.5
+dink.WalkAudit 663 663 <PROJECT>/Saved/Pottery/walk663
+wait 2.5
+dink.WalkAudit 764 764 <PROJECT>/Saved/Pottery/walk764 quit
+wait 2.5
+quit

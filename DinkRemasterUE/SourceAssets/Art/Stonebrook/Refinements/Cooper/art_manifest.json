@@ -1,0 +1,42 @@
+{
+  "source": "Cooper.blend",
+  "assets": {
+    "SM_Barrel_Smashed_PR": {
+      "content_path": "/Game/Dink/Props/Stonebrook/Cooper/SM_Barrel_Smashed_PR",
+      "families": [
+        "173 bonuses/barrels/barel-"
+      ],
+      "reference_frames": [
+        6
+      ],
+      "fbx": "SM_Barrel_Smashed_PR.fbx",
+      "materials": [
+        "MI_S440_WorkedOak",
+        "MI_S440_CutEnds",
+        "MI_S440_WornIron"
+      ],
+      "triangles": 5980,
+      "nanite": false,
+      "collision_hulls": 0,
+      "render_only": true,
+      "source_hulls": 1,
+      "dimensions_m": [
+        1.6350877285003662,
+        1.6425573825836182,
+        0.09570617228746414
+      ],
+      "textures": {
+        "T_Shared_OakLonggrain2m_BC": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_BC.png",
+        "T_Shared_OakLonggrain2m_N_GL": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_N_GL.png",
+        "T_Shared_OakLonggrain2m_ORM": "../../../SharedMaterials/OakLime2mV1/Textures/T_Shared_OakLonggrain2m_ORM.png",
+        "T_Veg_DeadwoodEnd_BC": "../../../PhotorealPass/Vegetation/Export/Textures/T_Veg_DeadwoodEnd_BC.png",
+        "T_Veg_DeadwoodEnd_N": "../../../PhotorealPass/Vegetation/Export/Textures/T_Veg_DeadwoodEnd_N.png",
+        "T_Veg_DeadwoodEnd_ORM": "../../../PhotorealPass/Vegetation/Export/Textures/T_Veg_DeadwoodEnd_ORM.png",
+        "T_Stonebrook_WroughtIron_BC": "../../../Stonebrook/Textures/T_Stonebrook_WroughtIron_BC.png",
+        "T_Stonebrook_WroughtIron_N": "../../../Stonebrook/Textures/T_Stonebrook_WroughtIron_N.png",
+        "T_Stonebrook_WroughtIron_ORM": "../../../Stonebrook/Textures/T_Stonebrook_WroughtIron_ORM.png"
+      },
+      "class": "prop"
+    }
+  }
+}

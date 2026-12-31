@@ -1,0 +1,27 @@
+{
+  "name": "SM_Floor_Oak_2m_01",
+  "class": "kit_floor",
+  "content_path": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01",
+  "triangles": 896,
+  "dimensions_m": [
+    1.994,
+    2.0,
+    0.11
+  ],
+  "textures": {
+    "T_Stonebrook_FloorOakV1_BC": "../FloorOakV1/Textures/T_Stonebrook_FloorOakV1_BC.png",
+    "T_Stonebrook_FloorOakV1_N": "../FloorOakV1/Textures/T_Stonebrook_FloorOakV1_N.png",
+    "T_Stonebrook_FloorOakV1_ORM": "../FloorOakV1/Textures/T_Stonebrook_FloorOakV1_ORM.png",
+    "T_Stonebrook_WroughtIron_BC": "../../Textures/T_Stonebrook_WroughtIron_BC.png",
+    "T_Stonebrook_WroughtIron_N": "../../Textures/T_Stonebrook_WroughtIron_N.png",
+    "T_Stonebrook_WroughtIron_ORM": "../../Textures/T_Stonebrook_WroughtIron_ORM.png"
+  },
+  "materials": [
+    "MI_Stonebrook_FloorOakV1",
+    "MI_Stonebrook_WroughtIron"
+  ],
+  "fbx": "SM_Floor_Oak_2m_01.fbx",
+  "source_blend": "LaidOak.blend",
+  "screen": 1,
+  "construction": "Eight oak courses, staggered joints and 32 low iron heads over the original 2 m collision box."
+}

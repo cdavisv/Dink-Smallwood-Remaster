@@ -647,7 +647,7 @@
    "open_edges": 0,
    "refitted": 1,
    "max_shallow_sample_m": 0.05106,
-   "fit_sha256": "5946949a59f26e1f8520b7efaab537729bc76df3704b5fd10fb89902a073ada0",
+   "fit_sha256": "e22ba0d9c87014a55851e6bb98eb5753cc2747f6ce06b63a5e748d1e57b56f3e",
    "class": "kit_piece",
    "lod0_triangles": 5988,
    "lod1_triangles": 880,
@@ -988,7 +988,7 @@
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.04907,
-   "fit_sha256": "cac5f0f4ddcc3185c922638eb84be4b0d9fdf5987c15194d47759994620efded",
+   "fit_sha256": "257fb4ebb6843670a1e5e839a43e320c535e7eb239afdd3c70c7e79a2c6223f2",
    "class": "kit_piece",
    "lod0_triangles": 4264,
    "lod1_triangles": 688,
@@ -1007,23 +1007,23 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    7.9219,
-    13.3732,
-    1.0684
+    7.3849,
+    12.7197,
+    0.9074
    ],
    "materials": [
     "MI_Escarpment_Sandstone"
    ],
-   "stones": 29,
+   "stones": 32,
    "collision_hulls": 0,
    "open_edges": 0,
    "refitted": 0,
-   "max_shallow_sample_m": 0.05089,
-   "fit_sha256": "9f8f04a79d31da8a8d715c60553d99f2b27af0bc0ecf79d997c9a1eb5765a754",
+   "max_shallow_sample_m": 0.04582,
+   "fit_sha256": "9afedc127a25798db9e2f8b9d4370e1f3406d1d39a505a1799b9091ed3a2e009",
    "class": "kit_piece",
-   "lod0_triangles": 2664,
-   "lod1_triangles": 452,
-   "lod2_triangles": 184
+   "lod0_triangles": 2964,
+   "lod1_triangles": 464,
+   "lod2_triangles": 198
   },
   {
    "name": "SM_LowCliff_341",
@@ -1226,7 +1226,7 @@
    "dimensions_m": [
     5.287,
     3.5325,
-    1.1148
+    1.1156
    ],
    "materials": [
     "MI_Escarpment_Sandstone"
@@ -1236,7 +1236,7 @@
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.04509,
-   "fit_sha256": "ec230d593f08c6ea16f353f921b17e6836019dd14762e3d6914783ce808da8cd",
+   "fit_sha256": "135354279dccd09201efd995cd5e74bd422cdf432ed0a6984922af860e7e9509",
    "class": "kit_piece",
    "lod0_triangles": 920,
    "lod1_triangles": 156,
@@ -1257,7 +1257,7 @@
    "dimensions_m": [
     4.6418,
     4.3785,
-    1.41
+    1.4108
    ],
    "materials": [
     "MI_Escarpment_Sandstone"
@@ -1267,7 +1267,7 @@
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.04815,
-   "fit_sha256": "ae80e9276a810cbb2b0e7111b3f7f55239c37049fd8acb892b5a0fe481ed622d",
+   "fit_sha256": "92c61a023afc15571d792f176b0316a399f317682949d2e8818cf07fbd20eb28",
    "class": "kit_piece",
    "lod0_triangles": 968,
    "lod1_triangles": 140,
@@ -1298,7 +1298,7 @@
    "open_edges": 0,
    "refitted": 1,
    "max_shallow_sample_m": 0.05241,
-   "fit_sha256": "a1155e56326dfd552a836698c560b636e4e38caa6fdccf66ff84a3049bb63804",
+   "fit_sha256": "b96775ebcf6bde642ece07ef43f9def103d0f076842773115dd5bf9a02b6c183",
    "class": "kit_piece",
    "lod0_triangles": 3876,
    "lod1_triangles": 668,
@@ -1329,7 +1329,7 @@
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.04232,
-   "fit_sha256": "02eeccec281f8ba77f58282fb713a3af7206f34e1e912104b552b1d7da992cc3",
+   "fit_sha256": "405cec3369c9b37a0166c51aa72cb13d76cfe2983bc44810c863f665c8411071",
    "class": "kit_piece",
    "lod0_triangles": 7296,
    "lod1_triangles": 1128,
@@ -1360,7 +1360,7 @@
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.05052,
-   "fit_sha256": "a08721c05a7a2523978bbc628e1f4b61dac0e548c283a84354183d82f106debf",
+   "fit_sha256": "9cf6de61220c7334663b45c16767d08a4b5c7d1691b075bd0798988eb52f1074",
    "class": "kit_piece",
    "lod0_triangles": 5504,
    "lod1_triangles": 820,
@@ -1391,7 +1391,7 @@
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.04908,
-   "fit_sha256": "74bc5784385631266e6fd7f8177c77e2c7705b25acb4525c813568791506b9de",
+   "fit_sha256": "dbe699ad82d59e1a9a89317131951b1162c41be53c0e1d0557caf04b5157a322",
    "class": "kit_piece",
    "lod0_triangles": 2880,
    "lod1_triangles": 484,
@@ -1422,7 +1422,7 @@
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.0451,
-   "fit_sha256": "bcc5b854c7f8c74985e3c8ffe04095d5ee2042ace1fe5cb0722003394ed4fcf1",
+   "fit_sha256": "bcddc8bdce9e6eac5d015a549b3de67c3734d134be69326a4138b32c35d86548",
    "class": "kit_piece",
    "lod0_triangles": 4376,
    "lod1_triangles": 684,
@@ -1577,7 +1577,7 @@
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.05289,
-   "fit_sha256": "487a47a5ec8c57959b9ba79c1b498f284797efc14f410e47a555afa7b98cab11",
+   "fit_sha256": "9ba26ee5ef6a8885f9d45ce100f4575ee31e1f4631e790fc8bca9c757d4e5e6d",
    "class": "kit_piece",
    "lod0_triangles": 5276,
    "lod1_triangles": 848,
@@ -1670,7 +1670,7 @@
    "open_edges": 0,
    "refitted": 0,
    "max_shallow_sample_m": 0.05061,
-   "fit_sha256": "8f020888eeae58c7b7888553bda8fdb1556a049cd5127e467fe7a419b1f6a6fd",
+   "fit_sha256": "eb0ee148867a3cf9d3f661228a146fb1039402a7a26af385eeed97aa5e2a64ef",
    "class": "kit_piece",
    "lod0_triangles": 9988,
    "lod1_triangles": 1740,
@@ -2517,8 +2517,8 @@
    "name": "SM_LowCliff_749",
    "screen": 749,
    "px": [
-    420,
-    120
+    400,
+    110
    ],
    "source_blend": "LowCliffs.blend",
    "fbx": "SM_LowCliff_749.fbx",
@@ -2526,30 +2526,30 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    32.9014,
-    14.1102,
-    2.3038
+    32.4169,
+    13.9891,
+    2.0473
    ],
    "materials": [
     "MI_Escarpment_Sandstone"
    ],
-   "stones": 77,
+   "stones": 66,
    "collision_hulls": 0,
    "open_edges": 0,
    "refitted": 0,
-   "max_shallow_sample_m": 0.0514,
-   "fit_sha256": "8a754b8e4d347fecb8ab171505e3b242847c6ccff0d589774c524e68acbbcead",
+   "max_shallow_sample_m": 0.0494,
+   "fit_sha256": "b21b1e1ab5c08ac654a71c12a242838577abba958b15e5be6397346af8b9048d",
    "class": "kit_piece",
-   "lod0_triangles": 7164,
-   "lod1_triangles": 1144,
-   "lod2_triangles": 478
+   "lod0_triangles": 6192,
+   "lod1_triangles": 988,
+   "lod2_triangles": 406
   },
   {
    "name": "SM_LowCliff_750",
    "screen": 750,
    "px": [
-    160,
-    120
+    180,
+    100
    ],
    "source_blend": "LowCliffs.blend",
    "fbx": "SM_LowCliff_750.fbx",
@@ -2557,23 +2557,23 @@
     "cliff_face"
    ],
    "dimensions_m": [
-    27.0,
-    15.0965,
-    2.1537
+    27.034,
+    15.1108,
+    2.4805
    ],
    "materials": [
     "MI_Escarpment_Sandstone"
    ],
-   "stones": 63,
+   "stones": 66,
    "collision_hulls": 0,
    "open_edges": 0,
-   "refitted": 1,
-   "max_shallow_sample_m": 0.0676,
-   "fit_sha256": "e61882067b7b6f26f6bc89f9fe091809b71dc98b3315a561d3ff27e4911c1419",
+   "refitted": 0,
+   "max_shallow_sample_m": 0.04953,
+   "fit_sha256": "1acba17a65c95e00a725e2704cb80a396baa1738f3116095a1b76880cb0ed048",
    "class": "kit_piece",
-   "lod0_triangles": 5856,
-   "lod1_triangles": 960,
-   "lod2_triangles": 398
+   "lod0_triangles": 6096,
+   "lod1_triangles": 1016,
+   "lod2_triangles": 422
   }
  ],
  "integration": {

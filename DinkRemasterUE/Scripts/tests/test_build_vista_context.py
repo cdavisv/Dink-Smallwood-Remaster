@@ -35,6 +35,11 @@ class CompositionReceiptTests(unittest.TestCase):
                     'scale': [1, 1, 1], 'collision': False, 'camera_occluder': False}
         self.base_rows = [row('Base_%03d' % i) for i in range(316)]
         self.new_rows = [row('VistaV4_New_%02d' % i) for i in range(43)]
+        for start, count, prefix in [(179, 8, 'Vista_PineLayer_'), (231, 10, 'Vista_Pine_')]:
+            for i in range(count):
+                self.base_rows[start+i].update(name=prefix + str(i), asset_path_proposal=builder.PINE)
+        for i in range(8):
+            self.new_rows[35+i].update(name='VistaV4_Woodland_%02d' % i, asset_path_proposal=builder.PINE)
         self.additions.write_text(json.dumps({'base_scene_sha256': builder.sha(self.base_scene),
                                              'new_mesh_packages': 0, 'instances': self.new_rows}))
         self.receipt = {'schema': 'dink-vista-source-verification/2', 'passed': True,
@@ -73,6 +78,47 @@ class CompositionReceiptTests(unittest.TestCase):
                         'composition_additions_sha256': builder.sha(self.additions)}}
         self.assertEqual(json.dumps(actual, indent=2), json.dumps(expected, indent=2))
         self.assertNotIn('receipt_sha256', actual['source_provenance'])
+
+    def test_current_layout_keeps_the_two_neighbouring_houses_cosmetic(self):
+        data = self.root / 'ImportData'
+        data.mkdir()
+        (data / 'screens.json').write_text(json.dumps({'screens': [{'screen': 1, 'corners': {
+            'nw': [5, 20], 'ne': [35, 20], 'sw': [5, 40], 'se': [35, 40]}}]}))
+        old = '/Game/Dink/Kits/StonebrookExterior/SM_Cottage_Stonebrook_01.SM_Cottage_Stonebrook_01'
+        for index, side in enumerate(['East', 'SouthWest'], 174):
+            self.base_rows[index].update(name='Vista_Neighbor_' + side, asset_path_proposal=old,
+                                         world_cm_proposal=[-183806.0975, 393595.98, 4])
+        # This receipt fixture has no FBX exports. The verge tests exercise
+        # the terrain solve independently, including wider roots at LOD2.
+        with patch('vista_verge.fit_verge') as plant, patch('vista_verge.fit_lane') as lane:
+            result = builder.build_runtime(self.root)
+            plant.assert_called_once()
+            lane.assert_called_once_with(result['elements'])
+            self.assertIs(plant.call_args.args[1], result['elements'])
+        self.assertEqual(result['context'], {'visibility': 'owner_screen_only', 'render_only': True})
+        houses = [row for row in result['elements'] if row['mesh'].endswith('.SM_Cottage_Stonebrook_PR')]
+        self.assertEqual(len(houses), 2)
+        for row in houses:
+            self.assertAlmostEqual(row['world_cm'][0], 2017.5, places=4)
+            self.assertAlmostEqual(row['world_cm'][1], 4000, places=4)
+            self.assertLess(row['world_cm'][2], 0)
+            self.assertAlmostEqual(row['scale'][2], 8/7)
+            self.assertFalse(row['collision'] or row['camera_occluder'])
+        # The render-only adjustment follows the room origin. The editable
+        # composition and the source placement identities remain unchanged.
+        pines = [r for r in result['elements'] if r['mesh'] == builder.PINE]
+        self.assertEqual(len(pines), 26)
+        self.assertEqual(pines[0]['world_cm'], [-805, 7295, 219.8])
+        self.assertTrue(all(not (r['collision'] or r['camera_occluder']) for r in pines))
+        self.assertEqual(builder.build(self.root)['elements'][179]['world_cm'], [1, 2, 3])
+        self.base_rows[179]['name'] = 'Unexpected tree'
+        with self.assertRaisesRegex(ValueError, '26 original'):
+            builder.build_runtime(self.root)
+        self.base_rows[179]['name'] = 'Vista_PineLayer_0'
+        self.assertEqual(builder.build(self.root)['elements'][174]['mesh'], old)
+        self.base_rows[3]['asset_path_proposal'] = old
+        with self.assertRaisesRegex(ValueError, 'two original'):
+            builder.build_runtime(self.root)
 
     def test_artist_scene_edit_rejects_stale_success_receipt(self):
         self.scene.write_bytes(b'artist moved one grass instance')

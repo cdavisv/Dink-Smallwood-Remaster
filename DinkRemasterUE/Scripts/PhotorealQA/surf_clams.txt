@@ -1,0 +1,116 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 730 395 302
+dink.View 90 -18
+wait 2
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/SurfClams/s730.jsonl
+shot <PROJECT>/Saved/SurfClams/play730.png
+dink.CalAnchor -22.1 -1047.4
+dink.CalCam -20 62 23.0 0 0 11.0 51
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/Bside.png
+dink.CalCam 0 1 93.0 0 0 11.0 62
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/Btop.png
+r.ForceLOD 0
+dink.CalCam 16 -64 57.0 0 0 11.0 58
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/B0.png
+r.ForceLOD 1
+dink.CalCam 16 -64 57.0 0 0 11.0 58
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/B1.png
+r.ForceLOD -1
+dink.CalCam -96 435 184.0 0 0 11.0 67
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/Bplay.png
+dink.CalAnchor 202.8 -1012.7
+dink.CalCam -20 62 29.7 0 0 17.7 51
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/Aside.png
+dink.CalCam 0 1 99.7 0 0 17.7 62
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/Atop.png
+r.ForceLOD 0
+dink.CalCam 16 -64 63.7 0 0 17.7 58
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/A0.png
+r.ForceLOD 1
+dink.CalCam 16 -64 63.7 0 0 17.7 58
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/A1.png
+r.ForceLOD -1
+dink.CalCam -96 435 190.7 0 0 17.7 67
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/Aplay.png
+dink.CalCam off
+dink.Goto 727 222 185
+dink.View 90 -18
+wait 2
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/SurfClams/s727.jsonl
+shot <PROJECT>/Saved/SurfClams/play727.png
+dink.CalAnchor 420.8 -1068.9
+dink.CalCam -20 62 38.7 0 0 26.7 51
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/Cside.png
+dink.CalCam 0 1 108.7 0 0 26.7 62
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/Ctop.png
+r.ForceLOD 0
+dink.CalCam 16 -64 72.7 0 0 26.7 58
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/C0.png
+r.ForceLOD 1
+dink.CalCam 16 -64 72.7 0 0 26.7 58
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/C1.png
+r.ForceLOD -1
+dink.CalCam -96 435 199.7 0 0 26.7 67
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/Cplay.png
+dink.CalAnchor 2136.7 847.2
+dink.CalCam 32 -65 28.3 0 0 -1.7 55
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/tide.png
+dink.CalCam off
+dink.Goto 615 207 296
+dink.View 90 -18
+wait 2
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/SurfClams/s615.jsonl
+shot <PROJECT>/Saved/SurfClams/play615.png
+dink.CalAnchor 157.6 -843.3
+dink.CalCam 32 -65 48.3 0 0 18.3 55
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/dune.png
+dink.CalCam off
+dink.Goto 483 353 299
+dink.View 90 -18
+wait 2
+dink.Player
+dink.CalAnchor
+dink.SceneAudit <PROJECT>/Saved/SurfClams/s483.jsonl
+shot <PROJECT>/Saved/SurfClams/play483.png
+dink.CalAnchor -285.2 -844.9
+dink.CalCam 32 -65 29.2 0 0 -0.8 55
+wait 1.3
+shot <PROJECT>/Saved/SurfClams/wet.png
+dink.CalCam off
+quit

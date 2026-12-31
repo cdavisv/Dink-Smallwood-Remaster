@@ -757,6 +757,10 @@
      "old_planks_02"
     ],
     "texture_set": "OakWeathered"
+   },
+   "MI_S440_Thatch": {
+    "existing": true,
+    "folder": "/Game/Dink/Materials/Stonebrook440"
    }
   },
   "assets": {
@@ -1059,9 +1063,9 @@
      "MI_Struct_Earth"
     ],
     "lod_triangles": [
-     63110,
-     28398,
-     12622
+     59448,
+     28820,
+     12446
     ],
     "bounds_min_m": [
      -5.3,
@@ -1073,7 +1077,10 @@
      5.2,
      9.215
     ],
-    "collision_hulls": 8
+    "collision_hulls": 8,
+    "slot_override": {
+     "MI_Struct_Thatch": "MI_S440_Thatch"
+    }
    },
    "SM_Island_Hut_Round_PR": {
     "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Misc/SM_Island_Hut_Round_PR.fbx",
@@ -1713,9 +1720,9 @@
     "MI_Struct_Earth"
    ],
    "source_blend": "Misc.blend",
-   "lod0_triangles": 63110,
-   "lod1_triangles": 28398,
-   "lod2_triangles": 12622,
+   "lod0_triangles": 59448,
+   "lod1_triangles": 28820,
+   "lod2_triangles": 12446,
    "dimensions_m": [
     10.6,
     11.4,
@@ -1745,7 +1752,11 @@
    },
    "status": "interim: three review rounds (Structures/review/misc1-3); not claimed photoreal",
    "material_exception": "kit material on shared tiling scan sets with a vertex-colour weathering layer; not a private bake",
-   "known_weaknesses": "As the two-storey cottage; the wing simply intersects the main block (thatch through thatch, wall through wall) with no valley; 63,000 triangles (soft target 60,000)."
+   "known_weaknesses": "As the two-storey cottage; the wing simply intersects the main block (thatch through thatch, wall through wall) with no valley; 63,000 triangles (soft target 60,000).",
+   "roof_finish": "tools/village_thatch.py",
+   "slot_override": {
+    "MI_Struct_Thatch": "MI_S440_Thatch"
+   }
   },
   {
    "name": "SM_Island_Hut_Round_PR",

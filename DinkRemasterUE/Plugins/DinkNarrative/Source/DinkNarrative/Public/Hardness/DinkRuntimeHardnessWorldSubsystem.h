@@ -26,6 +26,7 @@ protected:
 private:
     friend class UDinkHardnessPrismComponent;
     void PreloadCollision();
+    TSharedPtr<class FDinkCollisionPages> CollisionPages;
     TMap<TWeakObjectPtr<UBodySetup>, TSharedPtr<struct FDinkCookedCopyPool>> CookedCopies;
     struct FEntry;
     TMap<int32,TSharedPtr<FEntry>> Owners;

@@ -196,6 +196,8 @@ public:
 	int32 SnapScreenDecor(ADinkGreyboxScreen& Screen);
 	/** Ground each visible shrub independently, preserving the parent hardbox and script. */
 	void RegisterShrub(UStaticMeshComponent& Piece);
+	/** Keep flat coin pickups parallel to their patch of visible terrain. */
+	void RegisterCoins(UStaticMeshComponent& Piece);
 
 private:
 	struct FBuilt
@@ -231,6 +233,8 @@ private:
 	/** Screens whose ground could not be replaced (no shore water material on the water slot): they keep the flat ground. */
 	TSet<int32> Skipped;
 	/** What SnapPlacedActors added to each actor and decor instance (so switching off puts them back). */
+	TMap<TWeakObjectPtr<UStaticMeshComponent>, FQuat> CoinRestRotations;
+	void SeatCoins(UStaticMeshComponent& Piece) const;
 	TMap<TWeakObjectPtr<UStaticMeshComponent>, float> ShrubOffsets;
 	float SeatShrub(UStaticMeshComponent& Piece) const;
 	TMap<TWeakObjectPtr<AActor>, float> ActorLift;

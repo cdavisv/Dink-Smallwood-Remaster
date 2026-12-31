@@ -1,7 +1,7 @@
 """Photoreal replacements for the Stonebrook exterior (first screens): thatched fieldstone cottage, split-rail fence kit and gate,
 well, field boulders.   blender -b -t 4 --python stonebrook_build.py
 Footprints, pivots and the door position follow SourceAssets/Art/StonebrookExterior/exterior_manifest.json so they swap in place."""
-import bpy, os, sys, json, math
+import bpy, bmesh, os, sys, json, math
 import numpy as np
 from mathutils import Matrix
 _T = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'TownExteriors', 'tools', 'town_build2.py')
@@ -74,7 +74,8 @@ def wall_run(m, L, openings, zt=WH, t=WT_):
         else:                                                   # doorway: oak frame, worn threshold, the dark room behind
             timber(m, [ox0, -y + 0.1, 0.0], [ox0 + 0.12, -y + 0.26, oz1], 0.012, 0.003); timber(m, [ox1 - 0.12, -y + 0.1, 0.0], [ox1, -y + 0.26, oz1], 0.012, 0.003)
             m.block([ox0 - 0.2, -y - 0.42, -0.02], [ox1 + 0.2, -y + 0.3, 0.09], SF, T_STONE * 0.5, 0.03, 0.008, tag=TAG_STONE)
-            m.block([ox0, -y + 0.3, 0.0], [ox1, y + 0.05, oz1], SO, T_TIMBER, 0.0, 0.0, tag=TAG_GLASS + 30)
+            if not m.burnt:  # daylight reaches the exposed interior through the collapsed roof
+                m.block([ox0, -y + 0.3, 0.0], [ox1, y + 0.05, oz1], SO, T_TIMBER, 0.0, 0.0, tag=TAG_GLASS + 30)
     reg(x, L, 0, zt)
 
 
@@ -161,6 +162,10 @@ def thatch_planes(m, x0, x1, y0, y1, ze, tp, seed, clip=None, thick=0.42, expo=0
                 h += lump(xw, yw) * fade + hround(S - s_) + hip
                 top[ri, c] = pt(e, a_, s_, h)
                 under[ri, c] = pt(e, a_, 0.17 + 0.02 * ri if ri < ne and smin is None else max(s_, 0.25 + 0.002 * ri), -thick - (0.0 if ri < ne else 0.004 * (ri % 2)))
+                if m.burnt and ne <= ri < R_ - 1:
+                    # Course risers meet the underside along the pitch normal.
+                    # Stagger the return so the end quads have real width.
+                    under[ri, c] = pt(e, a_, s_ + (.012 if hb == 1.0 else -.012), -thick)
                 tags[ri, c] = TAG_TCREV if crev else TAG_THATCH
         uo = r.uniform(0, 1, 2) if smin is None else np.random.default_rng(seed + 977 + len(m.V)).uniform(0, 1, 2)      # a piece above the hole draws nothing from the module's own sequence: everything built after the roof stays as it was
 
@@ -169,6 +174,18 @@ def thatch_planes(m, x0, x1, y0, y1, ze, tp, seed, clip=None, thick=0.42, expo=0
         n0 = len(m.V)
         m.hgrid(top, under, ST, T_THATCH, tag=TAG_THATCH, up=(-ix * sp, -iy * sp, cp), uvface=uvface, smooth=True)
         m.VT[n0:n0 + R_ * C_] = tags.reshape(-1).tolist()
+        if m.burnt and e in ('front', 'back'):
+            # The burnt edge is torn along the grain. Start each sheaf inside
+            # the last course and let it droop as it frays out past the edge.
+            straw = np.random.default_rng(seed + (78 if e == 'front' else 79))
+            edge = -1 if e == 'front' else 0
+            for ri in range(3, R_ - 1, 2):
+                a = top[ri, edge]; b = under[ri, edge]
+                for _ in range(straw.integers(2, 6)):
+                    root = a + (b - a) * straw.uniform(.15, .84) - np.array([.07, 0, 0])
+                    tip = root + np.array([straw.uniform(.15, .51), -iy * straw.uniform(.08, .29), -straw.uniform(.14, .59)])
+                    mid = (root + tip) * .5 + np.array([.05, 0, .08])
+                    m.tube([root, mid, tip], [.049, .037, .006], ST, sides=4, tag=TAG_TBLACK, smooth=False)
     m.thatch_d = (x0, x1, y0, y1, ze, tp)
     m.roof = dict(pt=pt, S=S, hround=hround, x0=x0, x1=x1)
 
@@ -247,39 +264,58 @@ def apron(m, hx, hy, door_x):
 
 def burnt_roof(m, hx, hy, tp, zr, rl):
     """what the fire left: charred rafter couples (some snapped, some gone), a broken ridge pole, a few laths, fallen timbers,
-    heaps of burnt thatch and ash inside and spilled outside"""
+    heaps of burnt thatch and ash inside. The yard is dressed separately in vision 2."""
     r = m.rng
     T = lambda pts, rad, sides=6: m.tube(pts, rad, SO, sides=sides, tag=TAG_CHAR, smooth=False, rough=0.07, shape=[1, 0.85, 1, 0.8, 1.05, 0.9][:sides])
+    pairs = []
     x = -rl + 0.6
     while x < rl + 0.4:
+        standing = x < -rl + 5.5
+        if standing:
+            pairs.append(x)
         for sg in (-1, 1):
-            p0 = np.array([x + r.normal(0, 0.03), sg * (hy - 0.1), WH + 0.14]); p1 = np.array([x, 0.0, zr - 0.3]); u = r.uniform()
-            if x < -rl + 5.5 or u < 0.3:
-                T([p0, (p0 + p1) / 2 + np.array([0, 0, -0.03]), p1], [0.075, 0.07, 0.06])
-            elif u < 0.75:                                    # snapped: a stub with a burnt point
-                f = r.uniform(0.3, 0.7); pm = p0 + (p1 - p0) * f
-                T([p0, p0 + (pm - p0) * 0.6, pm], [0.075, 0.065, 0.02])
-                if r.uniform() < 0.6:                         # its top lies inside
-                    q = np.array([x + r.normal(0, 0.5), sg * r.uniform(0.3, 2.5), 0.12]); T([q, q + np.array([r.normal(0, 0.8), r.uniform(1.2, 2.2) * -sg, r.uniform(0.0, 0.5)])], [0.06, 0.03])
+            p0 = np.array([x + r.normal(0, 0.03), sg * (hy - 0.1), WH + 0.08])
+            p1 = np.array([x, 0.0, zr - 0.3])
+            if standing:
+                T([p0, (p0 + p1) / 2 + np.array([0, 0, -0.03]), p1], [0.084, 0.073, 0.06])
+            elif r.uniform() < .76:
+                # Split, canted stubs. The break throws a second sliver off one side.
+                pm = p0 + (p1 - p0) * r.uniform(.11, .51) + np.array([r.normal(0, .16), 0, 0])
+                joint = p0 + (pm - p0) * .77
+                T([p0, joint, pm], [.078, .065, .012])
+                T([joint, pm + np.array([.077, sg * .08, -.04])], [.042, .009])
         x += float(r.uniform(1.0, 1.25))
-    T([[-rl - 0.1, 0, zr - 0.24], [-rl + 3.0, 0.02, zr - 0.26], [-rl + 6.2, 0.0, zr - 0.3]], [0.085, 0.08, 0.05])                        # ridge pole, standing part
-    T([[-rl + 6.6, 0.3, zr - 1.6], [-rl + 9.5, 0.9, 1.9], [-rl + 12.0, 1.3, 0.25]], [0.05, 0.08, 0.08])                                # and the part that came down
-    for sg, keep in ((-1, True), (1, False)):                                                                                       # east hip rafters
+    end = pairs[-1]
+    T([[-rl - .1, 0, zr - .26], [end - 1.7, .02, zr - .29], [end, 0, zr - .3],
+       [end + .51, .02, zr - .44]], [.098, .094, .079, .023])
+    # One snapped timber has come to rest against the inside of the eastern wall.
+    T([[1.3, .6, .07], [4.8, 1.3, 1.23], [hx - .32, 1.75, WH + .07]], [.075, .102, .065])
+    for sg in (-1, 1):                                                                                       # east hip rafters
         p0 = np.array([hx - 0.1, sg * (hy - 0.1), WH + 0.14]); p1 = np.array([rl, 0.0, zr - 0.3])
-        T([p0, (p0 + p1) / 2, p1] if keep else [p0, p0 + (p1 - p0) * 0.25, p0 + (p1 - p0) * 0.45], [0.08, 0.07, 0.06] if keep else [0.08, 0.07, 0.02])
-    for k in range(5):                                                                                                              # laths still tied to the western rafters
-        f = 0.15 + 0.17 * k
-        for sg in (-1, 1):
-            y_ = sg * (hy - 0.1) * (1 - f); z_ = WH + 0.2 + (zr - 0.3 - WH - 0.14) * f
-            if r.uniform() < 0.35:
+        # The ridge has fallen here. Break both hips back to the wall instead of leaving a lone peak.
+        tip = p0 + (p1 - p0) * (0.32 if sg < 0 else 0.45)
+        T([p0, 0.4 * p0 + 0.6 * tip, tip], [0.08, 0.07, 0.02])
+    # Sag the surviving laths between actual rafter pairs, with broken tails.
+    for sg in (-1, 1):
+        for k, f in enumerate((.17, .36, .52, .72, .84)):
+            if (sg, k) in ((-1, 1), (1, 3)):
                 continue
-            xa_ = -rl + 4.4 + r.uniform(-0.3, 1.0); xb_ = min(xa_ + r.uniform(1.0, 2.6), -rl + 6.9)
-            m.tube([[xa_, y_, z_], [(xa_ + xb_) / 2, y_ + 0.02, z_ - 0.03], [xb_, y_, z_ - r.uniform(0.0, 0.25)]], 0.022, SO, sides=4, tag=TAG_CHAR, smooth=False)
-    for (cx, cy, rx, ry, h, kind) in ((2.5, 0.5, 2.6, 2.0, 0.75, 't'), (6.2, -1.2, 1.9, 1.6, 0.6, 't'), (5.0, 2.2, 1.6, 1.3, 0.45, 'a'), (-0.5, -1.0, 1.7, 1.4, 0.5, 't'),
-                                      (7.3, -5.6, 1.3, 0.9, 0.34, 'a'), (1.4, -5.4, 1.1, 0.8, 0.28, 't'), (9.9, 1.0, 0.9, 1.3, 0.3, 'a'), (3.6, 5.5, 1.4, 0.8, 0.3, 'a')):
+            y = sg * ((hy - .1) * (1 - f) + .04)
+            z = WH + .08 + (zr - .3 - WH - .08) * f
+            right = pairs[-1 if k in (0, 3) else -2]
+            points = []
+            for x in pairs:
+                if x > right:
+                    break
+                if points:
+                    points.append([(x + points[-1][0]) / 2, y, z - r.uniform(.045, .16)])
+                points.append([x, y, z + .016])
+            points.append([right + r.uniform(.24, .74), y + sg * .09, z - r.uniform(.15, .53)])
+            m.tube(points, [.038] * (len(points) - 1) + [.012], SO, sides=4, tag=TAG_CHAR, smooth=False)
+    for (cx, cy, rx, ry, h, kind) in ((2.5, 0.5, 2.6, 2.0, 0.75, 't'), (6.2, -1.2, 1.9, 1.6, 0.6, 't'), (5.0, 2.2, 1.6, 1.3, 0.45, 'a'), (-0.5, -1.0, 1.7, 1.4, 0.5, 't')):
         mound(m, cx, cy, rx, ry, h, ST if kind == 't' else 4, T_THATCH if kind == 't' else 4.0, TAG_TBLACK if kind == 't' else TAG_ASH, int(r.integers(1e6)))
-    for k in range(9):                                                                                                              # charred lengths lying about
-        c = np.array([r.uniform(-1, 8.5), r.uniform(-3.5, 3.5), r.uniform(0.1, 0.6)]) if k < 6 else np.array([r.uniform(0, 9), -hy - r.uniform(0.6, 2.2), 0.08])
+    for k in range(6):  # charred lengths lying inside
+        c = np.array([r.uniform(-1, 8.5), r.uniform(-3.5, 3.5), r.uniform(0.1, 0.6)])
         d_ = np.array([math.cos(a_ := r.uniform(0, 6.28)), math.sin(a_), r.normal(0, 0.12)]) * r.uniform(0.6, 1.6)
         T([c - d_, c + d_ * 0.2, c + d_], [0.06, 0.055, 0.025])
     T([[4.6, -hy - 0.5, 0.06], [4.9, -hy + 0.1, WH * 0.55], [5.1, -hy + 0.45, WH + 0.1]], [0.07, 0.065, 0.05])                               # one rafter slid down against the front wall
@@ -457,18 +493,15 @@ def cottage(m, W=CW, D=CD, door_x=DOOR_X, fw=(2.5, 6.5, 10.5), fw2=(16.4,), bw=(
         burnt_roof(m, hx, hy, tp, zr, rl)
         m.slab(-hx + WT_, hx - WT_, 0.0, 0.035, -hy + WT_, hy - WT_, 4, 4.0, nx=18, nz=1, relief=0.0, tag=TAG_ASH)      # the floor: ash and cinders
     apron(m, hx, hy, door_x)
-    if door_x is not None:                               # the door: ajar outward when the house stands, burnt and fallen flat when it does not
+    if door_x is not None and not burnt:  # the fallen leaf is a separate, grounded mesh
         n0 = len(m.V); f0 = len(m.F)
         door_leaf(m, 1.44, 2.46)
         for k in range(f0, len(m.F)):
             m.FM[k] = 3
         for k in range(n0, len(m.V)):
             if m.VT[k] == TAG_SHEET:
-                m.VT[k] = TAG_CHAR if burnt else TAG_TIMBER
-        if not burnt:
-            m.xform_since(n0, M4(-62, (door_x - 0.72, -hy + 0.2, 0.09)))
-        else:
-            m.xform_since(n0, np.array(Matrix.Translation((door_x - 1.3, -hy - 3.3, 0.09)) @ Matrix.Rotation(math.radians(17), 4, 'Z') @ Matrix.Rotation(math.radians(86), 4, 'X')))
+                m.VT[k] = TAG_TIMBER
+        m.xform_since(n0, M4(-62, (door_x - 0.72, -hy + 0.2, 0.09)))
     # chimney at the west hip, through the ridge
     cxp = -rl + 0.05
     stack(m, cxp, 0.0, 1.05, 0.8, zr - 1.3, zr + 0.5)
@@ -587,8 +620,9 @@ def sb_paint(m, kind):
                     At = np.where(ds < sr_ * 0.55, 0.5, At); ss_ = np.clip(1 - (ds - sr_ * 0.4) / sr_, 0, 1)
                     Rt = np.clip(Rt + 0.8 * ss_, 0, 1); Gt = Gt * (1 - ss_); Bt = Bt * (1 - 0.8 * ss_)
             if getattr(m, 'burnt', False):                                                     # scorched coat, black toward the burn line
-                front = P[:, 0] - (m.xburn - 1.6) + 0.9 * n + 0.4 * n2
-                At = np.where((front > 0) | (tags == TAG_TBLACK), 0.5, 1.0); Rt = np.clip(Rt + 0.5, 0, 1); Gt = Gt * 0; Bt = Bt * 0.2
+                front = P[:, 0] - (m.xburn - 1.3) + 1.3 * n + 0.7 * n2 + .33 * (comb - .5)
+                At = np.where(tags == TAG_TBLACK, .5, .5 + .5 * np.clip(.33 - front / 1.45, 0, 1))
+                Rt = np.clip(Rt + .4, 0, 1); Gt = Gt * 0; Bt = Bt * .2
             R = np.where(th, Rt, R); G = np.where(th, Gt, G); B = np.where(th, Bt, B); A = np.where(th, At, A)
         ea = (tags >= TAG_EARTH) & (tags <= TAG_EARTH + 2) | (tags == TAG_ASH)
         if ea.any():
@@ -824,11 +858,24 @@ def boulder(m, size, seed, sub=5, extra=()):
     m.hulls = [V[:: max(1, len(V) // 20)].tolist() + [V[V[:, k].argmin()].tolist() for k in range(3)] + [V[V[:, k].argmax()].tolist() for k in range(3)]]
 
 
+class BurntCottage(Mod2):
+    """Remove collapsed detail shells and unwrap end grain before UE calculates tangents."""
+
+    export_tangents = True
+
+    def build(self, coll_parent):
+        stats = super().build(coll_parent)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from cottage_finish import finish_lods
+        finish_lods(self.lods, stats, ST, T_THATCH, T_TIMBER)
+        return stats
+
+
 def sb_modules(rows):
     out = []
 
-    def mk(name, L, H, cls, slots, kind, seed_as=None):
-        m = Mod2(name, L, H, rows, cls, 'Structures/Stonebrook'); m.slots = list(slots); m.streak_src = []; m.streak_w = []; m.dormer_box = None
+    def mk(name, L, H, cls, slots, kind, seed_as=None, model=Mod2):
+        m = model(name, L, H, rows, cls, 'Structures/Stonebrook'); m.slots = list(slots); m.streak_src = []; m.streak_w = []; m.dormer_box = None
         if seed_as:                                      # a state of another module: the same stones, timbers and weathering, so the swap changes only what burnt
             m.rng = rng_for(seed_as); m.uvoff = m.rng.uniform(0, 1, 2)
         m.floor0 = True; m.paint.append(sb_paint(m, kind)); return m
@@ -843,9 +890,9 @@ def sb_modules(rows):
              'door': 'opening centre at x = +5.30 m on the front wall (y = -4.5 m), 1.5 m wide, 2.5 m high: cottage_door_local_cm [530, 450, 0] of the old manifest still holds',
              'footprint': 'walls 18.0 x 9.0 m; thatch eaves oversail by 0.5 m (19.0 x 10.0 m); the old mesh was 18.83 x 10.55 m with a gabled roof, this one is hipped as the sprite',
              'height': 'ridge 7.3 m, chimney top about 7.9 m (old mesh 7.93 m)'})
-    m = mk('SM_Cottage_Stonebrook_PR_Burnt', CW, 7.9, 'building', ('fieldstone', 'oak', 'thatch', 'door', 'earth'), 'cottage'); cottage(m, burnt=True)
+    m = mk('SM_Cottage_Stonebrook_PR_Burnt', CW, 7.9, 'building', ('fieldstone', 'oak', 'thatch', 'door', 'earth'), 'cottage', model=BurntCottage); cottage(m, burnt=True)
     rec(m, ['screen 439 burnt state (vision 2) of 63 struct<HOME>'], 'reference only: StonebrookRuins/SM_Cottage_Stonebrook_Burnt_01 (Codex candidate, same 18 x 9 m walls and collision envelope)',
-        'the Stonebrook cottage after the fire, same walls, pivot, doorway and collision as SM_Cottage_Stonebrook_PR: stone smoke-blackened above every opening and under the lost roof, window glass gone, lintels, frames and shutters charred; the west third of the thatch still hangs on, scorched and burnt back in a ragged line; beyond it charred rafter couples (some snapped), a broken ridge pole, a few laths, fallen timbers, heaps of burnt thatch and ash inside and spilled outside, the door burnt and fallen flat in front of the doorway, scorched earth at the wall foot',
+        'the Stonebrook cottage after the fire, same walls, pivot, doorway and collision as SM_Cottage_Stonebrook_PR: stone smoke-blackened above every opening and under the lost roof, window glass gone, lintels, frames and shutters charred; the west third of the thatch still hangs on, scorched and burnt back in a ragged line; beyond it charred rafter couples (some snapped), a broken ridge pole, a few laths, fallen timbers, heaps of burnt thatch and ash inside, scorched earth at the wall foot. The fallen door, ash piles and scorch patches are separate vision 2 meshes',
         fit={'pivot': 'as SM_Cottage_Stonebrook_PR: swap in place for vision 2', 'collision': 'the same wall hulls with the doorway open; no roof hull (the roof is gone)', 'effects': 'no embers, smoke or fire here: those are emitters; Codex\'s remains and scorch decals (StonebrookRuins) are separate assets and still apply'})
     m = mk('SM_Cottage_Stonebrook_PR_Burning', CW, 7.9, 'building', ('fieldstone', 'oak', 'thatch', 'door', 'earth', 'embers'), 'cottage', seed_as='SM_Cottage_Stonebrook_PR'); cottage(m, burning=True)
     rec(m, ['screen 439 burning state (vision 1) of 63 struct<HOME>'], 'reference only: StonebrookRuins/SM_Cottage_Stonebrook_Burning_01 (candidate kit, another house: half-timbered and gabled, its roof hole far smaller than the 1997 one)',
@@ -904,7 +951,8 @@ def main_sb():
     mods = sb_modules(rows); only = os.environ.get('DINK_SB_ONLY')
     if only:                                             # one asset into its own .blend and record (the kit's other FBX files are not written again)
         mods = [d for d in mods if d['m'].name in only.split(',')]
-        recs = export_modules(mods, mats, OUT, 'Stonebrook_%s.blend' % only.split(',')[0].replace('SM_Cottage_Stonebrook_PR_', ''))
+        recs = export_modules(mods, mats, OUT, 'Stonebrook_%s.blend' % only.split(',')[0].replace('SM_Cottage_Stonebrook_PR_', ''),
+                              write_materials=False)
         json.dump(recs, open(os.path.join(OUT, 'modules_%s.json' % only.split(',')[0].replace('SM_Cottage_Stonebrook_PR_', '').lower()), 'w'), indent=1)
         print('STONEBROOK DONE (only)', len(recs)); return
     recs = export_modules(mods, mats, OUT, 'Stonebrook.blend')

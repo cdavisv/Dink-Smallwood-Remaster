@@ -576,127 +576,28 @@ def build_clam():
 
 
 # ---------------------------------------------------------------- starfish
-MAD = [None]
+sys.path.insert(0, HERE)
+from pathlib import Path
+from sea_stars import star
+from refit_pebbles import portable_paths
 
 
-def starfish(nth, ns, detail, seed, R=0.075):
-    r = np.random.default_rng(seed)
-    arms = 5
-    Ls = R * r.uniform(0.9, 1.08, arms)
-    bends = r.normal(0, 0.22, arms)
-    lifts = r.uniform(-0.1, 1.0, arms) * 0.006
-    curls = r.uniform(0.0, 1.0, arms) ** 2 * 0.011                        # some tips curl up as it dries
-    r_in = R * 0.30
-    w0 = r_in * math.sin(math.pi / arms) * 1.18
-    th = np.linspace(0, 2 * math.pi, nth, endpoint=False)
-    # denser sampling near the arm axes
-    th = th - 0.115 * np.sin(arms * th) * (2 / arms) * 1.9
-    k = np.round(th / (2 * math.pi / arms)).astype(int) % arms
-    dth = th - np.round(th / (2 * math.pi / arms)) * (2 * math.pi / arms)
-    L = Ls[k]
-    aa = np.linspace(0, 1, 600)[None, :] * L[:, None]
-
-    def width(a, Lk):
-        u = np.clip(a / Lk, 0, 1)
-        return w0 * (1 - u) ** 0.62 * (1 - 0.12 * u) + 0.0085 * np.sqrt(np.clip(1 - u ** 2, 0, 1) + 1e-9) * (u < 1)
-    ok = width(aa, L[:, None]) >= aa * np.tan(np.abs(dth))[:, None]
-    amax = (aa * ok).max(1)
-    Rb = np.maximum(amax / np.cos(dth), r_in * 0.98)
-    s = (np.linspace(0, 1, ns + 1) ** 0.8)[:, None]
-    rr = s * Rb[None, :]
-    a = rr * np.cos(dth)[None, :]
-    bl = rr * np.sin(dth)[None, :]
-    Lk = L[None, :]
-    w = np.maximum(width(a, Lk), 1e-5)
-    q = np.clip(np.abs(bl) / w, 0, 1)
-    # the rim (s = 1) is the outline: lateral fraction 1 there, also in the valleys between arms
-    edge = np.maximum(q, s ** 6)
-    u = np.clip(a / Lk, 0, 1)
-    Hc = 0.0100 * (1 - u) ** 0.45 + 0.0042 * np.sqrt(np.clip(1 - u ** 3, 0, 1))
-    disc = 0.0125 * np.exp(-(rr / (r_in * 1.15)) ** 2)
-    ztop = np.maximum(Hc * (1 - edge ** 2.0) ** 0.5, disc * (1 - s ** 8))
-    zbot = -0.0028 * (1 - edge ** 2) ** 0.5 * (1 - u * 0.5)
-    groove = np.exp(-(q / 0.20) ** 2) * (u > 0.02)
-    zbot = zbot + 0.0030 * groove * (1 - u) ** 0.3
-    if detail:
-        jit = np.sin(a * 900 + bl * 700) * 0.15
-        # tubercles: carinal row down each arm plus oblique lateral rows, fading to the margin
-        da = 0.0058
-        car = np.maximum(np.cos(2 * math.pi * a / da), 0) ** 1.2 * np.exp(-(bl / 0.0022) ** 2)
-        dl = 0.0052                                                        # round knobs on a staggered lattice in millimetres, not in arm-relative units
-        rowi = np.round(bl / dl)
-        lat = (np.maximum(np.cos(2 * math.pi * (a / da + 0.5 * rowi)), 0) * np.maximum(np.cos(2 * math.pi * bl / dl), 0)) ** 1.2 * (np.abs(rowi) >= 1) * (q < 0.85)
-        marg = np.maximum(np.cos(2 * math.pi * a / (da * 0.7)), 0) ** 3 * np.exp(-((q - 0.9) / 0.1) ** 2)
-        tub = (car * 1.0 + lat * 0.55 + marg * 0.6) * (rr > r_in * 0.15)
-        dd = np.maximum(np.cos(th * 9)[None, :] * np.cos(rr / r_in * 7), 0) ** 2 * (rr < r_in * 0.9)   # disc granules
-        mx, my = r_in * 0.42 * math.cos(0.63), r_in * 0.42 * math.sin(0.63)                # madreporite: a pale sieve plate off-centre on the disc
-        xx0 = rr * np.cos(th)[None, :]; yy0 = rr * np.sin(th)[None, :]
-        mad = np.exp(-(((xx0 - mx) ** 2 + (yy0 - my) ** 2) / (0.0026 ** 2)) ** 2)
-        tub = np.clip(tub * (1 - mad), 0, 1.6)
-        ztop = ztop + 0.0019 * tub * (1 - edge ** 6) + 0.0008 * dd * (1 - mad) + 0.0011 * mad
-        MAD[0] = mad
-        feet = (np.maximum(np.cos(2 * math.pi * a / 0.0024), 0) ** 2) * np.exp(-((q - 0.22) / 0.14) ** 2)
-        zbot = zbot - 0.0011 * feet * (u < 0.95) * (rr > r_in * 0.25)
-    else:
-        tub = np.zeros_like(ztop); feet = np.zeros_like(ztop); MAD[0] = np.zeros_like(ztop)
-    # arm pose: sideways bend and tip lift
-    bend = bends[k][None, :] * u ** 2
-    thb = th[None, :] + bend * np.exp(-(q * 0 + 0))
-    x = rr * np.cos(thb); y = rr * np.sin(thb)
-    lift = lifts[k][None, :] * u ** 2.5 + curls[k][None, :] * np.clip((u - 0.72) / 0.28, 0, 1) ** 2
-    lift = lift + 0.0015 * u * np.sin(u * 5 + k[None, :])
-    Vt = np.stack([x, y, ztop + lift], -1)
-    Vb = np.stack([x, y, zbot + lift], -1)
-    nS, nT = ns + 1, nth
-    idx = np.arange(nS * nT).reshape(nS, nT)
-    j1 = np.roll(idx, -1, 1)
-    Qt = np.stack([idx[:-1], idx[1:], j1[1:], j1[:-1]], -1).reshape(-1, 4)
-    V = np.concatenate([Vt.reshape(-1, 3), Vb.reshape(-1, 3)])
-    Q = np.concatenate([Qt, Qt[:, ::-1] + nS * nT])
-    att = np.stack([np.concatenate([u.ravel(), u.ravel()]), np.concatenate([q.ravel(), q.ravel()]),
-                    np.concatenate([np.zeros(nS * nT), np.ones(nS * nT)]), np.concatenate([np.where(MAD[0] > 0.3, 0.5 + 0.5 * MAD[0], 0.5 * np.clip(tub, 0, 1)).ravel(), np.clip(feet, 0, 1).ravel() * 0.5])], -1)
-    x0 = rr * np.cos(th)[None, :]; y0 = rr * np.sin(th)[None, :]
-    m = R * 1.12 * 2
-    ut = np.stack([x0 / m + 0.5, 0.5 + (y0 / m + 0.5) * 0.5], -1).reshape(-1, 2)
-    ub = np.stack([x0 / m + 0.5, (y0 / m + 0.5) * 0.5], -1).reshape(-1, 2)
-    return V, Q, att, nS, nT, np.concatenate([ut, ub])
-
-
-def star_obj(name, nth, ns, detail, seed):
-    V, Q, att, nS, nT, UV = starfish(nth, ns, detail, seed)
-    ob = big_mesh(name, V, Q, UV)
-    ob['uv_ready'] = 1
-    a = ob.data.color_attributes.new('st', 'FLOAT_COLOR', 'POINT')
-    a.data.foreach_set('color', att.astype(np.float32).ravel())
-    bm = bmesh.new(); bm.from_mesh(ob.data)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5 if detail else 1e-4)
-    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-7)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    # recalc can settle on 'inside out' for a thin closed shell: the top sheet must face up
-    zs = sum(f.normal.z * f.calc_area() for f in bm.faces if f.calc_center_median().z > 0.004)
-    if zs < 0:
-        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
-        print('   flipped normals for', name)
-    bm.to_mesh(ob.data); bm.free()
-    zmin = min(v.co.z for v in ob.data.vertices) if not detail else None
-    ob.data.polygons.foreach_set('use_smooth', [True] * len(ob.data.polygons))
-    return ob
-
-
-def mat_star():
+def mat_star(letter):
     m, nt, b = new_mat('HP_Starfish')
     at = N(nt, 'ShaderNodeAttribute', attribute_name='st')
     sep = N(nt, 'ShaderNodeSeparateColor'); nt.links.new(at.outputs['Color'], sep.inputs[0])
     u, q, under, a_raw = sep.outputs[0], sep.outputs[1], sep.outputs[2], at.outputs['Alpha']
     bumpy = mth(nt, 'MULTIPLY', a_raw, 2.0, clamp=True)                      # alpha 0..0.5 = tubercle / tube foot, above 0.5 = madreporite
     mad = mth(nt, 'MULTIPLY', mth(nt, 'SUBTRACT', a_raw, 0.5), 2.0, clamp=True)
-    n1 = N(nt, 'ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 45; n1.inputs['Detail'].default_value = 5
-    n3 = N(nt, 'ShaderNodeTexNoise'); n3.inputs['Scale'].default_value = 16; n3.inputs['Detail'].default_value = 3
-    n2 = N(nt, 'ShaderNodeTexVoronoi'); n2.inputs['Scale'].default_value = 1500
+    n1 = N(nt, 'ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 31; n1.inputs['Detail'].default_value = 5
+    n3 = N(nt, 'ShaderNodeTexNoise'); n3.inputs['Scale'].default_value = 7; n3.inputs['Detail'].default_value = 3
+    n2 = N(nt, 'ShaderNodeTexVoronoi'); n2.inputs['Scale'].default_value = 138
     # dried skin: brick to ochre mottling in patches, never one flat orange
     mot = N(nt, 'ShaderNodeMapRange'); nt.links.new(n3.outputs[0], mot.inputs[0]); mot.inputs[1].default_value = 0.38; mot.inputs[2].default_value = 0.62
-    top = mixc(nt, (0.46, 0.22, 0.14, 1), (0.60, 0.36, 0.22, 1), n1.outputs[0])
-    top = mixc(nt, top, (0.58, 0.46, 0.34, 1), mth(nt, 'MULTIPLY', mot.outputs[0], 0.65))
+    base = (.40, .142, .066, 1) if letter=='A' else (.335, .094, .069, 1)
+    amber = (.75, .39, .136, 1) if letter=='A' else (.66, .264, .137, 1)
+    top = mixc(nt, base, amber, n1.outputs[0])
+    top = mixc(nt, top, (.76, .47, .253, 1), mth(nt, 'MULTIPLY', mot.outputs[0], .66))
     top = mixc(nt, top, (0.38, 0.13, 0.08, 1), mth(nt, 'MULTIPLY', mth(nt, 'POWER', q, 2.0), 0.35))
     top = mixc(nt, top, (0.80, 0.60, 0.40, 1), mth(nt, 'MULTIPLY', bumpy, 0.8))            # pale tubercle caps
     gran = mth(nt, 'SUBTRACT', 1.0, mth(nt, 'MULTIPLY', n2.outputs['Distance'], 2.5), clamp=True)
@@ -711,22 +612,18 @@ def mat_star():
     col = mixc(nt, top, bot, under)
     rough = mth(nt, 'ADD', 0.74, mth(nt, 'MULTIPLY', n1.outputs[0], 0.2))                  # dry and matte
     bump = mth(nt, 'ADD', mth(nt, 'MULTIPLY', gran, 0.8), mth(nt, 'MULTIPLY', n1.outputs[0], 0.3))
-    finish_surface(nt, b, col, rough, bump, 0.00025, 0.0015, 0.0012, sand_gain=0.45)
+    finish_surface(nt, b, col, rough, bump, 0.000065, 0.0015, 0.0012, sand_gain=0.45)
     return m
 
 
 def build_starfish():
-    mat = mat_star()
     assets = []
-    for nm, seed in (('A', 3), ('B', 8)):
-        hi = star_obj('star_hi_' + nm, 1600, 150, True, seed)
-        lo = star_obj('star_lo_' + nm, 80, 5, False, seed)
-        zmin = min(v.co.z for v in lo.data.vertices)
-        for o in (hi, lo):
-            o.data.transform(Matrix.Translation((0, 0, -zmin))); o.data.update()
-        hi.data.materials.append(mat)
-        lo.name = 'SM_Starfish_%s_LOD0' % nm
-        assets.append({'name': 'SM_Starfish_' + nm, 'lo': lo, 'his': [hi]})
+    for letter in 'AB':
+        name = 'SM_Starfish_' + letter
+        hi = star(letter, 'sculpt', 'star_hi_' + letter)
+        hi.data.materials.append(mat_star(letter))
+        lo = star(letter, 'near', name+'_LOD0')
+        assets.append({'name': name, 'lo': lo, 'his': [hi]})
     return assets
 
 
@@ -837,10 +734,15 @@ def finish_assets(fam, assets, texs, families, cls='prop_small'):
         for h in a['his']:
             h.data.transform(Matrix.Translation(tuple(-c)))
         lo.location = (0, 0, 0)
-        only(lo); bpy.ops.object.duplicate()
-        l1 = bpy.context.active_object; l1.name = a['name'] + '_LOD1'; l1.data.name = l1.name
-        m = l1.modifiers.new('d', 'DECIMATE'); m.ratio = 0.42; m.use_collapse_triangulate = True
-        apply_mods(l1)
+        if fam == 'Starfish':
+            l1 = star(a['name'][-1], 'far', a['name']+'_LOD1')
+            unwrap(l1, len(recs), len(assets))
+            l1.data.materials.append(lo.data.materials[0])
+        else:
+            only(lo); bpy.ops.object.duplicate()
+            l1 = bpy.context.active_object; l1.name = a['name'] + '_LOD1'; l1.data.name = l1.name
+            m = l1.modifiers.new('d', 'DECIMATE'); m.ratio = 0.42; m.use_collapse_triangulate = True
+            apply_mods(l1)
         coll = bpy.data.collections.new(a['name']); bpy.context.scene.collection.children.link(coll)
         coll['dink_class'] = cls; coll['dink_path'] = 'Scatter'; coll['dink_tex_px'] = ATLAS
         coll['dink_source'] = 'authored in Blender (procedural high-detail source baked to the game mesh), photoreal pass 11 Nov 2026'
@@ -855,6 +757,8 @@ def finish_assets(fam, assets, texs, families, cls='prop_small'):
         bpy.ops.export_scene.fbx(filepath=fbx, use_selection=True, apply_unit_scale=True, global_scale=1.0, apply_scale_options='FBX_SCALE_ALL',
                                  axis_forward='Y', axis_up='Z', bake_space_transform=False, use_triangles=True, mesh_smooth_type='FACE',
                                  use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode='STRIP', object_types={'MESH', 'EMPTY'})
+        if fam == 'Starfish':
+            portable_paths(Path(fbx))
         # checks
         bm = bmesh.new(); bm.from_mesh(lo.data)
         nonman = sum(1 for e in bm.edges if not e.is_manifold)
@@ -869,7 +773,15 @@ def finish_assets(fam, assets, texs, families, cls='prop_small'):
                      'checks': {'non_manifold_edges': nonman, 'uv_min': round(float(uv.min()), 4), 'uv_max': round(float(uv.max()), 4)},
                      'source_blend': 'Scatter/Scatter_%s.blend' % fam})
         print('ASSET', recs[-1]['name'], recs[-1]['dimensions_m'], recs[-1]['lod0_triangles'], recs[-1]['lod1_triangles'], recs[-1]['checks'])
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'Scatter_%s.blend' % fam), compress=True)
+    if fam == 'Starfish':
+        for image in bpy.data.images:
+            if image.filepath and image.filepath.endswith('.png'):
+                image.filepath = '//Textures/' + os.path.basename(image.filepath)
+        for obj in bpy.context.view_layer.objects:
+            obj.hide_render = not obj.name.endswith('_LOD0')
+            obj.hide_set(obj.hide_render)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'Scatter_%s.blend' % fam), compress=True,
+                                relative_remap=(fam != 'Starfish'))
     json.dump(recs, open(os.path.join(OUT, 'scatter_%s.json' % fam), 'w'), indent=1)
 
 

@@ -843,3 +843,21 @@ bool FDinkFlameNearFadeTest::RunTest(const FString&)
 	Check(TEXT("Hearth"), false);
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkClassBlockerTest, "Dink.Art.Family.ClassBlocker", DINK_TEST_FLAGS)
+bool FDinkClassBlockerTest::RunTest(const FString&)
+{
+	TArray<FDinkFamilyBinding> Rows;
+	TArray<FString> Errors;
+	const bool bParsed = DinkArtFamily::ParseFamilies(TEXT(R"({"schema":"dink-art-families/1","families":[
+		{"family":"jar_vase","mesh":"/Game/Dink/Test/SM_Original","variants":["/Game/Dink/Test/SM_Wide"]},
+		{"family":"448 items/cup/cup-","frame":16,"mesh":"/Game/Dink/Test/SM_Blue","class_blocker":true}]})"), Rows, Errors);
+	if (!TestTrue(TEXT("frame appearance parses"), bParsed && Errors.IsEmpty() && Rows.Num() == 2)) return false;
+	TestTrue(TEXT("class keeps its own footprint"), !Rows[0].bClassBlocker && Rows[1].bClassBlocker);
+	TestTrue(TEXT("select the blue pot for frame 16"), DinkArtFamily::Resolve(Rows, 448, TEXT("jar_vase"), 16) == &Rows[1]);
+	TestTrue(TEXT("the footprint comes from the original class"), DinkArtFamily::Resolve(Rows, 0, TEXT("jar_vase"), 0) == &Rows[0]);
+	Rows.Reset();
+	TestFalse(TEXT("class cannot reference itself"), DinkArtFamily::ParseFamilies(TEXT(R"({"schema":"dink-art-families/1","families":[
+		{"family":"jar_vase","mesh":"/Game/Dink/Test/SM_Original","class_blocker":true}]})"), Rows, Errors));
+	return true;
+}

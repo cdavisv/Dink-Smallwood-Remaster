@@ -1,0 +1,49 @@
+[
+ {
+  "name": "SM_Cottage_Stonebrook_PR_Burnt",
+  "class": "building",
+  "fbx": "SM_Cottage_Stonebrook_PR_Burnt.fbx",
+  "materials": [
+   "MI_Struct_Fieldstone",
+   "MI_Struct_OakWeathered",
+   "MI_Struct_Thatch",
+   "MI_Struct_Earth",
+   "MI_Struct_FieldBoulder"
+  ],
+  "source_blend": "Stonebrook_Burnt.blend",
+  "lod0_triangles": 48394,
+  "lod1_triangles": 27876,
+  "lod2_triangles": 11308,
+  "dimensions_m": [
+   19.6,
+   12.439,
+   7.952
+  ],
+  "bounds_min_m": [
+   -9.8,
+   -7.139,
+   0.0
+  ],
+  "bounds_max_m": [
+   9.8,
+   5.3,
+   7.951
+  ],
+  "open_edges": 0,
+  "collision_hulls": 4,
+  "families": [
+   "screen 439 burnt state (vision 2) of 63 struct<HOME>"
+  ],
+  "supersedes": "reference only: StonebrookRuins/SM_Cottage_Stonebrook_Burnt_01 (Codex candidate, same 18 x 9 m walls and collision envelope)",
+  "dresses": "the Stonebrook cottage after the fire, same walls, pivot, doorway and collision as SM_Cottage_Stonebrook_PR: stone smoke-blackened above every opening and under the lost roof, window glass gone, lintels, frames and shutters charred; the west third of the thatch still hangs on, scorched and burnt back in a ragged line; beyond it charred rafter couples (some snapped), a broken ridge pole, a few laths, fallen timbers, heaps of burnt thatch and ash inside, scorched earth at the wall foot. The fallen door, ash piles and scorch patches are separate vision 2 meshes",
+  "fit": {
+   "pivot": "as SM_Cottage_Stonebrook_PR: swap in place for vision 2",
+   "collision": "the same wall hulls with the doorway open; no roof hull (the roof is gone)",
+   "effects": "no embers, smoke or fire here: those are emitters; Codex's remains and scorch decals (StonebrookRuins) are separate assets and still apply"
+  },
+  "roof_finish": "tools/home_thatch.py",
+  "slot_override": {
+   "MI_Struct_Thatch": "MI_S440_Thatch"
+  }
+ }
+]

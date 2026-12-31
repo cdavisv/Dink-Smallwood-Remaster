@@ -10,6 +10,7 @@ class ADinkScreenVolume;
 class ADinkPlaceholderActor;
 class UPointLightComponent;
 class UPostProcessComponent;
+class USceneComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
 
@@ -152,6 +153,8 @@ public:
 	/** Drawn ground for the character over a visible, script-controlled bridge. */
 	bool DeckHeight(const FVector2D& WorldXY, float& OutZ) const;
 
+	bool IsOpenAirRoom(int32 Screen) const { return OpenAirRooms.Contains(Screen); }
+
 	/** Shore water for a screen without a water fill. Null for a missing or pre-shoreline mask. */
 	UMaterialInterface* CreateTileWater(int32 ScreenNumber);
 
@@ -168,7 +171,14 @@ public:
 	int32 LongDetailInstances() const { return LongDetails; }
 	int32 DistantDetailInstances() const { return DistantDetails; }
 	int32 PathDetailInstances() const { return PathDetails; }
+	int32 ExtendedPathInstances() const { return ExtendedPath; }
 	int32 ResidentGrassBatches() const { return GrassCells.Num(); }
+	/** Same centre (map pixels), yaw and width used to draw this room's threshold. */
+	const FLinearColor* RoomPortal(int32 ScreenNumber) const
+	{
+		const FRoomEdge* Edge = RoomEdges.Find(ScreenNumber);
+		return Edge && !Edge->bEmpty && Edge->Portal.A > 0.f ? &Edge->Portal : nullptr;
+	}
 	bool IsSceneryPreloaded() const { return bSceneryPreloaded; }
 
 	/** Mean terrain base colour (linear) under a world point, from ground_colour.json. False off the terrain grid, on indoor screens and when the process cannot render. */
@@ -194,7 +204,7 @@ private:
 	TArray<TObjectPtr<UStaticMesh>> ShoreMeshes;
 	void UpdateGrass(const FVector& Camera, FVector2D Forward, FVector2D Travel, float Density, bool bPreparingExit, bool bCrossing, bool bSuspend);
 	FDinkGrassReturn GrassReturn;
-	int32 HorizonDetails = 0, TrailDetails = 0, LongDetails = 0, DistantDetails = 0, PathDetails = 0;
+	int32 HorizonDetails = 0, TrailDetails = 0, LongDetails = 0, DistantDetails = 0, PathDetails = 0, ExtendedPath = 0;
 	int32 GrassPending = 0, OuterDetails = 0, AheadDetails = 0, FarDetails = 0, BuiltInRange = 0;
 	int32 LastGrassScreen = INDEX_NONE, LastGrassPhysical = INDEX_NONE;
 	friend struct FDinkGrassSampler;
@@ -298,8 +308,14 @@ private:
 	{
 		FLinearColor Room, Wing, Door, Portal;
 		bool bStone = false, bEmpty = false, bCarved = false;
+		const TCHAR* FloorPath() const;
+		const TCHAR* ThresholdPath() const;
 	};
 	TMap<int32, FRoomEdge> RoomEdges;
+	// Keep the shared room kits resident across indoor set teardown and GC.
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UObject>> RoomAssets;
+	void PreloadRoomAssets();
 	void DressRoomEdge(const FScreenInfo& Screen, const FRoomEdge& Edge);
 	TArray<TWeakObjectPtr<ADinkScreenVolume>> RoomWallRestore;
 	TArray<TPair<TWeakObjectPtr<UStaticMeshComponent>, TWeakObjectPtr<UMaterialInterface>>> RoomFloorRestore;
@@ -430,15 +446,19 @@ private:
 	{
 		TObjectPtr<UStaticMesh> Mesh;
 		FVector SocketCm = FVector::ZeroVector;   // flame point in Unreal mesh space
+		TMap<FString, FVector2D> WallOffsets;    // select an adjacent module at a crossing or a shared span
+		TMap<FName, TArray<FVector>> WallSeats;   // mesh -> local x, y (cm) and outward yaw (degrees)
 		float MountCm = 0.f;                      // pivot height above the floor
 		FVector2D FlameCm = FVector2D(12.0, 26.0);  // flame card width, height
 	};
-	void SpawnFlame(const FVector& At, const FVector2D& SizeCm);
+	void SpawnFlame(const FVector& At, const FVector2D& SizeCm, bool bWallTorch = false);
 	void RelightIndoorCards(const TSet<int32>& ScreenNumbers);
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialInterface> LitCardMaterial;
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialInterface> FlameMaterial;
+	UPROPERTY(Transient)
+	TObjectPtr<class UMaterialInterface> TorchFlameMaterial;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMesh>> LightPropMeshes;   // keeps the meshes of the prop table alive
 	TMap<FName, FDinkLightProp> LightProps;            // wall_torch, hanging_lantern, brazier, candle
@@ -450,12 +470,23 @@ private:
 	TMap<TObjectPtr<class UMaterialInterface>, TObjectPtr<class UMaterialInterface>> IndoorLitSource;     // lit copy -> the frame it stands for
 
 	// --- state swaps: a swapped-in mesh that follows a screen's &vision (the burnt cottage), read-only ---
+	// Additional surfaces follow the swapped visual without replacing its gameplay body.
+	struct FDinkStateDetail
+	{
+		TObjectPtr<UStaticMesh> Mesh;
+		FTransform Relative;
+		UStaticMeshComponent* Place(USceneComponent* Parent) const;
+	};
+	TArray<FDinkStateDetail> CottageDebris;
+	void DressCottageFire(UWorld* World, const FVector& Centre);
 	struct FDinkStateSwap
 	{
 		int32 Screen = 0, Vision = 0;
 		FString FromName;
 		TObjectPtr<UStaticMesh> From, To;
 		TSet<FName> HideClasses;
+		TArray<FDinkStateDetail> Details;
+		TArray<TWeakObjectPtr<class UStaticMeshComponent>> ActiveDetails;
 		int32 State = -1;
 	};
 	void UpdateStateSwaps();

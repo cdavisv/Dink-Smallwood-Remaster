@@ -1,0 +1,433 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 244 252 372
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play244.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/244.jsonl
+dink.Goto 441 209 372
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play441.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/441.jsonl
+dink.Goto 446 427 153
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play446.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/446.jsonl
+dink.Goto 440 570 372
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play440.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/440.jsonl
+dink.Goto 437 199 120
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play437.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/437.jsonl
+dink.Goto 184 342 291
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play184.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/184.jsonl
+dink.Goto 507 83 229
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play507.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/507.jsonl
+dink.Goto 533 316 322
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play533.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/533.jsonl
+dink.Goto 693 205 255
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play693.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/693.jsonl
+dink.Goto 671 49 286
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play671.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/671.jsonl
+dink.Goto 601 461 206
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play601.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/601.jsonl
+dink.Goto 315 158 372
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play315.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/315.jsonl
+dink.Goto 765 546 90
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play765.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/765.jsonl
+dink.Goto 502 63 176
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play502.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/502.jsonl
+dink.Goto 409 125 270
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play409.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/409.jsonl
+dink.Goto 539 320 134
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play539.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/539.jsonl
+dink.Goto 180 477 194
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play180.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/180.jsonl
+dink.Goto 691 212 211
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play691.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/691.jsonl
+dink.Goto 320 501 196
+wait 1.35
+dink.View -90 -18
+wait .55
+shot <PROJECT>/Saved/Herbs/play320.png
+dink.SceneAudit <PROJECT>/Saved/Herbs/320.jsonl
+dink.Goto 209 234 254
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/209.jsonl
+dink.Goto 214 56 267
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/214.jsonl
+dink.Goto 219 391 318
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/219.jsonl
+dink.Goto 242 160 220
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/242.jsonl
+dink.Goto 243 332 105
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/243.jsonl
+dink.Goto 251 317 351
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/251.jsonl
+dink.Goto 274 355 243
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/274.jsonl
+dink.Goto 285 302 321
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/285.jsonl
+dink.Goto 288 391 348
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/288.jsonl
+dink.Goto 307 429 142
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/307.jsonl
+dink.Goto 308 521 235
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/308.jsonl
+dink.Goto 314 278 285
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/314.jsonl
+dink.Goto 338 492 232
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/338.jsonl
+dink.Goto 340 253 119
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/340.jsonl
+dink.Goto 346 497 372
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/346.jsonl
+dink.Goto 347 313 152
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/347.jsonl
+dink.Goto 350 154 231
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/350.jsonl
+dink.Goto 351 116 160
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/351.jsonl
+dink.Goto 352 173 126
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/352.jsonl
+dink.Goto 366 449 241
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/366.jsonl
+dink.Goto 378 446 176
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/378.jsonl
+dink.Vision 378 1
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Herbs/378_v.jsonl
+dink.Vision 378 0
+dink.Goto 379 26 176
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/379.jsonl
+dink.Vision 379 1
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Herbs/379_v.jsonl
+dink.Vision 379 0
+dink.Goto 380 402 274
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/380.jsonl
+dink.Goto 407 41 153
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/407.jsonl
+dink.Goto 408 138 160
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/408.jsonl
+dink.Goto 410 570 138
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/410.jsonl
+dink.Goto 412 121 154
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/412.jsonl
+dink.Goto 413 365 171
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/413.jsonl
+dink.Goto 425 528 300
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/425.jsonl
+dink.Goto 426 90 233
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/426.jsonl
+dink.Goto 427 93 230
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/427.jsonl
+dink.Goto 428 111 304
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/428.jsonl
+dink.Goto 429 328 324
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/429.jsonl
+dink.Goto 439 72 131
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/439.jsonl
+dink.Goto 460 101 296
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/460.jsonl
+dink.Goto 461 292 127
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/461.jsonl
+dink.Goto 462 282 190
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/462.jsonl
+dink.Goto 463 289 295
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/463.jsonl
+dink.Goto 465 132 327
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/465.jsonl
+dink.Goto 466 371 275
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/466.jsonl
+dink.Goto 467 238 285
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/467.jsonl
+dink.Goto 468 91 121
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/468.jsonl
+dink.Goto 469 190 270
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/469.jsonl
+dink.Goto 470 371 105
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/470.jsonl
+dink.Goto 471 102 300
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/471.jsonl
+dink.Goto 472 82 158
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/472.jsonl
+dink.Goto 473 489 301
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/473.jsonl
+dink.Goto 474 472 305
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/474.jsonl
+dink.Goto 475 437 108
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/475.jsonl
+dink.Goto 476 422 232
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/476.jsonl
+dink.Goto 477 76 365
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/477.jsonl
+dink.Vision 477 1
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Herbs/477_v.jsonl
+dink.Vision 477 0
+dink.Goto 478 340 134
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/478.jsonl
+dink.Vision 478 1
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Herbs/478_v.jsonl
+dink.Vision 478 0
+dink.Goto 479 47 199
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/479.jsonl
+dink.Goto 492 63 103
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/492.jsonl
+dink.Goto 500 452 195
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/500.jsonl
+dink.Goto 503 91 154
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/503.jsonl
+dink.Goto 504 187 297
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/504.jsonl
+dink.Goto 505 97 318
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/505.jsonl
+dink.Goto 506 459 76
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/506.jsonl
+dink.Goto 508 106 341
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/508.jsonl
+dink.Goto 530 164 311
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/530.jsonl
+dink.Goto 532 455 307
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/532.jsonl
+dink.Goto 536 79 155
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/536.jsonl
+dink.Goto 537 260 372
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/537.jsonl
+dink.Goto 538 76 292
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/538.jsonl
+dink.Goto 540 237 135
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/540.jsonl
+dink.Goto 565 345 161
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/565.jsonl
+dink.Goto 566 260 310
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/566.jsonl
+dink.Goto 572 121 354
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/572.jsonl
+dink.Goto 597 439 198
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/597.jsonl
+dink.Goto 598 434 173
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/598.jsonl
+dink.Goto 600 163 372
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/600.jsonl
+dink.Goto 604 183 333
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/604.jsonl
+dink.Goto 617 78 269
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/617.jsonl
+dink.Goto 629 324 199
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/629.jsonl
+dink.Goto 630 25 117
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/630.jsonl
+dink.Goto 632 474 129
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/632.jsonl
+dink.Goto 651 500 342
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/651.jsonl
+dink.Goto 652 207 270
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/652.jsonl
+dink.Goto 661 201 300
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/661.jsonl
+dink.Goto 666 392 323
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/666.jsonl
+dink.Vision 666 2
+wait .6
+dink.SceneAudit <PROJECT>/Saved/Herbs/666_v.jsonl
+dink.Vision 666 0
+dink.Goto 683 105 267
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/683.jsonl
+dink.Goto 689 442 300
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/689.jsonl
+dink.Goto 690 436 372
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/690.jsonl
+dink.Goto 692 208 223
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/692.jsonl
+dink.Goto 695 122 277
+wait 1
+wait 1
+wait 1
+wait 1
+dink.SceneAudit <PROJECT>/Saved/Herbs/695.jsonl
+dink.Goto 700 121 154
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/700.jsonl
+dink.Goto 713 350 311
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/713.jsonl
+dink.Goto 714 370 256
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/714.jsonl
+dink.Goto 725 497 232
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/725.jsonl
+dink.Goto 730 377 364
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/730.jsonl
+dink.Goto 734 447 372
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/734.jsonl
+dink.Goto 750 154 257
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/750.jsonl
+dink.Goto 766 238 287
+wait .76
+dink.SceneAudit <PROJECT>/Saved/Herbs/766.jsonl

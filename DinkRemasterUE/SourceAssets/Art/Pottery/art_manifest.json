@@ -1,0 +1,884 @@
+{
+  "source": "Pottery.blend",
+  "materials": {
+    "MI_Kiln_Cream": {
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "base_tint": [
+        1.0,
+        0.94,
+        0.79
+      ],
+      "normal_strength": 0.85
+    },
+    "MI_Kiln_Celadon": {
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "base_tint": [
+        0.34,
+        0.57,
+        0.31
+      ],
+      "normal_strength": 0.85,
+      "library_textures": "/Game/Dink/Textures/Pottery"
+    },
+    "MI_Kiln_Honey": {
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "base_tint": [
+        0.87,
+        0.42,
+        0.17
+      ],
+      "normal_strength": 0.85,
+      "library_textures": "/Game/Dink/Textures/Pottery"
+    },
+    "MI_Kiln_Cobalt": {
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "base_tint": [
+        0.096,
+        0.25,
+        0.53
+      ],
+      "normal_strength": 0.85,
+      "library_textures": "/Game/Dink/Textures/Pottery"
+    },
+    "MI_Kiln_Oxblood": {
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "base_tint": [
+        0.5,
+        0.065,
+        0.041
+      ],
+      "normal_strength": 0.85,
+      "library_textures": "/Game/Dink/Textures/Pottery"
+    },
+    "MI_Kiln_Plum": {
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "base_tint": [
+        0.31,
+        0.076,
+        0.27
+      ],
+      "normal_strength": 0.85,
+      "library_textures": "/Game/Dink/Textures/Pottery"
+    },
+    "MI_Kiln_Sage": {
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "base_tint": [
+        0.19,
+        0.29,
+        0.088
+      ],
+      "normal_strength": 0.85,
+      "library_textures": "/Game/Dink/Textures/Pottery"
+    },
+    "MI_Kiln_Slate": {
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "base_tint": [
+        0.15,
+        0.23,
+        0.265
+      ],
+      "normal_strength": 0.85,
+      "library_textures": "/Game/Dink/Textures/Pottery"
+    },
+    "MI_Kiln_Pewter": {
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "base_tint": [
+        0.71,
+        0.79,
+        0.83
+      ],
+      "normal_strength": 0.85,
+      "library_textures": "/Game/Dink/Textures/Pottery"
+    },
+    "MI_Kiln_Brass": {
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "base_tint": [
+        1.0,
+        0.62,
+        0.195
+      ],
+      "normal_strength": 0.85,
+      "library_textures": "/Game/Dink/Textures/Pottery"
+    }
+  },
+  "assets": {
+    "SM_Bowl_Cream_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 1,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Bowl_Cream_01",
+      "materials": [
+        "MI_Kiln_Cream"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.4094841,
+        0.4065159,
+        0.1516697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Bowl_Cream_01_LOD0": 1408,
+        "SM_Bowl_Cream_01_LOD1": 748,
+        "SM_Bowl_Cream_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Bowl_Cream_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Bowl_Cream_01_LOD0.fbx",
+        "Export/SM_Bowl_Cream_01_LOD1.fbx",
+        "Export/SM_Bowl_Cream_01_LOD2.fbx"
+      ]
+    },
+    "SM_Dish_Cream_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 2,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Dish_Cream_01",
+      "materials": [
+        "MI_Kiln_Cream"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.4357,
+        0.4323,
+        0.0776697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Dish_Cream_01_LOD0": 1088,
+        "SM_Dish_Cream_01_LOD1": 748,
+        "SM_Dish_Cream_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Dish_Cream_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Dish_Cream_01_LOD0.fbx",
+        "Export/SM_Dish_Cream_01_LOD1.fbx",
+        "Export/SM_Dish_Cream_01_LOD2.fbx"
+      ]
+    },
+    "SM_Flask_Celadon_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 3,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Flask_Celadon_01",
+      "materials": [
+        "MI_Kiln_Celadon"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.3432888,
+        0.3407112,
+        0.3426697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Flask_Celadon_01_LOD0": 1472,
+        "SM_Flask_Celadon_01_LOD1": 748,
+        "SM_Flask_Celadon_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Flask_Celadon_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Flask_Celadon_01_LOD0.fbx",
+        "Export/SM_Flask_Celadon_01_LOD1.fbx",
+        "Export/SM_Flask_Celadon_01_LOD2.fbx"
+      ]
+    },
+    "SM_Cup_Slate_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 4,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Cup_Slate_01",
+      "materials": [
+        "MI_Kiln_Slate"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.2427023,
+        0.2412977,
+        0.2636697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Cup_Slate_01_LOD0": 1408,
+        "SM_Cup_Slate_01_LOD1": 748,
+        "SM_Cup_Slate_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Cup_Slate_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Cup_Slate_01_LOD0.fbx",
+        "Export/SM_Cup_Slate_01_LOD1.fbx",
+        "Export/SM_Cup_Slate_01_LOD2.fbx"
+      ]
+    },
+    "SM_Urn_Honey_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 5,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Urn_Honey_01",
+      "materials": [
+        "MI_Kiln_Honey"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.2869951,
+        0.2850049,
+        0.4246697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Urn_Honey_01_LOD0": 1472,
+        "SM_Urn_Honey_01_LOD1": 748,
+        "SM_Urn_Honey_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Urn_Honey_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Urn_Honey_01_LOD0.fbx",
+        "Export/SM_Urn_Honey_01_LOD1.fbx",
+        "Export/SM_Urn_Honey_01_LOD2.fbx"
+      ]
+    },
+    "SM_Crock_Sage_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 6,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Crock_Sage_01",
+      "materials": [
+        "MI_Kiln_Sage"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.4454506,
+        0.4425494,
+        0.3906697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Crock_Sage_01_LOD0": 1472,
+        "SM_Crock_Sage_01_LOD1": 748,
+        "SM_Crock_Sage_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Crock_Sage_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Crock_Sage_01_LOD0.fbx",
+        "Export/SM_Crock_Sage_01_LOD1.fbx",
+        "Export/SM_Crock_Sage_01_LOD2.fbx"
+      ]
+    },
+    "SM_Goblet_Pewter_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 7,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Goblet_Pewter_01",
+      "materials": [
+        "MI_Kiln_Pewter"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.1603607,
+        0.1596393,
+        0.3256697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Goblet_Pewter_01_LOD0": 1472,
+        "SM_Goblet_Pewter_01_LOD1": 748,
+        "SM_Goblet_Pewter_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Goblet_Pewter_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Goblet_Pewter_01_LOD0.fbx",
+        "Export/SM_Goblet_Pewter_01_LOD1.fbx",
+        "Export/SM_Goblet_Pewter_01_LOD2.fbx"
+      ]
+    },
+    "SM_Crock_Slate_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 8,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Crock_Slate_01",
+      "materials": [
+        "MI_Kiln_Slate"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.4454506,
+        0.4425494,
+        0.3906697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Crock_Slate_01_LOD0": 1472,
+        "SM_Crock_Slate_01_LOD1": 748,
+        "SM_Crock_Slate_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Crock_Slate_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Crock_Slate_01_LOD0.fbx",
+        "Export/SM_Crock_Slate_01_LOD1.fbx",
+        "Export/SM_Crock_Slate_01_LOD2.fbx"
+      ]
+    },
+    "SM_Crock_Honey_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 9,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Crock_Honey_01",
+      "materials": [
+        "MI_Kiln_Honey"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.4454506,
+        0.4425494,
+        0.3906697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Crock_Honey_01_LOD0": 1472,
+        "SM_Crock_Honey_01_LOD1": 748,
+        "SM_Crock_Honey_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Crock_Honey_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Crock_Honey_01_LOD0.fbx",
+        "Export/SM_Crock_Honey_01_LOD1.fbx",
+        "Export/SM_Crock_Honey_01_LOD2.fbx"
+      ]
+    },
+    "SM_Bottle_Honey_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 10,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Bottle_Honey_01",
+      "materials": [
+        "MI_Kiln_Honey"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.1986286,
+        0.1973714,
+        0.4256697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Bottle_Honey_01_LOD0": 1472,
+        "SM_Bottle_Honey_01_LOD1": 748,
+        "SM_Bottle_Honey_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Bottle_Honey_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Bottle_Honey_01_LOD0.fbx",
+        "Export/SM_Bottle_Honey_01_LOD1.fbx",
+        "Export/SM_Bottle_Honey_01_LOD2.fbx"
+      ]
+    },
+    "SM_Bottle_Sage_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 11,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Bottle_Sage_01",
+      "materials": [
+        "MI_Kiln_Sage"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.1986286,
+        0.1973714,
+        0.4256697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Bottle_Sage_01_LOD0": 1472,
+        "SM_Bottle_Sage_01_LOD1": 748,
+        "SM_Bottle_Sage_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Bottle_Sage_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Bottle_Sage_01_LOD0.fbx",
+        "Export/SM_Bottle_Sage_01_LOD1.fbx",
+        "Export/SM_Bottle_Sage_01_LOD2.fbx"
+      ]
+    },
+    "SM_Crock_Oxblood_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 12,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Crock_Oxblood_01",
+      "materials": [
+        "MI_Kiln_Oxblood"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.4454506,
+        0.4425494,
+        0.3906697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Crock_Oxblood_01_LOD0": 1472,
+        "SM_Crock_Oxblood_01_LOD1": 748,
+        "SM_Crock_Oxblood_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Crock_Oxblood_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Crock_Oxblood_01_LOD0.fbx",
+        "Export/SM_Crock_Oxblood_01_LOD1.fbx",
+        "Export/SM_Crock_Oxblood_01_LOD2.fbx"
+      ]
+    },
+    "SM_Bottle_Plum_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 13,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Bottle_Plum_01",
+      "materials": [
+        "MI_Kiln_Plum"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.1986286,
+        0.1973714,
+        0.4256697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Bottle_Plum_01_LOD0": 1472,
+        "SM_Bottle_Plum_01_LOD1": 748,
+        "SM_Bottle_Plum_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Bottle_Plum_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Bottle_Plum_01_LOD0.fbx",
+        "Export/SM_Bottle_Plum_01_LOD1.fbx",
+        "Export/SM_Bottle_Plum_01_LOD2.fbx"
+      ]
+    },
+    "SM_Cup_Cobalt_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 14,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Cup_Cobalt_01",
+      "materials": [
+        "MI_Kiln_Cobalt"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.2427023,
+        0.2412977,
+        0.2636697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Cup_Cobalt_01_LOD0": 1408,
+        "SM_Cup_Cobalt_01_LOD1": 748,
+        "SM_Cup_Cobalt_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Cup_Cobalt_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Cup_Cobalt_01_LOD0.fbx",
+        "Export/SM_Cup_Cobalt_01_LOD1.fbx",
+        "Export/SM_Cup_Cobalt_01_LOD2.fbx"
+      ]
+    },
+    "SM_Flask_Honey_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 15,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Flask_Honey_01",
+      "materials": [
+        "MI_Kiln_Honey"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.3432888,
+        0.3407112,
+        0.3426697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Flask_Honey_01_LOD0": 1472,
+        "SM_Flask_Honey_01_LOD1": 748,
+        "SM_Flask_Honey_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Flask_Honey_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Flask_Honey_01_LOD0.fbx",
+        "Export/SM_Flask_Honey_01_LOD1.fbx",
+        "Export/SM_Flask_Honey_01_LOD2.fbx"
+      ]
+    },
+    "SM_Crock_Cobalt_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 16,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Crock_Cobalt_01",
+      "materials": [
+        "MI_Kiln_Cobalt"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.4454506,
+        0.4425494,
+        0.3906697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Crock_Cobalt_01_LOD0": 1472,
+        "SM_Crock_Cobalt_01_LOD1": 748,
+        "SM_Crock_Cobalt_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Crock_Cobalt_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Crock_Cobalt_01_LOD0.fbx",
+        "Export/SM_Crock_Cobalt_01_LOD1.fbx",
+        "Export/SM_Crock_Cobalt_01_LOD2.fbx"
+      ]
+    },
+    "SM_Goblet_Brass_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 17,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Goblet_Brass_01",
+      "materials": [
+        "MI_Kiln_Brass"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.1603607,
+        0.1596393,
+        0.3256697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Goblet_Brass_01_LOD0": 1472,
+        "SM_Goblet_Brass_01_LOD1": 748,
+        "SM_Goblet_Brass_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Goblet_Brass_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Goblet_Brass_01_LOD0.fbx",
+        "Export/SM_Goblet_Brass_01_LOD1.fbx",
+        "Export/SM_Goblet_Brass_01_LOD2.fbx"
+      ]
+    },
+    "SM_Urn_Celadon_01": {
+      "class": "prop_small",
+      "families": [
+        "448 items/cup/cup-"
+      ],
+      "frame": 18,
+      "content_path": "/Game/Dink/Kits/Pottery/SM_Urn_Celadon_01",
+      "materials": [
+        "MI_Kiln_Celadon"
+      ],
+      "lod_screen_sizes": [
+        1.0,
+        0.096,
+        0.038
+      ],
+      "tex_px": 1024,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "Textures/T_Kiln_Wheel_BC.png",
+        "N": "Textures/T_Kiln_Wheel_N.png",
+        "ORM": "Textures/T_Kiln_Wheel_ORM.png"
+      },
+      "dimensions_m": [
+        0.2869951,
+        0.2850049,
+        0.4246697
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Urn_Celadon_01_LOD0": 1472,
+        "SM_Urn_Celadon_01_LOD1": 748,
+        "SM_Urn_Celadon_01_LOD2": 308
+      },
+      "fbx": "Export/SM_Urn_Celadon_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Urn_Celadon_01_LOD0.fbx",
+        "Export/SM_Urn_Celadon_01_LOD1.fbx",
+        "Export/SM_Urn_Celadon_01_LOD2.fbx"
+      ]
+    }
+  }
+}

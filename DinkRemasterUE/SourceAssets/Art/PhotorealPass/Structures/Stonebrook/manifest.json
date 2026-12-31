@@ -60,10 +60,10 @@
   "result": "Stonebrook.blend: 11 assets, 20 errors. By design: 8 UV_OVERLAP, 3 PIVOT (below). NOT by design and not fixed: ZERO_AREA, 1-5 degenerate faces per LOD on the four cottages (thatch plane apexes and decimated LODs; LOD0 of the Stonebrook cottage has 5). Boulders.blend: 3 assets, all pass.",
   "errors_by_design": {
    "UV_OVERLAP on door, fences, gate, gate post, well, shaft cap": "classes prop, prop_large and door ask for unique UVs; these use tiling library sets (ART_STANDARD section 2)",
-   "PIVOT on the two Stonebrook cottages": "bounds include the earth apron, flagstones and (burnt) the fallen door in front; the pivot stays at the centre of the 18 x 9 m walls so the asset swaps in place",
+   "PIVOT on the two Stonebrook cottages": "The apron and flagstones project in front of the wall. The ground pivot remains at the centre of the 18 x 9 m walls.",
    "PIVOT on SM_Well_Stone_PR": "the shaft goes 3.7 m below the ground pivot",
    "PIVOT on SM_Fence_SplitRail_4m_Broken_PR": "the fallen rail lies 0.2 m to one side, so the bounds are 11 cm off the post line; the pivot stays on the post line like the intact run",
-   "PIVOT on SM_Cottage_Stonebrook_PR_Burnt": "the burnt door lies 3 m in front of the doorway; pivot kept at the centre of the walls"
+   "PIVOT on SM_Cottage_Stonebrook_PR_Burnt": "The separate fallen door, ash and scorch marks use the same wall-centred pivot for placement."
   }
  },
  "not_done": "Family 63: two-storey (frames 4, 5) and L-shaped (frame 10) cottages, chimney sprites (frames 11-13). Netting on the thatch. Nothing imported into Unreal; exterior_layout.json and families.json untouched.",
@@ -399,6 +399,14 @@
     "tile_size_m": 2.0,
     "graph": "base colour = BC, normal = N (OpenGL, flip green), occlusion = ORM.R, roughness = ORM.G, metallic 0, emissive = E (sRGB) x emissive_nits x the importer's EmissiveScale; UV0 carries the tiling (a tileable set, tools/make_embers.py); no vertex colour",
     "note": "the embers of the burning cottage (screen 439 vision 1, picture 154): rafters and laths in the roof hole, fallen timbers and the bed of embers on the floor"
+   },
+   "MI_S440_Thatch": {
+    "existing": true,
+    "folder": "/Game/Dink/Materials/Stonebrook440"
+   },
+   "MI_Struct_FieldBoulder": {
+    "existing": true,
+    "folder": "/Game/Dink/Photoreal/Structures"
    }
   },
   "assets": {
@@ -410,12 +418,13 @@
      "MI_Struct_OakWeathered",
      "MI_Struct_Thatch",
      "MI_Town_DoorPlanks",
-     "MI_Struct_Earth"
+     "MI_Struct_Earth",
+     "MI_Struct_FieldBoulder"
     ],
     "lod_triangles": [
-     78312,
-     35240,
-     15662
+     55922,
+     32486,
+     13372
     ],
     "bounds_min_m": [
      -9.8,
@@ -427,7 +436,10 @@
      5.3,
      7.952
     ],
-    "collision_hulls": 5
+    "collision_hulls": 5,
+    "slot_override": {
+     "MI_Struct_Thatch": "MI_S440_Thatch"
+    }
    },
    "SM_Cottage_Stonebrook_PR_Burnt": {
     "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Stonebrook/SM_Cottage_Stonebrook_PR_Burnt.fbx",
@@ -436,25 +448,28 @@
      "MI_Struct_Fieldstone",
      "MI_Struct_OakWeathered",
      "MI_Struct_Thatch",
-     "MI_Town_DoorPlanks",
-     "MI_Struct_Earth"
+     "MI_Struct_Earth",
+     "MI_Struct_FieldBoulder"
     ],
     "lod_triangles": [
-     63954,
-     28778,
-     12790
+     48394,
+     27876,
+     11308
     ],
     "bounds_min_m": [
      -9.8,
-     -10.132,
+     -7.139,
      0.0
     ],
     "bounds_max_m": [
-     10.8,
-     6.3,
-     7.954
+     9.8,
+     5.3,
+     7.951
     ],
-    "collision_hulls": 4
+    "collision_hulls": 4,
+    "slot_override": {
+     "MI_Struct_Thatch": "MI_S440_Thatch"
+    }
    },
    "SM_Cottage_Thatched_Small_PR": {
     "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Stonebrook/SM_Cottage_Thatched_Small_PR.fbx",
@@ -466,9 +481,9 @@
      "MI_Struct_Earth"
     ],
     "lod_triangles": [
-     33636,
-     15136,
-     6726
+     34240,
+     15476,
+     6256
     ],
     "bounds_min_m": [
      -4.3,
@@ -480,7 +495,10 @@
      3.556,
      6.584
     ],
-    "collision_hulls": 3
+    "collision_hulls": 3,
+    "slot_override": {
+     "MI_Struct_Thatch": "MI_S440_Thatch"
+    }
    },
    "SM_Cottage_Thatched_Large_PR": {
     "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Stonebrook/SM_Cottage_Thatched_Large_PR.fbx",
@@ -492,9 +510,9 @@
      "MI_Struct_Earth"
     ],
     "lod_triangles": [
-     47284,
-     21276,
-     9456
+     46336,
+     21184,
+     8634
     ],
     "bounds_min_m": [
      -5.8,
@@ -506,7 +524,10 @@
      4.05,
      6.976
     ],
-    "collision_hulls": 3
+    "collision_hulls": 3,
+    "slot_override": {
+     "MI_Struct_Thatch": "MI_S440_Thatch"
+    }
    },
    "SM_Cottage_Door_PR": {
     "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Structures/Stonebrook/SM_Cottage_Door_PR.fbx",
@@ -634,21 +655,22 @@
     "material_slots": [
      "MI_Struct_Fieldstone",
      "MI_Struct_OakWeathered",
-     "MI_Struct_Rope"
+     "MI_Struct_Rope",
+     "MI_Struct_FieldBoulder"
     ],
     "lod_triangles": [
-     20248,
-     9110,
-     4048
+     19506,
+     10212,
+     4400
     ],
     "bounds_min_m": [
      -1.32,
-     -0.941,
+     -0.934,
      -3.7
     ],
     "bounds_max_m": [
      1.38,
-     0.933,
+     0.917,
      3.055
     ],
     "collision_hulls": 4
@@ -754,16 +776,17 @@
      "MI_Struct_Thatch",
      "MI_Town_DoorPlanks",
      "MI_Struct_Earth",
-     "MI_Stonebrook_Embers"
+     "MI_Stonebrook_Embers",
+     "MI_Struct_FieldBoulder"
     ],
     "lod_triangles": [
-     97090,
-     43690,
-     19418
+     59858,
+     28538,
+     10450
     ],
     "bounds_min_m": [
      -9.8,
-     -7.036,
+     -6.965,
      0.0
     ],
     "bounds_max_m": [
@@ -771,7 +794,10 @@
      5.3,
      7.952
     ],
-    "collision_hulls": 5
+    "collision_hulls": 5,
+    "slot_override": {
+     "MI_Struct_Thatch": "MI_S440_Thatch"
+    }
    }
   }
  },
@@ -785,12 +811,13 @@
     "MI_Struct_OakWeathered",
     "MI_Struct_Thatch",
     "MI_Town_DoorPlanks",
-    "MI_Struct_Earth"
+    "MI_Struct_Earth",
+    "MI_Struct_FieldBoulder"
    ],
    "source_blend": "Stonebrook.blend",
-   "lod0_triangles": 78312,
-   "lod1_triangles": 35240,
-   "lod2_triangles": 15662,
+   "lod0_triangles": 55922,
+   "lod1_triangles": 32486,
+   "lod2_triangles": 13372,
    "dimensions_m": [
     19.6,
     12.366,
@@ -814,7 +841,7 @@
     "cottage_thatched_large"
    ],
    "supersedes": "StonebrookExterior/SM_Cottage_Stonebrook_01",
-   "dresses": "long fieldstone cottage under a hipped thatch (as sprite 63 frames 1 and 6): 18 x 9 m at the walls, 2.9 m walls 0.5 m thick with quoins and half-buried footing stones, oak lintels, four leaded windows with board shutters on the front, three on the back, one in each end; doorway 1.5 x 2.5 m; rafter-pole feet under 0.4 m thick eaves; block-cut ridge with hazel liggers and crossed spars; stone chimney through the west hip",
+   "dresses": "Long fieldstone cottage with 18 \u00d7 9 m walls, stone quoins and exposed rafter tails. Four shuttered windows face the road, three face the yard and one sits at each end. Rolled straw eaves and crossed hazel bindings wrap the hipped roof. The stone chimney comes through the west hip.",
    "fit": {
     "pivot": "ground centre of the 18 x 9 m wall rectangle (same as the superseded mesh); front faces -Y in Blender (+Y in Unreal after the usual front flip)",
     "door": "opening centre at x = +5.30 m on the front wall (y = -4.5 m), 1.5 m wide, 2.5 m high: cottage_door_local_cm [530, 450, 0] of the old manifest still holds",
@@ -823,7 +850,11 @@
    },
    "status": "round 3 of this kit (12 Nov 2026, after the coordinator's second review); review renders Structures/review/sb1-6; not claimed photoreal",
    "material_exception": "kit material on shared tiling scan sets with a vertex-colour weathering layer (dirt, moss, bleach, iron/glass switch) that the library materials do not have; not a private bake. Add MI_Town_* / MI_Struct_* to ART_STANDARD.md section 2 when they are imported.",
-   "known_weaknesses": "Thatch is now four slope planes with a rounded 0.4 m eaves roll, a 5 cm course ledge every 0.36 m, combed streaks, hollows, moss on the north pitch and ridge, hip rolls and a block ridge with three liggers a side; still faulted: the 0.54 m scan period shows close up; ledges are evenly spaced (real coats wander more); hip rolls are plain sweeps; no netting; the eaves butt is a smooth cut. Earth apron and flagstones are part of the mesh: its edge is a mesh edge against the terrain (vertex-colour green helps, it is not a blend). Door leaf is fixed ajar at 62 degrees (not a separate hinged object here; SM_Cottage_Door_PR is). The room behind the door is an unlit black face 0.3 m in. Jamb and quoin stones carry the rubble scan scaled, not single-stone textures. Rafter-pole feet are evenly spaced stubs. Bounds are not centred on the pivot any more (apron and flagstones reach 2.6 m in front): validator PIVOT by design, the pivot is still the centre of the 18 x 9 m walls. 77,000 triangles (soft target 60,000, hard 200,000)."
+   "known_weaknesses": "Thatch is now four slope planes with a rounded 0.4 m eaves roll, a 5 cm course ledge every 0.36 m, combed streaks, hollows, moss on the north pitch and ridge, hip rolls and a block ridge with three liggers a side; still faulted: the 0.54 m scan period shows close up; ledges are evenly spaced (real coats wander more); hip rolls are plain sweeps; no netting; the eaves butt is a smooth cut. Earth apron and flagstones are part of the mesh: its edge is a mesh edge against the terrain (vertex-colour green helps, it is not a blend). Door leaf is fixed ajar at 62 degrees (not a separate hinged object here; SM_Cottage_Door_PR is). The room behind the door is an unlit black face 0.3 m in. Jamb and quoin stones carry the rubble scan scaled, not single-stone textures. Rafter-pole feet are evenly spaced stubs. Bounds are not centred on the pivot any more (apron and flagstones reach 2.6 m in front): validator PIVOT by design, the pivot is still the centre of the 18 x 9 m walls. 77,000 triangles (soft target 60,000, hard 200,000).",
+   "roof_finish": "tools/home_thatch.py",
+   "slot_override": {
+    "MI_Struct_Thatch": "MI_S440_Thatch"
+   }
   },
   {
    "name": "SM_Cottage_Stonebrook_PR_Burnt",
@@ -833,27 +864,27 @@
     "MI_Struct_Fieldstone",
     "MI_Struct_OakWeathered",
     "MI_Struct_Thatch",
-    "MI_Town_DoorPlanks",
-    "MI_Struct_Earth"
+    "MI_Struct_Earth",
+    "MI_Struct_FieldBoulder"
    ],
-   "source_blend": "Stonebrook.blend",
-   "lod0_triangles": 63954,
-   "lod1_triangles": 28778,
-   "lod2_triangles": 12790,
+   "source_blend": "Stonebrook_Burnt.blend",
+   "lod0_triangles": 48394,
+   "lod1_triangles": 27876,
+   "lod2_triangles": 11308,
    "dimensions_m": [
-    20.6,
-    16.432,
-    7.954
+    19.6,
+    12.439,
+    7.952
    ],
    "bounds_min_m": [
     -9.8,
-    -10.132,
+    -7.139,
     0.0
    ],
    "bounds_max_m": [
-    10.8,
-    6.3,
-    7.954
+    9.8,
+    5.3,
+    7.951
    ],
    "open_edges": 0,
    "collision_hulls": 4,
@@ -861,15 +892,19 @@
     "screen 439 burnt state (vision 2) of 63 struct<HOME>"
    ],
    "supersedes": "reference only: StonebrookRuins/SM_Cottage_Stonebrook_Burnt_01 (Codex candidate, same 18 x 9 m walls and collision envelope)",
-   "dresses": "the Stonebrook cottage after the fire, same walls, pivot, doorway and collision as SM_Cottage_Stonebrook_PR: stone smoke-blackened above every opening and under the lost roof, window glass gone, lintels, frames and shutters charred; the west third of the thatch still hangs on, scorched and burnt back in a ragged line; beyond it charred rafter couples (some snapped), a broken ridge pole, a few laths, fallen timbers, heaps of burnt thatch and ash inside and spilled outside, the door burnt and fallen flat in front of the doorway, scorched earth at the wall foot",
+   "dresses": "the Stonebrook cottage after the fire, same walls, pivot, doorway and collision as SM_Cottage_Stonebrook_PR: stone smoke-blackened above every opening and under the lost roof, window glass gone, lintels, frames and shutters charred; the west third of the thatch still hangs on, scorched and burnt back in a ragged line; beyond it charred rafter couples (some snapped), a broken ridge pole, a few laths, fallen timbers, heaps of burnt thatch and ash inside, scorched earth at the wall foot. The fallen door, ash piles and scorch patches are separate vision 2 meshes",
    "fit": {
     "pivot": "as SM_Cottage_Stonebrook_PR: swap in place for vision 2",
     "collision": "the same wall hulls with the doorway open; no roof hull (the roof is gone)",
     "effects": "no embers, smoke or fire here: those are emitters; Codex's remains and scorch decals (StonebrookRuins) are separate assets and still apply"
    },
-   "status": "new in round 3; two review rounds (sb4, sb5) and the final render, not three full rounds",
+   "status": "Rebuilt separately in Stonebrook_Burnt.blend for the vision 2 swap. The yard follows the same swap in environment.json.",
    "material_exception": "kit material on shared tiling scan sets with a vertex-colour weathering layer (dirt, moss, bleach, iron/glass switch) that the library materials do not have; not a private bake. Add MI_Town_* / MI_Struct_* to ART_STANDARD.md section 2 when they are imported.",
-   "known_weaknesses": "Rafters, laths and fallen timbers are charred six-sided poles with little break-up: no alligator cracking, no burnt-through sections, laths read as a ladder. The surviving thatch ends in a ragged but clean-cut black edge, no hanging straw. Heaps of burnt thatch and ash are smooth domes. Soot is a vertex-colour layer (0.2 m): plumes above openings are soft. Walls are intact to full height (no fallen masonry, no spalled stones). The fallen door is the intact leaf blackened. No embers, smoke or glow (emitters). Collision keeps the intact walls. 63,000 triangles."
+   "known_weaknesses": "Interior ash heaps are smooth. Smoke deposits have vertex-level resolution. The masonry stays at wall height to match the intact collision.",
+   "roof_finish": "tools/home_thatch.py",
+   "slot_override": {
+    "MI_Struct_Thatch": "MI_S440_Thatch"
+   }
   },
   {
    "name": "SM_Cottage_Stonebrook_PR_Burning",
@@ -881,20 +916,21 @@
     "MI_Struct_Thatch",
     "MI_Town_DoorPlanks",
     "MI_Struct_Earth",
-    "MI_Stonebrook_Embers"
+    "MI_Stonebrook_Embers",
+    "MI_Struct_FieldBoulder"
    ],
    "source_blend": "Stonebrook_Burning.blend",
-   "lod0_triangles": 97090,
-   "lod1_triangles": 43690,
-   "lod2_triangles": 19418,
+   "lod0_triangles": 59858,
+   "lod1_triangles": 28538,
+   "lod2_triangles": 10450,
    "dimensions_m": [
     19.6,
-    12.336,
+    12.265,
     7.952
    ],
    "bounds_min_m": [
     -9.8,
-    -7.036,
+    -6.965,
     0.0
    ],
    "bounds_max_m": [
@@ -908,7 +944,7 @@
     "screen 439 burning state (vision 1) of 63 struct<HOME>"
    ],
    "supersedes": "reference only: StonebrookRuins/SM_Cottage_Stonebrook_Burning_01 (candidate kit, another house: half-timbered and gabled, its roof hole far smaller than the 1997 one)",
-   "dresses": "the roof standing with a round ragged hole burnt into the middle of the front slope (about 4.4 m wide and 3.5 m up the slope, the ridge whole above it, as picture 154): bundles of black straw ending in points at its edge, soot a metre out, the rafters and laths in it and the bed of what fell in glowing as embers (a sixth material, MI_Stonebrook_Embers, baked with an emissive map), the burnt room below; three charred patches where the other fires of the 1997 screen sit. No flame or smoke in the mesh: those are placed effects.",
+   "dresses": "An opening in the front pitch exposes ember-covered timbers. Blackened bundles curl in from the rim below the intact crown. Three smaller fires darken the other slopes. The game places all four fire effects.",
    "fit": {
     "pivot": "as SM_Cottage_Stonebrook_PR: swap in place for vision 1",
     "collision": "as the intact cottage (roof hull kept)",
@@ -916,7 +952,11 @@
    },
    "material_exception": "kit material on shared tiling scan sets with a vertex-colour weathering layer (dirt, moss, bleach, iron/glass switch) that the library materials do not have; not a private bake. Add MI_Town_* / MI_Struct_* to ART_STANDARD.md section 2 when they are imported.",
    "status": "new 16 Nov 2026 (DS-01); 23 Nov 2026: seen in the game (PR #215), then the hole made round with the ridge whole and the embers given a glow after the review",
-   "known_weaknesses": "The hole's rim is built from 84 bundles of straw, each cut in two pieces with pointed ends: ragged, but every bundle is a straight strip 6 cm wide, so very close up the rim is a comb, not burnt straw fibre by fibre. Rafters and laths in it are six-sided and four-sided poles in one tiling ember set (charred blocks with glowing cracks, numpy-made, no scan): the glow does not flicker and casts no light of its own beyond what the engine's global lighting takes from an emissive surface. The room below is a box of charred faces with fallen timbers, not a furnished interior. The charred patches and the soot round the hole are vertex colour (0.3 m grid). No flame or smoke: placed effects. Walls, windows and door are those of the intact cottage (no soot on the stone)."
+   "known_weaknesses": "The hole's rim is built from 84 bundles of straw, each cut in two pieces with pointed ends: ragged, but every bundle is a straight strip 6 cm wide, so very close up the rim is a comb, not burnt straw fibre by fibre. Rafters and laths in it are six-sided and four-sided poles in one tiling ember set (charred blocks with glowing cracks, numpy-made, no scan): the glow does not flicker and casts no light of its own beyond what the engine's global lighting takes from an emissive surface. The room below is a box of charred faces with fallen timbers, not a furnished interior. The charred patches and the soot round the hole are vertex colour (0.3 m grid). No flame or smoke: placed effects. Walls, windows and door are those of the intact cottage (no soot on the stone).",
+   "roof_finish": "tools/home_thatch.py",
+   "slot_override": {
+    "MI_Struct_Thatch": "MI_S440_Thatch"
+   }
   },
   {
    "name": "SM_Cottage_Thatched_Small_PR",
@@ -929,9 +969,9 @@
     "MI_Struct_Earth"
    ],
    "source_blend": "Stonebrook.blend",
-   "lod0_triangles": 33636,
-   "lod1_triangles": 15136,
-   "lod2_triangles": 6726,
+   "lod0_triangles": 34240,
+   "lod1_triangles": 15476,
+   "lod2_triangles": 6256,
    "dimensions_m": [
     8.6,
     7.106,
@@ -963,7 +1003,11 @@
    },
    "status": "same generator as the Stonebrook cottage; one render per round, not three own rounds",
    "material_exception": "kit material on shared tiling scan sets with a vertex-colour weathering layer (dirt, moss, bleach, iron/glass switch) that the library materials do not have; not a private bake. Add MI_Town_* / MI_Struct_* to ART_STANDARD.md section 2 when they are imported.",
-   "known_weaknesses": "As SM_Cottage_Stonebrook_PR. Sized by judgement from the oblique sprite, no doorway (the original places the door as its own sprite). The ridge is only about 1.5 m long, so the block ridge is a short saddle."
+   "known_weaknesses": "As SM_Cottage_Stonebrook_PR. Sized by judgement from the oblique sprite, no doorway (the original places the door as its own sprite). The ridge is only about 1.5 m long, so the block ridge is a short saddle.",
+   "roof_finish": "tools/village_thatch.py",
+   "slot_override": {
+    "MI_Struct_Thatch": "MI_S440_Thatch"
+   }
   },
   {
    "name": "SM_Cottage_Thatched_Large_PR",
@@ -976,9 +1020,9 @@
     "MI_Struct_Earth"
    ],
    "source_blend": "Stonebrook.blend",
-   "lod0_triangles": 47284,
-   "lod1_triangles": 21276,
-   "lod2_triangles": 9456,
+   "lod0_triangles": 46336,
+   "lod1_triangles": 21184,
+   "lod2_triangles": 8634,
    "dimensions_m": [
     11.6,
     8.1,
@@ -1011,7 +1055,11 @@
    },
    "status": "same generator as the Stonebrook cottage; one render per round, not three own rounds",
    "material_exception": "kit material on shared tiling scan sets with a vertex-colour weathering layer (dirt, moss, bleach, iron/glass switch) that the library materials do not have; not a private bake. Add MI_Town_* / MI_Struct_* to ART_STANDARD.md section 2 when they are imported.",
-   "known_weaknesses": "As SM_Cottage_Stonebrook_PR. Sized by judgement from the oblique sprite, no doorway (the original places the door as its own sprite). Also bound to cottage_thatched_long."
+   "known_weaknesses": "As SM_Cottage_Stonebrook_PR. Sized by judgement from the oblique sprite, no doorway (the original places the door as its own sprite). Also bound to cottage_thatched_long.",
+   "roof_finish": "tools/village_thatch.py",
+   "slot_override": {
+    "MI_Struct_Thatch": "MI_S440_Thatch"
+   }
   },
   {
    "name": "SM_Cottage_Door_PR",
@@ -1218,25 +1266,26 @@
    "materials": [
     "MI_Struct_Fieldstone",
     "MI_Struct_OakWeathered",
-    "MI_Struct_Rope"
+    "MI_Struct_Rope",
+    "MI_Struct_FieldBoulder"
    ],
    "source_blend": "Stonebrook.blend",
-   "lod0_triangles": 20248,
-   "lod1_triangles": 9110,
-   "lod2_triangles": 4048,
+   "lod0_triangles": 19506,
+   "lod1_triangles": 10212,
+   "lod2_triangles": 4400,
    "dimensions_m": [
     2.7,
-    1.874,
+    1.851,
     6.755
    ],
    "bounds_min_m": [
     -1.32,
-    -0.941,
+    -0.934,
     -3.7
    ],
    "bounds_max_m": [
     1.38,
-    0.933,
+    0.917,
     3.055
    ],
    "open_edges": 0,
@@ -1246,15 +1295,16 @@
     "186 struct/landmark/landm- frames 1-3"
    ],
    "supersedes": "none in StonebrookExterior (the brief names a well, but its manifest has none); dresses class well_stone",
-   "dresses": "stone-lined well: 1.04 m shaft, four courses of individual field stones and nine capstones (wall 0.9 m high, 1.7 m across), oak posts with braces, windlass drum with iron crank and wound rope, staved bucket on the rim, shingled roof on rafters and battens",
+   "dresses": "Fieldstone well with fitted coping, iron crank, wound hemp line, hooped oak pail, shingle roof and lined shaft",
    "fit": {
     "pivot": "ground centre of the shaft (the mesh goes 3.7 m below it)",
     "size": "2.6 x 1.7 x 3.0 m above ground; the sprite card (107 x 136 px) is 2.7 x 3.4 m at 0.025 m/px",
     "shaft": "REAL shaft: lining to -3.7 m with dark water at -3.45 m. The ground under the well needs a hole of 0.52 m radius (ground-chunk cut or landscape visibility mask); where that cannot be done, add SM_Well_ShaftCap_PR at the same pivot, which closes the shaft with an unlit black disc at ground level"
    },
-   "status": "round 3 of this kit (12 Nov 2026, after the coordinator's second review); review renders Structures/review/sb1-6; not claimed photoreal",
+   "status": "Finished from the Stonebrook master. See VillageWell.md for export and review.",
    "material_exception": "kit material on shared tiling scan sets with a vertex-colour weathering layer (dirt, moss, bleach, iron/glass switch) that the library materials do not have; not a private bake. Add MI_Town_* / MI_Struct_* to ART_STANDARD.md section 2 when they are imported.",
-   "known_weaknesses": "Real shaft to -3.7 m with dark water at -3.45 m: needs a hole in the ground (see fit) or SM_Well_ShaftCap_PR. The water is an opaque dark glossy disc (no transparency, no ripple); it is hard to see from the game camera. Wet moss and the rope-worn capstone are vertex-colour blends, no cut grooves. Stones are displaced icospheres (320 triangles each), rounded, no tool marks. Roof shingles are the oak board scan turned down the slope. Validator: UV_OVERLAP by design; PIVOT by design (the mesh goes below the ground pivot). 20,400 triangles."
+   "known_weaknesses": "The lined shaft needs a terrain opening or SM_Well_ShaftCap_PR. Water is opaque, the rope and crank are static, and tiled UVs overlap by design.",
+   "postprocess": "tools/well_finish.py"
   },
   {
    "name": "SM_Well_ShaftCap_PR",

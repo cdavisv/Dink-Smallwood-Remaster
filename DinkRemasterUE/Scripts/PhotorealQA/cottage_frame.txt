@@ -1,0 +1,57 @@
+t.MaxFPS 45
+dink.World.Rain 0
+dink.Wind 0
+wait 16
+dink.SceneAudit <PROJECT>/Saved/CottageFrame/start.jsonl
+dink.CalAnchor
+dink.CalCam 301 471 142 575 166 114 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFrame/corner.png
+dink.CalCam 520 -118 147 424 -308 171 66
+wait 1.4
+shot <PROJECT>/Saved/CottageFrame/face.png
+dink.CalCam 378 -217 144 460 -310 110 64
+wait 1.4
+shot <PROJECT>/Saved/CottageFrame/sill.png
+dink.CalCam 417 -142 206 289 -301 261 71
+wait 1.4
+shot <PROJECT>/Saved/CottageFrame/brace.png
+dink.CalCam 706 392 136 774 239 184 73
+wait 1.4
+shot <PROJECT>/Saved/CottageFrame/east.png
+dink.CalCam -663 321 164 -910 198 138 74
+wait 1.4
+shot <PROJECT>/Saved/CottageFrame/west.png
+dink.CalCam 153 784 149 -50 1214 160 75
+wait 1.4
+shot <PROJECT>/Saved/CottageFrame/entrance.png
+dink.CalCam 37 1043 193 -108 1202 262 66
+wait 1.4
+shot <PROJECT>/Saved/CottageFrame/lintel.png
+dink.CalCam 92 1034 87 39 1188 58 69
+wait 1.4
+shot <PROJECT>/Saved/CottageFrame/footing.png
+dink.CalCam 387 405 225 785 423 222 80
+wait 1.4
+shot <PROJECT>/Saved/CottageFrame/bays.png
+dink.CalCam off
+dink.Vision 1 2
+wait 2
+dink.SceneAudit <PROJECT>/Saved/CottageFrame/burnt.jsonl
+dink.CalAnchor
+dink.CalCam 301 471 142 575 166 114 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFrame/ash.png
+dink.CalCam 153 784 149 -50 1214 160 75
+wait 1.5
+shot <PROJECT>/Saved/CottageFrame/exit.png
+dink.CalCam off
+dink.Vision 1 0
+wait 2
+dink.SceneAudit <PROJECT>/Saved/CottageFrame/reset.jsonl
+dink.CalAnchor
+dink.CalCam 301 471 142 575 166 114 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFrame/clean.png
+dink.CalCam off
+quit

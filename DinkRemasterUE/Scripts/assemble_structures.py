@@ -6,6 +6,8 @@ Use --low-cliffs for the fitted sandstone on the small mainland cliff tiles.
 Use --rock-beds to bind the Blender plates fitted to the walkable granite.
 Use --outcrops to replace only the granite piles inside the original rock outlines.
 Use --escarpment to replace only the sandstone ledges, retaining other sets and their original coordinates.
+Use --village-cottages to fit the family 63 door frames and share adjoining cottage shells.
+Use --kernsin-house to align the two-storey house on 618 with its door and share it with 586.
 Use --pond-footing to add the boulder revetment under the pond wall of the stone house on 465. Use --castle-dressing to add the piers and overlays of 23 Dec 2026 to the published curtain walls, which stay where they are.
 Use --screens=70,187,188,251,270 for a partial refresh when existing sets come from another world scale.
 Generate the full set first so shared buildings still have a single owner.
@@ -102,7 +104,7 @@ COTTAGE = {'log_cabin': (CABIN, 7.6, 4.5, -1.4), 'church': (CHURCH, 21.0, 8.4, -
 FENCE_PITCH, LATTICE_PITCH, DECK_LEN, DECK_WIDTH, RAIL_LEN = 4.0, 4.4, 2.5, 1.76, 2.5   # metres of run per module / deck width
 SNAP_PX = 16.0    # fence ends closer than this (map pixels) are one corner
 
-MODES = {'--debug', '--pond-footing', '--castle-dressing', *('--'+k for k in ('escarpment', 'outcrops', 'rock-beds', 'low-cliffs', 'headlands', 'scarps'))}
+MODES = {'--debug', '--village-cottages', '--kernsin-house', '--pond-footing', '--castle-dressing', *('--'+k for k in ('escarpment', 'outcrops', 'rock-beds', 'low-cliffs', 'headlands', 'scarps'))}
 if __name__ == '__main__':
     unknown = [a for a in sys.argv[1:] if a not in MODES and not a.startswith('--screens=')]
     if unknown:      # an unknown option (--help too) must never fall through to the full rebuild, which rewrites every set
@@ -110,6 +112,7 @@ if __name__ == '__main__':
 
 placements = json.load(open(os.path.join(ROOT, 'ImportData/placements.json')))['placements']
 sys.path.insert(0, os.path.join(ROOT, 'Scripts'))
+from village_cottages import fit as fit_cottages  # noqa: E402
 from escarpment import ledges  # noqa: E402
 from outcrops import outcrops  # noqa: E402
 from export_import_bundle import label_components    # noqa: E402
@@ -619,11 +622,20 @@ def dressed():
     return screens, origins
 
 
+_SCREENS = {q['screen']: q for q in json.load(open(os.path.join(ROOT, 'ImportData/screens.json')))['screens']}
+
+
+def _world(n, px):
+    c = _SCREENS[n]['corners']; u, v = px[0] / 600.0, px[1] / 400.0
+    top = [c['nw'][i] + (c['ne'][i] - c['nw'][i]) * u for i in (0, 1)]; bot = [c['sw'][i] + (c['se'][i] - c['sw'][i]) * u for i in (0, 1)]
+    return [top[i] + (bot[i] - top[i]) * v for i in (0, 1)]
+
+
 SKIP_SCREENS, SKIP_ORIGINS = dressed()
 SCREEN_MPP, SCREEN_SHEET = {}, {}
 for _p in placements:
     SCREEN_MPP.setdefault(_p['screen'], (_p['scale_x'], _p['scale_y']))
-for _s in json.load(open(os.path.join(ROOT, 'ImportData/screens.json')))['screens']:      # a screen without placements
+for _s in _SCREENS.values():      # a screen without placements
     SCREEN_SHEET[_s['screen']] = _s.get('sheet')
     _c = _s.get('corners')
     if _c:
@@ -1246,6 +1258,14 @@ for screen in sorted(set(by_screen) | set(CASTLES) | set(CAVES)):
             D *= depth_scale
             cx = ((x0 + x1) / 2 - hx) * sx - 1.4
             cy = (312.5 - hy) * sy
+        elif mesh == HOUSE_440 and door and door['id'] == 'S618_P11':
+            # The screen above draws the rear of this same house. Centre its
+            # modelled door on the warp, with the step inside the south lip.
+            x0, _, x1, y1 = door['hardness']['rect']
+            anchor = _world(screen, (hx, hy))
+            step = _world(screen, ((x0 + x1) / 2, y1 - 5))
+            cx = step[0] - anchor[0] - opening
+            cy = step[1] - anchor[1] - D / 2
         elif mesh == CHURCH and door:
             # The FBX is centred after modelling. Its west door spans local X
             # -11.125 to -10.425 m. Turn the nave into the closed band NW of
@@ -1394,17 +1414,6 @@ for n, castle in CASTLES.items():
     section = next(h for h in row['houses'] if h['kind'] == 'castle')
     section['twin_of'] = owner
     row['stands_for'].update({i: owner for i in section['hide']})
-
-# ---- one building drawn from two or three screens (the 1997 map repeats a house that crosses a screen edge on each of them):
-# every screen's set must hide its own cards, but only one house may stand. The owner is the set whose house lies on (or nearest
-# to) its own screen: a point far off a screen is placed less exactly; a twin keeps one module, the same mesh on the owner's spot and a little smaller, inside the owner's walls.
-_SCREENS = {q['screen']: q for q in json.load(open(os.path.join(ROOT, 'ImportData/screens.json')))['screens']}
-
-
-def _world(n, px):
-    c = _SCREENS[n]['corners']; u, v = px[0] / 600.0, px[1] / 400.0
-    top = [c['nw'][i] + (c['ne'][i] - c['nw'][i]) * u for i in (0, 1)]; bot = [c['sw'][i] + (c['se'][i] - c['sw'][i]) * u for i in (0, 1)]
-    return [top[i] + (bot[i] - top[i]) * v for i in (0, 1)]
 
 
 def story_run(n, mesh, a, b, pitch, z=0., across=1.):
@@ -1744,6 +1753,9 @@ def _true_world(n, px):
     return _world(n, px)
 
 
+# Repeated pictures on adjoining screens. Each screen hides its own cards.
+# The nearest screen owns the building. Refer to that single shell for
+# churches and two-storey houses, where inset copies break the openings.
 bodies = []
 for key, row in out['screens'].items():
     for h in row['houses']:
@@ -1761,13 +1773,15 @@ for b in bodies:
                 min(math.hypot(o['spot'][0] - b['spot'][0], o['spot'][1] - b['spot'][1]), math.hypot(o['world'][0] - b['world'][0], o['world'][1] - b['world'][1])) < 4.0), None)
     if own is None:
         owners.append(b); continue
-    if own['set']['modules'][0]['mesh'] == CHURCH:
-        # Both screens point at the same church. An inset duplicate shows through
-        # its windows and casts shadows across the open door.
+    mesh = own['set']['modules'][0]['mesh']
+    if mesh in (CHURCH, HOUSE_440):
+        # The church and two-storey house are visible from both screens.
+        # A second shell can cover the doorway and show through the roof.
         secondary = b['set']
         secondary['modules'] = []
         secondary['twin_of'] = own['set']['id']
-        secondary['note'] = 'West end of the church on the adjoining screen.'
+        secondary['note'] = ('West end of the church on the adjoining screen.' if mesh == CHURCH else
+                             'Rear of the two-storey house on the adjoining screen.')
         row = out['screens'][str(b['screen'])]
         # All grass exclusion for this building comes from the owning screen.
         if len(row['houses']) == 1:
@@ -1793,9 +1807,44 @@ for key, row in out['screens'].items():
 
 dest = os.path.join(ROOT, 'Content/Dink/Data/Art/structure_sets.json')
 generated = out['screens']
+fit_cottages(generated, placements, _world, _px)
 selection = next((arg.split('=', 1)[1] for arg in sys.argv if arg.startswith('--screens=')), None)
 refresh = [kind for kind in ('escarpment','outcrops','rock-beds','low-cliffs','headlands','scarps') if '--'+kind in sys.argv]
-if '--pond-footing' in sys.argv:
+if '--village-cottages' in sys.argv:
+    if set(sys.argv[1:]) - {'--village-cottages', '--debug'}:
+        raise SystemExit('Use one refresh mode at a time')
+    with open(dest) as existing:
+        out = json.load(existing)
+    fit_cottages(out['screens'], placements, _world, _px)
+elif '--kernsin-house' in sys.argv:
+    if set(sys.argv[1:]) - {'--kernsin-house', '--debug'}:
+        raise SystemExit('Use one refresh mode at a time')
+    # An older assembly may have fences and a neighbouring cottage built
+    # against a different world scale. Leave those placements as published.
+    with open(dest) as existing:
+        published = json.load(existing)
+    rear = out['screens']['586']
+    previous = published['screens']['586']
+    if (len(rear['houses']) != 1 or rear['stands_for'] != {'S586_P04': 'S618_cottage2'}
+            or len(previous['houses']) != 1 or set(previous['stands_for']) != {'S586_P04'}
+            or any(f['rect_cm'] != [-610, -485, 610, 585] for f in previous['footprints'])):
+        raise SystemExit('Check the rear of the Kernsin house')
+    previous.update(rear)
+
+    def kernsin(data):
+        row = data['screens']['618']
+        house, = (h for h in row['houses'] if h.get('door') == 'S618_P11')
+        body, = (m for m in house['modules'] if m['mesh'] == HOUSE_440)
+        clearance, = (f for f in row['footprints'] if f['rect_cm'] == [-610, -485, 610, 585])
+        return house, body, clearance
+
+    home, body, clearance = kernsin(published)
+    _, fresh, grass = kernsin(out)
+    body.update(fresh)
+    clearance.update(grass)
+    home['note'] = 'Two-storey thatched cottage shared with 586. The south step marks the S618_P11 door.'
+    out = published
+elif '--pond-footing' in sys.argv:
     # The stone house S465_R2 of Goodheart town stands with its west wall at the head of the pond: the water ran flat into
     # the masonry (audit of 23 Dec 2026, plain bug 4). The 1997 map lets the player walk there (the pond tiles carry no
     # hardness), so nothing tall may stand in it: a low stone apron lies along the foot of the wall instead. Deeply buried

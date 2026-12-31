@@ -1,0 +1,125 @@
+t.MaxFPS 45
+dink.World.Rain 0
+dink.Wind 0
+wait 16
+dink.SceneAudit <PROJECT>/Saved/CottageFurniture/home.jsonl
+dink.CalAnchorOrigin S001_P22
+wait 1
+dink.CalCam 15 673 165 12 196 68 105
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/entry.png
+dink.CalCam 140 384 156 569 222 62 62
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/east.png
+dink.CalCam -96 384 156 -520 222 62 62
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/west.png
+dink.CalCam 560 468 155 555 230 51 62
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/blanket.png
+dink.CalCam -517 418 145 -558 226 60 58
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/pillow.png
+dink.CalCam 244 218 108 554 224 64 58
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/foot.png
+dink.CalCam 555 221 370 555 224 55 65
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/down.png
+dink.CalCam 539 385 16 556 266 13 96
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/legs.png
+dink.CalCam 804 249 93 602 220 79 79
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/beside.png
+dink.CalCam 12 -442 154 12 -74 57 62
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/chair.png
+dink.CalCam 28 301 152 14 45 67 64
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/reverse.png
+dink.CalCam 147 223 12 12 64 21 79
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/chairfeet.png
+dink.CalCam 450 627 153 740 450 41 51
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/basket.png
+dink.CalCam -472 -342 150 -749 -558 64 66
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/barrels.png
+dink.CalCam 522 -374 128 738 -555 47 52
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/sack.png
+dink.CalCam 27 214 330 0 20 0 115
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/loft.png
+dink.CalCam 74 535 286 -120 151 5 78
+wait 1.5
+shot <PROJECT>/Saved/CottageFurniture/grain.png
+dink.CalCam 14 488 53 -351 361 2 63
+wait 1.5
+shot <PROJECT>/Saved/CottageFurniture/worn.png
+dink.CalCam 375 458 161 323 455 0 70
+wait 1.5
+shot <PROJECT>/Saved/CottageFurniture/pegs.png
+dink.CalCam -211 116 200 -430 357 10 82
+wait 1.5
+shot <PROJECT>/Saved/CottageFurniture/joints.png
+dink.CalCam off
+dink.Skip
+wait .5
+dink.Skip
+wait .5
+dink.Skip
+wait .5
+dink.ScreenScripts 0
+dink.Goto 439 300 385
+wait 2
+dink.View -90 -3
+wait 1
+dink.SceneAudit <PROJECT>/Saved/CottageFurniture/outside.jsonl SM_Bed_Oak_01
+shot <PROJECT>/Saved/CottageFurniture/outside.png
+dink.Goto 1 314 161
+wait 2
+dink.CalAnchorOrigin S001_P22
+wait 1
+dink.SceneAudit <PROJECT>/Saved/CottageFurniture/return.jsonl
+dink.CalCam 140 384 156 569 222 62 62
+wait 1.4
+shot <PROJECT>/Saved/CottageFurniture/return.png
+dink.CalCam off
+dink.Origin S001_P23
+dink.Origin S001_P24
+dink.Goto 1 301 175
+wait .5
+dink.WalkTo 301 207 1
+wait 1.5
+dink.WalkTo 301 175 1.6
+wait 2
+dink.Goto 1 301 290
+wait .5
+dink.WalkTo 301 257 1
+wait 1.5
+dink.WalkTo 301 290 1.6
+wait 2
+dink.Goto 1 358 288
+wait .5
+dink.WalkTo 410 288 1
+wait 1.5
+dink.WalkTo 358 288 1.6
+wait 2
+dink.Goto 1 250 289
+wait .5
+dink.WalkTo 197 289 1
+wait 1.5
+dink.WalkTo 250 289 1.6
+wait 2
+dink.Goto 1 256 168
+wait .5
+dink.WalkTo 256 285 3
+wait 3.5
+dink.Goto 1 345 168
+wait .5
+dink.WalkTo 345 285 3
+wait 3.5
+quit

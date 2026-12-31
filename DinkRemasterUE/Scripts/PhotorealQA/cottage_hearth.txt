@@ -1,0 +1,66 @@
+t.MaxFPS 45
+dink.World.Rain 0
+wait 11
+shot <PROJECT>/Saved/CottageHearth/entry.png
+wait 1
+shot <PROJECT>/Saved/CottageHearth/house.png
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/CottageHearth/house.jsonl
+dink.CalAnchorOrigin S001_P19
+dink.CalCam 50 345 157 44 -30 180 75
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/hearth.png
+dink.CalCam 32 227 91 6 -21 61 57
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/firebox.png
+dink.CalCam 85 97 48 5 -27 32 59
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/grate.png
+dink.CalCam -65 106 74 8 -33 26 62
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/fuel.png
+r.ForceLOD 1
+wait 1.4
+shot <PROJECT>/Saved/CottageHearth/fuelMiddle.png
+r.ForceLOD 2
+wait 1.4
+shot <PROJECT>/Saved/CottageHearth/fuelFar.png
+r.ForceLOD -1
+dink.CalCam -6 94 22 7 -33 16 62
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/ash.png
+dink.CalCam 62 106 163 4 -20 125 57
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/smoke.png
+dink.CalCam 2 139 113 7 -23 36 49
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/logs.png
+dink.CalCam 240 247 118 6 -22 104 66
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/oblique.png
+dink.CalCam -320 360 134 39 -35 260 62
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/slope.png
+dink.CalCam 360 288 195 11 -56 320 51
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/east.png
+dink.CalCam 27 275 220 39 -59 303 46
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/lintel.png
+dink.CalCam 50 674 239 47 -38 312 53
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/table.png
+dink.CalCam 373 836 170 49 549 107 62
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/meal.png
+dink.CalCam -169 218 265 -23 -15 415 53
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/flashing.png
+dink.CalCam 275 164 247 -36 -18 411 49
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/flashingEast.png
+dink.CalCam -144 132 183 -73 11 189 42
+wait 1.2
+shot <PROJECT>/Saved/CottageHearth/mantel.png
+dink.CalCam off
+quit

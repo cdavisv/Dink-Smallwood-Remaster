@@ -50,7 +50,7 @@
     {
       "match": "^SM_Basket_Wicker_PR$",
       "kind": "superseded",
-      "why": "families.json basket_wicker row: its only placement is on screen 1, where stonebrook.json binds the Codex basket (Props/Stonebrook/PhotorealBasketV1/SM_Basket_Wicker_01) instead"
+      "why": "families.json basket_wicker row: its only placement is on screen 1, where stonebrook.json binds the woven basket (Props/Stonebrook/FarmWeave/SM_Basket_Wicker_01) instead"
     },
     {
       "match": "^SM_Slime_Splat$",
@@ -64,8 +64,8 @@
     },
     {
       "match": "^SM_Ceiling_Oak_2m_01$",
-      "kind": "deliberate",
-      "why": "listed only in stonebrook.json `assets` (the size check), no element or replacement of that manifest places it"
+      "kind": "superseded",
+      "why": "The eight InteriorRoofSharedV1 sections cover the room on screen 1. The former flat slab remains in the base kit for the old Blender layout."
     },
     {
       "match": "^SM_Pine_Stonebrook_01$",
@@ -91,7 +91,7 @@
     {
       "match": "^SM_(FeedSack_Jute|Fireplace_Fieldstone)_PR$",
       "kind": "superseded",
-      "why": "screen 1 shows the Codex refinements bound by stonebrook.json (PhotorealFeedSackV1, FireplaceFiredClayV4); the photoreal-pass pieces are interim alternates"
+      "why": "screen 1 shows the refinements bound by stonebrook.json (FarmWeave, FireplaceFiredClayV4); the photoreal-pass pieces are interim alternates"
     },
     {
       "match": "^SM_(Candle_Iron_01|Pie_Rustic_01|Fireplace_Stonebrook_V2)$",
@@ -154,7 +154,7 @@
       "match": ".",
       "source": "StonebrookRuins/",
       "kind": "alternate",
-      "why": "StonebrookRuins candidate (burning cottage with fire sockets for 439 vision 1, burnt cottage, burnt interior modules for SCR_001, the Mother's remains): never imported; the game shows SM_Cottage_Stonebrook_PR_Burnt (environment.json state_swaps) for 439 vision 2 and intact modules plus fire and burn cards otherwise. Art decision: DS-01"
+      "why": "The fallen door, ash piles and four ground patches dress the screen 439 vision 2 cottage via environment.json. The alternate houses, interior and remains are still candidates under DS-01. The game uses the photoreal cottage and its existing fire placements."
     },
     {
       "match": ".",

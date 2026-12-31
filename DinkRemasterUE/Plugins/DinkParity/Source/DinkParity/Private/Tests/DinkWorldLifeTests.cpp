@@ -4,8 +4,10 @@
 #include "DinkTestHelpers.h"
 #include "DinkArtFamilySubsystem.h"
 #include "DinkWorldLifeSubsystem.h"
+#include "DinkWeather.h"
 #include "DinkWorldLifePresenter.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -199,5 +201,94 @@ bool FDinkWorldLifeFamilyEffectTest::RunTest(const FString&)
 	Fire->Card->SetVisibility(true);
 	Fire->Card->SetHiddenInGame(true);  // another layer took the card's drawing away
 	TestFalse(TEXT("a dressed fire whose card another layer hid in game no longer counts as drawn by the art layer"), DinkWorldLife::IsFamilyEffect(Fire));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkWeatherFrontTest, "Dink.World.Weather.PassingFront", DINK_TEST_FLAGS)
+bool FDinkWeatherFrontTest::RunTest(const FString&)
+{
+	using DinkWeather::Precipitation;
+	TestEqual(TEXT("clear start"), Precipitation(60., -1.f, true), 0.f);
+	TestTrue(TEXT("front arrives"), Precipitation(180., -1.f, true) > .35f);
+	TestEqual(TEXT("front leaves"), Precipitation(280., -1.f, true), 0.f);
+	TestEqual(TEXT("shelter wins over override"), Precipitation(180., 1.f, false), 0.f);
+	TestEqual(TEXT("dry override"), Precipitation(180., 0.f, true), 0.f);
+	TestEqual(TEXT("rain cap"), Precipitation(0., 7.f, true), 1.f);
+	TestEqual(TEXT("invalid weather"), Precipitation(0., DinkWorldLifeTestNaN, true), 0.f);
+	float Previous = 0.f;
+	for (int32 Second = 0; Second < 1080; ++Second)
+	{
+		const float Rain = Precipitation(Second, -1.f, true);
+		if (Rain < 0.f || Rain > 1.f || FMath::Abs(Previous - Rain) > .07f)
+			AddError(FString::Printf(TEXT("discontinuous front at %d"), Second));
+		Previous = Rain;
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkWeatherCaptureTest, "Dink.World.Weather.MirrorPasses", DINK_TEST_FLAGS)
+bool FDinkWeatherCaptureTest::RunTest(const FString&)
+{
+	USceneCaptureComponent2D* Capture = NewObject<USceneCaptureComponent2D>();
+	DinkWeather::ConfigureMirror(*Capture);
+	// Reapply from the archetype exactly as registration does.
+	const auto Settings = Capture->GetShowFlagSettings();
+	Capture->SetShowFlagSettings(Settings);
+	const FEngineShowFlags& Flags = Capture->ShowFlags;
+	TestFalse(TEXT("no duplicate shadow or fog passes"), Flags.DynamicShadows || Flags.ContactShadows || Flags.VolumetricFog);
+	TestFalse(TEXT("no nested reflections"), Flags.ScreenSpaceReflections || Flags.LumenReflections);
+	TestFalse(TEXT("no duplicate sky march, translucency or post"), Flags.Cloud || Flags.Translucency || Flags.PostProcessing);
+	TestTrue(TEXT("retain lit opaque geometry and sky"), Flags.Lighting && Flags.StaticMeshes && Flags.Atmosphere);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkWeatherMirrorTest, "Dink.World.Weather.MirrorPlane", DINK_TEST_FLAGS)
+bool FDinkWeatherMirrorTest::RunTest(const FString&)
+{
+	FTransform Pose;
+	FMatrix P;
+	const FVector Camera(152100., -82100., 213.);
+	TestFalse(TEXT("below shore"), DinkWeather::MirrorView(FVector::ZeroVector, FRotator::ZeroRotator, Pose, P));
+	TestFalse(TEXT("skyward"), DinkWeather::MirrorView(Camera, FRotator(70., 0., 0.), Pose, P));
+	const FTransform Still(FRotator::ZeroRotator, Camera);
+	const FTransform Step(FRotator::ZeroRotator, Camera + FVector(5., 0., 0.));
+	const FTransform Pan(FRotator(0., 2., 0.), Camera);
+	const FTransform Turn(FRotator(0., 90., 0.), Camera);
+	const FTransform Warp(FRotator::ZeroRotator, Camera + FVector(2000., 0., 0.));
+	const FTransform ShoreView(FRotator::ZeroRotator, FVector(0., 0., -100.));
+	const FBox Water(FVector(800., -100., -30.), FVector(1400., 100., 40.));
+	TestTrue(TEXT("visible shore"), DinkWeather::ShoreInView(ShoreView, Water));
+	TestFalse(TEXT("behind camera"), DinkWeather::ShoreInView(
+		FTransform(FRotator(0., 180., 0.), ShoreView.GetLocation()), Water));
+	TestFalse(TEXT("outside mirror"), DinkWeather::ShoreInView(ShoreView, Water.ShiftBy(FVector(0., 2500., 0.))));
+	TestTrue(TEXT("corner still visible"), DinkWeather::ShoreInView(ShoreView, Water.ShiftBy(FVector(0., 1800., 0.))));
+	using DinkWeather::MirrorInterval;
+	TestEqual(TEXT("stationary shore"), MirrorInterval(Still, Still, true), .125f);
+	TestEqual(TEXT("follow walking"), MirrorInterval(Still, Step, true), .05f);
+	TestEqual(TEXT("follow pan"), MirrorInterval(Still, Pan, true), .05f);
+	TestEqual(TEXT("refresh on cut"), MirrorInterval(Still, Turn, true), 0.f);
+	TestEqual(TEXT("warp from dry land"), MirrorInterval(Still, Warp, false), 0.f);
+	TestEqual(TEXT("poll dry land slowly"), MirrorInterval(Still, Still, false), .2f);
+	for (double Pitch : {-90., -35., -5., 0., 20.})
+	{
+		const FRotator Rotation(Pitch, -37., 0.);
+		if (!TestTrue(TEXT("shore in view"), DinkWeather::MirrorView(Camera, Rotation, Pose, P))) return false;
+		TestEqual(TEXT("reflected eye"), Pose.GetLocation().Z, 2. * DinkWeather::ShoreZ - Camera.Z);
+		// Intersect both heights along the same visible ray. A fixed horizontal distance
+		// can put the upper sample outside the reflected frustum when looking up.
+		const double Angle = FMath::DegreesToRadians(FMath::Clamp(-Pitch, 12., 80.));
+		auto Depth = [&](double Height)
+		{
+			const double Distance = (Height - Pose.GetLocation().Z) / FMath::Tan(Angle);
+			const FVector Point = Camera + FRotator(0., -37., 0.).Vector() * Distance;
+			const FVector Local = Pose.InverseTransformPosition(FVector(Point.X, Point.Y, Height));
+			const FVector4 Clip = P.TransformFVector4(FVector4(Local.Y, Local.Z, Local.X, 1.));
+			TestTrue(TEXT("ray inside capture"), Clip.W > FMath::Max(FMath::Abs(Clip.X), FMath::Abs(Clip.Y)));
+			return Clip.Z / Clip.W;
+		};
+		TestTrue(TEXT("oblique clip rejects water"), Depth(DinkWeather::ShoreZ) > 1.);
+		const double ShoreDepth = Depth(150.);
+		TestTrue(TEXT("shore remains in front of clip"), ShoreDepth > 0. && ShoreDepth < 1.);
+	}
 	return true;
 }

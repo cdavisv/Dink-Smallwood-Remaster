@@ -1,0 +1,383 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 166 290 303
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s166.jsonl
+shot <PROJECT>/Saved/Flasks/play166.png
+dink.CalAnchorOrigin S166_P01
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P01.png
+dink.CalCam -56 91 77 0 0 21 50
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P01high.png
+dink.CalCam 0 161 55 0 0 24 55
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P01mid.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_00.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_01.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_02.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_03.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_04.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_05.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_06.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_07.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_08.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_09.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_10.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P01_11.png
+dink.CalCam off
+dink.CalAnchorOrigin S166_P20
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P20.png
+dink.CalCam -56 91 77 0 0 21 50
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P20high.png
+dink.CalCam 0 161 55 0 0 24 55
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P20mid.png
+dink.Fact strength
+dink.Fact defense
+dink.Fact magic
+dink.Run ppotion touch S166_P20
+wait 2.5
+dink.Fact strength
+dink.Fact defense
+dink.Fact magic
+dink.SceneAudit <PROJECT>/Saved/Flasks/afterS166_P20.jsonl
+shot <PROJECT>/Saved/Flasks/afterS166_P20.png
+dink.CalCam off
+dink.CalAnchorOrigin S166_P23
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P23.png
+dink.CalCam -56 91 77 0 0 21 50
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P23high.png
+dink.CalCam 0 161 55 0 0 24 55
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P23mid.png
+dink.Fact strength
+dink.Fact defense
+dink.Fact magic
+dink.Run bpotion touch S166_P23
+wait 2.5
+dink.Fact strength
+dink.Fact defense
+dink.Fact magic
+dink.SceneAudit <PROJECT>/Saved/Flasks/afterS166_P23.jsonl
+shot <PROJECT>/Saved/Flasks/afterS166_P23.png
+dink.CalCam off
+dink.CalAnchorOrigin S166_P24
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P24.png
+dink.CalCam -56 91 77 0 0 21 50
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P24high.png
+dink.CalCam 0 161 55 0 0 24 55
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S166_P24mid.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_00.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_01.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_02.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_03.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_04.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_05.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_06.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_07.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_08.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_09.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_10.png
+wait .09
+shot <PROJECT>/Saved/Flasks/glintS166_P24_11.png
+dink.Fact strength
+dink.Fact defense
+dink.Fact magic
+dink.Run rpotion touch S166_P24
+wait 2.5
+dink.Fact strength
+dink.Fact defense
+dink.Fact magic
+dink.SceneAudit <PROJECT>/Saved/Flasks/afterS166_P24.jsonl
+shot <PROJECT>/Saved/Flasks/afterS166_P24.png
+dink.CalCam off
+dink.Goto 352 131 384
+dink.View 180 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s352.jsonl
+shot <PROJECT>/Saved/Flasks/play352.png
+dink.CalAnchorOrigin S352_P17
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S352_P17.png
+dink.CalCam off
+dink.CalAnchorOrigin S352_P18
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S352_P18.png
+dink.CalCam off
+dink.CalAnchorOrigin S352_P19
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S352_P19.png
+dink.CalCam off
+dink.CalAnchorOrigin S352_P21
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S352_P21.png
+dink.CalCam off
+dink.Goto 159 358 234
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s159.jsonl
+shot <PROJECT>/Saved/Flasks/play159.png
+dink.CalAnchorOrigin S159_P10
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S159_P10.png
+dink.CalCam off
+dink.Goto 681 398 396
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s681.jsonl
+shot <PROJECT>/Saved/Flasks/play681.png
+dink.CalAnchorOrigin S681_P14
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S681_P14.png
+dink.CalCam off
+dink.Goto 127 384 203
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s127.jsonl
+shot <PROJECT>/Saved/Flasks/play127.png
+dink.CalAnchorOrigin S127_P11
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S127_P11.png
+dink.Fact strength
+dink.Fact defense
+dink.Fact magic
+dink.Run apotion touch S127_P11
+wait 2.5
+dink.Fact strength
+dink.Fact defense
+dink.Fact magic
+dink.SceneAudit <PROJECT>/Saved/Flasks/afterS127_P11.jsonl
+shot <PROJECT>/Saved/Flasks/afterS127_P11.png
+dink.CalCam off
+dink.Goto 32 500 139
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s32.jsonl
+shot <PROJECT>/Saved/Flasks/play32.png
+dink.CalAnchorOrigin S032_P08
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S032_P08.png
+dink.CalCam off
+dink.Goto 62 243 271
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s62.jsonl
+shot <PROJECT>/Saved/Flasks/play62.png
+dink.CalAnchorOrigin S062_P09
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S062_P09.png
+dink.CalCam off
+dink.Goto 70 46 271
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s70.jsonl
+shot <PROJECT>/Saved/Flasks/play70.png
+dink.CalAnchorOrigin S070_P22
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S070_P22.png
+dink.CalCam off
+dink.Goto 122 499 324
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s122.jsonl
+shot <PROJECT>/Saved/Flasks/play122.png
+dink.CalAnchorOrigin S122_P14
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S122_P14.png
+dink.CalCam off
+dink.Goto 198 235 238
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s198.jsonl
+shot <PROJECT>/Saved/Flasks/play198.png
+dink.Goto 209 402 399
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s209.jsonl
+shot <PROJECT>/Saved/Flasks/play209.png
+dink.Goto 214 103 379
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s214.jsonl
+shot <PROJECT>/Saved/Flasks/play214.png
+dink.CalAnchorOrigin S214_P02
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S214_P02.png
+dink.CalCam off
+dink.Goto 223 228 220
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s223.jsonl
+shot <PROJECT>/Saved/Flasks/play223.png
+dink.Goto 243 273 177
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s243.jsonl
+shot <PROJECT>/Saved/Flasks/play243.png
+dink.Goto 248 195 153
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s248.jsonl
+shot <PROJECT>/Saved/Flasks/play248.png
+dink.Goto 273 274 377
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s273.jsonl
+shot <PROJECT>/Saved/Flasks/play273.png
+dink.CalAnchorOrigin S273_P08
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S273_P08.png
+dink.CalCam off
+dink.Goto 597 199 348
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s597.jsonl
+shot <PROJECT>/Saved/Flasks/play597.png
+dink.CalAnchorOrigin S597_P01
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S597_P01.png
+dink.CalCam off
+dink.Goto 603 33 357
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s603.jsonl
+shot <PROJECT>/Saved/Flasks/play603.png
+dink.Goto 663 332 134
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s663.jsonl
+shot <PROJECT>/Saved/Flasks/play663.png
+dink.Goto 671 428 208
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s671.jsonl
+shot <PROJECT>/Saved/Flasks/play671.png
+dink.Goto 750 154 257
+dink.View -90 -18
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Flasks/s750.jsonl
+shot <PROJECT>/Saved/Flasks/play750.png
+dink.CalAnchorOrigin S750_P02
+dink.CalCam 26 127 34 0 0 21 46
+wait 1.2
+shot <PROJECT>/Saved/Flasks/S750_P02.png
+dink.CalCam off
+dink.ScreenScripts 1
+dink.Goto 395 319 277
+dink.View -90 -17
+wait 2.5
+dink.CalAnchorOrigin S395_P03
+dink.CalCam 94 202 113 0 0 29 56
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Flasks/chest395.jsonl
+shot <PROJECT>/Saved/Flasks/chest395.png
+dink.Run ch1-ap hit S395_P03
+wait 2.5
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/Flasks/drop395.jsonl
+shot <PROJECT>/Saved/Flasks/drop395.png
+wait .45
+dink.SceneAudit <PROJECT>/Saved/Flasks/shift395.jsonl
+shot <PROJECT>/Saved/Flasks/shift395.png
+dink.CalCam off
+dink.Goto 536 159 224
+dink.View -90 -17
+wait 2.5
+dink.CalAnchorOrigin S536_P31
+dink.CalCam 94 202 113 0 0 29 56
+wait 1.1
+dink.SceneAudit <PROJECT>/Saved/Flasks/chest536.jsonl
+shot <PROJECT>/Saved/Flasks/chest536.png
+dink.Run ch1-ap hit S536_P31
+wait 2.5
+dink.Sprites
+dink.SceneAudit <PROJECT>/Saved/Flasks/drop536.jsonl
+shot <PROJECT>/Saved/Flasks/drop536.png
+wait .45
+dink.SceneAudit <PROJECT>/Saved/Flasks/shift536.jsonl
+shot <PROJECT>/Saved/Flasks/shift536.png
+dink.CalCam off
+quit

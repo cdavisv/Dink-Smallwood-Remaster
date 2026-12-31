@@ -2,6 +2,20 @@
 
 namespace DinkCameraRoom
 {
+double DoorFraction(const FVector& PivotFromDoor, const FVector& Ray, double Yaw, double Width, double Margin)
+{
+	// Thresholds face local +Y. Reject rays looking away from this exit
+	// and rays beside the frame, including the other wing of an L room.
+	const FRotator Rotation(0., Yaw, 0.);
+	const FVector P = Rotation.UnrotateVector(PivotFromDoor);
+	const FVector D = Rotation.UnrotateVector(Ray);
+	if (D.Y <= UE_KINDA_SMALL_NUMBER || P.Y > Margin || P.Y + D.Y <= -Margin) return 1.;
+	const double T = FMath::Clamp((-Margin - P.Y) / D.Y, 0., 1.);
+	// The trim overhangs the 320 cm opening by 30 cm on each side.
+	return FMath::Abs(P.X + T * D.X) <= Width * (190. / 320.) + Margin ? T : 1.;
+}
+
+
 bool FindOpenPixel(const TBitArray<>& Solid, int32 Width, int32 Height, int32 SeedX, int32 SeedY, int32 SearchRadius, int32& OutX, int32& OutY)
 {
 	if (Width <= 0 || Height <= 0 || Solid.Num() != Width * Height) return false;

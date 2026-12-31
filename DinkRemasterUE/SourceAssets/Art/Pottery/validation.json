@@ -1,0 +1,755 @@
+{
+  "tool": "validate",
+  "schema_version": 1,
+  "blender": "5.3.0",
+  "file": "Pottery.blend",
+  "strict": false,
+  "passed": true,
+  "summary": {
+    "assets": 18,
+    "assets_passed": 18,
+    "errors": 0,
+    "warnings": 0
+  },
+  "scene_findings": [],
+  "assets": [
+    {
+      "name": "SM_Bowl_Cream_01",
+      "class": "prop_small",
+      "collection": "SM_Bowl_Cream_01",
+      "tris_per_lod": {
+        "LOD0": 1408,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -20.474,
+          -20.291,
+          0.0
+        ],
+        "blender_max_cm": [
+          20.474,
+          20.36,
+          15.167
+        ],
+        "size_cm": [
+          40.948,
+          40.652,
+          15.167
+        ],
+        "unreal_min_cm": [
+          -20.474,
+          -20.36,
+          0.0
+        ],
+        "unreal_max_cm": [
+          20.474,
+          20.291,
+          15.167
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Dish_Cream_01",
+      "class": "prop_small",
+      "collection": "SM_Dish_Cream_01",
+      "tris_per_lod": {
+        "LOD0": 1088,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -21.785,
+          -21.578,
+          0.0
+        ],
+        "blender_max_cm": [
+          21.785,
+          21.652,
+          7.767
+        ],
+        "size_cm": [
+          43.57,
+          43.23,
+          7.767
+        ],
+        "unreal_min_cm": [
+          -21.785,
+          -21.652,
+          0.0
+        ],
+        "unreal_max_cm": [
+          21.785,
+          21.578,
+          7.767
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Flask_Celadon_01",
+      "class": "prop_small",
+      "collection": "SM_Flask_Celadon_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -17.164,
+          -17.006,
+          0.0
+        ],
+        "blender_max_cm": [
+          17.164,
+          17.065,
+          34.267
+        ],
+        "size_cm": [
+          34.329,
+          34.071,
+          34.267
+        ],
+        "unreal_min_cm": [
+          -17.164,
+          -17.065,
+          0.0
+        ],
+        "unreal_max_cm": [
+          17.164,
+          17.006,
+          34.267
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Cup_Slate_01",
+      "class": "prop_small",
+      "collection": "SM_Cup_Slate_01",
+      "tris_per_lod": {
+        "LOD0": 1408,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -12.135,
+          -12.044,
+          0.0
+        ],
+        "blender_max_cm": [
+          12.135,
+          12.085,
+          26.367
+        ],
+        "size_cm": [
+          24.27,
+          24.13,
+          26.367
+        ],
+        "unreal_min_cm": [
+          -12.135,
+          -12.085,
+          0.0
+        ],
+        "unreal_max_cm": [
+          12.135,
+          12.044,
+          26.367
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Urn_Honey_01",
+      "class": "prop_small",
+      "collection": "SM_Urn_Honey_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -14.35,
+          -14.226,
+          0.0
+        ],
+        "blender_max_cm": [
+          14.35,
+          14.275,
+          42.467
+        ],
+        "size_cm": [
+          28.7,
+          28.5,
+          42.467
+        ],
+        "unreal_min_cm": [
+          -14.35,
+          -14.275,
+          0.0
+        ],
+        "unreal_max_cm": [
+          14.35,
+          14.226,
+          42.467
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Crock_Sage_01",
+      "class": "prop_small",
+      "collection": "SM_Crock_Sage_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -22.273,
+          -22.09,
+          0.0
+        ],
+        "blender_max_cm": [
+          22.273,
+          22.165,
+          39.067
+        ],
+        "size_cm": [
+          44.545,
+          44.255,
+          39.067
+        ],
+        "unreal_min_cm": [
+          -22.273,
+          -22.165,
+          0.0
+        ],
+        "unreal_max_cm": [
+          22.273,
+          22.09,
+          39.067
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Goblet_Pewter_01",
+      "class": "prop_small",
+      "collection": "SM_Goblet_Pewter_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -8.018,
+          -7.968,
+          0.0
+        ],
+        "blender_max_cm": [
+          8.018,
+          7.996,
+          32.567
+        ],
+        "size_cm": [
+          16.036,
+          15.964,
+          32.567
+        ],
+        "unreal_min_cm": [
+          -8.018,
+          -7.996,
+          0.0
+        ],
+        "unreal_max_cm": [
+          8.018,
+          7.968,
+          32.567
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Crock_Slate_01",
+      "class": "prop_small",
+      "collection": "SM_Crock_Slate_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -22.273,
+          -22.09,
+          0.0
+        ],
+        "blender_max_cm": [
+          22.273,
+          22.165,
+          39.067
+        ],
+        "size_cm": [
+          44.545,
+          44.255,
+          39.067
+        ],
+        "unreal_min_cm": [
+          -22.273,
+          -22.165,
+          0.0
+        ],
+        "unreal_max_cm": [
+          22.273,
+          22.09,
+          39.067
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Crock_Honey_01",
+      "class": "prop_small",
+      "collection": "SM_Crock_Honey_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -22.273,
+          -22.09,
+          0.0
+        ],
+        "blender_max_cm": [
+          22.273,
+          22.165,
+          39.067
+        ],
+        "size_cm": [
+          44.545,
+          44.255,
+          39.067
+        ],
+        "unreal_min_cm": [
+          -22.273,
+          -22.165,
+          0.0
+        ],
+        "unreal_max_cm": [
+          22.273,
+          22.09,
+          39.067
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Bottle_Honey_01",
+      "class": "prop_small",
+      "collection": "SM_Bottle_Honey_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -9.931,
+          -9.852,
+          0.0
+        ],
+        "blender_max_cm": [
+          9.931,
+          9.885,
+          42.567
+        ],
+        "size_cm": [
+          19.863,
+          19.737,
+          42.567
+        ],
+        "unreal_min_cm": [
+          -9.931,
+          -9.885,
+          0.0
+        ],
+        "unreal_max_cm": [
+          9.931,
+          9.852,
+          42.567
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Bottle_Sage_01",
+      "class": "prop_small",
+      "collection": "SM_Bottle_Sage_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -9.931,
+          -9.852,
+          0.0
+        ],
+        "blender_max_cm": [
+          9.931,
+          9.885,
+          42.567
+        ],
+        "size_cm": [
+          19.863,
+          19.737,
+          42.567
+        ],
+        "unreal_min_cm": [
+          -9.931,
+          -9.885,
+          0.0
+        ],
+        "unreal_max_cm": [
+          9.931,
+          9.852,
+          42.567
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Crock_Oxblood_01",
+      "class": "prop_small",
+      "collection": "SM_Crock_Oxblood_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -22.273,
+          -22.09,
+          0.0
+        ],
+        "blender_max_cm": [
+          22.273,
+          22.165,
+          39.067
+        ],
+        "size_cm": [
+          44.545,
+          44.255,
+          39.067
+        ],
+        "unreal_min_cm": [
+          -22.273,
+          -22.165,
+          0.0
+        ],
+        "unreal_max_cm": [
+          22.273,
+          22.09,
+          39.067
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Bottle_Plum_01",
+      "class": "prop_small",
+      "collection": "SM_Bottle_Plum_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -9.931,
+          -9.852,
+          0.0
+        ],
+        "blender_max_cm": [
+          9.931,
+          9.885,
+          42.567
+        ],
+        "size_cm": [
+          19.863,
+          19.737,
+          42.567
+        ],
+        "unreal_min_cm": [
+          -9.931,
+          -9.885,
+          0.0
+        ],
+        "unreal_max_cm": [
+          9.931,
+          9.852,
+          42.567
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Cup_Cobalt_01",
+      "class": "prop_small",
+      "collection": "SM_Cup_Cobalt_01",
+      "tris_per_lod": {
+        "LOD0": 1408,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -12.135,
+          -12.044,
+          0.0
+        ],
+        "blender_max_cm": [
+          12.135,
+          12.085,
+          26.367
+        ],
+        "size_cm": [
+          24.27,
+          24.13,
+          26.367
+        ],
+        "unreal_min_cm": [
+          -12.135,
+          -12.085,
+          0.0
+        ],
+        "unreal_max_cm": [
+          12.135,
+          12.044,
+          26.367
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Flask_Honey_01",
+      "class": "prop_small",
+      "collection": "SM_Flask_Honey_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -17.164,
+          -17.006,
+          0.0
+        ],
+        "blender_max_cm": [
+          17.164,
+          17.065,
+          34.267
+        ],
+        "size_cm": [
+          34.329,
+          34.071,
+          34.267
+        ],
+        "unreal_min_cm": [
+          -17.164,
+          -17.065,
+          0.0
+        ],
+        "unreal_max_cm": [
+          17.164,
+          17.006,
+          34.267
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Crock_Cobalt_01",
+      "class": "prop_small",
+      "collection": "SM_Crock_Cobalt_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -22.273,
+          -22.09,
+          0.0
+        ],
+        "blender_max_cm": [
+          22.273,
+          22.165,
+          39.067
+        ],
+        "size_cm": [
+          44.545,
+          44.255,
+          39.067
+        ],
+        "unreal_min_cm": [
+          -22.273,
+          -22.165,
+          0.0
+        ],
+        "unreal_max_cm": [
+          22.273,
+          22.09,
+          39.067
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Goblet_Brass_01",
+      "class": "prop_small",
+      "collection": "SM_Goblet_Brass_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -8.018,
+          -7.968,
+          0.0
+        ],
+        "blender_max_cm": [
+          8.018,
+          7.996,
+          32.567
+        ],
+        "size_cm": [
+          16.036,
+          15.964,
+          32.567
+        ],
+        "unreal_min_cm": [
+          -8.018,
+          -7.996,
+          0.0
+        ],
+        "unreal_max_cm": [
+          8.018,
+          7.968,
+          32.567
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "name": "SM_Urn_Celadon_01",
+      "class": "prop_small",
+      "collection": "SM_Urn_Celadon_01",
+      "tris_per_lod": {
+        "LOD0": 1472,
+        "LOD1": 748,
+        "LOD2": 308
+      },
+      "bounds": {
+        "blender_min_cm": [
+          -14.35,
+          -14.226,
+          0.0
+        ],
+        "blender_max_cm": [
+          14.35,
+          14.275,
+          42.467
+        ],
+        "size_cm": [
+          28.7,
+          28.5,
+          42.467
+        ],
+        "unreal_min_cm": [
+          -14.35,
+          -14.275,
+          0.0
+        ],
+        "unreal_max_cm": [
+          14.35,
+          14.226,
+          42.467
+        ]
+      },
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "passed": true
+    }
+  ]
+}

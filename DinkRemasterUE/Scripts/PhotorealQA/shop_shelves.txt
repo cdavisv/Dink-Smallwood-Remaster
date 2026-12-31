@@ -1,0 +1,270 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.Goto 2 300 310
+wait 4
+dink.SceneAudit <PROJECT>/Saved/Shop/site2.jsonl
+dink.CalAnchorOrigin S002_P11 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S002_P11.png
+dink.CalCam off
+dink.CalAnchorOrigin S002_P11 0.0 0.0
+dink.CalCam -99 218 176 -13 0 169 58
+wait 1.6
+shot <PROJECT>/Saved/Shop/S002_P11-glaze.png
+dink.CalCam off
+dink.CalAnchorOrigin S002_P20 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S002_P20.png
+dink.CalCam off
+dink.Goto 3 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site3.jsonl
+dink.CalAnchorOrigin S003_P22 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S003_P22.png
+dink.CalCam off
+dink.Goto 5 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site5.jsonl
+dink.CalAnchorOrigin S005_P01 75.0 -1150.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S005_P21.png
+dink.CalCam off
+dink.CalAnchorOrigin S005_P01 75.0 -1150.0
+dink.CalCam -294 241 207 -91 0 152 65
+wait 1.6
+shot <PROJECT>/Saved/Shop/S005_P21-joinery.png
+dink.CalCam off
+dink.Goto 6 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site6.jsonl
+dink.CalAnchorOrigin S006_P17 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S006_P17.png
+dink.CalCam off
+dink.Goto 33 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site33.jsonl
+dink.CalAnchorOrigin S033_P18 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S033_P18.png
+dink.CalCam off
+dink.Goto 34 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site34.jsonl
+dink.CalAnchorOrigin S034_P01 -540.0 -1580.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S034_P41.png
+dink.CalCam off
+dink.CalAnchorOrigin S034_P01 230.0 -1580.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S034_P42.png
+dink.CalCam off
+dink.Goto 66 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site66.jsonl
+dink.CalAnchorOrigin S066_P19 0.0 0.0
+dink.CalCam 225 398 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S066_P19.png
+dink.CalCam off
+dink.CalAnchorOrigin S066_P19 0.0 0.0
+dink.CalCam 382 111 185 0 0 138 74
+wait 1.6
+shot <PROJECT>/Saved/Shop/S066_P19-end.png
+dink.CalCam off
+dink.CalAnchorOrigin S066_P20 0.0 0.0
+dink.CalCam -225 398 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S066_P20.png
+dink.CalCam off
+dink.CalAnchorOrigin S066_P20 0.0 0.0
+dink.CalCam -382 111 185 0 0 138 74
+wait 1.6
+shot <PROJECT>/Saved/Shop/S066_P20-end.png
+dink.CalCam off
+dink.Goto 130 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site130.jsonl
+dink.CalAnchorOrigin S130_P20 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S130_P20.png
+dink.CalCam off
+dink.CalAnchorOrigin S130_P05 -570.0 -1160.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S130_P32.png
+dink.CalCam off
+dink.Goto 161 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site161.jsonl
+dink.CalAnchorOrigin S161_P01 760.0 -1170.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S161_P26.png
+dink.CalCam off
+dink.Goto 162 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site162.jsonl
+dink.CalAnchorOrigin S162_P01 -305.0 -1170.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S162_P26.png
+dink.CalCam off
+dink.CalAnchorOrigin S162_P01 1400.0 -1060.0
+dink.CalCam -225 398 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S162_P31.png
+dink.CalCam off
+dink.Goto 193 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site193.jsonl
+dink.CalAnchorOrigin S193_P01 1630.0 -625.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S193_P27.png
+dink.CalCam off
+dink.Goto 194 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site194.jsonl
+dink.CalAnchorOrigin S194_P01 1110.0 -1090.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S194_P27.png
+dink.CalCam off
+dink.Goto 195 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site195.jsonl
+dink.CalAnchorOrigin S195_P18 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S195_P18.png
+dink.CalCam off
+dink.Goto 196 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site196.jsonl
+dink.CalAnchorOrigin S196_P01 -330.0 -1055.0
+dink.CalCam 225 398 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S196_P22.png
+dink.CalCam off
+dink.Goto 225 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site225.jsonl
+dink.CalAnchorOrigin S225_P18 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S225_P18.png
+dink.CalCam off
+dink.Goto 226 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site226.jsonl
+dink.CalAnchorOrigin S226_P18 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S226_P18.png
+dink.CalCam off
+dink.Goto 228 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site228.jsonl
+dink.CalAnchorOrigin S228_P01 1415.0 -1140.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S228_P24.png
+dink.CalCam off
+dink.CalAnchorOrigin S228_P01 1415.0 -1140.0
+dink.CalCam 118 221 139 73 0 119 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S228_P24-stock.png
+dink.CalCam off
+dink.Goto 229 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site229.jsonl
+dink.CalAnchorOrigin S229_P09 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S229_P09.png
+dink.CalCam off
+dink.Goto 261 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site261.jsonl
+dink.CalAnchorOrigin S261_P01 -320.0 -1160.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S261_P22.png
+dink.CalCam off
+dink.Goto 408 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site408off.jsonl
+dink.Vision 408 1
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site408.jsonl
+dink.CalAnchorOrigin S408_P06 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S408_P06.png
+dink.CalCam off
+dink.Vision 408 0
+wait 1
+dink.Goto 533 300 310
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site533off.jsonl
+dink.Vision 533 1
+wait 2
+dink.SceneAudit <PROJECT>/Saved/Shop/site533.jsonl
+dink.CalAnchorOrigin S533_P24 0.0 0.0
+dink.CalCam 46 472 185 0 0 135 64
+wait 1.6
+shot <PROJECT>/Saved/Shop/S533_P24.png
+dink.CalCam off
+dink.Vision 533 0
+wait 1
+dink.Goto 1 300 320
+wait 2.2
+dink.WalkAudit 2 3 <PROJECT>/Saved/Shop/walk2
+wait 4.0
+dink.WalkAudit 5 6 <PROJECT>/Saved/Shop/walk5
+wait 4.0
+dink.WalkAudit 33 34 <PROJECT>/Saved/Shop/walk33
+wait 4.0
+dink.WalkAudit 66 66 <PROJECT>/Saved/Shop/walk66
+wait 3
+dink.WalkAudit 130 130 <PROJECT>/Saved/Shop/walk130
+wait 3
+dink.WalkAudit 161 162 <PROJECT>/Saved/Shop/walk161
+wait 4.0
+dink.WalkAudit 193 196 <PROJECT>/Saved/Shop/walk193
+wait 7.0
+dink.WalkAudit 225 226 <PROJECT>/Saved/Shop/walk225
+wait 4.0
+dink.WalkAudit 228 229 <PROJECT>/Saved/Shop/walk228
+wait 4.0
+dink.WalkAudit 261 261 <PROJECT>/Saved/Shop/walk261
+wait 3
+dink.WalkAudit 408 408 <PROJECT>/Saved/Shop/walk408
+wait 3
+dink.Goto 533 300 310
+wait 2
+dink.WalkAudit 533 533 <PROJECT>/Saved/Shop/walk533 quit
+wait 3
+quit

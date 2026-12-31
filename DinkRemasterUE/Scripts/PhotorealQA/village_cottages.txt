@@ -1,0 +1,367 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 274 375 112
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s274.jsonl
+dink.CalAnchor -1765 1129
+dink.CalCam -490 1860 568 0 12 281 56
+wait 1.5
+shot <PROJECT>/Saved/Village/S274_1.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S274_1_top.png
+dink.CalCam 551 952 174 434 342 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S274_1_door.png
+dink.CalCam off
+dink.Goto 318 427 322
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s318.jsonl
+dink.CalAnchor -720 2377
+dink.CalCam -370 -2260 1260 0 0 220 63
+wait 1.5
+shot <PROJECT>/Saved/Village/S318_1.png
+dink.CalCam off
+dink.Goto 349 530 214
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s349.jsonl
+dink.CalAnchor 3893 -254
+dink.CalCam -2280 720 910 0 0 220 65
+wait 1.5
+shot <PROJECT>/Saved/Village/S349_1.png
+dink.CalCam off
+dink.Goto 350 375 277
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s350.jsonl
+dink.CalAnchor -186 -971
+dink.CalCam -695 2450 644 0 12 322 57
+wait 1.5
+shot <PROJECT>/Saved/Village/S350_1.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S350_1_top.png
+dink.CalCam 120 1095 174 3 485 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S350_1_door.png
+dink.CalCam off
+dink.Goto 409 300 310
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s409.jsonl
+dink.CalAnchor 61 -418
+dink.CalCam -695 2450 644 0 12 322 57
+wait 1.5
+shot <PROJECT>/Saved/Village/S409_11.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S409_11_top.png
+dink.CalCam 830 1034 174 713 424 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S409_11_door.png
+dink.CalCam off
+dink.Goto 437 470 325
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s437.jsonl
+dink.CalAnchor 870 4058
+dink.CalCam -370 -2260 1260 0 0 220 63
+wait 1.5
+shot <PROJECT>/Saved/Village/S437_9.png
+dink.CalCam off
+dink.Goto 468 550 310
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s468.jsonl
+dink.CalAnchor 5978 466
+dink.CalCam -2280 720 910 0 0 220 65
+wait 1.5
+shot <PROJECT>/Saved/Village/S468_1.png
+dink.CalCam off
+dink.Goto 469 451 73
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s469.jsonl
+dink.CalAnchor -3245 4517
+dink.CalCam -370 -2260 1260 0 0 220 63
+wait 1.5
+shot <PROJECT>/Saved/Village/S469_5.png
+dink.CalAnchor 958 2591
+dink.CalCam -695 2450 644 0 12 322 57
+wait 1.5
+shot <PROJECT>/Saved/Village/S469_6.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S469_6_top.png
+dink.CalCam -552 945 174 -669 335 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S469_6_door.png
+dink.CalCam off
+dink.Goto 470 54 310
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s470.jsonl
+dink.CalAnchor -1562 309
+dink.CalCam 2300 480 1060 0 0 220 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S470_1.png
+dink.CalCam off
+dink.Goto 497 336 213
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s497.jsonl
+dink.CalAnchor -1542 1005
+dink.CalCam -490 1860 568 0 12 281 56
+wait 1.5
+shot <PROJECT>/Saved/Village/S497_2.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S497_2_top.png
+dink.CalCam 551 952 174 434 342 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S497_2_door.png
+dink.CalCam off
+dink.Goto 500 387 160
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s500.jsonl
+dink.CalAnchor 3661 -454
+dink.CalCam -2280 720 910 0 0 220 65
+wait 1.5
+shot <PROJECT>/Saved/Village/S500_2.png
+dink.CalCam off
+dink.Goto 501 308 255
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s501.jsonl
+dink.CalAnchor -2103 -1509
+dink.CalCam -490 1860 568 0 12 281 56
+wait 1.5
+shot <PROJECT>/Saved/Village/S501_1.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S501_1_top.png
+dink.CalCam 339 922 174 222 312 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S501_1_door.png
+dink.CalAnchor 2100 -3435
+dink.CalCam 340 2250 1390 0 0 220 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S501_2.png
+dink.CalAnchor 1722 -726
+dink.CalCam -490 1860 568 0 12 281 56
+wait 1.5
+shot <PROJECT>/Saved/Village/S501_3.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S501_3_top.png
+dink.CalCam -490 932 174 -607 322 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S501_3_door.png
+dink.CalCam off
+dink.Goto 532 300 200
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s532.jsonl
+dink.CalAnchor 1743 -5
+dink.CalCam -490 1860 568 0 12 281 56
+wait 1.5
+shot <PROJECT>/Saved/Village/S532_1.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S532_1_top.png
+dink.CalCam -490 932 174 -607 322 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S532_1_door.png
+dink.CalCam off
+dink.Goto 537 300 310
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s537.jsonl
+dink.CalAnchor 1895 -788
+dink.CalCam -490 1860 568 0 12 281 56
+wait 1.5
+shot <PROJECT>/Saved/Village/S537_1.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S537_1_top.png
+dink.CalCam -490 932 174 -607 322 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S537_1_door.png
+dink.CalCam off
+dink.Goto 587 114 308
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s587.jsonl
+dink.CalAnchor -1367 3907
+dink.CalCam -370 -2260 1260 0 0 220 63
+wait 1.5
+shot <PROJECT>/Saved/Village/S587_1.png
+dink.CalCam off
+dink.Goto 618 405 287
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s618.jsonl
+dink.CalAnchor 2100 -420
+dink.CalCam -2280 720 910 0 0 220 65
+wait 1.5
+shot <PROJECT>/Saved/Village/S618_1.png
+dink.CalCam off
+dink.Goto 619 225 279
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s619.jsonl
+dink.CalAnchor 1635 -578
+dink.CalCam -490 1860 568 0 12 281 56
+wait 1.5
+shot <PROJECT>/Saved/Village/S619_1.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S619_1_top.png
+dink.CalCam -318 987 174 -435 377 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S619_1_door.png
+dink.CalAnchor -2626 -356
+dink.CalCam -695 2450 644 0 12 322 57
+wait 1.5
+shot <PROJECT>/Saved/Village/S619_2.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S619_2_top.png
+dink.CalCam 830 1034 174 713 424 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S619_2_door.png
+dink.CalCam off
+dink.Goto 734 249 279
+wait 1.7
+dink.SceneAudit <PROJECT>/Saved/Village/s734.jsonl
+dink.CalAnchor 177 36
+dink.CalCam -695 2450 644 0 12 322 57
+wait 1.5
+shot <PROJECT>/Saved/Village/S734_1.png
+dink.CalCam 480 794 2305 0 40 250 61
+wait 1.5
+shot <PROJECT>/Saved/Village/S734_1_top.png
+dink.CalCam 699 1166 174 582 556 144 62
+wait 1.5
+shot <PROJECT>/Saved/Village/S734_1_door.png
+dink.CalCam off
+dink.WalkAudit 274 274 <PROJECT>/Saved/Village/walk274
+wait 1.15
+dink.WalkAudit 318 318 <PROJECT>/Saved/Village/walk318
+wait 1.15
+dink.WalkAudit 349 349 <PROJECT>/Saved/Village/walk349
+wait 1.15
+dink.WalkAudit 350 350 <PROJECT>/Saved/Village/walk350
+wait 1.15
+dink.WalkAudit 409 409 <PROJECT>/Saved/Village/walk409
+wait 1.15
+dink.WalkAudit 437 437 <PROJECT>/Saved/Village/walk437
+wait 1.15
+dink.WalkAudit 468 468 <PROJECT>/Saved/Village/walk468
+wait 1.15
+dink.WalkAudit 469 469 <PROJECT>/Saved/Village/walk469
+wait 1.15
+dink.WalkAudit 470 470 <PROJECT>/Saved/Village/walk470
+wait 1.15
+dink.WalkAudit 497 497 <PROJECT>/Saved/Village/walk497
+wait 1.15
+dink.WalkAudit 500 500 <PROJECT>/Saved/Village/walk500
+wait 1.15
+dink.WalkAudit 501 501 <PROJECT>/Saved/Village/walk501
+wait 1.15
+dink.WalkAudit 532 532 <PROJECT>/Saved/Village/walk532
+wait 1.15
+dink.WalkAudit 537 537 <PROJECT>/Saved/Village/walk537
+wait 1.15
+dink.WalkAudit 587 587 <PROJECT>/Saved/Village/walk587
+wait 1.15
+dink.WalkAudit 618 618 <PROJECT>/Saved/Village/walk618
+wait 1.15
+dink.WalkAudit 619 619 <PROJECT>/Saved/Village/walk619
+wait 1.15
+dink.WalkAudit 734 734 <PROJECT>/Saved/Village/walk734
+wait 2
+dink.ScreenScripts 1
+dink.Goto 274 260 328
+dink.View -90 -7
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Village/approach274.png
+dink.WalkTo 260 269 4
+wait 5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Village/inside274.jsonl
+shot <PROJECT>/Saved/Village/inside274.png
+dink.Goto 350 354 275
+dink.View -90 -7
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Village/approach350.png
+dink.WalkTo 354 216 4
+wait 5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Village/inside350.jsonl
+shot <PROJECT>/Saved/Village/inside350.png
+dink.Goto 409 368 359
+dink.View -90 -7
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Village/approach409.png
+dink.WalkTo 368 300 4
+wait 5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Village/inside409.jsonl
+shot <PROJECT>/Saved/Village/inside409.png
+dink.Goto 497 244 376
+dink.View -90 -7
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Village/approach497.png
+dink.WalkTo 244 317 4
+wait 5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Village/inside497.jsonl
+dink.CameraProbe
+shot <PROJECT>/Saved/Village/inside497.png
+dink.View -125 -14
+wait 1.5
+dink.CameraProbe
+shot <PROJECT>/Saved/Village/turn497.png
+dink.View -90 -7
+dink.WalkTo 299 338 3
+wait 3.6
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Village/room497.png
+dink.Goto 619 62 328
+dink.View -90 -7
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Village/approach619.png
+dink.WalkTo 62 269 4
+wait 5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Village/inside619.jsonl
+dink.CameraProbe
+shot <PROJECT>/Saved/Village/inside619.png
+dink.View -125 -14
+wait 1.5
+dink.CameraProbe
+shot <PROJECT>/Saved/Village/turn619.png
+dink.View -90 -7
+dink.WalkTo 299 280 3
+wait 3.6
+dink.Player
+dink.CameraProbe
+shot <PROJECT>/Saved/Village/room619.png
+dink.Goto 734 332 361
+dink.View -90 -7
+wait 2
+dink.Player
+shot <PROJECT>/Saved/Village/approach734.png
+dink.WalkTo 332 302 4
+wait 5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Village/inside734.jsonl
+shot <PROJECT>/Saved/Village/inside734.png
+wait 1
+quit

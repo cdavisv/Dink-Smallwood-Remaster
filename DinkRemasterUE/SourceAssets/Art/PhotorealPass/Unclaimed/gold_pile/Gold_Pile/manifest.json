@@ -2,8 +2,8 @@
  "name": "SM_Gold_Pile_PR",
  "class": "prop_small",
  "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_pile/Gold_Pile/SM_Gold_Pile_PR.fbx",
- "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_pile/Gold_Pile/SM_Gold_Pile_PR.blend",
- "build": "Unclaimed/tools/bl.sh build_props.py Gold_Pile final",
+ "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/SM_Gold_Coin_PR.blend",
+ "build": "blender -b --factory-startup --python-exit-code 1 -P Unclaimed/tools/finish_coins.py",
  "dimensions_m": [
   0.4378,
   0.3581,
@@ -11,42 +11,42 @@
  ],
  "bounds_min_m": [
   -0.2189,
-  -0.1791,
+  -0.179,
   0.0
  ],
  "bounds_max_m": [
   0.2189,
-  0.1791,
+  0.179,
   0.1268
  ],
- "lod0_triangles": 4960,
+ "lod0_triangles": 1500,
  "triangle_budget": {
   "soft": 1500,
   "hard": 5000,
-  "within_soft": false
+  "within_soft": true
  },
  "textures": [
   {
-   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_pile/Gold_Pile/T_Gold_Pile_PR_BC.png",
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_BC.png",
    "size_px": [
-    1024,
-    1024
+    512,
+    512
    ],
    "channels": "base colour sRGB"
   },
   {
-   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_pile/Gold_Pile/T_Gold_Pile_PR_N.png",
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_N.png",
    "size_px": [
-    1024,
-    1024
+    512,
+    512
    ],
    "channels": "tangent normal, OpenGL (green up; flip green on import)"
   },
   {
-   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_pile/Gold_Pile/T_Gold_Pile_PR_ORM.png",
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/gold_coin/Gold_Coin/T_Gold_Coin_PR_ORM.png",
    "size_px": [
-    1024,
-    1024
+    512,
+    512
    ],
    "channels": "R occlusion, G roughness, B metallic"
   }
@@ -54,7 +54,6 @@
  "materials": [
   "MI_Gold_Pile_PR"
  ],
- "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library",
  "collision_hulls": 0,
  "validation": {
   "non_manifold_edges": 0,
@@ -63,24 +62,24 @@
   "zero_area_faces": 0,
   "signed_volume_positive": true,
   "uv_range": [
-   0.0116,
-   0.9884
+   0.0277,
+   0.9889
   ],
   "transforms_applied": true
  },
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 133.1,
-   "p99": 201.7
+   "mean": 138.2,
+   "p99": 201.8
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.265,
-   "p95": 0.5
+   "mean": 0.348,
+   "p95": 0.524
   },
-  "metallic_mean": 0.752,
-  "ao_mean": 0.404
+  "metallic_mean": 0.679,
+  "ao_mean": 0.745
  },
  "pivot": "base centre (bbox centre in X/Y, mesh bottom at z = 0), front on -Y",
  "families": [
@@ -107,8 +106,10 @@
   ]
  },
  "supersedes": "none (placeholder greybox cards)",
- "dresses": "heap of about 950 gold coins, 36 cm across and 11 cm high, with strays round the foot",
+ "dresses": "Stepped stacks with loose coins at the foot",
  "third_party": [],
- "status": "source delivered; not imported into Unreal, not bound in families.json",
- "known_weaknesses": "Coins are placed on a mound by rule, not settled by simulation, so some float a little or cut into their neighbours. The game mesh is a smooth mound with the heap baked onto it, the 55 coins that stand proudest as real twelve-sided discs (they break the outline; the first version was a clean dome) and the eighteen strays; between the discs there is no parallax at 1 m. A voxel skin over all the coins was tried and read as crumpled foil. Over the soft triangle target of a small prop for the discs. No gems, bag or chest."
+ "status": "Bound to sequence 178. See CoinHeaps.md for geometry and the shared struck sun sheet.",
+ "known_weaknesses": "The long edges of the stacks use shaded grooves. Only the top faces are individual stamps.",
+ "material_kind": "coin_edges",
+ "coin_count": 110
 }

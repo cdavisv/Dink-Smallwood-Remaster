@@ -7,6 +7,7 @@ dink.Skip
 wait 1
 t.MaxFPS 45
 dink.Wind 0
+dink.World.Rain 0
 dink.Fact lifemax 999
 dink.Fact life 999
 dink.ScreenScripts 0
@@ -21,6 +22,47 @@ dink.CalCam -680 470 1280 -465 -1680 300 77
 wait 2
 shot <PROJECT>/Saved/CottageFire/exTop0.png
 dink.CalCam off
+dink.CalAnchor
+dink.CalCam 470 -143 235 0 -820 85 74
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/porch0.png
+dink.CalCam 141 -855 107 346 -981 20 73
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/across0.png
+dink.CalCam 179 -902 26 339 -973 9 68
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/lip0.png
+dink.CalCam 344 -909 329 346 -983 0 65
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/top0.png
+r.ForceLOD 1
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/middle.png
+r.ForceLOD 2
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/far.png
+r.ForceLOD -1
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam -1310 -493 214 -631 -907 94 76
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/west0.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam -236 -472 169 139 -809 91 84
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/entry0.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam 1408 -576 248 857 -984 99 79
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/gable0.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam -135 334 364 0 -1150 211 81
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/yard0.png
+dink.CalCam off
 dink.Vision 439 1
 dink.View -90 -3
 wait 2
@@ -30,6 +72,40 @@ dink.CalAnchor
 dink.CalCam -680 470 1280 -465 -1680 300 77
 wait 2
 shot <PROJECT>/Saved/CottageFire/exTop1.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam 470 -143 235 0 -820 85 74
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/porch1.png
+dink.CalCam 141 -855 107 346 -981 20 73
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/across1.png
+dink.CalCam 179 -902 26 339 -973 9 68
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/lip1.png
+dink.CalCam 344 -909 329 346 -983 0 65
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/top1.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam -1310 -493 214 -631 -907 94 76
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/west1.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam -236 -472 169 139 -809 91 84
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/entry1.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam 1408 -576 248 857 -984 99 79
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/gable1.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam -135 334 364 0 -1150 211 81
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/yard1.png
 dink.CalCam off
 dink.CalAnchor
 dink.CalCam 1490 -800 786 0 -1290 500 74
@@ -61,9 +137,66 @@ dink.CalCam -680 470 1280 -465 -1680 300 77
 wait 2
 shot <PROJECT>/Saved/CottageFire/exTop2.png
 dink.CalCam off
+dink.CalAnchor
+dink.CalCam 470 -143 235 0 -820 85 74
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/porch2.png
+dink.CalCam 141 -855 107 346 -981 20 73
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/across2.png
+dink.CalCam 179 -902 26 339 -973 9 68
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/lip2.png
+dink.CalCam 344 -909 329 346 -983 0 65
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/top2.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam -1310 -493 214 -631 -907 94 76
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/west2.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam -236 -472 169 139 -809 91 84
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/entry2.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam 1408 -576 248 857 -984 99 79
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/gable2.png
+dink.CalCam off
+dink.CalAnchor
+dink.CalCam -135 334 364 0 -1150 211 81
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/yard2.png
+dink.CalCam off
 dink.Vision 439 0
+wait 1.5
+dink.SceneAudit <PROJECT>/Saved/CottageFire/exReset.jsonl
+dink.CalAnchor
+dink.CalCam -135 334 364 0 -1150 211 81
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/yardReset.png
+dink.CalCam off
+dink.Vision 439 2
+wait 1.5
+dink.SceneAudit <PROJECT>/Saved/CottageFire/repeat2.jsonl
+dink.CalAnchor
+dink.CalCam 762 -686 155 600 -899 7 64
+wait 2
+shot <PROJECT>/Saved/CottageFire/fallen.png
+dink.CalCam off
+dink.Vision 439 1
+wait 1.5
+dink.SceneAudit <PROJECT>/Saved/CottageFire/repeat1.jsonl
+dink.Vision 439 0
+wait 1.5
+dink.SceneAudit <PROJECT>/Saved/CottageFire/repeat0.jsonl
 dink.Goto 1 314 161
+wait 1.5
 dink.Vision 1 0
+wait 1
 dink.View 180 -4
 wait 2
 dink.SceneAudit <PROJECT>/Saved/CottageFire/in0.jsonl
@@ -73,7 +206,38 @@ wait 2
 shot <PROJECT>/Saved/CottageFire/east0.png
 dink.View 64 -3
 wait 2
+dink.CameraProbe
 shot <PROJECT>/Saved/CottageFire/bed0.png
+dink.View 75 -3
+wait 2
+dink.CameraProbe
+shot <PROJECT>/Saved/CottageFire/mantelEdge.png
+dink.CalAnchor
+dink.CalCam -78 1092 163 -222 44 130 86
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/door0.png
+dink.CalCam -549 742 163 36 -235 145 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/hearth0.png
+dink.CalCam 181 437 181 -293 441 503 98
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/rafters0.png
+dink.CalCam -561 -103 157 211 722 105 92
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/kitchen0.png
+dink.CalCam -236 565 281 -561 364 0 81
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/planks0.png
+dink.CalCam 301 471 142 575 166 114 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/window0.png
+dink.CalCam -279 689 141 -613 1134 106 78
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/wall0.png
+dink.CalCam 533 -97 169 -88 773 95 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/table0.png
+dink.CalCam off
 dink.Vision 1 1
 dink.Fact story 3
 dink.Run s1-h1-m main S001_P26
@@ -86,7 +250,25 @@ wait 2
 shot <PROJECT>/Saved/CottageFire/east1.png
 dink.View 64 -3
 wait 2
+dink.CameraProbe
 shot <PROJECT>/Saved/CottageFire/bed1.png
+dink.CalAnchor
+dink.CalCam -78 1092 163 -222 44 130 86
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/door1.png
+dink.CalCam -549 742 163 36 -235 145 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/hearth1.png
+dink.CalCam 301 471 142 575 166 114 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/window1.png
+dink.CalCam -561 -103 157 211 722 105 92
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/kitchen1.png
+dink.CalCam 181 437 181 -293 441 503 98
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/rafters1.png
+dink.CalCam off
 dink.Vision 1 2
 dink.Fact story 4
 dink.Run s1-h1-m main S001_P26
@@ -99,13 +281,83 @@ wait 2
 shot <PROJECT>/Saved/CottageFire/east2.png
 dink.View 64 -3
 wait 2
+dink.CameraProbe
 shot <PROJECT>/Saved/CottageFire/bed2.png
+dink.CalAnchor
+dink.CalCam -78 1092 163 -222 44 130 86
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/door2.png
+dink.CalCam -549 742 163 36 -235 145 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/hearth2.png
+dink.CalCam 181 437 181 -293 441 503 98
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/rafters2.png
+dink.CalCam -561 -103 157 211 722 105 92
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/kitchen2.png
+dink.CalCam -236 565 281 -561 364 0 81
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/planks2.png
+dink.CalCam 301 471 142 575 166 114 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/window2.png
+dink.CalCam -279 689 141 -613 1134 106 78
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/wall2.png
+dink.CalCam 533 -97 169 -88 773 95 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/table2.png
+dink.CalCam off
 dink.View -148 -18
 wait 2
 shot <PROJECT>/Saved/CottageFire/black.png
 dink.Vision 1 0
+wait 1
 dink.View 180 -4
 wait 2
 dink.SceneAudit <PROJECT>/Saved/CottageFire/reset.jsonl
 shot <PROJECT>/Saved/CottageFire/reset.png
+dink.CalAnchor
+dink.CalCam -78 1092 163 -222 44 130 86
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/doorReset.png
+dink.CalCam -549 742 163 36 -235 145 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/hearthReset.png
+dink.CalCam 301 471 142 575 166 114 83
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/windowReset.png
+dink.CalCam -561 -103 157 211 722 105 92
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/kitchenReset.png
+dink.CalCam 181 437 181 -293 441 503 98
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/raftersReset.png
+dink.CalCam off
+dink.Goto 439 300 385
+wait 2
+dink.Goto 1 314 161
+wait 1.5
+dink.Vision 1 2
+dink.Fact story 4
+dink.View 180 -4
+wait 2
+dink.SceneAudit <PROJECT>/Saved/CottageFire/return2.jsonl
+dink.CalAnchor
+dink.CalCam -236 565 281 -561 364 0 81
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/planksReturn.png
+dink.CalCam 509 170 74 676 274 41 69
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/cinders.png
+dink.CalCam -400 571 62 -638 363 14 68
+wait 1.5
+shot <PROJECT>/Saved/CottageFire/split.png
+dink.CalCam off
+dink.Vision 1 0
+wait 2
+dink.SceneAudit <PROJECT>/Saved/CottageFire/return0.jsonl
+dink.WalkAudit 439 439 <PROJECT>/Saved/CottageFire/walk439 quit
+wait 5
 quit

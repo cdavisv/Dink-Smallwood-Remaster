@@ -1,10 +1,12 @@
 """Screen 440 keeps the loose hand tools at their original map coordinates."""
+import hashlib
 import importlib.util
 import json
 import struct
 import unittest
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,11 +43,10 @@ class StonebrookFarm(unittest.TestCase):
 
     def test_installed_farm_maps(self):
         record = json.loads((KIT/'art_manifest.json').read_text())
-        for prop in ('HayBale', 'ChoppingBlock_Axe', 'Woodpile_Split', 'Axe_Felling',
-                     'Tongs_Iron', 'Hatchet', 'Wheelbarrow_Oak', 'WaterTrough_Oak'):
+        for prop in TOOLS:
             with self.subTest(prop=prop):
                 asset = record['assets'][f'SM_{prop}_01']
-                material_name = 'HandTools' if prop in TOOLS else prop + '_01'
+                material_name = 'HandTools'
                 self.assertEqual(asset['materials'], [f'MI_S440_{material_name}'])
                 material = record['materials'][asset['materials'][0]]
                 self.assertEqual(set(material['textures']), {'BC', 'N', 'ORM'})
@@ -57,6 +58,118 @@ class StonebrookFarm(unittest.TestCase):
                         image.verify()
                     package = ROOT/'Content/Dink/Textures/Stonebrook440'/Path(path).with_suffix('.uasset').name
                     self.assertTrue(package.is_file(), package)
+
+    def test_chopping_block_shared_surfaces(self):
+        name = 'SM_ChoppingBlock_Axe_01'
+        source = json.loads((KIT/'art_manifest.json').read_text())
+        asset = source['assets'][name]
+        self.assertEqual(asset['materials'], ['MI_S440_HandTools', 'MI_Veg_Deadwood', 'MI_Veg_DeadwoodEnd'])
+        self.assertNotIn('bake', asset)
+        self.assertEqual(asset['tex_px'], 2048)
+        self.assertEqual(asset['collision_hulls'], 1)
+        self.assertIs(asset['nanite'], False)
+        exported, = [e for e in json.loads((KIT/'Export/manifest.json').read_text())['assets']
+                     if e['name'] == name]
+        self.assertEqual(exported['material_slots'], asset['materials'])
+        self.assertIs(exported['nanite'], False)
+        self.assertEqual(exported['lod_count'], 3)
+        self.assertNotIn('MI_S440_ChoppingBlock_Axe_01', source['materials'])
+        sizes = []
+        paths = {}
+        for material in asset['materials']:
+            entry = source['materials'][material]
+            self.assertEqual(set(entry['textures']), {'BC', 'N', 'ORM'})
+            self.assertTrue(entry['normal_flip_green'])
+            if material.startswith('MI_Veg'):
+                self.assertTrue(entry['reuse_existing'])
+                self.assertEqual(entry['package'], '/Game/Dink/Photoreal/Vegetation/' + material)
+                self.assertTrue((ROOT/'Content/Dink/Photoreal/Vegetation'/f'{material}.uasset').is_file())
+            for channel, file in entry['textures'].items():
+                texture = KIT / file
+                self.assertEqual(texture.stem, f'T_{material[3:]}_{channel}')
+                paths[texture.stem] = texture
+                with Image.open(texture) as image:
+                    if channel == 'BC':
+                        sizes.append(image.size)
+                    image.verify()
+        self.assertEqual(sizes, [(512, 512), (1024, 2048), (1024, 1024)])
+        self.assertEqual({entry['name'] for entry in exported['textures']}, set(paths))
+        for entry in exported['textures']:
+            path = paths[entry['name']]
+            self.assertEqual((KIT/'Export'/entry['file']).resolve(), path.resolve())
+            self.assertEqual(entry['sha256'], hashlib.sha256(path.read_bytes()).hexdigest())
+            with Image.open(path) as image:
+                self.assertEqual(entry['size'], list(image.size))
+        glb = (KIT/asset['fbx']).with_suffix('.glb').read_bytes()
+        size, = struct.unpack_from('<I', glb, 12)
+        data = json.loads(glb[20:20+size])
+        self.assertEqual([m['name'] for m in data['materials']], asset['materials'])
+        self.assertEqual({i['name'] for i in data['images']}, set(paths))
+        for image in data['images']:
+            view = data['bufferViews'][image['bufferView']]
+            start = 28 + size + view.get('byteOffset', 0)
+            self.assertTrue(paths[image['name']].read_bytes() == glb[start:start+view['byteLength']], image['name'])
+
+        spec = importlib.util.spec_from_file_location('fbxparse', ROOT.parent/'tools/blender/dinkasset/fbxparse.py')
+        reader = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reader)
+
+        def area(tris):
+            a, b, c = tris.transpose(1, 0, 2)
+            return np.linalg.norm(np.cross(b-a, c-a), axis=1).sum()/2
+
+        last = 6001
+        self.assertEqual(len(asset['lod_fbx']), 3)
+        for i, file in enumerate(asset['lod_fbx']):
+            _, nodes = reader.parse(KIT/file)
+            objects = next(n for n in nodes if n.name == 'Objects')
+            slots = [m.props[1].split('\x00')[0] for m in objects.find('Material')]
+            self.assertEqual(slots, asset['materials'])
+            mesh, = [g for g in objects.find('Geometry') if g.props[1].startswith(name)]
+            points = np.asarray(mesh.first('Vertices').props[0]).reshape(-1, 3)
+            np.testing.assert_allclose(points.min(axis=0), [-.458978, -.289600, 0], atol=.00001)
+            np.testing.assert_allclose(points.max(axis=0), [.458978, .289600, .845934], atol=.00001)
+            faces = np.asarray(mesh.first('PolygonVertexIndex').props[0]).reshape(-1, 3).copy()
+            faces[:, 2] = ~faces[:, 2]
+            self.assertEqual(len(faces), asset['triangles_per_lod'][f'{name}_LOD{i}'])
+            self.assertLess(len(faces), last)
+            last = len(faces)
+            material = np.asarray(mesh.first('LayerElementMaterial').first('Materials').props[0])
+            uv = mesh.first('LayerElementUV')
+            coords = np.asarray(uv.first('UV').props[0]).reshape(-1, 2)
+            tex = coords[np.asarray(uv.first('UVIndex').props[0]).reshape(-1, 3)]
+            self.assertTrue(np.all((tex >= 0) & (tex <= 1)))
+            # The kit validator assumes one square map. Measure each physical sheet.
+            for index, resolution in enumerate(sizes):
+                skin = material == index
+                texels = area(np.pad(tex[skin]*resolution, ((0, 0), (0, 0), (0, 1))))
+                density = np.sqrt(texels / area(points[faces[skin]]))
+                self.assertTrue(256 <= density <= 1024, (index, density))
+            blade = points[faces[material == 0]].reshape(-1, 3)
+            top = points[faces[material == 2]].reshape(-1, 3)
+            bite = top[:, 2].max() - blade[:, 2].min()
+            self.assertTrue(.035 < bite < .055)
+            self.assertLess(np.linalg.norm(blade[blade[:, 2].argmin(), :2] - [.16, .01]), .15)
+
+    def test_shared_yard_surfaces_after_import(self):
+        for name, surfaces in self.farm.YARD_SURFACES.items():
+            with self.subTest(name=name):
+                self.check_surface_change(name, surfaces)
+
+    def check_surface_change(self, name, surfaces):
+        original = f'/Game/Dink/Materials/Stonebrook440/MI_S440_{name}.MI_S440_{name}'
+        item = {'inst': 1, 'mats': [{'m': original}]}
+        self.farm.check_material(item, name, reference=True)
+        with self.assertRaises(ValueError):
+            self.farm.check_material(item, name)
+        item['mats'] = [{'m': m} for m in surfaces]
+        self.farm.check_material(item, name)
+        item['mats'][0]['badtex'] = True
+        with self.assertRaises(ValueError):
+            self.farm.check_material(item, name)
+        item['mats'].pop()
+        with self.assertRaises(ValueError):
+            self.farm.check_material(item, name)
 
     def test_tool_source_and_export(self):
         source = json.loads((KIT / 'art_manifest.json').read_text())
@@ -98,6 +211,40 @@ class StonebrookFarm(unittest.TestCase):
                     self.assertEqual(fb['triangles'], count)
                     self.assertEqual(fb['collision_hulls'], hulls if level == 0 else 0)
                     self.assertTrue(fb['ok'])
+
+    def test_straw_slot_and_stack(self):
+        def slot(name):
+            return {'m': f'/Game/Dink/Materials/Stonebrook440/{name}.{name}'}
+
+        item = {'inst': 3, 'mats': [slot('MI_S440_HayBale_01')],
+                'is': [{'min': [0., 0., z]} for z in (36., 0., 0.)]}
+        self.farm.check_bales(item, reference=True)
+        with self.assertRaises(ValueError):
+            self.farm.check_bales(item)
+        item['mats'] = [slot('MI_S440_FieldStraw')]
+        self.farm.check_bales(item)
+        for flag in ('default', 'badtex'):
+            with self.assertRaises(ValueError):
+                self.farm.check_bales(dict(item, mats=[dict(item['mats'][0], **{flag: True})]))
+        item['is'][0]['min'][2] = 46.
+        with self.assertRaises(ValueError):
+            self.farm.check_bales(item)
+
+    def test_yard_rejects_private_bakes_and_incomplete_slots(self):
+        for key, names in self.farm.YARD_SURFACES.items():
+            previous = 'MI_S440_' + key
+            item = {'inst': 1, 'mats': [{'m': f'/Game/Dink/Materials/Stonebrook440/{previous}.{previous}'}]}
+            self.farm.check_material(item, key, reference=True)
+            with self.assertRaises(ValueError):
+                self.farm.check_material(item, key)
+            item['mats'] = [{'m': name} for name in sorted(names)]
+            self.farm.check_material(item, key)
+            item['mats'][0]['badtex'] = True
+            with self.assertRaises(ValueError):
+                self.farm.check_material(item, key)
+            item['mats'].pop(0)
+            with self.assertRaises(ValueError):
+                self.farm.check_material(item, key)
 
     def test_old_material_only_allowed_in_reference_capture(self):
         for tool in TOOLS:

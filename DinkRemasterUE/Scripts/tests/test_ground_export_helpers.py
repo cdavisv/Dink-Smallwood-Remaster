@@ -167,12 +167,48 @@ class NaturalShoreTests(unittest.TestCase):
         self.assertEqual(alpha.shape, (64, 96))
         self.assertEqual(shaped.shape, (SHAPE_H, SHAPE_W))
         self.assertTrue((shaped != base).any(), 'the outline is still the tiles')
-        sd = capped_shore_distance(base, SHAPE_CELL_PX, 12)                # map px from the 1997 outline
-        self.assertFalse((shaped & (sd >= SHAPE_LAND_CORE_PX)).any())      # never more than 25 px onto the land
+        sd = capped_shore_distance(base, SHAPE_CELL_PX, 18)                # map px from the 1997 outline
+        self.assertFalse((shaped & (sd >= SHAPE_LAND_CORE_PX)).any())      # stay within one tile of the original line
         self.assertFalse((base & ~shaped).any())                            # never back inside the 1997 water
         self.assertFalse((~shaped & (sd < SHAPE_OFFSET_PX - SHAPE_CELL_PX)).any())   # at least the offset onto the land
-        # the inner corners of the stair fill in: water where the 1997 tiles had a land corner
-        self.assertTrue((shaped & ~base).any())
+        # Exclude the entry and exit. Both banks should slope across each
+        # tile, without the old 16-cell horizontal jump at the next row.
+        for bank in (shaped, shaped[:, ::-1]):
+            edge = bank.argmax(axis=1)[16:-16]
+            self.assertGreater(len(np.unique(edge)), len(edge) // 2)
+            self.assertLessEqual(np.abs(np.diff(edge)).max(), 8)
+
+    def test_straight_river_has_bends_and_a_continuous_join(self):
+        water = np.zeros((400, 600), bool)
+        water[150:300, :] = True
+        base = {n: shape_cells(water) for n in (473, 474)}
+        left, l = natural_shore(473, base, {(1, 0): 474})
+        right, r = natural_shore(474, base, {(-1, 0): 473})
+        self.assertTrue(np.allclose(left[:, -1], right[:, 0]))
+        river = np.hstack((l, r))
+        # A straight reach used to sit entirely on the minimum offset.
+        # Check both banks, including the step across the screen boundary.
+        for edge in (river.argmax(axis=0), river[::-1].argmax(axis=0)):
+            self.assertGreaterEqual(np.ptp(edge), 3)
+            self.assertLessEqual(np.abs(np.diff(edge)).max(), 1)
+        self.assertTrue(river[SHAPE_H // 2, :].all())
+
+    def test_s_bend_moves_both_banks_without_pinching_the_crossing(self):
+        water = np.zeros((400, 600), bool)
+        water[161:324] = True
+        base = {n: shape_cells(water) for n in (427, 428, 429)}
+        _, river = natural_shore(428, base, {(-1, 0): 427, (1, 0): 429})
+        north = river.argmax(axis=0)
+        south = SHAPE_H - river[::-1].argmax(axis=0)
+        centre = (north + south) * .5
+        # Opposing arcs, not a pond bulging in both directions. The
+        # channel stays continuous and the legacy water remains covered.
+        self.assertGreater(centre[:64].min(), 80)
+        self.assertLess(centre[120:160].max(), 74)
+        self.assertGreater(centre[-1], centre[160])
+        self.assertLess(np.ptp(south - north), 6)
+        self.assertTrue(river[base[428]].all())
+        self.assertTrue(np.array_equal(river.sum(axis=0), south - north))
 
     def test_a_one_tile_river_is_never_cut(self):
         fine = np.zeros((400, 600), bool); fine[175:225, :] = True
@@ -432,6 +468,20 @@ class WaterBandTests(unittest.TestCase):
         shaped = np.zeros_like(walk); shaped[:, 20:40] = True                # drawn water over half the path's mouth
         band, _ = water_band_blockers(shaped, walk, ~walk, 4.4, [(300, 200)])
         self.assertFalse(band[180:220, 0:40].all(axis=1).any())
+
+    def test_long_river_crossing_keeps_the_bend_on_the_opposite_bank(self):
+        from export_import_bundle import band_problems, rects_mask
+        # A thin strip enters from the west and opens onto a broad meadow.
+        # The blocked tip used to advance along the strip on every retry.
+        water = np.zeros((400, 600), bool)
+        water[13:235, :250] = True
+        water[140:235, 250:] = True
+        shaped = water.copy()
+        shaped[:13, :250] = shaped[110:140, 250:] = shaped[235:255, :] = True
+        band, back = water_band_blockers(shaped, ~water, water, 4.4, [], river_reach=True)
+        self.assertTrue(back[:13, :250].all())
+        self.assertTrue(band[235:255, :].all())
+        self.assertFalse(band_problems(~water, rects_mask(blocker_rects(band)), 10, []).any())
 
     def test_rects_cover_the_band_on_the_texel_grid(self):
         walk, shaped, water = self.ponds()

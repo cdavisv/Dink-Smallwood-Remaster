@@ -1,0 +1,413 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 288 391 348
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/288.jsonl
+shot <PROJECT>/Saved/Flowers/play288.png
+dink.Goto 306 394 147
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/306.jsonl
+shot <PROJECT>/Saved/Flowers/play306.png
+dink.Goto 309 182 229
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/309.jsonl
+shot <PROJECT>/Saved/Flowers/play309.png
+dink.Goto 320 501 196
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/320.jsonl
+shot <PROJECT>/Saved/Flowers/play320.png
+dink.Goto 341 402 291
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/341.jsonl
+shot <PROJECT>/Saved/Flowers/play341.png
+dink.Goto 343 277 346
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/343.jsonl
+shot <PROJECT>/Saved/Flowers/play343.png
+dink.Goto 347 313 152
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/347.jsonl
+shot <PROJECT>/Saved/Flowers/play347.png
+dink.Goto 396 561 348
+wait 2
+wait 2
+wait 2
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/396.jsonl
+shot <PROJECT>/Saved/Flowers/play396.png
+dink.Goto 398 209 244
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/398.jsonl
+shot <PROJECT>/Saved/Flowers/play398.png
+dink.Goto 428 111 304
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/428.jsonl
+shot <PROJECT>/Saved/Flowers/play428.png
+dink.Goto 437 199 120
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/437.jsonl
+shot <PROJECT>/Saved/Flowers/play437.png
+dink.Goto 507 83 229
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/507.jsonl
+shot <PROJECT>/Saved/Flowers/play507.png
+dink.Goto 520 444 313
+wait 2
+wait 2
+wait 2
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/520.jsonl
+shot <PROJECT>/Saved/Flowers/play520.png
+dink.Goto 523 320 322
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/523.jsonl
+shot <PROJECT>/Saved/Flowers/play523.png
+dink.Goto 551 418 294
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/551.jsonl
+shot <PROJECT>/Saved/Flowers/play551.png
+dink.Goto 563 459 305
+wait 2
+wait 2
+wait 2
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/563.jsonl
+shot <PROJECT>/Saved/Flowers/play563.png
+dink.Goto 628 355 284
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/628.jsonl
+shot <PROJECT>/Saved/Flowers/play628.png
+dink.Goto 683 105 267
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.SceneAudit <PROJECT>/Saved/Flowers/683.jsonl
+shot <PROJECT>/Saved/Flowers/play683.png
+dink.Goto 288 391 348
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -648 -505
+dink.CalCam 24 77 90 0 0 47 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S288_P07.png
+dink.CalCam off
+dink.Goto 306 394 147
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -7 -388
+dink.CalCam 24 77 129 0 0 86 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S306_P05.png
+dink.CalCam off
+dink.Goto 309 182 229
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -53 -417
+dink.CalCam 24 77 172 0 0 129 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S309_P02.png
+dink.CalCam off
+dink.Goto 320 501 196
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -2792 -580
+dink.CalCam 24 77 119 0 0 76 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S320_P06.png
+dink.CalCam -14 -70 90 0 0 76 64
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Flowers/S320_P06_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Flowers/S320_P06_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Flowers/S320_P06_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Flowers/S320_P06_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor -2600 -551
+dink.CalCam 24 77 106 0 0 63 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S320_P08.png
+dink.CalCam -14 -70 77 0 0 63 64
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Flowers/S320_P08_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Flowers/S320_P08_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Flowers/S320_P08_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Flowers/S320_P08_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.Goto 341 402 291
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -30 -432
+dink.CalCam 24 77 147 0 0 104 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S341_P04.png
+dink.CalCam off
+dink.Goto 343 277 346
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -69 -407
+dink.CalCam 24 77 100 0 0 57 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S343_P03.png
+dink.CalCam -14 -70 71 0 0 57 64
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Flowers/S343_P03_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Flowers/S343_P03_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Flowers/S343_P03_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 347 313 152
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -1092 1332
+dink.CalCam 24 77 63 0 0 20 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S347_P09.png
+dink.CalCam off
+dink.Goto 396 561 348
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -12 -438
+dink.CalCam 24 77 113 0 0 70 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S396_P04.png
+dink.CalCam off
+dink.Goto 398 209 244
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -20 -460
+dink.CalCam 24 77 97 0 0 54 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S398_P02.png
+dink.CalCam off
+dink.Goto 428 111 304
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor 1558 -1464
+dink.CalCam 24 77 57 0 0 14 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S428_P04.png
+dink.CalCam off
+dink.Goto 437 199 120
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor 2509 2492
+dink.CalCam 82 328 290 0 0 42 66
+wait .8
+shot <PROJECT>/Saved/Flowers/S437_P01.png
+dink.CalCam off
+dink.CalAnchor 1960 1987
+dink.CalCam 82 328 286 0 0 38 66
+wait .8
+shot <PROJECT>/Saved/Flowers/S437_P02.png
+dink.CalCam off
+dink.CalAnchor 1230 1513
+dink.CalCam 82 328 285 0 0 37 66
+wait .8
+shot <PROJECT>/Saved/Flowers/S437_P03.png
+dink.CalCam 24 -166 125 0 0 37 61
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Flowers/S437_P03_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Flowers/S437_P03_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Flowers/S437_P03_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Flowers/S437_P03_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.CalAnchor 568 1080
+dink.CalCam 82 328 287 0 0 39 66
+wait .8
+shot <PROJECT>/Saved/Flowers/S437_P04.png
+dink.CalCam off
+dink.CalAnchor -26 683
+dink.CalCam 82 328 287 0 0 39 66
+wait .8
+shot <PROJECT>/Saved/Flowers/S437_P05.png
+dink.CalCam off
+dink.CalAnchor -591 224
+dink.CalCam 82 328 288 0 0 40 66
+wait .8
+shot <PROJECT>/Saved/Flowers/S437_P06.png
+dink.CalCam off
+dink.Goto 507 83 229
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor 994 1393
+dink.CalCam 24 77 63 0 0 20 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S507_P09.png
+dink.CalCam -14 -70 34 0 0 20 64
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Flowers/S507_P09_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Flowers/S507_P09_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Flowers/S507_P09_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 520 444 313
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -42 -513
+dink.CalCam 24 77 57 0 0 14 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S520_P07.png
+dink.CalCam off
+dink.Goto 523 320 322
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -74 -487
+dink.CalCam 24 77 125 0 0 82 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S523_P04.png
+dink.CalCam off
+dink.Goto 551 418 294
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -23 -494
+dink.CalCam 24 77 95 0 0 52 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S551_P10.png
+dink.CalCam off
+dink.Goto 563 459 305
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -66 -448
+dink.CalCam 24 77 82 0 0 39 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S563_P12.png
+dink.CalCam off
+dink.Goto 628 355 284
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor -724 -544
+dink.CalCam 24 77 57 0 0 14 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S628_P01.png
+dink.CalCam off
+dink.CalAnchor -1049 -216
+dink.CalCam 24 77 73 0 0 30 64
+wait .8
+shot <PROJECT>/Saved/Flowers/S628_P04.png
+dink.CalCam off
+dink.Goto 683 105 267
+wait 1.65
+dink.View -90 -18
+wait .65
+dink.CalAnchor 2865 413
+dink.CalCam 82 328 297 0 0 49 66
+wait .8
+shot <PROJECT>/Saved/Flowers/S683_P04.png
+dink.CalCam 24 -166 137 0 0 49 61
+r.ForceLOD 0
+wait .8
+shot <PROJECT>/Saved/Flowers/S683_P04_L0.png
+r.ForceLOD 1
+wait .8
+shot <PROJECT>/Saved/Flowers/S683_P04_L1.png
+r.ForceLOD 2
+wait .8
+shot <PROJECT>/Saved/Flowers/S683_P04_L2.png
+r.ForceLOD -1
+dink.CalCam off
+quit

@@ -24,6 +24,8 @@ namespace DinkEnvMeshSwap
 		bool bKeepElementScale = false;
 		/** Tests only: swap in a process that cannot render (headless automation). */
 		bool bIgnoreRenderCheck = false;
+		/** Optional authored visual. Keep the selected variant's player hull and the original component's collision. */
+		FString VisualMesh;
 	};
 	/** Swaps Component's mesh when environment.json lists it (and mesh_swap_only_tag, if any, tags the owner). Returns 1 when a
 	 *  visual was added, else 0. */

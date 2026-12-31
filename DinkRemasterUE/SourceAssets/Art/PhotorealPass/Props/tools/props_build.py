@@ -902,10 +902,25 @@ def pie(m, R=0.245, H=0.115):
 
 def potion(m):
     """round-bellied flask with a long neck and a cork, as sprite 56: 0.16 x 0.36 m"""
-    prof = [(0, 0.0), (0.035, 0.0), (0.05, 0.004), (0.072, 0.03), (0.08, 0.07), (0.072, 0.11), (0.05, 0.14), (0.027, 0.165), (0.02, 0.2), (0.019, 0.29), (0.026, 0.3), (0.027, 0.31), (0.02, 0.315), (0, 0.315)]
-    lathe(m, prof, 1, T_TIMBER, n=20, tag=TAG_GLASS, wob=0.01)
-    lathe(m, [(0, 0.3), (0.017, 0.3), (0.019, 0.33), (0.021, 0.352), (0.016, 0.36), (0, 0.36)], 1, T_TIMBER, n=10, tag=TAG_END, wob=0.03)
-    n0 = len(m.V); whip(m, [0, 0, 0.292], 0.022, turns=2.5, rad=0.0025, slot=1, rise=0.01); m.VT[n0:] = [TAG_END] * (len(m.V) - n0)
+    # Thick standing ring, a rounded belly and a gently rolled lip.
+    # Leave the height, maximum girth and old simple hull intact.
+    prof = [(0,.004),(.031,.002),(.038,0),(.046,.0015),(.053,.005),
+            (.064,.015),(.073,.029),(.078,.045),(.080,.064),(.079,.081),
+            (.074,.098),(.066,.114),(.055,.129),(.041,.143),(.030,.157),
+            (.023,.172),(.020,.193),(.019,.284),(.020,.295),(.025,.298),
+            (.027,.302),(.027,.310),(.024,.314),(.019,.315),(0,.315)]
+    lathe(m, prof, 1, T_TIMBER, n=22, tag=TAG_GLASS, wob=.006)
+    bung = [(0,.308),(.016,.308),(.017,.317),(.020,.322),
+            (.0205,.351),(.0195,.357),(.016,.36),(0,.36)]
+    lathe(m, bung, 1, T_TIMBER, n=14, tag=TAG_END, wob=.018)
+    # Two snug wraps below the lip. The stopper and cord get alpha one.
+    n0 = len(m.V)
+    cord = []
+    for k in range(31):
+        a = k*math.tau/14
+        cord.append([.021*math.cos(a), .021*math.sin(a), .281+.00039*k+.0005*math.sin(2*a)])
+    m.tube(cord, .00255, 1, sides=5, tag=TAG_ROPE, smooth=True, tile=.35, vrange=(.5,.2))
+    m.VT[n0:] = [TAG_END] * (len(m.V) - n0)
     m.hulls = [[[0.08 * math.cos(t), 0.08 * math.sin(t), z] for t in np.linspace(0, 2 * math.pi, 7)[:-1] for z in (0.0, 0.14)] + [[0, 0, 0.36]]]
 
 
@@ -1347,6 +1362,22 @@ def main_props():
             'bone': wmat('MI_Prop_Bone', 'PlasterWall', tint=(0.95, 0.9, 0.78, 1), dirt=(0.32, 0.26, 0.17), pale=(0.9, 0.9, 0.86), pale_amt=0.5, dirt_amt=0.95, moss=(0.05, 0.07, 0.03))}
     mods = prop_modules(rows)
     blend = 'Props.blend' if not ARGS else 'Props_part.blend'
+    if ARGS == ['Potion']:
+        # A single-prop export leaves the other Props sources in place.
+        import shutil
+        folder = os.path.join(PROPS, 'Potion_Flask')
+        os.makedirs(folder, exist_ok=True)
+        blend = os.path.relpath(os.path.join(folder, 'Flask.blend'), OUT)
+        rec, = export_modules(mods, mats, OUT, blend, write_materials=False)
+        shutil.copy2(os.path.join(OUT, rec['fbx']), folder)
+        path = os.path.join(OUT, 'modules.json')
+        with open(path) as stream:
+            records = json.load(stream)
+        match, = [i for i, r in enumerate(records) if r['name'] == rec['name']]
+        records[match] = rec
+        with open(path, 'w') as stream:
+            json.dump(records, stream, indent=1)
+        return
     regall = dict(MATREG)
     recs = export_modules(mods, mats, OUT, blend)
     mj = os.path.join(OUT, 'modules.json'); old = json.load(open(mj)) if os.path.exists(mj) else []

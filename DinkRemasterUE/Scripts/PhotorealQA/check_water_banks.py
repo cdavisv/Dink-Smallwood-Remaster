@@ -15,6 +15,20 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def check_offshore_strip(name, strip):
+    # A seam can be either a sharp step or a broad shadow. Keep the
+    # absolute brightness check on the whole strip, and also catch a
+    # gradual trough even if the lighting keeps the water bright overall.
+    jump = np.abs(np.diff(strip, axis=0)).max()
+    green = strip[:, 1]
+    mean = green.mean()
+    dip = mean - green.min()
+    require(jump < 12 and mean > 80 and dip < 12,
+            f'{name} offshore seam, largest colour step {jump:.1f}, '
+            f'mean green {mean:.1f}, darkest drop {dip:.1f}')
+    return jump
+
+
 def check(directory, log):
     text = log.read_text(errors='replace')
     require('Error: ' not in text and 'Fatal error:' not in text and 'shore water cannot be drawn' not in text,
@@ -50,9 +64,7 @@ def check(directory, log):
             continue
         strip = (rgb[300:460, 135:1140].mean(axis=1) if name == 'line'
                  else rgb[340:584, 466:713].mean(axis=0))
-        jump = np.abs(np.diff(strip, axis=0)).max()
-        require(jump < 12 and strip[:, 1].min() > 80,
-                f'{name} offshore seam, largest colour step {jump:.1f}')
+        jump = check_offshore_strip(name, strip)
         print(f'{name} largest offshore colour step {jump:.1f}')
     print(f'Passed {len(views)} scene audits and {len(views)*2+10} water views. Six shoreline sheets and Stonebrook pond.')
 

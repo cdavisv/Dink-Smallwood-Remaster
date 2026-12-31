@@ -76,14 +76,14 @@ dink.CalCam -1019 1005 2440 -1019 1075 0 85
 wait 1.4
 shot <PROJECT>/Saved/WaterBanks/b465_90h.png
 dink.CalCam off
-dink.Goto 464 531 152
+dink.Goto 464 531 108
 dink.View 55 -19
 wait 2.2
 dink.Player
 dink.SceneAudit <PROJECT>/Saved/WaterBanks/b464_531.jsonl
 shot <PROJECT>/Saved/WaterBanks/b464_531.png
 dink.CalAnchor
-dink.CalCam 778 1048 2310 778 1118 0 85
+dink.CalCam 776 1550 2310 776 1620 0 85
 wait 1.4
 shot <PROJECT>/Saved/WaterBanks/b464_531h.png
 dink.CalCam off

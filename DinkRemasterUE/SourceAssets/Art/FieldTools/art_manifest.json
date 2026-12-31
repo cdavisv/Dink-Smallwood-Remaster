@@ -1,0 +1,116 @@
+{
+  "source": "FieldTools.blend",
+  "materials": {
+    "MI_S440_HandTools": {
+      "reuse_existing": true,
+      "package": "/Game/Dink/Materials/Stonebrook440/MI_S440_HandTools"
+    }
+  },
+  "assets": {
+    "SM_Pitchfork_Field_01": {
+      "class": "prop",
+      "families": [
+        "pitchfork"
+      ],
+      "content_path": "/Game/Dink/Kits/FieldTools/SM_Pitchfork_Field_01",
+      "materials": [
+        "MI_S440_HandTools"
+      ],
+      "tex_px": 512,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "../Stonebrook440/Textures/T_S440_HandTools_BC.png",
+        "N": "../Stonebrook440/Textures/T_S440_HandTools_N.png",
+        "ORM": "../Stonebrook440/Textures/T_S440_HandTools_ORM.png"
+      },
+      "dimensions_m": [
+        1.7447023,
+        0.1646934,
+        0.0368903
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Pitchfork_Field_01_LOD0": 2120,
+        "SM_Pitchfork_Field_01_LOD1": 960,
+        "SM_Pitchfork_Field_01_LOD2": 472
+      },
+      "fbx": "Export/SM_Pitchfork_Field_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Pitchfork_Field_01_LOD0.fbx",
+        "Export/SM_Pitchfork_Field_01_LOD1.fbx",
+        "Export/SM_Pitchfork_Field_01_LOD2.fbx"
+      ]
+    },
+    "SM_Rake_Field_01": {
+      "class": "prop",
+      "families": [
+        "rake"
+      ],
+      "content_path": "/Game/Dink/Kits/FieldTools/SM_Rake_Field_01",
+      "materials": [
+        "MI_S440_HandTools"
+      ],
+      "tex_px": 512,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "../Stonebrook440/Textures/T_S440_HandTools_BC.png",
+        "N": "../Stonebrook440/Textures/T_S440_HandTools_N.png",
+        "ORM": "../Stonebrook440/Textures/T_S440_HandTools_ORM.png"
+      },
+      "dimensions_m": [
+        1.7538097,
+        0.6275368,
+        0.1219832
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Rake_Field_01_LOD0": 3004,
+        "SM_Rake_Field_01_LOD1": 1412,
+        "SM_Rake_Field_01_LOD2": 784
+      },
+      "fbx": "Export/SM_Rake_Field_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Rake_Field_01_LOD0.fbx",
+        "Export/SM_Rake_Field_01_LOD1.fbx",
+        "Export/SM_Rake_Field_01_LOD2.fbx"
+      ]
+    },
+    "SM_Scythe_Field_01": {
+      "class": "prop",
+      "families": [
+        "scythe"
+      ],
+      "content_path": "/Game/Dink/Kits/FieldTools/SM_Scythe_Field_01",
+      "materials": [
+        "MI_S440_HandTools"
+      ],
+      "tex_px": 512,
+      "expected_lods": 3,
+      "nanite": false,
+      "textures": {
+        "BC": "../Stonebrook440/Textures/T_S440_HandTools_BC.png",
+        "N": "../Stonebrook440/Textures/T_S440_HandTools_N.png",
+        "ORM": "../Stonebrook440/Textures/T_S440_HandTools_ORM.png"
+      },
+      "dimensions_m": [
+        1.559868,
+        0.8664038,
+        0.0653821
+      ],
+      "collision_mode": "complex",
+      "triangles_per_lod": {
+        "SM_Scythe_Field_01_LOD0": 3336,
+        "SM_Scythe_Field_01_LOD1": 1580,
+        "SM_Scythe_Field_01_LOD2": 854
+      },
+      "fbx": "Export/SM_Scythe_Field_01_LOD0.fbx",
+      "lod_fbx": [
+        "Export/SM_Scythe_Field_01_LOD0.fbx",
+        "Export/SM_Scythe_Field_01_LOD1.fbx",
+        "Export/SM_Scythe_Field_01_LOD2.fbx"
+      ]
+    }
+  }
+}

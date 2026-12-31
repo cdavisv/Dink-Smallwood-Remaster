@@ -3,15 +3,15 @@
   "screen": 1,
   "assets": [
     {
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealPropsV1/SM_Table_Oak_01.SM_Table_Oak_01",
+      "mesh": "/Game/Dink/Props/Stonebrook/DiningOak/SM_Table_Oak_01.SM_Table_Oak_01",
       "expected_size_cm": [
-        265.00000953674316,
-        149.7999906539917,
-        90.6000018119812
+        265,
+        149.8,
+        90
       ]
     },
     {
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealPropsV1/SM_Bed_Oak_01.SM_Bed_Oak_01",
+      "mesh": "/Game/Dink/Props/Stonebrook/CottageBeds/SM_Bed_Oak_01.SM_Bed_Oak_01",
       "expected_size_cm": [
         250.99997520446777,
         137.0000123977661,
@@ -19,11 +19,11 @@
       ]
     },
     {
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealPropsV1/SM_Chair_Oak_01.SM_Chair_Oak_01",
+      "mesh": "/Game/Dink/Props/Stonebrook/DiningOak/SM_Chair_Oak_01.SM_Chair_Oak_01",
       "expected_size_cm": [
-        64.99999761581421,
-        53.75000238418579,
-        100.49999952316284
+        65,
+        53.75,
+        100.5
       ]
     },
     {
@@ -35,7 +35,7 @@
       ]
     },
     {
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealBasketV1/SM_Basket_Wicker_01.SM_Basket_Wicker_01",
+      "mesh": "/Game/Dink/Props/Stonebrook/FarmWeave/SM_Basket_Wicker_01.SM_Basket_Wicker_01",
       "expected_size_cm": [
         114.40000534057617,
         94.19999718666077,
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealFeedSackV1/SM_FeedSack_Jute_01.SM_FeedSack_Jute_01",
+      "mesh": "/Game/Dink/Props/Stonebrook/FarmWeave/SM_FeedSack_Jute_01.SM_FeedSack_Jute_01",
       "expected_size_cm": [
         72.28283882141113,
         55.468541383743286,
@@ -51,15 +51,15 @@
       ]
     },
     {
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "expected_size_cm": [
-        199.399995803833,
-        199.20001029968262,
-        10.999999940395355
+        199.4,
+        200.0,
+        11.0
       ]
     },
     {
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "expected_size_cm": [
         200.0,
         38.00000250339508,
@@ -67,7 +67,7 @@
       ]
     },
     {
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Doorway_Limewash_4m_01.SM_Doorway_Limewash_4m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Doorway_Limewash_4m_01.SM_Doorway_Limewash_4m_01",
       "expected_size_cm": [
         400.0,
         31.999999284744263,
@@ -75,15 +75,7 @@
       ]
     },
     {
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Ceiling_Oak_2m_01.SM_Ceiling_Oak_2m_01",
-      "expected_size_cm": [
-        199.6999979019165,
-        200.0,
-        20.000000298023224
-      ]
-    },
-    {
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
       "expected_size_cm": [
         200.0,
         41.999998688697815,
@@ -99,7 +91,7 @@
       ]
     },
     {
-      "mesh": "/Game/Dink/Photoreal/Props/SM_Candle_Iron_PR.SM_Candle_Iron_PR",
+      "mesh": "/Game/Dink/Kits/Chandler/SM_Candle_Iron_PR.SM_Candle_Iron_PR",
       "expected_size_cm": [
         20.1,
         19.8,
@@ -107,7 +99,7 @@
       ]
     },
     {
-      "mesh": "/Game/Dink/Photoreal/Props/SM_Pie_Rustic_PR.SM_Pie_Rustic_PR",
+      "mesh": "/Game/Dink/Kits/Bakery/SM_Pie_Rustic_PR.SM_Pie_Rustic_PR",
       "expected_size_cm": [
         50.2,
         50.2,
@@ -159,11 +151,11 @@
   "replacements": [
     {
       "origin": "S001_P51",
-      "mesh": "/Game/Dink/Photoreal/Props/SM_Pie_Rustic_PR.SM_Pie_Rustic_PR",
+      "mesh": "/Game/Dink/Kits/Bakery/SM_Pie_Rustic_PR.SM_Pie_Rustic_PR",
       "offset_cm": [
-        0.0,
-        70.00499999994645,
-        90.0
+        26.0,
+        87.0,
+        89.86
       ],
       "rotation_deg": [
         0,
@@ -178,7 +170,7 @@
     },
     {
       "origin": "S001_P22",
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealPropsV1/SM_Table_Oak_01.SM_Table_Oak_01",
+      "mesh": "/Game/Dink/Props/Stonebrook/DiningOak/SM_Table_Oak_01.SM_Table_Oak_01",
       "offset_cm": [
         8.744999999995343,
         -52.49500000005355,
@@ -197,10 +189,10 @@
     },
     {
       "origin": "S001_P23",
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealPropsV1/SM_Bed_Oak_01.SM_Bed_Oak_01",
+      "mesh": "/Game/Dink/Props/Stonebrook/CottageBeds/SM_Bed_Oak_01.SM_Bed_Oak_01",
       "offset_cm": [
         -89.69250000000466,
-        -45.9375,
+        -30.0,
         0.0
       ],
       "rotation_deg": [
@@ -216,15 +208,15 @@
     },
     {
       "origin": "S001_P24",
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealPropsV1/SM_Bed_Oak_01.SM_Bed_Oak_01",
+      "mesh": "/Game/Dink/Props/Stonebrook/CottageBeds/SM_Bed_Oak_01.SM_Bed_Oak_01",
       "offset_cm": [
         -89.6875,
-        -45.93249999999534,
+        -25.0,
         0.0
       ],
       "rotation_deg": [
         0,
-        0,
+        180,
         0
       ],
       "scale": [
@@ -254,7 +246,7 @@
     },
     {
       "origin": "S001_P52",
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealFeedSackV1/SM_FeedSack_Jute_01.SM_FeedSack_Jute_01",
+      "mesh": "/Game/Dink/Props/Stonebrook/FarmWeave/SM_FeedSack_Jute_01.SM_FeedSack_Jute_01",
       "offset_cm": [
         0.0,
         0.0,
@@ -408,7 +400,7 @@
   "elements": [
     {
       "name": "Floor_0_0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185864.97000000003,
         406193.02571428573,
@@ -428,7 +420,7 @@
     },
     {
       "name": "Floor_1_0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185652.47,
         406193.0257142858,
@@ -448,7 +440,7 @@
     },
     {
       "name": "Floor_2_0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185439.96999999994,
         406193.0257142858,
@@ -468,7 +460,7 @@
     },
     {
       "name": "Floor_3_0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185227.46999999997,
         406193.02571428573,
@@ -488,7 +480,7 @@
     },
     {
       "name": "Floor_4_0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185014.96999999994,
         406193.0257142856,
@@ -508,7 +500,7 @@
     },
     {
       "name": "Floor_5_0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184802.47000000003,
         406193.02571428573,
@@ -528,7 +520,7 @@
     },
     {
       "name": "Floor_6_0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184589.97000000003,
         406193.0257142857,
@@ -548,7 +540,7 @@
     },
     {
       "name": "Floor_7_0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184377.47000000003,
         406193.02571428573,
@@ -568,7 +560,7 @@
     },
     {
       "name": "Floor_0_1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185864.96999999997,
         406407.3114285714,
@@ -588,7 +580,7 @@
     },
     {
       "name": "Floor_1_1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185652.46999999997,
         406407.31142857135,
@@ -608,7 +600,7 @@
     },
     {
       "name": "Floor_2_1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185439.96999999997,
         406407.3114285714,
@@ -628,7 +620,7 @@
     },
     {
       "name": "Floor_3_1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185227.47000000003,
         406407.3114285714,
@@ -648,7 +640,7 @@
     },
     {
       "name": "Floor_4_1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185014.96999999997,
         406407.3114285714,
@@ -668,7 +660,7 @@
     },
     {
       "name": "Floor_5_1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184802.47000000003,
         406407.3114285714,
@@ -688,7 +680,7 @@
     },
     {
       "name": "Floor_6_1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184589.97000000003,
         406407.31142857135,
@@ -708,7 +700,7 @@
     },
     {
       "name": "Floor_7_1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184377.47000000003,
         406407.3114285714,
@@ -728,7 +720,7 @@
     },
     {
       "name": "Floor_0_2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185864.96999999994,
         406621.59714285715,
@@ -748,7 +740,7 @@
     },
     {
       "name": "Floor_1_2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185652.46999999997,
         406621.59714285715,
@@ -768,7 +760,7 @@
     },
     {
       "name": "Floor_2_2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185439.96999999994,
         406621.5971428571,
@@ -788,7 +780,7 @@
     },
     {
       "name": "Floor_3_2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185227.46999999994,
         406621.59714285715,
@@ -808,7 +800,7 @@
     },
     {
       "name": "Floor_4_2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185014.97000000003,
         406621.5971428571,
@@ -828,7 +820,7 @@
     },
     {
       "name": "Floor_5_2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184802.46999999994,
         406621.5971428571,
@@ -848,7 +840,7 @@
     },
     {
       "name": "Floor_6_2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184589.96999999994,
         406621.5971428571,
@@ -868,7 +860,7 @@
     },
     {
       "name": "Floor_7_2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184377.47,
         406621.5971428571,
@@ -888,7 +880,7 @@
     },
     {
       "name": "Floor_0_3",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185864.9699999999,
         406835.88285714283,
@@ -908,7 +900,7 @@
     },
     {
       "name": "Floor_1_3",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185652.47000000003,
         406835.8828571428,
@@ -928,7 +920,7 @@
     },
     {
       "name": "Floor_2_3",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185439.97,
         406835.88285714295,
@@ -948,7 +940,7 @@
     },
     {
       "name": "Floor_3_3",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185227.46999999994,
         406835.8828571428,
@@ -968,7 +960,7 @@
     },
     {
       "name": "Floor_4_3",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185014.96999999994,
         406835.88285714283,
@@ -988,7 +980,7 @@
     },
     {
       "name": "Floor_5_3",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184802.47000000003,
         406835.8828571429,
@@ -1008,7 +1000,7 @@
     },
     {
       "name": "Floor_6_3",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184589.97000000003,
         406835.8828571428,
@@ -1028,7 +1020,7 @@
     },
     {
       "name": "Floor_7_3",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184377.47000000003,
         406835.88285714283,
@@ -1048,7 +1040,7 @@
     },
     {
       "name": "Floor_0_4",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185864.96999999997,
         407050.16857142857,
@@ -1068,7 +1060,7 @@
     },
     {
       "name": "Floor_1_4",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185652.47000000003,
         407050.1685714287,
@@ -1088,7 +1080,7 @@
     },
     {
       "name": "Floor_2_4",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185439.96999999997,
         407050.16857142845,
@@ -1108,7 +1100,7 @@
     },
     {
       "name": "Floor_3_4",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185227.47000000003,
         407050.16857142857,
@@ -1128,7 +1120,7 @@
     },
     {
       "name": "Floor_4_4",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185014.96999999997,
         407050.16857142857,
@@ -1148,7 +1140,7 @@
     },
     {
       "name": "Floor_5_4",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184802.47000000003,
         407050.1685714286,
@@ -1168,7 +1160,7 @@
     },
     {
       "name": "Floor_6_4",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184589.97000000003,
         407050.16857142857,
@@ -1188,7 +1180,7 @@
     },
     {
       "name": "Floor_7_4",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184377.47000000003,
         407050.16857142857,
@@ -1208,7 +1200,7 @@
     },
     {
       "name": "Floor_0_5",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185864.9699999999,
         407264.4542857142,
@@ -1228,7 +1220,7 @@
     },
     {
       "name": "Floor_1_5",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185652.47,
         407264.4542857143,
@@ -1248,7 +1240,7 @@
     },
     {
       "name": "Floor_2_5",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185439.9700000001,
         407264.4542857142,
@@ -1268,7 +1260,7 @@
     },
     {
       "name": "Floor_3_5",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185227.47,
         407264.4542857143,
@@ -1288,7 +1280,7 @@
     },
     {
       "name": "Floor_4_5",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185014.97,
         407264.45428571437,
@@ -1308,7 +1300,7 @@
     },
     {
       "name": "Floor_5_5",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184802.47000000003,
         407264.4542857143,
@@ -1328,7 +1320,7 @@
     },
     {
       "name": "Floor_6_5",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184589.96999999994,
         407264.4542857143,
@@ -1348,7 +1340,7 @@
     },
     {
       "name": "Floor_7_5",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184377.47000000003,
         407264.45428571425,
@@ -1368,7 +1360,7 @@
     },
     {
       "name": "Floor_0_6",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185864.97,
         407478.74,
@@ -1388,7 +1380,7 @@
     },
     {
       "name": "Floor_1_6",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185652.47000000003,
         407478.74,
@@ -1408,7 +1400,7 @@
     },
     {
       "name": "Floor_2_6",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185439.96999999997,
         407478.73999999993,
@@ -1428,7 +1420,7 @@
     },
     {
       "name": "Floor_3_6",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185227.47000000003,
         407478.73999999993,
@@ -1448,7 +1440,7 @@
     },
     {
       "name": "Floor_4_6",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -185014.97000000003,
         407478.73999999993,
@@ -1468,7 +1460,7 @@
     },
     {
       "name": "Floor_5_6",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184802.47000000003,
         407478.7400000001,
@@ -1488,7 +1480,7 @@
     },
     {
       "name": "Floor_6_6",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184589.97000000003,
         407478.7400000001,
@@ -1508,7 +1500,7 @@
     },
     {
       "name": "Floor_7_6",
-      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/FloorOakV1/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/LaidOak/SM_Floor_Oak_2m_01.SM_Floor_Oak_2m_01",
       "world_cm": [
         -184377.47,
         407478.73999999993,
@@ -1528,7 +1520,7 @@
     },
     {
       "name": "NorthWall_0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185864.97,
         405978.73999999993,
@@ -1549,7 +1541,7 @@
     },
     {
       "name": "NorthWall_1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
       "world_cm": [
         -185652.47,
         405978.74000000005,
@@ -1570,7 +1562,7 @@
     },
     {
       "name": "NorthWall_2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185439.96999999994,
         405978.74,
@@ -1591,7 +1583,7 @@
     },
     {
       "name": "NorthWall_3",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185227.46999999997,
         405978.73999999993,
@@ -1612,7 +1604,7 @@
     },
     {
       "name": "NorthWall_4",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185014.97,
         405978.74,
@@ -1633,7 +1625,7 @@
     },
     {
       "name": "NorthWall_5",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -184802.47000000003,
         405978.74,
@@ -1654,7 +1646,7 @@
     },
     {
       "name": "NorthWall_6",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
       "world_cm": [
         -184589.97,
         405978.74000000005,
@@ -1675,7 +1667,7 @@
     },
     {
       "name": "NorthWall_7",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -184377.47000000003,
         405978.73999999993,
@@ -1696,7 +1688,7 @@
     },
     {
       "name": "WestWall_0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185864.97,
         405978.73999999993,
@@ -1717,7 +1709,7 @@
     },
     {
       "name": "WestWall_1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185864.96999999997,
         406193.0257142857,
@@ -1738,7 +1730,7 @@
     },
     {
       "name": "WestWall_2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
       "world_cm": [
         -185864.97,
         406407.31142857147,
@@ -1759,7 +1751,7 @@
     },
     {
       "name": "WestWall_3",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185864.96999999997,
         406621.5971428572,
@@ -1780,7 +1772,7 @@
     },
     {
       "name": "WestWall_4",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
       "world_cm": [
         -185864.97,
         406835.88285714283,
@@ -1801,7 +1793,7 @@
     },
     {
       "name": "WestWall_5",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185864.96999999997,
         407050.16857142857,
@@ -1822,7 +1814,7 @@
     },
     {
       "name": "WestWall_6",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185864.97000000003,
         407264.4542857143,
@@ -1843,7 +1835,7 @@
     },
     {
       "name": "EastWall_0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -184164.97,
         405978.7399999998,
@@ -1864,7 +1856,7 @@
     },
     {
       "name": "EastWall_1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -184164.96999999994,
         406193.02571428573,
@@ -1885,7 +1877,7 @@
     },
     {
       "name": "EastWall_2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
       "world_cm": [
         -184164.97,
         406407.31142857147,
@@ -1906,7 +1898,7 @@
     },
     {
       "name": "EastWall_3",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -184164.96999999997,
         406621.59714285715,
@@ -1927,7 +1919,7 @@
     },
     {
       "name": "EastWall_4",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Window_Limewash_2m_01.SM_Window_Limewash_2m_01",
       "world_cm": [
         -184164.97,
         406835.88285714283,
@@ -1948,7 +1940,7 @@
     },
     {
       "name": "EastWall_5",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -184164.97000000003,
         407050.16857142857,
@@ -1969,7 +1961,7 @@
     },
     {
       "name": "EastWall_6",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -184164.97000000003,
         407264.4542857143,
@@ -1990,7 +1982,7 @@
     },
     {
       "name": "SouthDoor",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Doorway_Limewash_4m_01.SM_Doorway_Limewash_4m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Doorway_Limewash_4m_01.SM_Doorway_Limewash_4m_01",
       "world_cm": [
         -185218.5414285714,
         407478.74,
@@ -2011,7 +2003,7 @@
     },
     {
       "name": "SouthWall_Left0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185864.9699999999,
         407478.74,
@@ -2032,7 +2024,7 @@
     },
     {
       "name": "SouthWall_Left1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185649.4938095238,
         407478.74,
@@ -2053,7 +2045,7 @@
     },
     {
       "name": "SouthWall_Left2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -185434.0176190476,
         407478.74,
@@ -2074,7 +2066,7 @@
     },
     {
       "name": "SouthWall_Right0",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -184761.39857142855,
         407478.7400000001,
@@ -2095,7 +2087,7 @@
     },
     {
       "name": "SouthWall_Right1",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -184562.58904761905,
         407478.74,
@@ -2116,7 +2108,7 @@
     },
     {
       "name": "SouthWall_Right2",
-      "mesh": "/Game/Dink/Kits/Stonebrook/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
+      "mesh": "/Game/Dink/Kits/Stonebrook/Refinements/HewnFrame/SM_Wall_Limewash_2m_01.SM_Wall_Limewash_2m_01",
       "world_cm": [
         -184363.7795238095,
         407478.74000000005,
@@ -2137,10 +2129,30 @@
     },
     {
       "name": "Chair1",
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealPropsV1/SM_Chair_Oak_01.SM_Chair_Oak_01",
+      "mesh": "/Game/Dink/Props/Stonebrook/DiningOak/SM_Chair_Oak_01.SM_Chair_Oak_01",
       "world_cm": [
         -185009.97000000003,
         406513.74,
+        0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": true
+    },
+    {
+      "name": "Chair2",
+      "mesh": "/Game/Dink/Props/Stonebrook/DiningOak/SM_Chair_Oak_01.SM_Chair_Oak_01",
+      "world_cm": [
+        -185009.96999999997,
+        406763.74000000005,
         0.0
       ],
       "rotation_deg": [
@@ -2156,28 +2168,8 @@
       "collision": true
     },
     {
-      "name": "Chair2",
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealPropsV1/SM_Chair_Oak_01.SM_Chair_Oak_01",
-      "world_cm": [
-        -185009.96999999997,
-        406763.74000000005,
-        0.0
-      ],
-      "rotation_deg": [
-        0,
-        0,
-        0
-      ],
-      "scale": [
-        1,
-        1,
-        1
-      ],
-      "collision": true
-    },
-    {
       "name": "WickerBasket",
-      "mesh": "/Game/Dink/Props/Stonebrook/PhotorealBasketV1/SM_Basket_Wicker_01.SM_Basket_Wicker_01",
+      "mesh": "/Game/Dink/Props/Stonebrook/FarmWeave/SM_Basket_Wicker_01.SM_Basket_Wicker_01",
       "world_cm": [
         -184254.95857142855,
         407138.7628571429,
@@ -2237,11 +2229,16 @@
     },
     {
       "name": "Candle1",
-      "mesh": "/Game/Dink/Photoreal/Props/SM_Candle_Iron_PR.SM_Candle_Iron_PR",
+      "mesh": "/Game/Dink/Kits/Chandler/SM_Candle_Iron_PR.SM_Candle_Iron_PR",
+      "wick_cm": [
+        0.8,
+        -0.1,
+        44.5
+      ],
       "world_cm": [
         -185014.97000000003,
         406633.74000000005,
-        90.0
+        89.82
       ],
       "rotation_deg": [
         0,
@@ -2257,11 +2254,11 @@
     },
     {
       "name": "Candle2",
-      "mesh": "/Game/Dink/Photoreal/Props/SM_Candle_Iron_PR.SM_Candle_Iron_PR",
+      "mesh": "/Game/Dink/Kits/Chandler/SM_Candle_Iron_PR.SM_Candle_Iron_PR",
       "world_cm": [
-        -185119.97,
-        406058.74000000005,
-        258.0
+        -185148.2075,
+        406088.8025,
+        166.5
       ],
       "rotation_deg": [
         0,
@@ -2279,8 +2276,8 @@
       "name": "Chimney_Stonebrook_V8",
       "mesh": "/Game/Dink/Refinements/FireplaceFiredClayV4/Meshes/SM_Chimney_Stonebrook_V8.SM_Chimney_Stonebrook_V8",
       "world_cm": [
-        -185014.97000000003,
-        406728.73999999993,
+        -185022.47,
+        406647.49,
         350
       ],
       "rotation_deg": [
@@ -2295,6 +2292,50 @@
       ],
       "collision": true,
       "camera_occluder": true,
+      "can_affect_navigation": false
+    },
+    {
+      "name": "Firebox_01",
+      "mesh": "/Game/Dink/Kits/Embers/SM_Firebox_01.SM_Firebox_01",
+      "world_cm": [
+        -185068.4075,
+        406050.3025,
+        0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": false,
+      "camera_occluder": false,
+      "can_affect_navigation": false
+    },
+    {
+      "name": "Chimney_Flashing_01",
+      "mesh": "/Game/Dink/Refinements/HearthFlashingV1/SM_Chimney_Flashing_01.SM_Chimney_Flashing_01",
+      "world_cm": [
+        -185092.47,
+        406053.8025,
+        414
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "collision": false,
+      "camera_occluder": false,
       "can_affect_navigation": false
     },
     {

@@ -23,6 +23,8 @@ class PackageCookDirs(unittest.TestCase):
             scripts = project / 'Scripts'
             scripts.mkdir(parents=True)
             shutil.copyfile(SCRIPTS / 'package.sh', scripts / 'package.sh')
+            launcher = 'DinkRemaster-Performance.sh'
+            shutil.copyfile(SCRIPTS / launcher, scripts / launcher)
             # Deliberate test-only passthrough: the child is solely our fake UAT.
             (scripts / 'shaderprint_vulkan_workaround.py').write_text(
                 'import subprocess,sys\n'
@@ -50,6 +52,8 @@ class PackageCookDirs(unittest.TestCase):
                            'stage=next(x.split("=",1)[1] for x in args if x.startswith("-stagingdirectory="))\n'
                            'binary=pathlib.Path(stage)/"Linux/DinkRemaster/Binaries/Linux/DinkRemaster"\n'
                            'binary.parent.mkdir(parents=True);binary.write_text("fake packaged marker");binary.chmod(0o755)\n'
+                           'launch=pathlib.Path(stage)/"Linux/DinkRemaster.sh"\n'
+                           'launch.write_text("#!/bin/sh\\nexit 0\\n");launch.chmod(0o755)\n'
                            'print("BUILD SUCCESSFUL")\n')
             uat.chmod(0o755)
             argv_file = root / 'uat.json'
@@ -67,6 +71,10 @@ class PackageCookDirs(unittest.TestCase):
             result = subprocess.run(['bash', str(scripts / 'package.sh'), str(root / 'stage')],
                                     env=env, text=True, capture_output=True, timeout=timeout)
             self.assertEqual(result.returncode, expect_rc, result.stdout + result.stderr)
+            if result.returncode == 0:
+                installed = root / 'stage/Linux' / launcher
+                self.assertTrue(os.access(installed, os.X_OK))
+                self.assertEqual(installed.read_bytes(), (scripts / launcher).read_bytes())
             if inspect:
                 return inspect('after', root, engine, project, result=result, argv_file=argv_file)
             self.assertIn('PACKAGE OK:', result.stdout)

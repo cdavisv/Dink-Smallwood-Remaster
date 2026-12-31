@@ -23,6 +23,57 @@ FIRST_VISIT = {"field": 437, "field_walk": 469, "woodland": 312, "woodland_walk"
                "village": 439, "village_walk": 440, "bank": 469, "bank_walk": 437}
 
 
+def check_walk_budget(frames, limit_ms=None, require_no_hitches=False):
+    """Apply optional hard limits to motion, including turns and screen crossings."""
+    walk = [r for r in frames if r["segment"].endswith("_walk") or r["segment"] == "exit"]
+    if not walk:
+        return ["no walking frames"]
+    errors = []
+    if limit_ms is not None:
+        if not math.isfinite(limit_ms) or limit_ms <= 0:
+            errors.append("walking frame limit must be finite and positive")
+        elif any(not math.isfinite(float(r["frame_ms"])) or float(r["frame_ms"]) <= 0 for r in walk):
+            errors.append("invalid walking frame times")
+        else:
+            misses = [r for r in walk if float(r["frame_ms"]) > limit_ms]
+            if misses:
+                peak = max(misses, key=lambda r: float(r["frame_ms"]))
+                errors.append(f"{len(misses)}/{len(walk)} walking frames exceeded {limit_ms:g} ms, "
+                              f"peak {peak['frame_ms']} ms in {peak['segment']}")
+    if require_no_hitches:
+        for r in walk:
+            if not str(r.get("pso_hitches", "")).isdecimal():
+                errors.append("missing or invalid walking pipeline counters")
+                break
+            if int(r["pso_hitches"]):
+                errors.append(f"pipeline hitch in {r['segment']} at frame {r['frame']}")
+                break
+    return errors
+
+
+def check_collision_budget(segments, limit_ms):
+    """Time screen admission, including live verification on creation and rearm."""
+    if not math.isfinite(limit_ms) or limit_ms <= 0:
+        return ["collision time limit must be finite and positive"]
+    errors = []
+    verified = 0
+    for name, segment in segments.items():
+        scopes = segment["scopes"]
+        if "Dink_Hard_Acquire" not in scopes and "Dink_Hard_VerifyInputs" not in scopes:
+            continue
+        verified += 1
+        for key in ("Dink_Hard_Begin", "Dink_Hard_LoadSource", "Dink_Hard_VerifyInputs"):
+            stats = scopes.get(key, {})
+            peak = stats.get("max_frame_ms")
+            if not stats.get("calls_per_frame", 0) > 0 or peak is None or not math.isfinite(peak) or peak < 0:
+                errors.append(f"{name} missing or invalid {key}")
+            elif peak > limit_ms:
+                errors.append(f"{name} {key} peaked at {peak:.2f} ms, exceeding {limit_ms:g} ms")
+    if not verified:
+        errors.append("no measured collision admissions")
+    return errors
+
+
 def check_teleports(run, frames, segments, horizon, first_visit, extended):
     """Measure cold frames separately and check both sides of each subsequent walk."""
     expected = FIRST_VISIT if first_visit else TELEPORTS
@@ -79,7 +130,8 @@ def check_teleports(run, frames, segments, horizon, first_visit, extended):
 
 def check(run, preloaded=False, ahead=False, dense=False, forward=False, horizon=False, teleport=False,
           first_visit=False, extended=False, long_lead=False, distant=False, path_ahead=False,
-          max_frame_ms=None):
+          max_frame_ms=None, max_walk_ms=None, no_walk_hitches=False, extended_path=False, max_collision_ms=None):
+    path_ahead = path_ahead or extended_path
     distant = distant or path_ahead
     long_lead = long_lead or distant
     extended = extended or long_lead
@@ -93,9 +145,19 @@ def check(run, preloaded=False, ahead=False, dense=False, forward=False, horizon
     with (run / "bench_frames.csv").open(encoding="utf-8-sig") as stream:
         frames = list(csv.DictReader(stream))
     errors = []
+    if max_walk_ms is not None or no_walk_hitches:
+        errors.extend(check_walk_budget(frames, max_walk_ms, no_walk_hitches))
     if float(summary["dink_settings"]["dink.GrassDensity"]) <= 0:
         errors.append("grass was disabled")
     segments = {s["label"]: s for s in summary["segments"]}
+    if max_collision_ms is not None:
+        errors.extend(check_collision_budget(segments, max_collision_ms))
+        for key in ("Dink_Hard_Begin", "Dink_Hard_LoadSource", "Dink_Hard_VerifyInputs"):
+            times = [(s["scopes"][key]["max_frame_ms"], name) for name, s in segments.items()
+                     if s["scopes"].get(key, {}).get("max_frame_ms") is not None]
+            if times:
+                peak, leg = max(times)
+                print(f"{key} peak {peak:.2f} ms in {leg}")
     print("segment         frames   p95 ms   max ms   grass ms*   card ms*   pending frames")
     for name, segment in segments.items():
         def peak(scope):
@@ -135,6 +197,9 @@ def check(run, preloaded=False, ahead=False, dense=False, forward=False, horizon
             creates = sum(int(r["pso_creates"]) for r in frames)
             slow = sum(int(r["pso_hitches"]) for r in frames)
             print(f"Runtime pipelines created {creates}, slow creations {slow}")
+            motion = [r for r in frames if r["segment"].endswith("_walk") or r["segment"] == "exit"]
+            print(f"Walking pipelines created {sum(int(r['pso_creates']) for r in motion)}, "
+                  f"slow creations {sum(int(r['pso_hitches']) for r in motion)}")
     if horizon:
         if not frames or not {"horizon_detail_instances", "far_detail_instances", "resident_grass_batches"} <= frames[0].keys():
             errors.append("missing distance or resident batch counters")
@@ -155,6 +220,7 @@ def check(run, preloaded=False, ahead=False, dense=False, forward=False, horizon
                 (long_lead, "long_detail_instances", "thirteen"),
                 (distant, "distant_detail_instances", "sixteen"),
                 (path_ahead, "path_detail_instances", "twenty-two"),
+                (extended_path, "extended_path_instances", "twenty-eight"),
             ):
                 if not enabled:
                     continue
@@ -256,6 +322,7 @@ def check(run, preloaded=False, ahead=False, dense=False, forward=False, horizon
     walk = [float(f["frame_ms"]) for f in frames if f["segment"] in crossings]
     if len(walk) > 1 and min(walk) > 0:
         percentiles = statistics.quantiles(walk, n=100, method="inclusive")
+        print(f"60 fps budget, {sum(ms > 16.67 for ms in walk)} of {len(walk)} walking frames over 16.67 ms")
         print(f"All walks, {len(walk)} frames at {1000 / statistics.mean(walk):.1f} fps, "
               f"p95 {percentiles[94]:.1f} ms, p99 {percentiles[98]:.1f} ms, worst {max(walk):.1f} ms, "
               f"{sum(ms > 33.4 for ms in walk)} over 33.4 ms")
@@ -281,13 +348,19 @@ if __name__ == "__main__":
                         help="also require registered details beyond the sixteen-second patch on every outdoor walk")
     parser.add_argument("--path-ahead", action="store_true",
                         help="require vegetation beyond the twenty-two-second lead and runtime pipeline counters")
+    parser.add_argument("--extended-path", action="store_true",
+                        help="also require registered details beyond the 28-second lead during every outdoor walk")
+    parser.add_argument("--max-collision-ms", type=float, help="check live collision setup time, including returns")
     parser.add_argument("--max-frame-ms", type=float, help="fail if any frame exceeds the limit, including landings")
+    parser.add_argument("--max-walk-ms", type=float, help="limit every walking frame, excluding cold landings")
+    parser.add_argument("--no-walk-hitches", action="store_true", help="fail on any walking pipeline hitch")
     route = parser.add_mutually_exclusive_group()
     route.add_argument("--first-visit", action="store_true", help="check first_visit.txt")
     route.add_argument("--dense", action="store_true", help="check dense_walk.txt")
     route.add_argument("--teleport", action="store_true", help="check teleport_walk.txt")
     args = parser.parse_args()
     problems = check(args.run, args.preloaded, args.ahead, args.dense, args.forward, args.horizon, args.teleport,
-                     args.first_visit, args.extended, args.long_lead, args.distant, args.path_ahead, args.max_frame_ms)
+                     args.first_visit, args.extended, args.long_lead, args.distant, args.path_ahead, args.max_frame_ms,
+                     args.max_walk_ms, args.no_walk_hitches, args.extended_path, args.max_collision_ms)
     if problems:
         raise SystemExit("\n".join(problems))

@@ -1,0 +1,188 @@
+t.MaxFPS 45
+dink.World.Rain 0
+dink.Wind 0
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Fact life 999
+dink.Fact lifemax 999
+dink.ScreenScripts 1
+dink.Goto 438 338 232
+dink.View -160 -6
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Willow/pond.jsonl
+wait 1.75
+shot <PROJECT>/Saved/Willow/play.png
+dink.CalAnchor
+dink.CalCam 398 190 170 -998 -334 350 74
+wait 1.75
+shot <PROJECT>/Saved/Willow/frombank.png
+dink.CalCam 986 1098 394 -998 -334 347 56
+wait 1.75
+shot <PROJECT>/Saved/Willow/across.png
+dink.CalCam -812 1020 220 -998 -334 370 83
+wait 1.75
+shot <PROJECT>/Saved/Willow/shore.png
+dink.CalCam -1856 -1612 216 -998 -334 413 77
+wait 1.75
+shot <PROJECT>/Saved/Willow/meadow.png
+dink.CalCam -2310 -437 145 -998 -334 332 79
+wait 1.75
+shot <PROJECT>/Saved/Willow/road.png
+dink.CalCam -458 -1550 356 -998 -334 375 88
+wait 1.75
+shot <PROJECT>/Saved/Willow/garden.png
+dink.CameraFoliageFade 0
+dink.CalCam -1455 288 519 -991 -385 355 75
+wait 1.75
+shot <PROJECT>/Saved/Willow/canopy.png
+dink.CalCam -565 -191 345 -985 -354 306 64
+wait 1.75
+shot <PROJECT>/Saved/Willow/droop.png
+dink.CalCam -948 -81 126 -996 -377 284 78
+wait 1.75
+shot <PROJECT>/Saved/Willow/beneath.png
+dink.CalCam -726 -361 146 -989 -324 95 67
+wait 1.75
+shot <PROJECT>/Saved/Willow/trunk.png
+dink.CalCam -1044 -517 76 -997 -339 35 65
+wait 1.75
+shot <PROJECT>/Saved/Willow/foot.png
+dink.CalCam -1350 -428 130 -946 -316 189 67
+wait 1.75
+shot <PROJECT>/Saved/Willow/west.png
+dink.CalCam -1390 -213 375 -1195 -282 366 63
+wait 1.75
+shot <PROJECT>/Saved/Willow/leaves.png
+dink.CameraFoliageFade 1
+dink.CalCam -979 -338 1910 -998 -334 230 76
+wait 1.75
+shot <PROJECT>/Saved/Willow/aerial.png
+dink.CalCam off
+dink.Goto 438 293 197
+dink.View 180 -10
+wait 1.6
+dink.WalkTo 236 197 3
+wait 3.3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Willow/near.jsonl
+wait 1.75
+shot <PROJECT>/Saved/Willow/contact.png
+dink.Goto 471 220 340
+dink.View 90 5
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Willow/field.jsonl
+wait 1.75
+shot <PROJECT>/Saved/Willow/field.png
+dink.Goto 438 338 232
+dink.View -160 -6
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Willow/return.jsonl
+dink.CalAnchor
+dink.CalCam 398 190 170 -998 -334 350 74
+wait 1.75
+shot <PROJECT>/Saved/Willow/return.png
+dink.CalCam off
+dink.Goto 342 286 228
+dink.View -45 0
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Willow/342.jsonl
+wait 1.75
+shot <PROJECT>/Saved/Willow/game342.png
+dink.CalAnchorOrigin S342_P03
+dink.CalCam 516 1435 251 0 0 418 81
+wait 1.75
+shot <PROJECT>/Saved/Willow/grove342.png
+dink.CalCam -672 -309 271 0 0 284 75
+wait 1.75
+shot <PROJECT>/Saved/Willow/leaf342.png
+dink.CalCam off
+dink.Goto 372 311 267
+dink.View -45 0
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Willow/372.jsonl
+wait 1.75
+shot <PROJECT>/Saved/Willow/game372.png
+dink.CalAnchorOrigin S372_P01
+dink.CalCam 516 1435 251 0 0 418 81
+wait 1.75
+shot <PROJECT>/Saved/Willow/grove372.png
+dink.CalCam -672 -309 271 0 0 284 75
+wait 1.75
+shot <PROJECT>/Saved/Willow/leaf372.png
+dink.CalCam off
+dink.Goto 474 428 178
+dink.View -45 0
+wait 3
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/Willow/474.jsonl SM_Acorn_Hanging_PR
+wait 1.75
+shot <PROJECT>/Saved/Willow/game474.png
+dink.CalAnchorOrigin S474_P01
+dink.CalCam 516 1435 251 0 0 418 81
+wait 1.75
+shot <PROJECT>/Saved/Willow/grove474.png
+dink.CalCam -672 -309 271 0 0 284 75
+wait 1.75
+shot <PROJECT>/Saved/Willow/leaf474.png
+dink.CalCam off
+dink.ScreenScripts 0
+dink.Goto 442 420 279
+wait 3
+dink.Goto 474 428 178
+dink.View -90 -6
+wait 4
+dink.SceneAudit <PROJECT>/Saved/Willow/branches.jsonl SM_Acorn_Hanging_PR
+dink.ParkedPlacements 0
+wait 1.5
+dink.SceneAudit <PROJECT>/Saved/Willow/unparked.jsonl SM_Acorn_Hanging_PR
+dink.ParkedPlacements 1
+wait 1.5
+dink.SceneAudit <PROJECT>/Saved/Willow/restored.jsonl SM_Acorn_Hanging_PR
+dink.ScreenScripts 1
+dink.Goto 299 300 200
+wait 3
+dink.GrassDensity 0
+dink.CalAnchor 0 0
+dink.CalSpawn /Game/Dink/Photoreal/Vegetation/SM_Veg_Willow_01.SM_Veg_Willow_01 0 0 4500 90 1.0
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -1740 43 4920 0 0 5030 76
+wait 2.7
+shot <PROJECT>/Saved/Willow/young.png
+dink.CalCam 52 1510 5110 0 0 5000 79
+wait 1.75
+shot <PROJECT>/Saved/Willow/youngside.png
+dink.CalCam -658 37 4863 0 0 4910 64
+wait 1.75
+shot <PROJECT>/Saved/Willow/youngleaf.png
+dink.EnvPost sunyaw 165
+wait 2.6
+shot <PROJECT>/Saved/Willow/youngrim.png
+dink.CalAnchor 0 0
+dink.CalSpawn /Game/Dink/Photoreal/Vegetation/SM_Veg_Willow_Large_01.SM_Veg_Willow_Large_01 0 0 4500 90 1.0
+dink.EnvPost sunyaw -45
+dink.EnvPost sunpitch -40
+dink.CalCam -1740 43 4920 0 0 5030 76
+wait 2.7
+shot <PROJECT>/Saved/Willow/old.png
+dink.CalCam 52 1850 5110 0 0 5150 79
+wait 1.75
+shot <PROJECT>/Saved/Willow/oldside.png
+dink.CalCam -1060 65 4950 0 0 5060 59
+wait 1.75
+shot <PROJECT>/Saved/Willow/oldleaf.png
+dink.EnvPost sunyaw 165
+wait 2.6
+shot <PROJECT>/Saved/Willow/oldrim.png
+dink.CalCam off
+quit

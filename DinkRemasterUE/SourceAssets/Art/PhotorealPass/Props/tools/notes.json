@@ -135,7 +135,23 @@
    "known_weaknesses": "NOT photoreal: crust is a tinted plaster scan on a lathe with crimps; no flake, no glaze, no filling showing. Reads as a pie at gameplay distance only."
   },
   "SM_Potion_Flask_PR": {
-   "known_weaknesses": "NOT photoreal: the contract has no translucent material, so the flask is opaque dark glossy glass in one piece with a wood-coloured cork; no liquid level, no refraction."
+   "status": "in-game reviewed",
+   "known_weaknesses": "The shared glass shader models liquid depth, surface reflections and fine cork pores. The opaque shell does not refract scenery behind the flask.",
+   "material_exception": null,
+   "supersedes": "Original red strength bottles, sequence 56",
+   "families": [
+    "56 bonuses/bottles/botl-r",
+    "potion_red"
+   ],
+   "fit": {
+    "pivot": "base centre",
+    "scale": 1.3,
+    "colours": "Red for strength, blue for defence, purple for magic. The all-stat reward cycles through the three glass tints."
+   },
+   "emissive": {
+    "type": "liquid and moving glint",
+    "note": "Surface emission only, no local light."
+   }
   },
   "SM_Counter_Oak_PR": {
    "known_weaknesses": "Plain plank counter, believable but new-looking: no wear on the customer edge beyond vertex colour, dark box behind the open front instead of real shelves with goods."
@@ -294,7 +310,7 @@
      "57 bonuses/bottles/botl-p",
      "potion_purple"
     ],
-    "supersedes": "none (potion_purple placeholder, 11 placements)"
+    "supersedes": "Original magic bottles"
    },
    "SM_Potion_Flask_Blue_PR": {
     "slots": {
@@ -302,11 +318,69 @@
     },
     "families": [
      "55 bonuses/bottles/botl-b",
-     "75 (megapotion)",
      "potion_blue"
     ],
-    "supersedes": "none (potion_blue placeholder, 9 placements)"
+    "supersedes": "Original defence bottles"
+   },
+   "SM_Potion_Flask_Mega_PR": {
+    "slots": {
+     "MI_Prop_PotionGlass_Red": "MI_Prop_PotionGlass_Mega"
+    },
+    "families": [
+     "75 bonuses/bottles/botl-b"
+    ],
+    "supersedes": "All-stat bottles and chests that drop a megapotion"
    }
+  }
+ },
+ "potion_glass": {
+  "MI_Prop_PotionGlass_Red": {
+   "procedural": "potion",
+   "glass_tint": [
+    1.0,
+    0.018,
+    0.035
+   ],
+   "cycle": false,
+   "files": {},
+   "third_party": [],
+   "texture_set": null
+  },
+  "MI_Prop_PotionGlass_Blue": {
+   "procedural": "potion",
+   "glass_tint": [
+    0.022,
+    0.29,
+    1.0
+   ],
+   "cycle": false,
+   "files": {},
+   "third_party": [],
+   "texture_set": null
+  },
+  "MI_Prop_PotionGlass_Purple": {
+   "procedural": "potion",
+   "glass_tint": [
+    0.49,
+    0.037,
+    1.0
+   ],
+   "cycle": false,
+   "files": {},
+   "third_party": [],
+   "texture_set": null
+  },
+  "MI_Prop_PotionGlass_Mega": {
+   "procedural": "potion",
+   "glass_tint": [
+    0.022,
+    0.29,
+    1.0
+   ],
+   "cycle": true,
+   "files": {},
+   "third_party": [],
+   "texture_set": null
   }
  }
 }

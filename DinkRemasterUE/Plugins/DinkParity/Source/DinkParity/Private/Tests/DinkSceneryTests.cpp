@@ -281,7 +281,7 @@ bool FDinkGrassLeadTest::RunTest(const FString&)
 			TestEqual(TEXT("only extra requests count"), Window.BeyondOldLead(Key), !Old.Contains(Key));
 		});
 		TestTrue(TEXT("never subtracts the previous coverage"), All.Includes(Old));
-		TestTrue(TEXT("bounded directional patch"), All.Num() > Old.Num() && All.Num() <= Old.Num() + 136);
+		TestTrue(TEXT("bounded directional patch"), All.Num() > Old.Num() && All.Num() <= Old.Num() + 168);
 		const auto Direction = Speed.GetSafeNormal();
 		const auto Point = Eye + Direction * 8500.;
 		const FIntPoint Target(FMath::FloorToInt32(Point.X / Cell), FMath::FloorToInt32(Point.Y / Cell));
@@ -323,12 +323,19 @@ bool FDinkGrassLeadTest::RunTest(const FString&)
 			const auto Probe = Eye + Direction * Distance;
 			const FIntPoint Key(FMath::FloorToInt32(Probe.X / Cell), FMath::FloorToInt32(Probe.Y / Cell));
 			TestTrue(TEXT("prepare the path beyond 182 m"), All.Contains(Key) && Window.BeyondTwentyTwoSeconds(Key));
+			TestFalse(TEXT("exclude the prior 28 second lead"), Window.BeyondTwentyEightSeconds(Key));
+		}
+		for (double Distance : {22900., 24500.})
+		{
+			const auto Probe = Eye + Direction * Distance;
+			const FIntPoint Key(FMath::FloorToInt32(Probe.X / Cell), FMath::FloorToInt32(Probe.Y / Cell));
+			TestTrue(TEXT("prepare the path beyond 214 m"), All.Contains(Key) && Window.BeyondTwentyEightSeconds(Key));
 			const FDinkGrassWindow Reverse(Eye, Cell, Draw, -Speed);
 			TestFalse(TEXT("turn cancels long prediction"), Reverse.BeyondOldLead(Key));
 		}
-		TestTrue(TEXT("texture lead limited to nineteen cells"), FDinkGrassWindow::Lead(Speed, Cell).Size() <= 15200.001);
+		TestTrue(TEXT("texture lead limited to twenty-three cells"), FDinkGrassWindow::Lead(Speed, Cell).Size() <= 18400.001);
 		TestTrue(TEXT("slower travel follows actual velocity"),
-			FDinkGrassWindow::Lead(Direction * 300., Cell).Equals(Direction * 8400., .001));
+			FDinkGrassWindow::Lead(Direction * 300., Cell).Equals(Direction * 10200., .001));
 		const FDinkGrassWindow Turn(Eye, Cell, Draw, -Speed);
 		TestFalse(TEXT("do not predict down the old path after turning"), Turn.BeyondOldLead(FarKey));
 		TSet<FIntPoint> Built;
@@ -406,18 +413,28 @@ bool FDinkArrivalBudgetTest::RunTest(const FString&)
 	TestEqual(TEXT("small geometry set leaves half the pool free"), FDinkTravelGpuBudget::GeometryPoolMB(64ull << 20), 128);
 	TestEqual(TEXT("larger maps retain the engine budget"), FDinkTravelGpuBudget::GeometryPoolMB((64ull << 20) + 1), 512);
 	TestEqual(TEXT("ordinary forward publication"), Window::AdvanceLimit(.017, 4, 12), 1);
+	TestEqual(TEXT("GPU wait at 35 fps"), Window::AdvanceLimit(.028, 6, 15, 24), 2);
+	TestEqual(TEXT("two ready groups at 35 fps"), Window::AdvanceLimit(.028, 6, 22), 2);
+	TestEqual(TEXT("keep time for gameplay at 35 fps"), Window::AdvanceLimit(.028, 10, 22), 1);
 	TestEqual(TEXT("catch up between slow draws"), Window::AdvanceLimit(.033, 6, 26), 2);
 	TestEqual(TEXT("4K bank with an idle render thread"), Window::AdvanceLimit(.044, 4, 15, 42), 3);
+	TestEqual(TEXT("paced low frame rate with spare time"), Window::AdvanceLimit(.044, 6, 9, 26), 3);
+	TestEqual(TEXT("paced low frame rate with active gameplay"), Window::AdvanceLimit(.044, 10, 9, 26), 2);
 	TestEqual(TEXT("moderate GPU wait"), Window::AdvanceLimit(.034, 4, 15, 28), 2);
 	TestEqual(TEXT("stale GPU timing on a fast frame"), Window::AdvanceLimit(.017, 4, 15, 42), 1);
 	TestEqual(TEXT("gameplay still has priority over GPU backlog"), Window::AdvanceLimit(.044, 12, 15, 42), 1);
 	TestEqual(TEXT("no speculative burst after a hitch"), Window::AdvanceLimit(.35, 6, 330), 3);
 	TestEqual(TEXT("leave a busy game thread alone"), Window::AdvanceLimit(.05, 13, 26), 1);
+	TestEqual(TEXT("busy game with sustained render delay"), Window::AdvanceLimit(.049, 16, 39, 25), 2);
+	TestEqual(TEXT("large GPU time alone does not excuse busy gameplay"), Window::AdvanceLimit(.049, 16, 31, 50), 1);
+	TestEqual(TEXT("never increase after a gameplay hitch"), Window::AdvanceLimit(.059, 24, 51), 1);
 	TestEqual(TEXT("no increase after a game thread hitch"), Window::AdvanceLimit(.05, 4, 12), 1);
 	TestEqual(TEXT("retain departures during a cold fill"), Window::RetireLimit(140, true), 0);
 	TestEqual(TEXT("spread ordinary retirement"), Window::RetireLimit(140, false), 2);
 	TestEqual(TEXT("cap growth during rapid cuts"), Window::RetireLimit(216, true), 8);
 	TestEqual(TEXT("ready groups at low render rate"), Window::ArrivalLimit(161, .061, 7, 47), 12);
+	TestEqual(TEXT("alternate slow and very slow arrival frames"), Window::ArrivalLimit(198, .039, 13, 37), 10);
+	TestEqual(TEXT("medium arrival still respects residency"), Window::ArrivalLimit(214, .044, 10, 37), 9);
 	TestEqual(TEXT("ordinary frame count unchanged"), Window::ArrivalLimit(161, .033, 7, 47), 8);
 	TestEqual(TEXT("no catch-up after game stall"), Window::ArrivalLimit(161, .061, 14, 47), 8);
 	TestEqual(TEXT("require renderer pressure"), Window::ArrivalLimit(161, .061, 7, 14), 8);
@@ -547,9 +564,24 @@ bool FDinkGrassQueueTest::RunTest(const FString&)
 	};
 	// Never leave the mandatory foreground empty. The closer visible job
 	// is still busy, but another one can register on this frame.
+	int32 BusyPolls = 0;
 	const int32 Pending = Window.Fill(FVector2D(1., 0.), true, Ready, Build, [] { return false; },
-		false, true, Collect, [&](FIntPoint Key) { return Key == Done; });
+		false, true, Collect, [&](FIntPoint Key)
+		{
+			if (Key == Busy) ++BusyPolls;
+			return Key == Done;
+		});
+	TestEqual(TEXT("unfinished siblings share one readiness check"), BusyPolls, 1);
 	TestEqual(TEXT("one request per missing group"), Queue.Num(), 4);
+	// A short leg can end before the outer edges fill. The near buffer
+	// outranks every distant job, then the central strip outranks the sides.
+	const FIntPoint Buffer(8, 0), Side(10, 2), Centre(28, 0), Edge(12, -1);
+	const TSet<FIntPoint> Sparse{Buffer, Side, Centre, Edge};
+	TArray<FIntPoint> Order;
+	Window.Fill(FVector2D(1., 0.), false, [&](FIntPoint Key) { return !Sparse.Contains(Key); },
+		[](FIntPoint) {}, [] { return false; }, false, true,
+		[&](TConstArrayView<FIntPoint> Keys) { Order.Append(Keys.GetData(), Keys.Num()); });
+	TestTrue(TEXT("short walk priority"), Order == TArray<FIntPoint>{Buffer, Centre, Side, FDinkGrassBatch::Origin(Edge)});
 	TestTrue(TEXT("foreground gets priority"), !Queue.IsEmpty() && Queue[0] == Near);
 	TestTrue(TEXT("foreground and completed group installed"), Published == TArray<FIntPoint>{Near, Done});
 	TestEqual(TEXT("unpublished siblings count individually"), Pending, 2);

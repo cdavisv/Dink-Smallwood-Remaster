@@ -16,6 +16,22 @@ import export_landforms as lf  # noqa: E402
 
 
 class LandformsHelpers(unittest.TestCase):
+    def test_shore_change_preserves_local_fits_and_limits_overlapping_edits(self):
+        # Unchanged hill, ordinary bed, fitted bed deeper than the new one,
+        # bank already halfway down and raised bank with a local cut.
+        fitted = np.array([.8, .1, -.5, .2, .1])
+        before = np.array([.2, .1, -.1, .3, .2])
+        after = np.array([.2, -.1, -.3, .1, .4])
+        np.testing.assert_allclose(lf.shore_change(fitted, before, after), [.8, -.1, -.5, .1, .3])
+
+    def test_flat_bank_retains_neighbour_edges_without_wrapping_rows(self):
+        west = np.full((lf.GH, lf.GW), .004)
+        grids = {lf.COLS: west, lf.COLS + 2: west}
+        lf.restore_flat_slots(grids, {lf.COLS, lf.COLS + 1, lf.COLS + 2})
+        flat = grids[lf.COLS + 1]
+        self.assertTrue((flat[:, :-1] == 0.).all())
+        np.testing.assert_array_equal(flat[:, -1], west[:, 0])
+
     def test_distance_is_chamfer_euclidean(self):
         src = np.zeros((21, 21), bool)
         src[10, 10] = True

@@ -3,6 +3,7 @@
 #include "DinkOriginComponent.h"
 #include "Greybox/DinkPlaceholderActor.h"
 #include "AssetCompilingManager.h"
+#include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Engine.h"
@@ -178,5 +179,48 @@ bool FDinkArtNavigationAtomic::RunTest(const FString&)
         TestFalse(TEXT("screen not hidden"), F.Screen->Visual->bHiddenInGame);
         TestFalse(TEXT("replacement not tagged"), Existing->ActorHasTag(TEXT("DinkAuthoredArt")));
     }
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkArtCameraBox, "Dink.Art.Navigation.ReplacementCameraBox", DINK_TEST_FLAGS)
+bool FDinkArtCameraBox::RunTest(const FString&)
+{
+    FFixture F;
+    ADinkPlaceholderActor* Actor = F.World->SpawnActor<ADinkPlaceholderActor>();
+    Actor->Origin->OriginId = FDinkOriginId(1, 19);
+    auto Root = Manifest({});
+    auto Row = MakeShared<FJsonObject>();
+    Row->SetStringField(TEXT("origin"), TEXT("S001_P19"));
+    Row->SetStringField(TEXT("mesh"), CubePath);
+    Row->SetArrayField(TEXT("offset_cm"), Vector(FVector(10, 20, 30)));
+    Row->SetArrayField(TEXT("rotation_deg"), Vector(FVector(0, 90, 0)));
+    Root->SetArrayField(TEXT("replacements"), {MakeShared<FJsonValueObject>(Row)});
+    auto Box = MakeShared<FJsonObject>();
+    const FVector Center(5, 8, 92.5), Extent(126, 54, 74.5);
+    Box->SetArrayField(TEXT("center"), Vector(Center));
+    Box->SetArrayField(TEXT("extent"), Vector(FVector(5, 0, 5)));
+    Row->SetObjectField(TEXT("camera_box_cm"), Box);
+    AddExpectedMessage(TEXT("Art: invalid camera box"), EAutomationExpectedMessageFlags::Contains, 1);
+    FDinkArtNavigationTestAccess::Apply(*F.Art, *F.World, Root);
+    TestNull(TEXT("reject flat box before touching card"), Actor->Card->GetStaticMesh());
+
+    Box->SetArrayField(TEXT("extent"), Vector(Extent));
+    FDinkArtNavigationTestAccess::Apply(*F.Art, *F.World, Root);
+    auto FindGuard = [&]() { return Actor->FindComponentByTag<UBoxComponent>(TEXT("DinkArtCameraBox")); };
+    UBoxComponent* Guard = FindGuard();
+    if (!TestNotNull(TEXT("camera guard registered"), Guard)) return false;
+    TestTrue(TEXT("attached in mesh space"), Guard->GetAttachParent() == Actor->Card &&
+        Guard->GetComponentLocation().Equals(Actor->Card->GetComponentTransform().TransformPosition(Center)));
+    TestTrue(TEXT("local half size"), Guard->GetUnscaledBoxExtent().Equals(Extent));
+    TestTrue(TEXT("query only"), Guard->IsRegistered() && Guard->GetCollisionEnabled() == ECollisionEnabled::QueryOnly);
+    TestFalse(TEXT("no navigation or overlaps"), Guard->CanEverAffectNavigation() || Guard->GetGenerateOverlapEvents());
+    FCollisionResponseContainer Expected(ECR_Ignore);
+    Expected.SetResponse(ECC_Camera, ECR_Block);
+    TestTrue(TEXT("only the camera"), Guard->GetCollisionResponseToChannels() == Expected);
+    TestEqual(TEXT("card retains collision"), Actor->Card->GetCollisionProfileName(), FName(TEXT("BlockAll")));
+
+    Row->RemoveField(TEXT("camera_box_cm"));
+    FDinkArtNavigationTestAccess::Apply(*F.Art, *F.World, Root);
+    TestNull(TEXT("next kit clears previous guard"), FindGuard());
     return true;
 }

@@ -1,0 +1,361 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.Wind 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.ScreenScripts 0
+dink.World.Wind 0
+dink.Goto 244 252 372
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play244.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/244.jsonl
+dink.CalAnchor -910 -608
+dink.CalCam 65 162 111 0 0 43 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S244_P45.png
+dink.CalCam -65 -162 61 0 0 43 65
+r.ForceLOD 0
+wait .92
+shot <PROJECT>/Saved/Ferns/S244_P45_L0.png
+r.ForceLOD 1
+wait .92
+shot <PROJECT>/Saved/Ferns/S244_P45_L1.png
+r.ForceLOD 2
+wait .92
+shot <PROJECT>/Saved/Ferns/S244_P45_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Ferns/S244_P45_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.Goto 366 449 241
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play366.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/366.jsonl
+dink.CalAnchor -360 -233
+dink.CalCam 54 126 119 0 0 51 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S366_P18.png
+dink.CalCam -54 -98 165 0 0 51 65
+r.ForceLOD 0
+wait .92
+shot <PROJECT>/Saved/Ferns/S366_P18_L0.png
+r.ForceLOD 1
+wait .92
+shot <PROJECT>/Saved/Ferns/S366_P18_L1.png
+r.ForceLOD 2
+wait .92
+shot <PROJECT>/Saved/Ferns/S366_P18_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Ferns/S366_P18_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.Goto 409 125 270
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play409.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/409.jsonl
+dink.CalAnchor 347 1
+dink.CalCam 65 162 91 0 0 23 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S409_P05.png
+dink.CalCam off
+dink.CalAnchor 1514 701
+dink.CalCam 65 162 91 0 0 23 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S409_P24.png
+dink.CalCam -123 138 101 0 0 23 65
+r.ForceLOD 0
+wait .92
+shot <PROJECT>/Saved/Ferns/S409_P24_L0.png
+r.ForceLOD 1
+wait .92
+shot <PROJECT>/Saved/Ferns/S409_P24_L1.png
+r.ForceLOD 2
+wait .92
+shot <PROJECT>/Saved/Ferns/S409_P24_L2.png
+r.ForceLOD -1
+dink.Wind 1
+dink.World.Wind 1
+wait 1
+shot <PROJECT>/Saved/Ferns/S409_P24_gust.png
+dink.Wind 0
+dink.World.Wind 0
+dink.CalCam off
+dink.Vision 409 1
+wait 1.5
+dink.SceneAudit <PROJECT>/Saved/Ferns/409_v.jsonl
+dink.CalAnchor -807 683
+dink.CalCam 65 162 91 0 0 23 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S409_P02.png
+dink.CalCam off
+dink.Vision 409 0
+dink.Goto 134 58 193
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play134.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/134.jsonl
+dink.CalAnchor 332 342
+dink.CalCam 65 162 89 0 0 21 65
+wait .85
+shot <PROJECT>/Saved/Ferns/glade10.png
+dink.CalCam off
+dink.CalAnchor 1326 742
+dink.CalCam 65 162 86 0 0 18 65
+wait .85
+shot <PROJECT>/Saved/Ferns/glade11.png
+dink.CalCam off
+dink.CalAnchor 324 373
+dink.CalCam 54 126 78 0 0 10 65
+wait .85
+shot <PROJECT>/Saved/Ferns/glade20.png
+dink.CalCam off
+dink.CalAnchor 1585 -26
+dink.CalCam 54 126 79 0 0 11 65
+wait .85
+shot <PROJECT>/Saved/Ferns/glade21.png
+dink.CalCam off
+dink.Goto 690 436 372
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play690.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/690.jsonl
+dink.CalAnchor -2994 -2433
+dink.CalCam 54 126 105 0 0 37 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S690_P01.png
+dink.CalCam -54 -126 55 0 0 37 65
+r.ForceLOD 0
+wait .92
+shot <PROJECT>/Saved/Ferns/S690_P01_L0.png
+r.ForceLOD 1
+wait .92
+shot <PROJECT>/Saved/Ferns/S690_P01_L1.png
+r.ForceLOD 2
+wait .92
+shot <PROJECT>/Saved/Ferns/S690_P01_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 712 174 351
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play712.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/712.jsonl
+dink.CalAnchor -124 -456
+dink.CalCam 54 126 81 0 0 13 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S712_P18.png
+dink.CalCam -54 -98 127 0 0 13 65
+r.ForceLOD 0
+wait .92
+shot <PROJECT>/Saved/Ferns/S712_P18_L0.png
+r.ForceLOD 1
+wait .92
+shot <PROJECT>/Saved/Ferns/S712_P18_L1.png
+r.ForceLOD 2
+wait .92
+shot <PROJECT>/Saved/Ferns/S712_P18_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 307 429 142
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play307.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/307.jsonl
+dink.CalAnchor 1119 -323
+dink.CalCam 65 162 118 0 0 50 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S307_P05.png
+dink.CalCam -65 -162 68 0 0 50 65
+r.ForceLOD 0
+wait .92
+shot <PROJECT>/Saved/Ferns/S307_P05_L0.png
+r.ForceLOD 1
+wait .92
+shot <PROJECT>/Saved/Ferns/S307_P05_L1.png
+r.ForceLOD 2
+wait .92
+shot <PROJECT>/Saved/Ferns/S307_P05_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 493 171 358
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play493.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/493.jsonl
+dink.CalAnchor -149 -413
+dink.CalCam 65 162 233 0 0 165 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S493_P03.png
+dink.CalCam -65 -162 183 0 0 165 65
+r.ForceLOD 0
+wait .92
+shot <PROJECT>/Saved/Ferns/S493_P03_L0.png
+r.ForceLOD 1
+wait .92
+shot <PROJECT>/Saved/Ferns/S493_P03_L1.png
+r.ForceLOD 2
+wait .92
+shot <PROJECT>/Saved/Ferns/S493_P03_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 653 257 382
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play653.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/653.jsonl
+dink.CalAnchor 4 -384
+dink.CalCam 65 162 159 0 0 91 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S653_P03.png
+dink.CalCam -65 -126 205 0 0 91 65
+r.ForceLOD 0
+wait .92
+shot <PROJECT>/Saved/Ferns/S653_P03_L0.png
+r.ForceLOD 1
+wait .92
+shot <PROJECT>/Saved/Ferns/S653_P03_L1.png
+r.ForceLOD 2
+wait .92
+shot <PROJECT>/Saved/Ferns/S653_P03_L2.png
+r.ForceLOD -1
+dink.CalCam off
+dink.Goto 273 537 252
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play273.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/273.jsonl
+dink.CalAnchor -69 -377
+dink.CalCam 65 162 135 0 0 67 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S273_P01.png
+dink.CalCam off
+dink.Goto 274 355 243
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play274.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/274.jsonl
+dink.CalAnchor 6 135
+dink.CalCam 65 162 127 0 0 59 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S274_P09.png
+dink.CalCam off
+dink.Goto 351 116 160
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play351.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/351.jsonl
+dink.CalAnchor 213 1882
+dink.CalCam 65 162 108 0 0 40 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S351_P12.png
+dink.CalCam off
+dink.Goto 598 434 173
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play598.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/598.jsonl
+dink.CalAnchor 513 -253
+dink.CalCam 65 162 115 0 0 47 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S598_P03.png
+dink.CalCam off
+dink.Goto 617 78 269
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play617.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/617.jsonl
+dink.CalAnchor 1529 407
+dink.CalCam 65 162 91 0 0 23 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S617_P10.png
+dink.CalCam off
+dink.Goto 651 500 342
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play651.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/651.jsonl
+dink.CalAnchor -619 -1095
+dink.CalCam 65 162 123 0 0 55 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S651_P04.png
+dink.CalCam off
+dink.Goto 715 475 204
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play715.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/715.jsonl
+dink.CalAnchor -100 -418
+dink.CalCam 65 162 136 0 0 68 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S715_P13.png
+dink.CalCam off
+dink.Goto 718 370 229
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play718.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/718.jsonl
+dink.CalAnchor -98 -632
+dink.CalCam 65 162 251 0 0 183 65
+wait .85
+shot <PROJECT>/Saved/Ferns/S718_P04.png
+dink.CalCam off
+dink.Goto 439 72 131
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play439.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/439.jsonl
+dink.Goto 507 83 229
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play507.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/507.jsonl
+dink.Goto 671 49 286
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play671.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/671.jsonl
+dink.Goto 308 521 235
+wait 1.75
+dink.View -90 -18
+wait .6
+shot <PROJECT>/Saved/Ferns/play308.png
+dink.SceneAudit <PROJECT>/Saved/Ferns/308.jsonl
+quit

@@ -36710,32 +36710,6 @@
   "177": {
    "houses": [
     {
-     "id": "S177_ledge",
-     "kind": "low-cliffs",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_177",
-       "px": [
-        450,
-        240
-       ],
-       "offset_cm": [
-        0,
-        0,
-        0
-       ],
-       "yaw": 0,
-       "scale": [
-        1,
-        1,
-        1
-       ]
-      }
-     ],
-     "hide": [],
-     "note": "Sandstone following the small mainland cliffs. No collision."
-    },
-    {
      "id": "S177_scarp",
      "kind": "scarps",
      "modules": [
@@ -37272,22 +37246,16 @@
      ],
      "hide": [],
      "note": "The solid edge of the gravel pass. No new blockers."
-    }
-   ],
-   "footprints": [],
-   "stands_for": {}
-  },
-  "178": {
-   "houses": [
+    },
     {
-     "id": "S178_ledge",
+     "id": "S177_ledge",
      "kind": "low-cliffs",
      "modules": [
       {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_178",
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_177",
        "px": [
-        330,
-        250
+        450,
+        240
        ],
        "offset_cm": [
         0,
@@ -37304,7 +37272,13 @@
      ],
      "hide": [],
      "note": "Sandstone following the small mainland cliffs. No collision."
-    },
+    }
+   ],
+   "footprints": [],
+   "stands_for": {}
+  },
+  "178": {
+   "houses": [
     {
      "id": "S178_coast",
      "kind": "headlands",
@@ -37994,22 +37968,16 @@
      ],
      "hide": [],
      "note": "The solid edge of the gravel pass. No new blockers."
-    }
-   ],
-   "footprints": [],
-   "stands_for": {}
-  },
-  "179": {
-   "houses": [
+    },
     {
-     "id": "S179_ledge",
+     "id": "S178_ledge",
      "kind": "low-cliffs",
      "modules": [
       {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_179",
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_178",
        "px": [
-        290,
-        270
+        330,
+        250
        ],
        "offset_cm": [
         0,
@@ -38026,7 +37994,13 @@
      ],
      "hide": [],
      "note": "Sandstone following the small mainland cliffs. No collision."
-    },
+    }
+   ],
+   "footprints": [],
+   "stands_for": {}
+  },
+  "179": {
+   "houses": [
     {
      "id": "S179_coast",
      "kind": "headlands",
@@ -38788,22 +38762,16 @@
      ],
      "hide": [],
      "note": "The solid edge of the gravel pass. No new blockers."
-    }
-   ],
-   "footprints": [],
-   "stands_for": {}
-  },
-  "180": {
-   "houses": [
+    },
     {
-     "id": "S180_ledge",
+     "id": "S179_ledge",
      "kind": "low-cliffs",
      "modules": [
       {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_180",
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_179",
        "px": [
-        260,
-        280
+        290,
+        270
        ],
        "offset_cm": [
         0,
@@ -38820,7 +38788,13 @@
      ],
      "hide": [],
      "note": "Sandstone following the small mainland cliffs. No collision."
-    },
+    }
+   ],
+   "footprints": [],
+   "stands_for": {}
+  },
+  "180": {
+   "houses": [
     {
      "id": "S180_coast",
      "kind": "headlands",
@@ -39618,22 +39592,16 @@
      ],
      "hide": [],
      "note": "The solid edge of the gravel pass. No new blockers."
-    }
-   ],
-   "footprints": [],
-   "stands_for": {}
-  },
-  "181": {
-   "houses": [
+    },
     {
-     "id": "S181_ledge",
+     "id": "S180_ledge",
      "kind": "low-cliffs",
      "modules": [
       {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_181",
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_180",
        "px": [
-        310,
-        350
+        260,
+        280
        ],
        "offset_cm": [
         0,
@@ -39650,7 +39618,13 @@
      ],
      "hide": [],
      "note": "Sandstone following the small mainland cliffs. No collision."
-    },
+    }
+   ],
+   "footprints": [],
+   "stands_for": {}
+  },
+  "181": {
+   "houses": [
     {
      "id": "S181_scarp",
      "kind": "scarps",
@@ -40422,6 +40396,32 @@
      ],
      "hide": [],
      "note": "The solid edge of the gravel pass. No new blockers."
+    },
+    {
+     "id": "S181_ledge",
+     "kind": "low-cliffs",
+     "modules": [
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_181",
+       "px": [
+        310,
+        350
+       ],
+       "offset_cm": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0,
+       "scale": [
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "hide": [],
+     "note": "Sandstone following the small mainland cliffs. No collision."
     }
    ],
    "footprints": [],
@@ -40546,32 +40546,6 @@
      "hide": [
       "S182_P01"
      ]
-    },
-    {
-     "id": "S182_ledge",
-     "kind": "low-cliffs",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_182",
-       "px": [
-        280,
-        340
-       ],
-       "offset_cm": [
-        0,
-        0,
-        0
-       ],
-       "yaw": 0,
-       "scale": [
-        1,
-        1,
-        1
-       ]
-      }
-     ],
-     "hide": [],
-     "note": "Sandstone following the small mainland cliffs. No collision."
     },
     {
      "id": "S182_scarp",
@@ -41182,6 +41156,32 @@
      ],
      "hide": [],
      "note": "The solid edge of the gravel pass. No new blockers."
+    },
+    {
+     "id": "S182_ledge",
+     "kind": "low-cliffs",
+     "modules": [
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_182",
+       "px": [
+        280,
+        340
+       ],
+       "offset_cm": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0,
+       "scale": [
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "hide": [],
+     "note": "Sandstone following the small mainland cliffs. No collision."
     }
    ],
    "footprints": [
@@ -41205,32 +41205,6 @@
   },
   "183": {
    "houses": [
-    {
-     "id": "S183_ledge",
-     "kind": "low-cliffs",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_183",
-       "px": [
-        230,
-        340
-       ],
-       "offset_cm": [
-        0,
-        0,
-        0
-       ],
-       "yaw": 0,
-       "scale": [
-        1,
-        1,
-        1
-       ]
-      }
-     ],
-     "hide": [],
-     "note": "Sandstone following the small mainland cliffs. No collision."
-    },
     {
      "id": "S183_scarp",
      "kind": "scarps",
@@ -42056,21 +42030,15 @@
      ],
      "hide": [],
      "note": "The solid edge of the gravel pass. No new blockers."
-    }
-   ],
-   "footprints": [],
-   "stands_for": {}
-  },
-  "184": {
-   "houses": [
+    },
     {
-     "id": "S184_ledge",
+     "id": "S183_ledge",
      "kind": "low-cliffs",
      "modules": [
       {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_184",
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_183",
        "px": [
-        450,
+        230,
         340
        ],
        "offset_cm": [
@@ -42088,7 +42056,13 @@
      ],
      "hide": [],
      "note": "Sandstone following the small mainland cliffs. No collision."
-    },
+    }
+   ],
+   "footprints": [],
+   "stands_for": {}
+  },
+  "184": {
+   "houses": [
     {
      "id": "S184_scarp",
      "kind": "scarps",
@@ -42464,6 +42438,32 @@
      ],
      "hide": [],
      "note": "The solid edge of the gravel pass. No new blockers."
+    },
+    {
+     "id": "S184_ledge",
+     "kind": "low-cliffs",
+     "modules": [
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_184",
+       "px": [
+        450,
+        340
+       ],
+       "offset_cm": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0,
+       "scale": [
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "hide": [],
+     "note": "Sandstone following the small mainland cliffs. No collision."
     }
    ],
    "footprints": [],
@@ -46025,32 +46025,6 @@
   "241": {
    "houses": [
     {
-     "id": "S241_ledge",
-     "kind": "low-cliffs",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_241",
-       "px": [
-        390,
-        60
-       ],
-       "offset_cm": [
-        0,
-        0,
-        0
-       ],
-       "yaw": 0,
-       "scale": [
-        1,
-        1,
-        1
-       ]
-      }
-     ],
-     "hide": [],
-     "note": "Sandstone following the small mainland cliffs. No collision."
-    },
-    {
      "id": "S241_scarp",
      "kind": "scarps",
      "modules": [
@@ -46075,6 +46049,32 @@
      ],
      "hide": [],
      "note": "Exposed strata on the cliff tiles. No collision."
+    },
+    {
+     "id": "S241_ledge",
+     "kind": "low-cliffs",
+     "modules": [
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_241",
+       "px": [
+        390,
+        60
+       ],
+       "offset_cm": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0,
+       "scale": [
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "hide": [],
+     "note": "Sandstone following the small mainland cliffs. No collision."
     }
    ],
    "footprints": [],
@@ -46209,39 +46209,13 @@
   "244": {
    "houses": [
     {
-     "id": "S244_ledge",
-     "kind": "low-cliffs",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_244",
-       "px": [
-        520,
-        90
-       ],
-       "offset_cm": [
-        0,
-        0,
-        0
-       ],
-       "yaw": 0,
-       "scale": [
-        1,
-        1,
-        1
-       ]
-      }
-     ],
-     "hide": [],
-     "note": "Sandstone following the small mainland cliffs. No collision."
-    },
-    {
      "id": "S244_scarp",
      "kind": "scarps",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Scarp_244",
        "px": [
-        300,
+        290,
         200
        ],
        "offset_cm": [
@@ -46807,22 +46781,16 @@
      ],
      "hide": [],
      "note": "The solid edge of the gravel pass. No new blockers."
-    }
-   ],
-   "footprints": [],
-   "stands_for": {}
-  },
-  "245": {
-   "houses": [
+    },
     {
-     "id": "S245_ledge",
+     "id": "S244_ledge",
      "kind": "low-cliffs",
      "modules": [
       {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_245",
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_244",
        "px": [
-        290,
-        80
+        520,
+        90
        ],
        "offset_cm": [
         0,
@@ -46839,7 +46807,13 @@
      ],
      "hide": [],
      "note": "Sandstone following the small mainland cliffs. No collision."
-    },
+    }
+   ],
+   "footprints": [],
+   "stands_for": {}
+  },
+  "245": {
+   "houses": [
     {
      "id": "S245_scarp",
      "kind": "scarps",
@@ -46865,22 +46839,16 @@
      ],
      "hide": [],
      "note": "Exposed strata on the cliff tiles. No collision."
-    }
-   ],
-   "footprints": [],
-   "stands_for": {}
-  },
-  "246": {
-   "houses": [
+    },
     {
-     "id": "S246_ledge",
+     "id": "S245_ledge",
      "kind": "low-cliffs",
      "modules": [
       {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_246",
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_245",
        "px": [
-        230,
-        40
+        290,
+        80
        ],
        "offset_cm": [
         0,
@@ -46897,7 +46865,13 @@
      ],
      "hide": [],
      "note": "Sandstone following the small mainland cliffs. No collision."
-    },
+    }
+   ],
+   "footprints": [],
+   "stands_for": {}
+  },
+  "246": {
+   "houses": [
     {
      "id": "S246_scarp",
      "kind": "scarps",
@@ -46923,22 +46897,16 @@
      ],
      "hide": [],
      "note": "Exposed strata on the cliff tiles. No collision."
-    }
-   ],
-   "footprints": [],
-   "stands_for": {}
-  },
-  "247": {
-   "houses": [
+    },
     {
-     "id": "S247_ledge",
+     "id": "S246_ledge",
      "kind": "low-cliffs",
      "modules": [
       {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_247",
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_246",
        "px": [
-        300,
-        30
+        230,
+        40
        ],
        "offset_cm": [
         0,
@@ -46955,7 +46923,13 @@
      ],
      "hide": [],
      "note": "Sandstone following the small mainland cliffs. No collision."
-    },
+    }
+   ],
+   "footprints": [],
+   "stands_for": {}
+  },
+  "247": {
+   "houses": [
     {
      "id": "S247_scarp",
      "kind": "scarps",
@@ -46981,6 +46955,32 @@
      ],
      "hide": [],
      "note": "Exposed strata on the cliff tiles. No collision."
+    },
+    {
+     "id": "S247_ledge",
+     "kind": "low-cliffs",
+     "modules": [
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_247",
+       "px": [
+        300,
+        30
+       ],
+       "offset_cm": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0,
+       "scale": [
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "hide": [],
+     "note": "Sandstone following the small mainland cliffs. No collision."
     }
    ],
    "footprints": [],
@@ -51122,7 +51122,7 @@
     {
      "id": "S274_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_small frame 8: SM_Cottage_Thatched_Small_PR, front x 1.60, 5.3 m west of its hardbox middle, door at S274_P07; yard: 62 m of fence in 18 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_Small_PR, oak surround at S274_P07; yard: 62 m of fence in 18 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Small_PR",
@@ -51131,15 +51131,15 @@
         243.0
        ],
        "offset_cm": [
-        -533.0,
-        -21.9,
-        0.0
+        -597.1,
+        31.2,
+        -38
        ],
        "yaw": 0.0,
        "scale": [
         1.6,
         1.0,
-        1.0
+        1.0864
        ]
       },
       {
@@ -51149,15 +51149,33 @@
         243.0
        ],
        "offset_cm": [
-        -135.0,
-        259.1,
-        0.0
+        -149.0,
+        316.2,
+        -4
        ],
        "yaw": 0.0,
        "scale": [
+        0.688,
         1.0,
-        1.0,
-        1.0
+        0.87
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        267.0,
+        243.0
+       ],
+       "offset_cm": [
+        -99.5,
+        320.2,
+        -4
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.32,
+        0.56,
+        0.87
        ]
       },
       {
@@ -52365,15 +52383,15 @@
    "footprints": [
     {
      "px": [
-      207.78,
-      239.71
+      211.44,
+      246.57
      ],
      "yaw": 0.0,
      "rect_cm": [
       -620.0,
-      -335.0,
+      -335,
       620.0,
-      435.0
+      435
      ]
     }
    ],
@@ -53494,7 +53512,7 @@
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Scarp_276",
        "px": [
-        550,
+        540,
         50
        ],
        "offset_cm": [
@@ -54367,32 +54385,6 @@
   },
   "278": {
    "houses": [
-    {
-     "id": "S278_ledge",
-     "kind": "low-cliffs",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_278",
-       "px": [
-        350,
-        320
-       ],
-       "offset_cm": [
-        0,
-        0,
-        0
-       ],
-       "yaw": 0,
-       "scale": [
-        1,
-        1,
-        1
-       ]
-      }
-     ],
-     "hide": [],
-     "note": "Sandstone following the small mainland cliffs. No collision."
-    },
     {
      "id": "S278_scarp",
      "kind": "scarps",
@@ -55326,6 +55318,32 @@
      ],
      "hide": [],
      "note": "The solid edge of the gravel pass. No new blockers."
+    },
+    {
+     "id": "S278_ledge",
+     "kind": "low-cliffs",
+     "modules": [
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_278",
+       "px": [
+        350,
+        320
+       ],
+       "offset_cm": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0,
+       "scale": [
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "hide": [],
+     "note": "Sandstone following the small mainland cliffs. No collision."
     }
    ],
    "footprints": [],
@@ -62734,27 +62752,8 @@
     {
      "id": "S318_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_l_shape frame 10: SM_Cottage_Thatched_LShape_PR, front x 1.17, 0.0 m east of its hardbox middle, no door sprite in reach; yard: 85 m of fence in 25 modules along its hardness outline; the same building as S350_cottage1 on the next screen: one module inside that house, no door or fence of its own",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_LShape_PR",
-       "px": [
-        366.06,
-        585.03
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "yaw": 0.0,
-       "scale": [
-        1.1398,
-        0.985,
-        0.985
-       ]
-      }
-     ],
+     "note": "The adjoining screen draws this cottage with S350_cottage1.",
+     "modules": [],
      "hide": [
       "S318_P01"
      ],
@@ -62788,23 +62787,9 @@
      "note": "Sandstone following the small mainland cliffs. No collision."
     }
    ],
-   "footprints": [
-    {
-     "px": [
-      350.0,
-      545.54
-     ],
-     "yaw": 0.0,
-     "rect_cm": [
-      -605.7,
-      -360.0,
-      605.7,
-      460.0
-     ]
-    }
-   ],
+   "footprints": [],
    "stands_for": {
-    "S318_P01": "S318_cottage1"
+    "S318_P01": "S350_cottage1"
    }
   },
   "319": {
@@ -63210,32 +63195,6 @@
      "note": "Jointed rock inside an original low hardness outline. Camera hull only."
     },
     {
-     "id": "S320_ledge",
-     "kind": "low-cliffs",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_320",
-       "px": [
-        150,
-        220
-       ],
-       "offset_cm": [
-        0,
-        0,
-        0
-       ],
-       "yaw": 0,
-       "scale": [
-        1,
-        1,
-        1
-       ]
-      }
-     ],
-     "hide": [],
-     "note": "Sandstone following the small mainland cliffs. No collision."
-    },
-    {
      "id": "S320_coast",
      "kind": "headlands",
      "modules": [
@@ -63260,6 +63219,32 @@
      ],
      "hide": [],
      "note": "Weathered shore outside the mainland. No collision."
+    },
+    {
+     "id": "S320_ledge",
+     "kind": "low-cliffs",
+     "modules": [
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_320",
+       "px": [
+        150,
+        220
+       ],
+       "offset_cm": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0,
+       "scale": [
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "hide": [],
+     "note": "Sandstone following the small mainland cliffs. No collision."
     }
    ],
    "footprints": [],
@@ -64744,27 +64729,8 @@
     {
      "id": "S349_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_l_shape frame 10: SM_Cottage_Thatched_LShape_PR, front x 1.21, 0.0 m east of its hardbox middle, no door sprite in reach; yard: no closed ground at the building; the same building as S350_cottage1 on the next screen: one module inside that house, no door or fence of its own",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_LShape_PR",
-       "px": [
-        940.9,
-        175.61
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "yaw": 0.0,
-       "scale": [
-        1.1398,
-        0.985,
-        0.985
-       ]
-      }
-     ],
+     "note": "The adjoining screen draws this cottage with S350_cottage1.",
+     "modules": [],
      "hide": [
       "S349_P04"
      ],
@@ -64798,23 +64764,9 @@
      "note": "Low granite on an open rock patch. No collision."
     }
    ],
-   "footprints": [
-    {
-     "px": [
-      950.0,
-      146.74
-     ],
-     "yaw": 0.0,
-     "rect_cm": [
-      -622.4,
-      -360.0,
-      622.4,
-      460.0
-     ]
-    }
-   ],
+   "footprints": [],
    "stands_for": {
-    "S349_P04": "S349_cottage1"
+    "S349_P04": "S350_cottage1"
    }
   },
   "350": {
@@ -64822,7 +64774,7 @@
     {
      "id": "S350_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_l_shape frame 10: SM_Cottage_Thatched_LShape_PR, front x 1.16, 0.3 m east of its hardbox middle, door at S350_P09; yard: 72 m of fence in 20 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_LShape_PR, oak surround at S350_P09; yard: 72 m of fence in 20 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_LShape_PR",
@@ -64831,15 +64783,15 @@
         153.0
        ],
        "offset_cm": [
-        32.0,
-        213.3,
-        0.0
+        -44.7,
+        144.6,
+        -51
        ],
        "yaw": 0.0,
        "scale": [
         1.1572,
         1.0,
-        1.0
+        1.1159
        ]
       },
       {
@@ -64849,15 +64801,33 @@
         153.0
        ],
        "offset_cm": [
-        -40.0,
-        379.3,
-        0.0
+        -19.1,
+        694.6,
+        -8
        ],
        "yaw": 0.0,
        "scale": [
+        0.7525,
         1.0,
-        1.0,
-        1.0
+        0.9
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        350.0,
+        153.0
+       ],
+       "offset_cm": [
+        35.1,
+        698.6,
+        -8
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.35,
+        0.56,
+        0.9
        ]
       },
       {
@@ -65309,15 +65279,15 @@
    "footprints": [
     {
      "px": [
-      354.52,
-      181.4
+      345.26,
+      168.35
      ],
      "yaw": 0.0,
      "rect_cm": [
-      -598.1,
-      -360.0,
-      598.1,
-      460.0
+      -580.7,
+      -500,
+      580.7,
+      700
      ]
     }
    ],
@@ -75813,7 +75783,7 @@
     {
      "id": "S409_cottage11",
      "kind": "cottage",
-     "note": "cottage_thatched_large frame 6: SM_Cottage_Thatched_Large_PR, front x 1.60, 4.7 m west of its hardbox middle, door at S409_P16; yard: 51 m of fence in 15 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_Large_PR, oak surround at S409_P16; yard: 51 m of fence in 15 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Large_PR",
@@ -75822,9 +75792,9 @@
         268.0
        ],
        "offset_cm": [
-        -469.0,
-        59.7,
-        0.0
+        -477.4,
+        144.7,
+        0
        ],
        "yaw": 0.0,
        "scale": [
@@ -75840,15 +75810,33 @@
         268.0
        ],
        "offset_cm": [
-        169.0,
-        390.7,
-        0.0
+        183.8,
+        479.7,
+        0
        ],
        "yaw": 0.0,
        "scale": [
+        0.8385,
         1.0,
-        1.0,
-        1.0
+        0.92
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        347.0,
+        268.0
+       ],
+       "offset_cm": [
+        244.2,
+        483.7,
+        0
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.39,
+        0.56,
+        0.92
        ]
       },
       {
@@ -76158,15 +76146,15 @@
    "footprints": [
     {
      "px": [
-      299.39,
-      274.04
+      304.92,
+      280.81
      ],
      "yaw": 0.0,
      "rect_cm": [
       -860.0,
-      -385.0,
+      -385,
       860.0,
-      485.0
+      485
      ]
     }
    ],
@@ -78457,32 +78445,6 @@
   "426": {
    "houses": [
     {
-     "id": "S426_ledge",
-     "kind": "low-cliffs",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_426",
-       "px": [
-        450,
-        380
-       ],
-       "offset_cm": [
-        0,
-        0,
-        0
-       ],
-       "yaw": 0,
-       "scale": [
-        1,
-        1,
-        1
-       ]
-      }
-     ],
-     "hide": [],
-     "note": "Sandstone following the small mainland cliffs. No collision."
-    },
-    {
      "id": "S426_coast",
      "kind": "headlands",
      "modules": [
@@ -78507,6 +78469,32 @@
      ],
      "hide": [],
      "note": "Weathered shore outside the mainland. No collision."
+    },
+    {
+     "id": "S426_ledge",
+     "kind": "low-cliffs",
+     "modules": [
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_426",
+       "px": [
+        450,
+        380
+       ],
+       "offset_cm": [
+        0,
+        0,
+        0
+       ],
+       "yaw": 0,
+       "scale": [
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "hide": [],
+     "note": "Sandstone following the small mainland cliffs. No collision."
     }
    ],
    "footprints": [],
@@ -81802,27 +81790,8 @@
     {
      "id": "S437_cottage9",
      "kind": "cottage",
-     "note": "cottage_thatched_large frame 6: SM_Cottage_Thatched_Large_PR, front x 1.55, 0.0 m east of its hardbox middle, no door sprite in reach; yard: no closed ground at the building; the same building as S469_cottage6 on the next screen: one module inside that house, no door or fence of its own",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Large_PR",
-       "px": [
-        583.36,
-        640.48
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "yaw": 0.0,
-       "scale": [
-        1.4944,
-        0.985,
-        0.985
-       ]
-      }
-     ],
+     "note": "The adjoining screen draws this cottage with S469_cottage6.",
+     "modules": [],
      "hide": [
       "S437_P12",
       "S437_P21"
@@ -81831,21 +81800,7 @@
      "twin_of": "S469_cottage6"
     }
    ],
-   "footprints": [
-    {
-     "px": [
-      547.0,
-      751.63
-     ],
-     "yaw": 0.0,
-     "rect_cm": [
-      -834.4,
-      -385.0,
-      834.4,
-      485.0
-     ]
-    }
-   ],
+   "footprints": [],
    "stands_for": {
     "S437_P08": "S437_fence1",
     "S437_P09": "S437_fence2",
@@ -81855,8 +81810,8 @@
     "S437_P14": "S437_fence6",
     "S437_P15": "S437_fence7",
     "S437_P34": "S437_fence8",
-    "S437_P12": "S437_cottage9",
-    "S437_P21": "S437_cottage9"
+    "S437_P12": "S469_cottage6",
+    "S437_P21": "S469_cottage6"
    }
   },
   "440": {
@@ -92358,32 +92313,349 @@
    "footprints": [],
    "stands_for": {}
   },
+  "465": {
+   "houses": [
+    {
+     "id": "S465_footing",
+     "kind": "footing",
+     "hide": [],
+     "modules": [
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
+       "px": [
+        336.83,
+        213.71
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -36.8
+       ],
+       "yaw": 91.3,
+       "scale": [
+        0.544,
+        0.54,
+        0.526
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
+       "px": [
+        336.47,
+        223.22
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -46.4
+       ],
+       "yaw": 88.4,
+       "scale": [
+        0.667,
+        0.65,
+        0.648
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_C_PR",
+       "px": [
+        337.05,
+        231.88
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -18.1
+       ],
+       "yaw": 93.3,
+       "scale": [
+        0.694,
+        0.653,
+        0.599
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_02_PR",
+       "px": [
+        330.43,
+        233.19
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -1.5
+       ],
+       "yaw": 284.3,
+       "scale": [
+        0.856,
+        0.856,
+        0.308
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
+       "px": [
+        336.33,
+        240.08
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -33.1
+       ],
+       "yaw": 101.8,
+       "scale": [
+        0.532,
+        0.486,
+        0.492
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_01_PR",
+       "px": [
+        329.73,
+        240.85
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -1.5
+       ],
+       "yaw": 280.3,
+       "scale": [
+        0.818,
+        0.818,
+        0.37
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_C_PR",
+       "px": [
+        335.96,
+        248.24
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -21.6
+       ],
+       "yaw": 85.7,
+       "scale": [
+        0.709,
+        0.739,
+        0.633
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
+       "px": [
+        336.47,
+        257.48
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -37.5
+       ],
+       "yaw": 96.2,
+       "scale": [
+        0.646,
+        0.568,
+        0.565
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
+       "px": [
+        336.61,
+        266.16
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -25.2
+       ],
+       "yaw": 86.4,
+       "scale": [
+        0.502,
+        0.468,
+        0.41
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
+       "px": [
+        336.93,
+        274.23
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -31.7
+       ],
+       "yaw": 95.6,
+       "scale": [
+        0.562,
+        0.522,
+        0.501
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_03_PR",
+       "px": [
+        332.61,
+        273.98
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -1.5
+       ],
+       "yaw": 308.9,
+       "scale": [
+        0.662,
+        0.662,
+        0.382
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
+       "px": [
+        336.88,
+        283.81
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -46.4
+       ],
+       "yaw": 94.3,
+       "scale": [
+        0.671,
+        0.61,
+        0.646
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_02_PR",
+       "px": [
+        332.82,
+        286.38
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -1.5
+       ],
+       "yaw": 0.5,
+       "scale": [
+        0.649,
+        0.649,
+        0.377
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
+       "px": [
+        337.01,
+        292.94
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -31.5
+       ],
+       "yaw": 97.5,
+       "scale": [
+        0.507,
+        0.53,
+        0.505
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_01_PR",
+       "px": [
+        332.68,
+        294.59
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -1.5
+       ],
+       "yaw": 133.8,
+       "scale": [
+        0.82,
+        0.82,
+        0.364
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
+       "px": [
+        336.3,
+        300.95
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -37.0
+       ],
+       "yaw": 96.1,
+       "scale": [
+        0.554,
+        0.544,
+        0.546
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_03_PR",
+       "px": [
+        330.15,
+        301.65
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -1.5
+       ],
+       "yaw": 221.5,
+       "scale": [
+        0.772,
+        0.772,
+        0.337
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
+       "px": [
+        336.7,
+        310.38
+       ],
+       "offset_cm": [
+        0.0,
+        0.0,
+        -32.5
+       ],
+       "yaw": 83.3,
+       "scale": [
+        0.597,
+        0.609,
+        0.49
+       ]
+      }
+     ],
+     "note": "Low stone apron at the foot of the stone house wall at the head of the town pond; walkable, under 12 cm."
+    }
+   ]
+  },
   "468": {
    "houses": [
     {
      "id": "S468_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_large frame 6: SM_Cottage_Thatched_Large_PR, front x 1.60, 0.0 m east of its hardbox middle, no door sprite in reach; yard: no closed ground at the building; the same building as S469_cottage6 on the next screen: one module inside that house, no door or fence of its own",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Large_PR",
-       "px": [
-        1066.98,
-        352.92
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "yaw": 0.0,
-       "scale": [
-        1.4944,
-        0.985,
-        0.985
-       ]
-      }
-     ],
+     "note": "The adjoining screen draws this cottage with S469_cottage6.",
+     "modules": [],
      "hide": [
       "S468_P04",
       "S468_P05"
@@ -92392,24 +92664,10 @@
      "twin_of": "S469_cottage6"
     }
    ],
-   "footprints": [
-    {
-     "px": [
-      1147.0,
-      351.56
-     ],
-     "yaw": 0.0,
-     "rect_cm": [
-      -860.0,
-      -385.0,
-      860.0,
-      485.0
-     ]
-    }
-   ],
+   "footprints": [],
    "stands_for": {
-    "S468_P04": "S468_cottage1",
-    "S468_P05": "S468_cottage1"
+    "S468_P04": "S469_cottage6",
+    "S468_P05": "S469_cottage6"
    }
   },
   "469": {
@@ -92605,27 +92863,8 @@
     {
      "id": "S469_cottage5",
      "kind": "cottage",
-     "note": "cottage_thatched_small frame 8: SM_Cottage_Thatched_Small_PR, front x 1.60, 0.0 m east of its hardbox middle, no door sprite in reach; yard: 49 m of fence in 12 modules along its hardness outline; the same building as S501_cottage1 on the next screen: one module inside that house, no door or fence of its own",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Small_PR",
-       "px": [
-        105.61,
-        533.75
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "yaw": 0.0,
-       "scale": [
-        1.576,
-        0.985,
-        0.985
-       ]
-      }
-     ],
+     "note": "The adjoining screen draws this cottage with S501_cottage1.",
+     "modules": [],
      "hide": [
       "S469_P01"
      ],
@@ -92635,7 +92874,7 @@
     {
      "id": "S469_cottage6",
      "kind": "cottage",
-     "note": "cottage_thatched_large frame 6: SM_Cottage_Thatched_Large_PR, front x 1.52, 4.8 m west of its hardbox middle, door at S469_P06; yard: 44 m of fence in 13 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_Large_PR, oak surround at S469_P06; yard: 44 m of fence in 13 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Large_PR",
@@ -92644,15 +92883,15 @@
         360.0
        ],
        "offset_cm": [
-        -483.0,
-        -132.0,
-        0.0
+        -467.3,
+        -136.0,
+        -35
        ],
        "yaw": 0.0,
        "scale": [
         1.5172,
         1.0,
-        1.0
+        1.0795
        ]
       },
       {
@@ -92662,15 +92901,33 @@
         360.0
        ],
        "offset_cm": [
-        -1223.6,
+        -1212.0,
         199.0,
-        0.0
+        -3
        ],
        "yaw": 0.0,
        "scale": [
+        0.8385,
         1.0,
-        1.0,
-        1.0
+        0.92
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        547.0,
+        360.0
+       ],
+       "offset_cm": [
+        -1151.6,
+        203.0,
+        -3
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.39,
+        0.56,
+        0.92
        ]
       },
       {
@@ -92928,28 +93185,15 @@
    "footprints": [
     {
      "px": [
-      140.0,
-      506.42
-     ],
-     "yaw": 0.0,
-     "rect_cm": [
-      -620.0,
-      -335.0,
-      620.0,
-      435.0
-     ]
-    },
-    {
-     "px": [
-      494.15,
-      341.97
+      505.91,
+      345.61
      ],
      "yaw": 0.0,
      "rect_cm": [
       -818.6,
-      -385.0,
+      -385,
       818.6,
-      485.0
+      485
      ]
     }
    ],
@@ -92958,7 +93202,7 @@
     "S469_P08": "S469_fence2",
     "S469_P09": "S469_fence3",
     "S469_P10": "S469_fence4",
-    "S469_P01": "S469_cottage5",
+    "S469_P01": "S501_cottage1",
     "S469_P02": "S469_cottage6",
     "S469_P03": "S469_cottage6",
     "S469_P04": "S469_cottage6",
@@ -92972,27 +93216,8 @@
     {
      "id": "S470_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_large frame 6: SM_Cottage_Thatched_Large_PR, front x 1.59, 0.0 m east of its hardbox middle, no door sprite in reach; yard: 49 m of fence in 14 modules along its hardness outline; the same building as S469_cottage6 on the next screen: one module inside that house, no door or fence of its own",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Large_PR",
-       "px": [
-        -95.6,
-        339.28
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "yaw": 0.0,
-       "scale": [
-        1.4944,
-        0.985,
-        0.985
-       ]
-      }
-     ],
+     "note": "The adjoining screen draws this cottage with S469_cottage6.",
+     "modules": [],
      "hide": [
       "S470_P01",
       "S470_P03"
@@ -93001,24 +93226,10 @@
      "twin_of": "S469_cottage6"
     }
    ],
-   "footprints": [
-    {
-     "px": [
-      -53.0,
-      341.25
-     ],
-     "yaw": 0.0,
-     "rect_cm": [
-      -854.3,
-      -385.0,
-      854.3,
-      485.0
-     ]
-    }
-   ],
+   "footprints": [],
    "stands_for": {
-    "S470_P01": "S470_cottage1",
-    "S470_P03": "S470_cottage1"
+    "S470_P01": "S469_cottage6",
+    "S470_P03": "S469_cottage6"
    }
   },
   "480": {
@@ -94929,7 +95140,7 @@
     {
      "id": "S497_cottage2",
      "kind": "cottage",
-     "note": "cottage_thatched_small frame 7: SM_Cottage_Thatched_Small_PR, front x 1.60, 2.2 m west of its hardbox middle, door at S497_P12; yard: 61 m of fence in 17 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_Small_PR, oak surround at S497_P12; yard: 61 m of fence in 17 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Small_PR",
@@ -94938,9 +95149,9 @@
         299.0
        ],
        "offset_cm": [
-        -218.0,
-        22.9,
-        0.0
+        -203.5,
+        36.0,
+        0
        ],
        "yaw": 0.0,
        "scale": [
@@ -94956,15 +95167,33 @@
         299.0
        ],
        "offset_cm": [
-        180.0,
-        303.9,
-        0.0
+        244.6,
+        321.0,
+        0
        ],
        "yaw": 0.0,
        "scale": [
+        0.688,
         1.0,
-        1.0,
-        1.0
+        0.87
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        218.0,
+        299.0
+       ],
+       "offset_cm": [
+        294.1,
+        325.0,
+        0
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.32,
+        0.56,
+        0.87
        ]
       },
       {
@@ -95321,15 +95550,15 @@
     },
     {
      "px": [
-      195.5,
-      301.31
+      199.9,
+      302.18
      ],
      "yaw": 0.0,
      "rect_cm": [
       -620.0,
-      -335.0,
+      -335,
       620.0,
-      435.0
+      435
      ]
     }
    ],
@@ -95764,27 +95993,8 @@
     {
      "id": "S500_cottage2",
      "kind": "cottage",
-     "note": "cottage_thatched_small frame 8: SM_Cottage_Thatched_Small_PR, front x 1.60, 0.0 m east of its hardbox middle, no door sprite in reach; yard: 57 m of fence in 14 modules along its hardness outline; the same building as S501_cottage1 on the next screen: one module inside that house, no door or fence of its own",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Small_PR",
-       "px": [
-        708.52,
-        122.58
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "yaw": 0.0,
-       "scale": [
-        1.576,
-        0.985,
-        0.985
-       ]
-      }
-     ],
+     "note": "The adjoining screen draws this cottage with S501_cottage1.",
+     "modules": [],
      "hide": [
       "S500_P12"
      ],
@@ -95805,19 +96015,6 @@
       610.0,
       585.0
      ]
-    },
-    {
-     "px": [
-      740.0,
-      109.29
-     ],
-     "yaw": 0.0,
-     "rect_cm": [
-      -620.0,
-      -335.0,
-      620.0,
-      435.0
-     ]
     }
    ],
    "stands_for": {
@@ -95827,7 +96024,7 @@
     "S500_P04": "S500_cottage1",
     "S500_P05": "S500_cottage1",
     "S500_P06": "S500_cottage1",
-    "S500_P12": "S500_cottage2"
+    "S500_P12": "S501_cottage1"
    }
   },
   "501": {
@@ -95835,7 +96032,7 @@
     {
      "id": "S501_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_small frame 8: SM_Cottage_Thatched_Small_PR, front x 1.60, 2.7 m west of its hardbox middle, door at S501_P11; yard: 55 m of fence in 14 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_Small_PR, oak surround at S501_P11; yard: 55 m of fence in 14 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Small_PR",
@@ -95844,9 +96041,9 @@
         114.0
        ],
        "offset_cm": [
-        -273.0,
-        92.4,
-        0.0
+        -51.4,
+        127.1,
+        0
        ],
        "yaw": 0.0,
        "scale": [
@@ -95862,15 +96059,33 @@
         114.0
        ],
        "offset_cm": [
-        -110.0,
-        373.4,
-        0.0
+        -122.6,
+        412.1,
+        0
        ],
        "yaw": 0.0,
        "scale": [
+        0.989,
         1.0,
-        1.0,
-        1.0
+        0.94
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        140.0,
+        114.0
+       ],
+       "offset_cm": [
+        -51.4,
+        416.1,
+        0
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.46,
+        0.56,
+        0.94
        ]
       },
       {
@@ -96197,27 +96412,8 @@
     {
      "id": "S501_cottage2",
      "kind": "cottage",
-     "note": "cottage_thatched_large frame 6: SM_Cottage_Thatched_Large_PR, front x 1.54, 0.0 m east of its hardbox middle, no door sprite in reach; yard: 55 m of fence in 15 modules along its hardness outline; the same building as S469_cottage6 on the next screen: one module inside that house, no door or fence of its own",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Large_PR",
-       "px": [
-        485.38,
-        -41.96
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "yaw": 0.0,
-       "scale": [
-        1.4944,
-        0.985,
-        0.985
-       ]
-      }
-     ],
+     "note": "The adjoining screen draws this cottage with S469_cottage6.",
+     "modules": [],
      "hide": [
       "S501_P02"
      ],
@@ -96227,7 +96423,7 @@
     {
      "id": "S501_cottage3",
      "kind": "cottage",
-     "note": "cottage_thatched_small frame 7: SM_Cottage_Thatched_Small_PR, front x 1.60, 3.1 m west of its hardbox middle, door at S501_P12; yard: 66 m of fence in 18 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_Small_PR, oak surround at S501_P12; yard: 66 m of fence in 18 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Small_PR",
@@ -96236,9 +96432,9 @@
         182.0
        ],
        "offset_cm": [
-        -307.0,
-        123.0,
-        0.0
+        -416.2,
+        156.4,
+        0
        ],
        "yaw": 0.0,
        "scale": [
@@ -96254,15 +96450,33 @@
         182.0
        ],
        "offset_cm": [
-        -849.0,
-        404.0,
-        0.0
+        -963.3,
+        441.4,
+        0
        ],
        "yaw": 0.0,
        "scale": [
+        0.688,
         1.0,
-        1.0,
-        1.0
+        0.87
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        491.0,
+        182.0
+       ],
+       "offset_cm": [
+        -913.8,
+        445.4,
+        0
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.32,
+        0.56,
+        0.87
        ]
       },
       {
@@ -96644,41 +96858,28 @@
    "footprints": [
     {
      "px": [
-      110.9,
-      123.31
+      135.54,
+      125.08
      ],
      "yaw": 0.0,
      "rect_cm": [
       -620.0,
-      -335.0,
+      -335,
       620.0,
-      435.0
+      435
      ]
     },
     {
      "px": [
-      547.0,
-      -46.66
-     ],
-     "yaw": 0.0,
-     "rect_cm": [
-      -831.9,
-      -385.0,
-      831.9,
-      485.0
-     ]
-    },
-    {
-     "px": [
-      458.41,
-      194.36
+      453.37,
+      195.41
      ],
      "yaw": 0.0,
      "rect_cm": [
       -620.0,
-      -335.0,
+      -335,
       620.0,
-      435.0
+      435
      ]
     }
    ],
@@ -96688,7 +96889,7 @@
     "S501_P06": "S501_cottage1",
     "S501_P07": "S501_cottage1",
     "S501_P11": "S501_cottage1",
-    "S501_P02": "S501_cottage2",
+    "S501_P02": "S469_cottage6",
     "S501_P03": "S501_cottage3",
     "S501_P08": "S501_cottage3",
     "S501_P09": "S501_cottage3",
@@ -100892,7 +101093,7 @@
     {
      "id": "S532_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_small frame 8: SM_Cottage_Thatched_Small_PR, front x 1.60, 5.1 m west of its hardbox middle, door at S532_P09; yard: 65 m of fence in 20 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_Small_PR, oak surround at S532_P09; yard: 65 m of fence in 20 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Small_PR",
@@ -100901,9 +101102,9 @@
         205.0
        ],
        "offset_cm": [
-        -512.8,
-        -46.3,
-        0.0
+        -485.2,
+        -50.3,
+        0
        ],
        "yaw": 0.0,
        "scale": [
@@ -100919,15 +101120,33 @@
         205.0
        ],
        "offset_cm": [
-        -1054.8,
+        -1032.3,
         234.7,
-        0.0
+        0
        ],
        "yaw": 0.0,
        "scale": [
+        0.688,
         1.0,
-        1.0,
-        1.0
+        0.87
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        504.0,
+        205.0
+       ],
+       "offset_cm": [
+        -982.8,
+        238.7,
+        0
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.32,
+        0.56,
+        0.87
        ]
       },
       {
@@ -101765,15 +101984,15 @@
    "footprints": [
     {
      "px": [
-      449.74,
-      200.34
+      460.06,
+      200.32
      ],
      "yaw": 0.0,
      "rect_cm": [
       -620.0,
-      -335.0,
+      -335,
       620.0,
-      435.0
+      435
      ]
     }
    ],
@@ -102008,7 +102227,7 @@
     {
      "id": "S537_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_small frame 7: SM_Cottage_Thatched_Small_PR, front x 1.60, 4.6 m west of its hardbox middle, door at S537_P05; yard: 72 m of fence in 18 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_Small_PR, oak surround at S537_P05; yard: 72 m of fence in 18 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Small_PR",
@@ -102017,9 +102236,9 @@
         246.0
        ],
        "offset_cm": [
-        -455.3,
-        -47.9,
-        0.0
+        -427.7,
+        -51.9,
+        0
        ],
        "yaw": 0.0,
        "scale": [
@@ -102035,15 +102254,33 @@
         246.0
        ],
        "offset_cm": [
-        -997.3,
+        -974.8,
         233.1,
-        0.0
+        0
        ],
        "yaw": 0.0,
        "scale": [
+        0.688,
         1.0,
-        1.0,
-        1.0
+        0.87
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        508.0,
+        246.0
+       ],
+       "offset_cm": [
+        -925.3,
+        237.1,
+        0
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.32,
+        0.56,
+        0.87
        ]
       },
       {
@@ -102459,15 +102696,15 @@
    "footprints": [
     {
      "px": [
-      461.25,
-      241.15
+      470.09,
+      241.29
      ],
      "yaw": 0.0,
      "rect_cm": [
       -620.0,
-      -335.0,
+      -335,
       620.0,
-      435.0
+      435
      ]
     }
    ],
@@ -105641,27 +105878,8 @@
     {
      "id": "S586_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_two_storey frame 4: SM_House_Stonebrook_TwoStorey_01, front x 1.00, 0.0 m east of its hardbox middle, no door sprite in reach; yard: 84 m of fence in 23 modules along its hardness outline; the same building as S618_cottage2 on the next screen: one module inside that house, no door or fence of its own",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Kits/Stonebrook440/SM_House_Stonebrook_TwoStorey_01",
-       "px": [
-        132.98,
-        562.14
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "yaw": 0.0,
-       "scale": [
-        0.985,
-        0.985,
-        0.985
-       ]
-      }
-     ],
+     "note": "Rear of the two-storey house on the adjoining screen.",
+     "modules": [],
      "hide": [
       "S586_P04"
      ],
@@ -105669,23 +105887,9 @@
      "twin_of": "S618_cottage2"
     }
    ],
-   "footprints": [
-    {
-     "px": [
-      147.0,
-      468.95
-     ],
-     "yaw": 0.0,
-     "rect_cm": [
-      -610.0,
-      -485.0,
-      610.0,
-      585.0
-     ]
-    }
-   ],
+   "footprints": [],
    "stands_for": {
-    "S586_P04": "S586_cottage1"
+    "S586_P04": "S618_cottage2"
    }
   },
   "587": {
@@ -105693,27 +105897,8 @@
     {
      "id": "S587_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_large frame 6: SM_Cottage_Thatched_Large_PR, front x 1.60, 0.0 m east of its hardbox middle, no door sprite in reach; yard: 85 m of fence in 25 modules along its hardness outline; the same building as S619_cottage2 on the next screen: one module inside that house, no door or fence of its own",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Large_PR",
-       "px": [
-        -10.45,
-        650.18
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "yaw": 0.0,
-       "scale": [
-        1.576,
-        0.985,
-        0.985
-       ]
-      }
-     ],
+     "note": "The adjoining screen draws this cottage with S619_cottage2.",
+     "modules": [],
      "hide": [
       "S587_P05"
      ],
@@ -105721,23 +105906,9 @@
      "twin_of": "S619_cottage2"
     }
    ],
-   "footprints": [
-    {
-     "px": [
-      12.0,
-      641.28
-     ],
-     "yaw": 0.0,
-     "rect_cm": [
-      -860.0,
-      -385.0,
-      860.0,
-      485.0
-     ]
-    }
-   ],
+   "footprints": [],
    "stands_for": {
-    "S587_P05": "S587_cottage1"
+    "S587_P05": "S619_cottage2"
    }
   },
   "589": {
@@ -109902,27 +110073,8 @@
     {
      "id": "S618_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_large frame 6: SM_Cottage_Thatched_Large_PR, front x 1.60, 0.0 m east of its hardbox middle, no door sprite in reach; yard: 85 m of fence in 25 modules along its hardness outline; the same building as S619_cottage2 on the next screen: one module inside that house, no door or fence of its own",
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Large_PR",
-       "px": [
-        588.91,
-        248.65
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "yaw": 0.0,
-       "scale": [
-        1.576,
-        0.985,
-        0.985
-       ]
-      }
-     ],
+     "note": "The adjoining screen draws this cottage with S619_cottage2.",
+     "modules": [],
      "hide": [
       "S618_P01",
       "S618_P12"
@@ -109933,7 +110085,7 @@
     {
      "id": "S618_cottage2",
      "kind": "cottage",
-     "note": "cottage_thatched_two_storey frame 4: SM_House_Stonebrook_TwoStorey_01, front x 1.00, 1.4 m west of its hardbox middle, door at S618_P11; yard: 74 m of fence in 20 modules along its hardness outline",
+     "note": "Two-storey thatched cottage shared with 586. The south step marks the S618_P11 door.",
      "modules": [
       {
        "mesh": "/Game/Dink/Kits/Stonebrook440/SM_House_Stonebrook_TwoStorey_01",
@@ -109942,8 +110094,8 @@
         80.0
        ],
        "offset_cm": [
-        -141.0,
-        808.8,
+        -272.2,
+        972.9,
         0.0
        ],
        "yaw": 0.0,
@@ -110384,21 +110536,8 @@
    "footprints": [
     {
      "px": [
-      612.0,
-      241.5
-     ],
-     "yaw": 0.0,
-     "rect_cm": [
-      -860.0,
-      -385.0,
-      860.0,
-      485.0
-     ]
-    },
-    {
-     "px": [
-      132.54,
-      161.94
+      122.91,
+      165.34
      ],
      "yaw": 0.0,
      "rect_cm": [
@@ -110410,8 +110549,8 @@
     }
    ],
    "stands_for": {
-    "S618_P01": "S618_cottage1",
-    "S618_P12": "S618_cottage1",
+    "S618_P01": "S619_cottage2",
+    "S618_P12": "S619_cottage2",
     "S618_P02": "S618_cottage2",
     "S618_P09": "S618_cottage2",
     "S618_P10": "S618_cottage2",
@@ -110423,7 +110562,7 @@
     {
      "id": "S619_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_small frame 7: SM_Cottage_Thatched_Small_PR, front x 1.60, 3.6 m west of its hardbox middle, door at S619_P12; yard: 62 m of fence in 18 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_Small_PR, oak surround at S619_P12; yard: 62 m of fence in 18 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Small_PR",
@@ -110432,9 +110571,9 @@
         215.0
        ],
        "offset_cm": [
-        -361.0,
-        154.5,
-        0.0
+        -298.1,
+        242.4,
+        0
        ],
        "yaw": 0.0,
        "scale": [
@@ -110450,15 +110589,33 @@
         215.0
        ],
        "offset_cm": [
-        -668.0,
-        435.5,
-        0.0
+        -845.2,
+        527.4,
+        0
        ],
        "yaw": 0.0,
        "scale": [
+        0.688,
         1.0,
-        1.0,
-        1.0
+        0.87
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        402.0,
+        215.0
+       ],
+       "offset_cm": [
+        -795.7,
+        531.4,
+        0
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.32,
+        0.56,
+        0.87
        ]
       },
       {
@@ -110819,7 +110976,7 @@
     {
      "id": "S619_cottage2",
      "kind": "cottage",
-     "note": "cottage_thatched_large frame 6: SM_Cottage_Thatched_Large_PR, front x 1.60, 2.2 m west of its hardbox middle, door at S619_P09; yard: 83 m of fence in 24 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_Large_PR, oak surround at S619_P09; yard: 83 m of fence in 24 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_Large_PR",
@@ -110828,9 +110985,9 @@
         248.0
        ],
        "offset_cm": [
-        -224.0,
-        4.7,
-        0.0
+        -156.9,
+        22.4,
+        0
        ],
        "yaw": 0.0,
        "scale": [
@@ -110846,15 +111003,33 @@
         248.0
        ],
        "offset_cm": [
-        414.0,
-        335.7,
-        0.0
+        504.3,
+        357.4,
+        0
        ],
        "yaw": 0.0,
        "scale": [
+        0.8385,
         1.0,
-        1.0,
-        1.0
+        0.92
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        12.0,
+        248.0
+       ],
+       "offset_cm": [
+        564.7,
+        361.4,
+        0
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.39,
+        0.56,
+        0.92
        ]
       },
       {
@@ -111342,28 +111517,28 @@
    "footprints": [
     {
      "px": [
-      364.9,
-      230.47
+      375.6,
+      236.13
      ],
      "yaw": 0.0,
      "rect_cm": [
       -620.0,
-      -335.0,
+      -335,
       620.0,
-      435.0
+      435
      ]
     },
     {
      "px": [
-      -11.05,
-      248.47
+      -1.92,
+      249.97
      ],
      "yaw": 0.0,
      "rect_cm": [
       -860.0,
-      -385.0,
+      -385,
       860.0,
-      485.0
+      485
      ]
     }
    ],
@@ -124190,7 +124365,7 @@
     {
      "id": "S734_cottage1",
      "kind": "cottage",
-     "note": "cottage_thatched_l_shape frame 10: SM_Cottage_Thatched_LShape_PR, front x 1.17, 0.5 m east of its hardbox middle, door at S734_P31; yard: 104 m of fence in 28 modules along its hardness outline",
+     "note": "SM_Cottage_Thatched_LShape_PR, oak surround at S734_P31; yard: 104 m of fence in 28 modules along its hardness outline",
      "modules": [
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_Cottage_Thatched_LShape_PR",
@@ -124199,9 +124374,9 @@
         244.0
        ],
        "offset_cm": [
-        47.3,
-        668.8,
-        0.0
+        170.0,
+        670.7,
+        0
        ],
        "yaw": 0.0,
        "scale": [
@@ -124217,15 +124392,33 @@
         244.0
        ],
        "offset_cm": [
-        431.0,
-        1244.8,
-        0.0
+        574.6,
+        1220.7,
+        0
        ],
        "yaw": 0.0,
        "scale": [
+        0.7525,
         1.0,
-        1.0,
-        1.0
+        0.9
+       ]
+      },
+      {
+       "mesh": "/Game/Dink/Photoreal/Structures/SM_Threshold_Oak",
+       "px": [
+        262.0,
+        244.0
+       ],
+       "offset_cm": [
+        628.8,
+        1224.7,
+        0
+       ],
+       "yaw": 180.0,
+       "scale": [
+        0.35,
+        0.56,
+        0.9
        ]
       },
       {
@@ -124877,15 +125070,15 @@
    "footprints": [
     {
      "px": [
-      268.59,
-      292.32
+      281.49,
+      281.26
      ],
      "yaw": 0.0,
      "rect_cm": [
-      -605.7,
-      -360.0,
-      605.7,
-      460.0
+      -588.1,
+      -500,
+      588.1,
+      700
      ]
     }
    ],
@@ -125200,8 +125393,8 @@
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_749",
        "px": [
-        420,
-        120
+        400,
+        110
        ],
        "offset_cm": [
         0,
@@ -125232,8 +125425,8 @@
       {
        "mesh": "/Game/Dink/Photoreal/Structures/SM_LowCliff_750",
        "px": [
-        160,
-        120
+        180,
+        100
        ],
        "offset_cm": [
         0,
@@ -128176,342 +128369,6 @@
    ],
    "footprints": [],
    "stands_for": {}
-  },
-  "465": {
-   "houses": [
-    {
-     "id": "S465_footing",
-     "kind": "footing",
-     "hide": [],
-     "modules": [
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
-       "px": [
-        336.83,
-        213.71
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -36.8
-       ],
-       "yaw": 91.3,
-       "scale": [
-        0.544,
-        0.54,
-        0.526
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
-       "px": [
-        336.47,
-        223.22
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -46.4
-       ],
-       "yaw": 88.4,
-       "scale": [
-        0.667,
-        0.65,
-        0.648
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_C_PR",
-       "px": [
-        337.05,
-        231.88
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -18.1
-       ],
-       "yaw": 93.3,
-       "scale": [
-        0.694,
-        0.653,
-        0.599
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_02_PR",
-       "px": [
-        330.43,
-        233.19
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -1.5
-       ],
-       "yaw": 284.3,
-       "scale": [
-        0.856,
-        0.856,
-        0.308
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
-       "px": [
-        336.33,
-        240.08
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -33.1
-       ],
-       "yaw": 101.8,
-       "scale": [
-        0.532,
-        0.486,
-        0.492
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_01_PR",
-       "px": [
-        329.73,
-        240.85
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -1.5
-       ],
-       "yaw": 280.3,
-       "scale": [
-        0.818,
-        0.818,
-        0.37
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_C_PR",
-       "px": [
-        335.96,
-        248.24
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -21.6
-       ],
-       "yaw": 85.7,
-       "scale": [
-        0.709,
-        0.739,
-        0.633
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
-       "px": [
-        336.47,
-        257.48
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -37.5
-       ],
-       "yaw": 96.2,
-       "scale": [
-        0.646,
-        0.568,
-        0.565
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
-       "px": [
-        336.61,
-        266.16
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -25.2
-       ],
-       "yaw": 86.4,
-       "scale": [
-        0.502,
-        0.468,
-        0.41
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
-       "px": [
-        336.93,
-        274.23
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -31.7
-       ],
-       "yaw": 95.6,
-       "scale": [
-        0.562,
-        0.522,
-        0.501
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_03_PR",
-       "px": [
-        332.61,
-        273.98
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -1.5
-       ],
-       "yaw": 308.9,
-       "scale": [
-        0.662,
-        0.662,
-        0.382
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
-       "px": [
-        336.88,
-        283.81
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -46.4
-       ],
-       "yaw": 94.3,
-       "scale": [
-        0.671,
-        0.61,
-        0.646
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_02_PR",
-       "px": [
-        332.82,
-        286.38
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -1.5
-       ],
-       "yaw": 0.5,
-       "scale": [
-        0.649,
-        0.649,
-        0.377
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
-       "px": [
-        337.01,
-        292.94
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -31.5
-       ],
-       "yaw": 97.5,
-       "scale": [
-        0.507,
-        0.53,
-        0.505
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_01_PR",
-       "px": [
-        332.68,
-        294.59
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -1.5
-       ],
-       "yaw": 133.8,
-       "scale": [
-        0.82,
-        0.82,
-        0.364
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
-       "px": [
-        336.3,
-        300.95
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -37.0
-       ],
-       "yaw": 96.1,
-       "scale": [
-        0.554,
-        0.544,
-        0.546
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Escarpment_Talus_03_PR",
-       "px": [
-        330.15,
-        301.65
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -1.5
-       ],
-       "yaw": 221.5,
-       "scale": [
-        0.772,
-        0.772,
-        0.337
-       ]
-      },
-      {
-       "mesh": "/Game/Dink/Photoreal/Structures/SM_Boulder_Field_B_PR",
-       "px": [
-        336.7,
-        310.38
-       ],
-       "offset_cm": [
-        0.0,
-        0.0,
-        -32.5
-       ],
-       "yaw": 83.3,
-       "scale": [
-        0.597,
-        0.609,
-        0.49
-       ]
-      }
-     ],
-     "note": "Low stone apron at the foot of the stone house wall at the head of the town pond; walkable, under 12 cm."
-    }
-   ]
   }
  }
 }

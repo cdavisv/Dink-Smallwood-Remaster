@@ -111,7 +111,7 @@ kill_cur_item,inventory,3,command,implemented,"removes the armed item: its `disa
 load_game,system,3,command,implemented,"UDinkSaveSubsystem::LoadFromSlot(""dink_save<N>""); ends the script"
 set_dink_speed,stats,3,command,implemented,"Dink's walk speed (D:7563-7575, read at D:17311-17321): 1, 2, 3 give 12, 6, 3 px per frame (main.c sets 3; item-bt.c's boots 2); the pawn's top speed is scaled by that over 3"
 set_mode,system,3,command,recorded,engine/menu mode switch of the 2D title and escape screens; no equivalent yet
-sp_disabled,sprites,3,command,recorded,"sprite disabled flag, recorded"
+sp_disabled,sprites,3,command,implemented,"not drawn while set (the draw list skips it, D:17216), like nodraw; its hardness stays"
 stopmidi,audio,3,command,implemented,audio stub: logs the music stop
 =cur_weapon,fact-write,2,fact write,implemented,Ink VAR mirrored into UDinkFactSubsystem (and from there into the player's UDinkStatsComponent for stats)
 =lifemax,fact-write,2,fact write,implemented,Ink VAR mirrored into UDinkFactSubsystem (and from there into the player's UDinkStatsComponent for stats)

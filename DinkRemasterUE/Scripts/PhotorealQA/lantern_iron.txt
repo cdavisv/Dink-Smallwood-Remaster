@@ -1,0 +1,401 @@
+wait 16
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+dink.Skip
+wait 1
+t.MaxFPS 45
+dink.ScreenScripts 0
+dink.World.Rain 0
+dink.Fact lifemax 999
+dink.Fact life 999
+dink.Goto 38 389 254
+dink.View -90 -7
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r038.jsonl
+shot <PROJECT>/Saved/LanternIron/r038player.png
+dink.CalAnchor 305 -198.29
+dink.CalCam 120 336 170 0 0 245 63
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r038room.png
+dink.CalCam 48 61 218 0 0 220 49
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r038iron.png
+dink.CalCam 15 74 273 0 0 283 49
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r038hook.png
+dink.CalCam 35 61 273 0 0 295 46
+wait 1.25
+shot <PROJECT>/Saved/LanternIron/r038cap.png
+r.ForceLOD 0
+dink.CalCam 37 95 258 0 0 286 47
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r038lod0.png
+r.ForceLOD 1
+dink.CalCam 37 95 258 0 0 286 47
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r038lod1.png
+r.ForceLOD 2
+dink.CalCam 37 95 258 0 0 286 47
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r038lod2.png
+r.ForceLOD -1
+dink.CalCam 64 240 205 0 0 252.0 58
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r038full.png
+dink.CalCam 77 93 244 0 0 267 56
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r038high.png
+dink.CalCam 0 240 170 0 0 265 40
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r038chain.png
+dink.CalCam off
+dink.Goto 70 300 321
+dink.View -90 -7
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r070.jsonl
+shot <PROJECT>/Saved/LanternIron/r070player.png
+dink.CalAnchor 750 -530
+dink.CalCam 120 336 170 0 0 245 63
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r070room.png
+dink.CalCam 48 61 218 0 0 220 49
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r070iron.png
+dink.CalCam 15 74 273 0 0 283 49
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r070hook.png
+dink.CalCam 35 61 329 0 0 351 46
+wait 1.25
+shot <PROJECT>/Saved/LanternIron/r070cap.png
+r.ForceLOD 0
+dink.CalCam 37 95 258 0 0 286 47
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r070lod0.png
+r.ForceLOD 1
+dink.CalCam 37 95 258 0 0 286 47
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r070lod1.png
+r.ForceLOD 2
+dink.CalCam 37 95 258 0 0 286 47
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r070lod2.png
+r.ForceLOD -1
+dink.CalCam 64 352 205 0 0 280.0 58
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r070full.png
+dink.CalCam 77 93 244 0 0 267 56
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r070high.png
+dink.CalCam 0 240 170 0 0 265 40
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r070chain.png
+dink.CalCam off
+dink.Goto 260 300 230
+dink.View -90 -7
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r260.jsonl
+shot <PROJECT>/Saved/LanternIron/r260player.png
+dink.CalAnchor 750 -75
+dink.CalCam 120 336 170 0 0 245 63
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r260room.png
+dink.CalCam 48 61 218 0 0 220 49
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r260iron.png
+dink.CalCam 15 74 273 0 0 283 49
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r260hook.png
+dink.CalCam 62 -24 464 0 0 495 46
+wait 1.25
+shot <PROJECT>/Saved/LanternIron/r260cap.png
+r.ForceLOD 0
+dink.CalCam 37 95 258 0 0 286 47
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r260lod0.png
+r.ForceLOD 1
+dink.CalCam 37 95 258 0 0 286 47
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r260lod1.png
+r.ForceLOD 2
+dink.CalCam 37 95 258 0 0 286 47
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r260lod2.png
+r.ForceLOD -1
+dink.CalCam 64 640 205 0 0 352.0 58
+wait 1.2
+shot <PROJECT>/Saved/LanternIron/r260full.png
+dink.CalCam 77 93 244 0 0 267 56
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r260high.png
+dink.CalCam 0 240 170 0 0 265 40
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r260chain.png
+dink.CalCam off
+dink.Goto 98 538 178
+dink.View -90 -7
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r098.jsonl
+shot <PROJECT>/Saved/LanternIron/r098player.png
+dink.CalAnchor -405 -60.75
+dink.CalCam 120 336 170 0 0 319.5 63
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r098room.png
+dink.CalCam 48 61 292.5 0 0 294.5 49
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r098iron.png
+dink.CalCam 15 74 347.5 0 0 357.5 49
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r098hook.png
+dink.CalCam 77 93 318.5 0 0 341.5 56
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r098high.png
+dink.CalCam 0 240 170 0 0 339.5 40
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r098chain.png
+dink.CalCam off
+dink.Goto 229 300 210
+dink.View -90 -7
+wait 2.5
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r229.jsonl
+shot <PROJECT>/Saved/LanternIron/r229player.png
+dink.CalAnchor 750 25
+dink.CalCam 120 336 170 0 0 245 63
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r229room.png
+dink.CalCam 48 61 218 0 0 220 49
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r229iron.png
+dink.CalCam 15 74 273 0 0 283 49
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r229hook.png
+dink.CalCam 77 93 244 0 0 267 56
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r229high.png
+dink.CalCam 0 240 170 0 0 265 40
+wait 1.3
+shot <PROJECT>/Saved/LanternIron/r229chain.png
+dink.CalCam off
+dink.Goto 2 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r002.jsonl
+dink.Goto 3 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r003.jsonl
+dink.Goto 4 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r004.jsonl
+dink.Goto 5 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r005.jsonl
+dink.Goto 6 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r006.jsonl
+dink.Goto 33 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r033.jsonl
+dink.Goto 34 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r034.jsonl
+dink.Goto 35 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r035.jsonl
+dink.Goto 36 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r036.jsonl
+dink.Goto 37 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r037.jsonl
+dink.Goto 65 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r065.jsonl
+dink.Goto 66 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r066.jsonl
+dink.Goto 67 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r067.jsonl
+dink.Goto 68 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r068.jsonl
+dink.Goto 97 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r097.jsonl
+dink.Goto 102 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r102.jsonl
+dink.Goto 129 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r129.jsonl
+dink.Goto 130 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r130.jsonl
+dink.Goto 133 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r133.jsonl
+dink.Goto 161 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r161.jsonl
+dink.Goto 162 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r162.jsonl
+dink.Goto 193 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r193.jsonl
+dink.Goto 194 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r194.jsonl
+dink.Goto 195 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r195.jsonl
+dink.Goto 196 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r196.jsonl
+dink.Goto 197 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r197.jsonl
+dink.Goto 225 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r225.jsonl
+dink.Goto 226 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r226.jsonl
+dink.Goto 228 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r228.jsonl
+dink.Goto 261 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r261.jsonl
+dink.Goto 289 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r289.jsonl
+dink.Goto 290 300 210
+dink.View -90 -7
+wait 1.2
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r290.jsonl
+dink.Goto 69 202 128
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r069.jsonl
+dink.Goto 99 127 169
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r099.jsonl
+dink.Goto 100 193 296
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r100.jsonl
+dink.Goto 101 165 284
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r101.jsonl
+dink.Goto 131 201 141
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r131.jsonl
+dink.Goto 132 188 121
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r132.jsonl
+dink.Goto 164 146 260
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r164.jsonl
+dink.Goto 165 165 131
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r165.jsonl
+dink.Goto 166 356 137
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r166.jsonl
+dink.Goto 198 195 121
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r198.jsonl
+dink.Goto 227 165 121
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r227.jsonl
+dink.Goto 257 177 199
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r257.jsonl
+dink.Goto 258 127 276
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r258.jsonl
+dink.Goto 259 204 149
+wait 1.75
+dink.Player
+dink.SceneAudit <PROJECT>/Saved/LanternIron/r259.jsonl
+quit

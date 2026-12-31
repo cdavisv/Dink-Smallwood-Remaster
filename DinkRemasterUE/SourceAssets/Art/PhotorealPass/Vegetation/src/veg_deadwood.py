@@ -1,209 +1,291 @@
-"""Deadwood: stumps, fallen log, forked fallen branch, twig cluster. Materials: MI_Veg_Deadwood (bark bands) + MI_Veg_DeadwoodEnd (cut face)."""
-import numpy as np, math
-from bl_tree import *
-UP = np.array([0, 0, 1.0])
-def mats(): return [game_mat('MI_Veg_Deadwood', 'T_Veg_Deadwood'), game_mat('MI_Veg_DeadwoodEnd', 'T_Veg_DeadwoodEnd')]
-def clamp_ground(mb):
-    V = np.asarray(mb.v); V[:, 2] = np.maximum(V[:, 2], 0.0); mb.v = list(V); recenter(mb)
+"""Sawn stumps and the fallen wood of sequence 91."""
+from math import cos, sin, exp, tau
 
-def shards(mb, c, axis, r, rng, n=7, L=(0.08, 0.3), step=1):
-    n = n * 4          # torn fibres: many thin splinters of uneven length
-    axis = nrm(axis); a = np.array([0, 0, 1.0]) if abs(axis[2]) < 0.9 else np.array([1.0, 0, 0]); u = nrm(np.cross(a, axis)); w = np.cross(axis, u)
-    for i in range(n):
-        ang = 2 * math.pi * i / n + rng.uniform(0, 0.5); rr = r * rng.uniform(0.2, 0.85); o = (math.cos(ang) * u + math.sin(ang) * w) * rr
-        ln = rng.uniform(*L); pts = np.array([c + o - axis * 0.06, c + o * 0.95 + axis * ln * 0.5, c + o * 0.85 + axis * ln + rng.normal(0, 0.01, 3)])
-        if i % step == 0: mb.tube(pts, [r * 0.2, r * rng.uniform(0.05, 0.14), r * 0.01], 3, 'limb', 1, 0.6, cap=True)
+import numpy as np
 
-def cut_face(mb, c, n, ring_pts, rmax, rng, uvrot=0.0):
-    """end-grain disc: centre + mid ring + rim (ring_pts are the outer loop positions)."""
-    n = nrm(n); m = len(ring_pts); ring = np.asarray(ring_pts); rng = np.random.default_rng(1234)
-    a = np.array([1.0, 0, 0]) if abs(n[0]) < 0.9 else np.array([0, 1.0, 0]); u = nrm(np.cross(n, a)); w = np.cross(n, u)
-    def uv(p):
-        d = p - c; x = np.dot(d, u) / rmax; y = np.dot(d, w) / rmax
-        ca, sa = math.cos(uvrot), math.sin(uvrot)
-        return (0.5 + 0.44 * (x * ca - y * sa), 0.5 + 0.44 * (x * sa + y * ca))
-    V = [np.array(c)]; N = [n]; U = [uv(np.array(c))]; F = []
-    for f in (0.5, 0.93, 1.0):
-        for i in range(m):
-            p = c + (ring[i] - c) * f
-            if f < 1: p = p + n * (rng.normal(0, 0.004) + (0.012 if f > 0.9 else 0))
-            V.append(p); N.append(nrm(n + (ring[i] - c) * (0.6 if f == 1.0 else 0.0))); U.append(uv(c + (ring[i] - c) * min(f, 0.97)))
-    for i in range(m): F.append((0, 1 + i, 1 + (i + 1) % m))
-    for k in range(2):
-        for i in range(m):
-            a0 = 1 + k * m + i; a1 = 1 + k * m + (i + 1) % m; F.append((a0, a0 + m, a1 + m, a1))
-    mb.poly(V, N, U, 1, (0, 0, 0, 0), F)
+from bl_tree import game_mat, nrm
+from stump import Wood, UP
 
-def dome(mb, c, n, r, h, sides=8):
-    r = r * 0.7; h = h * 0.8
-    """moss cushion: a low dome mapped to the mossy bottom of the 'base' band"""
-    n = nrm(n); a = np.array([1.0, 0, 0]) if abs(n[0]) < 0.9 else np.array([0, 1.0, 0]); u = nrm(np.cross(n, a)); w = np.cross(n, u)
-    V = [np.array(c) + n * h]; N = [n]; U = [(0.5, 0.06)]; F = []
-    for ring, (rr, hh) in enumerate(((0.6, 0.72), (1.0, -0.01))):
-        for k in range(sides):
-            ang = 2 * math.pi * k / sides + ring * 0.5; o = math.cos(ang) * u + math.sin(ang) * w
-            V.append(np.array(c) + o * r * rr * (0.7 + 0.6 * abs(math.sin(k * 2.3 + r * 90 + ring))) + n * h * hh * (0.8 + 0.4 * math.sin(k * 1.7 + r * 50))); N.append(nrm(n * (1.6 if ring == 0 else 0.7) + o))
-            U.append((0.5 + 0.12 * rr * math.cos(ang), 0.06 + 0.035 * rr * math.sin(ang)))
-    for k in range(sides):
-        F.append((0, 1 + k, 1 + (k + 1) % sides)); F.append((1 + k, 1 + sides + k, 1 + sides + (k + 1) % sides, 1 + (k + 1) % sides))
-    mb.poly(V, N, U, 0, (0, 0, 0, 0), F)
+# Original LOD0 envelopes in metres. The runtime seats these by bounds.
+SIZE = {
+    'SM_Veg_FallenLog_01': (3.10983204, .82678312, .57935524),
+    'SM_Veg_FallenBranch_Forked_01': (2.14890242, .83463138, .19121744),
+    'SM_Veg_TwigCluster_01': (.83960956, .68684388, .21720402),
+}
 
-def bracket(mb, p, out, r, rng, sides=7):
-    """bracket fungus: a half-disc shelf, pale zoned top (end-grain texture rings), mapped to the cut-face material"""
-    out = nrm(out); side = nrm(np.cross(UP, out)); th = r * 0.28
-    V = [np.array(p) - out * 0.01 + UP * th * 0.3]; N = [UP]; U = [(0.5, 0.5)]; F = []
-    for k in range(sides + 1):
-        ang = math.pi * k / sides; o = math.cos(ang) * side + math.sin(ang) * out; rr = r * (0.9 + 0.2 * rng.random()) * (0.75 + 0.25 * math.sin(ang))
-        V.append(np.array(p) + o * rr + UP * rng.normal(0, r * 0.03)); N.append(nrm(UP * 0.8 + o * 0.6)); U.append((0.5 + 0.3 * math.cos(ang), 0.5 + 0.3 * math.sin(ang)))
-    for k in range(sides + 1):
-        ang = math.pi * k / sides; o = math.cos(ang) * side + math.sin(ang) * out
-        V.append(V[1 + k] * 1.0 - UP * th + (-o) * r * 0.25); N.append(nrm(-UP + o * 0.4)); U.append((0.5 + 0.42 * math.cos(ang), 0.5 + 0.42 * math.sin(ang)))
-    for k in range(sides):
-        F.append((0, 1 + k, 2 + k)); F.append((1 + k, sides + 2 + k, sides + 3 + k, 2 + k))
-    mb.poly(V, N, U, 1, (0, 0, 0, 0), F)
+
+def mats():
+    return [game_mat('MI_Veg_Deadwood', 'T_Veg_Deadwood'),
+            game_mat('MI_Veg_DeadwoodEnd', 'T_Veg_DeadwoodEnd')]
+
 
 def build_stump(name, lod):
-    seed = {'SM_Veg_Stump_01': 61, 'SM_Veg_Stump_02': 67}[name]; rng = np.random.default_rng(seed); mb = MeshB()
-    big = name.endswith('01'); r0 = 0.27 if big else 0.21; hc = 0.52 if big else 0.38
-    tilt = np.array([rng.normal(0, 0.05), rng.normal(0, 0.05)])
-    axis = lambda z: np.array([tilt[0] * z, tilt[1] * z, z]); rfun = lambda z: r0 * (1.0 - 0.06 * z / hc)
-    # The bole with a gentle swelling at its foot (one surface), then the buttress roots as their own thick, tapering, wandering
-    # limbs: they leave the bole a hand above the soil, run out over it and dive under. (The first build drew the roots as
-    # ridges of the bole surface: flat, straight fins.)
-    mb.root_base(axis, rfun, seed, lod, top=hc, strength=0.28, nroots=6 if big else 5, soft=True, tubes=False)
-    base, R, S, angs = mb.last_base
-    rr = np.random.default_rng(seed + 11); nroot = 6 if big else 5
-    az = np.sort((np.arange(nroot) + rr.uniform(-0.38, 0.38, nroot)) * 2 * math.pi / nroot + rr.uniform(0, 6.28))
+    import stump
+    return stump.build(name, lod, mats())
 
-    def root(o, start, thick, L, bend, wob, n, sides, h_up):
-        """One root: a shoulder high on the bole, sweeping down to the soil, running along it and sinking under."""
-        side = np.array([-o[1], o[0], 0.0]); t = np.linspace(0, 1, n + 1)
-        rad = thick * (1 - 0.86 * t ** 1.25) * (1 + 0.25 * np.exp(-t / 0.12)) * (1 + 0.13 * np.sin(t * 17 + wob) + 0.07 * np.sin(t * 31 + 2 * wob))
-        z = h_up * np.exp(-t / 0.16) + rad * 0.3 - (0.10 + thick) * np.clip(t - 0.35, 0, 1) ** 2 * 3.0      # half buried along its run
-        lat = bend * L * t ** 1.7 + 0.05 * L * np.sin(t * 7 + wob) * t
-        pp = np.array([start + o * (L * t[i]) + side * lat[i] + np.array([0, 0, z[i]]) for i in range(n + 1)])
-        pp[:, 2] = np.maximum(pp[:, 2], -BELOW_GROUND + rad * 0.4)
-        mb.tube(pp, rad, sides, 'body', 1, 0.6, cap=True, level_base=False)
-        return pp, rad
 
-    for k in range(nroot):
-        thick = r0 * rr.uniform(0.36, 0.56); L = r0 * rr.uniform(2.2, 5.6); bend = rr.uniform(-0.45, 0.45); wob = rr.uniform(0, 6.28)
-        if lod == 2 and thick < r0 * 0.44: continue
-        o = np.array([math.cos(az[k]), math.sin(az[k]), 0.0]); n = (12, 7, 6)[lod]
-        pp, rad = root(o, axis(0.0) * [1, 1, 0] + o * r0 * 0.25, thick, L, bend, wob, n, (10, 7, 5)[lod], rr.uniform(0.16, 0.30))
-        if lod < 2 and thick > r0 * 0.42:              # a thinner root forks off where the main one meets the soil
-            jx = int(n * 0.38); d = nrm(pp[jx + 1] - pp[jx]); d[2] = 0; sg = -1.0 if bend > 0 else 1.0
-            o2 = nrm(d + np.array([-d[1], d[0], 0.0]) * sg * 0.8)
-            root(o2, pp[jx] * [1, 1, 0], rad[jx] * 0.6, L * 0.5, sg * 0.25, wob + 2, (6, 4)[lod], (7, 5)[lod], 0.0)
-    c = axis(hc); nrmcut = nrm(np.array([rng.normal(0, 0.07), rng.normal(0, 0.07), 1]))
-    top = [mb.v[base + (R - 1) * S + j] for j in range(S)]
-    top = [p + nrmcut * (-np.dot(p - c, nrmcut)) for p in top]                               # planar, slightly tilted saw cut
-    for j in range(S): mb.v[base + (R - 1) * S + j] = top[j]
-    inner = [c + (p - c) * 0.93 for p in top]
-    cut_face(mb, c, nrmcut, inner, max(np.linalg.norm(np.asarray(top) - c, axis=1)), rng, rng.uniform(0, 6))
-    # bark standing proud of the cut and peeling away in places
-    prng = np.random.default_rng(seed + 5); V = []; N = []; U = []; F = []
-    for j in range(S):
-        o = nrm(top[j] - c); wv = math.sin(angs[j] * 3 + seed) + 0.6 * math.sin(angs[j] * 7 + 1.3); peel = wv > 0.9; up = 0.006 + 0.008 * wv if not peel else -0.02; outw = 0.003 if not peel else 0.022
-        V += [top[j], top[j] + o * outw + nrmcut * up, inner[j] + nrmcut * (up - 0.004)]; N += [o, nrm(o + nrmcut), nrm(nrmcut - o * 0.5)]
-        u = angs[j] / (2 * math.pi); U += [(u, 0.235), (u, 0.247), (u, 0.249)]
-    if lod < 2:
-        for j in range(S):
-            a0 = 3 * j; a1 = 3 * ((j + 1) % S)
-            if abs(angs[(j + 1) % S] - angs[j]) < 1.0: F += [(a0, a1, a1 + 1, a0 + 1), (a0 + 1, a1 + 1, a1 + 2, a0 + 2)]
-        mb.poly(V, N, U, 0, (0, 0, 0, 0), F)
-    for k in range(3 if big else 2):          # bracket fungi on the shaded side
-        az = 2.4 + k * 0.5 + rng.normal(0, 0.15); z = rng.uniform(0.14, hc * 0.75); o = np.array([math.cos(az), math.sin(az), 0])
-        bracket(mb if lod < 2 else MeshB(), axis(z) + o * rfun(z) * 1.2, o, rng.uniform(0.05, 0.1), rng, 7 if lod == 0 else 4)
-    for k in range(9):                        # moss cushions on the root shoulders and the rim
-        az = rng.uniform(0, 6.28); z = rng.choice([0.03, 0.08, 0.16, hc + 0.005]); o = np.array([math.cos(az), math.sin(az), 0])
-        rr = rfun(z) * (rng.uniform(1.25, 1.9) if z < 0.2 else rng.uniform(0.5, 0.9)); n = nrm(UP + o * (0.6 if z < 0.2 else 0.0))
-        dome(mb if (lod == 0 or (lod == 1 and k % 2 == 0)) else MeshB(), axis(z) + o * rr, n, rng.uniform(0.04, 0.09), rng.uniform(0.015, 0.03))
-    recenter(mb, xy=False)
-    return mb.build(f'{name}_LOD{lod}', mats())
+def finish(mb, name, lod):
+    v = np.asarray(mb.v)
+    size = np.array(SIZE[name])
+    scale = size/np.ptp(v, axis=0)
+    mb.v = list((v-v.min(0))*scale - size*[.5,.5,0])
+    mb.n = [nrm(n/scale) for n in mb.n]
+    mb.keep_z = True
+    # Explicit ring winding also holds on the concave rim of the hollow.
+    return mb.build(f'{name}_LOD{lod}', mats(), orient=False)
+
+
+def end_grain(mb, outside, inside, outer, inner, sign):
+    """Disc or annulus with a shared rim and separate end-grain UVs."""
+    n = len(outside)
+
+    def uv(j, r):
+        return .5+r*cos(tau*j/n), .5+r*sin(tau*j/n)
+
+    for j in range(n):
+        k = (j+sign) % n
+        ids = [outside[j], outside[k], inside[k]]
+        coords = [uv(j,outer), uv(k,outer), uv(k,inner)]
+        if inner:
+            ids.append(inside[j])
+            coords.append(uv(j,inner))
+        mb.face(ids, coords, 1)
+
+
+def snap(mb, ring, center, axis, sign, radius):
+    """Short bevel from the bark to a ragged, solid break."""
+    rim = []
+    n = len(ring)
+    for j, i in enumerate(ring):
+        d = mb.v[i]-center
+        p = center + .86*d + axis*sign*radius*(.07+.04*sin(3*tau*j/n))
+        rim.append(mb.vertex(p, sign*axis+.2*mb.n[i]))
+    end_grain(mb, ring, rim, .465, .398, sign)
+    hub = mb.vertex(center+sign*axis*.03*radius, sign*axis)
+    end_grain(mb, rim, [hub]*n, .398, 0., sign)
+
+
+def limb(mb, lod, controls, phase, bare=False):
+    """Cross sections in cm. Preserve every joint and both breaks at distance."""
+    points = np.asarray(controls, float)
+    radius = points[:,3]
+    sides = ((16,10,6) if radius[0]>=4 else (10,7,5) if radius[0]>=1.6 else (7,5,4))[lod]
+    axis = nrm(points[-1,:3]-points[0,:3])
+    ref = np.eye(3)[np.argmin(abs(axis))]
+    u = nrm(np.cross(ref,axis))
+    v = np.cross(axis,u)
+    widths = min(.53, .09*radius[0])
+    offset = .37+(.62-widths)*(.5+.48*sin(phase))
+    length = np.linalg.norm(np.diff(points[:,:3],axis=0),axis=1).sum()
+    height = min(.208 if bare else .595, length*.005)
+    base = .772 if bare else .128
+    previous = None
+    # One extra ring between joints near the camera softens straight runs.
+    for i in range(len(points)-1):
+        for f in ([0.,.5] if lod==0 else [0.])+([1.] if i==len(points)-2 else []):
+            t = (i+f)/(len(points)-1)
+            sample = points[i]*(1-f)+points[i+1]*f
+            if f:
+                left = points[max(0,i-1)]
+                right = points[min(len(points)-1,i+2)]
+                sample += .0625*(points[i]+points[i+1]-left-right)
+            center, r = sample[:3], sample[3]
+            # Compensate for silhouette loss on the coarsest polygon rings.
+            r *= {4:1.14, 5:1.061, 6:1.032}.get(sides,1.)
+            ring = []
+            for j in range(sides):
+                a = tau*j/sides
+                radial = u*cos(a)+v*sin(a)
+                rib = .046*sin(3*a+phase+t*2) + .032*cos(5*a-3*t)
+                torn = (.14*sin(3*a+phase)+.22*cos(a+phase)+.16*sin(7*a)) if t in (0.,1.) else 0
+                p = center + r*((1+rib)*radial+torn*axis)
+                ring.append(mb.vertex(p, radial+axis*(.27 if t==1 else -.27 if t==0 else .04)))
+            tex = base+height*t
+            if previous is None:
+                start = ring
+            else:
+                mb.strip(previous,ring,last,tex,widths,offset)
+            previous, last = ring, tex
+    snap(mb,start,points[0,:3],axis,-1,radius[0])
+    snap(mb,ring,points[-1,:3],axis,1,radius[-1])
+
+
+def hollow(mb, ring, center):
+    """Fold the annulus back through the mouth into a tapering rot pocket."""
+    n = len(ring)
+    axis = np.array([1.,0.,0.])
+    outer = [mb.v[i]-center for i in ring]
+    prev = ring
+    for depth, scale, bevel in ((1,.87,-1), (2,.56,-1), (5,.5,-.2),
+                                (14,.44,0), (31,.36,0), (46,.18,-.5)):
+        loop = []
+        for j, d in enumerate(outer):
+            a = tau*j/n
+            r = scale*(1+(.02 if depth==1 else .115)*sin(5*a+depth*.05)+.034*sin(11*a))
+            p = center + d*r + axis*(depth+.8*cos(7*a))
+            normal = axis*bevel + nrm(d)*(.2 if depth==1 else -.45 if depth==2 else -1)
+            loop.append(mb.vertex(p,normal))
+        if depth<=2:
+            end_grain(mb,prev,loop,.467 if depth==1 else .405,.405 if depth==1 else .255,-1)
+        else:
+            mb.strip(loop,prev,.15+depth*.01,.15+last*.01,.51,.455)
+        prev, last = loop, depth
+    back = mb.vertex(center+axis*51,-axis)
+    end_grain(mb,prev,[back]*n,.16,0.,-1)
+
+
+# Centre along the trunk, heading, half length and angular spread.
+PEELS = ((.236,.82,.106,.044), (.541,2.24,.127,.041),
+         (.82,1.1,.078,.057), (.69,-.21,.068,.038))
+
+
+def scar(t, a):
+    def distance(x, angle, width, spread):
+        bend = .117*sin(24*t)+.054*sin(57*t+a)
+        along = (t-x+.022*sin(11*a)+.012*cos(27*a))/width
+        return along**2+(1-cos(a-angle+bend))/spread
+    return min((distance(*patch),i) for i,patch in enumerate(PEELS))
+
+
+def panel(mb, corners, coords, field, edges):
+    """Cut along the irregular bark boundary. Both sides use each new vertex."""
+    def emit(ids, uv, patch=None):
+        if patch is None:
+            tex = [(u,.04+.69*v) for u,v in uv]
+        else:
+            x,_,width,_ = PEELS[patch]
+            tex = [(u,.878+.103*(v-x)/(width+.044)) for u,v in uv]
+        mb.face(ids,tex)
+
+    def cut(tri):
+        skin,wood = [],[]
+        for k,j in enumerate(tri):
+            prev = tri[k-1]
+            left,right = field[corners[prev]][0],field[corners[j]][0]
+            if (left<1)!=(right<1):
+                f = min(.92,max(.08,(1-left)/(right-left)))
+                a,b = corners[prev],corners[j]
+                edge = tuple(sorted((a,b)))
+                if edge not in edges:
+                    point = (1-f)*mb.v[a]+f*mb.v[b]
+                    normal = nrm((1-f)*mb.n[a]+f*mb.n[b])
+                    edges[edge] = mb.vertex(point+.52*normal,normal)
+                coord = [(1-f)*x+f*y for x,y in zip(coords[prev],coords[j])]
+                skin.append((edges[edge],coord))
+                wood.append((edges[edge],coord))
+            (wood if right<1 else skin).append((corners[j],coords[j]))
+        if skin:
+            emit(*zip(*skin))
+        if wood:
+            patch = min(field[corners[j]] for j in tri)[1]
+            emit(*zip(*wood),patch)
+
+    scores = [field[j] for j in corners]
+    if min(scores)[0]>=1:
+        emit(corners,coords)
+    elif max(scores)[0]<1:
+        emit(corners,coords,min(scores)[1])
+    else:
+        cut((0,1,2))
+        cut((2,3,0))
+
 
 def build_log(name, lod):
-    rng = np.random.default_rng(71); mb = MeshB(); L = 2.6; r0, r1 = 0.21, 0.13
-    sides = (16, 10, 6)[lod]; n = (16, 8, 4)[lod]
-    xs = np.linspace(-L / 2, L / 2, n + 1); zc = np.linspace(r0, r1, n + 1) * 0.8
-    pts = np.stack([xs, 0.09 * np.sin(xs * 1.1 + 0.4), zc + 0.012 * np.sin(xs * 2.3)], 1)
-    rad = np.linspace(r0, r1, n + 1) * (1 + 0.05 * np.sin(xs * 5.1) + 0.04 * np.sin(xs * 11.3 + 1))
-    ph = rng.uniform(0, 6.28, 3)
-    def radial(i, a): return 1 + 0.06 * math.sin(2 * a + ph[0] + xs[i] * 1.2) + 0.03 * math.sin(5 * a + ph[1] - xs[i] * 3) + 0.02 * math.sin(11 * a + ph[2])
-    # bare wood core, then the bark shell with sheets missing
-    b_in = mb.nv(); mb.tube(pts, rad - 0.014, sides, 'limb', 1, 0.8, radial=radial, cap=False)
-    f0 = len(mb.faces); b0 = mb.nv(); mb.tube(pts, rad, sides, 'body', 1, 2 * math.pi * r0, radial=radial, cap=False)
-    holes = [(0.28, 1.1, 0.16, 0.9), (0.62, 2.6, 0.2, 0.7), (0.85, 0.6, 0.1, 1.1), (0.45, 4.4, 0.12, 0.8)]       # (t along, angle, half-length t, half-angle)
-    drop = []
-    for fi in range(f0, len(mb.faces)):
-        k = fi - f0; i = k // sides; j = k % sides; t = (i + 0.5) / n; a = 2 * math.pi * (j + 0.5) / sides
-        for (ht, ha, hl, hw) in holes:
-            if abs(t - ht) < hl * (0.7 + 0.5 * math.sin(j * 1.7)) and abs((a - ha + math.pi) % (2 * math.pi) - math.pi) < hw * (0.7 + 0.4 * math.sin(i * 2.1)): drop.append(fi); break
-    for fi in reversed(drop): del mb.faces[fi]; del mb.uv[fi]; del mb.mat[fi]
-    for i in range(b_in, mb.nv()):      # oval section: a lying log settles
-        mb.v[i] = np.array([mb.v[i][0], mb.v[i][1], pts[0][2] * 0 + (mb.v[i][2] - 0.0) * 0.86])
-    first = [mb.v[b0 + j] for j in range(sides)]; c0 = np.mean(first, axis=0); ax0 = nrm(pts[1] - pts[0])
-    # rot hollow at the butt end: end-grain annulus and a dark tube going in
-    hol = [c0 + (p - c0) * 0.55 * (0.85 + 0.3 * math.sin(j * 1.3)) for j, p in enumerate(first)]
-    V = first + hol; N = [-ax0] * (2 * sides); rm = max(np.linalg.norm(np.asarray(first) - c0, axis=1))
-    u_ = nrm(np.cross(ax0, UP)); w_ = np.cross(u_, ax0)
-    U = [(0.5 + 0.44 * np.dot(p - c0, u_) / rm, 0.5 + 0.44 * np.dot(p - c0, w_) / rm) for p in V]
-    mb.poly(V, N, U, 1, (0, 0, 0, 0), [(j, (j + 1) % sides, sides + (j + 1) % sides, sides + j) for j in range(sides)])
-    deep = [p + ax0 * (0.55 + 0.1 * math.sin(j)) + (c0 - p) * 0.5 for j, p in enumerate(hol)]
-    V = hol + deep + [c0 + ax0 * 0.7]; N = [nrm(c0 - p) for p in hol] + [nrm(c0 - p + 1e-6) for p in deep] + [-ax0]
-    U = [(j / sides, 0.80) for j in range(sides)] + [(j / sides, 0.86) for j in range(sides)] + [(0.5, 0.88)]
-    F = [(j, (j + 1) % sides, sides + (j + 1) % sides, sides + j) for j in range(sides)] + [(sides + j, sides + (j + 1) % sides, 2 * sides) for j in range(sides)]
-    if lod < 2: mb.poly(V, N, U, 0, (0, 0, 0, 0), F)
-    last = np.array([pts[-1][0], pts[-1][1], pts[-1][2] * 0.86])
-    shards(mb if lod < 2 else MeshB(), last, nrm(pts[-1] - pts[-2]), r1, rng, 9, (0.1, 0.5), step=1 if lod == 0 else 3)
-    if lod == 2: mb.tube(np.array([last, last + nrm(pts[-1] - pts[-2]) * 0.2]), [r1, r1 * 0.2], sides, 'limb', 1, 0.6, cap=True)
-    for i, (t, az, ln) in enumerate([(0.3, 1.3, 0.28), (0.55, 2.2, 0.16), (0.72, 0.7, 0.4)]):   # branch stubs with collars and torn ends
-        tg = mb if not (lod == 2 and i != 2) else MeshB()
-        j = int(t * n); p = pts[j] * np.array([1, 1, 0.86]); d = nrm(pts[j + 1] - pts[j]); side = np.cross(UP, d); o = nrm(side * math.cos(az) + UP * math.sin(az) + d * 0.35)
-        pp = path(p + o * rad[j] * 0.5, o, ln + rad[j] * 0.5, 4, rng, 0.2); rr = rng.uniform(0.03, 0.045)
-        tg.tube(pp, rr * np.array([2.3, 1.35, 1.05, 0.95, 0.85]), (7, 5, 4)[lod], 'body', 1, 0.4, cap=False)
-        shards(tg if lod == 0 else MeshB(), pp[-1], nrm(pp[-1] - pp[-2]), rr * 0.8, rng, 3, (0.03, 0.12))
-        if lod > 0: tg.tube(np.array([pp[-1], pp[-1] + nrm(pp[-1] - pp[-2]) * 0.05]), [rr * 0.8, rr * 0.1], (5, 4)[lod - 1], 'limb', 1, 0.4, cap=True)
-    for k in range(10):                       # moss cushions along the top
-        t = rng.uniform(0.08, 0.92); j = int(t * n); a = math.pi / 2 + rng.normal(0, 0.5); c = pts[j] * np.array([1, 1, 0.86]); o = np.array([0, math.cos(a), math.sin(a) * 0.86])
-        dome(mb if (lod == 0 or (lod == 1 and k % 2 == 0)) else MeshB(), c + o * rad[j] * 0.98, nrm(o), rng.uniform(0.05, 0.11), rng.uniform(0.015, 0.03))
-    clamp_ground(mb)
-    return mb.build(f'{name}_LOD{lod}', mats())
+    mb = Wood()
+    sides = (48,32,16)[lod]
+    steps = (34,20,12)[lod]
+    centers = []
+    field, edges = {}, {}
+    for i in range(steps+1):
+        t = i/steps
+        radius = 21-6*t+1.35*cos(12*t)+.57*sin(25*t)
+        center = np.array([277*t, 7*sin(4*t-1), 17.4-4*t+1.75*sin(6*t)])
+        centers.append(center)
+        ring = []
+        for j in range(sides):
+            a = tau*j/sides
+            angle = a+.034*sin(8*t+2*a)+.046*t
+            radial = np.array([0.,cos(angle),sin(angle)])
+            r = radius*(1+.05*cos(3*a+3*t)+.034*sin(7*a-4*t)+.018*sin(17*a+7*t))
+            score = scar(t,a)
+            r -= 1.73*max(0,min(1,1.83-1.1*score[0]))
+            broken = 4+18*exp(9*(cos(a-1.08)-1))+10*exp(12*(cos(a-3.4)-1))
+            x = (broken+3.3*cos(6*a)+2.6*sin(13*a)+1.7*cos(17*a))*t**10 + (1-t)**9*(1.2*sin(7*a)+2.5*cos(a))
+            p = center + radial*r*[1,1,.9]+[x,0,0]
+            if p[2]<3:
+                p[2] = 3+.23*(p[2]-3)
+            field[mb.nv()] = score
+            ring.append(mb.vertex(p, radial+[.23 if i==steps else -.28 if i==0 else .02,0,0]))
+        if i==0:
+            first = ring
+        else:
+            for j in range(sides):
+                k = (j+1)%sides
+                # Put the longitudinal moss streak on the upper flank.
+                u = (j/sides+.125)%1.
+                v = u+1/sides
+                corners = (prev[j],prev[k],ring[k],ring[j])
+                if i==steps:
+                    mb.face(corners,((u,.796),(v,.796),(v,.95),(u,.95)))
+                else:
+                    panel(mb,corners,((u,(i-1)/steps),(v,(i-1)/steps),(v,t),(u,t)),field,edges)
+        prev = ring
+    hollow(mb,first,centers[0])
+    snap(mb,ring,np.mean([mb.v[j] for j in ring],axis=0),np.array([1.,0.,0.]),1,14.)
+    limb(mb,lod,[(62,-1,25,9),(67,-1,35,7),(72,-3,41,4.9),(81,-7,48,4),(86,-11,56,3.3)],1)
+    limb(mb,lod,[(148,15,19,8),(153,23,25,6),(157,34,30,4.3),(166,39,31,3.7)],3)
+    limb(mb,lod,[(195,-1,19,8),(200,-10,25,6),(203,-18,32,4.6),
+                 (212,-28,37,3.9),(217,-39,40,2.7)],5)
+    limb(mb,lod,[(211,-27,37,2.9),(212,-30,42,1.9),(216,-32,47,1.3)],7,True)
+    return finish(mb,name,lod)
 
-def _branch(mb, p0, d0, L, r0, rng, lod, depth=0, lift=0.0):
-    n = max(2, int(L / 0.16))                       # skeleton is always generated at LOD0 resolution so every LOD is the same branch
-    pp = path(p0, d0, L, n, rng, 0.35, lambda t, d, p: (0, 0, (0.8 if p[2] < r0 * 1.2 else -0.9) + lift))
-    rr = np.linspace(r0, max(0.003, r0 * 0.3), n + 1)
-    pp[:, 2] = np.maximum(pp[:, 2], rr * 0.8)
-    sides = (8 if r0 > 0.03 else (5 if r0 > 0.012 else 4), 5 if r0 > 0.03 else 3, 3)[lod]
-    band = 'body' if r0 > 0.018 and rng.random() < 0.8 else 'limb'; vph = int(rng.integers(0, 4))
-    sel = np.unique(np.round(np.linspace(0, n, max(2, int(n / (1, 2, 3.5)[lod]) + 1))).astype(int))
-    mb.tube(pp[sel], rr[sel], sides, band, 1, max(0.25, 6.28 * r0), cap=True, vphase=vph)
-    if depth < 2 and r0 > 0.007:
-        nk = (rng.integers(2, 4) if depth == 0 else rng.integers(1, 3))
-        for k in range(nk):
-            t = rng.uniform(0.3, 0.85); j = min(int(t * n), n - 1); d = nrm(pp[j + 1] - pp[j]); sd = nrm(np.cross(UP, d)) * (1 if k % 2 else -1)
-            dd = nrm(d * 0.75 + sd * rng.uniform(0.45, 0.9) + UP * rng.uniform(-0.1, 0.5))
-            _branch(mb if not (lod == 2 and depth == 1) else MeshB(), pp[j], dd, L * rng.uniform(0.35, 0.6), rr[j] * rng.uniform(0.5, 0.7), rng, lod, depth + 1, lift=rng.uniform(0, 0.5))
-    return pp
 
 def build_branch(name, lod):
-    rng = np.random.default_rng(83); mb = MeshB()
-    pp = _branch(mb, (-0.9, 0, 0.05), (1, 0.15, 0.1), 1.0, 0.05, rng, lod, depth=1)
-    d = nrm(pp[-1] - pp[-2]); sd = np.cross(UP, d)
-    _branch(mb, pp[-1] - d * 0.03, nrm(d + sd * 0.42 + UP * 0.1), 1.15, 0.036, rng, lod, 0)
-    _branch(mb, pp[-1] - d * 0.03, nrm(d - sd * 0.5 + UP * 0.25), 0.9, 0.03, rng, lod, 0, lift=0.3)
-    shards(mb if lod < 2 else MeshB(), np.array(pp[0]), -nrm(pp[1] - pp[0]), 0.05, rng, 5, (0.03, 0.12))
-    clamp_ground(mb)
-    return mb.build(f'{name}_LOD{lod}', mats())
+    mb = Wood()
+    # The bearing points are the heel, a knot under the fork and the long tip.
+    limb(mb,lod,[(0,-15,6,6.6),(12,-14,6,6.1),(31,-8,8,5.6),(51,-6,12,5.2),
+                 (63,-8,12,4.9),(84,-5,7,5.3),(95,0,5,6),(108,2,6,4.1),
+                 (123,-3,6,3.6),(147,-8,9,3),(158,-8,8,2.6),(178,-15,5,2),
+                 (193,-16,3,1.5),(211,-24,1,.82)],1)
+    limb(mb,lod,[(92,-1,6,5.3),(100,7,7,4.3),(110,14,10,3.7),(124,19,14,3.1),
+                 (141,27,13,2.8),(153,30,11,2.1),(169,38,6,1.6),(187,41,2,1)],2)
+    limb(mb,lod,[(53,-6,12,3.8),(61,-14,14,2.8),(78,-26,13,2.1),(89,-29,10,1.7),
+                 (102,-37,6,1.2),(114,-39,4,.7)],7)
+    limb(mb,lod,[(147,-8,9,2.6),(157,-17,10,1.8),(166,-24,7,1.3),
+                 (180,-29,4,.8),(186,-36,3,.44)],3)
+    limb(mb,lod,[(124,19,14,2.3),(128,27,15,1.6),(142,38,16,1.1),(146,46,18,.6)],5)
+    limb(mb,lod,[(155,31,11,1.85),(164,29,11,1.4),(178,21,9,.9),(195,19,5,.44)],8,True)
+    limb(mb,lod,[(78,-26,13,1.5),(82,-34,15,.93),(88,-38,18,.48)],2)
+    limb(mb,lod,[(31,-8,8,3.5),(34,-3,12,2.4),(36,1,16,1.8)],4)
+    limb(mb,lod,[(178,-15,5,1.57),(187,-9,7,1.03),(197,-6,7,.58)],9)
+    return finish(mb,name,lod)
+
 
 def build_twigs(name, lod):
-    rng = np.random.default_rng(97); mb = MeshB()
-    for i in range(5):
-        a = rng.uniform(0, 6.28); c = np.array([rng.normal(0, 0.16), rng.normal(0, 0.13), 0.008])
-        _branch(mb if (lod < 2 or i < 3) else MeshB(), c, (math.cos(a), math.sin(a), 0.02), rng.uniform(0.28, 0.6), rng.uniform(0.006, 0.011), rng, lod, depth=1, lift=0.6)
-    clamp_ground(mb)
-    return mb.build(f'{name}_LOD{lod}', mats())
+    mb = Wood()
+    # Five separately grounded sticks. Branchlets stay attached even on the
+    # coarse model and the two raised spurs break the profile from the side.
+    limb(mb,lod,[(0,7,1.9,2),(11,12,2.4,1.8),(19,12,3.6,1.7),(34,20,4,1.5),
+                 (43,22,2,1.4),(54,27,1.1,1.15),(70,28,2,.86),(83,33,4,.52)],5)
+    limb(mb,lod,[(34,20,4,1.33),(39,29,7,1),(48,35,14,.75),(52,43,21,.43)],4)
+    limb(mb,lod,[(54,27,1.1,1.05),(62,34,2,.8),(72,37,1,.52)],1,True)
+    limb(mb,lod,[(16,61,1.36,1.5),(21,55,2,1.28),(26,40,3.5,1.15),(35,29,7,1),
+                 (39,16,5,.85),(46,10,1,.56)],3,True)
+    limb(mb,lod,[(26,40,3.5,1),(25,33,5,.75),(20,24,4,.48)],7)
+    limb(mb,lod,[(22,0,1.3,1.38),(29,6,2,1.15),(40,8,2,1),(54,16,1,.78),
+                 (65,17,1,.5)],2)
+    limb(mb,lod,[(40,8,2,.92),(44,5,7,.78),(50,4,10,.55)],8)
+    limb(mb,lod,[(78,62,1.25,1.43),(65,57,2,1.29),(53,46,5,1.09),(39,46,4,.82),
+                 (31,40,1,.5)],6)
+    limb(mb,lod,[(53,46,5,1),(50,38,8,.84),(42,31,10,.48)],2)
+    limb(mb,lod,[(6,39,1.2,1.3),(13,32,2,1.15),(14,24,2,.86),(16,21,.8,.55)],8,True)
+    return finish(mb,name,lod)
 
-DEAD = {'SM_Veg_Stump_01': build_stump, 'SM_Veg_Stump_02': build_stump, 'SM_Veg_FallenLog_01': build_log, 'SM_Veg_FallenBranch_Forked_01': build_branch, 'SM_Veg_TwigCluster_01': build_twigs}
-def build(name, lod): return DEAD[name](name, lod)
+
+DEAD = {'SM_Veg_Stump_01': build_stump, 'SM_Veg_Stump_02': build_stump,
+        'SM_Veg_FallenLog_01': build_log, 'SM_Veg_FallenBranch_Forked_01': build_branch,
+        'SM_Veg_TwigCluster_01': build_twigs}
+
+
+def build(name, lod):
+    return DEAD[name](name, lod)

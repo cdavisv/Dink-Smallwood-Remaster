@@ -402,7 +402,7 @@ def streaks(P, seed, fx=5.0, axis=0):
     return np.clip(0.5 + 0.9 * vnoise(Q, seed, 1.0), 0, 1)
 
 
-def export_modules(mods, mats, out_dir, blend_name, extra_rec=None):
+def export_modules(mods, mats, out_dir, blend_name, extra_rec=None, *, write_materials=True):
     """mods: list of dicts {m, families, frames, note, ...}; builds, exports one FBX per module (LOD0-2 + UCX), saves the .blend"""
     sc = bpy.context.scene; recs = []
     for d in mods:
@@ -419,7 +419,7 @@ def export_modules(mods, mats, out_dir, blend_name, extra_rec=None):
         fbx = os.path.join(out_dir, m.name + '.fbx')
         bpy.ops.export_scene.fbx(filepath=fbx, use_selection=True, apply_unit_scale=True, global_scale=1.0, apply_scale_options='FBX_SCALE_ALL',
                                  axis_forward='Y', axis_up='Z', bake_space_transform=False, use_triangles=True, mesh_smooth_type='EDGE',
-                                 use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode='STRIP', object_types={'MESH', 'EMPTY'}, colors_type='LINEAR')
+                                 use_tspace=getattr(m, 'export_tangents', False), add_leaf_bones=False, bake_anim=False, path_mode='STRIP', object_types={'MESH', 'EMPTY'}, colors_type='LINEAR')
         for o in m.ucx_obs + m.lods[1:]:
             o.hide_render = True
         rec = {'name': m.name, 'class': m.cls, 'fbx': os.path.basename(fbx), 'materials': [mats[s].name for s in m.slots], 'source_blend': blend_name, **st}
@@ -427,7 +427,8 @@ def export_modules(mods, mats, out_dir, blend_name, extra_rec=None):
         recs.append(rec)
         print('MODULE', m.name, st)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out_dir, blend_name), compress=True)
-    json.dump({k: v for k, v in MATREG.items() if any(k in r['materials'] for r in recs)}, open(os.path.join(out_dir, 'materials.json'), 'w'), indent=1)
+    if write_materials:
+        json.dump({k: v for k, v in MATREG.items() if any(k in r['materials'] for r in recs)}, open(os.path.join(out_dir, 'materials.json'), 'w'), indent=1)
     return recs
 
 

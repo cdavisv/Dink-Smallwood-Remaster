@@ -1042,9 +1042,9 @@ dink.Player
 dink.SceneAudit <PROJECT>/Saved/Scarps/low/375.jsonl SM_LowCliff_375
 shot <PROJECT>/Saved/Scarps/low/375.png
 dink.CalCam off
-dink.Goto 426 375 287
+dink.Goto 426 375 315
 dink.CalAnchor
-dink.CalCam 1217.7 1939.9 1172.0 790.3 800.0 198 83
+dink.CalCam 1220.8 1690.3 1172.0 793.4 550.4 198 83
 wait 1.75
 dink.Player
 dink.SceneAudit <PROJECT>/Saved/Scarps/low/426.jsonl SM_LowCliff_426

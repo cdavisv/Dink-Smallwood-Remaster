@@ -42,8 +42,8 @@
    }
   ],
   "status": "finished",
-  "known_weaknesses": "the basalt stones carry a few bright white specks from the scan; stones meet the sand with a hard intersection; smart-projected UV islands; clusters B and C are about 1,500-1,630 triangles (soft target 1,500); validator: 3 clusters still have a few zero-area faces at the ground cut and one has open edges there",
-  "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+  "known_weaknesses": "Basalt retains a few pale scan flecks. At very low angles the sand intersection and some UV seams remain visible.",
+  "review": "Unreal close, low and overhead views plus forced near and distant meshes. See Scripts/PhotorealQA/pebble_beds.txt."
  },
  "Pebbles": {
   "supersedes": "none (family was unbound; a boulder is not pebbles)",
@@ -58,8 +58,8 @@
    }
   ],
   "status": "finished",
-  "known_weaknesses": "the large stone of cluster D is rounder now but still blocky from some angles; clusters B and C are about 1,600-1,750 triangles (over the soft target, under the hard cap); validator: 2 clusters still have a few zero-area faces at the ground cut",
-  "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+  "known_weaknesses": "Path and cave stones use the original baked atlas. Cluster D is an unused prototype outside this refit.",
+  "review": "Unreal close, low and overhead views plus forced near and distant meshes. See Scripts/PhotorealQA/pebble_beds.txt."
  },
  "Clam": {
   "supersedes": "none",
@@ -73,10 +73,10 @@
   "supersedes": "none",
   "sprite_frames": "92 beach-01",
   "third_party": [],
-  "status": "interim",
+  "status": "finished",
   "gameplay_note": "one starfish placement is bombable (s5-sec1 secret): keep the family binding visual-only so the hardbox and script stay",
-  "known_weaknesses": "third pass: round knob rows on a millimetre lattice, madreporite, mottled terracotta skin, blunt tips; still reads as a model up close (even knob rows, flat-topped arms). Passes the validator",
-  "review": "Cycles, sun 25 degrees, on the WetSand / EarthPath sets; LOD0 re-imported from the FBX; LOD1 seen only at 1.2 m"
+  "known_weaknesses": "The sculpt is rigid. Uneven sand and water can cover individual tips. Tight close-ups show narrow dark creases at some arm joints. Tiny spines blend into the surface at gameplay distance.",
+  "review": "Unreal material and placement review on dry sand and at the tide line, Scripts/PhotorealQA/sea_stars.txt."
  },
  "SM_ClamShell_Closed": {
   "status": "finished",

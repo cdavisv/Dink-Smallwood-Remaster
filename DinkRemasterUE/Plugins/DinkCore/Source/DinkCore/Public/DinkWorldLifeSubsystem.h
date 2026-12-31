@@ -116,6 +116,10 @@ public:
 	 *  that hide something because a particle replaces it (the presenter's fireball markers) check this every frame. */
 	bool CanDrawParticles() const { return IsActive() && Budget > 0.f && LitPool && GlowPool; }
 
+	/** Register a procedural water section without changing its collision or material ownership. */
+	void RegisterShore(class UMeshComponent* Mesh, int32 Slot);
+	void PreloadShoreCapture();
+
 	// ---- shared wind (hair, cloth, anything) -------------------------------------------------------------
 	/** Unit XY direction the wind blows to. */
 	FVector2D GetWindDirection() const { return WindDir; }
@@ -177,6 +181,9 @@ private:
 		float Seed = 0.f;
 	};
 
+	TSharedPtr<struct FDinkWeatherState> Weather;
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialParameterCollection> WeatherCollection;
 	void LoadConfig();
 	void UpdateWind(float DeltaTime, const class ADinkScreenVolume* Current);
 	void UpdatePushers(float DeltaTime);

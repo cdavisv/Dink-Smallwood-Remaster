@@ -18,6 +18,9 @@
 // (ApplyWaterBlockers, player only) on the screens around; the budgeted path had left them out: they are a step again.
 #include "DinkEnvironmentSubsystem.h"
 #include "DinkCoreModule.h"
+#include "DinkWorldLifeSubsystem.h"
+#include "Engine/InstancedStaticMesh.h"
+#include "PSOPrecache.h"
 #include "DinkArtFamilySubsystem.h"
 #include "DinkPerfScope.h"
 #include "Greybox/DinkGreyboxSubsystem.h"
@@ -245,6 +248,9 @@ UMaterialInterface* UDinkEnvironmentSubsystem::ScatterTwin(UMaterialInterface* A
 	return Material;
 }
 
+static TAutoConsoleVariable<int32> CVarDinkTravelGPU(TEXT("dink.Perf.TravelGPU"), 1,
+	TEXT("Preloaded games only, at startup. Limit travel uploads, lighting work and unused geometry pool space. 0 keeps engine settings."));
+
 void UDinkEnvironmentSubsystem::PreloadScatterMaterials()
 {
 	// BuildGrassCell swaps each grass material for its "_Scatter" twin; loading the twin there stalled the first cell
@@ -253,7 +259,12 @@ void UDinkEnvironmentSubsystem::PreloadScatterMaterials()
 	bScatterPreloaded = true;
 	DINK_PERF_SCOPE(Dink_Env_PreloadScatter);
 	const FDinkDetailFade Fade(DetailRangeCm());
-	auto Preload = [this, Fade](const UStaticMesh* Mesh)
+	// The door view excludes short grass and cannot expose every biome.
+	// Request the actual instanced vertex factory before its first batch.
+	const bool bPrepare = !GIsEditor && bSceneryPreloaded && CVarDinkTravelGPU.GetValueOnGameThread()
+		&& RHISupportsManualVertexFetch(GMaxRHIShaderPlatform);
+	TSet<UMaterialInterface*> Prepared;
+	auto Preload = [this, Fade, bPrepare, &Prepared](const UStaticMesh* Mesh)
 	{
 		if (!Mesh) return;
 		for (const FStaticMaterial& Slot : Mesh->GetStaticMaterials())
@@ -261,6 +272,15 @@ void UDinkEnvironmentSubsystem::PreloadScatterMaterials()
 			auto* Material = ScatterTwin(Slot.MaterialInterface);
 			if (!Material) Material = Slot.MaterialInterface;
 			if (!bSceneryPreloaded || !Material || DetailMaterials.Contains(Material)) continue;
+			if (bPrepare && !Prepared.Contains(Material))
+			{
+				Prepared.Add(Material);
+				FPSOPrecacheParams Params;
+				Params.SetMobility(EComponentMobility::Movable);
+				Params.bStaticLighting = false;
+				Params.bAffectDynamicIndirectLighting = false;
+				Material->PrecachePSOs(&FInstancedStaticMeshVertexFactory::StaticType, Params);
+			}
 			float Value;
 			if (!Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("ScatterFade")), Value) ||
 				!Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("FadeNearCm")), Value) ||
@@ -378,15 +398,13 @@ void UDinkEnvironmentSubsystem::UpdateVegetationTextures()
 	LastTexturesReady = Ready;
 }
 
-static TAutoConsoleVariable<int32> CVarDinkTravelGPU(TEXT("dink.Perf.TravelGPU"), 1,
-	TEXT("Preloaded games only, at startup. Limit travel uploads, lighting work and unused geometry pool space. 0 keeps engine settings."));
-
 void UDinkEnvironmentSubsystem::ApplyTravelGpuSettings()
 {
 	// These are renderer globals. Do not change the editor, game settings,
 	// device profiles, project overrides or a user's explicit console values.
 	if (GIsEditor || CVarDinkTravelGPU.GetValueOnGameThread() == 0 || !TravelGpuTag.IsNone()) return;
 	TravelGpuTag = FName(TEXT("DinkTravelGPU"), GetUniqueID() + 1);
+	if (auto* Life = GetWorld()->GetSubsystem<UDinkWorldLifeSubsystem>()) Life->PreloadShoreCapture();
 	auto Default = [](const TCHAR* Name, float Expected) -> IConsoleVariable*
 	{
 		auto* Var = IConsoleManager::Get().FindConsoleVariable(Name);

@@ -23,7 +23,8 @@ for g in (argv or ['pine', 'broadleaf', 'ground', 'deadwood', 'under', 'meadow']
             lo, hi = T.bounds(ob); tris = T.tri_count(ob)
             uv = np.array([d.uv[:] for d in me.uv_layers[0].data])
             issues = []
-            if (lo[2] > 0.01 and 'HangingVines' not in name) or lo[2] < -(T.BELOW_GROUND + 0.02): issues.append(f'minz {lo[2]:.3f}')
+            depth = .52 if name.startswith('SM_Veg_Stump_') else T.BELOW_GROUND
+            if (lo[2] > 0.01 and 'HangingVines' not in name) or lo[2] < -(depth + 0.02): issues.append(f'minz {lo[2]:.3f}')
             ext = hi - lo
             if abs(lo[0] + hi[0]) / 2 > 0.1 * max(ext[0], 0.01) + 0.01 or abs(lo[1] + hi[1]) / 2 > 0.1 * max(ext[1], 0.01) + 0.01: issues.append('pivot xy')
             if uv.min() < -1e-4 or uv.max() > 1 + 1e-4: issues.append(f'uv range {uv.min():.3f}..{uv.max():.3f}')

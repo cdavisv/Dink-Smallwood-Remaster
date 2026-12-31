@@ -3,27 +3,27 @@
  "class": "prop",
  "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/save_machine/Save_Machine/SM_Save_Machine_PR.fbx",
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/save_machine/Save_Machine/SM_Save_Machine_PR.blend",
- "build": "Unclaimed/tools/bl.sh build_props3.py Save_Machine final",
+ "build": "blender -b --factory-startup --python-exit-code 1 -P Unclaimed/tools/finish_machine.py",
  "dimensions_m": [
-  2.9604,
-  2.9604,
-  0.9913
+  2.948,
+  2.948,
+  0.994
  ],
  "bounds_min_m": [
-  -1.4802,
-  -1.4802,
-  -0.0
+  -1.474,
+  -1.474,
+  0.0
  ],
  "bounds_max_m": [
-  1.4802,
-  1.4802,
-  0.9913
+  1.474,
+  1.474,
+  0.994
  ],
- "lod0_triangles": 6998,
+ "lod0_triangles": 5944,
  "triangle_budget": {
   "soft": 6000,
   "hard": 20000,
-  "within_soft": false
+  "within_soft": true
  },
  "textures": [
   {
@@ -63,8 +63,8 @@
   "zero_area_faces": 0,
   "signed_volume_positive": true,
   "uv_range": [
-   0.0056,
-   0.9944
+   0.048,
+   0.795
   ],
   "transforms_applied": true
  },
@@ -85,7 +85,7 @@
  "pivot": "base centre (bbox centre in X/Y, mesh bottom at z = 0), front on -Y",
  "families": [
   "save_machine",
-  "449 inter/save/save- frame 1"
+  "449 inter/save/save- frames 1-8"
  ],
  "origin_ids": {
   "save_machine": [
@@ -102,11 +102,14 @@
   ]
  },
  "supersedes": "none (placeholder greybox cards)",
- "dresses": "save machine: round stone hearth 2.3 m across (3.1 m over the spokes), sunk bowl with a boss, four horn scrolls over the rim, eight oak spokes, iron grating round the foot",
+ "dresses": "Six scrolled iron bows on a stone bed, oak spokes over concentric rails and a pulsing red inlay.",
  "third_party": [
   "rock_face_03"
  ],
- "status": "source delivered; not imported into Unreal, not bound in families.json",
- "known_weaknesses": "Read from a 120-pixel frame: a stepped stone ring with a bowl, four horn scrolls, eight timber spokes and an iron grating. The original has more ornament (interlaced arcs) than is built, and nothing here moves or glows; in game the machine is animated and lit when used. Spokes share one wood material whose grain follows world X, not each spoke. Stone is one tinted rock scan with procedural moss and lichen; carving detail comes from displacement, not from modelled tool work.",
- "triangle_note": "7,000 triangles: above the 6,000 soft target of class prop, spent on the ring and scrolls"
+ "status": "Bound through save_machine. See SaveMachine.md for the finished geometry and import.",
+ "known_weaknesses": "The pulse uses shared world time. Its start phase is independent of the sprite brain.",
+ "triangle_note": "Three authored detail levels. The rim and inlays stay visible at distance.",
+ "material_kind": "save_pulse",
+ "lod1_triangles": 3216,
+ "lod2_triangles": 1984
 }

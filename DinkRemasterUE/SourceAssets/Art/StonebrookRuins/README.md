@@ -1,10 +1,34 @@
 # Stonebrook fire ruins (story 3+)
 
-Burning and burnt states of Dink's house: screen 439 (cottage exterior, vision 1 = burning, vision 2 =
-burnt) and the burnt interior modules for SCR_001 (vision 2; vision 1 keeps the intact modules and adds
-fire emitters). Original project art: deterministic Blender geometry plus numpy/Pillow procedural textures,
-seed 31439. No downloaded meshes or images and no generative image models. Ledger status: **candidate**.
-Nothing here has been imported into Unreal. Unreal was not launched at any point.
+## In game on screen 439
+
+The burnt cottage dresses the original long thatched cottage (sequence 63) in vision 2. It uses the photoreal house with its original pivot, four hulls and an open doorway. The fallen leaf, two sizes of ash pile and four masked ground patches come from this kit. The 16 placements in `Content/Dink/Data/Environment/environment.json` belong to the burnt visual. The components have no collision, overlaps or navigation effect. They disappear on reset and on return to vision 1.
+
+Offsets are in centimetres relative to the cottage component. The door and heaps have bottom-centre pivots. The patches pivot at a corner. For a patch of side S, its centre lies at (S/2, −S/2) before applying yaw and scale. Keep the stepping stones and the path to the doorway clear.
+
+The other 15 meshes here remain candidates. The two alternate houses, draft transforms, fire sockets, interior and character material in this folder do not drive the active swap. The game retains its existing burning model, fire placements and separate room states.
+
+The [room debris](../CottageDebris/README.md) on screen 1 uses separate models with this kit’s `MI_Ruin_Timber`. Its soot projection samples `T_Ruin_AshEmber_BC` for cold ash.
+
+### Rebuild and check
+
+Run these commands in `DinkRemasterUE`. The first two use the existing Blender source and textures. They regenerate the selected FBX files only. The single-model export preserves the full kit material list. Update the burnt row in the kit manifest from `modules_burnt.json` if geometry changes.
+
+```sh
+DINK_SCORCH_ONLY=1 blender -b --factory-startup -t 3 --python-exit-code 1 -P SourceAssets/Art/StonebrookRuins/tools/export_lods.py
+DINK_CPU=1 DINK_SB_ONLY=SM_Cottage_Stonebrook_PR_Burnt blender -b --factory-startup -t 3 --python-exit-code 1 -P SourceAssets/Art/PhotorealPass/Structures/tools/stonebrook_build.py
+bash Scripts/import_cottage_ruins.sh
+DINK_KIT=Structures/Stonebrook DINK_KIT_FOLDER=Structures DINK_KIT_MESH_ONLY=1 DINK_KIT_ONLY=SM_Cottage_Stonebrook_PR_Burnt bash Scripts/import_town_exteriors.sh
+python3 -m unittest discover -s Scripts/tests -p test_cottage_ruins.py
+bash Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/cottage_fire.txt"
+python3 -I Scripts/PhotorealQA/check_cottage_fire.py
+```
+
+The gameplay check covers both directions of the fire transition, a second visit to the burnt state, the four original roof fires and the indoor damage and reset. The importer uses separate LOD files for the seven pieces. The patch exporter unwraps the vertical rim into the transparent border of each atlas quadrant. Preserve the relief in the grass and the burnt ends of the broken boards when reviewing the soft triangle targets. The cold ash uses no emissive texture.
+
+## Source studies
+
+The source kit uses deterministic Blender geometry and procedural textures with seed 31439. The notes below describe the candidate artwork and original draft layouts.
 
 ## Realism pass 2 (owner-approved) and grim content
 
@@ -108,11 +132,11 @@ Steps: `make_textures.py` (it also needs `Characters/Textures/T_Mother_Atlas_*`,
 
 ## Known limits and unverified
 
-- Nothing has been imported into Unreal, so none of the following is checked:
-  - sizes, materials and the masked decal blend;
+- Remaining checks for the unused candidate models include
+  - sizes and materials for the alternate buildings and interior pieces,
   - whether `SOCKET_` empties become static-mesh sockets (CONVENTIONS §14 item 4);
   - how Nanite treats the 160k-triangle cottages and the masked decals.
-- Vision gating for art manifests does not exist yet. The draft manifests are proposals.
+- The draft manifests are proposals. Only the separate environment swap drives the yard in the game.
 - Interior wall twins are 0.356 m / 0.408 m deep instead of 0.38 / 0.42, because charring rounds the braces. Pivots follow the intact rule (bounds-centred thickness), so they can sit about 1 cm off the intact wall line. The 2.0 × 3.5 m footprint and the hulls are identical.
 - Quality: the burnt-out roof, charred timber, window voids, interior soot line and ash read well in Blender previews. These are weaker:
   - The roof inherits the intact cottage's thick reed-tube geometry, which reads slightly like shingles.
