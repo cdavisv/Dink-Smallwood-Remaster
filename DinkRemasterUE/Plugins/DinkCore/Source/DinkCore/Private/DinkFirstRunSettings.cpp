@@ -7,7 +7,8 @@
 // time, not frame time, so a CPU-bound or vsync-capped machine is not misread). While its median is above
 // dink.Perf.AutoDetectTargetMs (13.5 ms: headroom for 60 fps) it steps one level down (High, Medium, Low) and measures
 // again. A level change rebuilds every mesh draw command (about 100 ms), so a step down waits for the next screen
-// change, where the game redresses the scene anyway, instead of hitching in the middle of a screen. The result is saved with the game's settings ([DinkPerf] FirstRunDone in
+// change, where the game redresses the scene anyway, instead of hitching in the middle of a screen. A card that is far too slow
+// (over 30 ms a frame) is not left waiting: it steps down at once, straight to Low when Medium cannot be enough. The result is saved with the game's settings ([DinkPerf] FirstRunDone in
 // GameUserSettings.ini), so later launches keep it and a player's own choice is never touched again; a session that ends
 // before it is done goes on measuring at the next launch. Epic stays a
 // player's choice.
@@ -18,6 +19,7 @@
 //
 // Skipped in the editor, commandlets, automation, -nullrhi runs, with -NoDinkAutoDetect (the benchmark routes pass it),
 // or with dink.Perf.AutoDetect 0 in the ini. Presentation only: the 1997 simulation never reads a quality level.
+#include "DinkFirstRunSettings.h"
 #include "DinkCoreModule.h"
 #include "Containers/Ticker.h"
 #include "DynamicRHI.h"
@@ -44,6 +46,23 @@ static TAutoConsoleVariable<int32> CVarDinkAutoDetect(TEXT("dink.Perf.AutoDetect
 static TAutoConsoleVariable<float> CVarDinkAutoDetectTargetMs(TEXT("dink.Perf.AutoDetectTargetMs"), 13.5f,
 	TEXT("GPU milliseconds per frame the first-run quality detection aims below (13.5 = headroom for 60 fps)."));
 
+int32 DinkFirstRun::NextLevel(int32 Level, float MedianMs, float TargetMs)
+{
+	if (MedianMs <= TargetMs) return Level;
+	// Medium costs about two thirds of High and Low a third (RX 6800, 1080p, 31 Dec 2026): beyond twice the target Medium still misses it
+	return FMath::Max(0, Level - (MedianMs > 2.f * TargetMs ? 2 : 1));
+}
+
+bool DinkFirstRun::StepsDownAtOnce(float MedianMs)
+{
+	return MedianMs > 30.f;
+}
+
+bool DinkFirstRun::EnoughFrames(int32 Frames, double Seconds)
+{
+	return Frames >= 150 || (Frames >= 20 && Seconds >= 5.0);
+}
+
 namespace
 {
 	const TCHAR* const Section = TEXT("DinkPerf");
@@ -58,6 +77,8 @@ namespace
 		int32 DecisionScreen = -1;
 		double SettleUntil = 0.0;        // no samples before this (world load, warm-up, a level change)
 		TArray<float> GpuMs;
+		double MeasuredS = 0.0;          // seconds of play the samples stand for
+		double LastSample = 0.0;
 		double Began = 0.0;
 		uint64 LastFrame = 0;
 	};
@@ -89,6 +110,17 @@ namespace
 			CVarDinkAutoDetectTargetMs.GetValueOnGameThread(), FPlatformTime::Seconds() - D.Began);
 	}
 
+	void ApplyPending(FFirstRunDetect& D, UGameUserSettings& Settings, double Now)
+	{
+		D.Level = D.PendingLevel;
+		D.PendingLevel = -1;
+		Settings.SetOverallScalabilityLevel(D.Level);
+		Settings.ApplySettings(false);
+		D.SettleUntil = Now + 3.0;
+		D.GpuMs.Reset();
+		D.MeasuredS = 0.0;
+	}
+
 	bool Step(TSharedRef<FFirstRunDetect> D)
 	{
 		UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr;
@@ -105,18 +137,18 @@ namespace
 		{
 			// apply the step down where the scene changes anyway
 			if (!Screen || Screen->ScreenNumber == D->DecisionScreen) return true;
-			D->Level = D->PendingLevel;
-			D->PendingLevel = -1;
-			Settings->SetOverallScalabilityLevel(D->Level);
-			Settings->ApplySettings(false);
-			D->SettleUntil = Now + 3.0;
-			D->GpuMs.Reset();
+			ApplyPending(*D, *Settings, Now);
 			return true;
 		}
 		if (!Screen || Screen->bIndoor || Now < D->SettleUntil) return true;
 		const float Gpu = float(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0)));
-		if (Gpu > 0.f) D->GpuMs.Add(Gpu);
-		if (D->GpuMs.Num() < 150) return true;   // about five seconds of outdoor play at 30 fps, less time when faster
+		if (Gpu > 0.f)
+		{
+			D->GpuMs.Add(Gpu);
+			D->MeasuredS += FMath::Min(Now - D->LastSample, 1.0);   // a pause or a room between two samples is not play
+		}
+		D->LastSample = Now;
+		if (!DinkFirstRun::EnoughFrames(D->GpuMs.Num(), D->MeasuredS)) return true;
 		TArray<float> Sorted = D->GpuMs;
 		Sorted.Sort();
 		const float Median = Sorted[Sorted.Num() / 2];
@@ -125,10 +157,12 @@ namespace
 			Finish(*D, *Settings, D->Level == 0 ? TEXT("lowest level") : TEXT("within the target"), Median);
 			return false;
 		}
-		UE_LOG(LogDink, Display, TEXT("DINK FIRST RUN: auto-detect: GPU median %.1f ms at %s -> %s (applied at the next screen change)"), Median,
-			LevelName(D->Level), LevelName(D->Level - 1));
-		D->PendingLevel = D->Level - 1;
+		D->PendingLevel = DinkFirstRun::NextLevel(D->Level, Median, CVarDinkAutoDetectTargetMs.GetValueOnGameThread());
 		D->DecisionScreen = Screen->ScreenNumber;
+		const bool bNow = DinkFirstRun::StepsDownAtOnce(Median);
+		UE_LOG(LogDink, Display, TEXT("DINK FIRST RUN: auto-detect: GPU median %.1f ms at %s -> %s (applied %s)"), Median,
+			LevelName(D->Level), LevelName(D->PendingLevel), bNow ? TEXT("at once") : TEXT("at the next screen change"));
+		if (bNow) ApplyPending(*D, *Settings, Now);
 		return true;
 	}
 }
