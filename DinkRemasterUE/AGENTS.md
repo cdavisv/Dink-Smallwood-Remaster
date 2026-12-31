@@ -662,6 +662,10 @@ Evidence: `Docs/Verification/StructureSets_15Nov2026/README.md`. Visual only: ha
 - Heard in the game (14 Nov 2026, evidence `Docs/Verification/VoicePlayback_14Nov2026/`): a new game's opening recorded from the game's own audio stream: Mother `s1-h1-m.main.008`, Dink `.009`, Mother `.010` match their clips (normalised cross-correlation 0.93 / 0.88 / 0.92, absent control line 0.06), 2.9 s apart as in the log. Full suite 265/265 (all 29 probe tests pass).
 - **Pitfall: `private_qa_session.py --audio --pulse-sink <sink>` does not keep the game off the speakers.** UE 5.8's SDL3 mixer opens the default device by name, so `PULSE_SINK` is ignored and the "private" game plays through the owner's speakers. Move the game's own sink-input instead (`pactl move-sink-input <index> <sink>` as soon as it appears, mute it if the move fails): `Docs/Verification/VoicePlayback_14Nov2026/move_game_stream.py`.
 
+## First-run quality (31 December 2026)
+
+- `DinkFirstRunSettings`: starts at High, measures the GPU outdoors and steps down; a card over 30 ms a frame steps down at once, straight to Low beyond twice the target. Shipping only; elsewhere `DINK_AUTODETECT=1` in `Scripts/perf/run_bench.sh`. A second card for it: `MESA_VK_DEVICE_SELECT='1002:164e!' MESA_VK_DEVICE_SELECT_FORCE_DEFAULT_DEVICE=1` picks the processor's own Radeon.
+
 ## The ferryman of Hell (31 December 2026)
 
 - `s7-hell.c` makes one sprite of sequence 426 on SCR_085, once per game (`&s7-boat`); `s7-boat.c` sends it north-west out of the room. It was the last 1997 picture drawn anywhere in the world (`dink.SceneAudit` over all 644 screens). `creatures.json` class row `ferryman`: boat, sweep, lantern and figure on one rig, the Row clip as idle and gait, 18 cm lower than the ground so the hull sits in the lava. Source `Unclaimed/tools/build_ferryman.py`; import `DINK_PHOTOREAL_ONLY=ferryman Scripts/import_photoreal_art.sh`.

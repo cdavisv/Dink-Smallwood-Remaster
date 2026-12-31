@@ -26,6 +26,7 @@ DPC=r.Vulkan.Submission.UseInterruptThread=0,r.Vulkan.Submission.UseSubmissionTh
 ENVS=()
 [[ -n "${DINK_FIXES:-}" ]] && DPC+=,dink.Perf.Fixes=$DINK_FIXES
 [[ -n "${DINK_DPC:-}" ]] && DPC+=,$DINK_DPC
+[[ "${DINK_AUTODETECT:-0}" == 1 ]] && DPC+=,dink.Perf.AutoDetect=1
 if [[ "${DINK_COLD:-0}" == 1 ]]; then
   # first run after an install: empty driver shader cache (this process only) and no saved Vulkan pipeline cache
   rm -rf "$OUT/mesa_cold"; mkdir -p "$OUT/mesa_cold"; ENVS+=(MESA_SHADER_CACHE_DIR="$OUT/mesa_cold"); DPC+=,r.Vulkan.PipelineCacheLoad=0
@@ -35,7 +36,7 @@ ARGS=(-vulkan -RenderOffscreen -windowed -forceres -ResX=$RESX -ResY=$RESY -nosp
   "-ExecCmds=dink.Perf.Route $ROUTE $OUT/bench" -abslog="$OUT/game.log")
 [[ "${DINK_NOSOUND:-0}" == 1 ]] && ARGS+=(-nosound)
 # the first-run quality detection would change levels under the route; DINK_AUTODETECT=1 lets it run (to see what it picks)
-if [[ "${DINK_AUTODETECT:-0}" == 1 ]]; then DPC+=,dink.Perf.AutoDetect=1; else ARGS+=(-NoDinkAutoDetect); fi
+[[ "${DINK_AUTODETECT:-0}" == 1 ]] || ARGS+=(-NoDinkAutoDetect)
 [[ "${DINK_TRACE:-0}" == 1 ]] && ARGS+=(-trace=cpu,gpu,frame,loadtime,bookmark -statnamedevents "-tracefile=$OUT/bench.utrace")
 PREFIX=()
 if [[ -n "${DINK_CPUS:-}" ]]; then

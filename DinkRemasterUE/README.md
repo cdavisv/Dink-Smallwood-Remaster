@@ -43,8 +43,10 @@ coast, cave, dungeon and a fight (31 December 2026):
 | Medium | 152 | |
 | Low | 280 | for cards about a quarter as fast as this one |
 
-The game uses about 4.5 GB of graphics memory and 3.5 GB of main memory on High at 1280 x 720. It measures the machine at the first start and picks a quality level;
-Options changes it. Other graphics cards and Windows have not been tested.
+The game uses about 4.5 GB of graphics memory and 3.5 GB of main memory on High at 1280 x 720. It measures the machine during the first
+minutes outdoors and picks a quality level; Options changes it. It also runs on the graphics built into a Ryzen 7000 desktop processor
+(Radeon 610M, two compute units), but too slowly to play: 11 to 15 frames per second outdoors on Low at 1280 x 720. Cards of other makers and
+Windows have not been tested.
 
 ## Build and test (Linux, headless)
 
