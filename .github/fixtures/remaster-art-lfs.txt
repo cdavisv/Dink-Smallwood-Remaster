@@ -1072,3 +1072,16 @@ DinkRemasterUE/SourceAssets/Art/StonebrookRuins/Export/Game/Dink/Kits/Stonebrook
 DinkRemasterUE/SourceAssets/Art/StonebrookRuins/Export/Game/Dink/Kits/StonebrookRuins/SM_Door_Cottage_Fallen_01_LOD0.fbx
 DinkRemasterUE/SourceAssets/Art/StonebrookRuins/Export/Game/Dink/Kits/StonebrookRuins/SM_Door_Cottage_Fallen_01_LOD1.fbx
 DinkRemasterUE/SourceAssets/Art/StonebrookRuins/Export/Game/Dink/Kits/StonebrookRuins/SM_Door_Cottage_Fallen_01_LOD2.fbx
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/seashell_conch/Conch/T_Seashell_Conch_PR_N.png
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/seashell_conch/Conch/T_Seashell_Conch_PR_ORM.png
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/Vegetation/Export/Textures/T_Veg_Understory_BC.png
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/WallKits/SM_Wall_Dungeon_Curve_NE.fbx
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/WallKits/SM_Wall_Dungeon_Curve_NW.fbx
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/WallKits/SM_Wall_Dungeon_Curve_SE.fbx
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/WallKits/SM_Wall_Dungeon_Curve_SW.fbx
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/WallKits/SM_Wall_Dungeon_Half.fbx
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/WallKits/SM_Wall_Dungeon_Straight_A.fbx
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/WallKits/SM_Wall_Dungeon_Straight_B.fbx
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/WallKits/SM_Wall_Dungeon_Straight_C.fbx
+DinkRemasterUE/SourceAssets/Art/PhotorealPass/WallKits/SM_Wall_Dungeon_Straight_D.fbx
+DinkRemasterUE/SourceAssets/Art/Stonebrook/Export/Game/Dink/Kits/Stonebrook/SM_Floor_Oak_2m_01.fbx
