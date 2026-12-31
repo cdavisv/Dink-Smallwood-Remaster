@@ -102,7 +102,8 @@ static TAutoConsoleVariable<float> CVarDinkOutdoorMinEV(TEXT("dink.OutdoorMinEV"
 static TAutoConsoleVariable<float> CVarDinkCanopyBias(TEXT("dink.CanopyBias"), -.4f, TEXT("Exposure compensation (EV) under a closed canopy."));
 static TAutoConsoleVariable<float> CVarDinkCanopyFloorEV(TEXT("dink.CanopyFloorEV"), -1.6f, TEXT("dink.OutdoorMinEV under a closed canopy."));
 static TAutoConsoleVariable<float> CVarDinkCanopyShadows(TEXT("dink.CanopyShadows"), .58f, TEXT("Local exposure shadow contrast under a closed canopy (1 = as rendered, lower lifts the shade)."));
-static TAutoConsoleVariable<float> CVarDinkOutdoorShadows(TEXT("dink.OutdoorShadows"), .7f, TEXT("Local exposure shadow contrast in the open: shade under a single tree or behind a wall stays readable in full sun."));
+static TAutoConsoleVariable<float> CVarDinkOutdoorShadows(TEXT("dink.OutdoorShadows"), .55f, TEXT("Local exposure shadow contrast in the open: shade under a single tree or behind a wall stays readable in full sun."));
+static TAutoConsoleVariable<float> CVarDinkOutdoorSky(TEXT("dink.OutdoorSky"), .12f, TEXT("Lumen skylight leaking in the open: grass in the shade of a house is dim, not black."));
 static TAutoConsoleVariable<float> CVarDinkCanopySky(TEXT("dink.CanopySky"), .08f, TEXT("Share of the sky light that reaches the ground under a closed canopy past the trees (Lumen skylight leaking)."));
 static TAutoConsoleVariable<float> CVarDinkSnowExposure(TEXT("dink.SnowExposure"), 1.f,
 	TEXT("Multiplier of the exposure compensation on screens of snow and ice (environment.json `snow_exposure`; 0 = off). The automatic exposure meters a white screen down to middle grey; the compensation keeps snow white."));
@@ -4967,8 +4968,8 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 		CanopyShade = bOutdoorCut || bGlade ? Canopy : FMath::FInterpConstantTo(CanopyShade, Canopy, DeltaTime, 0.9f);
 		OutdoorExposure->Settings.bOverride_LocalExposureShadowContrastScale = LightingScreen && !LightingScreen->bIndoor;
 		OutdoorExposure->Settings.LocalExposureShadowContrastScale = FMath::Lerp(CVarDinkOutdoorShadows.GetValueOnGameThread(), CVarDinkCanopyShadows.GetValueOnGameThread(), CanopyShade);
-		OutdoorExposure->Settings.bOverride_LumenSkylightLeaking = CanopyShade > 0.f;
-		OutdoorExposure->Settings.LumenSkylightLeaking = CVarDinkCanopySky.GetValueOnGameThread() * CanopyShade;
+		OutdoorExposure->Settings.bOverride_LumenSkylightLeaking = true;
+		OutdoorExposure->Settings.LumenSkylightLeaking = FMath::Lerp(CVarDinkOutdoorSky.GetValueOnGameThread(), CVarDinkCanopySky.GetValueOnGameThread(), CanopyShade);
 		// the floor holds in the open only: rooms, and the open-air ones, meter for themselves
 		const bool bFloor = LightingScreen && !LightingScreen->bIndoor && !bGlade;
 		OutdoorExposure->Settings.bOverride_AutoExposureMinBrightness = bFloor;

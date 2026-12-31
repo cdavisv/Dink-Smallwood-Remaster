@@ -2343,7 +2343,7 @@ if 'ferryman' in ONLY:
     fm_n = expr(fm_mat, unreal.MaterialExpressionTextureSampleParameter2D, -700, 0, parameter_name='N', texture=fm_tex['N'], sampler_type=ST.SAMPLERTYPE_NORMAL)
     fm_orm = expr(fm_mat, unreal.MaterialExpressionTextureSampleParameter2D, -700, 300, parameter_name='ORM', texture=fm_tex['ORM'], sampler_type=ST.SAMPLERTYPE_MASKS)
     fm_e = expr(fm_mat, unreal.MaterialExpressionTextureSampleParameter2D, -700, 600, parameter_name='E', texture=fm_tex['E'], sampler_type=ST.SAMPLERTYPE_COLOR)
-    fm_gain = expr(fm_mat, unreal.MaterialExpressionScalarParameter, -700, 820, parameter_name='Glow', default_value=14.0)
+    fm_gain = expr(fm_mat, unreal.MaterialExpressionScalarParameter, -700, 820, parameter_name='Glow', default_value=4.5)
     fm_time = expr(fm_mat, unreal.MaterialExpressionTime, -700, 900)
     # the candle behind the pierced iron: a slow breathing with a quick shiver on top, never below 70 %
     fm_glow = custom(fm_mat, -400, 600, 'float f = 0.86 + 0.09 * sin(T * 7.3) + 0.05 * sin(T * 23.1 + 1.7) * sin(T * 3.1); return E * G * f;', F3, ['E', 'G', 'T'], 'Candle flicker')

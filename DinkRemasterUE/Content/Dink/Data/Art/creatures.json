@@ -1364,7 +1364,11 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Bonca/Animations/AN_Bonca_Death.AN_Bonca_Death",
           "blend_in_s": 0.06,
-          "align_cm": [-25.3, 0.9, 0.0],
+          "align_cm": [
+            -25.3,
+            0.9,
+            0.0
+          ],
           "material_from_corpse": true
         }
       }
@@ -1449,7 +1453,11 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Bonca/Animations/AN_Bonca_Death.AN_Bonca_Death",
           "blend_in_s": 0.06,
-          "align_cm": [-25.3, 0.9, 0.0],
+          "align_cm": [
+            -25.3,
+            0.9,
+            0.0
+          ],
           "material_from_corpse": true
         }
       }
@@ -1534,7 +1542,11 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Bonca/Animations/AN_Bonca_Death.AN_Bonca_Death",
           "blend_in_s": 0.06,
-          "align_cm": [-25.3, 0.9, 0.0],
+          "align_cm": [
+            -25.3,
+            0.9,
+            0.0
+          ],
           "material_from_corpse": true
         }
       }
@@ -1609,7 +1621,11 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Slayer/Animations/AN_Slayer_Death.AN_Slayer_Death",
           "blend_in_s": 0.06,
-          "align_cm": [-73.3, 48.4, 0.0],
+          "align_cm": [
+            -73.3,
+            48.4,
+            0.0
+          ],
           "material_from_corpse": true
         }
       }
@@ -1684,7 +1700,11 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/StoneGiant/Animations/AN_Stone_Giant_Death.AN_Stone_Giant_Death",
           "blend_in_s": 0.08,
-          "align_cm": [-19.3, 64.8, 0.0]
+          "align_cm": [
+            -19.3,
+            64.8,
+            0.0
+          ]
         }
       }
     },
@@ -1761,7 +1781,11 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Dragon/Animations/AN_Dragon_Death.AN_Dragon_Death",
           "blend_in_s": 0.08,
-          "align_cm": [57.8, -134.3, -52.3],
+          "align_cm": [
+            57.8,
+            -134.3,
+            -52.3
+          ],
           "material_from_corpse": true
         }
       }
@@ -1838,7 +1862,11 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/GoblinHammer/Animations/AN_Goblin_Hammer_Death.AN_Goblin_Hammer_Death",
           "blend_in_s": 0.06,
-          "align_cm": [1.9, -17.6, 0.0],
+          "align_cm": [
+            1.9,
+            -17.6,
+            0.0
+          ],
           "material_from_corpse": true
         }
       }
@@ -1916,7 +1944,11 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/GoblinHorned/Animations/AN_Goblin_Horned_Death.AN_Goblin_Horned_Death",
           "blend_in_s": 0.06,
-          "align_cm": [2.4, -22.7, 0.0],
+          "align_cm": [
+            2.4,
+            -22.7,
+            0.0
+          ],
           "material_from_corpse": true
         }
       }
@@ -1997,10 +2029,42 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/GoblinSoldier/Animations/AN_Goblin_Soldier_Death.AN_Goblin_Soldier_Death",
           "blend_in_s": 0.06,
-          "align_cm": [-38.0, -35.2, 0.0],
+          "align_cm": [
+            -38.0,
+            -35.2,
+            0.0
+          ],
           "material_from_corpse": true
         }
       }
+    },
+    {
+      "class": "ferryman",
+      "mesh": "/Game/Dink/Photoreal/Creatures/Ferryman/SK_Ferryman_PR.SK_Ferryman_PR",
+      "locomotion": {
+        "idle": "/Game/Dink/Photoreal/Creatures/Ferryman/Animations/AN_Ferryman_Row.AN_Ferryman_Row",
+        "gaits": [
+          {
+            "clip": "/Game/Dink/Photoreal/Creatures/Ferryman/Animations/AN_Ferryman_Row.AN_Ferryman_Row",
+            "speed_cm_s": 800.0
+          }
+        ]
+      },
+      "scale": 1.0,
+      "offset_cm": [
+        0,
+        0,
+        -18
+      ],
+      "roles": {
+        "walk": {
+          "sequences": [
+            426
+          ],
+          "locomotion": true
+        }
+      },
+      "note": "s7-hell.c: the hooded boatman crosses SCR_085 to the north-west once per game; one stroke of 3.2 s, bow on +X, pivot on the water's surface"
     },
     {
       "class": "npc_maiden_red",

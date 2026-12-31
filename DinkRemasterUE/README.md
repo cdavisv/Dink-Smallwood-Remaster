@@ -31,6 +31,21 @@ keep up to ten saves of your own.
 The main menu has New Game, Continue, Options (picture, sound, look speed, text size), Controls (every key and button, and how
 to change them) and Credits.
 
+### What it needs
+
+Linux (64-bit) with a Vulkan graphics card. Measured on a Radeon RX 6800, a six-core processor and 1920 x 1080, averaged over town, forest,
+coast, cave, dungeon and a fight (31 December 2026):
+
+| Quality | Frames per second | |
+| --- | --- | --- |
+| Epic | 63 | |
+| High | 103 | |
+| Medium | 152 | |
+| Low | 280 | for cards about a quarter as fast as this one |
+
+The game uses about 4.5 GB of graphics memory and 3.5 GB of main memory on High at 1280 x 720. It measures the machine at the first start and picks a quality level;
+Options changes it. Other graphics cards and Windows have not been tested.
+
 ## Build and test (Linux, headless)
 
 ```
