@@ -7,6 +7,8 @@ An enhanced, portable version of **Dink Smallwood**, the classic 1997 action RPG
 <img src="doc/images/screenshot_newgame.png" width="49%" alt="Gameplay - the start of a new game">
 </p>
 
+> **Dink Smallwood Remaster (Unreal Engine 5).** This repository also holds a free fan remaster of the whole game as a third-person 3D adventure, with the original scripts and dialogue. It lives in **[DinkRemasterUE/](DinkRemasterUE/README.md)**. Everything below is about the classic 2D game.
+
 ## Play or download
 
 **[Play in your browser](https://www.rtsoft.com/web/dink/)** — the HTML5/WebAssembly version runs without an installer.

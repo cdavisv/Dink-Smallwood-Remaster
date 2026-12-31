@@ -5,6 +5,8 @@
 - After editing the weather shader graphs, rebuild with `DINK_ENV_MATERIALS_ONLY=1 DINK_ENV_ONLY=M_Env_Terrain,M_Env_WaterShore,M_Env_Water Scripts/import_environment_materials.sh`. Keep MPC_Dink_Weather with those parents. Its Weather vector carries rain, surface wetness and extra wave strength in RGB. Do not regenerate maps for these changes.
 - Build from the real checkout with `Scripts/build.sh`, then run `Scripts/test.sh 'Dink.World.+Dink.Art.Exposure+Dink.Movement.Goto'`. For a rendered check use `Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/weather.txt"` followed by `python3 -I Scripts/PhotorealQA/check_weather.py` before another route reuses the log. Compare clear.png, mirror.png and pond.png from the same camera and inspect yard.png, flurries.png and room.png in Saved/Weather.
 - Run the uncapped weather benchmark with `DINK_NOSOUND=1 Scripts/perf/run_bench.sh packaged "$stage" Scripts/perf/weather.txt "$out"` and `python3 -I Scripts/perf/check_weather.py "$out"`. The matched pond views separate the wetting ramp, reflection startup and camera pan from the repeat samples. Compare frame and GPU time separately. The capture updates at up to 8 Hz for a still camera, 20 Hz in motion and immediately after large view changes. Water animation continues every frame.
+- Outdoor shade: `dink.OutdoorShadows` is the local-exposure shadow contrast outdoors. With `dink.OutdoorSky` it keeps the shade of a house near 27 of 255 (439 at 300,200; 11 before) while sunlit ground does not change; `dink.OutdoorMinEV` lifts the sunlit parts too. Under trees `dink.CanopyBias`, `dink.CanopyFloorEV`, `dink.CanopyShadows` and `dink.CanopySky` keep a deep conifer wood readable; judge changes on screens 304, 312, 335, 343 and 363.
+- The shore mirror (`ConfigureMirror`, Epic reflections) renders without the sky light, which burnt mirrored foliage out to 65,000 times white (glaring blobs on the water). `dink.World.Mirror dump <file>` writes what the capture holds, `dink.World.Mirror flag <show flag> <0|1>` tries a flag; good test screens are 426, 427 and 463.
 - When testing rain during travel, prefix a copy of each of the four scenery routes with separate commands for `dink.World.Rain 1`, `dink.World.Planar 1` and `dink.World.Stats 1`. Verify the outdoor weather logs and keep screen scripts on. Both basement routes visit screen 229. Keep the floor, threshold and ceiling pieces resident across room teardown when scenery preloading is enabled. Check synchronous loads, missing vegetation at walking time and frames over 50 ms independently.
 
 - Linux Development packages include `Linux/DinkRemaster-Performance.sh` alongside the regular launcher. It caps travel at 60 FPS and uses a 66.67% input scale for TSR, a 256-pixel cloud shadow map with a 12-sample ray budget, and raises the cutoff for small objects in coarse virtual shadow pages. The launcher also limits Lumen to 64 surface card captures and 96 radiance probes per frame, with three directional shadow rays and three samples per ray. Run the same packaged dense route with both launchers at a fixed output size. Include the number of walking frames over 16.67 ms. Keep the basement return at the verified dry bank on 469 (451,73).
@@ -659,6 +661,11 @@ Evidence: `Docs/Verification/StructureSets_15Nov2026/README.md`. Visual only: ha
 - After a redo of a take: regenerate the MP3, update its ledger row, re-run `import_voice.sh`.
 - Heard in the game (14 Nov 2026, evidence `Docs/Verification/VoicePlayback_14Nov2026/`): a new game's opening recorded from the game's own audio stream: Mother `s1-h1-m.main.008`, Dink `.009`, Mother `.010` match their clips (normalised cross-correlation 0.93 / 0.88 / 0.92, absent control line 0.06), 2.9 s apart as in the log. Full suite 265/265 (all 29 probe tests pass).
 - **Pitfall: `private_qa_session.py --audio --pulse-sink <sink>` does not keep the game off the speakers.** UE 5.8's SDL3 mixer opens the default device by name, so `PULSE_SINK` is ignored and the "private" game plays through the owner's speakers. Move the game's own sink-input instead (`pactl move-sink-input <index> <sink>` as soon as it appears, mute it if the move fails): `Docs/Verification/VoicePlayback_14Nov2026/move_game_stream.py`.
+
+## The ferryman of Hell (31 December 2026)
+
+- `s7-hell.c` makes one sprite of sequence 426 on SCR_085, once per game (`&s7-boat`); `s7-boat.c` sends it north-west out of the room. It was the last 1997 picture drawn anywhere in the world (`dink.SceneAudit` over all 644 screens). `creatures.json` class row `ferryman`: boat, sweep, lantern and figure on one rig, the Row clip as idle and gait, 18 cm lower than the ground so the hull sits in the lava. Source `Unclaimed/tools/build_ferryman.py`; import `DINK_PHOTOREAL_ONLY=ferryman Scripts/import_photoreal_art.sh`.
+- To see him: `dink.Goto 85 520 330`, `dink.View -45 -10`, `dink.TimeDilation 0.25` at once (he is gone after about eight seconds).
 
 ## Creature classes: duck with its gore, slimes, pig (14 November 2026)
 
@@ -1681,6 +1688,12 @@ so a stale Ink value can never win (tested: every fact == its VAR after load).
 titles), texts on screen with expiry, the open menu, the handle table with props, fade, music,
 game time}. `UDinkSaveSubsystem` calls the story subsystem through its new
 `OnSnapshotCaptured`/`OnSnapshotApplied` delegates. Actors are re-bound by origin ID after load.
+
+**Autosave** (`DinkAutosave.cpp`, 31 Dec 2026). A real game writes `dink_autosave` beside the ten 1997 slots: at least a minute
+(`dink.Autosave.Seconds`) after the last save or load, on another screen, once nothing has gone on for 1.5 s (`IsCalmForAutosave`: no
+conversation, cutscene, menu, fight or fade, and a third of his life left); after five minutes on the same screen too. It is slot 0 of the
+Continue page and `OfferAutosave` puts it on top of the load menus of `dinfo.c` and `escape.c`, not of `savebot.c`. `dink.Autosave 0`
+turns it off, `2` also saves in launches without a title. Never under automation. Test: `Dink.Save.Autosave`.
 
 **Screens and talking (play).** When the greybox's current screen changes, the subsystem sets
 `&player_map`, sets `&vision` 0, ends the old screen's scripts, runs the screen volume's base

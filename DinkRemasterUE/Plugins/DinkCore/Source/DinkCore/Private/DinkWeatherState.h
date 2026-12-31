@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
 
 /** Render-only state owned by one world's life layer. Components belong to its transient holder. */
 struct FDinkWeatherState

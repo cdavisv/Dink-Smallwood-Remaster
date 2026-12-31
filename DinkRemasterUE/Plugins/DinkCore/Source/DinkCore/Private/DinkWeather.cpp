@@ -13,6 +13,9 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/FileHelper.h"
+#include "TextureResource.h"
+#include "UObject/UObjectIterator.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialParameterCollectionInstance.h"
 #include "Scalability.h"
@@ -162,13 +165,15 @@ void FDinkWeatherState::Draw(const FVector& Camera, const FVector& Forward, FVec
 	Travel += FVector2D(Wind) * Dt;
 	const float Gale = FMath::SmoothStep(160.f, 570.f, float(Wind.Size()));
 	const int32 Leaves = bFrozen ? 0 : FMath::RoundToInt(45.f * Gale * Budget);
-	const int32 Drops = FMath::RoundToInt((bFrozen ? 710.f : 1540.f) * Storm * Budget);
+	const int32 Drops = FMath::RoundToInt((bFrozen ? 710.f : 3600.f) * Storm * Budget);
 	// Stable samples in a wrapping world-space box. Moving the box follows the view
 	// without gluing the drops to the lens. No actor spawns, traces or gameplay RNG.
-	const FVector Centre = Camera + Forward.GetSafeNormal2D() * 545.;
 	for (int32 Kind = 0; Kind < 2; ++Kind)
 	{
-		const bool Leaf = Kind == 1;
+		const bool Leaf = Kind == 1, bRain = !Leaf && !bFrozen;
+		// Rain is drawn nearer and denser: beyond ten metres the fog and the wet ground carry it.
+		const double Half = bRain ? 780. : 1060., Reach = bRain ? 1100. : 1530.;
+		const FVector Centre = Camera + Forward.GetSafeNormal2D() * (bRain ? 420. : 545.);
 		FRandomStream Random(Leaf ? 227 : 191);
 		for (int32 I = 0; I < (Leaf ? Leaves : Drops); ++I)
 		{
@@ -177,19 +182,19 @@ void FDinkWeatherState::Draw(const FVector& Camera, const FVector& Forward, FVec
 			const double Sway = Leaf ? 65. : bFrozen ? 23. : 0.;
 			const double Fall = (Leaf ? 68. : bFrozen ? 115. : 1260.) * (.8 + Seed * .4);
 			const double Drag = Leaf ? .88 : bFrozen ? .55 : .52;
-			auto Wrap = [&Random](double Offset, double Half)
+			auto Wrap = [&Random](double Offset, double Extent)
 			{
-				const double X = Random.FRand() + Offset / (Half * 2.);
-				return (X - FMath::Floor(X) - .5) * (Half * 2.);
+				const double X = Random.FRand() + Offset / (Extent * 2.);
+				return (X - FMath::Floor(X) - .5) * (Extent * 2.);
 			};
 			FVector P;
-			P.X = Centre.X + Wrap(Travel.X * Drag + (Sway > 0. ? Sway * FMath::Sin(Phase) : 0.) - Centre.X, 1060.);
-			P.Y = Centre.Y + Wrap(Travel.Y * Drag + (Sway > 0. ? Sway * FMath::Cos(Phase) : 0.) - Centre.Y, 1060.);
+			P.X = Centre.X + Wrap(Travel.X * Drag + (Sway > 0. ? Sway * FMath::Sin(Phase) : 0.) - Centre.X, Half);
+			P.Y = Centre.Y + Wrap(Travel.Y * Drag + (Sway > 0. ? Sway * FMath::Cos(Phase) : 0.) - Centre.Y, Half);
 			P.Z = Centre.Z + Wrap(-Clock * Fall - Centre.Z, 540.);
 			const FVector ToEye = Camera - P;
 			const float D = float(ToEye.Size());
-			if (D < 70.f || D > 1530.f || FVector::DotProduct(ToEye, Forward) > -.3 * D) continue;
-			const float Fade = FMath::SmoothStep(70.f, 200.f, D) * (1.f - FMath::SmoothStep(1000.f, 1530.f, D));
+			if (D < 70.f || D > Reach || FVector::DotProduct(ToEye, Forward) > -.3 * D) continue;
+			const float Fade = FMath::SmoothStep(70.f, 200.f, D) * (1.f - FMath::SmoothStep(float(Reach * .65), float(Reach), D));
 			const FVector EyeDir = ToEye / D;
 			if (Leaf)
 			{
@@ -205,10 +210,12 @@ void FDinkWeatherState::Draw(const FVector& Camera, const FVector& Forward, FVec
 			else
 			{
 				const FVector Velocity = Wind * Drag - FVector::UpVector * Fall;
-				const double Length = FVector::CrossProduct(Velocity, EyeDir).Size() * .018;
+				// A streak of a thirtieth of a second, a few millimetres wide; far ones are held at about a pixel and fade instead.
+				const double Length = FVector::CrossProduct(Velocity, EyeDir).Size() * .032;
+				const double Thin = .5 + .5 * Seed, Width = FMath::Max(Thin, .004 * D); // of the plane; the soft edge leaves about half
 				Transforms.Emplace(FRotationMatrix::MakeFromZX(EyeDir, Velocity).ToQuat(), P,
-					FVector(FMath::Max(Length, 1.) * .01, .019 + .015 * Seed, 1.));
-				Data.Append({.82f, .91f, 1.f, Fade * (.56f + .34f * Seed), 0.f, Seed});
+					FVector(FMath::Max(Length, 1.) * .01, Width * .01, 1.));
+				Data.Append({.82f, .91f, 1.f, Fade * (.38f + .3f * Seed) * float(FMath::Sqrt(Thin / Width)), 0.f, Seed});
 			}
 		}
 	}
@@ -261,9 +268,12 @@ void DinkWeather::ConfigureMirror(USceneCaptureComponent2D& Capture)
 {
 	// OnRegister restores the archetype's ShowFlags before applying these settings.
 	// Direct ShowFlags edits would silently start a second shadow and fog pass.
+	// The sky light is off too: without the main view's history it burns foliage out to
+	// tens of thousands of times white, which showed as glaring blobs on the water.
 	TArray<FEngineShowFlagsSetting> Settings;
 	for (const TCHAR* Name : { TEXT("Cloud"), TEXT("ScreenSpaceReflections"), TEXT("LumenReflections"),
-		TEXT("ContactShadows"), TEXT("DynamicShadows"), TEXT("VolumetricFog"), TEXT("Translucency"), TEXT("PostProcessing") })
+		TEXT("ContactShadows"), TEXT("DynamicShadows"), TEXT("VolumetricFog"), TEXT("Translucency"), TEXT("PostProcessing"),
+		TEXT("SkyLighting") })
 	{
 		FEngineShowFlagsSetting& Flag = Settings.AddDefaulted_GetRef();
 		Flag.ShowFlagName = Name;
@@ -373,3 +383,34 @@ void FDinkWeatherState::Reflect(const FVector& Camera, FRotator View, float Dt)
 	Mirror->CaptureSceneDeferred();
 	bReflecting = true;
 }
+
+#if !UE_BUILD_SHIPPING
+// Review: what the shore capture holds (RGBA floats, row by row) and what each show flag adds to it.
+static FAutoConsoleCommandWithWorldAndArgs GDinkMirrorCommand(
+	TEXT("dink.World.Mirror"), TEXT("dink.World.Mirror dump <file> | flag <show flag> <0|1>: review of the mirrored shore capture."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		for (TObjectIterator<USceneCaptureComponent2D> It; It; ++It)
+		{
+			if (It->GetWorld() != World || It->GetFName() != TEXT("ShoreCapture") || !It->TextureTarget) continue;
+			if (Args.Num() == 2 && Args[0] == TEXT("dump"))
+			{
+				TArray<FLinearColor> Pixels;
+				It->TextureTarget->GameThread_GetRenderTargetResource()->ReadLinearColorPixels(Pixels);
+				FFileHelper::SaveArrayToFile(TArrayView<const uint8>(reinterpret_cast<const uint8*>(Pixels.GetData()), Pixels.Num() * sizeof(FLinearColor)), *Args[1]);
+			}
+			else if (Args.Num() == 3 && Args[0] == TEXT("flag"))
+			{
+				TArray<FEngineShowFlagsSetting> Settings = It->GetShowFlagSettings();
+				FEngineShowFlagsSetting* Flag = Settings.FindByPredicate([&Args](const FEngineShowFlagsSetting& F) { return F.ShowFlagName == Args[1]; });
+				if (!Flag)
+				{
+					Flag = &Settings.AddDefaulted_GetRef();
+					Flag->ShowFlagName = Args[1];
+				}
+				Flag->Enabled = Args[2] == TEXT("1");
+				It->SetShowFlagSettings(Settings);
+			}
+		}
+	}));
+#endif

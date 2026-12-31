@@ -2025,7 +2025,8 @@ FString UDinkDirector::SaveGameInfo(int32 Slot, const UDinkSaveGame* Save)
 	}
 	const int32 Minutes = FMath::Max(0, FMath::FloorToInt32(NowMs / 60000.0));
 	const int32* Level = Save->Facts.Find(TEXT("level"));
-	return FString::Printf(TEXT("Slot %d - %d:%02d - Level %d"), Slot, Minutes / 60, Minutes % 60, Level ? *Level : 1);
+	const FString Name = Slot == 0 ? TEXT("Autosave") : FString::Printf(TEXT("Slot %d"), Slot); // 0: the remaster's (DinkAutosave.cpp)
+	return FString::Printf(TEXT("%s - %d:%02d - Level %d"), *Name, Minutes / 60, Minutes % 60, Level ? *Level : 1);
 }
 
 int32 UDinkDirector::DirFromPixelDelta(double Dx, double Dy)

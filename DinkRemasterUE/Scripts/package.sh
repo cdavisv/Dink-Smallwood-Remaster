@@ -41,6 +41,7 @@
 #                           ReadAsByteArrayAsync().Wait() (Scripts/Oplog/OplogReader.cs, OplogEntry.cs: DownloadAttachment), and
 #                           with this project's ~10,000 packages the thread pool starves: 775 threads, 760 open connections,
 #                           2 % CPU, no progress in 4 minutes.
+#   DINK_PACKAGE_LOW_MEMORY=1  cook with four cores and frequent garbage collection: about 13 GB free is enough (10 minutes).
 #   DINK_PACKAGE_STALL_SECS no-progress watchdog (default 900, 0 = off): when package.log does not grow for this long, the
 #                           UAT process group started by THIS script (and only it) is stopped and the script exits 5.
 #
@@ -132,6 +133,11 @@ join_plus() { local IFS='+'; echo "$*"; }
 
 # ---- the Zen store (see DINK_PACKAGE_ZEN above) ----
 ZEN_MODE="${DINK_PACKAGE_ZEN:-off}"
+LOW_MEMORY_COOK=""
+if [[ "${DINK_PACKAGE_LOW_MEMORY:-0}" == "1" ]]; then
+	LOW_MEMORY_COOK=" -CoreLimit=4 -ini:Editor:[CookPlatformDataCacheSettings]:Texture2D=2,[CookSettings]:PackagesPerGC=600,[CookSettings]:SoftGCMinimumPeriodSeconds=10,[CookSettings]:SoftGCTimeFractionBudget=0.12"
+	EXTRA_ARGS+=(-CookPartialGC)
+fi
 ZEN_URL="${DINK_ZEN_HEALTH_URL:-http://[::1]:8558/health/ready}"
 declare -a ZEN_COOK_ARGS=()
 case "$ZEN_MODE" in
@@ -149,7 +155,7 @@ case "$ZEN_MODE" in
 		echo "package: Zen server answers $ZEN_URL (sponsored by package.sh pid $$)"
 		;;
 	off)
-		ZEN_COOK_ARGS=(-AdditionalCookerOptions=-SkipZenStore)
+		ZEN_COOK_ARGS=("-AdditionalCookerOptions=-SkipZenStore$LOW_MEMORY_COOK")
 		rm -f "$PROJECT_DIR/Saved/Cooked/Linux/ue.projectstore"
 		echo "package: cooking without the Zen store (DINK_PACKAGE_ZEN=off)"
 		;;

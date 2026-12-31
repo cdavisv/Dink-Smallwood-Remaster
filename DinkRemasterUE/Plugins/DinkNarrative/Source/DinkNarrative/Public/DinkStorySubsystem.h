@@ -229,7 +229,7 @@ struct DINKNARRATIVE_API FDinkTitleScreen
 	double PageChangedAt = 0.0;
 	/** Real time the screen closed (fade out), -1 while open or never shown. */
 	double ClosedAt = -1.0;
-	/** Slots 1-10, read when the screen opens and when the Continue page is entered. */
+	/** The autosave (slot 0) when there is one, then slots 1-10; read when the screen opens and when the Continue page is entered. */
 	TArray<FDinkTitleSlot> Slots;
 	/** Row rectangles of the last paint in absolute Slate (desktop) coordinates, for mouse hover and clicks; written by the overlay. */
 	mutable TArray<FBox2D> RowScreenRects;
@@ -544,6 +544,16 @@ public:
 	bool LoadStateFromJson(const FString& Json);
 	void CaptureToSave(UDinkSaveGame* Save);
 	void RestoreFromSave(const UDinkSaveGame* Save);
+	/** The remaster's autosave (DinkAutosave.cpp): its own file beside the ten 1997 slots. Real time of the last one, for the overlay's note. */
+	static const TCHAR* AutosaveSlotName();
+	bool HasAutosave() const;
+	bool Autosave();
+	bool LoadAutosave();
+	/** Whether nothing is going on: no conversation, cutscene, fight, menu, fade or near death. */
+	bool IsCalmForAutosave() const;
+	double GetAutosavedAt() const { return AutosavedAt; }
+	/** Tests: the autosave file counts under automation too. */
+	bool bAutosaveForTests = false;
 	/** Defer restart until outside the active script; replaces the world and starts a fresh game.
 	 * Returns false in standalone/instant story tests, which have no playable world to reload. */
 	bool RequestRestartGame();
@@ -778,4 +788,15 @@ public:
 	}
 private:
 	int32 LastOutdoorScreen = 0;
+
+	void UpdateAutosave(double DeltaMs);
+	/** The game was just saved or loaded: the autosave waits its time again. */
+	void NoteSaved();
+	/** Puts the autosave on top of a 1997 load menu that has just opened. */
+	void OfferAutosave(const FDinkScriptInstance& Instance);
+	static bool IsAutosaveChoice(const FDinkStoryChoice& Choice);
+	double AutosaveMs = 0.0;
+	double AutosaveCalmMs = 0.0;
+	double AutosavedAt = -1.0;
+	int32 AutosaveScreen = 0;
 };

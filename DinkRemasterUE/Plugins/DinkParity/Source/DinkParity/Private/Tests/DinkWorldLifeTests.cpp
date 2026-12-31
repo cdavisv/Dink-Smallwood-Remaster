@@ -238,6 +238,7 @@ bool FDinkWeatherCaptureTest::RunTest(const FString&)
 	TestFalse(TEXT("no duplicate shadow or fog passes"), Flags.DynamicShadows || Flags.ContactShadows || Flags.VolumetricFog);
 	TestFalse(TEXT("no nested reflections"), Flags.ScreenSpaceReflections || Flags.LumenReflections);
 	TestFalse(TEXT("no duplicate sky march, translucency or post"), Flags.Cloud || Flags.Translucency || Flags.PostProcessing);
+	TestFalse(TEXT("no sky light burning out mirrored foliage"), Flags.SkyLighting);
 	TestTrue(TEXT("retain lit opaque geometry and sky"), Flags.Lighting && Flags.StaticMeshes && Flags.Atmosphere);
 	return true;
 }

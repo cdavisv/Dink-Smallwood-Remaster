@@ -854,6 +854,7 @@ void UDinkStorySubsystem::OpenMenu(FDinkScriptInstance& I)
 	{
 		Texts.Add(C.Text);
 	}
+	OfferAutosave(I);
 	AddEvent(TEXT("menu"), FString::Join(Texts, TEXT(" | ")), FString::Printf(TEXT("instance=%d"), I.Id));
 }
 
@@ -865,6 +866,10 @@ bool UDinkStorySubsystem::Choose(int32 VisibleIndex)
 		return false;
 	}
 	const FDinkStoryChoice Picked = Menu.Choices[VisibleIndex];
+	if (IsAutosaveChoice(Picked))
+	{
+		return LoadAutosave(); // replaces every script and this menu, as load_game does
+	}
 	Story.SwitchFlow(I->FlowName());
 	Story.Choose(Picked.Index);
 	I->MenuTitle.Reset();
@@ -1236,6 +1241,7 @@ void UDinkStorySubsystem::Advance(double DeltaSeconds)
 			break;
 		}
 	}
+	UpdateAutosave(DeltaMs);
 }
 
 int64 UDinkStorySubsystem::RunUntilIdle(int64 MaxLines)
@@ -1894,6 +1900,7 @@ void UDinkStorySubsystem::ResetRuntime()
 	Menu = FDinkMenu();
 	CurrentInstanceId = 0;
 	LastScreen = 0;
+	NoteSaved();
 	LastOutdoorScreen = 0;
 	ShownBitmap = FDinkShownBitmap();
 	if (Gameplay)
@@ -2189,6 +2196,7 @@ void UDinkStorySubsystem::CaptureToSave(UDinkSaveGame* Save)
 	if (Save && IsReady())
 	{
 		Save->SubsystemState.Add(NAME_Narrative, SaveStateToJson());
+		NoteSaved(); // at a save machine too: the autosave is not needed at once after it
 	}
 }
 
@@ -2243,6 +2251,7 @@ void UDinkStorySubsystem::RestoreFromSave(const UDinkSaveGame* Save)
 			Audio->ReplayScreenMusic();
 		}
 	}
+	NoteSaved();
 }
 
 FString FDinkSmokeReport::ToText() const

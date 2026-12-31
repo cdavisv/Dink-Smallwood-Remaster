@@ -811,7 +811,9 @@ mirror = tex_param(mat, 'ShoreMirror', BLACK, ST.SAMPLERTYPE_MASKS, mirror_uv, 5
 reflected = custom(mat, 300, 1550, '''
 float f = 0.0204 + 0.9796 * pow(1.0 - saturate(dot(N, V)), 5.0);
 float k = UVW.z * saturate(S.z / 0.255) * (1.0 - S.y);
-return min(RGB, 8.0) * f * k;''', F3, ['N', 'V', 'UVW', 'S', 'RGB'], 'Reflected shore radiance')
+float peak = max(RGB.r, max(RGB.g, RGB.b));
+// Keep the hue of bright pixels, and never show a pixel the capture failed to light.
+return (peak < 8.0 ? RGB * min(1.0, 1.0 / max(peak, 0.001)) : 0.2) * f * k;''', F3, ['N', 'V', 'UVW', 'S', 'RGB'], 'Reflected shore radiance')
 link(n, '', reflected, 'N'); link(project, '', reflected, 'UVW'); link(shore, '', reflected, 'S')
 link(expr(mat, unreal.MaterialExpressionCameraVectorWS, 40, 1730), '', reflected, 'V')
 link(mirror, 'RGB', reflected, 'RGB')

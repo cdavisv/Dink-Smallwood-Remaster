@@ -1549,6 +1549,17 @@ int32 SDinkNarrativeOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 	if (!Inv.bOpen)
 	{
 		PaintNarrative(&P, *S, Now);
+		// A quiet word that the game has saved itself.
+		constexpr double Shown = 2.6;
+		if (const double Age = Now - S->GetAutosavedAt(); S->GetAutosavedAt() >= 0.0 && Age < Shown)
+		{
+			const float Scale = P.Size().Y / 1080.f;
+			const FSlateFontInfo F = Font(TEXT("Regular"), 15.f * Scale);
+			const FString Note = TEXT("Autosaved");
+			P.Alpha = FMath::Min(1.f, static_cast<float>(FMath::Min(Age / 0.3, (Shown - Age) / 0.6)));
+			P.Text(P.Size() - FPainter::Measure(Note, F) - FVector2f(36.f * Scale, 30.f * Scale), Note, F, TextDim, true);
+			P.Alpha = 1.f;
+		}
 	}
 	// Where Dink stands outdoors (the map's dot), and a show_bmp map on top of everything (the original draws only the
 	// picture while it is up, dink.cpp:17370).
