@@ -49,7 +49,7 @@ namespace
 	FString SlotName(int32 Slot)
 	{
 		// Same names as the director's save_game / load_game (DinkDirector.cpp SaveSlotName).
-		return FString::Printf(TEXT("dink_save%d"), Slot);
+		return Slot == 0 ? FString(UDinkStorySubsystem::AutosaveSlotName()) : FString::Printf(TEXT("dink_save%d"), Slot);
 	}
 
 	bool CommandLineAsksNoTitle()
@@ -109,7 +109,7 @@ void UDinkStorySubsystem::RefreshTitleSlots()
 	TitleScreen.Slots.Reset();
 	const UWorld* World = GetWorld();
 	const UDinkGreyboxSubsystem* Greybox = World ? World->GetSubsystem<UDinkGreyboxSubsystem>() : nullptr;
-	for (int32 Slot = 1; Slot <= NumSlots; ++Slot)
+	for (int32 Slot = HasAutosave() ? 0 : 1; Slot <= NumSlots; ++Slot)
 	{
 		FDinkTitleSlot& Info = TitleScreen.Slots.AddDefaulted_GetRef();
 		Info.Slot = Slot;
@@ -370,7 +370,7 @@ TArray<FString> UDinkStorySubsystem::GetTitleRows() const
 				continue;
 			}
 			// The 1997 slot line is "Slot N - H:MM - Level L" (savegameinfo); the area and the date are the remaster's.
-			FString Line = FString::Printf(TEXT("Slot %d - %s - Level %d"), S.Slot, *PlayTime(S.PlayMs), S.Level);
+			FString Line = FString::Printf(TEXT("%s - %s - Level %d"), S.Slot == 0 ? TEXT("Autosave") : *FString::Printf(TEXT("Slot %d"), S.Slot), *PlayTime(S.PlayMs), S.Level);
 			if (!S.Area.IsEmpty())
 			{
 				Line += TEXT(" - ") + S.Area;

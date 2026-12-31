@@ -5,6 +5,8 @@
 - After editing the weather shader graphs, rebuild with `DINK_ENV_MATERIALS_ONLY=1 DINK_ENV_ONLY=M_Env_Terrain,M_Env_WaterShore,M_Env_Water Scripts/import_environment_materials.sh`. Keep MPC_Dink_Weather with those parents. Its Weather vector carries rain, surface wetness and extra wave strength in RGB. Do not regenerate maps for these changes.
 - Build from the real checkout with `Scripts/build.sh`, then run `Scripts/test.sh 'Dink.World.+Dink.Art.Exposure+Dink.Movement.Goto'`. For a rendered check use `Scripts/PhotorealQA/run_capture.sh "$PWD/Scripts/PhotorealQA/weather.txt"` followed by `python3 -I Scripts/PhotorealQA/check_weather.py` before another route reuses the log. Compare clear.png, mirror.png and pond.png from the same camera and inspect yard.png, flurries.png and room.png in Saved/Weather.
 - Run the uncapped weather benchmark with `DINK_NOSOUND=1 Scripts/perf/run_bench.sh packaged "$stage" Scripts/perf/weather.txt "$out"` and `python3 -I Scripts/perf/check_weather.py "$out"`. The matched pond views separate the wetting ramp, reflection startup and camera pan from the repeat samples. Compare frame and GPU time separately. The capture updates at up to 8 Hz for a still camera, 20 Hz in motion and immediately after large view changes. Water animation continues every frame.
+- Outdoor shade: `dink.OutdoorShadows` is the local-exposure shadow contrast outdoors. Under trees `dink.CanopyBias`, `dink.CanopyFloorEV`, `dink.CanopyShadows` and `dink.CanopySky` keep a deep conifer wood readable; judge changes on screens 304, 312, 335, 343 and 363.
+- The shore mirror (`ConfigureMirror`, Epic reflections) renders without the sky light, which burnt mirrored foliage out to 65,000 times white (glaring blobs on the water). `dink.World.Mirror dump <file>` writes what the capture holds, `dink.World.Mirror flag <show flag> <0|1>` tries a flag; good test screens are 426, 427 and 463.
 - When testing rain during travel, prefix a copy of each of the four scenery routes with separate commands for `dink.World.Rain 1`, `dink.World.Planar 1` and `dink.World.Stats 1`. Verify the outdoor weather logs and keep screen scripts on. Both basement routes visit screen 229. Keep the floor, threshold and ceiling pieces resident across room teardown when scenery preloading is enabled. Check synchronous loads, missing vegetation at walking time and frames over 50 ms independently.
 
 - Linux Development packages include `Linux/DinkRemaster-Performance.sh` alongside the regular launcher. It caps travel at 60 FPS and uses a 66.67% input scale for TSR, a 256-pixel cloud shadow map with a 12-sample ray budget, and raises the cutoff for small objects in coarse virtual shadow pages. The launcher also limits Lumen to 64 surface card captures and 96 radiance probes per frame, with three directional shadow rays and three samples per ray. Run the same packaged dense route with both launchers at a fixed output size. Include the number of walking frames over 16.67 ms. Keep the basement return at the verified dry bank on 469 (451,73).
@@ -1681,6 +1683,12 @@ so a stale Ink value can never win (tested: every fact == its VAR after load).
 titles), texts on screen with expiry, the open menu, the handle table with props, fade, music,
 game time}. `UDinkSaveSubsystem` calls the story subsystem through its new
 `OnSnapshotCaptured`/`OnSnapshotApplied` delegates. Actors are re-bound by origin ID after load.
+
+**Autosave** (`DinkAutosave.cpp`, 31 Dec 2026). A real game writes `dink_autosave` beside the ten 1997 slots: at least a minute
+(`dink.Autosave.Seconds`) after the last save or load, on another screen, once nothing has gone on for 1.5 s (`IsCalmForAutosave`: no
+conversation, cutscene, menu, fight or fade, and a third of his life left); after five minutes on the same screen too. It is slot 0 of the
+Continue page and `OfferAutosave` puts it on top of the load menus of `dinfo.c` and `escape.c`, not of `savebot.c`. `dink.Autosave 0`
+turns it off, `2` also saves in launches without a title. Never under automation. Test: `Dink.Save.Autosave`.
 
 **Screens and talking (play).** When the greybox's current screen changes, the subsystem sets
 `&player_map`, sets `&vision` 0, ends the old screen's scripts, runs the screen volume's base

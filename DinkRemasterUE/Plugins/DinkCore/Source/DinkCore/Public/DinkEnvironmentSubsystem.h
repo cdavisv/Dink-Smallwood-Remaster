@@ -252,6 +252,7 @@ private:
 	/** Exposure compensation for outdoor snow and shaded pine stands. Visual only. */
 	UPROPERTY(Transient)
 	TObjectPtr<UPostProcessComponent> OutdoorExposure;
+	float CanopyShade = 0.f; // 0 in the open, 1 under a closed canopy; eased
 	TMap<int32, float> SnowShare;           // outdoor screen -> share of its 96 tiles that are snow or ice (ground_classes.json), from min_share up
 	float SnowBiasEV = 0.8f, SnowFullShare = 0.6f, SnowMinShare = 0.25f;
 	UPROPERTY(Transient)

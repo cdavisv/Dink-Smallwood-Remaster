@@ -25,6 +25,9 @@ Start `DinkRemaster.sh` in a packaged build (`Scripts/package.sh`), or press Pla
 | Talk, open, next line | E | see Controls in the main menu |
 | Options | O or F10 | Y while the escape menu is open |
 
+The game saves itself as you travel (one autosave, on the Continue page and in the load menus). As in 1997, the humming save machines
+keep up to ten saves of your own.
+
 The main menu has New Game, Continue, Options (picture, sound, look speed, text size), Controls (every key and button, and how
 to change them) and Credits.
 
