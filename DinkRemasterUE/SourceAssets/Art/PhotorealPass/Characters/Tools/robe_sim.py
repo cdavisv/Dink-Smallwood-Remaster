@@ -180,7 +180,68 @@ def hood(unders):
     o = obj('Hood', V.reshape(-1, 3), f); o['grid'] = [n, m]; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); return o
 
 
+def coat():
+    """a belted coat to the middle of the thigh, open below the belt in front, a short vent behind; sleeves a little too long, pushed up at the wrist so that they crease"""
+    dF = (H - E) / np.linalg.norm(H - E); parts = []
+    for sg in (np.ones(3), X):
+        P = [S * [.35, 1, 1] + [0, 0, -.02], S + [0, 0, -.012], (S + E) / 2, E, (E + H) / 2, H - dF * .015, H + dF * .035]
+        parts.append(tube('sl', [p * sg for p in P], [(.092, .092, .008), (.086, .090, .010), (.070, .074, .007), (.060, .063, .005), (.051, .053, .003), (.044, .047, .002), (.045, .048, .002)]))
+    T = [ell(1.535, .09, -.055, .085), ell(1.505, .15, -.075, .125), ell(1.45, .200, -.13, .160), ell(1.36, .216, -.172, .170), ell(1.22, .208, -.190, .155), ell(1.10, .198, -.185, .135), ell(1.02, .205, -.190, .135), ell(.92, .235, -.205, .160), ell(.80, .272, -.232, .200), ell(.66, .312, -.262, .238), ell(.58, .330, -.275, .255)]
+    o = union([loft('torso', T)] + parts, .010, 'Robe'); Hx = lambda c: np.abs(c[:, 0])
+    cut(o, lambda c: (c[:, 2] < .635) | (c[:, 2] > 1.515) | (((np.stack([Hx(c), c[:, 1], c[:, 2]], 1) - H) @ dF > .016) & (Hx(c) > .36)) | ((Hx(c - [.012, 0, 0]) < .006) & (c[:, 1] < -.05) & (c[:, 2] < .955)) | ((Hx(c) < .006) & (c[:, 1] > .05) & (c[:, 2] < .79)))
+    even_rim(o); tris(o, .0105); even_rim(o, 6); c = co_of(o); c += rng.normal(0, .0006, c.shape); put(o, c)
+    zb = 1.035; ax = np.abs(c[:, 0]); band = (np.abs(c[:, 2] - zb) < .012) & (ax < .3); top = c[:, 2] > 1.497; a = np.arctan2(c[:, 1] + .05, c[:, 0]); tgt = c.copy()
+    rx, ry = .160, .131; q = 1.0 + .022 * np.sin(13 * a + 1.5 * np.sin(3 * a)) + .016 * np.sin(23 * a + 2 * np.sin(2 * a) + 1); tgt[band, 0] = (rx * np.cos(a) * q)[band]; tgt[band, 1] = (-.050 + ry * np.sin(a) * q)[band]; tgt[band, 2] += .018
+    m_ = np.stack([ax, c[:, 1], c[:, 2]], 1); along = (m_ - H) @ dF; cuff = (ax > .36) & (along > -.006); tgt[cuff] -= (dF * [1, 1, 1])[None] * np.c_[np.sign(c[cuff, 0]), np.ones((cuff.sum(), 2))] * .034
+    at = o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); at.data.foreach_set('vector', c.astype(np.float32).ravel())
+    drape(o, [body], FR, pin=np.maximum((band | top).astype(float), .75 * cuff), goal=tgt, bend=.55, mass=.36); return o
+def shawl(under):
+    """a heavy shawl of thick wool over the shoulders (the 1997 merchants): the cape's way of cutting it, shorter, its hem lower in front and behind, thick folds round the neck"""
+    n = 240; a = np.arange(n) / n * 2 * np.pi; rings = []; m = 36; dg = bpy.context.evaluated_depsgraph_get(); trs = (BVHTree.FromObject(under, dg), BVHTree.FromObject(body, dg)); el0 = lambda t: np.radians(78 - (77 + 9 * np.abs(np.sin(a)) ** 2) * t ** .9)
+    for i in range(m):
+        el = el0(i / (m - 1)); ring = []
+        for q, e in zip(a, el):
+            o_ = Vector((0, .025, 1.33)); d = Vector((np.cos(q) * np.cos(e), np.sin(q) * np.cos(e), np.sin(e))); r = 0
+            for tr in trs: h = tr.ray_cast(o_ + d * 1.2, -d); r = max(r, (h[0] - o_).length if h[0] is not None and h[3] < 1.19 else 0)
+            ring.append(r)
+        rings.append(ring)
+    R = np.minimum(np.array(rings), .34)
+    for _ in range(7): R = np.maximum(R, (np.roll(R, 3, 1) + np.roll(R, -3, 1)) / 2)
+    for _ in range(8): R = (R + np.roll(R, 1, 1) + np.roll(R, -1, 1)) / 3; R[1:-1] = (R[:-2] + R[1:-1] * 2 + R[2:]) / 4
+    P = np.zeros((m, n, 3))
+    for i in range(m):
+        t = i / (m - 1); el = el0(t); r = R[i] + .015 + .024 * t ** 1.4 * (1 + .8 * np.sin(5 * a + 1) + .5 * np.sin(9 * a + .7)); P[i] = np.stack([r * np.cos(a) * np.cos(el), .025 + r * np.sin(a) * np.cos(el), 1.33 + r * np.sin(el)], 1)
+    keep = P[:, :, :2] - [0, .02]; k0 = int(np.argmax(np.hypot(keep[:, :, 0], keep[:, :, 1]).min(1) > .062)); P = P[k0:]; m = len(P)
+    o = loft('Cape', list(P), cap=False); o['grid'] = [m, n]; c = co_of(o) + rng.normal(0, .0006, (m * n, 3)); put(o, c)
+    pin = np.zeros(m * n); pin[:n * 3] = 1; side = (np.abs(np.cos(np.tile(a, m))) > .93) & (np.repeat(np.arange(m), n) < m * .45); pin[side] = np.maximum(pin[side], .15)
+    s_ = solid([body, under]); drape(o, [s_], 80, pin=pin, bend=3.5, mass=.60, dist=.006, fric=6.); bpy.data.objects.remove(s_, do_unlink=True); V = co_of(o).reshape(m, n, 3)
+    for _ in range(7): V[1:-1] = .5 * V[1:-1] + .125 * (V[:-2] + V[2:] + np.roll(V, 1, 1)[1:-1] + np.roll(V, -1, 1)[1:-1]); V[-1] = .5 * V[-1] + .25 * (np.roll(V[-1], 1, 0) + np.roll(V[-1], -1, 0))      # thick wool has no fine creases
+    put(o, V); return o
+def roll(unders):
+    """the shawl's end wound round the neck: a thick loose roll whose folds run slanting round it, deeper on the breast, crossed there"""
+    n = 220; m = 60; a = np.arange(n) / n * 2 * np.pi; back = .5 + .5 * np.sin(a); V = np.zeros((n, m, 3)); dg = bpy.context.evaluated_depsgraph_get(); T = [BVHTree.FromObject(u, dg) for u in unders]; fr = (1 - back) ** 2
+    for j in range(m):
+        q = 2 * np.pi * j / m; c, s_ = np.cos(q), np.sin(q); hw = .030 + .010 * back + .008 * fr + .004 * np.sin(3 * a + 1); hh = .036 + .017 * back + .012 * fr; ph = q + .55 * a
+        cr = lambda x: 1 - np.abs(np.sin(x)) ** .7      # round folds with sharp valleys
+        fold = 1 - .17 * cr(2.0 * ph + .5 * np.sin(2 * a)) - .09 * cr(3.5 * q - 1.0 * a + 1.2 * np.sin(a) + .7) + .03 * np.sin(9 * a + 3 * q)
+        r = .072 + hw + hw * c * fold + .018 * fr * max(0, -s_); z = 1.522 + .010 * back - .052 * fr + hh * s_ * fold - max(0, -s_) * .030 * fr
+        V[:, j] = np.stack([r * np.cos(a), .016 + r * np.sin(a) * (.95 + .10 * fr), z], 1)
+    lift = np.full((n, m), -9.)      # it lies ON the shawl: every point at least a finger's breadth above it, evened out so that no edge gets ragged
+    for i in range(n):
+        for j in range(m):
+            for t in T:
+                h = t.ray_cast(Vector((V[i, j, 0], V[i, j, 1], 1.75)), Vector((0, 0, -1)))
+                if h[0] is not None and h[0].z < 1.60: lift[i, j] = max(lift[i, j], h[0].z + .007)
+    d = np.maximum(lift - V[:, :, 2], 0)
+    for _ in range(12): d = np.maximum(d, .25 * (np.roll(d, 1, 0) + np.roll(d, -1, 0) + np.roll(d, 1, 1) + np.roll(d, -1, 1)))
+    V[:, :, 2] += d
+    for _ in range(3): V = V * .5 + .125 * (np.roll(V, 1, 0) + np.roll(V, -1, 0) + np.roll(V, 1, 1) + np.roll(V, -1, 1))
+    f = [(i * m + j, ((i + 1) % n) * m + j, ((i + 1) % n) * m + (j + 1) % m, i * m + (j + 1) % m) for i in range(n) for j in range(m)]
+    o = obj('Hood', V.reshape(-1, 3), f); o['grid'] = [n, m]; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); return o
+
+
+CUT = {'OldMan': (robe, cape, hood), 'Merchant': (coat, shawl, roll)}[NAME]      # what each figure wears
 if 'keep' in A:      # the robe of the last run
     bpy.ops.wm.open_mainfile(filepath=f'{W}/{NAME}_robe.blend'); D = bpy.data.objects; sc = bpy.context.scene; body = D['BodyVol']; r = D['Robe']; skin = D['Skin']
-else: r = robe(); bpy.ops.wm.save_as_mainfile(filepath=f'{W}/{NAME}_robe.blend')
-c = cape(r); h = hood([r, c]); bpy.ops.wm.save_as_mainfile(filepath=f'{W}/{NAME}_drape.blend'); log('saved')
+else: r = CUT[0](); bpy.ops.wm.save_as_mainfile(filepath=f'{W}/{NAME}_robe.blend')
+c = CUT[1](r); h = CUT[2]([r, c]); bpy.ops.wm.save_as_mainfile(filepath=f'{W}/{NAME}_drape.blend'); log('saved')

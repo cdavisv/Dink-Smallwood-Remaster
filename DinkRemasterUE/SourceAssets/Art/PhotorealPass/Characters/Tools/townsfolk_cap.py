@@ -24,6 +24,8 @@ if arm.get('cap'): raise SystemExit('townsfolk_cap: this file already has its ca
 lods = sorted((o for o in bpy.data.objects if o.type == 'MESH' and '_LOD' in o.name), key=lambda o: o.name)
 assert len(lods) == 4, [o.name for o in lods]
 C = np.array(CAP['centre'], np.float64)
+f_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), f'../NPC/{NAME}/cfg/cap_uv.json')      # the round piece of cloth of a simulated coat (robe_pack.py)
+if os.path.exists(f_): import json; CAP = dict(CAP, uv=json.load(open(f_)))
 
 # ---- the hull of head and hair about C, on LOD0
 o0 = lods[0]; me = o0.data

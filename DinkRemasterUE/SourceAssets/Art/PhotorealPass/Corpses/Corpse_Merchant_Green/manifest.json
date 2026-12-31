@@ -7,7 +7,7 @@
  "dimensions_m": [
   2.6,
   2.6,
-  0.4114
+  0.3919
  ],
  "bounds_min_m": [
   -1.3,
@@ -17,9 +17,9 @@
  "bounds_max_m": [
   1.3,
   1.3,
-  0.41136
+  0.39187
  ],
- "lod0_triangles": 19487,
+ "lod0_triangles": 19489,
  "textures": [
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant_Green/T_Corpse_Merchant_Green_PR_BC.png",
@@ -116,16 +116,16 @@
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 40.7,
-   "p99": 150.8
+   "mean": 48.3,
+   "p99": 156.7
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.451,
-   "p95": 0.875
+   "mean": 0.482,
+   "p95": 0.902
   },
   "metallic_mean": 0.0,
-  "ao_mean": 0.477
+  "ao_mean": 0.52
  },
  "derived_from": "Characters/NPC/Merchant/SK_Merchant_Photoreal (MerchantGreen outfit) (LOD0), posed dead, opened, bloodied and baked again",
  "sprite_footprint_m": 1.85,
@@ -138,28 +138,28 @@
  "lods": [
   {
    "lod": 0,
-   "triangles": 19487,
-   "flat_faces_for_cancelled_normals": 3,
+   "triangles": 19489,
+   "flat_faces_for_cancelled_normals": 0,
    "tangent_repairs": 2,
    "body_bounds_change_cm": 0.0
   },
   {
    "lod": 1,
-   "triangles": 9950,
-   "flat_faces_for_cancelled_normals": 3,
-   "tangent_repairs": 2,
+   "triangles": 9949,
+   "flat_faces_for_cancelled_normals": 0,
+   "tangent_repairs": 1,
    "body_bounds_change_cm": 0.0
   },
   {
    "lod": 2,
    "triangles": 5400,
-   "flat_faces_for_cancelled_normals": 3,
+   "flat_faces_for_cancelled_normals": 2,
    "tangent_repairs": 0,
    "body_bounds_change_cm": 0.0
   }
  ],
- "source_triangles": 134142,
+ "source_triangles": 50212,
  "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Merchant_Green",
- "body_uv_area": 0.47907,
+ "body_uv_area": 0.48274,
  "pool_sheen": 1
 }

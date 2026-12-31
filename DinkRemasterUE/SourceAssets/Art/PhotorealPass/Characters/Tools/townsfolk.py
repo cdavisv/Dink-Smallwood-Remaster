@@ -85,16 +85,16 @@ TOWNSFOLK = {
     # coat with a fur mantle on the shoulders, dark trousers and tall boots. The blue one is this figure; green, red and purple are
     # colour twins (npc_variants.py).
     'Merchant': dict(
-        body='port', src=('npc_merchant_blue/Merchant', 'Merchant_PR'), families=['npc_merchant_blue'], animation_set='NpcM', placement_scale=0.932, iris='84,66,44', eye_seed=37,
+        body='port', robe=True, twins=['MerchantGreen', 'MerchantRed', 'MerchantPurple'], src=('npc_merchant_blue/Merchant', 'Merchant_PR'), families=['npc_merchant_blue'], animation_set='NpcM', placement_scale=0.932, iris='84,66,44', eye_seed=37,
         gear=[(-0.24, 0.24, -0.25, 0.13, -0.02, 0.42)],
         # The soft round cap of the blue, green and purple pictures (townsfolk_cap.py): the hull of head and hair above a rim plane
         # (z = rim[0] + rim[1] * y on the rig; the face is at y < 0), its cloth a disc of the coat's skirt in the atlas (`uv`: centre
-        # u, v and radius). The red twin is bare-headed: his Gear colour map hides it (npc_variants.py, the Gear slot is masked).
+        # u, v and radius; of a simulated coat cfg/cap_uv.json, robe_pack.py). The red twin is bare-headed: his Gear colour map hides it (npc_variants.py, the Gear slot is masked).
         cap=dict(centre=(0.0, -0.005, 1.700), rim=(1.7365, -0.196), uv=(0.36, 0.705, 0.088), margin=0.006, puff=0.006, band=0.005, top=0.008),
-        what='the merchant of pictures 371-379 (people/merchant/blue): belted coat to the knee, a mantle on the shoulders, tall boots',
-        weak=['The coat, the mantle, the belt with its pouch, the trousers and the boots are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.',
-              'The mantle is painted fur on a folded shell under short cards of the hair atlas (townsfolk_fur.py); at LOD3 only the paint is left.',
-              'The cap of the blue, green and purple figures (townsfolk_cap.py) is a smooth soft shape drawn over the hull of head and hair, rigid on the head bone, its cloth a disc of the coat\'s skirt, gathered into the band. The red twin hides it by the alpha of his Gear map.',
+        what='the merchant of pictures 371-379 (people/merchant/blue): belted coat to the thigh with a slit front and vent, a heavy grey shawl, knitted trousers, tall boots',
+        weak=['Coat and shawl are draped cloth (robe_sim.py) carried by bone weights: they follow the legs and arms, they do not swing on their own.',
+              'The trousers and boots are the hero\'s, slimmed under the coat, filled out at the heel and baked and painted anew (robe_build.py, robe_paint.py).',
+              'The cap of the blue, green and purple figures (townsfolk_cap.py) is a smooth soft shape drawn over the hull of head and hair, rigid on the head bone, its cloth a round piece of the coat\'s, gathered into the band. The red twin hides it by the alpha of his Gear map.',
               'The face is sculpted with the kit\'s face operations (cfg/head.json): a townsman of no particular likeness.']),
     # items/food, picture 421-31: King Daniel on his throne: a tall gold crown, a dark grizzled beard, a purple cloak closed at the throat,
     # scarlet doublet with three gold buttons, scarlet hose, green boots. He is made standing here and seated by king_seated.py.

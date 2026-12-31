@@ -111,9 +111,12 @@ def drop_small_islands(ob, min_faces=14):
     bmesh.ops.delete(bm, geom=kill, context='FACES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(ob.data); bm.free(); ob.data.update(); return ob
 
 
-def torn_rim(ob, depth, slot, seed=3):
-    """turn every open border of the hide inwards: a strip of raw flesh (material slot `slot`) that runs from the torn edge into the body"""
+def torn_rim(ob, depth, slot, seed=3, near=None):
+    """turn every open border of the hide inwards: a strip of raw flesh (material slot `slot`) that runs from the torn edge into the body
+    (near = [(point, radius)]: only there, so that hems, cuffs and boot tops keep their own edge)"""
     bm = bmesh.new(); bm.from_mesh(ob.data); bm.normal_update(); uvl = bm.loops.layers.uv.active; edges = [e for e in bm.edges if e.is_boundary]
+    if near is not None:
+        edges = [e for e in edges if any(np.linalg.norm(np.array((e.verts[0].co + e.verts[1].co) / 2) - q) < r for q, r in near)]
     if not edges:
         bm.free(); return ob
     inner = {}
@@ -130,6 +133,37 @@ def torn_rim(ob, depth, slot, seed=3):
             for l, uvq in zip(f.loops, ((0.0, 0.0), (w, 0.0), (w, h), (0.0, h))):
                 l[uvl].uv = uvq
     bm.to_mesh(ob.data); bm.free(); ob.data.update(); return ob
+
+
+def coat_falls(body, P, W, head):
+    """the skirt of a coat (robe_sim.py) on a man who lies on his back: it stood off his thighs like a bell. Everything of the figure's clothes below the belt
+    comes down onto a height map of legs and ground whose steepest slope is a cloth's; folds keep a part of their depth, small stiff things go down as a whole"""
+    L.set_co(body, P); lab, n = islands(body); out = np.zeros(len(P), bool); mi = [i for i, m in enumerate(body.data.materials) if m and ('Outfit' in m.name or 'Gear' in m.name)]
+    for p in body.data.polygons:
+        if p.material_index in mi: out[list(p.vertices)] = True
+    cnt = np.bincount(lab, weights=out, minlength=n); coat = lab == int(np.argmax(cnt)); a = mesh_dir(head); ax = np.array([math.cos(a), math.sin(a)]); u = -(P[:, :2] @ ax)
+    lw = np.clip(limb_weight(W, LEG_KEYS, 'l') + limb_weight(W, LEG_KEYS, 'r'), 0, 1); under = np.zeros(len(P), bool)
+    for i in range(n):
+        k = lab == i
+        if cnt[i] and k.sum() > 60 and not coat[k].any() and lw[k].mean() > .9: under |= k
+    belt = np.percentile(u[coat & (W['pelvis'] > .6)], 20); F = [list(p.vertices) for p in body.data.polygons if under[list(p.vertices)].all()]; bv = BVHTree.FromPolygons(P.tolist(), F); lo = P[coat, :2].min(0) - .05; hi = P[coat, :2].max(0) + .05; c = .012; nx, ny = (np.ceil((hi - lo) / c)).astype(int) + 1; H = np.zeros((nx, ny))
+    for i in range(nx):
+        for j in range(ny):
+            h = bv.ray_cast(Vector((lo[0] + i * c, lo[1] + j * c, 1.)), Vector((0, 0, -1)))
+            if h[0] is not None: H[i, j] = h[0].z
+    pr = np.array([-ax[1], ax[0]]); X_, Y_ = np.meshgrid(lo[0] + np.arange(nx) * c, lo[1] + np.arange(ny) * c, indexing='ij'); gu = -(X_ * ax[0] + Y_ * ax[1]); gv = X_ * pr[0] + Y_ * pr[1]; pv = P[:, :2] @ pr      # hips and belly, which the figure does not have under his clothes
+    lu = u[under].min(); k = coat & (np.abs(u - belt) < .04); v0 = np.median(pv[k]); t0 = np.percentile(P[k, 2], 80) - .02; k = under & (u < lu + .05); t1 = np.percentile(P[k, 2], 90); v1 = np.median(pv[k]); half = np.percentile(np.abs(pv[k] - v1), 95)
+    w = np.clip((gu - belt) / max(lu + .03 - belt, .05), 0, 1); top = t0 + (t1 - t0) * w; e_ = 1 - ((gv - v0 - (v1 - v0) * w) / half) ** 2; H = np.maximum(H, np.where((gu > belt - .08) & (e_ > 0), top * np.sqrt(np.maximum(e_, 0)) ** .7 * np.clip((lu + .20 - gu) / .17, 0, 1) ** .5, 0))
+    for _ in range(40):
+        q = np.pad(H, 1, mode='edge'); H = np.maximum.reduce([H] + [q[1 + dx:nx + 1 + dx, 1 + dy:ny + 1 + dy] - 1.15 * c * math.hypot(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy])
+    for _ in range(3): q = np.pad(H, 1, mode='edge'); H = .5 * H + .125 * (q[2:, 1:-1] + q[:-2, 1:-1] + q[1:-1, 2:] + q[1:-1, :-2])
+    g = (P[:, :2] - lo) / c; i = np.clip(g.astype(int), 0, [nx - 2, ny - 2]); t = np.clip(g - i, 0, 1); hh = (H[i[:, 0], i[:, 1]] * (1 - t[:, 0]) + H[i[:, 0] + 1, i[:, 1]] * t[:, 0]) * (1 - t[:, 1]) + (H[i[:, 0], i[:, 1] + 1] * (1 - t[:, 0]) + H[i[:, 0] + 1, i[:, 1] + 1] * t[:, 0]) * t[:, 1]
+    x = np.clip((u - belt - .02) / .16, 0, 1); f = x * x * (3 - 2 * x); zm = float(np.median(P[under][:, 2])); want = hh + .010 + .22 * np.clip(P[:, 2] - zm, 0, .3); dz = np.minimum(want - P[:, 2], 0) * f * (P[:, 2] > zm)
+    print('COAT', int(coat.sum()), 'points, down by at most', round(float(-dz[coat].min()), 3)); P = P.copy(); P[coat, 2] += dz[coat]
+    for k_ in range(n):
+        k = lab == k_
+        if cnt[k_] and not under[k].any() and not coat[k].any() and lw[k].mean() < .9 and u[k].mean() > belt - .03: P[k, 2] += dz[k].mean()
+    return P
 
 
 def scale_all(obs, s):
@@ -716,11 +750,11 @@ PEOPLE = {
                       pool_rgb=dict(thin=(196, 18, 11), mid=(162, 10, 7), deep=(108, 5, 4), dried=(112, 18, 11), smear=(160, 16, 10)), pool_under=True, pool_fill=3,
                       open=[(0.20, 0.0, 0.13, 0.040, 0.5, 'ribs')], sever=[],
                       dresses='a dead young man in the hero\'s clothes on his back, the chest split, his head and shoulders in a wide pool of blood'),
-    'Corpse_Merchant': dict(rig=('..', 'Characters/NPC/Merchant', 'SK_Merchant_Photoreal'), hair=(2.2, 1.4, 0.92), who='merchant', fams=['corpse_merchant', '345 people/merchant/death-'], head=205, spr='345_01', seed=345, turn=-30,
+    'Corpse_Merchant': dict(rig=('..', 'Characters/NPC/Merchant', 'SK_Merchant_Photoreal'), hair=(2.2, 1.4, 0.92), who='merchant', fams=['corpse_merchant', '345 people/merchant/death-'], head=205, spr='345_01', seed=345, turn=-30, coat=True,
                             arms=(((0.9, -0.42), (0.6, 0.8)), ((0.6, -0.8), (0.9, -0.4))), legs=(((0.2, -0.98), (0.02, -1.0)), ((0.34, -0.94), (-0.12, -1.0))),
                             open=[(0.10, 0.0, 0.20, 0.040, 0.7, 'ribs'), (-0.05, 0.02, 0.17, 0.050, -0.55, 'gut')], sever=[(('lowerarm', 'hand'), 'l', 0.12, 0.20, 1.1)],
                             dresses='the merchant (blue) hacked down: the chest split to the ribs, the belly cut open with entrails out, a forearm struck off, in his blood'),
-    'Corpse_Merchant_Green': dict(rig=('..', 'Characters/NPC/Merchant', 'SK_Merchant_Photoreal'), hair=(2.2, 1.4, 0.92), who='merchant', fams=['corpse_merchant', '385 people/merchant/green/death-'], head=335, spr='385_01', seed=385, turn=40, swap=('Outfit', '../MerchantGreen/Textures/T_MerchantGreen_PR_Outfit_BC.png'),
+    'Corpse_Merchant_Green': dict(rig=('..', 'Characters/NPC/Merchant', 'SK_Merchant_Photoreal'), hair=(2.2, 1.4, 0.92), who='merchant', fams=['corpse_merchant', '385 people/merchant/green/death-'], head=335, spr='385_01', seed=385, turn=40, coat=True, swap=('Outfit,Gear', '../MerchantGreen/Textures/T_MerchantGreen_PR_Outfit_BC.png'),      # boots, pouch and cap show the same map
                                   arms=(((0.7, -0.7), (0.95, -0.3)), ((0.95, -0.3), (0.3, 0.95))), legs=(((0.36, -0.93), (-0.15, -1.0)), ((0.16, -0.99), (0.05, -1.0))),
                                   open=[(-0.05, 0.0, 0.21, 0.055, 1.25, 'gut'), (0.12, -0.03, 0.15, 0.035, -0.5, 'ribs')], sever=[],
                                   dresses='the merchant in green hacked down: the belly cut across with entrails out, the shoulder and chest split to the ribs, in his blood'),
@@ -780,8 +814,9 @@ def person2(name, prev=False, refit=None):
     for w in list(bpy.data.worlds):
         bpy.data.worlds.remove(w)
     if v.get('swap'):
-        m = next(m for m in body.data.materials if v['swap'][0] in m.name); n = next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.upper().split('.')[0].endswith('_BC'))
-        im = bpy.data.images.load(os.path.join(d, v['swap'][1])); im.colorspace_settings.name = 'sRGB'; n.image = im
+        for slot in v['swap'][0].split(','):
+            m = next(m for m in body.data.materials if slot in m.name); n = next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.upper().split('.')[0].endswith('_BC'))
+            im = bpy.data.images.load(os.path.join(d, v['swap'][1])); im.colorspace_settings.name = 'sRGB'; n.image = im
     lay_down(body, 0.0); P = L.co(body); c0 = P.mean(0); hd = P[W['head'] > 0.5].mean(0) - c0
     spin_z([body], mesh_dir(v['head']) - math.atan2(hd[1], hd[0]), pivot=c0[:2]); P = L.co(body); P[:, :2] -= (P[:, :2].min(0) + P[:, :2].max(0)) / 2; P[:, 2] -= P[:, 2].min()
     torso = (W['spine_02'] + W['spine_03'] + W['pelvis']) > 0.5; tc = P[torso].mean(0)
@@ -797,6 +832,8 @@ def person2(name, prev=False, refit=None):
             drop = P[sel & (t_ > 0.7)][:, 2].min() - 0.004; P[:, 2] -= m * t_ * drop
     if v.get('flat'):                                # a skirt standing out round the legs settles flat
         zc, k_ = v['flat']; lg = np.clip(limb_weight(W, LEG_KEYS, 'l') + limb_weight(W, LEG_KEYS, 'r') + W['pelvis'], 0, 1); z = P[:, 2]; P[:, 2] = np.where(z > zc, z - lg * (z - zc) * (1 - k_), z)
+    if v.get('coat'):
+        P = coat_falls(body, P, W, v['head'])
     if v.get('knees'):                               # knees drawn up (picture 436 frame 16): the thigh turns up about the hip, the shin comes back down to the foot
         def rot(Q, o, ax, an):
             q = Q - o; c_, s_ = math.cos(an), math.sin(an); return o + q * c_ + np.cross(ax, q) * s_ + np.outer(q @ ax, ax) * (1 - c_)
@@ -901,7 +938,7 @@ def person2(name, prev=False, refit=None):
             scrap |= m_
     if scrap.any():
         bpy.data.objects.remove(split_verts(body, scrap, 'scrap')); print('SCRAPS', name, int(scrap.sum()), 'vertices')
-    torn_rim(body, 0.016 * s, slot, seed=v['seed'])
+    torn_rim(body, 0.016 * s, slot, seed=v['seed'], near=[(np.array(q_), r_ + 0.06) for q_, r_ in wounds] if v.get('coat') else None)
     # ---- blood round the wounds, soaked in where the body lies in the pool, a few thrown spots: the clothes keep their colour
     for m in list(body.data.materials) + [p.data.materials[0] for p in parts if p.data.materials]:
         ensure_principled(m)

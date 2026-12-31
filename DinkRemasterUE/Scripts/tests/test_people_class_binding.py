@@ -81,7 +81,8 @@ class PeopleClassBinding(unittest.TestCase):
         alpha = im.getchannel('A')
         lo, hi = alpha.getextrema()
         self.assertEqual((lo, hi), (0, 255))
-        cap = json.loads(json.dumps(__import__('ast').literal_eval(re.search(r"cap=dict\(.*?uv=(\([^)]*\))", (NPC.parent / 'Tools/townsfolk.py').read_text(), re.S).group(1))))
+        cap = json.loads((NPC / 'Merchant/cfg/cap_uv.json').read_text())      # written by robe_pack.py: centre and radius of the cap's cloth
+        cap = cap['uv'] if isinstance(cap, dict) else cap
         w = im.size[0]
         for du, dv in ((0, 0), (0.9, 0), (-0.9, 0), (0, 0.9), (0, -0.9)):      # the disc of coat cloth the cap shows is cut out
             self.assertEqual(alpha.getpixel((int((cap[0] + du * cap[2]) * w), int((1 - cap[1] - dv * cap[2]) * w))), 0)
