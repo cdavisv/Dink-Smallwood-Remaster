@@ -12,8 +12,8 @@
  ],
  "dimensions_m": [
   1.187530517578125,
-  1.0197572708129883,
-  2.3805646896362305
+  0.6359726190567017,
+  2.4967944622039795
  ],
  "bone_count": 89,
  "root_bone": "root",
@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Gnome_Photoreal_LOD0",
-   "triangles": 32351,
-   "vertices": 22008,
+   "triangles": 48679,
+   "vertices": 31527,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD1",
-   "triangles": 19882,
-   "vertices": 15735,
+   "triangles": 32864,
+   "vertices": 23565,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD2",
-   "triangles": 14125,
-   "vertices": 12074,
+   "triangles": 23482,
+   "vertices": 18128,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD3",
-   "triangles": 10806,
-   "vertices": 9822,
+   "triangles": 15829,
+   "vertices": 13676,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 32351,
+ "lod0_triangles": 48679,
  "material_slots": [
   "MI_Gnome_PR_Skin",
   "MI_Gnome_PR_Eyes",
@@ -111,63 +111,78 @@
  "families": [
   "npc_gnome_purple"
  ],
- "what": "the gnome of pictures 561-569 (people/gnome/purple): pointed hat with stars, grey beard to the belt, yellow sleeves",
+ "what": "the gnome of pictures 561-569 (people/gnome/purple): pointed hat with stars, long white beard, starry tunic, yellow sleeves",
  "validation": {
   "assets": 1,
   "assets_passed": 0,
   "errors": 3,
-  "warnings": 21
+  "warnings": 24
  },
  "validator_findings": [
   [
    "error",
    "SCALE_RANGE",
-   "longest dimension 2.381 m is outside the character_hero range 1.40-2.20 m."
+   "longest dimension 2.497 m is outside the character_hero range 1.40-2.20 m."
   ],
   [
    "error",
    "SCALE_RANGE",
-   "height 2.381 m outside 1.40-2.20 m for character_hero"
+   "height 2.497 m outside 1.40-2.20 m for character_hero"
+  ],
+  [
+   "warning",
+   "TRIS_OVER_TARGET",
+   "LOD0 has 48679 triangles, target for character_hero is 40000 (hard max 70000)"
   ],
   [
    "warning",
    "DUPLICATE_VERTS",
-   "40 vertices coincide with another vertex (within 0.01 mm); merge by distance"
+   "80 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9397 non-manifold edges (9397 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "11989 non-manifold edges (11989 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "DUPLICATE_VERTS",
-   "8 vertices coincide with another vertex (within 0.01 mm); merge by distance"
+   "59 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9320 non-manifold edges (9320 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "11880 non-manifold edges (11880 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "DUPLICATE_VERTS",
-   "3 vertices coincide with another vertex (within 0.01 mm); merge by distance"
+   "35 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "8129 non-manifold edges (8129 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "10722 non-manifold edges (10722 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "9 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7212 non-manifold edges (7212 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9699 non-manifold edges (9699 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (282.2 % of UV area, 4277 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (168.3 % of UV area, 4595 triangles); class character_hero needs unique UVs"
+  ],
+  [
+   "warning",
+   "UV_DEGENERATE",
+   "860 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -246,10 +261,10 @@
   ]
  ],
  "known_weaknesses": [
-  "The tunic, the belt, the boots and the hat are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.",
-  "He is as tall on the rig as a man and brought down by the placement; the squat build of 1997 is girth on the man's skeleton (townsfolk_grow.py `girth`): a stout trunk, thick limbs and large hands, but legs of a man's proportion, not the short legs of the pictures.",
+  "Tunic and shoulder cape are draped cloth (robe_sim.py) carried by bone weights: they follow the legs and arms, they do not swing on their own.",
+  "He is as tall on the rig as a man and brought down by the placement; the squat build of 1997 is girth on the man's skeleton: a stout trunk, thick limbs and large hands, but legs of a man's proportion, half hidden by the tunic.",
   "Hair and beard are cards rigid on the head bone: the beard does not swing and a deep nod carries it into the belly.",
-  "The hat is rigid on the head bone; its point does not sway.",
+  "The hat is modelled felt, rigid on the head bone; its point does not sway.",
   "The face is sculpted with the kit's face operations (cfg/head.json): an old gnome of no particular likeness."
  ]
 }

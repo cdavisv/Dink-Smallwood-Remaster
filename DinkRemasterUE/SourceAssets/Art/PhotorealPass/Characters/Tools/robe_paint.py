@@ -3,7 +3,7 @@
     python3 robe_paint.py <Name> <out folder> [twin]      a twin (LOOK's `twins`): the same cloth in its own dye, only the colour map"""
 import numpy as np, sys, os
 from PIL import Image
-A = sys.argv[1:]; NAME = A[0]; C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.environ.get('DINK_ROBE_WORK') or os.path.join(C, '../../../../Saved/RobeWork'); os.makedirs(W, exist_ok=True); OUT = A[1] if len(A) > 1 else f'{W}/tex'; os.makedirs(OUT, exist_ok=True)
+A = sys.argv[1:]; NAME = A[0]; C = C_ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.environ.get('DINK_ROBE_WORK') or os.path.join(C, '../../../../Saved/RobeWork'); os.makedirs(W, exist_ok=True); OUT = A[1] if len(A) > 1 else f'{W}/tex'; os.makedirs(OUT, exist_ok=True)
 L = lambda k: np.load(f'{W}/maps/{NAME}_{k}.npy'); N, AO, POS, INF = (L(k).astype(np.float32) for k in ('N', 'AO', 'pos', 'inf')); ppm = float(L('ppm')[0]); SZ = N.shape[0]
 LOOK = dict(OldMan=dict(cloth=(.150, .088, .050), hood=(.150, .088, .050), rope=(.44, .33, .19), fade=(.255, .175, .118), mud=(.105, .080, .058), dirt=.9, seed=7,
     patches=[('f', (.135, .47), (.058, .068), .13, (.115, .078, .055)), ('f', (-.115, .74), (.040, .046), -.2, (.175, .105, .06)), ('b', (-.13, .60), (.055, .05), .1, (.12, .07, .042)), ('s', (.375, 1.20), (.040, .055), .1, (.118, .08, .056))]),
@@ -11,7 +11,10 @@ LOOK = dict(OldMan=dict(cloth=(.150, .088, .050), hood=(.150, .088, .050), rope=
     Merchant=dict(cloth=(.028, .062, .165), hood=(.185, .155, .125), fade=(.075, .125, .235), hose=(.135, .095, .055), boot=(.040, .033, .027), mud=(.105, .080, .058), dirt=.35, seed=11, patches=[], rope=(.4, .3, .2), belt=(.080, .060, .046), pouch=(.150, .080, .040), shawl_fade=(.31, .27, .225), hose_fade=(.23, .18, .12),
         twins=dict(MerchantGreen=dict(cloth=(.040, .092, .026), fade=(.110, .170, .075), boot=(.030, .036, .024)),
                    MerchantPurple=dict(cloth=(.066, .026, .140), fade=(.150, .085, .235), hose=(.045, .085, .180), hose_fade=(.10, .16, .27), boot=(.038, .028, .040)),
-                   MerchantRed=dict(cloth=(.225, .024, .016), fade=(.330, .085, .055), hose=(.045, .085, .180), hose_fade=(.10, .16, .27), boot=(.052, .032, .021)))))[NAME]
+                   MerchantRed=dict(cloth=(.225, .024, .016), fade=(.330, .085, .055), hose=(.045, .085, .180), hose_fade=(.10, .16, .27), boot=(.052, .032, .021)))),
+    # the gnomes of people/gnome, pictures 561-569 (purple) and 571-579 (blue): dark starry tunic, brighter hat and shoulder cape with gold stars and trimming, yellow (tan) sleeves
+    Gnome=dict(cloth=(.026, .018, .088), hood=(.046, .027, .195), fade=(.070, .053, .175), shawl_fade=(.105, .075, .31), sleeve=(.56, .335, .045), sleeve_fade=(.74, .52, .14), hose=(.150, .070, .030), hose_fade=(.23, .125, .06), boot=(.070, .030, .016), mud=(.105, .080, .058), dirt=.35, seed=23, patches=[], rope=(.4, .3, .2), belt=(.200, .088, .028), pouch=(.115, .055, .025), gold=(.72, .43, .075), star=(.80, .56, .16),
+        twins=dict(GnomeBlue=dict(cloth=(.016, .024, .062), hood=(.050, .098, .215), fade=(.045, .065, .130), shawl_fade=(.125, .20, .36), sleeve=(.40, .255, .135), sleeve_fade=(.56, .41, .26), boot=(.100, .030, .016), hose=(.125, .055, .035)))))[NAME]
 TWIN = A[2] if len(A) > 2 else ''
 if TWIN: LOOK.update(LOOK['twins'][TWIN])
 mask = N[..., 3] > .5; mask &= POS[..., 3] > .5; ii = np.nonzero(mask); P = POS[ii][:, :3]; dist = INF[ii][:, 0]; part = np.rint(INF[ii][:, 1]).astype(int); zz = INF[ii][:, 2]; rng = np.random.default_rng(LOOK['seed'])
@@ -33,7 +36,7 @@ def blur(a, s):      # masked gaussian by boxes
     r = max(1, int(s)); x, y = a.astype(np.float64), m.astype(np.float64)
     for _ in range(3): x, y = box(x, r), box(y, r)
     return (x / np.maximum(y, 1e-4)).astype(np.float32)
-COAT = NAME != 'OldMan'; hose = COAT & (part == 7); leather = COAT & np.isin(part, (3, 6, 8, 9)); brass = COAT & (part == 5); shawl_ = COAT & np.isin(part, (1, 2)); rope = (part >= 3) & ~hose; cane = part == 4
+GNOME = NAME == 'Gnome'; COAT = NAME != 'OldMan'; hose = COAT & (part == 7); leather = COAT & np.isin(part, (3, 6, 8, 9)); brass = COAT & (part == 5); shawl_ = COAT & np.isin(part, (1, 2)); rope = (part >= 3) & ~hose; cane = part == 4
 # ---- normal of the folds; a texel that looks into the cloth is a bake through a fold: flat again
 n = N[..., :3] * 2 - 1; bad = (n[..., 2] < .25) & mask; print('bad normals', int(bad.sum())); g = np.zeros((SZ, SZ), np.float32)
 b4 = blur(bad.astype(np.float32), 3) > .02; n[b4 & mask] = [0, 0, 1]; n = np.where(b4[..., None], blur(n, 4), n); n[~mask] = [0, 0, 1]
@@ -50,7 +53,15 @@ if COAT:
     base = np.where((part == 1)[:, None], C(LOOK['hood']), base)
     for k_, c_ in ((3, 'belt'), (6, 'pouch'), (7, 'hose'), (8, 'boot')): base = np.where((part == k_)[:, None], C(LOOK[c_]), base)
     base = np.where((part == 9)[:, None], C((.055, .040, .028)), base); fcol[shawl_] = LOOK['shawl_fade']; fcol[hose] = LOOK['hose_fade']
-    h = np.where(shawl_, .17 * (.5 * wool + .5 * clump[ii]), np.where(hose, .10 * wool, h))      # the shawl is thick and hairy
+    if GNOME:
+        sys.path.insert(0, C_ + '/Tools'); from robe_cut import dyed; from townsfolk import TOWNSFOLK
+        m_ = np.full((SZ, SZ), np.nan, np.float32)
+        for q in L('arm').astype(np.float64):      # the sleeves by the low robe's own faces
+            x_, y_ = q[:, 0] * SZ - .5, (1 - q[:, 1]) * SZ - .5; x0, x1, y0, y1 = int(max(x_.min() - 2, 0)), int(min(x_.max() + 3, SZ)), int(max(y_.min() - 2, 0)), int(min(y_.max() + 3, SZ)); gy, gx = np.mgrid[y0:y1, x0:x1]; d_ = (y_[1] - y_[2]) * (x_[0] - x_[2]) + (x_[2] - x_[1]) * (y_[0] - y_[2])
+            if abs(d_) < 1e-9: continue
+            a_ = ((y_[1] - y_[2]) * (gx - x_[2]) + (x_[2] - x_[1]) * (gy - y_[2])) / d_; b_ = ((y_[2] - y_[0]) * (gx - x_[2]) + (x_[0] - x_[2]) * (gy - y_[2])) / d_; c_ = 1 - a_ - b_; in_ = np.minimum(np.minimum(a_, b_), c_) > -.02; near_ = (np.minimum(np.minimum(a_, b_), c_) > -1.0) & np.isnan(m_[y0:y1, x0:x1]); v_ = np.clip(a_ * q[0, 2] + b_ * q[1, 2] + c_ * q[2, 2], 0, 1); m_[y0:y1, x0:x1] = np.where(in_ | near_, v_, m_[y0:y1, x0:x1])
+        arm_ = (part == 0) & (np.abs(P[:, 0]) < 1) & (np.where(np.isnan(m_[ii]), dyed(P), m_[ii]) > .5); base[arm_] = LOOK['sleeve']; fcol[arm_] = LOOK['sleeve_fade']
+    h = np.where(shawl_, (.09 if GNOME else .17) * (.5 * wool + .5 * clump[ii]), np.where(hose, .10 * wool, h))      # the shawl is thick and hairy
 big = fbm(.33, 11); mid = fbm(.06, 21); col = base * (1 + .20 * big + .10 * mid + .055 * wool)[:, None]
 nz = blur(n[..., :2], 6); div = (np.gradient(nz[..., 0], axis=1) - np.gradient(nz[..., 1], axis=0)); ridge = blur(div, 5)[ii]; ridge = ridge / (np.abs(ridge).std() + 1e-6); cloth = ~rope
 fade = np.clip(.16 + .30 * big + .24 * np.clip(ridge, -1, 2) + (.35 * sst(1.25, 1.55, zz) + .25 * (part == 2)) * (not COAT) + (.12 * shawl_ + .22 * hose * np.exp(-((zz - .50) / .10) ** 2)), 0, .85) * cloth
@@ -76,11 +87,28 @@ metal = np.zeros(len(P), np.float32)
 if COAT:
     body = (part == 0) & (np.abs(P[:, 0]) < .30)
     # the front closes to his right: the edge of the upper panel, its stitching, and a buttonhole under every button
-    pl = body & (P[:, 1] < -.10) & (P[:, 2] > 1.035) & (P[:, 2] < 1.50); x_ = P[:, 0] + .016 + .0015 * vn(P, .05, 91); h[pl] += (1.1 * sst(-.0008, .0010, x_) - .5 * np.exp(-((x_ - .0075) / .0010) ** 2))[pl]; col[pl] *= (1 - .55 * np.exp(-((x_ + .0006) / .0014) ** 2))[pl, None]
+    pl = body & (not GNOME) & (P[:, 1] < -.10) & (P[:, 2] > 1.035) & (P[:, 2] < 1.50); x_ = P[:, 0] + .016 + .0015 * vn(P, .05, 91); h[pl] += (1.1 * sst(-.0008, .0010, x_) - .5 * np.exp(-((x_ - .0075) / .0010) ** 2))[pl]; col[pl] *= (1 - .55 * np.exp(-((x_ + .0006) / .0014) ** 2))[pl, None]
     st = np.exp(-((x_ - .0075) / .0009) ** 2) * (np.abs((P[:, 2] / .0062) % 1 - .5) < .30); col[pl] = (col * (1 - .5 * st[:, None]) + .5 * st[:, None] * fcol)[pl]
     # a woven tape along hem, slits and cuffs: a shade darker, edged with an ochre thread
-    tape = (part == 0) & (dist < .017) & (np.abs(P[:, 0]) < 1); tx = np.sin(dist * 2 * np.pi / .0028) * .5; col[tape] *= (.66 + .10 * tx)[tape, None]; h[tape] += (.35 + .10 * tx)[tape]
-    for q in (.0162, .0030): t_ = np.exp(-((dist - q) / .0011) ** 2) * (part == 0) * (np.abs(P[:, 0]) < 1); tw = .55 + .45 * np.sin((P[:, 0] + P[:, 2] + P[:, 1]) * 2 * np.pi / .0045); col = col * (1 - .75 * t_[:, None]) + (.75 * t_ * tw)[:, None] * C((.34, .215, .075)); h += .30 * t_ * tw
+    tape = (part == 0) & (not GNOME) & (dist < .017) & (np.abs(P[:, 0]) < 1); tx = np.sin(dist * 2 * np.pi / .0028) * .5; col[tape] *= (.66 + .10 * tx)[tape, None]; h[tape] += (.35 + .10 * tx)[tape]
+    for q in (.0162, .0030): t_ = np.exp(-((dist - q) / .0011) ** 2) * (part == 0) * (not GNOME) * (np.abs(P[:, 0]) < 1); tw = .55 + .45 * np.sin((P[:, 0] + P[:, 2] + P[:, 1]) * 2 * np.pi / .0045); col = col * (1 - .75 * t_[:, None]) + (.75 * t_ * tw)[:, None] * C((.34, .215, .075)); h += .30 * t_ * tw
+    if GNOME:      # gold braid on hem, cuffs, cape and brim; stars in gold thread
+        hr_ = TOWNSFOLK[NAME]['hat']; tl = np.radians(hr_['tilt']); q = P - np.array(hr_['to']); q = q @ np.array([[1, 0, 0], [0, np.cos(tl), -np.sin(tl)], [0, np.sin(tl), np.cos(tl)]]); rh = np.hypot(q[:, 0], q[:, 1]) / hr_['r']; hat = part == 2
+        lip = hat & (rh > 1.27) & (q[:, 2] > .104 + .010 * vn(P, .3, 201)); foot = hat & (rh < 1.10) & (np.abs(q[:, 2] - .075) < .017)
+        br = lip | foot | ((part == 1) & (dist < .011)) | ((part == 0) & (dist < .020) & (np.abs(P[:, 0]) < 1)); tw = np.sin((P[:, 0] + 1.3 * P[:, 1] + P[:, 2]) * 2 * np.pi / .0085) * np.sin((P[:, 0] - 1.1 * P[:, 1] + .8 * P[:, 2]) * 2 * np.pi / .0085)
+        col[br] = (C(LOOK['gold']) * (.80 + .22 * tw + .12 * vn(P, .02, 203))[:, None])[br]; h[br] += (.55 + .22 * tw)[br]; rough[br] = .62
+        rs = np.random.default_rng(41); got = []; free = ~br & (dist > .035)
+        for sel, n_s, r0, r1, gap in ((hat & (rh < 1.02) & (q[:, 2] > .13), 38, .012, .034, .024), (hat & (rh > 1.18) & (q[:, 2] < .10), 13, .013, .020, .05), ((part == 1), 26, .007, .012, .045), ((part == 0) & ~arm_ & (np.abs(P[:, 0]) < 1), 120, .006, .0135, .05)):
+            ix = np.nonzero(sel & free)[0]; PS = P[ix]; tries = 0; k_ = 0
+            while k_ < n_s and tries < n_s * 30:
+                tries += 1; c_ = PS[rs.integers(len(PS))]; R_ = rs.uniform(r0, r1)
+                if any(np.linalg.norm(c_ - a_) < R_ + b_ + gap for a_, b_ in got): continue
+                nr = np.nonzero(((PS - c_) ** 2).sum(1) < (R_ * 1.25) ** 2)[0]
+                if len(nr) < 60: continue
+                v = PS[nr] - c_; e_, U_ = np.linalg.eigh(np.cov(v[::max(1, len(v) // 400)].T)); nn_ = U_[:, 0]; ok_ = np.abs(v @ nn_) < .35 * R_; nr = nr[ok_]; v = v[ok_]; up = np.array([0, 0, 1.]) - nn_ * nn_[2]; up /= np.linalg.norm(up) + 1e-9; sd_ = np.cross(up, nn_); th = np.arctan2(v @ sd_, v @ up) + rs.uniform(-.35, .35); rr = np.linalg.norm(v, axis=1) / R_
+                f5 = np.abs(((th / (2 * np.pi / 5)) + .5) % 1 - .5) * (2 * np.pi / 5); edge_ = np.cos(np.pi / 5) * .50 / (np.cos(np.pi / 5) * .50 * np.cos(f5) + np.sin(f5) * (1 - .5 * np.cos(np.pi / 5)) / np.sin(np.pi / 5) * .5 + 1e-6); edge_ = .42 / np.maximum(.42 * np.cos(f5) + np.sin(f5) * (1 - .42 * np.cos(np.pi / 5)) / np.sin(np.pi / 5), 1e-6)
+                w_ = sst(1.04, .94, rr / edge_); ray = .85 + .15 * np.sign(np.sin(rr * R_ / .0011)); g_ = ix[nr]; col[g_] = col[g_] * (1 - w_[:, None]) + w_[:, None] * C(LOOK['star']) * (ray * (1.06 - .35 * f5))[:, None]; h[g_] += w_ * (.55 + .12 * ray); rough[g_] = rough[g_] * (1 - w_) + .55 * w_; got.append((c_, R_)); k_ += 1
+            print('stars', k_, 'of', n_s)
     # leather: pores and fine creases, rubbed lighter on what stands out, dark in its hollows; the road's dust on the boots
     cre = np.abs(vn(P, .0060, 93)) ** .5; po_ = vn(P, .0017, 95); cr2 = np.abs(vn(P * [1, 1, 2.2], .021, 97)) ** .45; rub = np.clip(.26 * ridge * (.6 + .8 * vn(P, .009, 98)) + .30 * vn(P, .03, 99), 0, 1.)
     lc = base * (1 + .28 * vn(P, .07, 101) + .14 * vn(P, .012, 103) + .10 * po_)[:, None] * (.72 + .30 * np.minimum(cre, 1) * np.minimum(cr2 * 1.1, 1))[:, None]; lc = lc * (1 + .85 * rub[:, None]) + .018 * rub[:, None]

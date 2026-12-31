@@ -103,6 +103,19 @@ def drape(o, cols, frames, pin=None, goal=None, bend=.35, stiff=18., mass=.32, d
 
 # ---- the body the cloth lies on
 m = body.modifiers.new('d', 'DECIMATE'); m.ratio = .16; apply(body); log('body', len(body.data.polygons))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from townsfolk import TOWNSFOLK
+from robe_cut import TUNIC, HEM
+GIRTH = TOWNSFOLK.get(NAME, {}).get('girth')
+if GIRTH:      # a stout figure: the cloth is cut for and laid on the stout build (girthlib.py)
+    from girthlib import carry, stout
+    with bpy.data.libraries.load(f'{C}/Dink/Work/dink_base.blend') as (s_, d_): d_.objects = ['Skin', 'OldWardrobe']
+    for o in d_.objects: sc.collection.objects.link(o)
+    carry([body], d_.objects, arm, GIRTH)
+    if len(skin.vertex_groups): put(skin, stout(skin, arm, co_of(skin), GIRTH))
+    for o in d_.objects: bpy.data.objects.remove(o, do_unlink=True)
+    c = co_of(body); g_ = GIRTH.get('belly')      # a paunch: (height, how high, how far forward)
+    if g_: k = np.exp(-((c[:, 2] - g_[0]) / g_[1]) ** 2) * np.clip((-.02 - c[:, 1]) / .12, 0, 1) * np.clip(1 - (np.abs(c[:, 0]) / .26) ** 2, 0, 1); c[:, 1] -= g_[2] * k; put(body, c)
+    log('stout body', np.round(c.min(0), 2), np.round(c.max(0), 2))
 S, E, H = bh('upperarm_l'), bh('lowerarm_l'), bh('hand_l'); X = np.array([-1, 1, 1.])
 rng = np.random.default_rng(231)
 
@@ -240,7 +253,66 @@ def roll(unders):
     o = obj('Hood', V.reshape(-1, 3), f); o['grid'] = [n, m]; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); return o
 
 
-CUT = {'OldMan': (robe, cape, hood), 'Merchant': (coat, shawl, roll)}[NAME]      # what each figure wears
+def tunic():
+    """the gnome's tunic: wide, to below the knee, belted under his paunch; ballooned sleeves gathered at the wrist"""
+    dF = (H - E) / np.linalg.norm(H - E); parts = []
+    for sg in (np.ones(3), X):
+        P = [S * [.40, 1, 1] + [0, 0, -.03], S + [0, 0, -.015], (S + E) / 2, E, (E + H) / 2, H - dF * .035, H + dF * .035]
+        parts.append(tube('sl', [p * sg for p in P], [(.118, .118, .006), (.120, .124, .010), (.121, .126, .016), (.124, .128, .018), (.122, .126, .016), (.094, .098, .006), (.066, .068, .002)]))
+    o = union([loft('torso', [ell(*q) for q in TUNIC])] + parts, .0115, 'Robe'); Hx = lambda c: np.abs(c[:, 0])
+    cut(o, lambda c: (c[:, 2] < HEM) | (c[:, 2] > 1.527) | (((np.stack([Hx(c), c[:, 1], c[:, 2]], 1) - H) @ dF > .016) & (Hx(c) > .38)))
+    even_rim(o); tris(o, .0125); even_rim(o, 6); c = co_of(o); c += rng.normal(0, .0006, c.shape); put(o, c)
+    zb = .985; ax = np.abs(c[:, 0]); band = (np.abs(c[:, 2] - zb) < .013) & (ax < .34); top = c[:, 2] > 1.508; a = np.arctan2(c[:, 1] + .075, c[:, 0]); tgt = c.copy()
+    rx, ry = .222, .208; q = 1.0 + .022 * np.sin(15 * a + 1.5 * np.sin(3 * a)) + .018 * np.sin(26 * a + 2 * np.sin(2 * a) + 1); tgt[band, 0] = (rx * np.cos(a) * q)[band]; tgt[band, 1] = (-.075 + ry * np.sin(a) * q)[band]; tgt[band, 2] += .020
+    m_ = np.stack([ax, c[:, 1], c[:, 2]], 1); along = (m_ - H) @ dF; cuff = (ax > .38) & (along > -.006); tgt[cuff] -= (dF * [1, 1, 1])[None] * np.c_[np.sign(c[cuff, 0]), np.ones((cuff.sum(), 2))] * .055
+    at = o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); at.data.foreach_set('vector', c.astype(np.float32).ravel())
+    drape(o, [body], FR, pin=np.maximum((band | top).astype(float), .8 * cuff), goal=tgt, bend=.40, mass=.32); return o
+DAGS = 20
+def capelet(under):
+    """a short shoulder cape with a dagged hem: twenty points"""
+    n = 240; a = np.arange(n) / n * 2 * np.pi; m = 40; dg = bpy.context.evaluated_depsgraph_get(); trs = (BVHTree.FromObject(under, dg), BVHTree.FromObject(body, dg)); O = np.array([0, .035, 1.30]); rings = []
+    tooth = 1 - np.abs(((a / (2 * np.pi) * DAGS) % 1) * 2 - 1); el0 = lambda t: np.radians(80 - (63 + 13 * tooth ** .8) * t ** .9)
+    for i in range(m):
+        el = el0(i / (m - 1)); ring = []
+        for q, e in zip(a, el):
+            o_ = Vector(O); d = Vector((np.cos(q) * np.cos(e), np.sin(q) * np.cos(e), np.sin(e))); r = 0
+            for tr in trs: h = tr.ray_cast(o_ + d * 1.2, -d); r = max(r, (h[0] - o_).length if h[0] is not None and h[3] < 1.19 else 0)
+            ring.append(r)
+        rings.append(ring)
+    R = np.minimum(np.array(rings), .40)
+    for _ in range(7): R = np.maximum(R, (np.roll(R, 3, 1) + np.roll(R, -3, 1)) / 2)
+    for _ in range(8): R = (R + np.roll(R, 1, 1) + np.roll(R, -1, 1)) / 3; R[1:-1] = (R[:-2] + R[1:-1] * 2 + R[2:]) / 4
+    P = np.zeros((m, n, 3))
+    for i in range(m): t = i / (m - 1); el = el0(t); r = R[i] + .014 + .020 * t ** 1.4 * (1 + .6 * np.sin(6 * a + 1) + .4 * np.sin(11 * a + .7)); P[i] = np.stack([r * np.cos(a) * np.cos(el), O[1] + r * np.sin(a) * np.cos(el), O[2] + r * np.sin(el)], 1)
+    keep = P[:, :, :2] - [0, .025]; k0 = int(np.argmax(np.hypot(keep[:, :, 0], keep[:, :, 1]).min(1) > .072)); P = P[k0:]; m = len(P)
+    rim = np.stack([.101 * np.cos(a), .002 + .106 * np.sin(a), 1.570 + .012 * np.sin(a)], 1)
+    for i in range(9): w_ = 1 - sst(0, 1, i / 8.5); P[i] = P[i] * (1 - w_) + (rim * [1 + .05 * i, 1 + .05 * i, 1] + [0, .003 * i, -.0055 * i]) * w_      # an even neck edge, standing a little
+    o = loft('Cape', list(P), cap=False); o['grid'] = [m, n]; c = co_of(o) + rng.normal(0, .0006, (m * n, 3)); put(o, c)
+    pin = np.zeros(m * n); pin[:n * 3] = 1; side = (np.abs(np.cos(np.tile(a, m))) > .90) & (np.repeat(np.arange(m), n) < m * .5); pin[side] = np.maximum(pin[side], .15)
+    s_ = solid([body, under]); drape(o, [s_], 70, pin=pin, bend=1.6, mass=.42, dist=.005, fric=16.); bpy.data.objects.remove(s_, do_unlink=True); V = co_of(o).reshape(m, n, 3)
+    for _ in range(3): V[1:-1] = .5 * V[1:-1] + .125 * (V[:-2] + V[2:] + np.roll(V, 1, 1)[1:-1] + np.roll(V, -1, 1)[1:-1])
+    put(o, V); return o
+def hat(unders):
+    """the pointed hat, modelled where it sits on the grown head (townsfolk.py `hat`): soft felt, a wide brim rolled up all round, a tall cone that has sunk into itself and bends over"""
+    row = TOWNSFOLK[NAME]['hat']; c0 = np.array(row['to']); n = 160; a = np.arange(n) / n * 2 * np.pi; sq = 1 + .05 * np.cos(2 * a + np.pi)      # longer than wide, as a head is
+    R0, TOP = row.get('r', .178), row.get('top', .74); wv = .5 * np.sin(2 * a + .6) + .35 * np.sin(3 * a + 2.1) + .25 * np.sin(5 * a)
+    pr = []      # (radius, height, waviness): from under the brim outwards, up, over the rolled edge and down behind it to the foot of the cone
+    for r, z, w in ((.985, .012, 0), (1.03, -.004, .1), (1.12, -.012, .3), (1.22, -.004, .6), (1.30, .022, .9), (1.355, .060, 1), (1.385, .098, 1), (1.395, .124, 1), (1.375, .139, 1), (1.345, .134, 1), (1.325, .112, 1), (1.285, .070, .9), (1.21, .034, .5), (1.12, .024, .2), (1.045, .030, .1)): pr.append((r * R0, z, w))
+    pr = np.array(pr); k = np.linspace(0, len(pr) - 1, 37); br = np.stack([np.interp(k, np.arange(len(pr)), pr[:, i]) for i in range(3)], 1)
+    for _ in range(2): br[1:-1] = (br[:-2] + 2 * br[1:-1] + br[2:]) / 4
+    V = []
+    for r, z, w in br: rr = r * (1 + .045 * w * wv); V.append(np.stack([rr * np.cos(a) * (2 - sq) , rr * np.sin(a) * sq, z + .020 * w * np.roll(wv, 23)], 1))
+    ts = np.linspace(0, 1, 74)[1:]; ax = np.array([.0, .0, .030]); lean = np.zeros(3); prev = 0; pos = np.array([0, 0, .030])
+    for t in ts:      # the axis leans back and to his left, more towards the point
+        ds = (t - prev) * TOP; prev = t; b = .10 + .16 * sst(.25, .6, t) + .95 * sst(.70, 1.0, t); az = 1.15 + .5 * sst(.4, .9, t); d = np.array([math.sin(b) * math.cos(az), math.sin(b) * math.sin(az), math.cos(b)]); pos = pos + d * ds
+        u = np.array([1., 0, 0]) - d * d[0]; u /= np.linalg.norm(u); v = np.cross(d, u); r = R0 * ((1 - t) ** .92 * 1.0 + .010 * (1 - t)) + .006 * (1 - t) ** .3
+        env = sst(.0, .10, t) * (1 - .55 * t); slack = .062 * np.sin(2 * np.pi * (t * 4.3 + .10 * np.sin(a + 1) + .07 * np.sin(2 * a + 4 * t))) * (.55 + .45 * np.sin(a * 1 - 2.2 + 3 * t)) + .032 * np.sin(2 * np.pi * (t * 9.1 + .22 * np.sin(a - .8) + .1 * np.sin(3 * a))) + .030 * np.sin(4 * a + 5 * t) + .020 * np.sin(7 * a - 9 * t)
+        q = r * (1 + env * slack); w_ = 1 - sst(.0, .5, t); V.append(pos + np.outer(q * np.cos(a) * (1 + (1 - sq) * w_), u) + np.outer(q * np.sin(a) * (1 + (sq - 1) * w_), v) + [0, 0, 1] * (.010 * env * np.sin(3 * a + 11 * t))[:, None])
+    V[-1] = V[-1] * .0 + pos + (V[-1] - V[-1].mean(0)) * .6; V = np.array(V); tl = math.radians(row.get('tilt', 0)); Rx = np.array([[1, 0, 0], [0, math.cos(tl), -math.sin(tl)], [0, math.sin(tl), math.cos(tl)]]); V = V @ Rx.T + c0; m = len(V); V = V.transpose(1, 0, 2)
+    f = [(i * m + j, ((i + 1) % n) * m + j, ((i + 1) % n) * m + j + 1, i * m + j + 1) for i in range(n) for j in range(m - 1)]; o = obj('Hood', V.reshape(-1, 3), f); o['grid'] = [n, m]; o['brim'] = len(br); return o
+
+
+CUT = {'OldMan': (robe, cape, hood), 'Merchant': (coat, shawl, roll), 'Gnome': (tunic, capelet, hat)}[NAME]      # what each figure wears
 if 'keep' in A:      # the robe of the last run
     bpy.ops.wm.open_mainfile(filepath=f'{W}/{NAME}_robe.blend'); D = bpy.data.objects; sc = bpy.context.scene; body = D['BodyVol']; r = D['Robe']; skin = D['Skin']
 else: r = CUT[0](); bpy.ops.wm.save_as_mainfile(filepath=f'{W}/{NAME}_robe.blend')

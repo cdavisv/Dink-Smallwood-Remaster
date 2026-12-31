@@ -20,5 +20,17 @@
  "skin_decimate": {
   "hands": 0.45
  },
- "lod_body": true
+ "lod_body": true,
+ "lod_wave": [
+  0.012,
+  0.15,
+  0.05,
+  0.95
+ ],
+ "lod_ratios": [
+  1.0,
+  0.6,
+  0.38,
+  0.2
+ ]
 }

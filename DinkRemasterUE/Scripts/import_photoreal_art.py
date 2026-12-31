@@ -1786,7 +1786,7 @@ if 'pig' in ONLY:
 # DINK_PHOTOREAL_ONLY=slime: Creatures/Slime -> /Game/Dink/Photoreal/Creatures/Slime. SK_Slime_PR (its own 10-bone rig), four
 # clips, one material set per colour (blue, green, red) and, per colour, what a killed slime leaves: SM_Slime_Splat_<Colour>
 # and its ground decal (sequences 661/663, 681/683, 701/703). The gel is opaque here: the see-through material of the
-# source notes is not built.
+# source notes is not built, but light comes through it (subsurface shading; the colour is T_Slime_<Colour>_Glow of Tools/slime_opaque.py).
 if 'slime' in ONLY:
     SL = PASS / 'Creatures/Slime'
     folder = BASE + '/Creatures/Slime'
@@ -1795,19 +1795,21 @@ if 'slime' in ONLY:
     try:
         shared = {r: import_texture(SL / f'Textures/T_Slime_Blue_{r}.png', tex_folder, r) for r in ('N', 'ORM')}
         core_shared = {r: import_texture(SL / f'Textures/T_Slime_Core_Blue_{r}.png', tex_folder, r) for r in ('N', 'ORM')}
-        wet = {r: import_texture(SL / f'Textures/T_Slime_Wet_{r}.png', tex_folder, r) for r in ('BC', 'N', 'ORM')}
+        wet = {r: import_texture(SL / f'Textures/T_Slime_Wet_{r}.png', tex_folder, 'BCA' if r == 'BC' else r) for r in ('BC', 'N', 'ORM')}
         sets = {}
         for colour in ('Blue', 'Green', 'Red'):
             # the opaque-gel colours (Tools/slime_opaque.py): the baked BC was made for a see-through gel and is pale when drawn opaque
-            sets[colour] = (dict(shared, BC=import_texture(SL / f'Textures/T_Slime_{colour}_Opaque_BC.png', tex_folder, 'BC')),
+            sets[colour] = (dict(shared, BC=import_texture(SL / f'Textures/T_Slime_{colour}_Opaque_BC.png', tex_folder, 'BC'), SSS=import_texture(SL / f'Textures/T_Slime_{colour}_Glow.png', tex_folder, 'SSS')),
                             dict(core_shared, BC=import_texture(SL / f'Textures/T_Slime_Core_{colour}_BC.png', tex_folder, 'BC')))
         parent = surface_material(folder, 'M_Slime_PR', sets['Blue'][0], skeletal=True)
-        materials = {'MI_Slime': instance(folder, 'MI_Slime_Blue_PR', parent, sets['Blue'][0]),
+        gel_parent = surface_material(folder, 'M_SlimeBody_PR', sets['Blue'][0], skeletal=True, shading='skin')
+        film = surface_material(folder, 'M_SlimeFilm_PR', wet, skeletal=True, masked=True)      # the wet rim at the foot: its outer edge is cut by the picture's alpha
+        materials = {'MI_Slime': instance(folder, 'MI_Slime_Blue_PR', gel_parent, sets['Blue'][0]),
                      'MI_Slime_Core': instance(folder, 'MI_Slime_Core_Blue_PR', parent, sets['Blue'][1]),
-                     'MI_Slime_Wet': instance(folder, 'MI_Slime_Wet_PR', parent, wet)}
+                     'MI_Slime_Wet': instance(folder, 'MI_Slime_Wet_PR', film, wet)}
         variants = {'Blue': {'MI_Slime': materials['MI_Slime'].get_path_name(), 'MI_Slime_Core': materials['MI_Slime_Core'].get_path_name()}}
         for colour in ('Green', 'Red'):
-            shell = instance(folder, f'MI_Slime_{colour}_PR', parent, sets[colour][0])
+            shell = instance(folder, f'MI_Slime_{colour}_PR', gel_parent, sets[colour][0])
             core = instance(folder, f'MI_Slime_Core_{colour}_PR', parent, sets[colour][1])
             variants[colour] = {'MI_Slime': shell.get_path_name(), 'MI_Slime_Core': core.get_path_name()}
         slime, rig, slots = creature_mesh(SL, 'SK_Slime', folder, 'SK_Slime_PR', None, materials)

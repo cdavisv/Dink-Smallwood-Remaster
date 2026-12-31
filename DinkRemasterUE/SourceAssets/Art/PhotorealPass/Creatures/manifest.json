@@ -65,559 +65,244 @@
   },
   "placeholder_by_class": [
    {
-    "class_id": "pillbug",
-    "placeholder": 154,
-    "final": 6,
-    "cut": 6
-   },
-   {
-    "class_id": "duck_head",
-    "placeholder": 91,
-    "final": 0,
-    "cut": 0
-   },
-   {
     "class_id": "duck",
-    "placeholder": 91,
-    "final": 0,
+    "placeholder": 0,
+    "final": 91,
     "cut": 1
    },
    {
-    "class_id": "slime_blue",
-    "placeholder": 67,
-    "final": 0,
-    "cut": 0
+    "class_id": "pillbug",
+    "placeholder": 0,
+    "final": 160,
+    "cut": 6
    },
    {
-    "class_id": "slime_red",
-    "placeholder": 29,
-    "final": 0,
+    "class_id": "bonca_gray",
+    "placeholder": 0,
+    "final": 21,
     "cut": 0
    },
    {
     "class_id": "slayer",
-    "placeholder": 21,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "class_id": "bonca_gray",
-    "placeholder": 21,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "class_id": "dragon",
-    "placeholder": 16,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "class_id": "stone_giant",
-    "placeholder": 14,
-    "final": 0,
+    "placeholder": 0,
+    "final": 21,
     "cut": 0
    },
    {
     "class_id": "bonca_brown",
-    "placeholder": 12,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "class_id": "slime_green",
-    "placeholder": 11,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "class_id": "bonca_purple",
-    "placeholder": 9,
-    "final": 0,
-    "cut": 1
-   },
-   {
-    "class_id": "fish",
-    "placeholder": 8,
-    "final": 0,
+    "placeholder": 0,
+    "final": 12,
     "cut": 0
    },
    {
     "class_id": "pig",
-    "placeholder": 8,
-    "final": 5,
+    "placeholder": 0,
+    "final": 13,
     "cut": 0
    },
    {
-    "class_id": "goblin_soldier",
-    "placeholder": 6,
-    "final": 0,
+    "class_id": "slime_blue",
+    "placeholder": 0,
+    "final": 67,
     "cut": 0
    },
    {
-    "class_id": "fish_flopping",
-    "placeholder": 4,
-    "final": 0,
+    "class_id": "dragon",
+    "placeholder": 0,
+    "final": 16,
     "cut": 0
    },
    {
-    "class_id": "goblin_hammer",
-    "placeholder": 4,
-    "final": 0,
-    "cut": 0
+    "class_id": "bonca_purple",
+    "placeholder": 0,
+    "final": 9,
+    "cut": 1
    },
    {
     "class_id": "pillbug_corpse",
-    "placeholder": 3,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "class_id": "dragon_corpse",
-    "placeholder": 3,
-    "final": 0,
+    "placeholder": 0,
+    "final": 3,
     "cut": 0
    },
    {
     "class_id": "duck_corpse",
-    "placeholder": 1,
-    "final": 0,
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "class_id": "dragon_corpse",
+    "placeholder": 0,
+    "final": 3,
+    "cut": 0
+   },
+   {
+    "class_id": "duck_head",
+    "placeholder": 0,
+    "final": 91,
+    "cut": 0
+   },
+   {
+    "class_id": "stone_giant",
+    "placeholder": 0,
+    "final": 14,
+    "cut": 0
+   },
+   {
+    "class_id": "slime_red",
+    "placeholder": 0,
+    "final": 29,
+    "cut": 0
+   },
+   {
+    "class_id": "slime_green",
+    "placeholder": 0,
+    "final": 11,
+    "cut": 0
+   },
+   {
+    "class_id": "fish",
+    "placeholder": 0,
+    "final": 8,
+    "cut": 0
+   },
+   {
+    "class_id": "goblin_soldier",
+    "placeholder": 0,
+    "final": 6,
+    "cut": 0
+   },
+   {
+    "class_id": "goblin_hammer",
+    "placeholder": 0,
+    "final": 4,
+    "cut": 0
+   },
+   {
+    "class_id": "fish_flopping",
+    "placeholder": 0,
+    "final": 4,
     "cut": 0
    }
   ],
   "placeholder_by_sprite_family": [
    {
-    "sprite_family": "121 animals/duck/death/dkh1x-",
-    "class_id": "duck_head",
-    "placeholder": 91,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "133 foes/pill/f1-w3-",
-    "class_id": "pillbug",
-    "placeholder": 89,
-    "final": 1,
-    "cut": 0
-   },
-   {
-    "sprite_family": "651 foes/puddle/blue/walk/f06w1-",
-    "class_id": "slime_blue",
-    "placeholder": 67,
-    "final": 0,
+    "sprite_family": "23 animals/duck/dk3w-",
+    "class_id": "duck",
+    "placeholder": 0,
+    "final": 24,
     "cut": 0
    },
    {
     "sprite_family": "131 foes/pill/f1-w1-",
     "class_id": "pillbug",
-    "placeholder": 65,
-    "final": 5,
+    "placeholder": 0,
+    "final": 70,
     "cut": 6
    },
    {
-    "sprite_family": "23 animals/duck/dk3w-",
-    "class_id": "duck",
-    "placeholder": 24,
-    "final": 0,
+    "sprite_family": "133 foes/pill/f1-w3-",
+    "class_id": "pillbug",
+    "placeholder": 0,
+    "final": 90,
     "cut": 0
    },
    {
-    "sprite_family": "29 animals/duck/dk9w-",
-    "class_id": "duck",
-    "placeholder": 18,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "693 foes/puddle/red/walk/f06w3-",
-    "class_id": "slime_red",
-    "placeholder": 17,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "24 animals/duck/dk4w-",
-    "class_id": "duck",
-    "placeholder": 14,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "26 animals/duck/dk6w-",
-    "class_id": "duck",
-    "placeholder": 12,
-    "final": 0,
-    "cut": 1
-   },
-   {
-    "sprite_family": "27 animals/duck/dk7w-",
-    "class_id": "duck",
-    "placeholder": 12,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "691 foes/puddle/red/walk/f06w1-",
-    "class_id": "slime_red",
-    "placeholder": 12,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "21 animals/duck/dk1w-",
-    "class_id": "duck",
-    "placeholder": 11,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "671 foes/puddle/green/walk/f06w1-",
-    "class_id": "slime_green",
-    "placeholder": 11,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "202 foes/dragon/f2-w2-",
-    "class_id": "dragon",
-    "placeholder": 8,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "821 foes/stonegnt/walk/f01w1-",
-    "class_id": "stone_giant",
-    "placeholder": 8,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "434 animals/fish/fish1/fish1-",
-    "class_id": "fish",
-    "placeholder": 8,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "632 foes/slayers/attack/f04a2-",
-    "class_id": "slayer",
-    "placeholder": 7,
-    "final": 0,
+    "sprite_family": "592 foes/bonca/gray/attack/f03a6-",
+    "class_id": "bonca_gray",
+    "placeholder": 0,
+    "final": 3,
     "cut": 0
    },
    {
     "sprite_family": "641 foes/slayers/walk/f04w1-",
     "class_id": "slayer",
-    "placeholder": 6,
-    "final": 0,
+    "placeholder": 0,
+    "final": 6,
     "cut": 0
    },
    {
-    "sprite_family": "601 foes/bonca/gray/walk/f03w1-",
-    "class_id": "bonca_gray",
-    "placeholder": 6,
-    "final": 0,
+    "sprite_family": "542 foes/bonca/attack/f03a6-",
+    "class_id": "bonca_brown",
+    "placeholder": 0,
+    "final": 2,
     "cut": 0
    },
    {
-    "sprite_family": "613 foes/bonca/purple/walk/f03w3-",
-    "class_id": "bonca_purple",
-    "placeholder": 6,
-    "final": 0,
+    "sprite_family": "544 foes/bonca/attack/f03a2-",
+    "class_id": "bonca_brown",
+    "placeholder": 0,
+    "final": 2,
+    "cut": 0
+   },
+   {
+    "sprite_family": "533 foes/bonca/walk/f03w3-",
+    "class_id": "bonca_brown",
+    "placeholder": 0,
+    "final": 2,
     "cut": 0
    },
    {
     "sprite_family": "41 animals/pig/pg-w1-",
     "class_id": "pig",
-    "placeholder": 5,
+    "placeholder": 0,
+    "final": 8,
+    "cut": 0
+   },
+   {
+    "sprite_family": "651 foes/puddle/blue/walk/f06w1-",
+    "class_id": "slime_blue",
+    "placeholder": 0,
+    "final": 67,
+    "cut": 0
+   },
+   {
+    "sprite_family": "632 foes/slayers/attack/f04a2-",
+    "class_id": "slayer",
+    "placeholder": 0,
+    "final": 7,
+    "cut": 0
+   },
+   {
+    "sprite_family": "204 foes/dragon/f2-w4-",
+    "class_id": "dragon",
+    "placeholder": 0,
     "final": 3,
     "cut": 0
    },
    {
     "sprite_family": "206 foes/dragon/f2-w6-",
     "class_id": "dragon",
-    "placeholder": 4,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "603 foes/bonca/gray/walk/f03w3-",
-    "class_id": "bonca_gray",
-    "placeholder": 4,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "609 foes/bonca/gray/walk/f03w9-",
-    "class_id": "bonca_gray",
-    "placeholder": 4,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "634 foes/slayers/attack/f04a4-",
-    "class_id": "slayer",
-    "placeholder": 4,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "592 foes/bonca/gray/attack/f03a6-",
-    "class_id": "bonca_gray",
-    "placeholder": 3,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "204 foes/dragon/f2-w4-",
-    "class_id": "dragon",
-    "placeholder": 3,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "607 foes/bonca/gray/walk/f03w7-",
-    "class_id": "bonca_gray",
-    "placeholder": 3,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "823 foes/stonegnt/walk/f01w3-",
-    "class_id": "stone_giant",
-    "placeholder": 3,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "809 foes/goblin/soldier/walk/f01w9-",
-    "class_id": "goblin_soldier",
-    "placeholder": 3,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "439 animals/fish/flop/fishx-",
-    "class_id": "fish_flopping",
-    "placeholder": 3,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "542 foes/bonca/attack/f03a6-",
-    "class_id": "bonca_brown",
-    "placeholder": 2,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "544 foes/bonca/attack/f03a2-",
-    "class_id": "bonca_brown",
-    "placeholder": 2,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "533 foes/bonca/walk/f03w3-",
-    "class_id": "bonca_brown",
-    "placeholder": 2,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "141 foes/pill/f1-x1-",
-    "class_id": "pillbug_corpse",
-    "placeholder": 2,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "212 foes/dragon/f2-x3-",
-    "class_id": "dragon_corpse",
-    "placeholder": 2,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "539 foes/bonca/walk/f03w9-",
-    "class_id": "bonca_brown",
-    "placeholder": 2,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "537 foes/bonca/walk/f03w7-",
-    "class_id": "bonca_brown",
-    "placeholder": 2,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "531 foes/bonca/walk/f03w1-",
-    "class_id": "bonca_brown",
-    "placeholder": 2,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "43 animals/pig/pg-w3-",
-    "class_id": "pig",
-    "placeholder": 2,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "801 foes/goblin/soldier/walk/f01w1-",
-    "class_id": "goblin_soldier",
-    "placeholder": 2,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "763 foes/goblin/hammer/walk/f01w3-",
-    "class_id": "goblin_hammer",
-    "placeholder": 2,
-    "final": 0,
+    "placeholder": 0,
+    "final": 4,
     "cut": 0
    },
    {
     "sprite_family": "594 foes/bonca/gray/attack/f03a2-",
     "class_id": "bonca_gray",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "143 foes/pill/f1-x3-",
-    "class_id": "pillbug_corpse",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "127 animals/duck/death/dkh7x-",
-    "class_id": "duck_corpse",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "643 foes/slayers/walk/f04w3-",
-    "class_id": "slayer",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "649 foes/slayers/walk/f04w9-",
-    "class_id": "slayer",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "647 foes/slayers/walk/f04w7-",
-    "class_id": "slayer",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "216 foes/dragon/f2-x7-",
-    "class_id": "dragon_corpse",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "208 foes/dragon/f2-w8-",
-    "class_id": "dragon",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "816 foes/stonegnt/attack/f01a6-",
-    "class_id": "stone_giant",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "829 foes/stonegnt/walk/f01w9-",
-    "class_id": "stone_giant",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "827 foes/stonegnt/walk/f01w7-",
-    "class_id": "stone_giant",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "49 animals/pig/pg-w9-",
-    "class_id": "pig",
-    "placeholder": 1,
+    "placeholder": 0,
     "final": 1,
     "cut": 0
    },
    {
-    "sprite_family": "619 foes/bonca/purple/walk/f03w9-",
-    "class_id": "bonca_purple",
-    "placeholder": 1,
-    "final": 0,
+    "sprite_family": "601 foes/bonca/gray/walk/f03w1-",
+    "class_id": "bonca_gray",
+    "placeholder": 0,
+    "final": 6,
     "cut": 0
    },
    {
-    "sprite_family": "628 foes/bonca/purple/attack/f03a4-",
-    "class_id": "bonca_purple",
-    "placeholder": 1,
-    "final": 0,
+    "sprite_family": "603 foes/bonca/gray/walk/f03w3-",
+    "class_id": "bonca_gray",
+    "placeholder": 0,
+    "final": 4,
     "cut": 0
    },
    {
-    "sprite_family": "626 foes/bonca/purple/attack/f03a8-",
-    "class_id": "bonca_purple",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "761 foes/goblin/hammer/walk/f01w1-",
-    "class_id": "goblin_hammer",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "769 foes/goblin/hammer/walk/f01w9-",
-    "class_id": "goblin_hammer",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "636 foes/slayers/attack/f04a6-",
-    "class_id": "slayer",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "803 foes/goblin/soldier/walk/f01w3-",
-    "class_id": "goblin_soldier",
-    "placeholder": 1,
-    "final": 0,
-    "cut": 0
-   },
-   {
-    "sprite_family": "441 animals/fish/flop/flop2-",
-    "class_id": "fish_flopping",
-    "placeholder": 1,
-    "final": 0,
+    "sprite_family": "609 foes/bonca/gray/walk/f03w9-",
+    "class_id": "bonca_gray",
+    "placeholder": 0,
+    "final": 4,
     "cut": 0
    },
    {
@@ -628,8 +313,323 @@
     "cut": 1
    },
    {
+    "sprite_family": "141 foes/pill/f1-x1-",
+    "class_id": "pillbug_corpse",
+    "placeholder": 0,
+    "final": 2,
+    "cut": 0
+   },
+   {
+    "sprite_family": "143 foes/pill/f1-x3-",
+    "class_id": "pillbug_corpse",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "127 animals/duck/death/dkh7x-",
+    "class_id": "duck_corpse",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "212 foes/dragon/f2-x3-",
+    "class_id": "dragon_corpse",
+    "placeholder": 0,
+    "final": 2,
+    "cut": 0
+   },
+   {
+    "sprite_family": "539 foes/bonca/walk/f03w9-",
+    "class_id": "bonca_brown",
+    "placeholder": 0,
+    "final": 2,
+    "cut": 0
+   },
+   {
+    "sprite_family": "24 animals/duck/dk4w-",
+    "class_id": "duck",
+    "placeholder": 0,
+    "final": 14,
+    "cut": 0
+   },
+   {
+    "sprite_family": "634 foes/slayers/attack/f04a4-",
+    "class_id": "slayer",
+    "placeholder": 0,
+    "final": 4,
+    "cut": 0
+   },
+   {
+    "sprite_family": "202 foes/dragon/f2-w2-",
+    "class_id": "dragon",
+    "placeholder": 0,
+    "final": 8,
+    "cut": 0
+   },
+   {
+    "sprite_family": "121 animals/duck/death/dkh1x-",
+    "class_id": "duck_head",
+    "placeholder": 0,
+    "final": 91,
+    "cut": 0
+   },
+   {
+    "sprite_family": "607 foes/bonca/gray/walk/f03w7-",
+    "class_id": "bonca_gray",
+    "placeholder": 0,
+    "final": 3,
+    "cut": 0
+   },
+   {
+    "sprite_family": "643 foes/slayers/walk/f04w3-",
+    "class_id": "slayer",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "649 foes/slayers/walk/f04w9-",
+    "class_id": "slayer",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "647 foes/slayers/walk/f04w7-",
+    "class_id": "slayer",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "216 foes/dragon/f2-x7-",
+    "class_id": "dragon_corpse",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "208 foes/dragon/f2-w8-",
+    "class_id": "dragon",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "26 animals/duck/dk6w-",
+    "class_id": "duck",
+    "placeholder": 0,
+    "final": 12,
+    "cut": 1
+   },
+   {
+    "sprite_family": "27 animals/duck/dk7w-",
+    "class_id": "duck",
+    "placeholder": 0,
+    "final": 12,
+    "cut": 0
+   },
+   {
+    "sprite_family": "823 foes/stonegnt/walk/f01w3-",
+    "class_id": "stone_giant",
+    "placeholder": 0,
+    "final": 3,
+    "cut": 0
+   },
+   {
+    "sprite_family": "821 foes/stonegnt/walk/f01w1-",
+    "class_id": "stone_giant",
+    "placeholder": 0,
+    "final": 8,
+    "cut": 0
+   },
+   {
+    "sprite_family": "693 foes/puddle/red/walk/f06w3-",
+    "class_id": "slime_red",
+    "placeholder": 0,
+    "final": 17,
+    "cut": 0
+   },
+   {
+    "sprite_family": "816 foes/stonegnt/attack/f01a6-",
+    "class_id": "stone_giant",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "829 foes/stonegnt/walk/f01w9-",
+    "class_id": "stone_giant",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "827 foes/stonegnt/walk/f01w7-",
+    "class_id": "stone_giant",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "691 foes/puddle/red/walk/f06w1-",
+    "class_id": "slime_red",
+    "placeholder": 0,
+    "final": 12,
+    "cut": 0
+   },
+   {
+    "sprite_family": "537 foes/bonca/walk/f03w7-",
+    "class_id": "bonca_brown",
+    "placeholder": 0,
+    "final": 2,
+    "cut": 0
+   },
+   {
+    "sprite_family": "531 foes/bonca/walk/f03w1-",
+    "class_id": "bonca_brown",
+    "placeholder": 0,
+    "final": 2,
+    "cut": 0
+   },
+   {
+    "sprite_family": "29 animals/duck/dk9w-",
+    "class_id": "duck",
+    "placeholder": 0,
+    "final": 18,
+    "cut": 0
+   },
+   {
     "sprite_family": "47 animals/pig/pg-w7-",
     "class_id": "pig",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "49 animals/pig/pg-w9-",
+    "class_id": "pig",
+    "placeholder": 0,
+    "final": 2,
+    "cut": 0
+   },
+   {
+    "sprite_family": "21 animals/duck/dk1w-",
+    "class_id": "duck",
+    "placeholder": 0,
+    "final": 11,
+    "cut": 0
+   },
+   {
+    "sprite_family": "613 foes/bonca/purple/walk/f03w3-",
+    "class_id": "bonca_purple",
+    "placeholder": 0,
+    "final": 6,
+    "cut": 0
+   },
+   {
+    "sprite_family": "671 foes/puddle/green/walk/f06w1-",
+    "class_id": "slime_green",
+    "placeholder": 0,
+    "final": 11,
+    "cut": 0
+   },
+   {
+    "sprite_family": "619 foes/bonca/purple/walk/f03w9-",
+    "class_id": "bonca_purple",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "628 foes/bonca/purple/attack/f03a4-",
+    "class_id": "bonca_purple",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "626 foes/bonca/purple/attack/f03a8-",
+    "class_id": "bonca_purple",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "434 animals/fish/fish1/fish1-",
+    "class_id": "fish",
+    "placeholder": 0,
+    "final": 8,
+    "cut": 0
+   },
+   {
+    "sprite_family": "43 animals/pig/pg-w3-",
+    "class_id": "pig",
+    "placeholder": 0,
+    "final": 2,
+    "cut": 0
+   },
+   {
+    "sprite_family": "809 foes/goblin/soldier/walk/f01w9-",
+    "class_id": "goblin_soldier",
+    "placeholder": 0,
+    "final": 3,
+    "cut": 0
+   },
+   {
+    "sprite_family": "801 foes/goblin/soldier/walk/f01w1-",
+    "class_id": "goblin_soldier",
+    "placeholder": 0,
+    "final": 2,
+    "cut": 0
+   },
+   {
+    "sprite_family": "761 foes/goblin/hammer/walk/f01w1-",
+    "class_id": "goblin_hammer",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "769 foes/goblin/hammer/walk/f01w9-",
+    "class_id": "goblin_hammer",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "636 foes/slayers/attack/f04a6-",
+    "class_id": "slayer",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "763 foes/goblin/hammer/walk/f01w3-",
+    "class_id": "goblin_hammer",
+    "placeholder": 0,
+    "final": 2,
+    "cut": 0
+   },
+   {
+    "sprite_family": "803 foes/goblin/soldier/walk/f01w3-",
+    "class_id": "goblin_soldier",
+    "placeholder": 0,
+    "final": 1,
+    "cut": 0
+   },
+   {
+    "sprite_family": "439 animals/fish/flop/fishx-",
+    "class_id": "fish_flopping",
+    "placeholder": 0,
+    "final": 3,
+    "cut": 0
+   },
+   {
+    "sprite_family": "441 animals/fish/flop/flop2-",
+    "class_id": "fish_flopping",
     "placeholder": 0,
     "final": 1,
     "cut": 0
@@ -728,7 +728,7 @@
       2048,
       2048
      ],
-     "sha256": "b67ddd40f7ee9c53"
+     "sha256": "f3a78de44a282c31"
     },
     {
      "file": "Textures/T_Duck_Atlas_N.png",
@@ -736,7 +736,7 @@
       2048,
       2048
      ],
-     "sha256": "d42e4820c6d5c392"
+     "sha256": "3627b7be4a90d4fd"
     },
     {
      "file": "Textures/T_Duck_Atlas_ORM.png",
@@ -744,7 +744,7 @@
       2048,
       2048
      ],
-     "sha256": "3e3606d28babdd71"
+     "sha256": "aa98c21591ce0492"
     },
     {
      "file": "Textures/T_Duck_Atlas_SSS.png",
@@ -773,50 +773,50 @@
     {
      "file": "Textures/T_Duck_FeatherCards_BC.png",
      "px": [
-      1024,
-      1024
+      2048,
+      2048
      ],
-     "sha256": "0d99ab993cad97c5"
+     "sha256": "ac2763c5a38b4452"
     },
     {
      "file": "Textures/T_Duck_FeatherCards_N.png",
      "px": [
-      1024,
-      1024
+      2048,
+      2048
      ],
-     "sha256": "e7b9910972bd59cf"
+     "sha256": "730f797fd1439f5b"
     },
     {
      "file": "Textures/T_Duck_FeatherCards_ORM.png",
      "px": [
-      1024,
-      1024
+      2048,
+      2048
      ],
-     "sha256": "13a27ccdb2a6f8f1"
+     "sha256": "883f1580f997f6c3"
     },
     {
      "file": "Textures/T_Duck_FeatherCards_Bloody_BC.png",
      "px": [
-      1024,
-      1024
+      2048,
+      2048
      ],
-     "sha256": "3dab4ee390f22a7c"
+     "sha256": "0d6d6b35d419343f"
     },
     {
      "file": "Textures/T_Duck_FeatherCards_Bloody_N.png",
      "px": [
-      1024,
-      1024
+      2048,
+      2048
      ],
-     "sha256": "e7b9910972bd59cf"
+     "sha256": "730f797fd1439f5b"
     },
     {
      "file": "Textures/T_Duck_FeatherCards_Bloody_ORM.png",
      "px": [
-      1024,
-      1024
+      2048,
+      2048
      ],
-     "sha256": "949c8650e04fe7a5"
+     "sha256": "e585312f8c3bc630"
     },
     {
      "file": "Textures/T_Duck_Gore_BC.png",
@@ -847,11 +847,13 @@
     "Export/A_Duck_Death.fbx",
     "Export/A_Duck_HeadlessDeath.fbx",
     "Export/A_Duck_HeadlessRun.fbx",
+    "Export/A_Duck_HeadlessScurry.fbx",
     "Export/A_Duck_Hit.fbx",
     "Export/A_Duck_Idle.fbx",
     "Export/A_Duck_Peck.fbx",
     "Export/A_Duck_Quack.fbx",
     "Export/A_Duck_Run.fbx",
+    "Export/A_Duck_Scurry.fbx",
     "Export/A_Duck_Walk.fbx",
     "Export/SK_Duck_Headless_LOD0.fbx",
     "Export/SK_Duck_Headless_LOD1.fbx",
@@ -859,6 +861,7 @@
     "Export/SK_Duck_LOD0.fbx",
     "Export/SK_Duck_LOD1.fbx",
     "Export/SK_Duck_LOD2.fbx",
+    "Export/SM_Duck_HeadFlying.fbx",
     "Export/SM_Duck_Head_LOD0.fbx",
     "Export/SM_Duck_Head_LOD1.fbx",
     "Export/SM_Duck_Head_LOD2.fbx"
@@ -914,36 +917,36 @@
    "source_blend": "Pig/SK_Pig.blend (contains the high-poly bake source PigHigh, hidden)",
    "build_script": "Tools/pig.py, Tools/gen_bristle_atlas.py",
    "dimensions_m": [
-    1.7946662902832031,
-    0.7925595045089722,
-    0.9921361207962036
+    1.7734644412994385,
+    0.7236015796661377,
+    1.0039727687835693
    ],
    "lods": [
     {
      "name": "SK_Pig_LOD0",
-     "triangles": 17626
+     "triangles": 21726
     },
     {
      "name": "SK_Pig_LOD1",
-     "triangles": 8812
+     "triangles": 10862
     },
     {
      "name": "SK_Pig_LOD2",
-     "triangles": 4406
+     "triangles": 5432
     }
    ],
    "uv": {
-    "uv_area": 0.5595176158791453,
-    "area_3d": 4.487866433870473,
-    "overlap_area": 0.000436243922028519,
-    "overlap_ratio": 0.0007796786189529854,
-    "overlapping_tris": 192,
+    "uv_area": 0.6381173436915561,
+    "area_3d": 4.152077925430381,
+    "overlap_area": 8.666112377148441e-06,
+    "overlap_ratio": 1.3580750410284005e-05,
+    "overlapping_tris": 19,
     "degenerate_tris": 0,
     "tris_out_of_range": 0,
     "truncated": false,
-    "tris": 13198
+    "tris": 15098
    },
-   "high_triangles": 231188,
+   "high_triangles": 223168,
    "families": [
     "pig",
     "41 animals/pig/pg-w1-",
@@ -965,7 +968,7 @@
       2048,
       2048
      ],
-     "sha256": "76ff82d5b81244e5"
+     "sha256": "57057e06ffc53bbd"
     },
     {
      "file": "Textures/T_Pig_Atlas_N.png",
@@ -973,7 +976,7 @@
       2048,
       2048
      ],
-     "sha256": "1a11b72e1038ba9a"
+     "sha256": "5642a6a6ed6a607e"
     },
     {
      "file": "Textures/T_Pig_Atlas_ORM.png",
@@ -981,7 +984,7 @@
       2048,
       2048
      ],
-     "sha256": "908724d7a78a5feb"
+     "sha256": "a24a4a8065fe48a6"
     },
     {
      "file": "Textures/T_Pig_Atlas_SSS.png",
@@ -989,31 +992,31 @@
       2048,
       2048
      ],
-     "sha256": "cd49b4a2efab3b89"
+     "sha256": "5c9558bc98fad06a"
     },
     {
      "file": "Textures/T_Pig_BristleCards_BC.png",
      "px": [
-      512,
-      512
+      1024,
+      1024
      ],
-     "sha256": "f4c3c8d4eebcab14"
+     "sha256": "665e5a537ac916f8"
     },
     {
      "file": "Textures/T_Pig_BristleCards_N.png",
      "px": [
-      512,
-      512
+      1024,
+      1024
      ],
-     "sha256": "dc52854ad5879de8"
+     "sha256": "e62bd1551b3b3901"
     },
     {
      "file": "Textures/T_Pig_BristleCards_ORM.png",
      "px": [
-      512,
-      512
+      1024,
+      1024
      ],
-     "sha256": "af201f4e95002051"
+     "sha256": "074ed793432b5230"
     }
    ],
    "exports": [
@@ -1072,34 +1075,34 @@
    "source_blend": "Pillbug/SK_Pillbug.blend",
    "build_script": "Tools/pillbug.py",
    "dimensions_m": [
-    1.8517934083938599,
-    1.1484967470169067,
-    0.4951809346675873
+    1.8519008159637451,
+    1.1486799716949463,
+    0.500226616859436
    ],
    "lods": [
     {
      "name": "SK_Pillbug_LOD0",
-     "triangles": 26136
+     "triangles": 49692
     },
     {
      "name": "SK_Pillbug_LOD1",
-     "triangles": 13068
+     "triangles": 24846
     },
     {
      "name": "SK_Pillbug_LOD2",
-     "triangles": 6534
+     "triangles": 12422
     }
    ],
    "uv": {
-    "uv_area": 0.4781443135812943,
-    "area_3d": 6.190955119073042,
-    "overlap_area": 3.125176492591031e-07,
-    "overlap_ratio": 6.536052827196672e-07,
-    "overlapping_tris": 2,
+    "uv_area": 0.4180586573461596,
+    "area_3d": 6.31890807217438,
+    "overlap_area": 8.009444464274207e-06,
+    "overlap_ratio": 1.9158661885196298e-05,
+    "overlapping_tris": 12,
     "degenerate_tris": 0,
     "tris_out_of_range": 0,
     "truncated": true,
-    "tris": 26136
+    "tris": 49692
    },
    "families": [
     "pillbug",
@@ -1118,34 +1121,34 @@
     {
      "file": "Textures/T_Pillbug_Atlas_BC.png",
      "px": [
-      2048,
-      2048
+      4096,
+      4096
      ],
-     "sha256": "9149637e7484a864"
+     "sha256": "226724bafb549e91"
     },
     {
      "file": "Textures/T_Pillbug_Atlas_N.png",
      "px": [
-      2048,
-      2048
+      4096,
+      4096
      ],
-     "sha256": "ced7e998f2458a8f"
+     "sha256": "b72d2e5aaaefb4c3"
     },
     {
      "file": "Textures/T_Pillbug_Atlas_ORM.png",
      "px": [
-      2048,
-      2048
+      4096,
+      4096
      ],
-     "sha256": "f6a530325281366b"
+     "sha256": "33238cebc0072b93"
     },
     {
      "file": "Textures/T_Pillbug_Atlas_SSS.png",
      "px": [
-      2048,
-      2048
+      4096,
+      4096
      ],
-     "sha256": "aaa802d02a1528f8"
+     "sha256": "71dd61f31c58bd24"
     }
    ],
    "exports": [
@@ -1177,21 +1180,21 @@
     "lods": [
      {
       "name": "SM_Pillbug_Corpse_LOD0",
-      "triangles": 21456
+      "triangles": 33864
      },
      {
       "name": "SM_Pillbug_Corpse_LOD1",
-      "triangles": 10728
+      "triangles": 21584
      },
      {
       "name": "SM_Pillbug_Corpse_LOD2",
-      "triangles": 5363
+      "triangles": 11008
      }
     ],
     "dimensions_m": [
-     2.557528257369995,
-     2.1733245849609375,
-     0.47241321206092834
+     1.9235050678253174,
+     2.8801770210266113,
+     0.5528294444084167
     ],
     "slots": [
      "MI_Pillbug_Carapace",
@@ -1251,26 +1254,26 @@
    "build_script": "Tools/slime.py",
    "dimensions_m": [
     0.9935588836669922,
-    0.6418240070343018,
-    0.3129276633262634
+    0.6418241262435913,
+    0.3043215870857239
    ],
    "lods": [
     {
      "name": "SK_Slime_LOD0",
-     "triangles": 13550
+     "triangles": 13701
     },
     {
      "name": "SK_Slime_LOD1",
-     "triangles": 6775
+     "triangles": 6850
     },
     {
      "name": "SK_Slime_LOD2",
-     "triangles": 3387
+     "triangles": 3425
     }
    ],
    "uv": {
-    "uv_area": 0.44007577573694656,
-    "area_3d": 1.0218170376994562,
+    "uv_area": 0.44054156160066454,
+    "area_3d": 1.0173403176942186,
     "overlap_area": 0.0,
     "overlap_ratio": 0.0,
     "overlapping_tris": 0,
@@ -1322,7 +1325,7 @@
       2048,
       2048
      ],
-     "sha256": "dd28dac25166a616"
+     "sha256": "8d98d60f09ed4e50"
     },
     {
      "file": "Textures/T_Slime_Green_BC.png",
@@ -1330,7 +1333,7 @@
       2048,
       2048
      ],
-     "sha256": "d931c8adf87e4f7e"
+     "sha256": "9250f006a6ba5a51"
     },
     {
      "file": "Textures/T_Slime_Red_BC.png",
@@ -1338,7 +1341,7 @@
       2048,
       2048
      ],
-     "sha256": "d1ae49fce2b392ff"
+     "sha256": "2a1899fd05ddb5b0"
     },
     {
      "file": "Textures/T_Slime_Blue_N.png",
@@ -1346,7 +1349,7 @@
       2048,
       2048
      ],
-     "sha256": "e5da8b7a07cd843b"
+     "sha256": "c11f559a1397bb1a"
     },
     {
      "file": "Textures/T_Slime_Blue_ORM.png",
@@ -1354,7 +1357,7 @@
       2048,
       2048
      ],
-     "sha256": "d117ea2cf6389189"
+     "sha256": "553f54bd24cb698f"
     },
     {
      "file": "Textures/T_Slime_Blue_SSS.png",
@@ -1362,7 +1365,7 @@
       2048,
       2048
      ],
-     "sha256": "90730d2fd30b7560"
+     "sha256": "fdf37cfff8a9fa81"
     },
     {
      "file": "Textures/T_Slime_Core_Blue_BC.png",
@@ -1370,7 +1373,7 @@
       1024,
       1024
      ],
-     "sha256": "f9686768c1c82de3"
+     "sha256": "866bf5e445e5ccff"
     },
     {
      "file": "Textures/T_Slime_Core_Green_BC.png",
@@ -1378,7 +1381,7 @@
       1024,
       1024
      ],
-     "sha256": "f27dfc4b0bfeda9c"
+     "sha256": "dd3363ea46c3a8e4"
     },
     {
      "file": "Textures/T_Slime_Core_Red_BC.png",
@@ -1386,7 +1389,7 @@
       1024,
       1024
      ],
-     "sha256": "0c304fbdca1f422a"
+     "sha256": "fdeb4412a617218a"
     },
     {
      "file": "Textures/T_Slime_Core_Blue_N.png",
@@ -1394,7 +1397,7 @@
       1024,
       1024
      ],
-     "sha256": "5689e529229bd9e9"
+     "sha256": "ef0e1e4415fb4010"
     },
     {
      "file": "Textures/T_Slime_Core_Blue_ORM.png",
@@ -1402,7 +1405,7 @@
       1024,
       1024
      ],
-     "sha256": "9e8a2680b1453104"
+     "sha256": "93b039d3bc6f5a7c"
     },
     {
      "file": "Textures/T_Slime_Wet_BC.png",
@@ -1509,6 +1512,7 @@
     "Export/SK_Slime_LOD0.fbx",
     "Export/SK_Slime_LOD1.fbx",
     "Export/SK_Slime_LOD2.fbx",
+    "Export/SM_Slime_Splat.fbx",
     "Export/SM_Slime_Trail_LOD0.fbx"
    ],
    "rig_compatibility": "NEW rig (made in this pass, no earlier asset existed): 10 bones (root, pelvis, body_01..04, head, hump_02..04), identity root, all bones world-aligned; unchanged from the first delivery of this pass, so its four clips still apply. Interior and meniscus are skinned to the same bones by position. Clips are translation/rotation only (no bone scale): {\"Idle\": {\"frames\": [1, 61], \"loop\": true}, \"Walk\": {\"frames\": [1, 28], \"loop\": true}, \"Attack\": {\"frames\": [1, 16], \"loop\": false}, \"Death\": {\"frames\": [1, 31], \"loop\": false}} at 30 fps, in place, nominal walk speed 30 cm/s (a guess: fit playback to the en-slim* brain speed).",

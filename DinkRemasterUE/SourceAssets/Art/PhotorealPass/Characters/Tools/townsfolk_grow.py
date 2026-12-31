@@ -46,7 +46,7 @@ if len(argv) > 1 and argv[1] == 'over':
     for o in bpy.data.objects:
         if o.type != 'MESH': continue
         me = o.data; co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
-        co = stout(o, arm, co, np.full(len(co), o.get('mat') == 'outfit'))      # the beard is laid over the clothes of the stout build
+        if not (GIRTH and GIRTH.get('worn')): co = stout(o, arm, co, np.full(len(co), o.get('mat') == 'outfit'))      # the beard is laid over the clothes of the stout build
         me.vertices.foreach_set('co', (pivot + (co - pivot) / F).reshape(-1)); me.update()
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(CH, 'NPC', NAME, 'Work', f'{n_}_over.blend'), compress=True)
     print('[PR] townsfolk_grow over', NAME, 'clothes brought down by', F); sys.exit(0)
@@ -79,15 +79,16 @@ for o in lods:
         robe = np.zeros(n, bool)
         for p in me.polygons:
             if slot[p.material_index] == 'Outfit': robe[list(p.vertices)] = True
-        keep = co[hair].copy(); co = stout(o, arm, co, robe); co[hair] = keep      # cards are rigid on the head: no girth
+        still = hair | cloth if GIRTH.get('worn') else hair      # cards are rigid on the head, `worn` clothes were made for the stout build: no girth
+        keep = co[still].copy(); co = stout(o, arm, co, robe); co[still] = keep
     co = pivot + (co - pivot) * (1.0 + (F - 1.0) * w)[:, None]
     if HAT:
         hat = cloth & (co[:, 2] > HAT['z0'])
         if hat_fit is None:      # measured once, on LOD0: the brim = the lowest part of the hat
             P = co[hat]; low = P[P[:, 2] < HAT['z0'] + HAT.get('brim_h', 0.12)]      # the brim and the foot of the cone (the point of a bent hat lies far off the axis)
             hat_fit = (low.min(axis=0) + low.max(axis=0)) / 2; print('[PR] hat brim centre in the port', np.round(hat_fit, 3), 'brim half extent', np.round((low.max(axis=0) - low.min(axis=0)) / 2, 3), 'vertices', int(hat.sum()))
-        a = math.radians(HAT.get('tilt', 0.0)); R = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
-        co[hat] = np.array(HAT['to']) + ((co[hat] - hat_fit) * HAT.get('scale', 1.0)) @ R.T
+        if not HAT.get('placed'): a = math.radians(HAT.get('tilt', 0.0)); R = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
+        if not HAT.get('placed'): co[hat] = np.array(HAT['to']) + ((co[hat] - hat_fit) * HAT.get('scale', 1.0)) @ R.T
     me.vertices.foreach_set('co', co.reshape(-1)); me.update()
     cut = 0
     if HAT:

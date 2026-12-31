@@ -12,7 +12,7 @@ A = args(); STAGE = A[0] if A else 'look'
 DST = OUT / 'Pig'; (DST / 'Review').mkdir(parents=True, exist_ok=True); (DST / 'Work').mkdir(exist_ok=True)
 SRC = ART / 'Creatures/Pig/SK_Pig.blend'
 random.seed(407); V = Vector
-NCARD = 2200
+NCARD = 3300
 MUD = THIRD / 'polyhaven/brown_mud_02/brown_mud_02_diff_2k.jpg'
 DRY = THIRD / 'polyhaven/mud_cracked_dry_riverbed_002/mud_cracked_dry_riverbed_002_diff_2k.jpg'
 MATN = ['MI_Pig_Skin', 'MI_Pig_Muzzle', 'MI_Pig_HornBristle', 'MI_Pig_Eye']
@@ -114,7 +114,7 @@ def build_high(arm):
         for pl in ([(.175, s * .218, .43), (.195, s * .218, .31), (.218, s * .218, .185), (.265, s * .218, .05)], [(-.28, s * .218, .43), (-.335, s * .218, .32), (-.42, s * .218, .225), (-.385, s * .218, .05)]): legd = np.minimum(legd, poly_dist(co, pl))
     leg = (z < .44) * (1 - ss(.10, .135, legd))
     for jz, a_ in ((.07, .0012), (.16, .0018), (.21, .0018), (.33, .002), (.40, .002)):
-        co += n * (a_ * np.sin(z * math.tau / .016 + N3 * 2.5) * gauss(z - jz, .03) * leg)[:, None]
+        co += n * (a_ * .62 * np.sin(z * math.tau / .0165 + N3 * 3.4 + N2 * 2.0) * (.35 + .65 * ss(-.35, .45, N2 + .4 * N3)) * gauss(z - jz, .03) * leg)[:, None]
     for s in (1, -1): push((-.468, s * .218, .215), .028, .012, (-1, 0, .2))                                # point of hock
     # face: eye sockets, lids, brow
     eyes = []
@@ -281,8 +281,9 @@ def pigskin(mat):
     scurf = t.math('MULTIPLY', t.math('MULTIPLY', t.smooth(sf, .6, .72), t.smooth(sfz, .45, .7)), t.math('MULTIPLY', t.smooth(up, .0, .8), t.math('SUBTRACT', 1.0, isMuz)))
     c = t.mix(t.math('MULTIPLY', scurf, .45), c, (.70, .60, .50))
     # --- ear veins and thin pink ear skin
-    ev = t.node('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); t.link(t.vmath('ADD', t.mapping(P, (55, 55, 22)), t.vmath('SCALE', t.noise(P, 30, 2, .5)[1], s=.5)), ev.inputs['Vector']); ev.inputs['Scale'].default_value = 1.0
-    vein = t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(ev.outputs['Distance'], .0, .07)), isEar)
+    # soft veins: the 0.5 lines of a drawn-out noise, fading in and out (the cell edges used before were a net)
+    ev = t.math('ABSOLUTE', t.math('SUBTRACT', t.noise(t.mapping(P, (1, 1, .5)), 17, 2, .5, dist=.4)[0], .5))
+    vein = t.math('MULTIPLY', t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(ev, .0, .022)), t.smooth(t.noise(P, 21, 2, .5)[0], .40, .66)), isEar)
     c = t.mix(t.math('MULTIPLY', isEar, .5), c, (.58, .27, .22))
     c = t.mix(t.math('MULTIPLY', vein, .32), c, (.33, .06, .07))
     # --- dust film and grime in folds
@@ -343,12 +344,12 @@ def pigskin(mat):
     h = t.math('ADD', h, t.math('MULTIPLY', vein, .0007))
     mzb, _ = t.voronoi(P, 130, 'F1'); h = t.math('ADD', h, t.math('MULTIPLY', t.math('MULTIPLY', t.smooth(mzb, 0, .4), isMuz), .0008))
     h = t.math('ADD', h, t.math('MULTIPLY', t.math('MULTIPLY', hs, isHorn), .001))
-    ck = t.node('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); t.link(t.vmath('ADD', P, t.vmath('SCALE', t.noise(P, 25, 2, .5)[1], s=.02)), ck.inputs['Vector']); ck.inputs['Scale'].default_value = 55
-    crack = t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(ck.outputs['Distance'], .0, .07)), t.math('MULTIPLY', thick, t.math('SUBTRACT', 1.0, wet)))
-    c = t.mix(t.math('MULTIPLY', crack, .75), c, (.035, .026, .018))
+    ck = t.node('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); t.link(t.vmath('ADD', P, t.vmath('SCALE', t.noise(P, 25, 2, .5)[1], s=.05)), ck.inputs['Vector']); ck.inputs['Scale'].default_value = 34
+    crack = t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(ck.outputs['Distance'], .0, .030)), t.math('MULTIPLY', t.math('MULTIPLY', thick, t.smooth(t.noise(P, 7.5, 3, .6)[0], .50, .68)), t.math('SUBTRACT', 1.0, wet)))      # the cake cracks in places only: over the whole belly it read as a net of cells
+    c = t.mix(t.math('MULTIPLY', crack, .45), c, (.055, .040, .027))
     pv_, _ = t.voronoi(P, 340, 'F1'); h = t.math('SUBTRACT', h, t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(pv_, .0, .35)), .00035))
     dcl = t.math('MULTIPLY', dungf, t.noise(P, 120, 3, .7)[0]); h = t.math('ADD', h, t.math('MULTIPLY', dcl, .0025))
-    mh = t.math('SUBTRACT', t.math('ADD', t.math('MULTIPLY', thick, .005), t.math('ADD', t.math('MULTIPLY', dlum, .006), t.math('MULTIPLY', mlum, .003))), t.math('MULTIPLY', crack, .004))
+    mh = t.math('SUBTRACT', t.math('ADD', t.math('MULTIPLY', thick, .005), t.math('ADD', t.math('MULTIPLY', dlum, .0035), t.math('MULTIPLY', mlum, .003))), t.math('MULTIPLY', crack, .0018))
     h = t.math('ADD', t.math('MULTIPLY', h, t.math('SUBTRACT', 1.0, mudf)), t.math('MULTIPLY', mh, mudf))
     n = t.bump(h, 1.0, 1.0)
     skin = t.math('SUBTRACT', 1.0, t.math('MAXIMUM', t.math('MAXIMUM', isHorn, isEye), t.math('MAXIMUM', mudf, dungf)), clamp=True)
@@ -380,6 +381,8 @@ def carry_barrel(ob):
 def assemble(coll, arm, body, hard, tris_body):
     """Low game mesh: decimated body + shells, skinned to the rig."""
     low = body.copy(); low.data = body.data.copy(); bpy.context.scene.collection.objects.link(low)
+    # the game mesh is cut from the relaxed skin: small folds live in the baked normals, as edges of the low mesh they were torn zigzags on the legs
+    sm = low.modifiers.new('sm', 'SMOOTH'); sm.factor = .5; sm.iterations = 14; activate(low); bpy.ops.object.modifier_apply(modifier='sm')
     decimate_to(low, tris_body); clean_mesh(low)
     arm.data.pose_position = 'REST'
     auto_weights(low, arm); carry_barrel(low)
@@ -447,8 +450,8 @@ def build_bristles(low_body, eyes):
         if not w: continue
         if head and rng.random() < .55: continue
         made += 1
-        if crest and rng.random() < .7: quad(p - nr * .004, f, side, nr, random.uniform(.05, .075), .06, math.radians(random.uniform(28, 50)), 1, w)
-        else: quad(p - nr * .003, f, side, nr, random.uniform(.05, .075) * (.6 if head else 1), .065 * (.6 if head else 1), math.radians(random.uniform(7, 16)), random.choice((0, 0, 2, 3)), w)
+        if crest and rng.random() < .7: quad(p - nr * .004, f, side, nr, random.uniform(.045, .075), .05, math.radians(random.uniform(24, 48)), 1, w)
+        else: quad(p - nr * .003, f, side, nr, random.uniform(.034, .062) * (.6 if head else 1), .055 * (.6 if head else 1), math.radians(random.uniform(5, 15)), random.choice((0, 0, 2, 3)), w)
     for s, (loc, nn) in zip((1, -1), eyes):                                    # lashes on the upper lid
         for k in range(7):
             a = -.9 + k * .3; nrv = V(nn); p = V(loc) + V((.016 * a, 0, .011 - .004 * a * a)) + nrv * .004
@@ -547,11 +550,11 @@ if STAGE in ('look', 'final'):
         hard2 = high.copy(); hard2.data = high.data.copy(); bpy.context.scene.collection.objects.link(hard2)
         bm = bmesh.new(); bm.from_mesh(hard2.data); lay = bm.verts.layers.float['part']
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if v[lay] < .5], context='VERTS'); bm.to_mesh(hard2.data); bm.free()
-        low, low_body = assemble(coll, arm, body2, [hard2], 9600)
+        low, low_body = assemble(coll, arm, body2, [hard2], 11500)
         bpy.data.objects.remove(body2); bpy.data.objects.remove(hard2)
         log('LOD0 triangles before cards', tri_count(low))
         uv = uv_unwrap(low, angle=70, hidden_scale=1.0)
-        tex = bake_set(low, DST / 'Textures', 'T_Pig_Atlas', res=res, extra=('sss', 'pos'), source=high, cage=.005, maxray=.02)
+        tex = bake_set(low, DST / 'Textures', 'T_Pig_Atlas', res=res, extra=('sss', 'pos'), source=high, cage=.008, maxray=.026)
         fill_unbaked(tex, tex.pop('_pos'))
         for i, nme in enumerate(MATN):
             old = low.material_slots[i].material; old.name = nme + '_Procedural'; old.use_fake_user = True

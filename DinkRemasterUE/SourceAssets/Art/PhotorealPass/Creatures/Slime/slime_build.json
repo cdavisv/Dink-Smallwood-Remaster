@@ -1,7 +1,7 @@
 {
  "uv": {
-  "uv_area": 0.44007577573694656,
-  "area_3d": 1.0218170376994562,
+  "uv_area": 0.44054156160066454,
+  "area_3d": 1.0173403176942186,
   "overlap_area": 0.0,
   "overlap_ratio": 0.0,
   "overlapping_tris": 0,
@@ -14,21 +14,21 @@
  "lods": [
   {
    "name": "SK_Slime_LOD0",
-   "triangles": 13550
+   "triangles": 13701
   },
   {
    "name": "SK_Slime_LOD1",
-   "triangles": 6775
+   "triangles": 6850
   },
   {
    "name": "SK_Slime_LOD2",
-   "triangles": 3387
+   "triangles": 3425
   }
  ],
  "dimensions_m": [
   0.9935588836669922,
-  0.6418240070343018,
-  0.3129276633262634
+  0.6418241262435913,
+  0.3043215870857239
  ],
  "actions": {
   "Idle": {

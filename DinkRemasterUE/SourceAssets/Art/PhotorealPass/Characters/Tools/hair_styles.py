@@ -124,17 +124,17 @@ STYLES = {
                 beard=dict(n=(230, 250, 90), core=165, L=.29, L_side=.085, L_lip=.055, tip_lift=.016, gravity=1.0, wave=.10, wave_n=9.0, wander=.025, point=.5, seg_len=.036, over='NPC/OldMan/Work/oldman_packed.blend:Robe')),
  # The gnome (NPC/Gnome, pictures 561-569): grey-white hair out from under his pointed hat over the ears and the collar, and a full
  # grey beard to the belt. townsfolk_grow.py grows head, hair and beard 1.5 times after the assembly: every length here is before that
- # growth, the beard lies over the tunic brought to the same measure (gnome_over.blend), and the hair inside the hat is cut away.
+ # growth, the beard (below the belt since 30 Dec 2026, as in the pictures) lies over the tunic brought to the same measure (gnome_over.blend), and the hair inside the hat is cut away.
  # The nape hair reaches the collar (L_nape .075 until 30 Nov 2026: a hand of bare brown neck showed between white hair and white beard in the game).
  'Gnome': dict(dir='NPC/Gnome', kind='short', seed=561, hairline=(.62, .20, -.5), guides=1000, density=600000, interp=4,
-               L_top=.030, L_side=.105, L_nape=.135, L_fringe=.020, el_top=8, el_side=10, el_jit=6, sweep=.3, tousle=.8, jit=.16, gravity=1.5, lift_tip=.003, wander=.06,
+               L_top=.030, L_side=.130, L_nape=.175, L_fringe=.020, el_top=8, el_side=10, el_jit=6, sweep=.3, tousle=.8, jit=.16, gravity=1.5, lift_tip=.003, wander=.06,
                clump=.75, clump_d=.011, noise_d=.0015, frizz_d=.0010, trim_rand=.02, tip_spread=.001,
                strand=dict(melanin=.08, redness=.20, rough=.40, radial=.4, rand_col=.10),
-               albedo=(.30, .295, .285), col_var=.16, brow_melanin=.10, brow=dict(th=.0066, n=700, inner_up=-.0010, z0=.0190), brow_dark=.75, card_mat=dict(spec=.006, transl=.8, spec2=14.0), brow_rgb='156,152,146', lash_rgb='70,62,56',
+               albedo=(.40, .395, .38), col_var=.16, brow_melanin=.10, brow=dict(th=.0066, n=700, inner_up=-.0010, z0=.0190), brow_dark=.75, card_mat=dict(spec=.006, transl=.8, spec2=14.0), brow_rgb='156,152,146', lash_rgb='70,62,56',
                fringe_var=.5, fringe_scale=30, cap_tip=(.3, .72),
                tile=dict(frizz=.016, wave=.04, clump=1.0, stray=.035, tip_gain=.5, n_dense=700, n_mid=280, n_thin=90, n_wisp=30, n_fly=8, strand_px=2.0, rag_k=1.7),
                shells=narrow_short(.72, 1.12, seg=1, lv=(.34, .42), taper=.55, fly=14, wisp=130, over=100),
-               beard=dict(n=(230, 250, 90), core=170, L=.34, L_side=.095, L_lip=.055, tip_lift=.014, gravity=1.0, wave=.10, wave_n=9.0, wander=.025, point=.55, seg_len=.040, over='NPC/Gnome/Work/gnome_over.blend:Robe')),
+               beard=dict(n=(270, 290, 90), core=200, L=.47, L_side=.13, L_lip=.055, tip_lift=.014, gravity=1.0, wave=.10, wave_n=9.0, wander=.025, point=.60, seg_len=.040, over='NPC/Gnome/Work/gnome_over.blend:Robe')),
  # The merchants (NPC/Merchant and its colour twins, pictures 341-399): a full head of brown hair over the ears, combed forward
  'Merchant': dict(dir='NPC/Merchant', kind='short', seed=371, hairline=(.50, .15, -.5), guides=1100, density=750000, interp=4,
                   L_top=.060, L_side=.050, L_nape=.045, L_fringe=.048, el_top=14, el_side=7, el_jit=5, sweep=.7, tousle=.5, jit=.12, gravity=1.2, lift_tip=.003, wander=.05,
