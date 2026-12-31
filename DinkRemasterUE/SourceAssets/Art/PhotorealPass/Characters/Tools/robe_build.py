@@ -6,6 +6,10 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 A = sys.argv[sys.argv.index('--') + 1:]; NAME = A[0]; SZ = int(A[1]) if len(A) > 1 else 2048; C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.environ.get('DINK_ROBE_WORK') or os.path.join(C, '../../../../Saved/RobeWork'); os.makedirs(W, exist_ok=True)
 os.makedirs(f'{W}/maps', exist_ok=True); sys.path.insert(0, C + '/Tools')
+from townsfolk import TOWNSFOLK
+from girthlib import carry
+import robe_cut
+ROW = TOWNSFOLK.get(NAME, {}); GIRTH = ROW.get('girth'); GNOME = NAME == 'Gnome'; RW, CY, BZ = (.40, -.075, .34) if GNOME else (.235, -.05, .20)      # rays for the waist: from how far, about which axis, how deep
 bpy.ops.wm.open_mainfile(filepath=f'{W}/{NAME}_drape.blend'); D = bpy.data.objects; sc = bpy.context.scene; t0 = time.time(); log = lambda *a: print('[BUILD]', round(time.time() - t0), *a, flush=True)
 sst = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 def act(*os_):
@@ -38,12 +42,12 @@ def waist(z, off):
     for i in range(n):
         a = 2 * np.pi * i / n; d = Vector((math.cos(a), math.sin(a), 0)); best = 0
         for dz in (-.006, 0, .006):
-            h = bv.ray_cast(Vector((0, -.05, z + dz)) + d * .235, -d, .23)
-            if h[0] is not None and h[3] < .20: best = max(best, .235 - h[3])
+            h = bv.ray_cast(Vector((0, CY, z + dz)) + d * RW, -d, RW - .005)
+            if h[0] is not None and h[3] < BZ: best = max(best, RW - h[3])
         r[i] = best
     r[r == 0] = np.median(r[r > 0]); lo = np.array([np.sort(np.roll(r, k - i)[:2 * k + 1])[int(1.2 * k)] for i in range(n) for k in (9,)])
     for _ in range(14): lo = (lo + np.roll(lo, 1) + np.roll(lo, -1)) / 3
-    a = np.arange(n) / n * 2 * np.pi; return np.stack([(lo + off) * np.cos(a), -.05 + (lo + off) * np.sin(a), np.full(n, z)], 1)
+    a = np.arange(n) / n * 2 * np.pi; return np.stack([(lo + off) * np.cos(a), CY + (lo + off) * np.sin(a), np.full(n, z)], 1)
 def frames(P, out=(0, -1, 0)):
     T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; u = np.cross(T[0], [0, 0, 1.]); u = u if np.linalg.norm(u) > .2 else np.cross(T[0], np.array(out, float)); u /= np.linalg.norm(u); U = [u]
     for i in range(1, len(P)): u = U[-1] - T[i] * (U[-1] @ T[i]); U.append(u / np.linalg.norm(u))
@@ -96,10 +100,14 @@ else:
     # ---- belt, buckle, strap end, pouch, buttons; the hero's boots and wool trousers, whose sculpted originals are baked anew
     with bpy.data.libraries.load(f'{C}/Dink/Work/dink_packed.blend') as (s_, d_): d_.objects = [n for n in s_.objects if n.replace('_HI', '') in ('Boot_l', 'Boot_r', 'Sole_l', 'Sole_r', 'Buckle', 'Trousers')]
     for o in d_.objects: sc.collection.objects.link(o)
-    G = {o.name.split('.')[0]: o for o in d_.objects}; ZB = 1.045; HW = .0215; ring = waist(ZB, .0035); up = waist(ZB + HW * .8, .0035); dn = waist(ZB - HW * .8, .0035)
+    G = {o.name.split('.')[0]: o for o in d_.objects}; ZB, HW = (.992, .030) if GNOME else (1.045, .0215); ring = waist(ZB, .0035); up = waist(ZB + HW * .8, .0035); dn = waist(ZB - HW * .8, .0035)
+    if GNOME:      # beside the hips the hanging sleeve lies against the belt: there the lower line counts
+        rad = lambda q: np.hypot(q[:, 0], q[:, 1] - CY); r0 = np.minimum(rad(dn), np.minimum(rad(ring), rad(up)) + .006)
+        for _ in range(6): r0 = (r0 + np.roll(r0, 1) + np.roll(r0, -1)) / 3
+        for q, a_ in ((up, .003), (ring, .0015), (dn, 0)): k_ = np.minimum(rad(q), r0 + a_) / rad(q); q[:, 0] *= k_; q[:, 1] = CY + (q[:, 1] - CY) * k_
     def strap(name, up_, dn_, nz, bulge, thick=.0042, closed=True, hw=HW):
         """a strap between two lines: nz rows on its face, turned edges, no back"""
-        n = len(up_); mid = (up_ + dn_) / 2; T = np.roll(mid, -1, 0) - np.roll(mid, 1, 0) if closed else np.gradient(mid, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); W_ = up_ - dn_; W_ /= np.linalg.norm(W_, axis=1, keepdims=True); N_ = np.cross(T, W_); N_ /= np.linalg.norm(N_, axis=1, keepdims=True); N_ *= np.sign((N_ * (mid - [0, -.05, 0]) * [1, 1, 0]).sum(1).mean())
+        n = len(up_); mid = (up_ + dn_) / 2; T = np.roll(mid, -1, 0) - np.roll(mid, 1, 0) if closed else np.gradient(mid, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); W_ = up_ - dn_; W_ /= np.linalg.norm(W_, axis=1, keepdims=True); N_ = np.cross(T, W_); N_ /= np.linalg.norm(N_, axis=1, keepdims=True); N_ *= np.sign((N_ * (mid - [0, CY, 0]) * [1, 1, 0]).sum(1).mean())
         rows = [(-1, -.2)] + [(q, 1 - .35 * abs(q) ** 6 + bulge * (1 - q * q)) for q in np.linspace(-1, 1, nz)] + [(1, -.2)]; v = np.stack([mid + W_ * (hw * q) + N_ * (thick * h_) for q, h_ in rows], 1); r_ = len(rows); L_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.concatenate([mid, mid[:1]]), axis=0), axis=1))]); f, uvs = [], []; wv = [q * (hw + (.0 if abs(h_) > 0 else 0)) + (0 if h_ > 0 else math.copysign(thick, q)) for q, h_ in rows]
         for i in range(n if closed else n - 1):
             for j in range(r_ - 1): f.append((i * r_ + j, i * r_ + j + 1, ((i + 1) % n) * r_ + j + 1, ((i + 1) % n) * r_ + j)); uvs.append([(wv[j], L_[i]), (wv[j + 1], L_[i]), (wv[j + 1], L_[i + 1]), (wv[j], L_[i + 1])])
@@ -120,10 +128,10 @@ else:
         P_, s_ = resample(spline(pt, 200), .001); P_ = P_[np.linspace(0, len(P_) - 1, n).astype(int)]; T_ = np.gradient(P_, axis=0); T_ /= np.linalg.norm(T_, axis=1, keepdims=True); W_ = np.cross(T_, [0, 1., 0]); W_ /= np.linalg.norm(W_, axis=1, keepdims=True); W_ *= np.sign(W_[0, 2]); tp = np.linspace(0, 1, n); w_ = HW * .86 * np.where(tp > .93, np.sqrt(np.maximum(1 - ((tp - .93) / .072) ** 2, .02)), 1); o = strap(name, P_ + W_ * .01, P_ - W_ * .01, nz, bulge, .0036, False, HW * .86); c = co_of(o).reshape(n, -1, 3); q = np.einsum('nrk,nk->nr', c - P_[:, None], W_); c += (q * (w_ / (HW * .86) - 1)[:, None])[..., None] * W_[:, None]; put(o, c.reshape(-1, 3)); return o
     ropes.append((tail_('BeltTail_LO', 18, 2, 0), tail_('BeltTail_HI', 160, 15, .25)))
     bc = co_of(G['Buckle']); mv = np.array([-.004 - (bc[:, 0].max() + bc[:, 0].min()) / 2, float(np.interp(0, ring[165:200][:, 0], ring[165:200][:, 1])) - .0055 - bc[:, 1].max(), ZB - (bc[:, 2].max() + bc[:, 2].min()) / 2]); ctr = np.array([-.004, 0, ZB])
-    for o in (G['Buckle'], G['Buckle_HI']): c = co_of(o) + mv; c = ctr * [1, 0, 1] + (c - ctr * [1, 0, 1]) * [1.05, 1, 1.12]; put(o, c)
+    for o in (G['Buckle'], G['Buckle_HI']): c = co_of(o) + mv; c = ctr * [1, 0, 1] + (c - ctr * [1, 0, 1]) * ([1.45, 1, 1.52] if GNOME else [1.05, 1, 1.12]); put(o, c)
     ropes.append((G['Buckle'], G['Buckle_HI']))
     # the pouch: soft leather, drawn together under its lip, on a loop over the belt, at his left hip
-    kp = 218; pc = ring[kp]; po = pc - [0, -.05, pc[2]]; po = po / np.linalg.norm(po); ps = np.array([-po[1], po[0], 0]); prof = [(.000, .000, 0), (.012, .001, 0), (.026, .006, 0), (.037, .018, 0), (.041, .036, .1), (.037, .056, .35), (.027, .072, .8), (.0165, .082, 1), (.0155, .087, 1), (.021, .094, 1), (.026, .101, 1), (.022, .1015, 1), (.012, .096, 1)]
+    kp = 218; pc = ring[kp]; po = pc - [0, CY, pc[2]]; po = po / np.linalg.norm(po); ps = np.array([-po[1], po[0], 0]); prof = [(.000, .000, 0), (.012, .001, 0), (.026, .006, 0), (.037, .018, 0), (.041, .036, .1), (.037, .056, .35), (.027, .072, .8), (.0165, .082, 1), (.0155, .087, 1), (.021, .094, 1), (.026, .101, 1), (.022, .1015, 1), (.012, .096, 1)]
     def pouch(name, na, k):
         pr = np.array(prof); t = np.linspace(0, len(pr) - 1, (len(pr) - 1) * k + 1); R_, Z_, G_ = (np.interp(t, np.arange(len(pr)), pr[:, i]) for i in range(3))
         if k > 1:
@@ -142,7 +150,7 @@ else:
         f = [(i * na + j, i * na + (j + 1) % na, (i + 1) * na + (j + 1) % na, (i + 1) * na + j) for i in range(n - 1) for j in range(na)] + [((n - 1) * na + j, (n - 1) * na + (j + 1) % na, n * na) for j in range(na)]; V_ = np.concatenate(v); o = obj(name, V_, f); uv = o.data.uv_layers.new(name='UVMap').data
         for l in o.data.loops: uv[l.index].uv = tuple(((V_[l.vertex_index] - g) * 1.15)[[0, 2]])
         smooth(o); return o
-    for i, z in enumerate((1.232, 1.178, 1.124)): ropes.append((button(f'Button{i}_LO', z, 10, False), button(f'Button{i}_HI', z, 40, True)))
+    for i, z in enumerate(() if GNOME else (1.232, 1.178, 1.124)): ropes.append((button(f'Button{i}_LO', z, 10, False), button(f'Button{i}_HI', z, 40, True)))
     # the hero's boots stand on planks and their heels are egg-shaped: below the ankle the boot is filled out to its own outline, and the sole follows that
     for sd in ('_l', '_r'):
         hi_ = co_of(G['Boot' + sd + '_HI']); ft = hi_[hi_[:, 2] < .115][::3]; bs = ft[:, :2]; y0, y1 = bs[:, 1].min() + .044, bs[:, 1].max() - .062; ys = np.linspace(y0, y1, 24); mid = np.array([(lambda q: (q.min() + q.max()) / 2)(bs[np.abs(bs[:, 1] - y) < .012][:, 0]) for y in ys])
@@ -156,6 +164,12 @@ else:
         ft = co_of(G['Boot' + sd + '_HI']); ft = ft[ft[:, 2] < .04][::3]
         for n in ('Sole', 'Sole_HI'):
             o = G[n.replace('Sole', 'Sole' + sd)]; c = co_of(o); y, d, r = polar(c); R_ = reach(c, ft); own = reach(c, c); c[:, :2] += d * (r * ((R_ + .0045) / np.maximum(own, 1e-6) - 1))[:, None]; put(o, c)
+    if GIRTH:      # his boots and trousers grow with his legs
+        with bpy.data.libraries.load(f'{C}/Dink/Work/dink_base.blend') as (s_, d_): d_.objects = ['Skin', 'OldWardrobe']
+        for o in d_.objects: sc.collection.objects.link(o)
+        for o in d_.objects: o.hide_render = True
+        carry([G[n + h_] for n in ('Boot_l', 'Boot_r', 'Sole_l', 'Sole_r', 'Trousers') for h_ in ('', '_HI')], d_.objects, arm, GIRTH)
+        for o in d_.objects: bpy.data.objects.remove(o, do_unlink=True)
     for o in (G['Trousers'], G['Trousers_HI']):      # under the coat the trousers are slimmer than the hero's: a finger's breadth inside it everywhere
         c = co_of(o); up_ = np.clip((c[:, 2] - .60) / .08, 0, 1); up_ = up_ * up_ * (3 - 2 * up_); ax_ = np.stack([np.sign(c[:, 0]) * .098, np.full(len(c), -.02)], 1); c[:, :2] += (ax_ - c[:, :2]) * (.12 * up_)[:, None]
         for _ in range(12):
@@ -182,19 +196,20 @@ else:
     KIND = {'Belt': 3, 'BeltTail': 3, 'PouchLoop': 3, 'Buckle': 5, 'Button0': 5, 'Button1': 5, 'Button2': 5, 'Pouch': 6, 'Trousers': 7, 'Boot_l': 8, 'Boot_r': 8, 'Sole_l': 9, 'Sole_r': 9}
     # a round piece of the coat's cloth for the cap (townsfolk_cap.py), far from everything
     def disc(name, nr, na): r = .088; v = [(3, 0, 1)] + [(3 + r * i / nr * math.cos(a), 0, 1 + r * i / nr * math.sin(a)) for i in range(1, nr + 1) for a in np.arange(na) / na * 2 * np.pi]; f = [(0, 1 + (j + 1) % na, 1 + j) for j in range(na)] + [(1 + (i - 1) * na + j, 1 + (i - 1) * na + (j + 1) % na, 1 + i * na + (j + 1) % na, 1 + i * na + j) for i in range(1, nr) for j in range(na)]; o = obj(name, v, f); uv = o.data.uv_layers.new(name='UVMap').data; [setattr(uv[l.index], 'uv', (v[l.vertex_index][0], v[l.vertex_index][2])) for l in o.data.loops]; return o
-    ropes.append((disc('CapCloth_LO', 1, 24), disc('CapCloth_HI', 6, 24))); KIND['CapCloth'] = 0
+    if ROW.get('cap'): ropes.append((disc('CapCloth_LO', 1, 24), disc('CapCloth_HI', 6, 24))); KIND['CapCloth'] = 0
 log('rope', [(a.name, tris(a), tris(b)) for a, b in ropes])
 # ---- detailed cloth
 def hi_of(o, n, it=2):
     q = dup(o, n); m = q.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = it; m = q.modifiers.new('d', 'SUBSURF'); m.levels = 1; m.subdivision_type = 'CATMULL_CLARK'; apply(q); smooth(q); return q
 hi = [hi_of(robe, 'Robe_HI'), hi_of(cape_, 'Cape_HI', 3), hi_of(hood_, 'Hood_HI', 1)]
 # ---- game mesh of the robe
-lo = dup(robe, 'Robe_LO'); m = lo.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = 2; m = lo.modifiers.new('d', 'DECIMATE'); m.ratio = 9600 / tris(robe); apply(lo); smooth(lo); lc = co_of(lo); me = robe.data
+lo = dup(robe, 'Robe_LO'); m = lo.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = 2; m = lo.modifiers.new('d', 'DECIMATE'); m.ratio = (11000 if GNOME else 9600) / tris(robe); apply(lo); smooth(lo); lc = co_of(lo); me = robe.data
 sb = BVHTree.FromPolygons([v.co[:] for v in robe.data.vertices], [p.vertices[:] for p in me.polygons]); lr = np.zeros_like(lc)
 from mathutils.interpolate import poly_3d_calc
 for i, p in enumerate(lc): h = sb.find_nearest(Vector(p)); q = me.polygons[h[2]].vertices[:]; w = np.array(poly_3d_calc([me.vertices[j].co for j in q], h[0])); lr[i] = (w[:, None] * rest[list(q)]).sum(0)
 bh = lambda n: np.array(arm.data.bones[n].head_local); S, E, H = bh('upperarm_l'), bh('lowerarm_l'), bh('hand_l'); dU = (E - S) / np.linalg.norm(E - S)
 def label(c):      # 0 front 1 back 2/3 sleeve left upper half, 4/5 right
+    if GNOME: return np.where(robe_cut.sleeve(c) > .5, np.where(c[:, 0] > 0, 2, 3), np.where(c[:, 1] < -.015, 0, 1))
     x = np.stack([np.abs(c[:, 0]), c[:, 1], c[:, 2]], 1); s = (x - S) @ np.array([.92, 0, -.39]); sl = (s > .012) & (x[:, 2] > 1.0) & (x[:, 0] > .19 + .10 * sst(1.25, 1.10, x[:, 2]))
     return np.where(sl, np.where(c[:, 0] > 0, 2, 3), np.where(c[:, 1] < -.015, 0, 1))
 fc = np.array([lr[list(p.vertices)].mean(0) for p in lo.data.polygons]); lab = label(fc)
@@ -233,7 +248,7 @@ def grid_lo(o, si, sj, name, closed_i, closed_j):
 def facing(o, ref):      # as the detailed one
     b = BVHTree.FromObject(ref, bpy.context.evaluated_depsgraph_get()); s = sum((np.array(b.find_nearest(p.center)[1]) @ np.array(p.normal)) > 0 for p in o.data.polygons)
     if s < len(o.data.polygons) / 2: o.data.flip_normals()
-cape = grid_lo(cape_, 3, 3, 'Cape_LO', False, True); hood = grid_lo(hood_, 5, 3, 'Hood_LO', True, True); facing(cape, hi[1]); facing(hood, hi[2]); facing(lo, hi[0])
+cape = grid_lo(cape_, 3, 3, 'Cape_LO', False, True); hood = grid_lo(hood_, 5, 3, 'Hood_LO', True, not GNOME); facing(cape, hi[1]); facing(hood, hi[2]); facing(lo, hi[0])
 # the cape as a ring sector: around x down is a flat strip; cut it at the back into one piece (its u runs round)
 LO = [lo, cape, hood] + [a for a, b in ropes]; HI = hi + [b for a, b in ropes]
 for a, b in ropes: smooth(a); smooth(b); outward(b) if False else None
@@ -243,7 +258,16 @@ def cut_strip(o, ax, step):      # the pieces of a long strip become islands of 
     o.data.uv_layers.active.data.foreach_set('uv', uv.ravel())
 def swap(o):
     uv = np.empty(len(o.data.loops) * 2); o.data.uv_layers.active.data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)[:, ::-1] * [1, -1]; o.data.uv_layers.active.data.foreach_set('uv', uv.ravel())
-swap(cape); swap(hood)
+swap(cape)
+if GNOME:      # the hat: its cone laid out as the fan it is cut from, the brim as a strip in three pieces
+    n, m = hood_['grid']; c = co_of(hood_).reshape(n, m, 3); I = list(range(0, n, 5)); J = list(range(0, m, 3)); J[-1] = m - 1; jb = next(j for j, q in enumerate(J) if q >= hood_['brim'] - 2); G_ = c[np.ix_(I, J)]; mid = G_.mean(0); sl = np.linalg.norm(np.diff(G_, axis=1), axis=2).mean(0); rad = np.linalg.norm(G_ - mid[None], axis=2).mean(0); rho = np.r_[np.cumsum(sl[::-1])[::-1], 0]; fan = 2 * np.pi * rad[jb] / rho[jb]; vs = np.r_[0, np.cumsum(sl)]; uv = hood.data.uv_layers.active.data; na = len(I); print('[BUILD] hat fan', round(math.degrees(fan)), 'degrees, slant', round(rho[jb], 2), 'rows of the brim', jb)
+    for p in hood.data.polygons:
+        i, j = divmod(p.index, len(J) - 1)
+        for l in p.loop_indices:
+            q = hood.data.loops[l].vertex_index; qi, qj = divmod(q, len(J)); qi = na if qi == 0 and i == na - 1 else qi
+            if j >= jb: th = fan * (qi / na - .5); uv[l].uv = (rho[qj] * math.sin(th), -rho[qj] * math.cos(th))
+            else: g = i * 3 // na; uv[l].uv = (5 + (qi - g * na / 3) / na * 2 * np.pi * rad[:jb + 1].mean(), g * 2 + vs[qj])
+else: swap(hood)
 cut_strip(cape, 0, .75)
 for a, b in ropes:
     if a.name.startswith(('Rope', 'Cane', 'Belt')): cut_strip(a, 1, .42)
@@ -268,7 +292,7 @@ def rims(o, c, pick):
     for i in r: k.insert(c[i], i)
     k.balance(); return np.array([k.find(p)[2] for p in c])
 hc = co_of(hi[0]); hr = np.empty(len(hc) * 3, np.float32); hi[0].data.attributes['rest'].data.foreach_get('vector', hr); hr = hr.reshape(-1, 3).astype(float)
-RIM = {0: rims(hi[0], hr, lambda p: p[2] < 1.3), 1: rims(hi[1], co_of(hi[1]), lambda p: p[2] < 1.40)}
+RIM = {0: rims(hi[0], hr, lambda p: p[2] < 1.3), 1: rims(hi[1], co_of(hi[1]), lambda p: p[2] < (1.52 if GNOME else 1.40))}
 for i, o in enumerate(HI):
     n = len(o.data.vertices); P = hr if i == 0 else co_of(o); d = RIM.get(i, np.full(n, 1.)); a = o.data.attributes.new('pos', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', P.astype(np.float32).ravel()); a = o.data.attributes.new('inf', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', np.stack([d, np.full(n, float(KIND.get(o.name.replace('_HI', '').split('.')[0], 4 if 'Cane' in o.name else min(i, 3)))), co_of(o)[:, 2]], 1).astype(np.float32).ravel())
 # ---- bake
@@ -293,6 +317,7 @@ for kind in ('N', 'AO', 'pos', 'inf'):
     px = np.empty(SZ * SZ * 4, np.float32); IM[kind].pixels.foreach_get(px); np.save(f'{W}/maps/{NAME}_{kind}.npy', px.reshape(SZ, SZ, 4)[::-1]); log('baked', kind)
 uvm = [[list(o.data.uv_layers.active.data[l].uv) for l in p.loop_indices] for o in LO for p in o.data.polygons]; np.save(f'{W}/maps/{NAME}_uv.npy', np.array([np.array(q + [q[-1]] * (6 - len(q)))[:6] for q in uvm if len(q) < 7]))
 np.save(f'{W}/maps/{NAME}_ppm.npy', np.array([ppm]))
+if GNOME: s_ = robe_cut.dyed(lr); np.save(f'{W}/maps/{NAME}_arm.npy', np.array([[[*lo.data.uv_layers.active.data[l].uv, s_[lo.data.loops[l].vertex_index]] for l in t.loops] for t in lo.data.loop_triangles], np.float32))      # how much each corner of the low robe is sleeve, for the paint: the bake finds the wrong layer where the sleeve lies on the trunk
 at_ = lo.data.attributes.get('rest') or lo.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); at_.data.foreach_set('vector', lr.astype(np.float32).ravel())
 for o in HI: bpy.data.objects.remove(o, do_unlink=True)
 bpy.ops.wm.save_as_mainfile(filepath=f'{W}/{NAME}_parts.blend'); log('saved')

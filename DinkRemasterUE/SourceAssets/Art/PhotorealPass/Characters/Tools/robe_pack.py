@@ -3,7 +3,7 @@ import bpy, bmesh, sys, os, math, json
 import numpy as np
 from mathutils import Vector
 from mathutils.kdtree import KDTree
-A = sys.argv[sys.argv.index('--') + 1:]; NAME = A[0]; OUTF = A[1]; C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.environ.get('DINK_ROBE_WORK') or os.path.join(C, '../../../../Saved/RobeWork'); os.makedirs(W, exist_ok=True); n_ = NAME.lower(); HABIT = NAME == 'OldMan'      # else a coat with trousers and boots (robe_build.py's KIND)
+A = sys.argv[sys.argv.index('--') + 1:]; NAME = A[0]; OUTF = A[1]; C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.environ.get('DINK_ROBE_WORK') or os.path.join(C, '../../../../Saved/RobeWork'); os.makedirs(W, exist_ok=True); n_ = NAME.lower(); HABIT = NAME == 'OldMan'; GNOME = NAME == 'Gnome'; LONG = HABIT or GNOME      # LONG: a skirt that covers the knees; else a coat with trousers and boots (robe_build.py's KIND)
 sst = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 bpy.ops.wm.open_mainfile(filepath=f'{C}/NPC/{NAME}/Work/{n_}_packed.blend'); D = bpy.data.objects; sc = bpy.context.scene; arm = next(o for o in D if o.type == 'ARMATURE')
 BITS = ['Belt', 'BeltTail', 'Buckle', 'Pouch', 'PouchLoop', 'Button0', 'Button1', 'Button2', 'Trousers', 'Boot_l', 'Boot_r', 'Sole_l', 'Sole_r', 'ShirtCuff_l', 'ShirtCuff_r']
@@ -27,6 +27,9 @@ def weights_of(o):
         for g in v.groups:
             if nm[g.group] in bones: W_[v.index, bones.index(nm[g.group])] = g.weight
     return W_
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from townsfolk import TOWNSFOLK; from girthlib import stout; import robe_cut; GIRTH = TOWNSFOLK[NAME].get('girth')
+if GIRTH:
+    for o in src.values(): put(o, stout(o, arm, co_of(o), GIRTH))      # the clothes were draped on the stout build
 SC = np.concatenate([co_of(o) for o in src.values()]); SW = np.concatenate([weights_of(o) for o in src.values()]); fingers = [i for i, b in enumerate(bones) if b.startswith(('thumb', 'index', 'middle', 'ring', 'pinky'))]
 for sd in 'lr': SW[:, bones.index('hand_' + sd)] += SW[:, [i for i in fingers if bones[i].endswith('_' + sd)]].sum(1)
 SW[:, fingers] = 0; ok = SW.sum(1) > .5; ix = np.nonzero(ok)[0]; kd = KDTree(len(ix))
@@ -49,7 +52,8 @@ def set_w(o, w):
 B = lambda n: np.array(arm.data.bones[n].head_local); ix_ = {b: i for i, b in enumerate(bones)}
 def skirt(c, w, armw):      # hang_skirt of townsfolk_port_pack.py: one cloth between the legs
     zw = B('pelvis')[2] + .02; zh = .13; t = np.clip((zw - c[:, 2]) / (zw - zh), 0, 1); L = sst(.04, .38, t) * .94; wl = sst(-.12, .12, c[:, 0]); kb = sst(.60, .36, c[:, 2]) * (.42 + .50 * sst(-.06, .09, c[:, 1])); s = np.zeros_like(w)
-    if not HABIT: L = sst(.97, .74, c[:, 2]) * .96; wl = sst(-.075, .075, c[:, 0]); kb = kb * 0      # a coat ends above the knee and is slit in front and behind: each half goes with its thigh
+    if GNOME: zh = .30; t = np.clip((zw - c[:, 2]) / (zw - zh), 0, 1); L = sst(.05, .55, t) * .94; wl = sst(-.17, .17, c[:, 0]); kb = sst(.56, .30, c[:, 2]) * (.30 + .45 * sst(-.06, .12, c[:, 1]))
+    elif not HABIT: L = sst(.97, .74, c[:, 2]) * .96; wl = sst(-.075, .075, c[:, 0]); kb = kb * 0      # a coat ends above the knee and is slit in front and behind: each half goes with its thigh
     s[:, ix_['pelvis']] = 1 - L; s[:, ix_['thigh_l']] = L * wl * (1 - kb); s[:, ix_['thigh_r']] = L * (1 - wl) * (1 - kb); s[:, ix_['calf_l']] = L * wl * kb; s[:, ix_['calf_r']] = L * (1 - wl) * kb; f = (sst(zw + .06, zw - .06, c[:, 2]) * (1 - armw))[:, None]; return w * (1 - f) + s * f
 robe = P['Robe_LO']; rc = co_of(robe); rest = np.empty(len(rc) * 3, np.float32); robe.data.attributes['rest'].data.foreach_get('vector', rest); rest = rest.reshape(-1, 3)
 def shirt():
@@ -58,14 +62,14 @@ def shirt():
     global rc
     sk = src['Skin']; bv = BVHTree.FromPolygons(co_of(sk).tolist(), [p.vertices[:] for p in sk.data.polygons]); NS, NR = 22, 9; cu = P['Cape_LO'].data.uv_layers.active.data; lp = [l.index for l in P['Cape_LO'].data.loops if P['Cape_LO'].data.vertices[l.vertex_index].co.y > .08 and abs(P['Cape_LO'].data.vertices[l.vertex_index].co.x) < .06]; uv0 = np.median([cu[l].uv[:] for l in lp], 0)
     for sd in ('_l', '_r'):
-        E_, W_ = B('lowerarm' + sd), B('hand' + sd); ax = (W_ - E_) / np.linalg.norm(W_ - E_); a = np.cross(ax, [0, 1., 0]); a /= np.linalg.norm(a); b = np.cross(ax, a); ts = np.linspace(.004, -.115, NR); ph = np.arange(NS) / NS * 2 * np.pi; D_ = a * np.cos(ph)[:, None] + b * np.sin(ph)[:, None]; R = np.full((NR, NS), np.nan)
+        E_, W_ = B('lowerarm' + sd), B('hand' + sd); ax = (W_ - E_) / np.linalg.norm(W_ - E_); a = np.cross(ax, [0, 1., 0]); a /= np.linalg.norm(a); b = np.cross(ax, a); ts = np.linspace(.004, -.115, NR); K_ = 1.6 if GNOME else 1; ph = np.arange(NS) / NS * 2 * np.pi; D_ = a * np.cos(ph)[:, None] + b * np.sin(ph)[:, None]; R = np.full((NR, NS), np.nan)
         for i, t in enumerate(ts):
             for j in range(NS):
-                h = bv.ray_cast(Vector(W_ + ax * t + D_[j] * .075), Vector(-D_[j]), .072)
-                if h[0] is not None: R[i, j] = .075 - h[3]
+                h = bv.ray_cast(Vector(W_ + ax * t + D_[j] * .075 * K_), Vector(-D_[j]), .072 * K_)
+                if h[0] is not None: R[i, j] = .075 * K_ - h[3]
         for i in range(1, NR): R[i] = np.where(np.isnan(R[i]), R[i - 1] * 1.03, R[i])
         for _ in range(3): R = np.maximum(R, (np.roll(R, 1, 1) + np.roll(R, -1, 1)) / 2)
-        R = R + .0035 + .0014 * np.sin(5 * ph + 3 * ts[:, None] * 60) * (ts[:, None] < -.004); R = np.concatenate([R[:1] - .003, R]); ts2 = np.concatenate([[ts[0] - .004], ts]); n = NR + 1
+        R = R + (.0065 if GNOME else .0035) + .0014 * np.sin(5 * ph + 3 * ts[:, None] * 60) * (ts[:, None] < -.004); R = np.concatenate([R[:1] - .003, R]); ts2 = np.concatenate([[ts[0] - .004], ts]); n = NR + 1
         v = np.concatenate([W_ + ax * t + D_ * r[:, None] for t, r in zip(ts2, R)]); f = [(i * NS + j, i * NS + (j + 1) % NS, (i + 1) * NS + (j + 1) % NS, (i + 1) * NS + j) for i in range(n - 1) for j in range(NS)]; me = bpy.data.meshes.new('ShirtCuff' + sd); me.from_pydata(v.tolist(), [], f); me.update(); q = me.polygons[NS * 3]
         if (np.array(q.center) - W_ - ax * ((np.array(q.center) - W_) @ ax)) @ np.array(q.normal) < 0: me.flip_normals()
         o = bpy.data.objects.new('ShirtCuff' + sd, me); sc.collection.objects.link(o); u = me.uv_layers.new(name='UVMap').data
@@ -74,13 +78,14 @@ def shirt():
             for l in p.loop_indices: k = me.loops[l].vertex_index; ii, jj = divmod(k, NS); jj = NS if jj == 0 and j == NS - 1 else jj; u[l].uv = uv0 + np.array([(jj / NS - .5) * .19, ts2[ii] + .055]) * PPM
             p.use_smooth = True
         t = (v - W_) @ ax; w = np.zeros((len(v), len(bones))); k = sst(-.03, .02, t); w[:, ix_['lowerarm' + sd]] = 1 - .5 * k; w[:, ix_['hand' + sd]] = .5 * k; set_w(o, w); o['fabric'] = 'wool'; o['mat'] = 'outfit'; o['weights'] = 'keep'
-        t = (rc - W_) @ ax; q = rc - W_ - ax * t[:, None]; r = np.linalg.norm(q, axis=1); near_ = (t > -.10) & (t < .04) & (r < .10); a_ = np.arctan2(q @ b, q @ a) % (2 * np.pi); ti = np.clip((ts[0] - t) / (ts[0] - ts[-1]) * (NR - 1), 0, NR - 1).round().astype(int) + 1; need = R[ti, (a_ / (2 * np.pi) * NS).round().astype(int) % NS] + .005 + .003 * sst(-.05, .0, t); k = near_ & (r < need); rc[k] += (q / np.maximum(r, 1e-6)[:, None] * (need - r)[:, None])[k]
+        t = (rc - W_) @ ax; q = rc - W_ - ax * t[:, None]; r = np.linalg.norm(q, axis=1); near_ = (t > (-.14 if GNOME else -.10)) & (t < .04) & (r < .10 * K_); a_ = np.arctan2(q @ b, q @ a) % (2 * np.pi); ti = np.clip((ts[0] - t) / (ts[0] - ts[-1]) * (NR - 1), 0, NR - 1).round().astype(int) + 1; need = R[ti, (a_ / (2 * np.pi) * NS).round().astype(int) % NS] + (.010 if GNOME else .005) + .003 * sst(-.05, .0, t); k = near_ & (r < need); rc[k] += (q / np.maximum(r, 1e-6)[:, None] * (need - r)[:, None])[k]
     put(robe, rc)
 PPM = 0
 if not HABIT:
     q_ = [(np.linalg.norm(np.array(P['Cape_LO'].data.uv_layers.active.data[p.loop_indices[0]].uv) - np.array(P['Cape_LO'].data.uv_layers.active.data[p.loop_indices[1]].uv)) / max((P['Cape_LO'].data.vertices[p.vertices[0]].co - P['Cape_LO'].data.vertices[p.vertices[1]].co).length, 1e-6)) for p in P['Cape_LO'].data.polygons]; PPM = float(np.median(q_)); print('[PACK] uv per metre', PPM); shirt()
 armn = [i for i, b in enumerate(bones) if b.startswith(('upperarm', 'lowerarm', 'hand'))]; w = near(rc)
 S, E = B('upperarm_l'), B('lowerarm_l'); x = np.stack([np.abs(rest[:, 0]), rest[:, 1], rest[:, 2]], 1); sl = sst(-.05, .07, (x - S) @ np.array([.92, 0, -.39])) * sst(.95, 1.02, rest[:, 2]) * sst(.17, .27, x[:, 0] + .25 * np.maximum(0, x[:, 2] - 1.15))      # how much of a point is sleeve, by the pattern
+if GNOME: sl = robe_cut.sleeve(rest)
 a_ = w[:, armn].sum(1, keepdims=True); body_ = w.copy(); body_[:, armn] = 0; bs = body_.sum(1, keepdims=True)
 trunk = np.zeros_like(w); zs = [(B(b)[2], b) for b in ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'spine_04', 'spine_05')]
 for k, (z, b) in enumerate(zs): lo_ = zs[k - 1][0] if k else -9; hi_ = zs[k + 1][0] if k < 5 else 9; trunk[:, ix_[b]] = np.clip(np.minimum((rc[:, 2] - lo_) / max(z - lo_, 1e-3) if k else 1, (hi_ - rc[:, 2]) / (hi_ - z) if k < 5 else 1), 0, 1)
@@ -90,7 +95,8 @@ for k, sd in enumerate('lr'): q = side == k; fall[q, ix_['upperarm_' + sd]] = 1 
 armp = np.where(s_ > .3, .5 * armp / np.maximum(s_, 1e-6) + .5 * fall, fall)
 if not HABIT:      # over the shirt cuff the sleeve goes with the forearm alone
     H_ = B('hand_l'); k = sst(-.17, -.09, (np.stack([np.abs(rc[:, 0]), rc[:, 1], rc[:, 2]], 1) - H_) @ ((H_ - E) / np.linalg.norm(H_ - E)))[:, None] * (sl > .5)[:, None]; armp = armp * (1 - k) + fall * k
-w = body_ * (1 - sl[:, None]) + armp * sl[:, None]; w = skirt(rc, w, sl); w = spread(robe, w, 6); set_w(robe, w); WR = w
+w = body_ * (1 - sl[:, None]) + armp * sl[:, None]; w = skirt(rc, w, sl); w = spread(robe, w, 6)
+set_w(robe, w); WR = w
 kr = KDTree(len(rc))
 for i, p in enumerate(rc): kr.insert(p, i)
 kr.balance()
@@ -99,7 +105,9 @@ def from_robe(o, k=6):
     for i, p in enumerate(c): h = kr.find_n(p, k); q = np.array([1 / (x_[2] + .004) ** 2 for x_ in h]); r[i] = (WR[[x_[1] for x_ in h]] * q[:, None]).sum(0) / q.sum()
     return c, r
 cape = P['Cape_LO']; c, w = from_robe(cape); w = spread(cape, w, 10); set_w(cape, w)      # the cape gives a little less than the arm under it
-hood = P['Hood_LO']; c = co_of(hood); w = np.zeros((len(c), len(bones))); up = sst(1.46, 1.58, c[:, 2]) * (.35 if HABIT else .15); w[:, ix_['spine_05']] = 1 - up; w[:, ix_['neck_01']] = up; set_w(hood, w)
+hood = P['Hood_LO']; c = co_of(hood); w = np.zeros((len(c), len(bones))); up = sst(1.46, 1.58, c[:, 2]) * (.35 if HABIT else .15); w[:, ix_['spine_05']] = 1 - up; w[:, ix_['neck_01']] = up
+if GNOME: w[:] = 0; w[:, ix_['head']] = 1      # the hat
+set_w(hood, w)
 for n in ('RopeTurns_LO', 'RopeEndA_LO', 'RopeEndB_LO', 'Belt_LO', 'BeltTail_LO'):
     if n in P: c, w = from_robe(P[n], 12); set_w(P[n], spread(P[n], w, 8))
 for n in ('RopeKnot_LO', 'Buckle_LO', 'Pouch_LO', 'PouchLoop_LO', 'Button0_LO', 'Button1_LO', 'Button2_LO'):      # stiff things
@@ -128,7 +136,7 @@ def lining(o, pick, deep, thick=.0045):
             g = bm.faces.new([b, a, new[a], new[b]]); g.smooth = True; ua, ub = l[uvl].uv.copy(), l.link_loop_next[uvl].uv.copy()
             for lp, t in zip(g.loops, (ub, ua, ua, ub)): lp[uvl].uv = t
     bm.to_mesh(o.data); bm.free(); o.data.update(); print('[PACK] lining', o.name, n)
-lining(robe, lambda p: p.z < (.4 if HABIT else 1.) and abs(p.x) < .36, .05 if HABIT else .09); lining(robe, lambda p: abs(p.x) > .33 and 1. < p.z < 1.3, .085 if HABIT else .03); lining(cape, lambda p: p.z < 1.42, .035)
+lining(robe, lambda p: p.z < (.4 if HABIT else .6 if GNOME else 1.) and abs(p.x) < (.45 if GNOME else .36), .05 if LONG else .09); lining(robe, lambda p: abs(p.x) > .33 and 1. < p.z < 1.3, .085 if HABIT else .03); lining(cape, lambda p: p.z < (1.52 if GNOME else 1.42), .035)
 if HABIT:
     act(P['RopeTurns_LO'], P['RopeKnot_LO'], P['RopeEndA_LO'], P['RopeEndB_LO']); bpy.ops.object.join(); rope = P['RopeTurns_LO']
     cane = P.get('Cane_LO')
@@ -160,7 +168,9 @@ else:
     bm = bmesh.new(); bm.from_mesh(t.data); bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=(0, 0, 0), plane_no=(1, 0, 0)); bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if all(abs(v.co.x) < 1e-5 for v in e.verts)]); bm.to_mesh(t.data); bm.free()
     for sd, sg in (('_l', 1), ('_r', -1)):      # one object per leg: hug() fits the skirt to them
         o = t.copy(); o.data = t.data.copy(); o.name = 'Trousers' + sd; sc.collection.objects.link(o); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().x * sg < 0], context='FACES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(o.data); bm.free(); P['Trousers' + sd + '_LO'] = o
-    bpy.data.objects.remove(P.pop('Trousers_LO'), do_unlink=True); d = P.pop('CapCloth_LO'); uv = np.array([q.uv[:] for q in d.data.uv_layers.active.data]); json.dump([float(x) for x in (*((uv.max(0) + uv.min(0)) / 2), (uv.max(0) - uv.min(0)).min() / 2 * .97)], open(f'{C}/NPC/{NAME}/cfg/cap_uv.json', 'w')); bpy.data.objects.remove(d, do_unlink=True)
+    bpy.data.objects.remove(P.pop('Trousers_LO'), do_unlink=True)
+    d = P.pop('CapCloth_LO', None)
+    if d is not None: uv = np.array([q.uv[:] for q in d.data.uv_layers.active.data]); json.dump([float(x) for x in (*((uv.max(0) + uv.min(0)) / 2), (uv.max(0) - uv.min(0)).min() / 2 * .97)], open(f'{C}/NPC/{NAME}/cfg/cap_uv.json', 'w')); bpy.data.objects.remove(d, do_unlink=True)
     GEAR = ('Boot_l', 'Boot_r', 'Sole_l', 'Sole_r', 'Pouch', 'PouchLoop'); polys = []      # these show the same maps through the Gear slot, as does the cap: the bare-headed twin hides the cap by that slot's alpha (npc_variants.py)
     for k, o in list(P.items()):
         n = k[:-3]
@@ -198,9 +208,9 @@ def hug(robe, legs, bone='calf', end='foot', top=.62, use_z=(.115, 9.)):
         for i in probe:
             n = Vector(vn_[i]); h, hn, t, d = bv.ray_cast(Vector(R[i]) + n * .001, n, .10)
             if h is None or np.linalg.norm(rc[T[t]].mean(0) - rc[i]) < FAR: h, hn, t, d = bv.ray_cast(Vector(R[i]) - n * .001, -n, .022)      # or so close that the linings meet
-            if h is not None and (HABIT or (np.abs(rc[T[t], 0]).max() < .34 and rc[T[t], 2].max() < 1.0)) and np.linalg.norm(rc[T[t]].mean(0) - rc[i]) > FAR: out += [int(i), *map(int, T[t])]
+            if h is not None and (LONG or (np.abs(rc[T[t], 0]).max() < .34 and rc[T[t], 2].max() < 1.0)) and np.linalg.norm(rc[T[t]].mean(0) - rc[i]) > FAR: out += [int(i), *map(int, T[t])]
         return out
-    for it in range(16 if HABIT else 5):
+    for it in range(16 if LONG else 5):
         add = {}; tot = 0; x_ = [i for M in MS for i in crossed(M)]; print('[PACK] front through back', it, len(x_) // 4)
         if x_:      # there both sides take less of the twist, evenly and smoothly
             a = np.zeros(n0); d_ = np.unique(x_); kd = np.array([rc[d_]]); near = np.sqrt(((rc[:, None, :2] - kd[..., :2]) ** 2).sum(-1).min(1)) if False else np.sqrt((((rc[:, None] - rc[d_][None]) * [1, 1, .6]) ** 2).sum(-1).min(1))
@@ -233,7 +243,14 @@ bm_ = bmesh.new(); bm_.from_mesh(robe.data); bmesh.ops.delete(bm_, geom=[v for v
 class robe_outer: data = me_
 if HABIT: hug(robe, [D[n] for n in ('Boot_l', 'Boot_r', 'Stocking_l', 'Stocking_r')])
 else:
+    if GNOME: hug(robe, [D[n] for n in ('Boot_l', 'Boot_r', 'Trousers_l', 'Trousers_r')], 'calf', 'foot', .66, (.20, .50))
     hug(robe, [D[n] for n in ('Trousers_l', 'Trousers_r')], 'thigh', 'calf', .98, (.52, .84))
+if GNOME:      # the girdled waist goes with the trunk alone, and so do the belt and what hangs on it
+    ac = co_of(robe); w = weights_of(robe); tr = np.zeros_like(w)
+    for k, (z, b) in enumerate(zs): lo_ = zs[k - 1][0] if k else -9; hi_ = zs[k + 1][0] if k < 5 else 9; tr[:, ix_[b]] = np.clip(np.minimum((ac[:, 2] - lo_) / max(z - lo_, 1e-3) if k else 1, (hi_ - ac[:, 2]) / (hi_ - z) if k < 5 else 1), 0, 1)
+    tr /= tr.sum(1, keepdims=True); one = tr[np.abs(ac[:, 2] - .992) < .02].mean(0); hold = (sst(.86, .935, ac[:, 2]) * sst(1.13, 1.055, ac[:, 2]))[:, None]; tr = tr * (1 - hold) + one * hold      # and no bend inside the height of the belt
+    k_ = (sst(.80, .93, ac[:, 2]) * sst(1.17, 1.055, ac[:, 2]) * sst(.45, .20, w[:, armn].sum(1)))[:, None]; w = w * (1 - k_) + tr * k_; set_w(robe, w)
+    for n in ('Belt', 'BeltTail', 'Buckle', 'Pouch', 'PouchLoop'): set_w(D[n], np.repeat(one[None], len(D[n].data.vertices), 0))
 for o, n in ((robe, 'Robe'), (cape, 'RobeCape'), (hood, 'RobeHood')) + (((rope, 'RobeRope'),) if rope is not None else ()) + (((cane, 'RobeCane'),) if cane is not None else ()): o.name = n; o.data.name = n; o['fabric'] = 'wool'; o['mat'] = 'outfit'; o['weights'] = 'keep'; o.data.materials.clear(); o.hide_render = False
 for a in [a.name for a in robe.data.attributes if a.name == 'rest']: robe.data.attributes.remove(robe.data.attributes[a])
 for sd, sg in (('l', 1), ('r', -1)):      # the under-sleeve takes the colour of the sleeve's cloth

@@ -17,7 +17,6 @@ f() { "$@" 2>&1 | grep -E '^\[PR\]|Error|Traceback|line [0-9]+|^eye|^hair|EXPORT
 st() { case ,$steps, in *,$1,*) return 0;; esac; return 1; }
 row() { python3 -I -c "import sys; sys.path.insert(0, '.'); from townsfolk import TOWNSFOLK as T; print(T['$N']['$1'])"; }
 st outfit && [ "$(row body 2>/dev/null)" != port ] && f python3 -I townsfolk_outfit.py "$N"
-st outfit && [ -f "${n}_outfit.py" ] && [ -f "$CH/NPC/$N/cfg/mantle_uv.json" ] && f python3 -I "${n}_outfit.py"      # a repaint of the source's outfit map (gnome_outfit.py)
 st head && f blender -b -t 4 --python dink_04_head.py -- "$CH/NPC/$N/cfg/head.json"
 st eyes && f python3 -I eye_tex.py "$CH/NPC/$N/Textures/T_${N}_PR_Eyes" "$(row iris)" "$(row eye_seed)"
 st skin && f blender -b -t 4 --python dink_05b_skin.py -- "$CH/NPC/$N/cfg/skin.json"

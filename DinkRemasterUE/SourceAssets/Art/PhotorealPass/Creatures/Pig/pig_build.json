@@ -1,34 +1,34 @@
 {
  "uv": {
-  "uv_area": 0.6092989335635713,
-  "area_3d": 4.221436994925424,
-  "overlap_area": 0.001407005212192133,
-  "overlap_ratio": 0.002309219883191102,
-  "overlapping_tris": 208,
+  "uv_area": 0.6381173436915561,
+  "area_3d": 4.152077925430381,
+  "overlap_area": 8.666112377148441e-06,
+  "overlap_ratio": 1.3580750410284005e-05,
+  "overlapping_tris": 19,
   "degenerate_tris": 0,
   "tris_out_of_range": 0,
   "truncated": false,
-  "tris": 13198
+  "tris": 15098
  },
  "texture_px": 2048,
  "lods": [
   {
    "name": "SK_Pig_LOD0",
-   "triangles": 17626
+   "triangles": 21726
   },
   {
    "name": "SK_Pig_LOD1",
-   "triangles": 8812
+   "triangles": 10862
   },
   {
    "name": "SK_Pig_LOD2",
-   "triangles": 4406
+   "triangles": 5432
   }
  ],
  "dimensions_m": [
-  1.7914645671844482,
-  0.7408362627029419,
-  0.9988329410552979
+  1.7734644412994385,
+  0.7236015796661377,
+  1.0039727687835693
  ],
  "high_triangles": 223168
 }

@@ -53,3 +53,32 @@ def stout(o, arm, co, girth, cloth=None):
         z = out[:, 2]; t = np.clip((HEM['z0'] - z) / (HEM['z0'] - HEM['z1']), 0, 1); t = t * t * (3 - 2 * t); t = np.where(z < HEM['z1'], np.clip(z / HEM['z1'], 0, 1), t)
         out[:, 2] = np.where(cloth, z - HEM['drop'] * t, z)
     return out
+
+
+def carry(targets, sources, arm, girth):
+    """`targets` (meshes without weights that sit on the hero: his body volume, his boots) take the weights of the nearest points of `sources` and are made stout by them;
+    returns nothing: the meshes are changed. The groups stay on them."""
+    from mathutils.kdtree import KDTree
+    pts, ws = [], []
+    for s in sources:
+        nm = {g.index: g.name for g in s.vertex_groups}
+        for v in s.data.vertices:
+            w = {nm[g.group]: g.weight for g in v.groups if g.weight > 1e-3 and nm[g.group] in arm.data.bones}
+            if sum(w.values()) > .5: pts.append(v.co[:]); ws.append(w)
+    kd = KDTree(len(pts))
+    for i, p in enumerate(pts): kd.insert(p, i)
+    kd.balance()
+    for o in targets:
+        o.vertex_groups.clear(); co = np.array([v.co[:] for v in o.data.vertices]); gr = {}
+        for i, p in enumerate(co):
+            acc = {}
+            for _, j, d in kd.find_n(p, 8):
+                q = 1 / (d + .004) ** 2
+                for b, w in ws[j].items(): acc[b] = acc.get(b, 0) + w * q
+            tot = sum(acc.values())
+            for b, w in acc.items():
+                if w / tot > .01: gr.setdefault(b, []).append((i, w / tot))
+        for b, l in gr.items():
+            g = o.vertex_groups.new(name=b)
+            for i, w in l: g.add([i], w, 'REPLACE')
+        co = stout(o, arm, co, girth); o.data.vertices.foreach_set('co', co.ravel()); o.data.update()

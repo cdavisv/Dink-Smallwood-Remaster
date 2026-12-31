@@ -1,8 +1,8 @@
 {
   "tool": "validate",
   "schema_version": 1,
-  "blender": "5.2.2 LTS",
-  "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Creatures/Slime/SK_Slime.blend",
+  "blender": "5.3.0",
+  "file": "~/Work/SlimeDec30/PhotorealPass/Creatures/Slime/SK_Slime.blend",
   "strict": false,
   "passed": false,
   "summary": {
@@ -18,9 +18,9 @@
       "class": "creature",
       "collection": "SK_Slime",
       "tris_per_lod": {
-        "LOD0": 13550,
-        "LOD1": 6775,
-        "LOD2": 3387
+        "LOD0": 13701,
+        "LOD1": 6850,
+        "LOD2": 3425
       },
       "bounds": {
         "blender_min_cm": [
@@ -31,12 +31,12 @@
         "blender_max_cm": [
           50.595,
           25.993,
-          31.293
+          30.432
         ],
         "size_cm": [
           99.356,
           64.182,
-          31.293
+          30.432
         ],
         "unreal_min_cm": [
           -48.761,
@@ -46,7 +46,7 @@
         "unreal_max_cm": [
           50.595,
           38.189,
-          31.293
+          30.432
         ]
       },
       "errors": 1,
@@ -56,10 +56,10 @@
           "code": "NON_MANIFOLD",
           "severity": "warning",
           "asset": "SK_Slime",
-          "message": "292 non-manifold edges (292 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
+          "message": "399 non-manifold edges (399 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
           "object": "SK_Slime_LOD0",
           "data": {
-            "boundary": 292,
+            "boundary": 399,
             "multi_face": 0,
             "wire": 0
           }
@@ -68,10 +68,10 @@
           "code": "NON_MANIFOLD",
           "severity": "warning",
           "asset": "SK_Slime",
-          "message": "283 non-manifold edges (283 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
+          "message": "392 non-manifold edges (392 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
           "object": "SK_Slime_LOD1",
           "data": {
-            "boundary": 283,
+            "boundary": 392,
             "multi_face": 0,
             "wire": 0
           }
@@ -80,10 +80,10 @@
           "code": "NON_MANIFOLD",
           "severity": "warning",
           "asset": "SK_Slime",
-          "message": "253 non-manifold edges (253 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
+          "message": "375 non-manifold edges (375 open boundary, 0 >2 faces, 0 wire); acceptable for creature only if intentional (cards)",
           "object": "SK_Slime_LOD2",
           "data": {
-            "boundary": 253,
+            "boundary": 375,
             "multi_face": 0,
             "wire": 0
           }
@@ -92,27 +92,27 @@
           "code": "UV_OVERLAP",
           "severity": "error",
           "asset": "SK_Slime",
-          "message": "UV0 islands overlap (24.5 % of UV area, 11226 triangles); class creature needs unique UVs",
+          "message": "UV0 islands overlap (23.9 % of UV area, 11690 triangles); class creature needs unique UVs",
           "object": "SK_Slime_LOD0",
           "data": {
-            "overlap_ratio": 0.24455
+            "overlap_ratio": 0.23941
           }
         },
         {
           "code": "UV_RANGE",
           "severity": "warning",
           "asset": "SK_Slime",
-          "message": "457 triangles have UVs outside 0-1",
+          "message": "581 triangles have UVs outside 0-1",
           "object": "SK_Slime_LOD0"
         },
         {
           "code": "TEXEL_DENSITY",
           "severity": "warning",
           "asset": "SK_Slime",
-          "message": "texel density 4119 px/m at the declared 2048 px texture; target 512 px/m (accepted 256-1024)",
+          "message": "texel density 4357 px/m at the declared 2048 px texture; target 512 px/m (accepted 256-1024)",
           "object": "SK_Slime_LOD0",
           "data": {
-            "density_px_per_m": 4118.7,
+            "density_px_per_m": 4357.4,
             "target": 512
           }
         },
