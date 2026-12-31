@@ -9,6 +9,7 @@ Use --escarpment to replace only the sandstone ledges, retaining other sets and 
 Use --village-cottages to fit the family 63 door frames and share adjoining cottage shells.
 Use --kernsin-house to align the two-storey house on 618 with its door and share it with 586.
 Use --pond-footing to add the boulder revetment under the pond wall of the stone house on 465. Use --castle-dressing to add the piers and overlays of 23 Dec 2026 to the published curtain walls, which stay where they are.
+Use --cave-dressing to add dripstone and rockfall behind the walkable edge of the published cave rooms.
 Use --screens=70,187,188,251,270 for a partial refresh when existing sets come from another world scale.
 Generate the full set first so shared buildings still have a single owner.
 
@@ -104,7 +105,7 @@ COTTAGE = {'log_cabin': (CABIN, 7.6, 4.5, -1.4), 'church': (CHURCH, 21.0, 8.4, -
 FENCE_PITCH, LATTICE_PITCH, DECK_LEN, DECK_WIDTH, RAIL_LEN = 4.0, 4.4, 2.5, 1.76, 2.5   # metres of run per module / deck width
 SNAP_PX = 16.0    # fence ends closer than this (map pixels) are one corner
 
-MODES = {'--debug', '--village-cottages', '--kernsin-house', '--pond-footing', '--castle-dressing', *('--'+k for k in ('escarpment', 'outcrops', 'rock-beds', 'low-cliffs', 'headlands', 'scarps'))}
+MODES = {'--debug', '--village-cottages', '--kernsin-house', '--pond-footing', '--castle-dressing', '--cave-dressing', *('--'+k for k in ('escarpment', 'outcrops', 'rock-beds', 'low-cliffs', 'headlands', 'scarps'))}
 if __name__ == '__main__':
     unknown = [a for a in sys.argv[1:] if a not in MODES and not a.startswith('--screens=')]
     if unknown:      # an unknown option (--help too) must never fall through to the full rebuild, which rewrites every set
@@ -953,6 +954,54 @@ def cave_rock(screen, runs):
     return mods
 
 
+CAVE_KIT = '/Game/Dink/Photoreal/CaveDress/SM_Cave_'
+with open(os.path.join(ROOT, 'Content/Dink/Data/Environment/environment.json')) as _f:
+    CAVE_LAMPS = json.load(_f)['indoor']['dungeon']['lanterns_px']
+CAVE_CEILING_CM = 356            # indoor.dungeon.ceiling_cm of environment.json
+
+
+def cave_dressing(screen, runs, lamps):
+    """Dripstone and fallen rock along the walls of a cave room. What stands on the floor stays on the solid side of the
+    1997 line (the faces of cave_rock lie 1.16 m behind it), so nobody walks through a stone; what hangs, hangs at the
+    ceiling, clear of the lanterns. `lamps`: their map pixels."""
+    rng = random.Random(6007 * screen)
+    sx, sy = SCREEN_MPP[screen]
+    mods, stood, hung = [], [], []
+    # name, half depth of the piece (m), share
+    floor = (('Stalagmites_A', .62, 3), ('Stalagmites_B', .48, 4), ('Rockfall_A', .45, 3), ('Rockfall_B', .36, 4), ('Column_A', .69, 1))
+
+    def far(rows, x, y, gap):
+        return all(math.hypot((x - a) * sx, (y - b) * sy) > gap for a, b in rows)
+
+    def put(name, x, y, yaw, size, z=0.0):
+        mods.append(dict(mesh=CAVE_KIT + name, px=[round(x, 2), round(y, 2)], offset_cm=[0, 0, z], yaw=round(yaw, 1), scale=[size, size, 1.0 if name == 'Column_A' else size]))
+
+    for ax, ay, bx, by, sign in runs:
+        vertical = ax == bx
+        mpp, out = (sy, sx) if vertical else (sx, sy)
+        length = math.hypot(bx - ax, by - ay) * mpp
+        at = rng.uniform(1.0, 2.6)
+        while at < length - 1.0:
+            x, y = (ax, ay + at / mpp) if vertical else (ax + at / mpp, ay)
+
+            def off(metres):          # across the line: positive = into the rock
+                return (x + sign * metres / out, y) if vertical else (x, y + sign * metres / out)
+            if screen != 132 and 1.3 < at < length - 1.3 and rng.random() < .78:
+                name, half, _ = rng.choices(floor, [row[2] if row[0] != 'Column_A' or sum('Column' in m['mesh'] for m in mods) < 2 else 0 for row in floor])[0]
+                size = round(rng.uniform(.82, 1.0), 2)
+                px, py = off(half * size + .10)
+                if far(stood, px, py, 1.5):
+                    put(name, px, py, (90 if vertical else 0) + rng.choice((0, 180)) + rng.uniform(-9, 9), size)
+                    stood.append((px, py))
+            if rng.random() < .72:
+                px, py = off(-rng.uniform(.2, 2.6))
+                if far(hung, px, py, 1.6) and far(lamps, px, py, 1.7) and 8 < px < 592 and 8 < py < 392:
+                    put(rng.choice(('Stalactites_A', 'Stalactites_B', 'Stalactites_B')), px, py, rng.uniform(0, 360), round(rng.uniform(.75, 1.15), 2), CAVE_CEILING_CM)
+                    hung.append((px, py))
+            at += rng.uniform(1.7, 3.4)
+    return mods
+
+
 def guardroom():
     """South half of the Goodheart hall. The bridge pictures are mostly beyond
     the map edge. The aisle between the guards is 10 m wide at the exit."""
@@ -1034,7 +1083,7 @@ for screen in sorted(set(by_screen) | set(CASTLES) | set(CAVES)):
         total[kind] += 1; total['modules'] += len(mods); total['hidden'] += len(ids)
 
     if screen in CAVES:
-        emit('cave', [], cave_rock(screen, CAVES[screen]), 'Rock faces outside the accessible cave floor.')
+        emit('cave', [], cave_rock(screen, CAVES[screen]) + cave_dressing(screen, CAVES[screen], CAVE_LAMPS.get(str(screen), [])), 'Rock faces outside the accessible cave floor.')
 
     if screen == 149:
         pieces = {p['frame']: p for p in ps if p['seq'] == 96}
@@ -1882,6 +1931,19 @@ elif '--pond-footing' in sys.argv:
     row['houses'].append({'id': 'S465_footing', 'kind': 'footing', 'hide': [], 'modules': mods,
                           'note': 'Low stone apron at the foot of the stone house wall at the head of the town pond; walkable, under 12 cm.'})
     print('pond footing: %d stones' % len(mods))
+elif '--cave-dressing' in sys.argv:
+    if refresh or selection is not None:
+        raise SystemExit('Use one refresh mode at a time')
+    with open(dest) as existing:
+        out = json.load(existing)
+    total = collections.Counter()
+    for screen, runs in CAVES.items():
+        for house in out['screens'][str(screen)]['houses']:
+            if house['kind'] == 'cave':
+                more = cave_dressing(screen, runs, CAVE_LAMPS.get(str(screen), []))
+                house['modules'] = [m for m in house['modules'] if not m['mesh'].startswith(CAVE_KIT)] + more
+                total.update(m['mesh'][len(CAVE_KIT):] for m in more)
+    print('cave dressing:', dict(total))
 elif '--castle-dressing' in sys.argv:
     # The published curtain walls of Goodheart were laid out at an earlier export and reviewed there (the player blockers
     # follow them): a fresh generation moves every module a few pixels. This mode moves nothing: it reads the published

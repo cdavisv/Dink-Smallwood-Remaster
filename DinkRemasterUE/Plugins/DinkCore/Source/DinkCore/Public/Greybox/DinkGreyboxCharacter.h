@@ -6,6 +6,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "DinkGreyboxCharacter.generated.h"
 
+class UAnimInstance;
 class UCameraComponent;
 class UEnhancedInputLocalPlayerSubsystem;
 class UDinkInventoryComponent;

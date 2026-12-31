@@ -13,6 +13,7 @@
 #include "DinkPresentationData.h"
 #include "DinkStorySubsystem.h"
 #include "InputCoreTypes.h"
+#include "Engine/Texture2D.h"
 #include "HAL/PlatformTime.h"
 
 namespace DinkPlaytestControlsTest
@@ -584,7 +585,12 @@ bool FDinkPresentationDataTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("item-sw1"), Data.ItemName(TEXT("item-sw1")), FString(TEXT("Longsword")));
 	TestEqual(TEXT("item-fb (a spell)"), Data.ItemName(TEXT("item-fb")), FString(TEXT("Fireball")));
 	TestEqual(TEXT("a D-Mod's unknown item: derived"), Data.ItemName(TEXT("item-golden-key")), FString(TEXT("Golden key")));
-	TestFalse(TEXT("no icon yet (art follow-up)"), Data.ItemIcon(TEXT("item-pig")).IsValid());
+	for (const TCHAR* Item : { TEXT("fst"), TEXT("sw1"), TEXT("sw2"), TEXT("sw3"), TEXT("b1"), TEXT("b2"), TEXT("b3"), TEXT("axe"), TEXT("bom"), TEXT("eli"), TEXT("nut"), TEXT("pig"), TEXT("bt"),
+		TEXT("fb"), TEXT("sfb"), TEXT("ice"), TEXT("p1") })
+	{
+		TestNotNull(FString::Printf(TEXT("the picture of item-%s"), Item), Cast<UTexture2D>(Data.ItemIcon(*FString::Printf(TEXT("item-%s"), Item)).TryLoad()));
+	}
+	TestFalse(TEXT("a D-Mod's unknown item: no picture"), Data.ItemIcon(TEXT("item-golden-key")).IsValid());
 	TestEqual(TEXT("mother's line"), Data.SpeakerName(TEXT("s1-h1-m.talk.005"), 7), FString(TEXT("Mother")));
 	TestEqual(TEXT("Dink by line id"), Data.SpeakerName(TEXT("s1-h1-m.talk.004"), 1), FString(TEXT("Dink")));
 	TestEqual(TEXT("Dink without a line id"), Data.SpeakerName(FString(), 1), FString(TEXT("Dink")));

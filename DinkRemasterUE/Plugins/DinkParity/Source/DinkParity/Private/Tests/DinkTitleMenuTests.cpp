@@ -6,10 +6,16 @@
 #include "DinkFactSubsystem.h"
 #include "DinkWorldStateSubsystem.h"
 #include "DinkDirector.h"
+#include "DinkPlayerSettings.h"
 #include "DinkNarrativeInput.h"
 #include "DinkStorySubsystem.h"
+#include "GameFramework/GameUserSettings.h"
+#include "HAL/FileManager.h"
 #include "InputCoreTypes.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Misc/Paths.h"
+#include "Misc/ScopeExit.h"
 
 namespace DinkTitleTest
 {
@@ -66,7 +72,7 @@ bool FDinkTitleRowsAndPagesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("opens without a world (rules only)"), S->OpenTitle());
 	TestTrue(TEXT("open"), S->IsTitleOpen());
 	const TArray<FString> Main = S->GetTitleRows();
-	TestEqual(TEXT("main page rows"), FString::Join(Main, TEXT("|")), FString(TEXT("New Game|Continue|Controls|Quit")));
+	TestEqual(TEXT("main page rows"), FString::Join(Main, TEXT("|")), FString(TEXT("New Game|Continue|Options|Controls|Credits|Quit")));
 	const bool bSaves = S->GetTitleScreen().AnySave();
 	TestEqual(TEXT("ten slots read"), S->GetTitleScreen().Slots.Num(), 10);
 	TestEqual(TEXT("Continue only with a save"), S->IsTitleRowEnabled(1), bSaves);
@@ -76,10 +82,10 @@ bool FDinkTitleRowsAndPagesTest::RunTest(const FString& Parameters)
 	S->HighlightTitleRow(0);
 	TestEqual(TEXT("hover highlights New Game"), S->GetTitleScreen().Selected, 0);
 	TestTrue(TEXT("Down is the title's"), E.Input->ProcessKeyDown(EKeys::Down));
-	TestEqual(TEXT("Down: Continue, or Controls when there is no save"), S->GetTitleScreen().Selected, bSaves ? 1 : 2);
+	TestEqual(TEXT("Down: Continue, or Options when there is no save"), S->GetTitleScreen().Selected, bSaves ? 1 : 2);
 	S->HighlightTitleRow(0);
 	TestTrue(TEXT("W is the title's"), E.Input->ProcessKeyDown(EKeys::W));
-	TestEqual(TEXT("Up from the first row wraps to Quit"), S->GetTitleScreen().Selected, 3);
+	TestEqual(TEXT("Up from the first row wraps to Quit"), S->GetTitleScreen().Selected, 5);
 	TestTrue(TEXT("attack keys do not reach Dink"), E.Input->ProcessKeyDown(EKeys::Q));
 	TestTrue(TEXT("Esc on the main page is consumed and does nothing"), E.Input->ProcessKeyDown(EKeys::Escape));
 	TestEqual(TEXT("still the main page"), (int32)S->GetTitleScreen().Page, (int32)EDinkTitlePage::Main);
@@ -91,12 +97,18 @@ bool FDinkTitleRowsAndPagesTest::RunTest(const FString& Parameters)
 	}
 
 	// Controls page and back.
-	TestTrue(TEXT("3 picks Controls"), E.Input->ProcessKeyDown(EKeys::Three));
+	TestTrue(TEXT("4 picks Controls"), E.Input->ProcessKeyDown(EKeys::Four));
 	TestEqual(TEXT("controls page"), (int32)S->GetTitleScreen().Page, (int32)EDinkTitlePage::Controls);
 	TestEqual(TEXT("controls page has Back"), FString::Join(S->GetTitleRows(), TEXT("|")), FString(TEXT("Back")));
 	TestTrue(TEXT("Esc goes back"), E.Input->ProcessKeyDown(EKeys::Escape));
 	TestEqual(TEXT("main page again"), (int32)S->GetTitleScreen().Page, (int32)EDinkTitlePage::Main);
-	TestEqual(TEXT("back on Controls"), S->GetTitleScreen().Selected, 2);
+	TestEqual(TEXT("back on Controls"), S->GetTitleScreen().Selected, 3);
+
+	// Credits page and back.
+	TestTrue(TEXT("Credits"), S->ChooseTitleRow(4));
+	TestEqual(TEXT("credits page"), (int32)S->GetTitleScreen().Page, (int32)EDinkTitlePage::Credits);
+	TestTrue(TEXT("Enter on Back"), E.Input->ProcessKeyDown(EKeys::Enter));
+	TestEqual(TEXT("back on Credits"), S->GetTitleScreen().Selected, 4);
 
 	// Continue page (when there is a save): ten slot rows and Back; empty slots do nothing.
 	if (bSaves)
@@ -116,7 +128,7 @@ bool FDinkTitleRowsAndPagesTest::RunTest(const FString& Parameters)
 	// Quit runs the hook (the game quits the application).
 	int32 Quits = 0;
 	S->OnTitleQuit = [&Quits]() { ++Quits; };
-	TestTrue(TEXT("Quit"), S->ChooseTitleRow(3));
+	TestTrue(TEXT("Quit"), S->ChooseTitleRow(5));
 	TestEqual(TEXT("quit once"), Quits, 1);
 	TestTrue(TEXT("the title stays up until the application goes"), S->IsTitleOpen());
 
@@ -151,6 +163,196 @@ bool FDinkTitleBlocksTheStoryTest::RunTest(const FString& Parameters)
 	S->ChooseTitleRow(0);
 	S->Advance(1.0 / 60.0);
 	TestTrue(TEXT("story time runs after New Game"), S->GetNowMs() > Before);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkTitleNoticeTest, "Dink.Narrative.Title.ContentNotice",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FDinkTitleNoticeTest::RunTest(const FString& Parameters)
+{
+	// The first launch on a machine: nothing but the notice until it is accepted, and never again after that.
+	DinkTitleTest::FEnv E = DinkTitleTest::Make(*this);
+	UDinkStorySubsystem* S = E.Story;
+	if (!S->IsReady())
+	{
+		return false;
+	}
+	const FDinkPlayerSettings Saved = FDinkPlayerSettings::Get();
+	ON_SCOPE_EXIT { FDinkPlayerSettings::Get() = Saved; };
+	S->bContentNoticeForTests = true;
+	S->OpenTitle();
+	TestEqual(TEXT("the notice comes first"), (int32)S->GetTitleScreen().Page, (int32)EDinkTitlePage::Notice);
+	TestEqual(TEXT("its rows"), FString::Join(S->GetTitleRows(), TEXT("|")), FString(TEXT("I am 18 or older|Quit")));
+	TestTrue(TEXT("Esc is consumed"), E.Input->ProcessKeyDown(EKeys::Escape));
+	TestEqual(TEXT("and does not pass the notice"), (int32)S->GetTitleScreen().Page, (int32)EDinkTitlePage::Notice);
+	TestFalse(TEXT("no options over it"), S->OpenOptions());
+	int32 Quits = 0;
+	S->OnTitleQuit = [&Quits]() { ++Quits; };
+	TestTrue(TEXT("Quit"), S->ChooseTitleRow(1));
+	TestEqual(TEXT("quits"), Quits, 1);
+	TestFalse(TEXT("not accepted by quitting"), FDinkPlayerSettings::Get().bContentNoticeAccepted);
+	TestTrue(TEXT("accept"), S->ChooseTitleRow(0));
+	TestTrue(TEXT("remembered"), FDinkPlayerSettings::Get().bContentNoticeAccepted);
+	TestEqual(TEXT("then the main page"), (int32)S->GetTitleScreen().Page, (int32)EDinkTitlePage::Main);
+	TestTrue(TEXT("no game has started"), S->bNewGamePending && S->IsTitleOpen());
+	FDinkPlayerSettings::Get().ResetToDefaults();
+	TestTrue(TEXT("restoring the defaults does not ask again"), FDinkPlayerSettings::Get().bContentNoticeAccepted);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkPlayerSettingsTest, "Dink.Narrative.Options.PlayerSettings",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FDinkPlayerSettingsTest::RunTest(const FString& Parameters)
+{
+	FDinkPlayerSettings P;
+	TestEqual(TEXT("defaults leave the mix alone: music"), P.Gain(EDinkVolume::Music), 1.f);
+	TestEqual(TEXT("voice"), P.Gain(EDinkVolume::Voice), 1.f);
+	TestEqual(TEXT("and the text size"), P.TextScale(), 1.f);
+	P.MasterVolume = 50;
+	P.MusicVolume = 0;
+	TestEqual(TEXT("the master is in every category"), P.Gain(EDinkVolume::Effects), 0.25f);
+	TestTrue(TEXT("0 is silent to the ear but keeps the loop running"), P.Gain(EDinkVolume::Music) > 0.f && P.Gain(EDinkVolume::Music) <= 0.001f);
+
+	// A round trip through a file, and a hand-edited one.
+	const FString Ini = FPaths::CreateTempFilename(*FPaths::ProjectSavedDir(), TEXT("DinkPlayer"), TEXT(".ini"));
+	ON_SCOPE_EXIT { GConfig->UnloadFile(Ini); IFileManager::Get().Delete(*Ini); };
+	GConfig->Add(Ini, FConfigFile());
+	P.bInvertLook = true;
+	P.LookSpeed = 140;
+	P.TextSize = 2;
+	P.Brightness = 115;
+	P.bContentNoticeAccepted = true;
+	P.Save(Ini);
+	FDinkPlayerSettings Q;
+	Q.Load(Ini);
+	TestTrue(TEXT("read back"), Q.MasterVolume == 50 && Q.MusicVolume == 0 && Q.EffectsVolume == 100 && Q.VoiceVolume == 100 && Q.LookSpeed == 140 && Q.bInvertLook
+		&& Q.TextSize == 2 && Q.Brightness == 115 && Q.bContentNoticeAccepted);
+	GConfig->SetInt(TEXT("DinkPlayer"), TEXT("TextSize"), 99, Ini);
+	GConfig->SetInt(TEXT("DinkPlayer"), TEXT("Brightness"), -4, Ini);
+	Q.Load(Ini);
+	TestTrue(TEXT("values out of range are clamped"), Q.TextSize == FDinkPlayerSettings::MaxTextSize && Q.Brightness == FDinkPlayerSettings::MinBrightness);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkOptionsPageTest, "Dink.Narrative.Options.Page",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FDinkOptionsPageTest::RunTest(const FString& Parameters)
+{
+	DinkTitleTest::FEnv E = DinkTitleTest::Make(*this);
+	UDinkStorySubsystem* S = E.Story;
+	if (!S->IsReady())
+	{
+		return false;
+	}
+	FDinkPlayerSettings& Player = FDinkPlayerSettings::Get();
+	const FDinkPlayerSettings Saved = Player;
+	ON_SCOPE_EXIT { FDinkPlayerSettings::Get() = Saved; };
+	Player = FDinkPlayerSettings();
+	int32 Changes = 0;
+	const FDelegateHandle Handle = FDinkPlayerSettings::OnChanged().AddLambda([&Changes]() { ++Changes; });
+	ON_SCOPE_EXIT { FDinkPlayerSettings::OnChanged().Remove(Handle); };
+
+	auto Find = [S](const TCHAR* Label) { return S->GetOptionRows().IndexOfByPredicate([Label](const FDinkOptionRow& R) { return R.Label == Label; }); };
+	auto Value = [S, &Find](const TCHAR* Label) { return S->GetOptionRows()[Find(Label)].Value; };
+
+	S->OpenTitle();
+	S->ChooseTitleRow(2);
+	TestEqual(TEXT("options page"), (int32)S->GetTitleScreen().Page, (int32)EDinkTitlePage::Options);
+	TestFalse(TEXT("automation never touches the user's own picture settings"), S->IsTitleRowEnabled(Find(TEXT("Quality"))));
+	UGameUserSettings* Display = NewObject<UGameUserSettings>();
+	Display->SetToDefaults();
+	Display->SetOverallScalabilityLevel(3);
+	Display->ScalabilityQuality.ResolutionQuality = 67.f;
+	Display->SetScreenResolution(FIntPoint(1920, 1080));
+	Display->SetFullscreenMode(EWindowMode::WindowedFullscreen);
+	S->DisplaySettingsForTests = Display;
+
+	// Picture.
+	TestEqual(TEXT("quality is shown"), Value(TEXT("Quality")), FString(TEXT("Epic")));
+	S->HighlightTitleRow(Find(TEXT("Quality")));
+	TestTrue(TEXT("Left is used"), E.Input->ProcessKeyDown(EKeys::Left));
+	TestEqual(TEXT("one level down"), Display->ScalabilityQuality.ShadowQuality, 2);
+	TestEqual(TEXT("the render scale stays the player's"), Display->ScalabilityQuality.ResolutionQuality, 67.f);
+	TestFalse(TEXT("borderless uses the desktop's resolution"), S->IsTitleRowEnabled(Find(TEXT("Resolution"))));
+	TestTrue(TEXT("window mode steps"), S->AdjustOption(Find(TEXT("Window")), 1));
+	TestTrue(TEXT("then the resolution can be chosen"), S->IsTitleRowEnabled(Find(TEXT("Resolution"))));
+	TestTrue(TEXT("a larger one"), S->AdjustOption(Find(TEXT("Resolution")), 1));
+	TestEqual(TEXT("2560 x 1440"), Value(TEXT("Resolution")), FString(TEXT("2560 x 1440")));
+	TestFalse(TEXT("nothing beyond the largest"), S->AdjustOption(Find(TEXT("Resolution")), 1));
+	TestTrue(TEXT("Enter goes round"), S->AdjustOption(Find(TEXT("Resolution")), 1, /*bWrap*/ true));
+	TestEqual(TEXT("to the smallest"), Value(TEXT("Resolution")), FString(TEXT("1280 x 720")));
+	TestEqual(TEXT("no limit at first"), Value(TEXT("Frame limit")), FString(TEXT("None")));
+	TestTrue(TEXT("a limit"), S->AdjustOption(Find(TEXT("Frame limit")), -1));
+	TestEqual(TEXT("240"), Display->GetFrameRateLimit(), 240.f);
+	TestTrue(TEXT("vertical sync"), S->AdjustOption(Find(TEXT("Vertical sync")), 1));
+	TestTrue(TEXT("on"), Display->IsVSyncEnabled());
+
+	// Sound, look and text.
+	Changes = 0;
+	TestTrue(TEXT("music down"), S->AdjustOption(Find(TEXT("Music")), -1));
+	TestEqual(TEXT("95"), Player.MusicVolume, 95);
+	TestEqual(TEXT("listeners told"), Changes, 1);
+	TestFalse(TEXT("the master cannot go over 100"), S->AdjustOption(Find(TEXT("Master volume")), 1));
+	TestEqual(TEXT("nobody told of nothing"), Changes, 1);
+	TestTrue(TEXT("a click on the slider sets it"), S->SetOptionAt(Find(TEXT("Voices")), 0.41f));
+	TestEqual(TEXT("to the nearest step"), Player.VoiceVolume, 40);
+	TestTrue(TEXT("a click past the end is the end"), S->SetOptionAt(Find(TEXT("Voices")), -3.f));
+	TestEqual(TEXT("0"), Player.VoiceVolume, 0);
+	TestTrue(TEXT("a click on the left arrow of a choice steps back"), S->SetOptionAt(Find(TEXT("Quality")), 0.1f));
+	TestEqual(TEXT("Medium"), Value(TEXT("Quality")), FString(TEXT("Medium")));
+	S->HighlightTitleRow(Find(TEXT("Look speed")));
+	TestTrue(TEXT("a held key runs the slider"), E.Input->ProcessKeyDown(EKeys::D, /*bRepeat*/ true));
+	TestEqual(TEXT("110"), Player.LookSpeed, 110);
+	TestTrue(TEXT("a digit changes nothing"), E.Input->ProcessKeyDown(EKeys::One));
+	TestEqual(TEXT("still Medium"), Value(TEXT("Quality")), FString(TEXT("Medium")));
+	TestTrue(TEXT("invert"), S->AdjustOption(Find(TEXT("Invert vertical look")), 1));
+	TestTrue(TEXT("text size"), S->AdjustOption(Find(TEXT("Text size")), 1));
+	TestTrue(TEXT("both set"), Player.bInvertLook && Player.TextSize == 1);
+
+	// Restore defaults only on a press.
+	const int32 Reset = Find(TEXT("Restore defaults"));
+	TestFalse(TEXT("left and right do not restore"), S->AdjustOption(Reset, 1));
+	TestTrue(TEXT("Enter does"), S->ChooseTitleRow(Reset));
+	TestTrue(TEXT("all back"), Player.MusicVolume == 100 && Player.VoiceVolume == 100 && !Player.bInvertLook && Player.TextSize == 0 && !Display->IsVSyncEnabled());
+	TestTrue(TEXT("Esc"), E.Input->ProcessKeyDown(EKeys::Escape));
+	TestEqual(TEXT("back on Options"), S->GetTitleScreen().Selected, 2);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkOptionsInGameTest, "Dink.Narrative.Options.InGame",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FDinkOptionsInGameTest::RunTest(const FString& Parameters)
+{
+	// Over a running game the options stop the story and leave the 1997 main menu under them as it was.
+	DinkTitleTest::FEnv E = DinkTitleTest::Make(*this);
+	UDinkStorySubsystem* S = E.Story;
+	if (!S->IsReady())
+	{
+		return false;
+	}
+	TestFalse(TEXT("not before a game runs"), S->OpenOptions());
+	S->bNewGamePending = false;
+	TestFalse(TEXT("no main menu: Y is not the options"), S->IsMainMenuUp());
+	TestTrue(TEXT("escape.c runs"), S->StartProcedure(TEXT("escape"), TEXT("main"), 1000) > 0);
+	S->RunUntilIdle();
+	TestTrue(TEXT("the main menu is up"), S->IsMainMenuUp());
+	const double Before = S->GetNowMs();
+	TestTrue(TEXT("Y opens the options from it"), E.Input->ProcessKeyDown(EKeys::Gamepad_FaceButton_Top));
+	TestTrue(TEXT("open over the game"), S->IsTitleOpen() && S->GetTitleScreen().bInGame && S->GetTitleScreen().Page == EDinkTitlePage::Options);
+	for (int32 i = 0; i < 30; ++i)
+	{
+		S->Advance(1.0 / 60.0);
+	}
+	TestEqual(TEXT("no story time passes"), S->GetNowMs(), Before);
+	TestFalse(TEXT("no item screen over them"), S->OpenInventory());
+	TestTrue(TEXT("Start closes them"), E.Input->ProcessKeyDown(EKeys::Gamepad_Special_Right));
+	TestFalse(TEXT("closed"), S->IsTitleOpen());
+	const FDinkMenu* M = S->GetActiveMenu();
+	TestTrue(TEXT("the main menu is still there with its six options"), S->IsMainMenuUp() && M && M->Choices.Num() == 6);
+	TestTrue(TEXT("O opens them too"), E.Input->ProcessKeyDown(EKeys::O));
+	const int32 Back = S->GetTitleRows().Num() - 1;
+	TestEqual(TEXT("the last row"), S->GetTitleRows()[Back], FString(TEXT("Back")));
+	TestTrue(TEXT("Back returns to the game, not to a title"), S->ChooseTitleRow(Back) && !S->IsTitleOpen());
 	return true;
 }
 

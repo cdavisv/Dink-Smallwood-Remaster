@@ -1,0 +1,121 @@
+[
+ {
+  "name": "SM_Cave_Stalagmites_A",
+  "fbx": "SM_Cave_Stalagmites_A.fbx",
+  "triangles": [
+   4378,
+   1139,
+   371
+  ],
+  "size_cm": [
+   154.5,
+   123.7,
+   140.6
+  ],
+  "materials": [
+   "MI_Cave_Shale"
+  ]
+ },
+ {
+  "name": "SM_Cave_Stalagmites_B",
+  "fbx": "SM_Cave_Stalagmites_B.fbx",
+  "triangles": [
+   3196,
+   874,
+   279
+  ],
+  "size_cm": [
+   121.0,
+   95.1,
+   73.7
+  ],
+  "materials": [
+   "MI_Cave_Shale"
+  ]
+ },
+ {
+  "name": "SM_Cave_Stalactites_A",
+  "fbx": "SM_Cave_Stalactites_A.fbx",
+  "triangles": [
+   5817,
+   1477,
+   484
+  ],
+  "size_cm": [
+   146.5,
+   121.9,
+   123.4
+  ],
+  "materials": [
+   "MI_Cave_Shale"
+  ]
+ },
+ {
+  "name": "SM_Cave_Stalactites_B",
+  "fbx": "SM_Cave_Stalactites_B.fbx",
+  "triangles": [
+   4560,
+   1172,
+   381
+  ],
+  "size_cm": [
+   99.5,
+   71.1,
+   66.0
+  ],
+  "materials": [
+   "MI_Cave_Shale"
+  ]
+ },
+ {
+  "name": "SM_Cave_Column_A",
+  "fbx": "SM_Cave_Column_A.fbx",
+  "triangles": [
+   3012,
+   552,
+   154
+  ],
+  "size_cm": [
+   133.3,
+   138.4,
+   376.0
+  ],
+  "materials": [
+   "MI_Cave_Shale"
+  ]
+ },
+ {
+  "name": "SM_Cave_Rockfall_A",
+  "fbx": "SM_Cave_Rockfall_A.fbx",
+  "triangles": [
+   7514,
+   3018,
+   126
+  ],
+  "size_cm": [
+   139.2,
+   86.4,
+   47.0
+  ],
+  "materials": [
+   "MI_Cave_Shale"
+  ]
+ },
+ {
+  "name": "SM_Cave_Rockfall_B",
+  "fbx": "SM_Cave_Rockfall_B.fbx",
+  "triangles": [
+   3974,
+   1240,
+   84
+  ],
+  "size_cm": [
+   96.0,
+   68.4,
+   28.0
+  ],
+  "materials": [
+   "MI_Cave_Shale"
+  ]
+ }
+]

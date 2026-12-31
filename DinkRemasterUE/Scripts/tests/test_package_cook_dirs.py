@@ -31,6 +31,7 @@ class PackageCookDirs(unittest.TestCase):
                 'raise SystemExit(subprocess.call(sys.argv[sys.argv.index("--")+1:]))\n')
             fixtures = {
                 'DinkRemaster.uproject': '{}',
+                'THIRD_PARTY_NOTICES.md': 'licences\n',
                 'Config/DefaultEngine.ini': 'GameDefaultMap=/Game/Dink/_Generated/Maps/L_Greybox_World\n',
                 'Binaries/Linux/libUnrealEditor-DinkRemaster.so': 'fake editor marker',
                 'Content/Dink/Data/Story/dink.json': '{}',

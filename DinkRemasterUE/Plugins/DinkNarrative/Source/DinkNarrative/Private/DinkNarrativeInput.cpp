@@ -22,6 +22,16 @@ namespace
 		return DinkInput::IsBound(Key, DinkInput::EAction::Confirm);
 	}
 
+	bool IsLeftKey(const FKey& Key)
+	{
+		return Key == EKeys::Left || Key == EKeys::A || Key == EKeys::Gamepad_DPad_Left || Key == EKeys::Gamepad_LeftStick_Left;
+	}
+
+	bool IsRightKey(const FKey& Key)
+	{
+		return Key == EKeys::Right || Key == EKeys::D || Key == EKeys::Gamepad_DPad_Right || Key == EKeys::Gamepad_LeftStick_Right;
+	}
+
 	bool IsAttackKey(const FKey& Key)
 	{
 		return DinkInput::IsBound(Key, DinkInput::EAction::Attack);
@@ -160,6 +170,10 @@ void FDinkNarrativeInputProcessor::Tick(const float DeltaTime, FSlateApplication
 	ObserveScreen(Now);
 	UpdateRelease(Now, SlateApp.IsActive());
 	NoteViewportFocus(IsViewportFocused(SlateApp));
+	if (UDinkStorySubsystem* S = Story.Get())
+	{
+		S->UpdateOptions(); // here, not in the story's tick: the game is paused behind the options
+	}
 }
 
 TSharedPtr<SViewport> FDinkNarrativeInputProcessor::GameViewportWidget() const
@@ -262,7 +276,7 @@ bool FDinkNarrativeInputProcessor::HandleMouseMoveEvent(FSlateApplication& Slate
 	const UDinkStorySubsystem* S = Story.Get();
 	if (S && S->IsTitleOpen() && IsGameInputAllowed() && IsOverGameViewport(SlateApp, MouseEvent))
 	{
-		ProcessTitlePointer(MouseEvent.GetScreenSpacePosition(), /*bClick*/ false);
+		ProcessTitlePointer(MouseEvent.GetScreenSpacePosition(), /*bClick*/ false, MouseEvent.IsMouseButtonDown(EKeys::LeftMouseButton));
 	}
 	return false; // the cursor still moves
 }
@@ -285,7 +299,14 @@ bool FDinkNarrativeInputProcessor::ProcessTitleKey(const FKey& Key)
 		S->MoveTitleSelection(1);
 		return true;
 	}
-	if (Key == EKeys::Escape || Key == EKeys::BackSpace || Key == EKeys::Gamepad_FaceButton_Right)
+	const bool bOptions = S->GetTitleScreen().Page == EDinkTitlePage::Options;
+	if (bOptions && (IsLeftKey(Key) || IsRightKey(Key)))
+	{
+		S->AdjustOption(S->GetTitleScreen().Selected, IsLeftKey(Key) ? -1 : 1);
+		return true;
+	}
+	if (Key == EKeys::Escape || Key == EKeys::BackSpace || Key == EKeys::Gamepad_FaceButton_Right
+		|| (S->GetTitleScreen().bInGame && (DinkInput::IsBound(Key, EAction::Options) || DinkInput::IsBound(Key, EAction::MainMenu))))
 	{
 		S->TitleBack();
 		return true;
@@ -297,25 +318,51 @@ bool FDinkNarrativeInputProcessor::ProcessTitleKey(const FKey& Key)
 	}
 	if (const int32 Digit = DigitIndex(Key); Digit != INDEX_NONE)
 	{
-		S->ChooseTitleRow(Digit);
+		if (!bOptions) // its rows carry no numbers, and a digit would change a setting unseen
+		{
+			S->ChooseTitleRow(Digit);
+		}
 		return true;
 	}
 	// Dink's own keys do nothing on the title; anything else (the console key) passes on.
 	return DinkInput::IsBound(Key, EAction::Talk) || DinkInput::IsBound(Key, EAction::Magic) || DinkInput::IsBound(Key, EAction::Map)
-		|| DinkInput::IsBound(Key, EAction::Inventory) || DinkInput::IsBound(Key, EAction::MainMenu);
+		|| DinkInput::IsBound(Key, EAction::Inventory) || DinkInput::IsBound(Key, EAction::MainMenu) || DinkInput::IsBound(Key, EAction::Options);
 }
 
-bool FDinkNarrativeInputProcessor::ProcessTitlePointer(const FVector2D& ScreenPos, bool bClick)
+bool FDinkNarrativeInputProcessor::ProcessTitlePointer(const FVector2D& ScreenPos, bool bClick, bool bDrag)
 {
 	UDinkStorySubsystem* S = Story.Get();
 	if (!S || !S->IsTitleOpen())
 	{
 		return false;
 	}
-	const int32 Row = S->GetTitleScreen().RowAt(ScreenPos);
+	const FDinkTitleScreen& Title = S->GetTitleScreen();
+	const bool bOptions = Title.Page == EDinkTitlePage::Options;
+	if (bDrag && bOptions)
+	{
+		// A held button moves the slider it went down on, wherever the pointer is now.
+		const TArray<FDinkOptionRow> Rows = S->GetOptionRows();
+		if (Rows.IsValidIndex(Title.Selected) && Rows[Title.Selected].Fraction >= 0.f && Title.ValueScreenRects.IsValidIndex(Title.Selected))
+		{
+			const FBox2D& Bar = Title.ValueScreenRects[Title.Selected];
+			S->SetOptionAt(Title.Selected, static_cast<float>((ScreenPos.X - Bar.Min.X) / FMath::Max(1.0, Bar.Max.X - Bar.Min.X)));
+		}
+		return true;
+	}
+	const int32 Row = Title.RowAt(ScreenPos);
 	if (Row == INDEX_NONE)
 	{
 		return false;
+	}
+	if (bClick && bOptions && Title.ValueScreenRects.IsValidIndex(Row) && Title.ValueScreenRects[Row].bIsValid)
+	{
+		S->HighlightTitleRow(Row);
+		const FBox2D& Bar = Title.ValueScreenRects[Row];
+		if (Bar.IsInside(ScreenPos))
+		{
+			S->SetOptionAt(Row, static_cast<float>((ScreenPos.X - Bar.Min.X) / FMath::Max(1.0, Bar.Max.X - Bar.Min.X)));
+		}
+		return true;
 	}
 	if (bClick)
 	{
@@ -347,9 +394,16 @@ void FDinkNarrativeInputProcessor::ProcessKeyUp(const FKey& Key)
 bool FDinkNarrativeInputProcessor::ProcessKeyDown(const FKey& Key, bool bRepeat)
 {
 	UDinkStorySubsystem* S = Story.Get();
-	if (!S || !S->IsReady() || bRepeat)
+	if (!S || !S->IsReady())
 	{
 		return false;
+	}
+	if (bRepeat)
+	{
+		// Held keys do nothing, but on the options page they run a slider and the highlight.
+		const bool bRun = S->IsTitleOpen() && S->GetTitleScreen().Page == EDinkTitlePage::Options
+			&& (IsLeftKey(Key) || IsRightKey(Key) || DinkInput::IsBound(Key, DinkInput::EAction::MenuUp) || DinkInput::IsBound(Key, DinkInput::EAction::MenuDown));
+		return bRun && ProcessTitleKey(Key);
 	}
 	// Slate runs this before the world ticks, so a menu that opened in the last world tick is not yet in MenuSeenAt
 	// unless the screen is observed here first (as ProcessMouseDown does): the attack key's guard then holds.
@@ -360,6 +414,11 @@ bool FDinkNarrativeInputProcessor::ProcessKeyDown(const FKey& Key, bool bRepeat)
 	if (S->IsTitleOpen())
 	{
 		return ProcessTitleKey(Key);
+	}
+	// The remaster's options: O or F10 at any time, Y on the pad while the 1997 main menu is up (elsewhere it casts).
+	if ((DinkInput::IsBound(Key, DinkInput::EAction::Options) || (Key == EKeys::Gamepad_FaceButton_Top && S->IsMainMenuUp())) && S->OpenOptions())
+	{
+		return true;
 	}
 	if (S->GetShownBitmap())
 	{
@@ -383,12 +442,12 @@ bool FDinkNarrativeInputProcessor::ProcessKeyDown(const FKey& Key, bool bRepeat)
 			S->CloseInventory();
 			return true;
 		}
-		if (Key == EKeys::Left || Key == EKeys::A || Key == EKeys::Gamepad_DPad_Left || Key == EKeys::Gamepad_LeftStick_Left)
+		if (IsLeftKey(Key))
 		{
 			S->MoveInventoryCursor(-1, 0);
 			return true;
 		}
-		if (Key == EKeys::Right || Key == EKeys::D || Key == EKeys::Gamepad_DPad_Right || Key == EKeys::Gamepad_LeftStick_Right)
+		if (IsRightKey(Key))
 		{
 			S->MoveInventoryCursor(1, 0);
 			return true;

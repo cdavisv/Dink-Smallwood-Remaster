@@ -21,10 +21,16 @@ MESHES = ("Scatter/SM_BeachPebbles_B", "Scatter/SM_BeachPebbles_C", "Scatter/SM_
           # Wasteland litter (23 Dec 2026). The runtime treats every index from 5 up as an upright piece at 0.68 to 1.18
           # of its size, which suits stones, twigs and bones lying on the flat Darklands ground.
           "Scatter/SM_Pebbles_A", "Scatter/SM_Pebbles_B", "Scatter/SM_Pebbles_C",
-          "Vegetation/SM_Veg_TwigCluster_01", "Vegetation/SM_Veg_GrassPatch_Dry_01", "Props/SM_Bones_Scatter_PR")
+          "Vegetation/SM_Veg_TwigCluster_01", "Vegetation/SM_Veg_GrassPatch_Dry_01", "Props/SM_Bones_Scatter_PR",
+          # Snowfields (30 Dec 2026): wind drifts and field stones with a cap of snow
+          "SnowDress/SM_SnowDrift_A", "SnowDress/SM_SnowDrift_B", "SnowDress/SM_SnowDrift_C",
+          "SnowDress/SM_SnowStone_A", "SnowDress/SM_SnowStone_B", "SnowDress/SM_SnowStone_C")
 WASTE = "ScorchedSoil"
 WASTE_STONES, WASTE_TWIGS, WASTE_TUSSOCK, WASTE_BONES = (6, 7, 8), 9, 10, 11
 WASTE_MAX = 110       # pieces per screen: with the shore's 100 the same order as before, inside the meadow's instance budget
+SNOW, ICE = ("Snow", "SnowTrampled"), ("Ice", "LakeIce")
+SNOW_DRIFTS, SNOW_STONES, SNOW_TUSSOCK, SNOW_TWIGS = (12, 13, 14), (15, 16, 17), 10, 9
+SNOW_MAX = 90
 BANK = {"MeadowTurf", "RockyGrass", "ForestFloor"}
 SAND = {"DrySand", "WetSand", "ShingleBeach", "BeachPebbles"}
 
@@ -135,6 +141,67 @@ def wasteland_points(screen: dict, mask: np.ndarray) -> list[list[int]]:
     return points[:WASTE_MAX]
 
 
+def snow_points(screen: dict, mask: np.ndarray) -> list[list[int]]:
+    """Drifts, capped stones, dry tussocks and twigs on the snowfields; on the lake ice only a few small drifts the wind
+    left. A drift needs snow (or ice) all around it, so none lies over a road, a rock lip or a bank."""
+    h, w, _ = mask.shape
+    layers = [layer["name"] for layer in screen["ground_layers"]]
+    rgb = mask[:, :, :3].astype(int)
+    weights = np.dstack((rgb, 255 - rgb.sum(axis=2)))
+    clear = mask[:, :, 3] >= 250
+    fields = [clear & (sum(weights[:, :, i] for i, name in enumerate(layers) if name in kind) >= 235)
+              if any(name in kind for name in layers) else np.zeros((h, w), bool) for kind in (SNOW, ICE)]
+    sites = np.argwhere(fields[0] | fields[1])
+    if len(sites) < 40:
+        return []
+    rng = random.Random(0x5A0 + 7919 * screen["screen"])
+    order = list(range(len(sites)))
+    rng.shuffle(order)
+    corners = screen["corners"]
+    mx = math.dist(corners["nw"], corners["ne"]) / 600
+    my = math.dist(corners["nw"], corners["sw"]) / 400
+
+    def on(field, x, y, reach=0.0):
+        for a, b in ((0, 0),) + (((-1, 0), (1, 0), (0, -1), (0, 1)) if reach else ()):
+            px, py = x + a * reach / mx, y + b * reach / my
+            if not (2 <= px < 598 and 2 <= py < 398) or not field[round(py * (h - 1) / 400), round(px * (w - 1) / 600)]:
+                return False
+        return True
+
+    anchors, points = [], []
+    for index in order:
+        row, col = sites[index]
+        x, y = col * 600 / (w - 1), row * 400 / (h - 1)          # the mask is edge-aligned
+        if any(((x - a) * mx) ** 2 + ((y - b) * my) ** 2 < 3.6 ** 2 for a, b in anchors):
+            continue
+        anchors.append((x, y))
+        roll = rng.random()
+        group = []
+        if fields[1][row, col]:
+            if roll < .16 and on(fields[1], x, y, 1.2):
+                group = [(0.0, SNOW_DRIFTS[2])]
+        elif roll < .30:
+            if on(fields[0], x, y, 1.9):
+                group = [(0.0, rng.choice(SNOW_DRIFTS))]
+        elif roll < .55:
+            group = [(spread, kind) for spread, kind in zip((.1, .8, 1.1), rng.sample(SNOW_STONES, 3))][:rng.choice((1, 1, 2, 3))]
+        elif roll < .74:                    # winter grass still standing out of the snow
+            group = [(.55, SNOW_TUSSOCK)] * rng.randint(2, 5)
+            if rng.random() < .3:
+                group.append((.7, SNOW_STONES[1]))
+        elif roll < .79:
+            group = [(.4, SNOW_TWIGS)]
+        for spread, kind in group:
+            px, py = round(x + rng.gauss(0, spread) / mx), round(y + rng.gauss(0, spread * .8) / my)
+            field = fields[1] if fields[1][row, col] else fields[0]
+            gap = 2.6 if kind in SNOW_DRIFTS else .22
+            if on(field, px, py) and all(((px - a) * mx) ** 2 + ((py - b) * my) ** 2 > max(gap, 2.2 if k in SNOW_DRIFTS else 0) ** 2 for a, b, k in points):
+                points.append([px, py, kind])
+        if len(points) >= SNOW_MAX:
+            break
+    return points[:SNOW_MAX]
+
+
 def write_shores(bundle: Path, screens: list[dict], ground: dict, destination: Path) -> None:
     rows = {}
     for s in screens:
@@ -144,11 +211,13 @@ def write_shores(bundle: Path, screens: list[dict], ground: dict, destination: P
             continue
         watered = info.get("water_surface") or info.get("water_tiles")
         wasted = WASTE in [layer["name"] for layer in s["ground_layers"]]
-        if not (watered or wasted):
+        snowed = any(layer["name"] in SNOW + ICE for layer in s["ground_layers"])
+        if not (watered or wasted or snowed):
             continue
         with Image.open(bundle / s["ground_mask"]) as image:
             mask = np.asarray(image.convert("RGBA"))
-        points = (shore_points(s, mask) if watered else []) + (wasteland_points(s, mask) if wasted else [])
+        points = (shore_points(s, mask) if watered else []) + (wasteland_points(s, mask) if wasted else []) \
+            + (snow_points(s, mask) if snowed else [])
         if points:
             rows[n] = points
     paths = ["/Game/Dink/Photoreal/" + m + "." + m.split("/")[-1] for m in MESHES]

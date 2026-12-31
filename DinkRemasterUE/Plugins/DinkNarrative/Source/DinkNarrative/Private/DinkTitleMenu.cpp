@@ -16,6 +16,7 @@
 #include "Greybox/DinkGreyboxSubsystem.h"
 #include "Greybox/DinkScreenVolume.h"
 #include "DinkLayout.h"
+#include "DinkPlayerSettings.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/GameInstance.h"
@@ -136,6 +137,43 @@ void UDinkStorySubsystem::RefreshTitleSlots()
 	}
 }
 
+void UDinkStorySubsystem::HoldForPages(APlayerController& PC, bool bHold)
+{
+	PC.SetIgnoreMoveInput(bHold);
+	PC.SetIgnoreLookInput(bHold);
+	if (bHold)
+	{
+		bTitleSavedCursor = PC.bShowMouseCursor;
+		PC.bShowMouseCursor = true;
+		// Leave the launch-time permanent mouse capture (DefaultInput.ini: CapturePermanently, high-precision relative mouse),
+		// or the OS cursor stays hidden and frozen and the rows cannot be pointed at.
+		PC.SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false).SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock));
+		return;
+	}
+	PC.bShowMouseCursor = bTitleSavedCursor;
+	PC.SetInputMode(FInputModeGameOnly()); // the game's mouse look capture again
+}
+
+bool UDinkStorySubsystem::NeedsContentNotice() const
+{
+	if (GIsAutomationTesting)
+	{
+		return bContentNoticeForTests;
+	}
+	// A QA session that opens the title with -DinkTitle drives the main page; -DinkNotice asks for the notice there.
+	if (FParse::Param(FCommandLine::Get(), TEXT("DinkNotice")))
+	{
+		return true;
+	}
+	return !FDinkPlayerSettings::Get().bContentNoticeAccepted && !FApp::IsUnattended();
+}
+
+void UDinkStorySubsystem::ShowMainPage()
+{
+	SetTitlePage(EDinkTitlePage::Main);
+	TitleScreen.Selected = TitleScreen.AnySave() ? 1 : 0;
+}
+
 bool UDinkStorySubsystem::OpenTitle()
 {
 	UWorld* World = GetWorld();
@@ -147,11 +185,15 @@ bool UDinkStorySubsystem::OpenTitle()
 	}
 	CloseInventory(/*bSound*/ false);
 	TitleScreen.bOpen = true;
+	TitleScreen.bInGame = false;
 	TitleScreen.OpenedAt = TitleScreen.PageChangedAt = FPlatformTime::Seconds();
 	TitleScreen.ClosedAt = -1.0;
-	TitleScreen.Page = EDinkTitlePage::Main;
 	RefreshTitleSlots();
-	TitleScreen.Selected = TitleScreen.AnySave() ? 1 : 0; // Continue when there is a save, else New Game
+	ShowMainPage();
+	if (NeedsContentNotice())
+	{
+		SetTitlePage(EDinkTitlePage::Notice);
+	}
 	bTitleMusicStarted = false;
 	AddEvent(TEXT("title"), TEXT("open"));
 	UE_LOG(LogDinkTitle, Display, TEXT("Title screen open (%d saved games)"), TitleScreen.Slots.FilterByPredicate([](const FDinkTitleSlot& S) { return S.bExists; }).Num());
@@ -162,13 +204,7 @@ bool UDinkStorySubsystem::OpenTitle()
 	TitlePawnStart = Pawn->GetActorLocation();
 
 	// Dink stands still and the camera looks at the countryside; the cursor is shown for the mouse.
-	PC->SetIgnoreMoveInput(true);
-	PC->SetIgnoreLookInput(true);
-	bTitleSavedCursor = PC->bShowMouseCursor;
-	PC->bShowMouseCursor = true;
-	// Leave the launch-time permanent mouse capture (DefaultInput.ini: CapturePermanently, high-precision relative mouse),
-	// or the OS cursor stays hidden and frozen and the rows cannot be pointed at.
-	PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false).SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock));
+	HoldForPages(*PC, true);
 	if (!TitleCamera.IsValid())
 	{
 		FActorSpawnParameters SP;
@@ -273,10 +309,7 @@ void UDinkStorySubsystem::CloseTitle(bool bNewGame)
 	UWorld* World = GetWorld();
 	if (APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr)
 	{
-		PC->SetIgnoreMoveInput(false);
-		PC->SetIgnoreLookInput(false);
-		PC->bShowMouseCursor = bTitleSavedCursor;
-		PC->SetInputMode(FInputModeGameOnly()); // the game's mouse look capture again
+		HoldForPages(*PC, false);
 		if (APawn* Pawn = PC->GetPawn())
 		{
 			PC->SetViewTarget(Pawn);
@@ -318,10 +351,6 @@ void UDinkStorySubsystem::SetTitlePage(EDinkTitlePage Page)
 			}
 		}
 	}
-	else if (Page == EDinkTitlePage::Controls)
-	{
-		TitleScreen.Selected = 0; // the one "Back" row
-	}
 }
 
 TArray<FString> UDinkStorySubsystem::GetTitleRows() const
@@ -330,7 +359,7 @@ TArray<FString> UDinkStorySubsystem::GetTitleRows() const
 	switch (TitleScreen.Page)
 	{
 	case EDinkTitlePage::Main:
-		Rows = { TEXT("New Game"), TEXT("Continue"), TEXT("Controls"), TEXT("Quit") };
+		Rows = { TEXT("New Game"), TEXT("Continue"), TEXT("Options"), TEXT("Controls"), TEXT("Credits"), TEXT("Quit") };
 		break;
 	case EDinkTitlePage::Continue:
 		for (const FDinkTitleSlot& S : TitleScreen.Slots)
@@ -351,7 +380,17 @@ TArray<FString> UDinkStorySubsystem::GetTitleRows() const
 		Rows.Add(TEXT("Back"));
 		break;
 	case EDinkTitlePage::Controls:
+	case EDinkTitlePage::Credits:
 		Rows.Add(TEXT("Back"));
+		break;
+	case EDinkTitlePage::Notice:
+		Rows = { TEXT("I am 18 or older"), TEXT("Quit") };
+		break;
+	case EDinkTitlePage::Options:
+		for (const FDinkOptionRow& R : GetOptionRows())
+		{
+			Rows.Add(R.Value.IsEmpty() ? R.Label : R.Label + TEXT(": ") + R.Value);
+		}
 		break;
 	}
 	return Rows;
@@ -365,6 +404,13 @@ bool UDinkStorySubsystem::IsTitleRowEnabled(int32 Row) const
 		return Row != 1 || TitleScreen.AnySave();
 	case EDinkTitlePage::Continue:
 		return !TitleScreen.Slots.IsValidIndex(Row) ? Row == TitleScreen.Slots.Num() : TitleScreen.Slots[Row].bExists;
+	case EDinkTitlePage::Notice:
+		return Row == 0 || Row == 1;
+	case EDinkTitlePage::Options:
+	{
+		const TArray<FDinkOptionRow> Rows = GetOptionRows();
+		return Rows.IsValidIndex(Row) && Rows[Row].bEnabled;
+	}
 	default:
 		return Row == 0;
 	}
@@ -416,6 +462,22 @@ bool UDinkStorySubsystem::ChooseTitleRow(int32 Row)
 		return false;
 	}
 	PlayInterfaceSound(17, 22050); // SEL1.WAV
+	auto Quit = [this]()
+	{
+		// start-4.c: kill_game.
+		UE_LOG(LogDinkTitle, Display, TEXT("Title screen: Quit"));
+		if (OnTitleQuit)
+		{
+			OnTitleQuit();
+		}
+		else if (UWorld* World = GetWorld(); World && !GIsAutomationTesting)
+		{
+			if (APlayerController* PC = World->GetFirstPlayerController())
+			{
+				PC->ConsoleCommand(TEXT("quit"));
+			}
+		}
+	};
 	switch (TitleScreen.Page)
 	{
 	case EDinkTitlePage::Main:
@@ -425,31 +487,29 @@ bool UDinkStorySubsystem::ChooseTitleRow(int32 Row)
 			UE_LOG(LogDinkTitle, Display, TEXT("Title screen: New Game"));
 			CloseTitle(/*bNewGame*/ true);
 		}
-		else if (Row == 1)
+		else if (Row == 5)
 		{
-			SetTitlePage(EDinkTitlePage::Continue);
-		}
-		else if (Row == 2)
-		{
-			SetTitlePage(EDinkTitlePage::Controls);
+			Quit();
 		}
 		else
 		{
-			// start-4.c: kill_game.
-			UE_LOG(LogDinkTitle, Display, TEXT("Title screen: Quit"));
-			if (OnTitleQuit)
-			{
-				OnTitleQuit();
-			}
-			else if (UWorld* World = GetWorld(); World && !GIsAutomationTesting)
-			{
-				if (APlayerController* PC = World->GetFirstPlayerController())
-				{
-					PC->ConsoleCommand(TEXT("quit"));
-				}
-			}
+			static const EDinkTitlePage Pages[] = { EDinkTitlePage::Continue, EDinkTitlePage::Options, EDinkTitlePage::Controls, EDinkTitlePage::Credits };
+			SetTitlePage(Pages[Row - 1]);
 		}
 		return true;
+	case EDinkTitlePage::Notice:
+		if (Row == 1)
+		{
+			Quit();
+			return true;
+		}
+		UE_LOG(LogDinkTitle, Display, TEXT("Content notice accepted"));
+		FDinkPlayerSettings::Get().bContentNoticeAccepted = true;
+		FDinkPlayerSettings::Get().Commit();
+		ShowMainPage();
+		return true;
+	case EDinkTitlePage::Options:
+		return Row == GetOptionRows().Num() - 1 ? TitleBack() : AdjustOption(Row, 1, /*bWrap*/ true);
 	case EDinkTitlePage::Continue:
 	{
 		if (Row == TitleScreen.Slots.Num())
@@ -478,6 +538,7 @@ bool UDinkStorySubsystem::ChooseTitleRow(int32 Row)
 		return true;
 	}
 	case EDinkTitlePage::Controls:
+	case EDinkTitlePage::Credits:
 		return TitleBack();
 	}
 	return false;
@@ -485,19 +546,25 @@ bool UDinkStorySubsystem::ChooseTitleRow(int32 Row)
 
 bool UDinkStorySubsystem::TitleBack()
 {
-	if (!TitleScreen.bOpen || TitleScreen.Page == EDinkTitlePage::Main)
+	if (!TitleScreen.bOpen || TitleScreen.Page == EDinkTitlePage::Main || TitleScreen.Page == EDinkTitlePage::Notice)
 	{
 		return false;
 	}
+	if (TitleScreen.bInGame)
+	{
+		CloseOptions();
+		return true;
+	}
 	const EDinkTitlePage From = TitleScreen.Page;
+	UpdateOptions(/*bNow*/ true);
 	SetTitlePage(EDinkTitlePage::Main);
-	TitleScreen.Selected = From == EDinkTitlePage::Continue ? 1 : 2;
+	TitleScreen.Selected = From == EDinkTitlePage::Continue ? 1 : From == EDinkTitlePage::Options ? 2 : From == EDinkTitlePage::Controls ? 3 : 4;
 	PlayInterfaceSound(17, 22050);
 	return true;
 }
 
 static FAutoConsoleCommandWithWorldAndArgs GDinkTitleCommand(
-	TEXT("dink.Title"), TEXT("dink.Title [0|1]: open the title screen (1, default) or close it into a new game (0)."),
+	TEXT("dink.Title"), TEXT("dink.Title [0|1|options|controls|credits|notice]: open the title screen (1, default) or one of its pages, or close it into a new game (0). dink.Options opens the options over the running game."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		UGameInstance* GI = World ? World->GetGameInstance() : nullptr;
@@ -508,13 +575,37 @@ static FAutoConsoleCommandWithWorldAndArgs GDinkTitleCommand(
 		}
 		if (Args.Num() > 0 && Args[0] == TEXT("0"))
 		{
-			if (Story->IsTitleOpen())
+			for (int32 Step = 0; Step < 3 && Story->IsTitleOpen(); ++Step) // from any page: back to the main one, then New Game
 			{
-				Story->ChooseTitleRow(0);
+				if (!Story->TitleBack())
+				{
+					Story->ChooseTitleRow(0);
+				}
+			}
+			return;
+		}
+		Story->OpenTitle();
+		if (Args.Num() == 0)
+		{
+			return;
+		}
+		static const TPair<const TCHAR*, EDinkTitlePage> Pages[] = { { TEXT("options"), EDinkTitlePage::Options }, { TEXT("controls"), EDinkTitlePage::Controls },
+			{ TEXT("credits"), EDinkTitlePage::Credits }, { TEXT("notice"), EDinkTitlePage::Notice } };
+		for (const TPair<const TCHAR*, EDinkTitlePage>& Page : Pages)
+		{
+			if (Args[0] == Page.Key)
+			{
+				Story->SetTitlePage(Page.Value);
 			}
 		}
-		else
+	}));
+
+static FAutoConsoleCommandWithWorld GDinkOptionsCommand(TEXT("dink.Options"), TEXT("Opens the options over the running game, as O does."),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+	{
+		UGameInstance* GI = World ? World->GetGameInstance() : nullptr;
+		if (UDinkStorySubsystem* Story = GI ? GI->GetSubsystem<UDinkStorySubsystem>() : nullptr)
 		{
-			Story->OpenTitle();
+			Story->OpenOptions();
 		}
 	}));

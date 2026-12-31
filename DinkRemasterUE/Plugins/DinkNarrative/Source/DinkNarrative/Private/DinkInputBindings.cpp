@@ -17,6 +17,8 @@ namespace DinkInput
 			{ EKeys::Enter, EAction::Inventory }, { EKeys::I, EAction::Inventory },
 			// The original's button 4 is the item screen (default button[u] = u, dink.cpp:18048; human_brain 14946-14960).
 			{ EKeys::Gamepad_RightShoulder, EAction::Inventory },
+			// The remaster's options. On the gamepad: Y while the main menu is up (FDinkNarrativeInputProcessor), no button of its own.
+			{ EKeys::O, EAction::Options }, { EKeys::F10, EAction::Options },
 		};
 		return Table;
 	}

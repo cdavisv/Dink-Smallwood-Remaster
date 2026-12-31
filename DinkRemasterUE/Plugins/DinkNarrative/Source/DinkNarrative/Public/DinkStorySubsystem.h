@@ -6,6 +6,7 @@
 #include "DinkInkStory.h"
 #include "DinkStorySubsystem.generated.h"
 
+class UGameUserSettings;
 class UDinkDirector;
 class UDinkGameplay;
 class UDinkFactSubsystem;
@@ -165,12 +166,31 @@ struct DINKNARRATIVE_API FDinkShownBitmap
 /** Pages of the title screen (DinkTitleMenu.cpp). */
 enum class EDinkTitlePage : uint8
 {
-	/** New Game, Continue, Controls, Quit. */
+	/** New Game, Continue, Options, Controls, Credits, Quit. */
 	Main,
 	/** The ten save slots (the original's start-2.c "Continue": load_game(1..10)). */
 	Continue,
 	/** The keyboard, mouse and gamepad layout. */
 	Controls,
+	/** What the game contains and whom it is for, before the first game on a machine (REMASTER_PLAN.md: age gate and plain content notice). */
+	Notice,
+	/** Picture, sound, look and text (DinkOptionsMenu.cpp); also opened over a running game. */
+	Options,
+	/** Who made the 1997 game, and what the remaster is made of. */
+	Credits,
+};
+
+/** One row of the options page. */
+struct DINKNARRATIVE_API FDinkOptionRow
+{
+	/** Heading above the row, empty when it belongs to the one before it. */
+	FString Group;
+	FString Label;
+	/** Its value as text; empty for a plain button (Restore defaults, Back). */
+	FString Value;
+	/** 0..1 for a slider, -1 for a choice. */
+	float Fraction = -1.f;
+	bool bEnabled = true;
 };
 
 /** One save slot as the title's Continue page shows it, read from the slot's UDinkSaveGame. */
@@ -200,6 +220,8 @@ struct DINKNARRATIVE_API FDinkTitleScreen
 {
 	bool bOpen = false;
 	EDinkTitlePage Page = EDinkTitlePage::Main;
+	/** Only the options page, over a running game that is paused behind it (UDinkStorySubsystem::OpenOptions). */
+	bool bInGame = false;
 	/** Highlighted row of the current page. */
 	int32 Selected = 0;
 	/** Real time (FPlatformTime::Seconds) the screen opened and the page last changed (presentation fades). */
@@ -211,6 +233,8 @@ struct DINKNARRATIVE_API FDinkTitleScreen
 	TArray<FDinkTitleSlot> Slots;
 	/** Row rectangles of the last paint in absolute Slate (desktop) coordinates, for mouse hover and clicks; written by the overlay. */
 	mutable TArray<FBox2D> RowScreenRects;
+	/** Options page: the part of each row that holds the value (slider bar or the two arrows); empty boxes for plain buttons. */
+	mutable TArray<FBox2D> ValueScreenRects;
 
 	/** The row under an absolute (desktop) position, INDEX_NONE if none. */
 	int32 RowAt(const FVector2D& ScreenPos) const
@@ -486,8 +510,25 @@ public:
 	bool ChooseTitleRow(int32 Row);
 	/** Esc / Backspace / gamepad B: back to the main page. False on the main page. */
 	bool TitleBack();
+	void SetTitlePage(EDinkTitlePage Page);
 	/** Re-reads slots 1-10 from disk. */
 	void RefreshTitleSlots();
+	/** The options page over a running game, which stops as for the item screen. False on the title, the item screen or the map. */
+	bool OpenOptions();
+	void CloseOptions();
+	/** Rows of the options page, in order; the last is Back. */
+	TArray<FDinkOptionRow> GetOptionRows() const;
+	/** Left / right on an option row; bWrap goes round at the end of a choice (Enter). False when nothing changed. */
+	bool AdjustOption(int32 Row, int32 Delta, bool bWrap = false);
+	/** A click or drag at Fraction (0 left .. 1 right) of a row's value: sets a slider, steps a choice left or right. */
+	bool SetOptionAt(int32 Row, float Fraction);
+	/** Applies changed picture settings once the player has settled on them (bNow: at once). Runs while the game is paused. */
+	void UpdateOptions(bool bNow = false);
+	/** Whether the menu on screen is the 1997 main menu (escape.c), which carries the hint to the options. */
+	bool IsMainMenuUp() const;
+	/** Tests: the picture settings the options page edits (never the user's own under automation), and the content notice on. */
+	TWeakObjectPtr<UGameUserSettings> DisplaySettingsForTests;
+	bool bContentNoticeForTests = false;
 	/** Tests: replaces quitting the application from the title's Quit row. */
 	TFunction<void()> OnTitleQuit;
 
@@ -672,13 +713,21 @@ private:
 	FVector TitleFocus = FVector::ZeroVector;
 	bool bTitleMusicStarted = false;
 	bool bTitleSavedCursor = false;
+	/** The options page paused the world, and picture settings wait to be applied since this time (-1: none). */
+	bool bOptionsPausedWorld = false;
+	double DisplayChangedAt = -1.0;
+	UGameUserSettings* GetDisplaySettings() const;
+	bool NeedsContentNotice() const;
+	/** Highlight of the main page when it opens: Continue when there is a save, else New Game. */
+	void ShowMainPage();
+	/** Holds Dink and frees the mouse while a title or options page is up, and gives both back. */
+	void HoldForPages(APlayerController& PC, bool bHold);
 	/** The first game world with a player: decides once whether to show the title. */
 	void DecideTitle();
 	/** Camera drift, music, and a tool moving the pawn. */
 	void UpdateTitle(float DeltaSeconds);
 	/** Closes the title and gives Dink back; with bNewGame the newgame start stays pending, otherwise a load follows. */
 	void CloseTitle(bool bNewGame);
-	void SetTitlePage(EDinkTitlePage Page);
 	void PlaceTitleCamera(double Seconds);
 	void PlayInterfaceSound(int32 Sound, int32 Speed);
 	/** The Slate overlay that draws texts, menus, the fade and the inventory screen (DinkNarrativeOverlay.cpp), on the current world's game viewport. */

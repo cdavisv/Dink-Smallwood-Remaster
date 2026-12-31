@@ -6,6 +6,7 @@
 #include "DinkStorySubsystem.h"
 #include "Greybox/DinkGreyboxSubsystem.h"
 #include "Greybox/DinkScreenVolume.h"
+#include "DinkPlayerSettings.h"
 #include "Greybox/DinkWarpComponent.h"
 #include "AudioDevice.h"
 #include "AudioMixerBlueprintLibrary.h"
@@ -264,6 +265,7 @@ void UDinkAudioLifeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		Greybox->OnScreenChanged.AddUObject(this, &UDinkAudioLifeSubsystem::EnterScreen);
 		WarpHandle = Greybox->OnWarped.AddUObject(this, &UDinkAudioLifeSubsystem::HandleWarped);
 	}
+	FDinkPlayerSettings::OnChanged().AddUObject(this, &UDinkAudioLifeSubsystem::HandlePlayerSettings);
 }
 
 void UDinkAudioLifeSubsystem::Deinitialize()
@@ -273,6 +275,7 @@ void UDinkAudioLifeSubsystem::Deinitialize()
 		Greybox->OnScreenChanged.RemoveAll(this);
 		Greybox->OnWarped.Remove(WarpHandle);
 	}
+	FDinkPlayerSettings::OnChanged().RemoveAll(this);
 	if (Bed) Bed->Stop();
 	for (UAudioComponent* C : Fading) if (IsValid(C)) C->Stop();
 	if (SweepComponent) SweepComponent->Stop();
@@ -483,7 +486,7 @@ void UDinkAudioLifeSubsystem::UpdateSteps(UDinkStorySubsystem* Story)
 	}
 	StepFoot ^= 1;
 	const FVector Side = Hero->GetActorRightVector() * (StepFoot ? 10.0 : -10.0);
-	UGameplayStatics::PlaySoundAtLocation(this, Sound, Foot + Side, Take.Gain * Table.StepVolume, Random.FRandRange(.94f, 1.06f), 0.f, StepAttenuation, StepConcurrency);
+	UGameplayStatics::PlaySoundAtLocation(this, Sound, Foot + Side, Take.Gain * Table.StepVolume * FDinkPlayerSettings::Get().Gain(EDinkVolume::Effects), Random.FRandRange(.94f, 1.06f), 0.f, StepAttenuation, StepConcurrency);
 	++StepCount;
 	UE_LOG(LogDinkAudioLife, Verbose, TEXT("Step %c on SCR_%03d at %.0f,%.0f: %s"), Surface, Dink->Screen, Dink->X, Dink->Y, *Take.Asset);
 }
@@ -502,12 +505,18 @@ void UDinkAudioLifeSubsystem::SetBed(FName Name)
 	const FDinkLifeTable::FTake* Take = Table.BedTakes.Find(Name);
 	USoundBase* Sound = Take && CanPlay() ? Take->Sound : nullptr;
 	if (!Sound) return;
-	Bed = UGameplayStatics::CreateSound2D(this, Sound, Take->Gain * Table.BedVolume, 1.f, 0.f, nullptr, false, false);
+	Bed = UGameplayStatics::CreateSound2D(this, Sound, Take->Gain * Table.BedVolume * FDinkPlayerSettings::Get().Gain(EDinkVolume::Effects), 1.f, 0.f, nullptr, false, false);
 	if (Bed)
 	{
 		Bed->FadeIn(2.f, 1.f, Random.FRandRange(0.f, 20.f)); // start somewhere in the loop: two screens of the same bed never sound alike
 		UE_LOG(LogDinkAudioLife, Log, TEXT("Ambience bed %s: %s volume=%.3f"), *Name.ToString(), *Take->Asset, Take->Gain * Table.BedVolume);
 	}
+}
+
+void UDinkAudioLifeSubsystem::HandlePlayerSettings()
+{
+	const FDinkLifeTable::FTake* Take = IsValid(Bed) ? Table.BedTakes.Find(CurrentBed) : nullptr;
+	if (Take) Bed->SetVolumeMultiplier(Take->Gain * Table.BedVolume * FDinkPlayerSettings::Get().Gain(EDinkVolume::Effects));
 }
 
 void UDinkAudioLifeSubsystem::HandleWarped(APawn* Pawn, const UDinkWarpComponent& Warp)

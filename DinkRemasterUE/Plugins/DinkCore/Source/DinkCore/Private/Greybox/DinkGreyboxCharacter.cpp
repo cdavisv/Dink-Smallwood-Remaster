@@ -1,4 +1,5 @@
 #include "Greybox/DinkGreyboxCharacter.h"
+#include "DinkPlayerSettings.h"
 #include "DinkLandforms.h"
 #include "Greybox/DinkGreyboxSubsystem.h"
 #include "Greybox/DinkScreenVolume.h"
@@ -764,7 +765,11 @@ void ADinkGreyboxCharacter::PlayerMoveInput(FVector2D Axis)
 
 void ADinkGreyboxCharacter::Look(const FInputActionValue& Value)
 {
-	const FVector2D Axis = Value.Get<FVector2D>();
+	FVector2D Axis = Value.Get<FVector2D>();
+	// The player's look speed and inverted vertical look (options menu); 100 and off leave the input as it is.
+	const FDinkPlayerSettings& Player = FDinkPlayerSettings::Get();
+	Axis *= Player.LookSpeed / 100.0;
+	if (Player.bInvertLook) Axis.Y = -Axis.Y;
 	AddControllerYawInput(Axis.X);
 	// Start a vertical look from the displayed limit. Otherwise a long drag under the
 	// ground leaves many degrees of invisible input to undo before the view responds.

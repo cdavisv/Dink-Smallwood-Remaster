@@ -18,7 +18,9 @@
 # Env (all optional):
 #   UE_ROOT                 engine (default ~/UnrealEngine/UE_5.8.4)
 #   DINK_PACKAGE_TARGET     game target (default DinkRemaster)
-#   DINK_PACKAGE_CONFIG     Development (default) or DebugGame. Never Shipping: it has no automation tests.
+#   DINK_PACKAGE_CONFIG     Development (default) or DebugGame. Shipping only with DINK_PACKAGE_RELEASE=1: it has no automation
+#                           tests, so the same commit must first pass Scripts/run_packaged_tests.sh as a Development package.
+#   DINK_PACKAGE_RELEASE=1  the package for players: Shipping, no debug symbol files in the stage.
 #   DINK_PACKAGE_MAPS       '+'-separated maps to cook (default /Game/Dink/_Generated/Maps/L_Greybox_World;
 #                           its streaming sublevels are cooked by reference)
 #   DINK_COOK_DIRS          '+'-separated extra content dirs (absolute) to cook. Default: every existing one
@@ -54,7 +56,8 @@ UE_ROOT="${UE_ROOT:-$HOME/UnrealEngine/UE_5.8.4}"
 RUN_UAT="$UE_ROOT/Engine/Build/BatchFiles/RunUAT.sh"
 UNREAL_PAK="$UE_ROOT/Engine/Binaries/Linux/UnrealPak"
 TARGET="${DINK_PACKAGE_TARGET:-DinkRemaster}"
-CONFIG="${DINK_PACKAGE_CONFIG:-Development}"
+RELEASE="${DINK_PACKAGE_RELEASE:-0}"
+if [[ "$RELEASE" == "1" ]]; then CONFIG=Shipping; else CONFIG="${DINK_PACKAGE_CONFIG:-Development}"; fi
 MAPS="${DINK_PACKAGE_MAPS:-/Game/Dink/_Generated/Maps/L_Greybox_World}"
 LOG_DIR="$PROJECT_DIR/Saved/Logs"
 LOG="$LOG_DIR/package.log"
@@ -74,7 +77,7 @@ EXTRA_ARGS=("$@")
 # ---- preflight ----
 [[ -x "$RUN_UAT" ]] || fail "RunUAT not found at $RUN_UAT (set UE_ROOT)"
 [[ -f "$UPROJECT" ]] || fail "project not found at $UPROJECT"
-[[ "$CONFIG" != "Shipping" && "$CONFIG" != "Test" ]] || fail "DINK_PACKAGE_CONFIG=$CONFIG compiles automation tests out; use Development"
+[[ "$RELEASE" == "1" || ( "$CONFIG" != "Shipping" && "$CONFIG" != "Test" ) ]] || fail "DINK_PACKAGE_CONFIG=$CONFIG compiles automation tests out; use Development, or DINK_PACKAGE_RELEASE=1 for the players' package"
 [[ -f "$PROJECT_DIR/Binaries/Linux/libUnrealEditor-DinkRemaster.so" ]] || fail "editor target not built (the cook runs the editor); run Scripts/build.sh first"
 [[ -f "$PROJECT_DIR/Content/Dink/Data/Story/dink.json" ]] || fail "Content/Dink/Data/Story/dink.json missing (Scripts/sync_story.py): the story is not a uasset and is staged as raw data"
 [[ -f "$PROJECT_DIR/Content/Dink/Data/Facts/dink_globals.csv" ]] || fail "Content/Dink/Data/Facts/dink_globals.csv missing (Scripts/regen_globals.py)"
@@ -188,6 +191,7 @@ UAT_ARGS=(
 	-ubtargs=-WaitMutex
 )
 if [[ ${#COOK_DIRS[@]} -gt 0 ]]; then UAT_ARGS+=("-cookdir=$(join_plus "${COOK_DIRS[@]}")"); fi
+if [[ "$RELEASE" == "1" ]]; then UAT_ARGS+=(-nodebuginfo); fi
 if [[ "${DINK_COMPILE_EDITOR:-0}" != "1" ]]; then UAT_ARGS+=(-nocompileeditor); fi
 if [[ ${#ZEN_COOK_ARGS[@]} -gt 0 ]]; then UAT_ARGS+=("${ZEN_COOK_ARGS[@]}"); fi
 if [[ ${#EXTRA_ARGS[@]} -gt 0 ]]; then UAT_ARGS+=("${EXTRA_ARGS[@]}"); fi
@@ -226,6 +230,7 @@ warnings=$(grep -cE ': warning|Warning: ' "$LOG" || true)
 uat_result=$(grep -E 'AutomationTool exiting with ExitCode=|^BUILD (SUCCESSFUL|FAILED)' "$LOG" | tail -1 || true)
 
 BIN="$STAGE/Linux/$TARGET/Binaries/Linux/$TARGET"
+if [[ "$CONFIG" != "Development" ]]; then BIN="$BIN-Linux-$CONFIG"; fi
 if [[ $rc -eq 0 && ! -x "$BIN" ]]; then
 	rc=3
 	uat_result="UAT reported success but $BIN is missing"
@@ -258,6 +263,10 @@ if [[ $rc -eq 0 ]]; then
 			exit 4
 		fi
 		content_note="$(head -1 <<<"$content_note")"
+	fi
+	# The credits page points to the licence texts beside the game.
+	if [[ "$TARGET" == DinkRemaster ]]; then
+		install -m 644 "$PROJECT_DIR/THIRD_PARTY_NOTICES.md" "$STAGE/Linux/" || fail "could not stage the licence notices"
 	fi
 	# Ship the optional travel settings beside the unmodified Unreal launcher.
 	if [[ "$TARGET" == DinkRemaster && "$CONFIG" == Development ]]; then
