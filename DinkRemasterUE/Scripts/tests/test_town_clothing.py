@@ -22,7 +22,7 @@ class TownClothing(unittest.TestCase):
             self.assertEqual(set(data['material_slots']), set(materials(base)))
             self.assertEqual(len(data['lods']), 4)
             self.assertEqual(len(data['fbx']), 4)
-            limit = 35001
+            limit = {'Merchant': 57001, 'Peasant': 38001}[base]    # 28 Dec 2026: grown hair on both; 30 Dec: the merchant's draped coat, shawl and boots (about 50,000 in the finest mesh only)
             for index, (level, file) in enumerate(zip(data['lods'], data['fbx'])):
                 self.assertEqual(level['mesh'], f'SK_{base}_Photoreal_LOD{index}')
                 self.assertEqual(Path(file).stem, level['mesh'])

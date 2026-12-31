@@ -884,12 +884,12 @@
             143
           ],
           "mesh": "/Game/Dink/Photoreal/Creatures/Pillbug/SM_Pillbug_Corpse_PR.SM_Pillbug_Corpse_PR",
-          "scale": 0.55,
+          "scale": 1.0,
           "decal": {
             "material": "/Game/Dink/Photoreal/Creatures/Pillbug/M_Pillbug_BloodPool_Decal.M_Pillbug_BloodPool_Decal",
             "size_cm": [
-              620,
-              620
+              440,
+              440
             ],
             "depth_cm": 45
           }
@@ -1364,11 +1364,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Bonca/Animations/AN_Bonca_Death.AN_Bonca_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -17.1,
-            -27.3,
-            -22.9
-          ],
+          "align_cm": [-25.3, 0.9, 0.0],
           "material_from_corpse": true
         }
       }
@@ -1453,11 +1449,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Bonca/Animations/AN_Bonca_Death.AN_Bonca_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -17.1,
-            -27.3,
-            -22.9
-          ],
+          "align_cm": [-25.3, 0.9, 0.0],
           "material_from_corpse": true
         }
       }
@@ -1542,11 +1534,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Bonca/Animations/AN_Bonca_Death.AN_Bonca_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -17.1,
-            -27.3,
-            -22.9
-          ],
+          "align_cm": [-25.3, 0.9, 0.0],
           "material_from_corpse": true
         }
       }
@@ -1621,11 +1609,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Slayer/Animations/AN_Slayer_Death.AN_Slayer_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -72.1,
-            35.7,
-            4.1
-          ],
+          "align_cm": [-73.3, 48.4, 0.0],
           "material_from_corpse": true
         }
       }
@@ -1683,8 +1667,8 @@
           "decal": {
             "material": "/Game/Dink/Photoreal/Creatures/StoneGiant/M_Stone_Giant_Grit_Decal.M_Stone_Giant_Grit_Decal",
             "size_cm": [
-              620,
-              500
+              500,
+              460
             ],
             "depth_cm": 45
           }
@@ -1700,11 +1684,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/StoneGiant/Animations/AN_Stone_Giant_Death.AN_Stone_Giant_Death",
           "blend_in_s": 0.08,
-          "align_cm": [
-            -5.0,
-            74.1,
-            -4.8
-          ]
+          "align_cm": [-19.3, 64.8, 0.0]
         }
       }
     },
@@ -1781,11 +1761,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/Dragon/Animations/AN_Dragon_Death.AN_Dragon_Death",
           "blend_in_s": 0.08,
-          "align_cm": [
-            -58.6,
-            -60.0,
-            12.5
-          ],
+          "align_cm": [57.8, -134.3, -52.3],
           "material_from_corpse": true
         }
       }
@@ -1862,11 +1838,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/GoblinHammer/Animations/AN_Goblin_Hammer_Death.AN_Goblin_Hammer_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -3.4,
-            -63.1,
-            1.8
-          ],
+          "align_cm": [1.9, -17.6, 0.0],
           "material_from_corpse": true
         }
       }
@@ -1944,11 +1916,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/GoblinHorned/Animations/AN_Goblin_Horned_Death.AN_Goblin_Horned_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -2.1,
-            -71.0,
-            1.8
-          ],
+          "align_cm": [2.4, -22.7, 0.0],
           "material_from_corpse": true
         }
       }
@@ -2015,7 +1983,11 @@
         }
       ],
       "scale": 1.45,
-      "note": "Goblin soldier (en-gs, s3-gs, s3-gobg; walk 801-809, attack 792-798): scale coat, helmet, shield, bill. A kill leaves 805: sprawled on his back with the bill beside him, the pool the length of the body.",
+      "borrowed_bases": {
+        "750": 790,
+        "760": 800
+      },
+      "note": "Goblin soldier (en-gs, s3-gs, s3-gobg; walk 801-809, attack 792-798): scale coat, helmet, shield, bill. A kill leaves 805: sprawled on his back with the bill beside him, the pool the length of the body. S712_P15 is a soldier under the hammer goblin's script (en-gh: base_walk 760, attack 750): those sequences and picture 765 play on his own body.",
       "one_shots": {
         "hit": {
           "clip": "/Game/Dink/Photoreal/Creatures/GoblinSoldier/Animations/AN_Goblin_Soldier_Hit.AN_Goblin_Soldier_Hit",
@@ -2025,11 +1997,7 @@
         "death": {
           "clip": "/Game/Dink/Photoreal/Creatures/GoblinSoldier/Animations/AN_Goblin_Soldier_Death.AN_Goblin_Soldier_Death",
           "blend_in_s": 0.06,
-          "align_cm": [
-            -3.7,
-            -87.5,
-            1.8
-          ],
+          "align_cm": [-38.0, -35.2, 0.0],
           "material_from_corpse": true
         }
       }
@@ -2038,7 +2006,7 @@
       "class": "npc_maiden_red",
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/MaidenRed/SK_MaidenRed_Photoreal.SK_MaidenRed_Photoreal",
       "locomotion": {
-        "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+        "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
         "gaits": [
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
@@ -2050,7 +2018,10 @@
             "speed_cm_s": 540.0,
             "cycles": 3
           }
-        ]
+        ],
+        "posture": {
+          "weight": 0.7
+        }
       },
       "rotation_deg": [
         0,
@@ -2089,7 +2060,18 @@
           }
         ],
         "posture": {
-          "weight": 1.0
+          "weight": 1.0,
+          "hold": [
+            "clavicle_r",
+            "upperarm_r",
+            "upperarm_twist_01_r",
+            "upperarm_twist_02_r",
+            "lowerarm_r",
+            "lowerarm_twist_01_r",
+            "lowerarm_twist_02_r",
+            "hand_r"
+          ],
+          "hold_weight": 0.94
         }
       },
       "rotation_deg": [
@@ -2115,7 +2097,7 @@
       "class": "npc_maiden_brown",
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/MaidenBrown/SK_MaidenBrown_Photoreal.SK_MaidenBrown_Photoreal",
       "locomotion": {
-        "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+        "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
         "gaits": [
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
@@ -2127,7 +2109,10 @@
             "speed_cm_s": 540.0,
             "cycles": 3
           }
-        ]
+        ],
+        "posture": {
+          "weight": 0.7
+        }
       },
       "rotation_deg": [
         0,
@@ -2152,7 +2137,7 @@
       "class": "npc_maiden_blue",
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/MaidenBlue/SK_MaidenBlue_Photoreal.SK_MaidenBlue_Photoreal",
       "locomotion": {
-        "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+        "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
         "gaits": [
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
@@ -2164,7 +2149,10 @@
             "speed_cm_s": 540.0,
             "cycles": 3
           }
-        ]
+        ],
+        "posture": {
+          "weight": 0.7
+        }
       },
       "rotation_deg": [
         0,
@@ -2341,7 +2329,7 @@
       "class": "npc_girl",
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/Girl/SK_Girl_Photoreal.SK_Girl_Photoreal",
       "locomotion": {
-        "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+        "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
         "gaits": [
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
@@ -2353,7 +2341,10 @@
             "speed_cm_s": 396.0,
             "cycles": 3
           }
-        ]
+        ],
+        "posture": {
+          "weight": 0.7
+        }
       },
       "rotation_deg": [
         0,
@@ -2415,7 +2406,7 @@
       "class": "npc_matron_green",
       "mesh": "/Game/Dink/Photoreal/Characters/NPC/MatronGreen/SK_MatronGreen_Photoreal.SK_MatronGreen_Photoreal",
       "locomotion": {
-        "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+        "idle": "/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand",
         "gaits": [
           {
             "clip": "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd",
@@ -2427,7 +2418,10 @@
             "speed_cm_s": 540.0,
             "cycles": 3
           }
-        ]
+        ],
+        "posture": {
+          "weight": 0.7
+        }
       },
       "rotation_deg": [
         0,

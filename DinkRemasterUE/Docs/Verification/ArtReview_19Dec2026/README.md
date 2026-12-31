@@ -327,6 +327,8 @@ python3 -I Scripts/PhotorealQA/check_snow_ledge.py
 
 The 16 final views passed. SceneAudit confirmed 19,906 triangles per guard and 2,720 for the roof snow at the highest detail level, reduced from 20,586 and 8,960. All three meshes have three imported detail levels. The lodge still has opaque windows and a closed exterior. The guards are static just like the original background pictures.
 
+30 December: both guards wear the rebuilt knight armour. `pose_guards.py` now poses the knight's own hands round the axe, so the separate finger plates are gone, and it takes the knight's first three reduced models. A guard has 15,210, 7,564 and 3,576 triangles at the three detail levels.
+
 All 138 Unreal tests passed before the final reduction. Six tests logged 15 warnings, 14 during temporary-world teardown and one for the FittedLifecycle test mesh. The rendered checks used the reduced assets. In the first Python run one test still expected the offscreen willow to have no binding. The revised test checks its sole placement, original coordinates and absence of an executable script. The 1,138 functional tests passed on rerun. The two repository-wide privacy checks had passed in the full run. The changed files also passed a separate scan.
 
 ## Mainland escarpment, 20 December

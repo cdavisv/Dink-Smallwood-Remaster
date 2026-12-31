@@ -39,6 +39,37 @@ if bpy is not None:
     import numpy as np
     sys.path.insert(0, os.path.dirname(__file__))
     from girthlib import stout
+    from garment_fit import bind
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    def tuck_skin(o, slot, depth=.007, reach=.022):
+        """The skin of the shoulders lies under the cloth (28 Dec 2026: at the ends of the collar bones it came out through the dress in pale
+        chips). Skin of the trunk next to the inside of the dress goes `depth` below it and moves with the cloth that covers it; the skin
+        inside the neckline has no cloth over it and stays."""
+        me = o.data; sk = {i for p in me.polygons if slot[p.material_index] == 'Skin' for i in p.vertices}; cloth = [tuple(p.vertices) for p in me.polygons if slot[p.material_index] == 'Outfit']
+        use = {}
+        for f in cloth:
+            for a, b in zip(f, f[1:] + f[:1]): use[tuple(sorted((a, b)))] = use.get(tuple(sorted((a, b))), 0) + 1
+        rim = [me.vertices[i].co.copy() for e, k in use.items() if k == 1 for i in e]
+        tree = BVHTree.FromPolygons([v.co[:] for v in me.vertices], cloth); names = [g.name for g in o.vertex_groups]; moved = 0
+        for i in sk:
+            v = me.vertices[i]
+            if not 1.20 < v.co.z < 1.54 or abs(v.co.x) > .20: continue
+            hit, nrm, k, dist = tree.find_nearest(v.co)
+            if hit is None or dist > reach: continue
+            f = cloth[k]; c = sum((me.vertices[j].co for j in f), Vector()) / len(f); out = c - Vector((0, .0, c.z)); out.z = .12
+            if nrm.dot(out) < 0: nrm = -nrm
+            off = v.co - hit; side = off - nrm * off.dot(nrm)
+            if side.length > .004: continue      # beyond the edge of the cloth: the bare neck
+            edge = min(((hit - r).length for r in rim), default=1.0); d = depth * min(1.0, .35 + edge / .02)
+            if off.dot(nrm) > -d: v.co = hit - nrm * d
+            w = {}
+            for j in f:
+                for g in me.vertices[j].groups: w[names[g.group]] = w.get(names[g.group], 0.0) + g.weight / len(f)
+            bind(o, v, w, .9); moved += 1
+        me.update(); print('[PR] girl_build', o.name, 'shoulder skin tucked under the dress', moved)
+
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
     assert not arm.get('head_scale'), 'girl_build: start from the maiden\'s assembled file'
     pivot = np.array(arm.matrix_world @ arm.data.bones['neck_01'].head_local, np.float64)
@@ -76,6 +107,7 @@ if bpy is not None:
         co = pivot + (co - pivot) * (1.0 + (HEAD - 1.0) * w)[:, None]
         co[:, 2] -= SINK * w      # a child's short neck: the grown head sits lower
         me.vertices.foreach_set('co', co.reshape(-1)); me.update()
+        tuck_skin(o, slot)
         o.name = o.name.replace('Maiden', 'Girl'); me.name = me.name.replace('Maiden', 'Girl')
         print('[PR] girl_build', o.name, 'vertices', n, 'head vertices', int((w > 0.01).sum()), 'top z', round(float(co[:, 2].max()), 3), 'width', round(float(np.ptp(co[:, 0])), 3))
     for m in bpy.data.materials: m.name = m.name.replace('Maiden', 'Girl')
@@ -102,28 +134,11 @@ if 'dress' in sys.argv[1:] or len(sys.argv) == 1:
     out = a * (1 - m) + m * (a * 0.12 + 0.88 * np.clip(lum * 3.4, 0, 1.2) * np.array([0.46, 0.055, 0.21], np.float32))
     (HERE / 'Textures').mkdir(parents=True, exist_ok=True)
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(HERE / 'Textures/T_Girl_PR_Outfit_BC.png', optimize=True); print('girl dress map written')
-STEM_UV = (0.125, 0.25)      # a free place of the source's outfit atlas (neither the basket nor the flowers lie there)
 if 'gear' in sys.argv[1:] or len(sys.argv) == 1:
-    # her own gear set (girl_props.py): the Mother's gear atlas in the left half, the Unclaimed child's outfit atlas (flowers and basket) in the right half
+    # her own gear set: the Mother's gear atlas in the left half; girl_posy.py `tex` paints willow, linen, petals and leaves into the right half
     for role in ('BC', 'N', 'ORM'):
         out = Image.new('RGB', (2048, 2048))
         out.paste(Image.open(CHARS / f'Mother/Textures/T_Mother_PR_Gear_{role}.png').convert('RGB').resize((1024, 2048), Image.LANCZOS), (0, 0))
-        src = np.asarray(Image.open(CHARS.parent / f'Unclaimed/npc_girl/Girl/T_Girl_PR_Outfit_{role}.png').convert('RGB'), np.float32)
-        # The unbaked texels are black in all three maps: grown over from the islands in the colour and ORM maps (or the squeeze draws
-        # black lines along the edges of the pieces), flat in the normal map (a black normal texel shaded petals and leaves black).
-        if role == 'BC': hole0 = src.sum(axis=2) < 10
-        hole = hole0.copy()
-        if role == 'N': src[hole] = (127.5, 127.5, 255.0)
-        else:
-            for _ in range(24):
-                acc = np.zeros_like(src); cnt = np.zeros(hole.shape, np.float32)
-                for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)):
-                    acc += np.roll(np.where(hole[..., None], 0, src), sh, axis=ax); cnt += np.roll(~hole, sh, axis=ax)
-                fill = hole & (cnt > 0); src[fill] = acc[fill] / cnt[fill][:, None]; hole = hole & ~fill
-        # one clean patch for the stems and leaves of the bunch (girl_props.py STEM_UV): the source's bake of them is broken
-        S = src.shape[0]; u, v = STEM_UV; h = int(S * 0.035)
-        src[int((1 - v) * S) - h:int((1 - v) * S) + h, int(u * S) - h:int(u * S) + h] = {'BC': (52.0, 92.0, 38.0), 'N': (127.5, 127.5, 255.0), 'ORM': (255.0, 185.0, 0.0)}[role]
-        out.paste(Image.fromarray((src + 0.5).clip(0, 255).astype(np.uint8)).resize((1024, 2048), Image.LANCZOS), (1024, 0))
         out.save(HERE / f'Textures/T_Girl_PR_Gear_{role}.png', optimize=True)
     print('girl gear set written')
 if 'manifest' in sys.argv[1:] or len(sys.argv) == 1:
@@ -152,7 +167,7 @@ if 'manifest' in sys.argv[1:] or len(sys.argv) == 1:
         'known_weaknesses': [
             'A child made from the maiden on the shared skeleton (girl_build.py): a larger head, a face short below the eyes, a slight build. Her legs and arms keep a woman\'s length to her trunk; the placement makes her small.',
             'Her face is the maiden\'s moved by one smooth field, her skin, hair and eyes are the maiden\'s texture sets: a child of no particular likeness, and the skin\'s fine detail is a grown woman\'s.',
-            'Her flowers and basket (girl_props.py) are the low-poly pieces of the Unclaimed child, rigid on the hand bones; her four fingers are curled round them in the mesh and ride the hand bone (no clip opens or moves them, the thumbs stay open), and the basket does not swing. The dress of LOD0 gives up the triangles the two pieces add.',
+            'Her flowers and basket (girl_props.py) are modelled in girl_posy.py (ox-eye daisies, a willow basket with a linen cloth), rigid on the hand bones; her four fingers are curled round them in the mesh and ride the hand bone (no clip opens or moves them, the thumbs stay open), and the basket does not swing. The dress of LOD0 gives up the triangles the two pieces add.',
             'The long hair is cards skinned to the head, the neck and the back: it does not swing.',
             'The dress is the Mother\'s with its laced bodice in another colour; the 1997 dress has puffed sleeves.',
         ],

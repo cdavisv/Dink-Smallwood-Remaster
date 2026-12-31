@@ -22,7 +22,9 @@ What each is meant to do, from the 1997 frames:
 usage: tools/bl.sh clips_monsters.py <slayer|dragon|giant|knight> build [review] [export]
 """
 import bpy, sys, os, math
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
+import landing
 
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 WHO = A[0] if A else 'slayer'
@@ -117,6 +119,12 @@ def sl_death(t):
     sl_fore('l', 30 * fall, .6 * fall); sl_fore('r', -22 * fall + 10 * st, .2 * fall); yaw('upperarm_l', 20 * fall); yaw('upperarm_r', 14 * fall)
     hind('l', 26 * fall, .8 * fall); hind('r', -14 * fall + 10 * st, .4 * fall)
     chain('tail', 7, lambda b, i: (yaw(b, 9 * st * math.sin(TAU * t * 2 - i) * (1 - rest) + 30 * rest), sw(b, 5 * st - (4 + 3.2 * i) * rest * .6)))
+    drop = ease((t - .30) / .32); land(ease((t - .22) / .36), LIMBS)
+    for q, d in (('l', 0), ('r', .10)):
+        k = ease((t - .42 - d) / .32); up = q == 'r'
+        for b, z in (('thigh', .20 if up else .09), ('calf', .13 if up else .06), ('foot', .07 if up else .04), ('upperarm', .16 if up else .07), ('lowerarm', .10 if up else .05), ('hand', .05)): settle('%s_%s' % (b, q), z, k)
+    for b, z, d in (('neck_01', .15, 0), ('head', .08, .05)): settle(b, z, ease((t - .40 - d) / .26))
+    for i in range(7): settle('tail_%02d' % (i + 1), max(.02, .13 - .02 * i), ease((t - .36 - .035 * i) / .28))
 
 
 # ------------------------------------------------------------------------------------------------ dragon
@@ -162,14 +170,66 @@ def dr_hit(t):
     hind('l', -6 * k, 0); hind('r', 5 * k, .2 * k); chain('tail', 7, lambda b, i: yaw(b, -6 * k * (.5 + .2 * i)))
 
 
+def lowest(skip=()): return landing.lowest(ARM, skip)
+def settle(bone, z, k, most=75.0): landing.settle(ARM, bone, z, k, most)
+
+
+def ground(skip=()):
+    """Set the body down: the lowest point of the skin (without the limbs named in skip, which are laid by hand) touches the ground."""
+    move('pelvis', (0, 0, -.015 - lowest(skip)))
+
+
+def land(k, limbs):
+    """A fall: at k 0 the figure stands on whatever reaches lowest, at k 1 its trunk lies on the ground and the limbs, which are laid
+    afterwards link by link (settle), no longer hold it up."""
+    move('pelvis', (0, 0, -.015 - (1 - k) * lowest() - k * lowest(limbs)))
+
+
+def drop_weapon(hand, k, side, z=.05, spread=32.0):
+    """The weapon in a dead hand falls flat: the hand turns until the far end of what it holds lies on the ground, pointing past the head and away from the body."""
+    pb = ARM.pose.bones[hand]
+    if hand not in drop_weapon.tip:
+        ob = min((o for o in bpy.data.objects if o.type == 'MESH' and any(m.type == 'ARMATURE' for m in o.modifiers)), key=lambda o: len(o.data.vertices)); gi = ob.vertex_groups[hand].index; h = pb.bone.head_local
+        drop_weapon.tip[hand] = max((v.co.copy() for v in ob.data.vertices if any(g.group == gi and g.weight > .6 for g in v.groups)), key=lambda c: (c - h).length)
+    d = (pb.matrix @ pb.bone.matrix_local.inverted()) @ drop_weapon.tip[hand] - pb.head; up = ARM.pose.bones['head'].head - ARM.pose.bones['pelvis'].head
+    flat = Matrix.Rotation(math.radians(-side * spread), 3, 'Z') @ Vector((up.x, up.y, 0)).normalized(); e = max(-.5, min(.5, (z - pb.head.z) / d.length)); want = flat * math.sqrt(1 - e * e) + Vector((0, 0, e))
+    q = Quaternion().slerp(d.normalized().rotation_difference(want), k); h = pb.head.copy(); pb.matrix = Matrix.Translation(h) @ q.to_matrix().to_4x4() @ Matrix.Translation(-h) @ pb.matrix; bpy.context.view_layer.update()
+
+
+drop_weapon.tip = {}
+def spread(bone, side, away, k):
+    """a limb of a body on its back swings flat over the ground until it points `away` degrees from the head, on its own side (+1 left)"""
+    pb = ARM.pose.bones[bone]; d = pb.tail - pb.head; up = ARM.pose.bones['head'].head - ARM.pose.bones['pelvis'].head; up = Vector((up.x, up.y, 0)).normalized(); left = Vector((up.y, -up.x, 0))      # on his back, head to +Y, his left stays at +X
+    want = up * math.cos(math.radians(away)) + left * side * math.sin(math.radians(away)); a = math.atan2(d.x * want.y - d.y * want.x, d.x * want.x + d.y * want.y) * k
+    h = pb.head.copy(); pb.matrix = Matrix.Translation(h) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Translation(-h) @ pb.matrix; bpy.context.view_layer.update()
+
+
+LIMBS = ('neck_', 'head', 'jaw', 'upperarm', 'lowerarm', 'hand', 'thigh', 'calf', 'foot', 'ball', 'tail', 'finger', 'thumb')
+
+
 def dr_death(t):
-    st = bump(t, 0.0, .35); fall = ease((t - .2) / .45); rest = ease((t - .6) / .4)
-    hip = head_z('pelvis')
-    move('pelvis', (-.35 * fall, .08 * st, -(hip - .55) * fall + .05 * st)); sw('pelvis', 8 * st - 30 * fall); roll('pelvis', 5 * st + 70 * fall)
-    sw('spine_01', -12 * rest); sw('spine_02', -14 * rest); dr_neck(12 * st - 22 * rest, 12 * st - 8 * rest, 20 * st + 12 * rest)
-    dr_wings(-.9 * st * (1 - fall) - 1.2 * fall, fold=.75 * fall)
-    hind('l', 24 * fall, .8 * fall); hind('r', -12 * fall + 8 * st, .4 * fall); sw('upperarm_l', 20 * fall); sw('upperarm_r', -10 * fall)
-    chain('tail', 7, lambda b, i: (yaw(b, 8 * st * math.sin(TAU * t * 2 - i) * (1 - rest) + 6 * rest), sw(b, 4 * st + (2 + 1.2 * i) * rest)))
+    """Struck, it rears and flares its wings; the hind legs give way under it; it topples on its left side, the wing beneath swept back flat on the
+    ground; neck and tail come down after the trunk, the head last, and the upper wing sags over its back. The body lies on the ground at the end (until
+    30 Dec 2026 it hung two metres up, propped on the tip of the lower wing)."""
+    st = bump(t, 0.0, .36); buck = ease((t - .14) / .30); x = min(1.0, max(0.0, (t - .30) / .32)); top = x ** 1.9; jolt = bump(t, .62, .78); late = ease((t - .46) / .34); last = ease((t - .56) / .36)
+    move('pelvis', (.10 * top, .08 * st + .06 * buck, 0)); sw('pelvis', 9 * st - 10 * buck * (1 - top) - 12 * top); roll('pelvis', 5 * st + 78 * top - 4 * jolt)
+    sw('spine_01', -8 * buck - 4 * last); sw('spine_02', 5 * st - 8 * buck - 6 * last)
+    dr_neck(13 * st - 9 * buck * (1 - top) - 8 * last, 9 * st, 22 * st + 7 * last)
+    for b, k in (('neck_01', 5), ('neck_02', 7), ('neck_03', 8)): roll(b, -k * 1.6 * top * (1 - late))      # the neck is dragged after the trunk
+    hind('l', 16 * buck + 6 * top, .75 * buck + .1 * top); hind('r', -6 * buck + 10 * st, .95 * buck - .35 * top); sw('upperarm_l', 22 * top); sw('upperarm_r', -12 * top + 20 * st); sw('lowerarm_r', 16 * last)
+    ground(('wing', 'tail_0', 'neck_02', 'neck_03', 'head', 'jaw', 'upperarm', 'lowerarm', 'hand'))
+    dr_wings(.9 * st - .5 * buck * (1 - top), fold=.15 * buck)
+    for b, k in (('wing_01_l', 62), ('wing_02_l', 26)): sw(b, -k * min(1.0, 1.7 * x))                         # swept back before the body lands on it
+    sw('wing_01_r', 30 * late); roll('wing_02_r', -14 * last); sw('wing_02_r', 34 * last)
+    for b in ('wing_01_l', 'wing_02_l', 'wing_f1_l', 'wing_f2_l', 'wing_f3_l'): settle(b, .05, top)
+    for f, k in (('f1', 10), ('f2', 16), ('f3', 22)): roll('wing_%s_r' % f, -k * last)
+    settle('wing_02_r', 1.2, .35 * last)                          # picture 212: this wing still stands from the carcass, sagging backwards
+    for b in ('wing_f1_r', 'wing_f2_r', 'wing_f3_r'): settle(b, .3, .5 * last)
+    settle('thigh_r', .62, .8 * late); settle('calf_r', .30, .8 * last); settle('foot_r', .12, .8 * last)      # the upper leg sinks onto the lower one
+    chain('tail', 7, lambda b, i: yaw(b, 9 * st * math.sin(TAU * t * 2 - i) * (1 - late) + 5 * late))
+    for i, z in enumerate((.26, .21, .17, .14, .11, .08, .05)): settle('tail_%02d' % (i + 1), z, ease((t - .44 - .03 * i) / .30))
+    for b, z, d in (('neck_01', .36, 0), ('neck_02', .27, .03), ('neck_03', .22, .06), ('head', .17, .09)): settle(b, z, ease((t - .48 - d) / .24))
+    for b in ('upperarm_l', 'lowerarm_l', 'upperarm_r', 'lowerarm_r'): settle(b, .08, late if b.endswith('_l') else .4 * last)
 
 
 # ------------------------------------------------------------------------------------------------ stone giant
@@ -226,6 +286,9 @@ def gi_death(t):
         # angles from straight down, summed along the chain: the arm ends level ahead of it, the leg level behind, the foot turned back
         sw('upperarm_' + s, (119 + 8 * k) * fall); yaw('upperarm_' + s, k * (26 + 8 * k) * fall); sw('lowerarm_' + s, (6 - 6 * k) * fall); sw('hand_' + s, 4 * fall)
         sw('thigh_' + s, -(73 + 4 * k) * fall); yaw('thigh_' + s, k * 22 * fall); sw('calf_' + s, (64 + 6 * k) * fall); sw('foot_' + s, -108 * fall)
+    land(ease((t - .20) / .45), LIMBS); late = ease((t - .45) / .3)
+    for s in 'lr':
+        for b, z in (('thigh', .24), ('calf', .18), ('foot', .10), ('upperarm', .24), ('lowerarm', .20), ('hand', .16)): settle('%s_%s' % (b, s), z, late)
 
 
 # ------------------------------------------------------------------------------------------------ knight
@@ -267,7 +330,10 @@ def kn_attack(t):
     for b in SPN: sw(b, 2.0 * up - 5 * chop); yaw(b, -2 * up + 2 * chop)
     kn_carry(carry)
     sw('upperarm_r', 38 * up - 42 * chop); sw('lowerarm_r', 30 * up + 16 * chop); sw('hand_r', -34 * up - 44 * chop)
-    sw('upperarm_l', 58 * up + 50 * chop); yaw('upperarm_l', -26 * (up + chop)); sw('lowerarm_l', 50 * up + 30 * chop)
+    if WHO == 'goblin_soldier':      # he fights with one hand and holds the shield out before him, the arm nearly straight: bent, the shoulder went through the boards
+        sw('upperarm_l', 44 * up + 30 * chop); yaw('upperarm_l', -6 * (up + chop)); sw('lowerarm_l', 10 * up + 12 * chop)
+    else:
+        sw('upperarm_l', 58 * up + 50 * chop); yaw('upperarm_l', -26 * (up + chop)); sw('lowerarm_l', 50 * up + 30 * chop)
     kn_leg('l', 16 * chop - 4 * up, 0); kn_leg('r', -14 * chop, 0); sw('head', 6 * up - 8 * chop)
 
 
@@ -282,18 +348,35 @@ def kn_death(t):
     st = bump(t, 0.0, .35); fall = ease((t - .2) / .45); rest = ease((t - .6) / .4)
     hip = head_z('pelvis')
     # sprite 275: on his back, arms thrown out
-    move('pelvis', (0, .55 * fall + .05 * st, -(hip - .16) * fall)); sw('pelvis', 10 * st + 80 * fall)
+    # (a goblin's boots slip forward from under him, so that he lies in the middle of his blood)
+    move('pelvis', (0, (.05 if WHO.startswith('goblin') else .55) * fall + .05 * st, -(hip - .16) * fall)); sw('pelvis', 10 * st + 80 * fall)
     for b in SPN: sw(b, 2 * st + 1.5 * fall)
     sw('head', 14 * st - 6 * rest); yaw('head', 20 * rest)
     # the knight's halberd lies along his forearm and is tilted back to the ground; a goblin's weapon stands beside him at rest
     # (parallel to his body), so it comes to lie along the ground with him without the tilt (765 / 785 / 805: weapon beside the body)
     kn_carry(1 - fall, tilt=(0 if WHO.startswith('goblin') else -80) * fall); sw('upperarm_r', -20 * fall); roll('upperarm_r', 55 * fall); roll('upperarm_l', -70 * fall); sw('lowerarm_l', 20 * fall)
     kn_leg('l', 16 * rest, .25 * bump(t, .2, .7) + .2 * rest); kn_leg('r', -4 * fall, 0); yaw('thigh_l', 14 * fall); yaw('thigh_r', -8 * fall)
+    if not WHO.startswith('goblin'): return
+    # the goblins: heavy little bodies that go down flat on their backs; the head knocks last, the feet fall outwards
+    down = ease((t - .24) / .36); sw('pelvis', 9 * fall)
+    for b in SPN: sw(b, 2.2 * fall)
+    land(down, LIMBS); late = ease((t - .46) / .30)
+    for q, k in (('l', 1), ('r', -1)):
+        for b, z in (('thigh', .13), ('calf', .09)): settle('%s_%s' % (b, q), z, late)
+        yaw('foot_' + q, k * 34 * late)
+        if q == 'r' or WHO != 'goblin_soldier':
+            if q == 'l': spread('upperarm_l', 1, 128, late)                                                   # the free arm falls out to his side, not under him
+            for b, z in (('upperarm', .11), ('lowerarm', .08), ('hand', .07)): settle('%s_%s' % (b, q), z, late)
+            if q == 'l': spread('lowerarm_l', 1, 112, late); spread('hand_l', 1, 120, late)
+        elif q == 'l':                                                                                      # the soldier's shield arm comes to rest on his belly
+            settle('upperarm_l', .11, late); settle('lowerarm_l', .27, late)
+    drop_weapon('hand_r', late, -1, z={'goblin_hammer': .34, 'goblin_horned': .13}.get(WHO, .07))
+    for b, z, d in (('neck_01', .17, 0), ('head', .22, .04)): settle(b, z, ease((t - .42 - d) / .24))
 
 
 CLIPS = {
     'slayer': (('Idle', sl_idle, 60, True), ('Walk', sl_walk, 24, True), ('Run', lambda t: sl_walk(t, 1.7), 12, True), ('Attack', sl_attack, 20, False), ('Hit', sl_hit, 10, False), ('Death', sl_death, 36, False)),
-    'dragon': (('Idle', dr_idle, 60, True), ('Walk', dr_walk, 30, True), ('Run', lambda t: dr_walk(t, 1.7), 16, True), ('Attack', dr_attack, 24, False), ('Hit', dr_hit, 12, False), ('Death', dr_death, 42, False)),
+    'dragon': (('Idle', dr_idle, 60, True), ('Walk', dr_walk, 30, True), ('Run', lambda t: dr_walk(t, 1.7), 16, True), ('Attack', dr_attack, 24, False), ('Hit', dr_hit, 12, False), ('Death', dr_death, 60, False)),
     'giant': (('Idle', gi_idle, 60, True), ('Walk', gi_walk, 32, True), ('Run', lambda t: gi_walk(t, 1.9), 16, True), ('Attack', gi_attack, 26, False), ('Hit', gi_hit, 12, False), ('Death', gi_death, 40, False)),
     'knight': (('Idle', kn_idle, 60, True), ('Walk', kn_walk, 28, True), ('Run', lambda t: kn_walk(t, 1.45), 16, True), ('Attack', kn_attack, 22, False), ('Hit', kn_hit, 10, False), ('Death', kn_death, 36, False)),
 }
@@ -342,7 +425,7 @@ def build():
             bpy.context.view_layer.update()
             fn((f % n) / n if loop else f / n)
             if clip in ('Walk', 'Run'): stand()
-            if clip == 'Death' and (WHO in ('slayer', 'giant', 'dragon') or WHO.startswith('goblin')): lie()
+            if clip == 'Death' and WHO not in ('slayer', 'giant', 'dragon') and not WHO.startswith('goblin'): lie()       # the dragon's clip lays itself down, wings, neck and tail each by hand
             for b in order:
                 if b == 'root': continue
                 pb = ARM.pose.bones[b]; pb.keyframe_insert('rotation_quaternion', frame=f + 1)
@@ -386,10 +469,14 @@ def review():
     from PIL import Image
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE'; sc.render.resolution_x = 480; sc.render.resolution_y = 360; sc.render.film_transparent = False
+    if os.environ.get('DINK_CPU'): sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 16; sc.cycles.use_denoising = True
     keep = lod0()
     for o in bpy.data.objects:
         if o.type == 'MESH': o.hide_render = o is not keep
     world = sc.world or bpy.data.worlds.new('W'); sc.world = world; world.use_nodes = True
+    for l in list(world.node_tree.links):
+        if l.to_node.name == 'Background': world.node_tree.links.remove(l)      # the sky of the build pictures burnt the sheets out
+    for o in [o for o in bpy.data.objects if o.type == 'LIGHT']: o.hide_render = True
     world.node_tree.nodes['Background'].inputs[0].default_value = (.55, .62, .7, 1); world.node_tree.nodes['Background'].inputs[1].default_value = .6
     sun = bpy.data.objects.new('ReviewSun', bpy.data.lights.new('ReviewSun', 'SUN')); sun.data.energy = 3.0; sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 0.0; sc.view_settings.look = 'None'; sun.rotation_euler = (math.radians(52), 0, math.radians(115)); sc.collection.objects.link(sun)
     bpy.ops.mesh.primitive_plane_add(size=40); ground = bpy.context.active_object
@@ -406,85 +493,35 @@ def review():
         print('[CLIPS] sheet', name)
 
 
-PIECES = {'pelvis': 0, 'spine_01': 0, 'spine_02': 0, 'neck_01': 1, 'head': 1, 'upperarm_l': 2, 'lowerarm_l': 3, 'hand_l': 3, 'upperarm_r': 4, 'lowerarm_r': 5, 'hand_r': 5,
-          'thigh_l': 6, 'calf_l': 7, 'foot_l': 7, 'thigh_r': 8, 'calf_r': 9, 'foot_r': 9}
+FLESH_BOX = (0.1475, 0.9425, 0.0535)     # u, v of the lower left corner and side of the free square of the dragon's map where corpse_blood.py paints a cut through a limb: skin rim outside, muscle, the bone in the middle
 
 
-def shatter(ob, src):
-    """Sprite 825: the dead stone giant is a heap of its own stones, not a sleeping ape. Break the posed body at the joints
-    into ten blocks (trunk, head, and two per limb), close each break with a face, and let every block settle a little
-    apart from its neighbours, turned, lying on the ground. No blood: the picture has none."""
-    import bmesh, random
-    rnd = random.Random(825); names = {g.index: g.name for g in src.vertex_groups}; me = ob.data
-    piece_v = []
-    for v in me.vertices:
-        acc = {}
-        for g in v.groups:
-            k = PIECES.get(names.get(g.group, ''), 0); acc[k] = acc.get(k, 0.0) + g.weight
-        piece_v.append(max(acc, key=acc.get) if acc else 0)
-    # picture 212: ONE wing still stands up from the carcass (pale skin, bloodied from the root); the wing the body fell on is the one
-    # that is torn off and lies flat. The upper wing of the death pose therefore stays part of the trunk.
-    wz = {k: [me.vertices[i].co.z for i, q in enumerate(piece_v) if q == k] for k in (2, 3)}
-    up = max((k for k in (2, 3) if wz[k]), key=lambda k: sum(wz[k]) / len(wz[k]), default=None)
-    def core(v):                                              # spine, ribs and tail root: what the carcass rests on (not a leg, not the wing)
-        acc = {}
-        for g in v.groups: acc[names.get(g.group, '')] = g.weight
-        b = max(acc, key=acc.get) if acc else ''
-        return b.startswith(('pelvis', 'spine', 'chest', 'tail_0', 'neck_01'))
-    trunk_i = {i for i, q in enumerate(piece_v) if q == 0 and core(me.vertices[i])}
-    print('[CLIPS] bones', sorted(names.values()), 'core verts', len(trunk_i))
-    wing_i = {i for i, q in enumerate(piece_v) if up and q == up}
-    if up: piece_v = [0 if q == up else q for q in piece_v]
-    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); uv = bm.loops.layers.uv.active; tag = bm.faces.layers.int.new('piece'); vid = bm.verts.layers.int.new('src')
-    for v in bm.verts: v[vid] = 1 if v.index in trunk_i else 0
-    # the standing wing keeps its pale skin: blood runs out from the root and thins towards the tips (212). corpse_blood.py reads the
-    # wing's UV triangles with their distance from the root (0 root .. 1 tip) and soaks the texture accordingly.
-    if wing_i and uv:
-        import json as _json
-        core_c = sum((me.vertices[i].co for i in trunk_i), Vector()) / max(1, len(trunk_i)); wv = [bm.verts[i] for i in wing_i]
-        root = min(wv, key=lambda v: (v.co - core_c).length).co.copy(); far = max((v.co - root).length for v in wv) or 1.0; tris = []
-        for f in bm.faces:
-            if all(v.index in wing_i for v in f.verts):
-                ls = list(f.loops); t = (f.calc_center_median() - root).length / far
-                for k in range(1, len(ls) - 1): tris.append([round(t, 3)] + [round(c, 5) for l in (ls[0], ls[k], ls[k + 1]) for c in l[uv].uv])
-        with open(os.path.join(DIR, 'corpse_wing_uv.json'), 'w') as fh: _json.dump({'about': 'UV triangles of the wing that still stands on the dead dragon: [distance from the wing root 0..1, u0, v0, u1, v1, u2, v2]', 'triangles': tris}, fh)
-        print('[CLIPS] standing wing: %d UV triangles' % len(tris))
-    for f in bm.faces:
-        cnt = {}
-        for v in f.verts: cnt[piece_v[v.index]] = cnt.get(piece_v[v.index], 0) + 1
-        f[tag] = max(cnt, key=cnt.get)
-    cut = [e for e in bm.edges if len(e.link_faces) == 2 and e.link_faces[0][tag] != e.link_faces[1][tag]]
-    bmesh.ops.split_edges(bm, edges=cut)
-    old = set(bm.faces); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
-    for f in bm.faces:                                         # the break faces: stone colour from the rim they close
-        if f in old: continue
-        nb = next((lf for e in f.edges for lf in e.link_faces if lf in old), None)
-        if nb is None: continue
-        f[tag] = nb[tag]; f.smooth = False
-        for l in f.loops:
-            src_l = next((ol for ol in l.vert.link_loops if ol.face in old), None)
-            if src_l is not None and uv: l[uv].uv = src_l[uv].uv
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if f not in old and len(f.verts) > 4])
-    # the trunk LIES on the ground: in the death pose it rests on the wing under it, and with that wing torn off and flattened the
-    # carcass hung 0.9 m in the air (seen in the game on 16 Nov as a piece standing up)
-    tv = list({v for f in bm.faces if f[tag] == 0 for v in f.verts}); zs = sorted(v.co.z for v in tv if v[vid]); z0 = zs[len(zs) // 25] if zs else 0.0      # the belly side sinks a little into the pool
-    for v in tv: v.co.z = max(v.co.z - (z0 - 0.004), 0.004 + 0.02 * rnd.random())                       # a leg under the body is pressed flat
-    centre = sum((v.co for v in bm.verts), Vector()) / max(1, len(bm.verts))
-    for k in range(10):
-        vs = list({v for f in bm.faces if f[tag] == k for v in f.verts})
-        if not vs: continue
-        c = sum((v.co for v in vs), Vector()) / len(vs); out = Vector((c.x - centre.x, c.y - centre.y, 0)); out = out.normalized() if out.length > 1e-3 else Vector((0, 0, 0))
-        R = Matrix.Rotation(math.radians(rnd.uniform(-38, 38)), 4, 'Z') @ Matrix.Rotation(math.radians(rnd.uniform(-20, 20)), 4, 'X') @ Matrix.Rotation(math.radians(rnd.uniform(-20, 20)), 4, 'Y')
-        # a heap, not a sprawl: the limb blocks tumble in towards the trunk (the picture is about 2.6 m across)
-        d = Vector(((centre.x - c.x) * 0.40, (centre.y - c.y) * 0.40, 0)) if k else Vector((0, 0, 0))
-        for v in vs: v.co = c + (R @ (v.co - c)) + d
-        z0 = min(v.co.z for v in vs)                           # every block comes to rest on the ground or on the trunk's flank, never hanging
-        drop = z0 - 0.004 if (k and z0 < 0.45) or not k else z0 - rnd.uniform(0.18, 0.30)
-        for v in vs: v.co.z -= max(0.0, drop)
-    bm.normal_update(); bm.to_mesh(me); bm.free(); me.update()
-
-
-FLESH_UV = (0.010, 0.990)     # corpse_blood.py paints raw flesh into this corner of the dragon's corpse texture
+def stump(bm, f, uv, tag, k, away, rnd):
+    """the flat face that closed a tear becomes a wound: torn muscle sunk behind the skin's edge, lumps, a broken bone standing out of the middle"""
+    P = [v.co.copy() for v in f.verts]; n = len(P); c = sum(P, Vector()) / n; R = sum((p - c).length for p in P) / n; nr = f.normal.copy()
+    if nr.length < .5: nr = Vector((0, 0, 1))
+    if nr.dot(c - away) < 0: nr = -nr
+    bm.faces.remove(f); small = n < 7 or R < .025; prof = ((1.0, 0.0),) if small else ((1.0, 0.0), (.86, -.13), (.62, -.03), (.40, -.10), (.21, -.02), (.17, .20)); u0, v0, side = FLESH_BOX
+    ax = nr.orthogonal().normalized(); ay = nr.cross(ax); an = [math.atan2((p - c).dot(ay), (p - c).dot(ax)) for p in P]
+    rows = []
+    for j, (s, h) in enumerate(prof):
+        row = []
+        for i, p in enumerate(P):
+            w = s * (1 + (rnd.uniform(-.10, .10) if 0 < j < 4 else 0)); q = c.lerp(p, w) + nr * R * (h + (rnd.uniform(-.05, .05) if 0 < j < 4 else rnd.uniform(-.06, .05) if j == 5 else 0)); row.append((bm.verts.new(q), s))
+        rows.append(row)
+    mid = (bm.verts.new(c + nr * R * (0 if small else .13)), 0.0)
+    def face(vs, ang):
+        g = bm.faces.new([v for v, _ in vs]); g[tag] = k; g.smooth = True
+        for l, (_, s), a in zip(g.loops, vs, ang): l[uv].uv = (u0 + side * (.5 + .48 * s * math.cos(a)), v0 + side * (.5 + .48 * s * math.sin(a)))
+        g.normal_update(); return g
+    new = []
+    for i in range(n):
+        i1 = (i + 1) % n
+        for j in range(len(rows) - 1): new.append(face((rows[j][i], rows[j][i1], rows[j + 1][i1], rows[j + 1][i]), (an[i], an[i1], an[i1], an[i])))
+        new.append(face((rows[-1][i], rows[-1][i1], mid), (an[i], an[i1], an[i])))
+    if sum(g.normal.dot(nr) * g.calc_area() for g in new) < 0:
+        for g in new: g.normal_flip()
+    return new
 
 
 def tear(ob, src):
@@ -542,13 +579,13 @@ def tear(ob, src):
     for e in bm.edges: e[rim] = 1 if e.is_boundary else 0
     bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if len(e.link_faces) == 2 and e.link_faces[0][tag] != e.link_faces[1][tag]])
     old = set(bm.faces); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary and not e[rim]], sides=0)
-    for f in bm.faces:
-        if f in old: continue
-        nb = next((lf for e in f.edges for lf in e.link_faces if lf in old), None)
-        if nb is not None: f[tag] = nb[tag]
-        f.smooth = False
-        if uv:
-            for l in f.loops: l[uv].uv = FLESH_UV
+    caps = [f for f in bm.faces if f not in old]; mids = {}
+    for f in old: mids.setdefault(f[tag], []).append(f.calc_center_median())
+    mids = {k: sum(q, Vector()) / len(q) for k, q in mids.items()}
+    for f in caps:
+        nb = next((lf for e in f.edges for lf in e.link_faces if lf in old), None); k = nb[tag] if nb is not None else f[tag]
+        stump(bm, f, uv, tag, k, mids.get(k, Vector()), rnd)
+    print('[CLIPS] wounds', len(caps))
     # the trunk LIES on the ground: in the death pose it rests on the wing under it, and with that wing torn off and flattened the
     # carcass hung 0.9 m in the air (seen in the game on 16 Nov as a piece standing up)
     tv = list({v for f in bm.faces if f[tag] == 0 for v in f.verts}); zs = sorted(v.co.z for v in tv if v[vid]); z0 = zs[len(zs) // 25] if zs else 0.0      # the belly side sinks a little into the pool
@@ -568,8 +605,8 @@ def tear(ob, src):
         P = np.array([tuple(v.co - c) for v in vs]); thin = Vector(np.linalg.eigh(P.T @ P)[1][:, 0])
         if thin.z < 0: thin = -thin
         L = thin.rotation_difference(Vector((0, 0, 1))).to_matrix().to_4x4()
-        R = Matrix.Rotation(math.radians(rnd.uniform(35, 70) * rnd.choice((-1, 1))), 4, 'Z') @ Matrix.Rotation(math.radians(rnd.uniform(-6, 6)), 4, 'X') @ L
-        d = out * {1: 0.55, 4: 0.45, 5: 0.60}[k]
+        R = Matrix.Rotation(math.radians(rnd.uniform(14, 28) * rnd.choice((-1, 1))), 4, 'Z') @ Matrix.Rotation(math.radians(rnd.uniform(-6, 6)), 4, 'X') @ L
+        d = out * {1: 0.34, 4: 0.28, 5: 0.36}[k]                             # near where the fall left it: the corpse takes over from the clip in one frame
         for v in vs: v.co = c + (R @ (v.co - c)) + d
         z0 = min(v.co.z for v in vs)
         for v in vs: v.co.z -= z0 - 0.004
@@ -590,8 +627,13 @@ def export():
     src = lod0(); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(src.evaluated_get(dg), depsgraph=dg)
     ob = bpy.data.objects.new('SM_%s_Corpse_PR' % NAME, me); sc.collection.objects.link(ob); ob.matrix_world = src.matrix_world.copy()
     zmin = min((ob.matrix_world @ v.co).z for v in me.vertices)
+    if WHO not in ('giant', 'dragon'):                                     # the clip lays the trunk on the ground: a claw or a spike that dips under it is pressed flat, it does not lift the body
+        for v in me.vertices: v.co.z = max(v.co.z, .004)
+        zmin = .004
     for v in me.vertices: v.co.z -= zmin - .004
-    if WHO == 'giant': shatter(ob, src)
+    if WHO == 'giant':                                                     # sprite 825: a heap of its own stones, not a sleeping ape
+        sys.path.insert(0, HERE); sys.dont_write_bytecode = True; import giant_heap
+        me = giant_heap.heap(src, ARM); ob.data = me; zmin = .004          # already lies on the ground the clip ends on
     if WHO == 'dragon': tear(ob, src)
     cx = (max(v.co.x for v in me.vertices) + min(v.co.x for v in me.vertices)) / 2; cy = (max(v.co.y for v in me.vertices) + min(v.co.y for v in me.vertices)) / 2
     for v in me.vertices: v.co.x -= cx; v.co.y -= cy                      # the body lies in the middle of its pool (the ground decal is centred on the kill)
@@ -613,6 +655,6 @@ if 'build' in A:
     build(); ARM.data.pose_position = 'REST'; bpy.ops.wm.save_mainfile(); ARM.data.pose_position = 'POSE'
 if 'review' in A: review()
 if 'review' in A:                       # the review sheets are EEVEE: say which GPU drew them (run with DRI_PRIME=pci-0000_03_00_0: the RX 6800)
-    import gpu; print('[GPU] EEVEE renderer:', gpu.platform.renderer_get())
+    if not os.environ.get('DINK_CPU'): import gpu; print('[GPU] EEVEE renderer:', gpu.platform.renderer_get())
 if 'export' in A:
     bpy.ops.wm.open_mainfile(filepath=BLEND); ARM = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); export()

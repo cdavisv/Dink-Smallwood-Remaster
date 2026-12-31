@@ -9,11 +9,9 @@
  "wsrc": [],
  "smooth": [],
  "tex_override": {
-  "_Outfit_N.png": "../Unclaimed/npc_merchant_blue/Merchant/T_Merchant_PR_Outfit_N.png",
-  "_Outfit_ORM.png": "../Unclaimed/npc_merchant_blue/Merchant/T_Merchant_PR_Outfit_ORM.png",
   "_Gear_BC.png": "NPC/Merchant/Textures/T_Merchant_PR_Outfit_BC.png",
-  "_Gear_N.png": "../Unclaimed/npc_merchant_blue/Merchant/T_Merchant_PR_Outfit_N.png",
-  "_Gear_ORM.png": "../Unclaimed/npc_merchant_blue/Merchant/T_Merchant_PR_Outfit_ORM.png"
+  "_Gear_N.png": "NPC/Merchant/Textures/T_Merchant_PR_Outfit_N.png",
+  "_Gear_ORM.png": "NPC/Merchant/Textures/T_Merchant_PR_Outfit_ORM.png"
  },
  "skin_cull_r": 0.066,
  "clean_degenerate": true,
@@ -22,5 +20,17 @@
  "skin_decimate": {
   "hands": 0.45
  },
- "lod_body": true
+ "lod_body": true,
+ "lod_wave": [
+  0.012,
+  0.15,
+  0.05,
+  0.95
+ ],
+ "lod_ratios": [
+  1.0,
+  0.6,
+  0.38,
+  0.2
+ ]
 }

@@ -11,7 +11,9 @@ from crlib import *
 A = args(); STAGE = A[0] if A else 'look'
 DST = OUT / 'Slime'; (DST / 'Review').mkdir(parents=True, exist_ok=True); (DST / 'Work').mkdir(exist_ok=True)
 random.seed(651); V = Vector
-VARIANTS = {'Blue': ((.012, .016, .05), (.035, .05, .135), (.40, .29, .17)), 'Green': ((.09, .08, .012), (.24, .22, .03), (.05, .16, .42)), 'Red': ((.07, .025, .02), (.19, .08, .055), (.30, .48, .50))}
+# deep and lit gel, and the spots, read off the sprites (linear); fourth: the second hue that clouds the gel (violet, rust, grey-brown)
+VARIANTS = {'Blue': ((.0035, .0045, .017), (.018, .034, .100), (.52, .36, .23)), 'Green': ((.016, .013, .002), (.145, .110, .008), (.08, .20, .66)), 'Red': ((.011, .003, .002), (.100, .017, .010), (.33, .52, .55))}
+HUE = {'Blue': (.034, .013, .070), 'Green': (.105, .034, .005), 'Red': (.052, .030, .021)}
 SEGX = [-.30, -.15, 0.0, .14, .27]
 TINT = {'Blue': (.17, .28, .72), 'Green': (.55, .54, .10), 'Red': (.62, .22, .15)}      # colour of light through the clear gel
 
@@ -24,7 +26,7 @@ def deform(dirs, detail=True):
     wrap = lambda a_: (a_ + np.pi) % (2 * np.pi) - np.pi
     taper = 1 - .42 * ss(.0, -.38, px) ; py = py * taper
     hgt = .205 * (1 + .30 * gauss(px - .09, .16) - .38 * ss(-.08, -.36, px) - .12 * ss(.22, .38, px))
-    hgt = hgt * (1 + .17 * np.tanh(y * 2.0) + .08 * np.sin(2.1 * th + .8))        # crest pushed off-centre
+    hgt = hgt * (1 + .17 * np.tanh(y * 2.0) + .08 * np.sin(2 * th + .8) * ss(.05, .75, np.hypot(x, y)))        # crest pushed off-centre; whole waves round the body and none at the pole (2.1 waves left a step down the back and a pit on top, seen as a seam until 30 Dec 2026)
     up = z > 0
     pz = np.where(up, np.abs(z) ** .82 * hgt, z * .018)
     edge = (1 - np.clip(np.abs(z), 0, 1)) ** 3                                 # the foot flange spreading on the ground
@@ -56,6 +58,12 @@ def slimemat(mat, var='Blue'):
     A1 = t.node('ShaderNodeRGB'); A1.name = 'VAR_C1'; A1.outputs[0].default_value = (*c1, 1); A2 = t.node('ShaderNodeRGB'); A2.name = 'VAR_C2'; A2.outputs[0].default_value = (*c2, 1); A3 = t.node('ShaderNodeRGB'); A3.name = 'VAR_CS'; A3.outputs[0].default_value = (*cs, 1)
     c = t.mix(t.smooth(big, .3, .72), A1.outputs[0], A2.outputs[0])
     c = t.mix(1.0, c, t.ramp(t.noise(P, 6, 2, .5)[0], [(.3, .8), (.5, 1.0), (.72, 1.2)]), 'MULTIPLY')
+    A4 = t.node('ShaderNodeRGB'); A4.name = 'VAR_C4'; A4.outputs[0].default_value = (*HUE[var], 1)
+    c = t.mix(t.math('MULTIPLY', t.smooth(t.noise(t.vmath('ADD', P, (3.1, 1.7, .4)), 7.5, 4, .62, dist=1.4)[0], .46, .66), .85), c, A4.outputs[0])      # clouds of a second hue in the gel
+    vq = t.vmath('ADD', P, t.vmath('SCALE', t.noise(P, 11, 3, .6)[1], s=.055)); vv = t.node('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); t.link(vq, vv.inputs['Vector']); vv.inputs['Scale'].default_value = 9.5
+    vein = t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(vv.outputs['Distance'], .004, .055)), t.smooth(t.noise(P, 5.2, 2, .5)[0], .40, .62))      # threads of darker slime under the skin
+    c = t.mix(t.math('MULTIPLY', vein, .5), c, t.mix(.25, A1.outputs[0], (0, 0, 0)))
+    c = t.mix(t.math('MULTIPLY', t.smooth(mid, .56, .76), .32), c, t.mix(.5, A2.outputs[0], (.12, .13, .11)))      # milky curd close under the surface
     # pigment spots: irregular raised tubercles, crowded on the back, sparse toward the foot
     wv = t.vmath('ADD', P, t.vmath('SCALE', t.noise(P, 14, 2, .5)[1], s=.03))
     clus, _ = t.noise(P, 4.5, 2, .5)
@@ -68,15 +76,15 @@ def slimemat(mat, var='Blue'):
     c = t.mix(t.math('MULTIPLY', t.math('MULTIPLY', t.smooth(sd, .28, .36), t.math('SUBTRACT', 1.0, t.smooth(sd, .36, .46))), t.math('MULTIPLY', t.math('GREATER_THAN', rnd, .34), .5)), c, t.mix(.5, A1.outputs[0], (0, 0, 0)))   # dark rim round each spot
     # pale translucent foot margin and wrinkles
     foot = t.math('SUBTRACT', 1.0, t.smooth(pz, .0, .035))
-    c = t.mix(t.math('MULTIPLY', foot, .6), c, t.mix(.6, A2.outputs[0], (.42, .38, .30)))
+    c = t.mix(t.math('MULTIPLY', foot, .6), c, t.mix(.75, A2.outputs[0], (.16, .14, .11)))
     thin = t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(up, -.1, .55)), t.smooth(pz, .02, .1))
-    c = t.mix(t.math('MULTIPLY', thin, .45), c, t.mix(.5, A2.outputs[0], (.5, .5, .45)))
+    c = t.mix(t.math('MULTIPLY', thin, .35), c, t.mix(.12, t.vmath('SCALE', A2.outputs[0], s=1.7), (.5, .5, .45)))
     wr, _ = t.noise(t.mapping(P, (22, 22, 70), (.3, .2, 0)), 1.0, 4, .7, dist=1.2); wline = t.math('SUBTRACT', 1.0, t.smooth(t.math('ABSOLUTE', t.math('SUBTRACT', wr, .5)), 0, .06))
     c = t.mix(t.math('MULTIPLY', wline, .03), c, t.mix(.6, A1.outputs[0], (0, 0, 0)))
     # soil, grit and leaf crumbs stuck to the mucus near the ground
     gn, _ = t.noise(P, 75, 3, .7); gd, gc = t.voronoi(P, 160, 'F1')
     grit = t.math('MULTIPLY', t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(gd, .12, .3)), t.math('GREATER_THAN', t.sep(gc)[0], t.math('ADD', .45, t.math('MULTIPLY', t.smooth(pz, .0, .12), .6)))), 1.0)
-    soil = t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(pz, .0, .05)), t.smooth(gn, .3, .55))
+    soil = t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(pz, .0, .034)), t.smooth(gn, .36, .62))
     dirt = t.math('MAXIMUM', grit, soil)
     c = t.mix(t.math('MULTIPLY', dirt, .92), c, t.mix(t.sep(gc)[1], (.07, .05, .03), (.26, .20, .12)))
     # roughness: wet mucus sheen, drier tacky patches on the crest
@@ -85,7 +93,7 @@ def slimemat(mat, var='Blue'):
     # height
     h = t.math('MULTIPLY', t.math('SUBTRACT', 1.0, t.smooth(sd, .0, .3)), t.math('MULTIPLY', t.math('GREATER_THAN', rnd, .34), .0030))
     h = t.math('ADD', h, t.math('MULTIPLY', spot2, .0012)); h = t.math('ADD', h, t.math('MULTIPLY', t.noise(P, 7, 2, .4)[0], .0022))
-    h = t.math('SUBTRACT', h, t.math('MULTIPLY', wline, .00012)); h = t.math('ADD', h, t.math('MULTIPLY', grit, .0022))
+    h = t.math('SUBTRACT', h, t.math('MULTIPLY', wline, .00005)); h = t.math('ADD', h, t.math('MULTIPLY', grit, .0022))
     
     n = t.bump(h, 1.0, 1.0)
     sss = t.math('MULTIPLY', t.math('SUBTRACT', 1.0, dirt), t.math('ADD', .55, t.math('MULTIPLY', foot, .35)))
@@ -157,16 +165,17 @@ def coremat(mat, var='Blue'):
 
 def skirt(low):
     """Wet meniscus: the lowest band of the shell itself, copied, pushed out along its own horizontal normal and laid on the ground,
-    so it follows every bay between pseudopods instead of bridging them. v = 0 where it climbs the body, 1 at the outer edge."""
+    so it follows every bay between pseudopods instead of bridging them. v = 0 under the body, 1 at the outer edge. It lies FLAT: in the
+    engine it is a cut-out film, and where it climbed the body its triangles stood on the gel as a saw."""
     me = low.data; co = co_np(me); n = nrm_np(me); H = .03
-    faces = [p for p in me.polygons if all(co[v, 2] < H for v in p.vertices) and p.normal.z > -.3]
+    faces = [p for p in me.polygons if sum(co[v, 2] < H for v in p.vertices) > len(p.vertices) // 2 and p.normal.z > -.3]
     idx = sorted({v for p in faces for v in p.vertices}); remap = {v: k for k, v in enumerate(idx)}; vs = []; uv = []
     for v in idx:
         d = V((n[v, 0], n[v, 1], 0))
         if d.length < 1e-4: d = V((co[v, 0], co[v, 1], 0))
         d.normalize(); t_ = min(1.0, max(0.0, co[v, 2] / H)); w = .020 + .012 * noise.noise(V((co[v, 0] * 9, co[v, 1] * 9, 0)))
         p = V((co[v, 0], co[v, 1], 0)) + d * (w * (1 - t_) ** 1.5 + .0025)
-        vs.append((p.x, p.y, .0006 + .017 * t_ ** 2)); uv.append(((math.atan2(co[v, 1], co[v, 0]) / math.tau + .5) * 6, 1 - t_))
+        vs.append((p.x, p.y, .0006 + .0035 * t_ ** 2)); uv.append(((math.atan2(co[v, 1], co[v, 0]) / math.tau + .5) * 6, 1 - t_))
     o = mesh_obj('SlimeSkirt', vs, [tuple(remap[v] for v in p.vertices) for p in faces]); o.data.uv_layers.new(name='UVMap'); uvl = o.data.uv_layers.active.data
     for pl in o.data.polygons:
         us = [uv[v][0] for v in pl.vertices]; wrap_ = max(us) - min(us) > 3
@@ -363,7 +372,7 @@ if STAGE in ('look', 'final'):
         tex = {}
         for var in VARIANTS:
             c1, c2, cs = VARIANTS[var]; nt = mat.node_tree
-            nt.nodes['VAR_C1'].outputs[0].default_value = (*c1, 1); nt.nodes['VAR_C2'].outputs[0].default_value = (*c2, 1); nt.nodes['VAR_CS'].outputs[0].default_value = (*cs, 1)
+            nt.nodes['VAR_C1'].outputs[0].default_value = (*c1, 1); nt.nodes['VAR_C2'].outputs[0].default_value = (*c2, 1); nt.nodes['VAR_CS'].outputs[0].default_value = (*cs, 1); nt.nodes['VAR_C4'].outputs[0].default_value = (*HUE[var], 1)
             tex[var] = bake_set(low, DST / 'Textures', 'T_Slime_' + var, res=res, extra=('sss', 'alpha'), source=high, cage=.012, maxray=.03, bc_only=(var != 'Blue'), shared_prefix='T_Slime_Blue')
         # interior (own 1024 set, same-mesh bake), meniscus skirt, trail decal
         inner = interior(); cmat = coremat(bpy.data.materials.new('MI_Slime_Core'), 'Blue'); inner.data.materials.append(cmat); uv_unwrap(inner, angle=66, hidden_scale=1.0); ctex = {}

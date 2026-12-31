@@ -111,9 +111,12 @@ def drop_small_islands(ob, min_faces=14):
     bmesh.ops.delete(bm, geom=kill, context='FACES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(ob.data); bm.free(); ob.data.update(); return ob
 
 
-def torn_rim(ob, depth, slot, seed=3):
-    """turn every open border of the hide inwards: a strip of raw flesh (material slot `slot`) that runs from the torn edge into the body"""
+def torn_rim(ob, depth, slot, seed=3, near=None):
+    """turn every open border of the hide inwards: a strip of raw flesh (material slot `slot`) that runs from the torn edge into the body
+    (near = [(point, radius)]: only there, so that hems, cuffs and boot tops keep their own edge)"""
     bm = bmesh.new(); bm.from_mesh(ob.data); bm.normal_update(); uvl = bm.loops.layers.uv.active; edges = [e for e in bm.edges if e.is_boundary]
+    if near is not None:
+        edges = [e for e in edges if any(np.linalg.norm(np.array((e.verts[0].co + e.verts[1].co) / 2) - q) < r for q, r in near)]
     if not edges:
         bm.free(); return ob
     inner = {}
@@ -130,6 +133,37 @@ def torn_rim(ob, depth, slot, seed=3):
             for l, uvq in zip(f.loops, ((0.0, 0.0), (w, 0.0), (w, h), (0.0, h))):
                 l[uvl].uv = uvq
     bm.to_mesh(ob.data); bm.free(); ob.data.update(); return ob
+
+
+def coat_falls(body, P, W, head):
+    """the skirt of a coat (robe_sim.py) on a man who lies on his back: it stood off his thighs like a bell. Everything of the figure's clothes below the belt
+    comes down onto a height map of legs and ground whose steepest slope is a cloth's; folds keep a part of their depth, small stiff things go down as a whole"""
+    L.set_co(body, P); lab, n = islands(body); out = np.zeros(len(P), bool); mi = [i for i, m in enumerate(body.data.materials) if m and ('Outfit' in m.name or 'Gear' in m.name)]
+    for p in body.data.polygons:
+        if p.material_index in mi: out[list(p.vertices)] = True
+    cnt = np.bincount(lab, weights=out, minlength=n); coat = lab == int(np.argmax(cnt)); a = mesh_dir(head); ax = np.array([math.cos(a), math.sin(a)]); u = -(P[:, :2] @ ax)
+    lw = np.clip(limb_weight(W, LEG_KEYS, 'l') + limb_weight(W, LEG_KEYS, 'r'), 0, 1); under = np.zeros(len(P), bool)
+    for i in range(n):
+        k = lab == i
+        if cnt[i] and k.sum() > 60 and not coat[k].any() and lw[k].mean() > .9: under |= k
+    belt = np.percentile(u[coat & (W['pelvis'] > .6)], 20); F = [list(p.vertices) for p in body.data.polygons if under[list(p.vertices)].all()]; bv = BVHTree.FromPolygons(P.tolist(), F); lo = P[coat, :2].min(0) - .05; hi = P[coat, :2].max(0) + .05; c = .012; nx, ny = (np.ceil((hi - lo) / c)).astype(int) + 1; H = np.zeros((nx, ny))
+    for i in range(nx):
+        for j in range(ny):
+            h = bv.ray_cast(Vector((lo[0] + i * c, lo[1] + j * c, 1.)), Vector((0, 0, -1)))
+            if h[0] is not None: H[i, j] = h[0].z
+    pr = np.array([-ax[1], ax[0]]); X_, Y_ = np.meshgrid(lo[0] + np.arange(nx) * c, lo[1] + np.arange(ny) * c, indexing='ij'); gu = -(X_ * ax[0] + Y_ * ax[1]); gv = X_ * pr[0] + Y_ * pr[1]; pv = P[:, :2] @ pr      # hips and belly, which the figure does not have under his clothes
+    lu = u[under].min(); k = coat & (np.abs(u - belt) < .04); v0 = np.median(pv[k]); t0 = np.percentile(P[k, 2], 80) - .02; k = under & (u < lu + .05); t1 = np.percentile(P[k, 2], 90); v1 = np.median(pv[k]); half = np.percentile(np.abs(pv[k] - v1), 95)
+    w = np.clip((gu - belt) / max(lu + .03 - belt, .05), 0, 1); top = t0 + (t1 - t0) * w; e_ = 1 - ((gv - v0 - (v1 - v0) * w) / half) ** 2; H = np.maximum(H, np.where((gu > belt - .08) & (e_ > 0), top * np.sqrt(np.maximum(e_, 0)) ** .7 * np.clip((lu + .20 - gu) / .17, 0, 1) ** .5, 0))
+    for _ in range(40):
+        q = np.pad(H, 1, mode='edge'); H = np.maximum.reduce([H] + [q[1 + dx:nx + 1 + dx, 1 + dy:ny + 1 + dy] - 1.15 * c * math.hypot(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy])
+    for _ in range(3): q = np.pad(H, 1, mode='edge'); H = .5 * H + .125 * (q[2:, 1:-1] + q[:-2, 1:-1] + q[1:-1, 2:] + q[1:-1, :-2])
+    g = (P[:, :2] - lo) / c; i = np.clip(g.astype(int), 0, [nx - 2, ny - 2]); t = np.clip(g - i, 0, 1); hh = (H[i[:, 0], i[:, 1]] * (1 - t[:, 0]) + H[i[:, 0] + 1, i[:, 1]] * t[:, 0]) * (1 - t[:, 1]) + (H[i[:, 0], i[:, 1] + 1] * (1 - t[:, 0]) + H[i[:, 0] + 1, i[:, 1] + 1] * t[:, 0]) * t[:, 1]
+    x = np.clip((u - belt - .02) / .16, 0, 1); f = x * x * (3 - 2 * x); zm = float(np.median(P[under][:, 2])); want = hh + .010 + .22 * np.clip(P[:, 2] - zm, 0, .3); dz = np.minimum(want - P[:, 2], 0) * f * (P[:, 2] > zm)
+    print('COAT', int(coat.sum()), 'points, down by at most', round(float(-dz[coat].min()), 3)); P = P.copy(); P[coat, 2] += dz[coat]
+    for k_ in range(n):
+        k = lab == k_
+        if cnt[k_] and not under[k].any() and not coat[k].any() and lw[k].mean() < .9 and u[k].mean() > belt - .03: P[k, 2] += dz[k].mean()
+    return P
 
 
 def scale_all(obs, s):
@@ -179,7 +213,7 @@ def m_blood(name='blood', k=1.0):
     t.set(base=col, rough=t.mixf(clot, t.maprange(deep, 0, 1, 0.44, 0.27), 0.50), normal=t.bump(t.math('ADD', t.math('MULTIPLY', n, 0.4), clot), 0.14, 0.0015), spec=0.38); return t.mat
 
 
-def worn_steel(mat, bc_path):
+def worn_steel(mat, bc_path, grime_k=0.86, tar_k=1.0, dent_k=0.7):
     """turn a clean plate-armour material into worn steel: the silver base colour map, grime in patches, scratches, dull and uneven
     roughness, dents. Rewires base colour, roughness and normal of its Principled BSDF."""
     nt = mat.node_tree; Lk = nt.links; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
@@ -210,9 +244,9 @@ def worn_steel(mat, bc_path):
     mp2 = node('ShaderNodeMapping'); mp2.inputs['Scale'].default_value = (8.0, 240.0, 11.0); mp2.inputs['Rotation'].default_value = (0.8, 0.1, 0.4); Lk.new(geo.outputs['Position'], mp2.inputs['Vector'])
     s1 = ramp(noise(1.0, 2, mp.outputs[0]), 0.70, 0.76); s2 = ramp(noise(1.0, 2, mp2.outputs[0]), 0.71, 0.77)
     mx = node('ShaderNodeMath', operation='MAXIMUM'); Lk.new(s1, mx.inputs[0]); Lk.new(s2, mx.inputs[1]); scr = mx.outputs[0]
-    g2 = node('ShaderNodeMath', operation='MULTIPLY'); Lk.new(grime, g2.inputs[0]); g2.inputs[1].default_value = 0.86
+    g2 = node('ShaderNodeMath', operation='MULTIPLY'); Lk.new(grime, g2.inputs[0]); g2.inputs[1].default_value = grime_k
     col = mixc(g2.outputs[0], bc.outputs[0], (0.030, 0.026, 0.022))          # old oil, dirt and rust-brown in patches
-    tar = mixc(ramp(noise(3.0, 5), 0.44, 0.70), col, (0.085, 0.052, 0.034)); sc2 = node('ShaderNodeMath', operation='MULTIPLY'); Lk.new(scr, sc2.inputs[0]); sc2.inputs[1].default_value = 0.55
+    tk = node('ShaderNodeMath', operation='MULTIPLY'); Lk.new(ramp(noise(3.0, 5), 0.44, 0.70), tk.inputs[0]); tk.inputs[1].default_value = tar_k; tar = mixc(tk.outputs[0], col, (0.085, 0.052, 0.034)); sc2 = node('ShaderNodeMath', operation='MULTIPLY'); Lk.new(scr, sc2.inputs[0]); sc2.inputs[1].default_value = 0.55
     col = mixc(sc2.outputs[0], tar, (0.52, 0.52, 0.53))                      # bright scratches through to clean steel
     Lk.new(col, b.inputs['Base Color'])
     r = b.inputs['Roughness']; old = r.links[0].from_socket if r.links else None
@@ -223,14 +257,14 @@ def worn_steel(mat, bc_path):
     nrm = b.inputs['Normal']; oldn = nrm.links[0].from_socket if nrm.links else None
     vo = node('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 11.0; Lk.new(geo.outputs['Position'], vo.inputs['Vector'])
     dent = ramp(vo.outputs['Distance'], 0.0, 0.22); hh = node('ShaderNodeMath', operation='ADD'); Lk.new(dent, hh.inputs[0]); s3 = node('ShaderNodeMath', operation='MULTIPLY'); Lk.new(scr, s3.inputs[0]); s3.inputs[1].default_value = -0.25; Lk.new(s3.outputs[0], hh.inputs[1])
-    bp = node('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.7; bp.inputs['Distance'].default_value = 0.006; Lk.new(hh.outputs[0], bp.inputs['Height'])
+    bp = node('ShaderNodeBump'); bp.inputs['Strength'].default_value = dent_k; bp.inputs['Distance'].default_value = 0.006; Lk.new(hh.outputs[0], bp.inputs['Height'])
     if oldn is not None:
         Lk.new(oldn, bp.inputs['Normal'])
     Lk.new(bp.outputs['Normal'], nrm)
     return mat
 
 
-def bloody(mat, centres, ground=0.10, amount=1.0, spatter=0.62, keep_metal=False, drench=0.0, use_link=False, runs=None, char=0.0, vivid=None):
+def bloody(mat, centres, ground=0.10, amount=1.0, spatter=0.62, keep_metal=False, drench=0.0, use_link=False, runs=None, char=0.0, vivid=None, living=False, patch=1.2):
     """soak a baked material in blood: around each (xyz, radius) centre, wherever it comes near the ground, and in spatters elsewhere.
     Rewires base colour, roughness and metallic of its Principled BSDF; the base colour is taken straight from the BC map (no AO multiply)."""
     nt = mat.node_tree; Lk = nt.links; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); bc = next((n for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.upper().split('.')[0].endswith('_BC')), None)
@@ -252,6 +286,8 @@ def bloody(mat, centres, ground=0.10, amount=1.0, spatter=0.62, keep_metal=False
             else:
                 Lk.new(v, n.inputs[i])
         return n.outputs[0]
+    if mat.get('dink_tint') and base_src is not None:       # hair atlases are neutral: the game multiplies them by the figure's colour (HAIR_LOOK)
+        tn = node('ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); tn.inputs[0].default_value = 1.0; Lk.new(base_src, tn.inputs[6]); tn.inputs[7].default_value = tuple(float(x) for x in mat['dink_tint']) + (1,); base_src = tn.outputs[2]
     geo = node('ShaderNodeNewGeometry'); sep = node('ShaderNodeSeparateXYZ'); Lk.new(geo.outputs['Position'], sep.inputs[0]); near = None
     for c, r in centres:
         d = node('ShaderNodeVectorMath', operation='DISTANCE'); Lk.new(geo.outputs['Position'], d.inputs[0]); d.inputs[1].default_value = tuple(float(x) for x in c)
@@ -259,7 +295,7 @@ def bloody(mat, centres, ground=0.10, amount=1.0, spatter=0.62, keep_metal=False
     noi = node('ShaderNodeTexNoise'); noi.inputs['Scale'].default_value = 7.0; noi.inputs['Detail'].default_value = 6.0; noi.inputs['Roughness'].default_value = 0.7; Lk.new(geo.outputs['Position'], noi.inputs['Vector'])
     spk = node('ShaderNodeTexNoise'); spk.inputs['Scale'].default_value = 130.0; spk.inputs['Detail'].default_value = 2.0; Lk.new(geo.outputs['Position'], spk.inputs['Vector'])
     low = mth('SUBTRACT', 1.0, mth('DIVIDE', sep.outputs[2], ground), clamp=True)
-    field = mth('ADD', mth('ADD', mth('MULTIPLY', near if near is not None else 0.0, 1.25), mth('MULTIPLY', low, 0.9)), mth('MULTIPLY', mth('SUBTRACT', noi.outputs['Fac'], 0.5), 1.2))
+    field = mth('ADD', mth('ADD', mth('MULTIPLY', near if near is not None else 0.0, 1.25), mth('MULTIPLY', low, 0.9)), mth('MULTIPLY', mth('SUBTRACT', noi.outputs['Fac'], 0.5), patch))
     if runs:                                        # blood run down from a wound: streaks drawn out along Z, under and round (xyz, radius)
         rc, rr = runs; flat = node('ShaderNodeVectorMath', operation='MULTIPLY'); Lk.new(geo.outputs['Position'], flat.inputs[0]); flat.inputs[1].default_value = (1.0, 1.0, 0.0)
         dd = node('ShaderNodeVectorMath', operation='DISTANCE'); Lk.new(flat.outputs[0], dd.inputs[0]); dd.inputs[1].default_value = (float(rc[0]), float(rc[1]), 0.0)
@@ -273,13 +309,26 @@ def bloody(mat, centres, ground=0.10, amount=1.0, spatter=0.62, keep_metal=False
     soak = mth('MULTIPLY', mth('SUBTRACT', field, 0.30), 5.0, clamp=True); spat = mth('MULTIPLY', mth('SUBTRACT', spk.outputs['Fac'], spatter), 14.0, clamp=True)
     mask = mth('MULTIPLY', mth('MAXIMUM', soak, mth('MULTIPLY', spat, 0.85)), 0.96 * amount, clamp=True)
     dark = node('ShaderNodeMix', data_type='RGBA'); Lk.new(noi.outputs['Fac'], dark.inputs[0]); dark.inputs[6].default_value = (tuple(vivid[0]) if vivid else BLOOD_DARK) + (1,); dark.inputs[7].default_value = (tuple(vivid[1]) + (1,)) if vivid else (0.075, 0.003, 0.003, 1)      # vivid: fresh blood as bright as the 1997 picture (15 Nov 2026 look pass)
+    wet_ = 0.22
+    if living:                                      # 28 Dec 2026: one even lacquer read as red plastic. A smeared film lets skin and weave through, blood lies thick and dark between, clots go dull
+        fn = node('ShaderNodeTexNoise'); fn.inputs['Scale'].default_value = 19.0; fn.inputs['Detail'].default_value = 5.0; fn.inputs['Roughness'].default_value = 0.62; Lk.new(geo.outputs['Position'], fn.inputs['Vector'])
+        amt = mth('ADD', mth('MULTIPLY', mth('SUBTRACT', field, 0.30), 0.55, clamp=True), mth('MULTIPLY', mth('SUBTRACT', fn.outputs['Fac'], 0.5), 1.9))
+        thick = mth('MULTIPLY', mth('SUBTRACT', amt, 0.10), 3.4, clamp=True); clot = mth('MULTIPLY', mth('SUBTRACT', amt, 0.62), 4.0, clamp=True)
+        film = node('ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); film.inputs[0].default_value = 1.0; film.inputs[7].default_value = (0.46, 0.055, 0.035, 1)
+        if base_src is not None:
+            Lk.new(base_src, film.inputs[6])
+        else:
+            film.inputs[6].default_value = base_def
+        body_ = node('ShaderNodeMix', data_type='RGBA'); Lk.new(thick, body_.inputs[0]); Lk.new(film.outputs[2], body_.inputs[6]); Lk.new(dark.outputs[2], body_.inputs[7])
+        dk = node('ShaderNodeMix', data_type='RGBA'); Lk.new(clot, dk.inputs[0]); Lk.new(body_.outputs[2], dk.inputs[6]); dk.inputs[7].default_value = (0.011, 0.0017, 0.0015, 1); dark = dk
+        wet_ = mth('ADD', mth('SUBTRACT', 0.50, mth('MULTIPLY', thick, 0.20)), mth('ADD', mth('MULTIPLY', clot, 0.26), mth('MULTIPLY', mth('SUBTRACT', spk.outputs['Fac'], 0.5), 0.3)))
     mix = node('ShaderNodeMix', data_type='RGBA'); Lk.new(mask, mix.inputs[0])
     if base_src is not None:
         Lk.new(base_src, mix.inputs[6])
     else:
         mix.inputs[6].default_value = base_def
     Lk.new(dark.outputs[2], mix.inputs[7]); Lk.new(mix.outputs[2], b.inputs['Base Color'])
-    for ch, wet in (('Roughness', 0.22), ('Metallic', None if keep_metal else 0.0)):
+    for ch, wet in (('Roughness', wet_), ('Metallic', None if keep_metal else 0.0)):
         if wet is None:
             continue
         s = b.inputs[ch]; m2 = node('ShaderNodeMix', data_type='FLOAT'); Lk.new(mth('MULTIPLY', mask, 0.85), m2.inputs[0])
@@ -287,7 +336,11 @@ def bloody(mat, centres, ground=0.10, amount=1.0, spatter=0.62, keep_metal=False
             Lk.new(s.links[0].from_socket, m2.inputs[2])
         else:
             m2.inputs[2].default_value = s.default_value
-        m2.inputs[3].default_value = wet; Lk.new(m2.outputs[0], s)
+        if isinstance(wet, (int, float)):
+            m2.inputs[3].default_value = wet
+        else:
+            Lk.new(wet, m2.inputs[3])
+        Lk.new(m2.outputs[0], s)
     if char:                                        # sprite 355: the body lay in the burning house: charred black in patches over the red, dry and cracked
         cn = node('ShaderNodeTexNoise'); cn.inputs['Scale'].default_value = 5.5; cn.inputs['Detail'].default_value = 7.0; cn.inputs['Roughness'].default_value = 0.75; Lk.new(geo.outputs['Position'], cn.inputs['Vector'])
         vor = node('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); vor.inputs['Scale'].default_value = 85.0; Lk.new(geo.outputs['Position'], vor.inputs['Vector'])
@@ -673,11 +726,11 @@ CHAR_TEX = ('Mother', 'Milder', 'Dink')
 # open: (along the body from its middle, across, half length, half width, turn against the body axis, what shows: 'ribs', 'gut' or both)
 # sever: (bone name prefixes, side, moved along the body, moved across, turned)
 PEOPLE = {
-    'Corpse_Girl': dict(rig=('npc_girl', 'Girl', 'SK_Girl_PR'), who='girl', fams=['corpse_girl', '335 people/girl/death-'], head=150, spr='335_01', seed=335, turn=-40, flat=(0.09, 0.3),
+    'Corpse_Girl': dict(rig=('..', 'Characters/NPC/Girl', 'SK_Girl_Photoreal'), hair=(1.3, 1.03, 1.0), who='girl', fams=['corpse_girl', '335 people/girl/death-'], head=150, spr='335_01', seed=335, turn=-40, flat=(0.09, 0.3), lay=[('hand_l', 78, -0.42, 0.46, 0.5), ('hand_r', 'flat', 0.30, -0.42, 0.9)],
                         arms=(((0.95, -0.3), (0.2, 0.98)), ((0.55, -0.83), (0.85, -0.5))), legs=(((0.30, -0.95), (-0.05, -1.0)), ((0.12, -0.99), (0.3, -0.95))),
                         open=[(0.02, 0.0, 0.17, 0.085, 0.15, 'ribs gut')], sever=[(('calf', 'foot', 'ball'), 'l', -0.10, 0.16, 0.7), (('lowerarm', 'hand'), 'r', 0.05, -0.14, -0.9)],
                         dresses='the village girl torn open: belly and chest laid open over ribs and entrails, a leg and a forearm torn off beside her, in her blood'),
-    'Corpse_Maiden': dict(rig=('npc_maiden_red', 'Maiden_Red', 'SK_Maiden_Red_PR'), who='woman in the crimson dress', fams=['corpse_maiden', '245 people/maiden/red/death-'], head=205, spr='245_01', seed=245, turn=35, skirt=0.3,
+    'Corpse_Maiden': dict(rig=('..', 'Characters/NPC/MaidenRed', 'SK_MaidenRed_Photoreal'), swap=('Outfit', 'Textures/T_MaidenRed_PR_Outfit_BC.png'), hair=(1.3, 1.03, 1.0), who='woman in the crimson dress', fams=['corpse_maiden', '245 people/maiden/red/death-'], head=205, spr='245_01', seed=245, turn=35, skirt=0.3,
                           arms=(((0.8, -0.6), (0.9, 0.4)), ((0.9, -0.42), (0.35, -0.93))), legs=(((0.14, -0.99), (0.0, -1.0)), ((0.26, -0.96), (-0.1, -1.0))),
                           open=[(0.10, 0.0, 0.24, 0.10, -0.1, 'ribs gut')], sever=[],
                           dresses='the woman in the crimson dress torn open from throat to belly, ribs bare, entrails pulled out onto the ground, in her blood'),
@@ -697,19 +750,19 @@ PEOPLE = {
                       pool_rgb=dict(thin=(196, 18, 11), mid=(162, 10, 7), deep=(108, 5, 4), dried=(112, 18, 11), smear=(160, 16, 10)), pool_under=True, pool_fill=3,
                       open=[(0.20, 0.0, 0.13, 0.040, 0.5, 'ribs')], sever=[],
                       dresses='a dead young man in the hero\'s clothes on his back, the chest split, his head and shoulders in a wide pool of blood'),
-    'Corpse_Merchant': dict(rig=('npc_merchant_blue', 'Merchant', 'SK_Merchant_PR'), who='merchant', fams=['corpse_merchant', '345 people/merchant/death-'], head=205, spr='345_01', seed=345, turn=-30,
+    'Corpse_Merchant': dict(rig=('..', 'Characters/NPC/Merchant', 'SK_Merchant_Photoreal'), hair=(2.2, 1.4, 0.92), who='merchant', fams=['corpse_merchant', '345 people/merchant/death-'], head=205, spr='345_01', seed=345, turn=-30, coat=True,
                             arms=(((0.9, -0.42), (0.6, 0.8)), ((0.6, -0.8), (0.9, -0.4))), legs=(((0.2, -0.98), (0.02, -1.0)), ((0.34, -0.94), (-0.12, -1.0))),
-                            open=[(0.20, 0.0, 0.20, 0.040, 0.7, 'ribs'), (-0.02, 0.02, 0.17, 0.050, -0.55, 'gut')], sever=[(('lowerarm', 'hand'), 'l', 0.12, 0.20, 1.1)],
+                            open=[(0.10, 0.0, 0.20, 0.040, 0.7, 'ribs'), (-0.05, 0.02, 0.17, 0.050, -0.55, 'gut')], sever=[(('lowerarm', 'hand'), 'l', 0.12, 0.20, 1.1)],
                             dresses='the merchant (blue) hacked down: the chest split to the ribs, the belly cut open with entrails out, a forearm struck off, in his blood'),
-    'Corpse_Merchant_Green': dict(rig=('npc_merchant_blue', 'Merchant', 'SK_Merchant_PR'), who='merchant', fams=['corpse_merchant', '385 people/merchant/green/death-'], head=335, spr='385_01', seed=385, turn=40, swap=('Outfit', 'T_Merchant_PR_Outfit_Green_BC.png'),
+    'Corpse_Merchant_Green': dict(rig=('..', 'Characters/NPC/Merchant', 'SK_Merchant_Photoreal'), hair=(2.2, 1.4, 0.92), who='merchant', fams=['corpse_merchant', '385 people/merchant/green/death-'], head=335, spr='385_01', seed=385, turn=40, coat=True, swap=('Outfit,Gear', '../MerchantGreen/Textures/T_MerchantGreen_PR_Outfit_BC.png'),      # boots, pouch and cap show the same map
                                   arms=(((0.7, -0.7), (0.95, -0.3)), ((0.95, -0.3), (0.3, 0.95))), legs=(((0.36, -0.93), (-0.15, -1.0)), ((0.16, -0.99), (0.05, -1.0))),
-                                  open=[(0.0, 0.0, 0.21, 0.055, 1.25, 'gut'), (0.24, -0.03, 0.15, 0.035, -0.5, 'ribs')], sever=[],
+                                  open=[(-0.05, 0.0, 0.21, 0.055, 1.25, 'gut'), (0.12, -0.03, 0.15, 0.035, -0.5, 'ribs')], sever=[],
                                   dresses='the merchant in green hacked down: the belly cut across with entrails out, the shoulder and chest split to the ribs, in his blood'),
-    'Corpse_Peasant': dict(rig=('npc_peasant', 'Peasant', 'SK_Peasant_PR'), who='peasant', fams=['corpse_peasant', '415 people/peasant2/death-'], head=120, spr='415_01', seed=415, turn=-35, pole=True, drop_tool=True,
+    'Corpse_Peasant': dict(rig=('..', 'Characters/NPC/Peasant', 'SK_Peasant_Photoreal'), hair=(1.9, 1.5, 1.2), who='peasant', fams=['corpse_peasant', '415 people/peasant2/death-'], head=120, spr='415_01', seed=415, turn=-35, lay=[('root', 'flat', -0.05, 0.62, 0.06)],
                            arms=(((0.6, -0.8), (0.3, 0.95)), ((0.95, -0.3), (0.7, -0.7))), legs=(((0.18, -0.98), (0.0, -1.0)), ((0.30, -0.95), (-0.1, -1.0))),
                            open=[(0.18, 0.0, 0.22, 0.045, -0.75, 'ribs'), (-0.05, 0.0, 0.16, 0.05, 0.6, 'gut')], sever=[],
-                           dresses='the peasant hacked down: the chest split to the ribs, the belly cut open, his long-handled sickle beside him, in his blood'),
-    'Corpse_Soldier': dict(rig=('npc_soldier', 'Soldier', 'SK_Soldier_PR'), who='soldier (Milder)', fams=['corpse_soldier', '405 people/soldier/death-'], head=215, spr='405_01', seed=405, turn=30, drench=0.24, vivid=((0.028, 0.0015, 0.0015), (0.20, 0.009, 0.006)), pool_rgb=dict(thin=(150, 12, 8), mid=(108, 6, 5), deep=(58, 3, 3), dried=(92, 16, 10), smear=(122, 14, 9)),
+                           dresses='the peasant hacked down: the chest split to the ribs, the belly cut open, his scythe beside him, in his blood'),
+    'Corpse_Soldier': dict(rig=('..', 'Characters/Milder', 'SK_Milder_Photoreal'), swap=('Outfit', '../NPC/Soldier/Textures/T_Soldier_PR_Outfit_BC.png'), hair=(0.85, 0.8, 0.75), who='soldier (Milder)', fams=['corpse_soldier', '405 people/soldier/death-'], head=215, spr='405_01', seed=405, turn=30, drench=0.24, vivid=((0.028, 0.0015, 0.0015), (0.20, 0.009, 0.006)), pool_rgb=dict(thin=(150, 12, 8), mid=(108, 6, 5), deep=(58, 3, 3), dried=(92, 16, 10), smear=(122, 14, 9)),
                            arms=(((0.9, -0.42), (0.95, 0.3)), ((0.7, -0.7), (0.5, -0.87))), legs=(((0.22, -0.97), (0.0, -1.0)), ((0.34, -0.94), (-0.14, -1.0))),
                            open=[(0.0, 0.0, 0.20, 0.055, 0.9, 'gut'), (0.22, 0.02, 0.16, 0.035, -0.4, 'ribs')], sever=[],
                            dresses='the soldier hacked through jerkin and mail: the belly cut across with entrails out, the chest split to the ribs, in his blood'),
@@ -731,7 +784,16 @@ def boundary_centre(ob):
 
 def person2(name, prev=False, refit=None):
     v = PEOPLE[name]; asset = 'SM_%s_PR' % name; outdir = os.path.join(CORP, name); foot_m = FOOT[name]
-    arm, d = open_src(v['rig'][:2], v['rig'][2] + '.blend'); relink([d] + [os.path.join(L.PP, 'Characters', b, 'Textures') for b in CHAR_TEX]); src = bpy.data.objects[v['rig'][2] + '_LOD0']
+    arm, d = open_src(v['rig'][:2], v['rig'][2] + '.blend'); relink([d, os.path.join(d, 'Textures')] + [os.path.join(L.PP, 'Characters', b, 'Textures') for b in CHAR_TEX]); src = bpy.data.objects[v['rig'][2] + '_LOD0']
+    props = []
+    for k_, (bone_, how, da, dp, yaw) in enumerate(v.get('lay', ())):       # what the living figure holds or stands beside: taken off before the pose, laid on the ground after it (28 Dec 2026)
+        gi = [g.index for g in src.vertex_groups if g.name == bone_]; ms = {i for i, m in enumerate(src.data.materials) if m and 'Gear' in m.name}; own = np.zeros(len(src.data.vertices), bool)
+        for p in src.data.polygons:
+            if p.material_index in ms:
+                own[list(p.vertices)] = True
+        own &= np.array([sum(g.weight for g in vx.groups if g.group in gi) > 0.5 for vx in src.data.vertices])
+        if own.any():
+            o = split_verts(src, own, 'prop_%d' % k_); o.vertex_groups.clear(); o.modifiers.clear(); props.append((o, how, da, dp, yaw))
     if v.get('drop_tool'):                           # a long tool skinned to a hand (the peasant's scythe) would stand in the air: his sickle is laid beside him instead
         lab, k = islands(src); P0 = L.co(src); names = [g.name for g in src.vertex_groups]; hands = [names.index(n) for n in ('hand_l', 'hand_r') if n in names]
         hw = np.array([max([g.weight for g in vx.groups if g.group in hands] or [0.0]) for vx in src.data.vertices]); tool = np.zeros(len(P0), bool)
@@ -748,12 +810,13 @@ def person2(name, prev=False, refit=None):
             x, y, z = (d_[0], 0.0, d_[1]) if len(d_) == 2 else d_       # (x, z) lies in the plane of the back; (x, y, z) with y < 0 lifts the limb off the ground (knees drawn up)
             aim(arm, b + side, (sx * x, y, z))
     world_rot(arm, 'head', 'Z', v.get('turn', 30)); world_rot(arm, 'neck_01', 'Y', v.get('turn', 30) * 0.3)
-    body, W = posed_copy(src, name.lower()); drop_everything_but([body]); body.hide_render = False; body.hide_viewport = False
+    body, W = posed_copy(src, name.lower()); drop_everything_but([body] + [p_[0] for p_ in props]); body.hide_render = False; body.hide_viewport = False
     for w in list(bpy.data.worlds):
         bpy.data.worlds.remove(w)
     if v.get('swap'):
-        m = next(m for m in body.data.materials if v['swap'][0] in m.name); n = next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.upper().split('.')[0].endswith('_BC'))
-        im = bpy.data.images.load(os.path.join(d, v['swap'][1])); im.colorspace_settings.name = 'sRGB'; n.image = im
+        for slot in v['swap'][0].split(','):
+            m = next(m for m in body.data.materials if slot in m.name); n = next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.upper().split('.')[0].endswith('_BC'))
+            im = bpy.data.images.load(os.path.join(d, v['swap'][1])); im.colorspace_settings.name = 'sRGB'; n.image = im
     lay_down(body, 0.0); P = L.co(body); c0 = P.mean(0); hd = P[W['head'] > 0.5].mean(0) - c0
     spin_z([body], mesh_dir(v['head']) - math.atan2(hd[1], hd[0]), pivot=c0[:2]); P = L.co(body); P[:, :2] -= (P[:, :2].min(0) + P[:, :2].max(0)) / 2; P[:, 2] -= P[:, 2].min()
     torso = (W['spine_02'] + W['spine_03'] + W['pelvis']) > 0.5; tc = P[torso].mean(0)
@@ -769,6 +832,8 @@ def person2(name, prev=False, refit=None):
             drop = P[sel & (t_ > 0.7)][:, 2].min() - 0.004; P[:, 2] -= m * t_ * drop
     if v.get('flat'):                                # a skirt standing out round the legs settles flat
         zc, k_ = v['flat']; lg = np.clip(limb_weight(W, LEG_KEYS, 'l') + limb_weight(W, LEG_KEYS, 'r') + W['pelvis'], 0, 1); z = P[:, 2]; P[:, 2] = np.where(z > zc, z - lg * (z - zc) * (1 - k_), z)
+    if v.get('coat'):
+        P = coat_falls(body, P, W, v['head'])
     if v.get('knees'):                               # knees drawn up (picture 436 frame 16): the thigh turns up about the hip, the shin comes back down to the foot
         def rot(Q, o, ax, an):
             q = Q - o; c_, s_ = math.cos(an), math.sin(an); return o + q * c_ + np.cross(ax, q) * s_ + np.outer(q @ ax, ax) * (1 - c_)
@@ -814,6 +879,14 @@ def person2(name, prev=False, refit=None):
             both(lambda dense, q=q, r=r, j=j: lump('stump_%d_%d_%s' % (len(parts), j, dense), q, (r * 1.2, r * 1.2, r), v['seed'] + j, 4 if dense else 2, amp=0.4, freq=3.0, flat=0.003), flesh)
             dq = (q - (pc if j == 0 else pc + mv)); dq[2] = 0; dq = dq / max(np.linalg.norm(dq), 1e-6) * (-1 if j == 0 else 1)       # out of the stump
             both(lambda dense, q=q, dq=dq, j=j: L.tube('stumpbone_%d_%d_%s' % (len(parts), j, dense), np.array([q - dq * 0.02, q + dq * 0.035]), 0.010 * s, sides=10 if dense else 5), bone)
+    for o, how, da, dp, yaw in props:
+        Q = L.co(o); Q = (Q - (Q.min(0) + Q.max(0)) / 2) * s
+        if how == 'flat':                            # its longest line along the ground, its thinnest side up
+            e = np.linalg.svd(Q - Q.mean(0), full_matrices=False)[2]; e[2] = np.cross(e[0], e[1]); Q = Q @ e.T
+        else:                                        # tipped over on its side by so many degrees
+            t_ = math.radians(how); Q = Q @ np.array([[1, 0, 0], [0, math.cos(t_), -math.sin(t_)], [0, math.sin(t_), math.cos(t_)]]).T
+        cy, sy = math.cos(a + yaw), math.sin(a + yaw); Q = Q @ np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]]).T; Q[:, 2] -= Q[:, 2].min() - 0.003
+        Q[:, :2] += c[:2] + (axis * da + perp * (1 if perp[1] < 0 else -1) * dp) * s; o.matrix_world.identity(); L.set_co(o, Q); o.hide_render = False; o.hide_viewport = False; parts.append(o); hi.append(o)       # dp > 0: towards the camera
     # ---- the body opened: the front cut away over a ragged patch, the edge turned in as raw flesh, and what lies inside
     bvh = bvh_of(body); body.data.materials.append(flesh); slot = len(body.data.materials) - 1
     for i, (ta, tp, ha, hb, turn, inside) in enumerate(v.get('open', ())):
@@ -848,15 +921,31 @@ def person2(name, prev=False, refit=None):
                     rr = 0.0115 * s * (1 + 0.18 * np.sin(u * 50 + ph)); zz = np.maximum(ztop * 0.85 * (1 - np.clip(u * 2.4, 0, 1)) ** 2, 0.0) + rr + 0.004 * np.sin(u * 37 + ph)
                     for k_ in range(m_):                # ride over the body where it is still under the path
                         hsurf = drop_on(bvh, path[k_, 0], path[k_, 1]); zz[k_] = max(zz[k_], (float(hsurf[0][2]) + rr[k_] * 0.8) if (hsurf is not None and u[k_] > 0.12) else 0.0)
+                    st_ = np.append(0.0, np.linalg.norm(np.diff(path, axis=0), axis=1))
+                    for k_ in range(1, m_):             # it slides down the flank, it does not drop from it like a pole
+                        zz[k_] = max(zz[k_], zz[k_ - 1] - 1.7 * st_[k_])
                     out.append(L.tube('gut_%d_%d_%s' % (i, j, dense), np.column_stack([path, zz]), rr, sides=12 if dense else 6))
                 return out
             both(guts, gut)
-    torn_rim(body, 0.016 * s, slot, seed=v['seed'])
+    lab_, n_ = islands(body); Pb = L.co(body); cnt = np.bincount(lab_, minlength=n_); cloth = np.zeros(len(Pb), int); ms = {i: 40 if 'Outfit' in m.name else 160 for i, m in enumerate(body.data.materials) if m and ('Outfit' in m.name or 'Skin' in m.name)}      # a pouch or button of the outfit stays
+    for p in body.data.polygons:
+        if p.material_index in ms:
+            cloth[list(p.vertices)] = ms[p.material_index]
+    scrap = np.zeros(len(Pb), bool)                  # a shred of cloth cut free by the opening would hang in the air
+    for i in np.nonzero(cnt < 160)[0]:
+        m_ = lab_ == i; q = Pb[m_].mean(0)
+        if cnt[i] < cloth[m_].min() and any(np.linalg.norm(q - w_) < r_ + 0.06 for w_, r_ in wounds):
+            scrap |= m_
+    if scrap.any():
+        bpy.data.objects.remove(split_verts(body, scrap, 'scrap')); print('SCRAPS', name, int(scrap.sum()), 'vertices')
+    torn_rim(body, 0.016 * s, slot, seed=v['seed'], near=[(np.array(q_), r_ + 0.06) for q_, r_ in wounds] if v.get('coat') else None)
     # ---- blood round the wounds, soaked in where the body lies in the pool, a few thrown spots: the clothes keep their colour
     for m in list(body.data.materials) + [p.data.materials[0] for p in parts if p.data.materials]:
         ensure_principled(m)
+        if v.get('hair') and '_Hair' in m.name:
+            m['dink_tint'] = list(v['hair'])
         if any(n.type == 'TEX_IMAGE' and n.image and n.image.name.upper().split('.')[0].endswith('_BC') for n in m.node_tree.nodes) and not m.get('dink_bloodied') and 'Eyes' not in m.name:
-            bloody(m, wounds or [(np.array([c[0], c[1], 0.1]), 0.2)], ground=0.07 * s, amount=1.0, spatter=0.63, drench=v.get('drench', 0.17), char=v.get('char', 0.0), vivid=v.get('vivid')); m['dink_bloodied'] = True      # soaked in patches, as the pictures are red in patches
+            bloody(m, wounds or [(np.array([c[0], c[1], 0.1]), 0.2)], ground=0.07 * s, amount=1.0, spatter=0.63, drench=v.get('drench', 0.17), char=v.get('char', 0.0), vivid=v.get('vivid'), living=True); m['dink_bloodied'] = True      # soaked in patches, as the pictures are red in patches
     extra_pts = None
     if v.get('pole'):
         side = perp * (1 if perp[1] < 0 else -1); p0 = c[:2] + axis * 0.80 * s + side * 0.34 * s; p1 = c[:2] - axis * 0.90 * s + side * 0.42 * s; wood = m_pole('pole_' + name)
@@ -921,6 +1010,17 @@ def islands(ob):
     bm.free(); return lab, k
 
 
+def splinters(name, tip, axis, r, seed, long=0.11, n=8):
+    """the torn end of a snapped pole: long thin slivers of uneven length standing round the break"""
+    rg = np.random.default_rng(seed); ax = np.asarray(axis, float); ax /= np.linalg.norm(ax); e = np.cross(ax, [0.3, 0.9, 0.2]); e /= np.linalg.norm(e); f = np.cross(ax, e); V, F = [], []
+    for i in range(n):
+        a = 2 * math.pi * (i + rg.uniform(-.25, .25)) / n; q = r * (0.62 if i % 3 else 0.25); m = tip + (e * math.cos(a) + f * math.sin(a)) * q; h = long * rg.uniform(0.18, 1.0); w = r * rg.uniform(0.38, 0.60); k = len(V)
+        for j in range(3):
+            b = a + 2 * math.pi * j / 3; V.append(m + (e * math.cos(b) + f * math.sin(b)) * w - ax * 0.012)
+        V.append(m + ax * h + (e * math.cos(a) + f * math.sin(a)) * r * rg.uniform(-.1, .5)); F += [(k, k + 1, k + 3), (k + 1, k + 2, k + 3), (k + 2, k, k + 3)]
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in V], [], F); me.update(); ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob); return ob
+
+
 def knight(prev=False):
     name = 'Corpse_Knight'; asset = 'SM_%s_PR' % name; outdir = os.path.join(CORP, name)
     arm, kd = open_src(('npc_knight_blue', 'Knight'), 'SK_Knight_PR.blend'); src = bpy.data.objects['SK_Knight_PR_LOD0']
@@ -932,10 +1032,22 @@ def knight(prev=False):
         if hw[m].mean() > 0.5 and (P0[m, 2].max() > 1.8 or np.ptp(P0[m, 2]) > 1.2):
             hal |= m
     shaft_isl = max(range(k), key=lambda i: np.ptp(P0[lab == i, 2]) if hal[lab == i].all() else -1.0); is_shaft = lab == shaft_isl
-    for b, ax, deg in [('upperarm_l', 'Y', 62), ('lowerarm_l', 'Y', 25), ('upperarm_r', 'Y', -58), ('lowerarm_r', 'Y', -30), ('thigh_l', 'Y', 16), ('thigh_r', 'Y', -14), ('calf_r', 'X', 22), ('head', 'Z', 30)]:
-        world_rot(arm, b, ax, deg)
+    for i in range(k):                                                       # the iron foot of the pole goes with the pole
+        if hw[lab == i].mean() > 0.5 and P0[lab == i, 2].max() < 0.5:
+            is_shaft |= lab == i; hal |= lab == i
+    # dead weight on his back (+Y is down): feet fall outwards, one knee stands a little, arms lie on the ground beside him
+    down = np.percentile(P0[~hal & (P0[:, 2] > 1.0) & (np.abs(P0[:, 0]) < 0.2)][:, 1], 99)
+    world_rot(arm, 'thigh_l', 'Z', 38); world_rot(arm, 'thigh_r', 'Z', -24); world_rot(arm, 'head', 'Z', 30)
+
+    def lay(bone, child, out, up):
+        """the bone lies `out` degrees away from the feet, its far joint `up` metres above the ground"""
+        h = np.array(bone_pos(arm, bone)); L_ = np.linalg.norm(np.array(bone_pos(arm, child)) - h); dy = float(np.clip((down - up) - h[1], -0.95 * L_, 0.95 * L_)); flat = math.sqrt(L_ * L_ - dy * dy); a = math.radians(out)
+        aim(arm, bone, (math.sin(a) * flat, dy, -math.cos(a) * flat))
+    for bone, child, out, up in [('thigh_l', 'calf_l', 15, .10), ('calf_l', 'foot_l', 13, .075), ('thigh_r', 'calf_r', -13, .24), ('calf_r', 'foot_r', -9, .075),
+                                 ('upperarm_l', 'lowerarm_l', 58, .075), ('lowerarm_l', 'hand_l', 84, .065), ('upperarm_r', 'lowerarm_r', -48, .075), ('lowerarm_r', 'hand_r', -98, .065)]:
+        lay(bone, child, out, up)
     skin, W = posed_copy(src, 'knight'); drop_everything_but([skin]); mat = skin.data.materials[0]
-    ensure_principled(mat); worn_steel(mat, os.path.join(kd, 'T_Knight_PR_Silver_BC.png'))      # sprite 275: grey-brown steel, not a red harness
+    ensure_principled(mat); worn_steel(mat, os.path.join(kd, 'T_Knight_PR_Silver_BC.png'), grime_k=0.34, tar_k=0.42, dent_k=0.35)      # sprite 275: grey-brown steel, not a red harness
     lay_down(skin, 0.0); P = L.co(skin); headw = W['head'] > 0.5; c0 = P[~hal].mean(0); hd = P[headw].mean(0) - c0
     spin_z([skin], mesh_dir(204) - math.atan2(hd[1], hd[0]), pivot=c0[:2]); P = L.co(skin); off = np.array([*(P[~hal][:, :2].min(0) + P[~hal][:, :2].max(0)) / 2, P[~hal][:, 2].min()]); P -= off
     ext = float(max(np.ptp(P[~hal][:, 0]), np.ptp(P[~hal][:, 1]))); s = min(1.0, (FOOT['Corpse_Knight'] - 0.10) / ext); print('FIT knight extent %.2f m -> scale %.3f' % (ext, s)); P *= s; L.set_co(skin, P)
@@ -952,27 +1064,28 @@ def knight(prev=False):
     tgt = np.array([*(c[:2] - axis * 0.42 + side * 0.50), 0.0]); Ph = (Ph - hc) @ Rm.T; Ph += tgt - np.array([0, 0, Ph[:, 2].min() - 0.010]); L.set_co(hpart, Ph)
     # blood where it would be: welling round the wound, run down the plates from it, soaked where the harness lies in the pool, a few thrown spots
     wound = np.array([chest[0], chest[1], ctop])
-    bloody(mat, [(wound, 0.22), (np.array([c[0], c[1], 0.02]), 0.34)], ground=0.09, amount=1.0, spatter=0.63, use_link=True, runs=(wound, 0.75), drench=0.07); hi_g, lo_g = [], []
+    bloody(mat, [(wound, 0.32), (np.array([c[0], c[1], 0.02]), 0.34)], ground=0.10, amount=1.0, spatter=0.66, use_link=True, runs=(wound, 0.60), living=True, patch=0.95); hi_g, lo_g = [], []
     hpart.data.materials.clear(); hpart.data.materials.append(mat)
     wood = m_pole('shaft'); bloody(wood, [(np.array([chest[0], chest[1], ctop]), 0.45)], ground=0.03, amount=1.0, spatter=0.55); fl = m_flesh('entry', k=2.5); hi = [skin, hpart]; lo_x = []
-    lean = np.array([0.10, -0.06, 1.0]); lean /= np.linalg.norm(lean); base = np.array([chest[0], chest[1], ctop - 0.07]); stub0 = tgt - dgo * 0.20 + np.array([0, 0, 0.022]); stub1 = tgt - dgo * 0.62 + np.array([0, 0, 0.020])
+    lean = np.array([0.10, -0.06, 1.0]); lean /= np.linalg.norm(lean); base = np.array([chest[0], chest[1], ctop - 0.07]); q0 = float(((Ph - tgt) @ dgo).min()); stub0 = tgt + dgo * (q0 + 0.03) + np.array([0, 0, 0.022]); stub1 = tgt - dgo * 0.62 + np.array([0, 0, 0.020])
     for dense in (True, False):
-        n = 30 if dense else 5; t = np.linspace(0, 1, n); pts = base[None, :] + np.outer(t * 0.98, lean); rr = np.full(n, 0.0165); rr[-1] = 0.004; rr[-2] = 0.012
+        n = 30 if dense else 5; t = np.linspace(0, 1, n); pts = base[None, :] + np.outer(t * 0.98, lean); rr = np.full(n, 0.0165)
         if dense:
             pts[-3:, :2] += RNG.normal(0, 0.004, (3, 2))
         s1 = L.tube('shaft_up_' + str(dense), pts, rr, sides=14 if dense else 7)
-        pts2 = np.array([stub0 + (stub1 - stub0) * q for q in np.linspace(0, 1, 12 if dense else 3)]); r2 = np.full(len(pts2), 0.0165); r2[-1] = 0.005; s2 = L.tube('shaft_stub_' + str(dense), pts2, r2, sides=14 if dense else 7)
+        pts2 = np.array([stub0 + (stub1 - stub0) * q for q in np.linspace(0, 1, 12 if dense else 3)]); r2 = np.full(len(pts2), 0.0165); s2 = L.tube('shaft_stub_' + str(dense), pts2, r2, sides=14 if dense else 7)
         en = lump('entry_' + str(dense), (chest[0], chest[1], ctop - 0.006), (0.060, 0.050, 0.016), 9, 4 if dense else 2, amp=0.35, freq=3.0)
+        j1 = splinters('snap_up_' + str(dense), pts[-1], lean, 0.0165, 5); j2 = splinters('snap_stub_' + str(dense), pts2[-1], pts2[-1] - pts2[-2], 0.0165, 8)
         if dense:
-            L.assign(s1, wood); L.assign(s2, wood); L.assign(en, fl); hi += [s1, s2, en]
+            L.assign(j1, wood); L.assign(j2, wood); hi += [j1, j2]; L.assign(s1, wood); L.assign(s2, wood); L.assign(en, fl); hi += [s1, s2, en]
         else:
-            for o in (s1, s2, en):
+            for o in (s1, s2, en, j1, j2):
                 unwrap(o)
-            lo_x += [s1, s2, en]
+            lo_x += [s1, s2, en, j1, j2]
     if prev:
         for o in lo_x:
             o.hide_render = True
-        preview(hi, name, [dict(az=0, el=52, fill=1.0, lens=60), dict(az=-35, el=24, fill=1.6, lens=70)]); return
+        preview(hi, name, [dict(az=0, el=52, fill=1.15, lens=60), dict(az=-35, el=24, fill=1.15, lens=70), dict(az=150, el=30, fill=1.15, lens=70), dict(az=20, el=85, fill=1.15, lens=70)]); return
     hl = L.dup(hpart, 'head_lo'); lo = body_lo(skin, [hl] + lo_x, asset + '_lo')
     foot_x = np.vstack([np.array([tgt[:2] + dgo[:2] * q for q in np.linspace(-0.6, 0.25, 12)])])
     # 16 Nov: the pool in the bright red of picture 275 (the default pool colours were darker than 1997). 23 Nov: one flat bright red read as
@@ -981,8 +1094,8 @@ def knight(prev=False):
                               colours=dict(GS.FRESH_1997, look='fresh', deep_m=0.11, soak_rim=0.09)); cfiles = write_sheet(sheet, outdir, name + '_Pool'); card = sheet_card(name + '_Pool', size, cfiles)      # soak_rim: the edge wicks into the dirt (kind 'soak', 23 Nov review)
     if os.environ.get('DINK_POOL_ONLY'):             # look iterations: the pool sheet alone (same body, same card, no bake)
         print('POOL ONLY: wrote', cfiles); return
-    weak = ('The knight is the plate harness of Unclaimed/npc_knight_blue (silver set) with procedural wear (grime, scratches, dents as a bump): swept plates without straps or rivets and nobody inside, so there is no flesh to see at the joints; the wound is a ring of raw flesh round the shaft. '
-            'The halberd head is the knight\'s own, laid flat; the shafts are plain turned poles with a tapered break, not splintered wood. The pool, drops and mist are a flat alpha-tested card 6 mm above the ground. Static.')
+    weak = ('The knight is the plate harness of Unclaimed/npc_knight_blue (silver set) with procedural wear (grime, scratches, dents as a bump): closed plates over mail, nobody inside; the wound is a ring of raw flesh round the shaft. '
+            'The halberd head is the knight\'s own, laid flat; the shafts are plain turned poles, each snapped into a handful of slivers. The pool, drops and mist are a flat alpha-tested card 6 mm above the ground. Static.')
     finish(asset, 'prop', outdir, ['corpse_knight', '275 people/knight/red/death-'], 'the knight dead on his back in worn steel plate, lying in his blood, drops thrown round it, the snapped shaft of his halberd standing in his chest and its head lying in the blood beside him',
            weak, body=lo, hi=hi, card=(card, cfiles), px=2048, ss=2, alpha=False, third_party=('park_dirt (render ground)',), card_kind='soak',
            extra={'derived_from': 'Unclaimed/npc_knight_blue/Knight (SK_Knight_PR LOD0, silver set), posed, worn, the halberd broken, bloodied and baked again', 'sprite_footprint_m': FOOT['Corpse_Knight'], 'pool_extent_m': round(sheet['extent_m'], 2), 'pool_area_m2': round(sheet['area_m2'], 2), 'sprite_red_area_m2': round(sheet['sprite_red_m2'], 2), 'gore_in_mesh': 'blood welling round the wound and run down the plates, soaked underside, entry wound, pool with thrown drops and mist (no companion decal)', 'pool_card_m': size})

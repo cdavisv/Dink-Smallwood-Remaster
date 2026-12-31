@@ -14,7 +14,9 @@
 #include "Materials/Material.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Camera/PlayerCameraManager.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
@@ -445,18 +447,28 @@ void UDinkCreatureDeathSubsystem::Deinitialize()
 namespace
 {
 FAutoConsoleCommandWithWorldAndArgs CreatureShowDeath(TEXT("dink.Creature.ShowDeath"),
-	TEXT("dink.Creature.ShowDeath <class> [burst]: review only. A copy of the first shown body of that class plays its death clip (burst: its burst_death clip) 150 cm to its right; the creature, its sprite and the simulation are untouched and nothing follows the clip."),
+	TEXT("dink.Creature.ShowDeath <class> [burst]: review only. A copy of the shown body of that class nearest the camera plays its death clip (burst: its burst_death clip) 150 cm to its right; the creature, its sprite and the simulation are untouched and nothing follows the clip."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 {
 	if (!World || Args.Num() < 1) return;
 	UDinkCreatureDeathSubsystem* Deaths = World->GetSubsystem<UDinkCreatureDeathSubsystem>();
 	const FName Class(*Args[0]);
 	const bool bBurst = Args.Num() > 1 && Args[1] == TEXT("burst");
+	// The body nearest the view: neighbour screens hold the same class, and a death there is played for nobody.
+	const APlayerController* Player = World->GetFirstPlayerController();
+	const FVector View = Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+	const UDinkCreatureClassComponent* Nearest = nullptr;
+	double Best = TNumericLimits<double>::Max();
 	for (TActorIterator<AActor> It(World); It && Deaths; ++It)
 	{
 		const UDinkCreatureClassComponent* Body = UDinkCreatureSubsystem::FindClassBody(*It);
 		if (!Body || It->IsHidden() || Body->GetClassId() != Class) continue;
-		const bool bOk = Deaths->ShowDeath(*Body, bBurst, Body->GetRightVector() * 150.f);
+		const double Distance = FVector::DistSquared(Body->GetShownLocation(), View);
+		if (Distance < Best) { Best = Distance; Nearest = Body; }
+	}
+	if (Nearest)
+	{
+		const bool bOk = Deaths->ShowDeath(*Nearest, bBurst, Nearest->GetRightVector() * 150.f);
 		UE_LOG(LogDink, Display, TEXT("dink.Creature.ShowDeath %s %s: %s"), *Class.ToString(), bBurst ? TEXT("burst") : TEXT("death"), bOk ? TEXT("playing") : TEXT("no clip"));
 		return;
 	}

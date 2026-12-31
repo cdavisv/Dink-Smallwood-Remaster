@@ -207,7 +207,7 @@ def light_meadow(mi):
 
 
 def surface_material(folder, name, defaults, foliage=False, wind=None, skeletal=False, shading='lit', two_sided=False, masked=False, profile=None,
-                     scatter=False, blend=None, blend_channel='r', ground_blend=False, timber=False, morph=False, vertex_tint=False, skirt=False):
+                     scatter=False, blend=None, blend_channel='r', ground_blend=False, timber=False, morph=False, vertex_tint=False, skirt=False, cards=False, membrane=False):
     """One parent material: BC/N/ORM (+SSS) texture parameters, optional alpha mask, optional wind offset."""
     mat = new_material(folder, name)
     bc = expr(mat, unreal.MaterialExpressionTextureSampleParameter2D, -700, -300, parameter_name='BC', texture=defaults['BC'], sampler_type=ST.SAMPLERTYPE_COLOR)
@@ -343,7 +343,7 @@ return lerp(c, g, saturate(Match));''', F3, ['C', 'Big', 'Match', 'Dry'], 'Groun
         eye_rough = custom(mat, -400, 300, 'return min(R, 0.045);', F1, ['R'], 'Eye roughness')   # 0.1 spread the sun's reflection into a dull sheen: no wet highlight (14 Nov 2026)
         link(orm, 'G', eye_rough, 'R')
         out(eye_rough, '', MP.MP_ROUGHNESS)
-        out(expr(mat, unreal.MaterialExpressionConstant, -400, 380, r=0.9), '', MP.MP_SPECULAR)
+        out(expr(mat, unreal.MaterialExpressionConstant, -400, 380, r=0.5), '', MP.MP_SPECULAR)      # 0.9 laid the sky over the whole iris like a mirror (28 Dec 2026); the cornea itself is about 0.3
     elif foliage:
         # Leaves and needles. Calibrated against the Cycles review renders (Saved/PhotorealPass/lighting/tools/cal.sh):
         # specular well under the 0.5 default, roughness from ORM G never glossy, and the crown interior darkened by
@@ -390,8 +390,18 @@ return a * lerp(saturate(Depth), 1.0, d) * (Side < 0.0 ? saturate(Back) : 1.0) *
     else:
         out(orm, 'R', MP.MP_AMBIENT_OCCLUSION)
         out(orm, 'G', MP.MP_ROUGHNESS)
-        out(orm, 'B', MP.MP_METALLIC)
-    if shading == 'hair':
+        if membrane:
+            # wing skin: ORM's blue channel says how much light passes through (0 on the body, less in the vessels), so a
+            # wing against the sun glows and shows its veins. Nothing on such a creature is metal.
+            through = custom(mat, -400, 600, 'return C * T * Amount;', F3, ['C', 'T', 'Amount'], 'Light through the wing skin')
+            link(base, base_pin, through, 'C'); link(orm, 'B', through, 'T')
+            link(expr(mat, unreal.MaterialExpressionScalarParameter, -700, 820, parameter_name='Translucency', default_value=0.9), '', through, 'Amount')
+            out(through, '', MP.MP_SUBSURFACE_COLOR)
+            mat.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+            two_sided = True
+        else:
+            out(orm, 'B', MP.MP_METALLIC)
+    if shading == 'hair' or cards:
         # the same normal on both faces of a hair card: the engine flips the normal of a back face, this flips it back
         same = custom(mat, -250, 0, 'return N * S;', F3, ['N', 'S'], 'Same normal on both faces')
         link(normal, '', same, 'N'); link(expr(mat, unreal.MaterialExpressionTwoSidedSign, -400, 120), '', same, 'S')
@@ -623,25 +633,32 @@ HAIR_MODEL = os.environ.get('DINK_HAIR_MODEL', 'hair')   # 'lit' builds the prev
 # Mother's fair hair blew out to straw-white in window light, and any root-to-tip shading drew every painted strand of
 # her pulled-back hair as a separate shingle, so she has none.
 HAIR_LOOK = {
-    'Dink': {'tint': (2.4, 1.5, 1.1), 'scalars': {'Scatter': 0.8, 'BrowGain': 1.6}},
+    # 28 Dec 2026: at Scatter 0.8 his hair took the tone of his skin indoors and from the play camera (he looked bald); seven settings
+    # compared live in 66, 257 and 314, near and far: less scatter, a wider and weaker highlight, warmer
+    # and darker (from behind, in white light, the paler setting was still grey)
+    'Dink': {'tint': (1.7, 0.88, 0.52), 'scalars': {'Scatter': 0.27, 'BrowScatter': 0.3, 'Specular': 0.08, 'Backlit': 0.3, 'RoughnessScale': 1.4, 'BrowGain': 1.6}},
     # the Mother's full golden bob (hair_styles.py 'Mother', pictures 351-359); until 17 Nov 2026 a bun over a painted cap with tint .72/.67/.6.
     # HairPinRadius 0: she has no bun any more, nothing is pinned (the material skips the pin at a radius <= 0; stream motion, Master log 19 Nov 2026)
-    'Mother': {'tint': (0.98, 0.86, 0.62), 'vectors': {'HairPinCentre': (0.0, 0.0, 0.0)}, 'scalars': {'HairPinRadius': 0.0, 'RootShade': 1.0, 'TipLight': 0.6, 'Scatter': 0.45, 'StrandVariation': 0.22, 'DepthShade': 0.7, 'Specular': 0.12, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 1.0}},
-    'Milder': {'tint': (0.85, 0.8, 0.75), 'scalars': {'RootShade': 0.95, 'DepthShade': 0.9, 'Scatter': 0.45, 'Specular': 0.3, 'StrandVariation': 0.12, 'BrowGain': 1.5}},
+    'Mother': {'tint': (1.06, 0.84, 0.76), 'vectors': {'HairPinCentre': (0.0, 0.0, 0.0)}, 'scalars': {'BrowScatter': 0.6, 'HairPinRadius': 0.0, 'RootShade': 1.0, 'TipLight': 0.6, 'Scatter': 0.45, 'StrandVariation': 0.12, 'DepthShade': 0.88, 'Specular': 0.12, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 0.3}},
+    'Milder': {'tint': (0.85, 0.8, 0.75), 'scalars': {'BrowScatter': 0.3, 'RootShade': 0.95, 'DepthShade': 0.9, 'Scatter': 0.45, 'Specular': 0.3, 'StrandVariation': 0.12, 'BrowGain': 1.5}},
+    # 28 Dec 2026: six settings compared live on three heads (screens 122 and 4). The old tint had next to no blue and fair hair went
+    # hay green in the shade; the cards' shadows on one another and the depth shade drew dark dashes over the whole head
     # the maidens' long yellow hair (hair_styles.py 'Maiden'); the twins set their own Tint (npc_variants.py MAIDEN_HAIR)
-    'Maiden': {'tint': (1.25, 1.12, 0.85), 'scalars': {'BrowScatter': 0.7, 'RootShade': 1.0, 'TipLight': 1.0, 'Scatter': 0.7, 'StrandVariation': 0.12, 'DepthShade': 0.8, 'Specular': 0.25, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 1.0}},
+    'Maiden': {'tint': (1.3, 1.03, 1.0), 'scalars': {'BrowScatter': 0.7, 'RootShade': 0.95, 'TipLight': 1.0, 'Scatter': 0.7, 'Backlit': 0.35, 'StrandVariation': 0.08, 'DepthShade': 0.95, 'Specular': 0.1, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 0.0}},
     # the girl is the maiden made a child (girl_build.py): the same atlas, the same look
-    'Girl': {'tint': (1.25, 1.12, 0.85), 'scalars': {'BrowScatter': 0.7, 'RootShade': 1.0, 'TipLight': 1.0, 'Scatter': 0.7, 'StrandVariation': 0.12, 'DepthShade': 0.8, 'Specular': 0.25, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 1.0}},
+    'Girl': {'tint': (1.3, 1.03, 1.0), 'scalars': {'BrowScatter': 0.7, 'RootShade': 0.95, 'TipLight': 1.0, 'Scatter': 0.7, 'Backlit': 0.35, 'StrandVariation': 0.08, 'DepthShade': 0.95, 'Specular': 0.1, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 0.0}},
     # Seth's own atlas (hair_styles.py 'Seth'): the dark brown crest of his 1997 pictures
-    'Seth': {'tint': (2.3, 1.55, 1.05), 'scalars': {'Scatter': 0.5, 'BrowGain': 1.4, 'RootShade': 0.9, 'DepthShade': 0.7, 'Specular': 0.2, 'RoughnessScale': 1.3}},      # a neutral tint read as grey hair under the dim sky of SCR_086
+    'Seth': {'tint': (2.3, 1.55, 1.05), 'scalars': {'BrowScatter': 0.3, 'Scatter': 0.5, 'BrowGain': 1.4, 'RootShade': 0.9, 'DepthShade': 0.7, 'Specular': 0.2, 'RoughnessScale': 1.3}},      # a neutral tint read as grey hair under the dim sky of SCR_086
     # the countryman's dark hair going grey (hair_styles.py 'Peasant'); the tint follows Seth's dark atlas and has NOT been calibrated in the running game yet
-    'Peasant': {'tint': (1.9, 1.5, 1.2), 'scalars': {'Scatter': 0.5, 'BrowGain': 1.4, 'RootShade': 0.9, 'DepthShade': 0.7, 'Specular': 0.2, 'RoughnessScale': 1.3}},
+    'Peasant': {'tint': (1.9, 1.5, 1.2), 'scalars': {'BrowScatter': 0.3, 'Scatter': 0.5, 'BrowGain': 1.4, 'RootShade': 0.9, 'DepthShade': 0.7, 'Specular': 0.2, 'RoughnessScale': 1.3}},
     # the old man's grey-white hair and beard (hair_styles.py 'OldMan'): a near-neutral tint on a light atlas, NOT calibrated in the running game yet
-    'OldMan': {'tint': (1.5, 1.48, 1.42), 'scalars': {'BrowScatter': 0.75, 'RootShade': 1.0, 'TipLight': 1.0, 'Scatter': 0.6, 'StrandVariation': 0.12, 'DepthShade': 0.8, 'Specular': 0.25, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 1.0}},
+    'OldMan': {'tint': (1.5, 1.48, 1.42), 'scalars': {'BrowScatter': 0.5, 'RootShade': 1.0, 'TipLight': 1.0, 'Scatter': 0.6, 'StrandVariation': 0.12, 'DepthShade': 0.8, 'Specular': 0.25, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 1.0}},
+    # King Daniel: grey-black hair and beard under the crown (picture 421-31)
+    'King': {'tint': (1.5, 1.48, 1.42), 'scalars': {'BrowScatter': 0.5, 'RootShade': 1.0, 'TipLight': 1.0, 'Scatter': 0.6, 'StrandVariation': 0.12, 'DepthShade': 0.8, 'Specular': 0.25, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 1.0}},
     # the gnome's grey-white hair and beard (hair_styles.py 'Gnome'): the old man's values
-    'Gnome': {'tint': (1.5, 1.48, 1.42), 'scalars': {'BrowScatter': 0.75, 'BrowGain': 1.5, 'RootShade': 1.0, 'TipLight': 1.0, 'Scatter': 0.6, 'StrandVariation': 0.12, 'DepthShade': 0.8, 'Specular': 0.25, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 1.0}},
+    'Gnome': {'tint': (1.5, 1.48, 1.42), 'scalars': {'BrowScatter': 0.5, 'BrowGain': 1.5, 'RootShade': 1.0, 'TipLight': 1.0, 'Scatter': 0.6, 'StrandVariation': 0.12, 'DepthShade': 0.8, 'Specular': 0.25, 'RoughnessScale': 1.3, 'CapShade': 1.0, 'CardShadow': 1.0}},
     # the merchants' brown hair (hair_styles.py 'Merchant'; the colour twins copy it): between the hero's and Seth's tint
-    'Merchant': {'tint': (2.2, 1.5, 1.08), 'scalars': {'Scatter': 0.6, 'BrowScatter': 0.45, 'BrowGain': 2.0, 'RootShade': 0.9, 'DepthShade': 0.7, 'Specular': 0.2, 'RoughnessScale': 1.3}},
+    'Merchant': {'tint': (2.2, 1.4, 0.92), 'scalars': {'Scatter': 0.4, 'BrowScatter': 0.35, 'BrowGain': 2.0, 'RootShade': 0.9, 'DepthShade': 0.7, 'Specular': 0.2, 'RoughnessScale': 1.3}},
 }
 
 
@@ -878,9 +895,10 @@ def import_scatter(fbx, folder, name):
     return mesh, True
 
 
-def decal_material(folder, name, texture, roughness=0.12, tint=None, opacity_gain=None):
+def decal_material(folder, name, texture, roughness=0.12, tint=None, opacity_gain=None, specular=None):
     """A deferred decal that lays the texture's colour on whatever is under it (ground and grass), alpha as opacity.
-    tint (linear RGB) multiplies the colour, opacity_gain the alpha (clamped to 1): parameters of the same picture."""
+    tint (linear RGB) multiplies the colour, opacity_gain the alpha (clamped to 1): parameters of the same picture.
+    specular: blood takes 0.05, at the engine's 0.5 a pool turned white against a low sun whatever its roughness."""
     mat = new_material(folder, name)
     mat.set_editor_property('material_domain', unreal.MaterialDomain.MD_DEFERRED_DECAL)
     mat.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
@@ -902,6 +920,8 @@ def decal_material(folder, name, texture, roughness=0.12, tint=None, opacity_gai
         link(gained, '', clamped, 'A')
         out(clamped, '', MP.MP_OPACITY)
     out(rough, '', MP.MP_ROUGHNESS)
+    if specular is not None:
+        out(expr(mat, unreal.MaterialExpressionConstant, -300, 420, r=specular), '', MP.MP_SPECULAR)
     EDIT.recompile_material(mat)
     save(mat)
     return mat
@@ -1511,7 +1531,8 @@ def import_character(CHAR, HERO, folder):
         if kind == 'hair' and HAIR_MODEL == 'hair' and 'FLOW' in tex and 'MSK' in tex:
             parent = hair_material(folder, 'M_' + mat_name[3:], tex, morph=has_shapes)
         else:
-            parent = surface_material(folder, 'M_' + mat_name[3:], tex, skeletal=True, shading=kind, masked=masked, two_sided=masked,
+            parent = surface_material(folder, 'M_' + mat_name[3:], tex, skeletal=True, shading=kind, masked=masked,
+                                      two_sided=masked or mat_name.endswith('_Cloak'),      # a cloak is one layer of cloth: its inside shows beside the seated King (28 Dec 2026)
                                       profile=profile if kind == 'skin' else None, morph=has_shapes or kind == 'skin',
                                       skirt=CHAR in SKIRTS and mat_name.endswith('_Outfit'))
         # NormalStrength 0.6 on skin (14 Nov 2026): at full strength the pore and crease relief, right in the Blender
@@ -1579,6 +1600,9 @@ def creature_skeletal_options(skeleton):
     return options
 
 
+CARD_SLOTS = {'MI_Pig_HornBristle', 'MI_Duck_FeatherCards', 'MI_Duck_FeatherCards_Bloody'}
+
+
 def creature_mesh(source_dir, source, folder, name, skeleton, materials, sub='Export'):
     """A photoreal creature's skeletal mesh from Export/<source>_LOD0..2.fbx -> (mesh, rig, slot names).
     `skeleton` None: the mesh brings its own; else the import targets it."""
@@ -1613,6 +1637,14 @@ def creature_mesh(source_dir, source, folder, name, skeleton, materials, sub='Ex
             raise RuntimeError(f'{name}: unknown material slot {slot_key}')
         slot.set_editor_property('material_interface', materials[slot_key])
     mesh.set_editor_property('materials', slots)
+    # bristles and feather cards throw no shadow: each hair's shadow lay beside it on the hide as a black wedge (28 Dec 2026)
+    sub = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem) or unreal.SkeletalMeshEditorSubsystem
+    names = [str(s.get_editor_property('material_slot_name')).split('.')[0] for s in slots]
+    for lod in range(sub.get_lod_count(mesh)):
+        for section in range(sub.get_num_sections(mesh, lod)):
+            if names[sub.get_lod_material_slot(mesh, lod, section)] in CARD_SLOTS:
+                if not sub.set_section_cast_shadow(mesh, lod, section, False):
+                    raise RuntimeError(f'{name}: LOD{lod} section {section}: the card shadow could not be turned off')
     rig = json.loads(unreal.DinkCharacterArtLibrary.inspect_rig(mesh))
     if any(math.dist(b['scale'], [1, 1, 1]) > 0.001 for b in rig['bones']):
         raise RuntimeError(f'{name}: non-unit reference bone scale')
@@ -1678,7 +1710,7 @@ def refit_costumes(base):
     # and shared mannequin. Refit the family in place without reparenting the
     # installed materials or importing unrelated townspeople.
     root = PASS / 'Characters/NPC'
-    family = base if base in ('Dink', 'Milder') else 'NPC/' + base
+    family = base if base in ('Dink', 'Milder', 'Mother') else 'NPC/' + base
     source = PASS / 'Characters' / family
     manifest = json.loads((source / 'manifest.json').read_text())
     variants = json.loads((root / 'variants.json').read_text())['variants']
@@ -1688,6 +1720,10 @@ def refit_costumes(base):
     report.setdefault('npcs', {})
     report['hero'] = {}
     names = [base] + [key for key, row in variants.items() if row['base'] == family]
+    for picture in sorted((source / 'Textures').glob('*_ORM.png')):      # an occlusion map mended with the mesh (skin_ao_fix.py)
+        maps = BASE + '/Characters/' + family + '/Textures'
+        if LIB.does_asset_exist(maps + '/' + picture.stem):
+            save(import_texture(picture, maps, 'ORM'))
     for variant in names:
         folder = BASE + '/Characters/' + (family if variant == base else 'NPC/' + variant)
         name = 'SK_' + variant + '_Photoreal'
@@ -1737,7 +1773,7 @@ def refit_costumes(base):
         save(mesh)
 
 
-for costume in ('Maiden', 'Merchant', 'Peasant', 'Milder', 'Seth', 'Girl', 'King', 'Knight'):
+for costume in ('Maiden', 'Mother', 'Merchant', 'Peasant', 'Milder', 'Seth', 'Girl', 'King', 'Knight', 'OldMan'):
     if costume.lower() + '_fit' in ONLY:
         refit_costumes(costume)
 
@@ -1752,12 +1788,18 @@ if 'npcs' in ONLY:
     report['npcs'] = {}
     # DINK_NPC_VARIANT=GnomeBlue[,..]: only these rows of variants.json are made, and the base characters are left as they are
     NPC_VARIANT_ONLY = {v.strip() for v in os.environ.get('DINK_NPC_VARIANT', '').split(',') if v.strip()}
+    # DINK_NPC_BASE=Merchant[,..]: only these people and their twins (remove the twins' folders first, see below)
+    NPC_BASE_ONLY = {v.strip() for v in os.environ.get('DINK_NPC_BASE', '').split(',') if v.strip()}
     for manifest_file in ([] if NPC_VARIANT_ONLY else sorted(NPC.glob('*/manifest.json'))):
         npc = manifest_file.parent.name
+        if NPC_BASE_ONLY and npc not in NPC_BASE_ONLY:
+            continue
         mesh = import_character(npc, manifest_file.parent, BASE + '/Characters/NPC/' + npc)
         report['npcs'][npc] = {'mesh': mesh.get_path_name(), 'bounds_cm': [round(v * 2, 1) for v in mesh.get_bounds().box_extent.to_tuple()]}
     for variant, row in json.loads((NPC / 'variants.json').read_text())['variants'].items():
         if NPC_VARIANT_ONLY and variant not in NPC_VARIANT_ONLY:
+            continue
+        if NPC_BASE_ONLY and row['base'].split('/')[-1] not in NPC_BASE_ONLY:
             continue
         source = BASE + '/Characters/' + row['base'] + '/' + row['base_asset']
         folder = BASE + '/Characters/NPC/' + variant
@@ -1828,6 +1870,20 @@ if 'npc_looks' in ONLY:
         else:
             raise RuntimeError('npc_looks: no row for ' + name)
 
+# DINK_PHOTOREAL_ONLY=hair_maps: only the hair atlases (Characters/Tools/brow_band.py paints their brow and lash strip)
+# and eye pictures (eye_lid.py) that changed on disk go into the installed textures; meshes, materials and settings stay.
+if 'hair_maps' in ONLY:
+    report['hair_maps'] = []
+    for picture in sorted([*(PASS / 'Characters').glob('**/Textures/T_*_PR_Hair_*.png'), *(PASS / 'Characters').glob('**/Textures/T_*_PR_Eyes_BC.png')]):
+        family = picture.parent.parent.relative_to(PASS / 'Characters').as_posix()
+        maps, role = BASE + '/Characters/' + family + '/Textures', picture.stem.split('_')[-1]
+        if not LIB.does_asset_exist(maps + '/' + picture.stem):
+            continue
+        before = LIB.get_metadata_tag(LIB.load_asset(maps + '/' + picture.stem), 'DinkSource')
+        if before != stamp_of(picture):
+            save(import_texture(picture, maps, 'BCA' if role == 'BC' and '_Hair_' in picture.stem else role))
+            report['hair_maps'].append(maps + '/' + picture.stem)
+
 # ------------------------------------------------------------------------------------------- pillbug (round 6)
 # DINK_PHOTOREAL_ONLY=pillbug: Creatures/Pillbug -> /Game/Dink/Photoreal/Creatures/Pillbug (SK_Pillbug_Photoreal on the
 # existing 43-bone pillbug skeleton, behind dink.PhotorealPillbug; SM_Pillbug_Corpse_PR, the burst carcass). A rig that
@@ -1852,7 +1908,7 @@ if 'pillbug' in ONLY:
         bloody = dict(atlas, BC=import_texture(PB / 'Textures/T_Pillbug_Corpse_BC.png', tex_folder, 'BC'), ORM=import_texture(PB / 'Textures/T_Pillbug_Corpse_ORM.png', tex_folder, 'ORM'))
         for n in ('MI_Pillbug_Carapace', 'MI_Pillbug_Ochre', 'MI_Pillbug_Joints', 'MI_Pillbug_Eyes'):
             materials[n + '_Bloody'] = instance(folder, n + '_Bloody_PR', parent, bloody)
-        pool = decal_material(folder, 'M_Pillbug_BloodPool_Decal', import_texture(PB / 'Textures/T_Pillbug_BloodPool_BC.png', tex_folder, 'BCA', wrap=False))
+        pool = decal_material(folder, 'M_Pillbug_BloodPool_Decal', import_texture(PB / 'Textures/T_Pillbug_BloodPool_BC.png', tex_folder, 'BCA', wrap=False), roughness=0.45, specular=0.05)
         name = 'SK_Pillbug_Photoreal'
         target = folder + '/' + name
         fbx = [PB / f'Export/SK_Pillbug_LOD{i}.fbx' for i in range(3)]
@@ -1937,7 +1993,7 @@ if 'pig' in ONLY:
         atlas = {r: import_texture(PG / f'Textures/T_Pig_Atlas_{r}.png', tex_folder, r) for r in ('BC', 'N', 'ORM')}
         cards = {r: import_texture(PG / f'Textures/T_Pig_BristleCards_{r}.png', tex_folder, 'BCA' if r == 'BC' else r) for r in ('BC', 'N', 'ORM')}
         parent = surface_material(folder, 'M_Pig_PR', atlas, skeletal=True)
-        card_parent = surface_material(folder, 'M_Pig_BristleCards_PR', cards, skeletal=True, masked=True, two_sided=True)
+        card_parent = surface_material(folder, 'M_Pig_BristleCards_PR', cards, skeletal=True, masked=True, two_sided=True, cards=True)
         materials = {n: instance(folder, n + '_PR', parent, atlas) for n in ('MI_Pig_Skin', 'MI_Pig_Muzzle', 'MI_Pig_Eye')}
         materials['MI_Pig_HornBristle'] = instance(folder, 'MI_Pig_HornBristle_PR', card_parent, cards)
         mesh, rig, slots = creature_mesh(PG, 'SK_Pig', folder, 'SK_Pig_Photoreal', skeleton, materials)
@@ -1959,7 +2015,7 @@ if 'pig' in ONLY:
 # DINK_PHOTOREAL_ONLY=slime: Creatures/Slime -> /Game/Dink/Photoreal/Creatures/Slime. SK_Slime_PR (its own 10-bone rig), four
 # clips, one material set per colour (blue, green, red) and, per colour, what a killed slime leaves: SM_Slime_Splat_<Colour>
 # and its ground decal (sequences 661/663, 681/683, 701/703). The gel is opaque here: the see-through material of the
-# source notes is not built.
+# source notes is not built, but light comes through it (subsurface shading; the colour is T_Slime_<Colour>_Glow of Tools/slime_opaque.py).
 if 'slime' in ONLY:
     SL = PASS / 'Creatures/Slime'
     folder = BASE + '/Creatures/Slime'
@@ -1968,19 +2024,21 @@ if 'slime' in ONLY:
     try:
         shared = {r: import_texture(SL / f'Textures/T_Slime_Blue_{r}.png', tex_folder, r) for r in ('N', 'ORM')}
         core_shared = {r: import_texture(SL / f'Textures/T_Slime_Core_Blue_{r}.png', tex_folder, r) for r in ('N', 'ORM')}
-        wet = {r: import_texture(SL / f'Textures/T_Slime_Wet_{r}.png', tex_folder, r) for r in ('BC', 'N', 'ORM')}
+        wet = {r: import_texture(SL / f'Textures/T_Slime_Wet_{r}.png', tex_folder, 'BCA' if r == 'BC' else r) for r in ('BC', 'N', 'ORM')}
         sets = {}
         for colour in ('Blue', 'Green', 'Red'):
             # the opaque-gel colours (Tools/slime_opaque.py): the baked BC was made for a see-through gel and is pale when drawn opaque
-            sets[colour] = (dict(shared, BC=import_texture(SL / f'Textures/T_Slime_{colour}_Opaque_BC.png', tex_folder, 'BC')),
+            sets[colour] = (dict(shared, BC=import_texture(SL / f'Textures/T_Slime_{colour}_Opaque_BC.png', tex_folder, 'BC'), SSS=import_texture(SL / f'Textures/T_Slime_{colour}_Glow.png', tex_folder, 'SSS')),
                             dict(core_shared, BC=import_texture(SL / f'Textures/T_Slime_Core_{colour}_BC.png', tex_folder, 'BC')))
         parent = surface_material(folder, 'M_Slime_PR', sets['Blue'][0], skeletal=True)
-        materials = {'MI_Slime': instance(folder, 'MI_Slime_Blue_PR', parent, sets['Blue'][0]),
+        gel_parent = surface_material(folder, 'M_SlimeBody_PR', sets['Blue'][0], skeletal=True, shading='skin')
+        film = surface_material(folder, 'M_SlimeFilm_PR', wet, skeletal=True, masked=True)      # the wet rim at the foot: its outer edge is cut by the picture's alpha
+        materials = {'MI_Slime': instance(folder, 'MI_Slime_Blue_PR', gel_parent, sets['Blue'][0]),
                      'MI_Slime_Core': instance(folder, 'MI_Slime_Core_Blue_PR', parent, sets['Blue'][1]),
-                     'MI_Slime_Wet': instance(folder, 'MI_Slime_Wet_PR', parent, wet)}
+                     'MI_Slime_Wet': instance(folder, 'MI_Slime_Wet_PR', film, wet)}
         variants = {'Blue': {'MI_Slime': materials['MI_Slime'].get_path_name(), 'MI_Slime_Core': materials['MI_Slime_Core'].get_path_name()}}
         for colour in ('Green', 'Red'):
-            shell = instance(folder, f'MI_Slime_{colour}_PR', parent, sets[colour][0])
+            shell = instance(folder, f'MI_Slime_{colour}_PR', gel_parent, sets[colour][0])
             core = instance(folder, f'MI_Slime_Core_{colour}_PR', parent, sets[colour][1])
             variants[colour] = {'MI_Slime': shell.get_path_name(), 'MI_Slime_Core': core.get_path_name()}
         slime, rig, slots = creature_mesh(SL, 'SK_Slime', folder, 'SK_Slime_PR', None, materials)
@@ -2036,13 +2094,17 @@ if 'duck' in ONLY:
         gore = dtex('Gore')
         body_parent = surface_material(folder, 'M_Duck_PR', atlas, skeletal=True)
         # no vertex tint: the first colour layer of SK_Duck_LOD0 is not the feather tint (it drew the living duck's body near black at close range)
-        card_parent = surface_material(folder, 'M_Duck_FeatherCards_PR', cards, skeletal=True, masked=True, two_sided=True)
+        card_parent = surface_material(folder, 'M_Duck_FeatherCards_PR', cards, skeletal=True, masked=True, two_sided=True, cards=True)
         gore_parent = surface_material(folder, 'M_Duck_Gore_PR', gore, skeletal=True, two_sided=True)
         materials = {n: instance(folder, n + '_PR', body_parent, atlas) for n in ('MI_Duck_Feather', 'MI_Duck_Bill', 'MI_Duck_Feet', 'MI_Duck_Eye')}
         materials['MI_Duck_Feather_Bloody'] = instance(folder, 'MI_Duck_Feather_Bloody_PR', body_parent, atlas_bloody)
         materials['MI_Duck_FeatherCards'] = instance(folder, 'MI_Duck_FeatherCards_PR', card_parent, cards)
         materials['MI_Duck_FeatherCards_Bloody'] = instance(folder, 'MI_Duck_FeatherCards_Bloody_PR', card_parent, cards_bloody)
         materials['MI_Duck_Gore'] = instance(folder, 'MI_Duck_Gore_PR', gore_parent, gore)
+        # the painted white reflects like fresh snow and burned out in the sun: a white duck's feathers are nearer cream
+        for feathers in ('MI_Duck_Feather', 'MI_Duck_FeatherCards', 'MI_Duck_Feather_Bloody'):
+            EDIT.set_material_instance_vector_parameter_value(materials[feathers], 'Tint', unreal.LinearColor(0.66, 0.63, 0.56, 1))
+            EDIT.update_material_instance(materials[feathers]); save(materials[feathers])
 
         duck, rig, slots = creature_mesh(DK, 'SK_Duck', folder, 'SK_Duck_PR', None, materials)
         skeleton = duck.get_editor_property('skeleton')
@@ -2083,8 +2145,8 @@ if 'duck' in ONLY:
         drop_mat = new_material(gore_folder, 'M_BloodDrop')
         drop_mat.set_editor_property('used_with_instanced_static_meshes', True)
         colour = expr(drop_mat, unreal.MaterialExpressionConstant3Vector, -400, 0, constant=unreal.LinearColor(0.045, 0.0008, 0.0012, 1.0))   # dark venous red: a brighter one reads pink in sunlight
-        rough = expr(drop_mat, unreal.MaterialExpressionConstant, -400, 200, r=0.22)
-        spec = expr(drop_mat, unreal.MaterialExpressionConstant, -400, 300, r=0.35)
+        rough = expr(drop_mat, unreal.MaterialExpressionConstant, -400, 200, r=0.4)
+        spec = expr(drop_mat, unreal.MaterialExpressionConstant, -400, 300, r=0.08)   # more, and the sky draws a pale rim round every drop
         out(colour, '', MP.MP_BASE_COLOR); out(rough, '', MP.MP_ROUGHNESS); out(spec, '', MP.MP_SPECULAR)
         EDIT.recompile_material(drop_mat)
         save(drop_mat)
@@ -2092,7 +2154,7 @@ if 'duck' in ONLY:
         assign_slots(drop, {'MI_BloodDrop': drop_mat}, 'SM_BloodDrop')
         save(drop)
         # roughness 0.5: a glossier stain mirrors the sky on grass blades and reads grey instead of red
-        decals = {n: decal_material(gore_folder, f'M_{n}_Decal', import_texture(GR / f'Textures/T_{n}_BC.png', gore_folder + '/Textures', 'BCA', wrap=False), roughness=0.5)
+        decals = {n: decal_material(gore_folder, f'M_{n}_Decal', import_texture(GR / f'Textures/T_{n}_BC.png', gore_folder + '/Textures', 'BCA', wrap=False), roughness=0.45, specular=0.05)
                   for n in ('BloodBurst', 'BloodPuddle')}
         # the burst's core gobbets (matt clotted red) and the feathers it throws (white, both sides)
         blob_mat = new_material(gore_folder, 'M_BloodBlob')
@@ -2169,7 +2231,7 @@ for key, family, name, variants, corpse, two_sided in MONSTERS:
     entry = report.setdefault('monsters', {}).setdefault(key, {})
     try:
         tex = {r: import_texture(MD / f'T_{name}_PR_{r}.png', tex_folder, r) for r in ('BC', 'N', 'ORM')}
-        parent = surface_material(folder, f'M_{name}_PR', tex, skeletal=True, two_sided=two_sided)
+        parent = surface_material(folder, f'M_{name}_PR', tex, skeletal=True, two_sided=two_sided, membrane=key == 'dragon')
         base = instance(folder, f'MI_{name}_PR', parent, tex)
         mesh, rig, slots = creature_mesh(MD, f'SK_{name}_PR', folder, f'SK_{name}_PR', None, AnySlot(base))
         skeleton = mesh.get_editor_property('skeleton')
@@ -2189,7 +2251,8 @@ for key, family, name, variants, corpse, two_sided in MONSTERS:
         if corpse:
             soaked = (MD / f'T_{name}_PR_Corpse_BC.png').exists()
             ctex = dict(tex, BC=import_texture(MD / f'T_{name}_PR_Corpse_BC.png', tex_folder, 'BC'), ORM=import_texture(MD / f'T_{name}_PR_Corpse_ORM.png', tex_folder, 'ORM')) if soaked else tex
-            cparent = surface_material(folder, f'M_{name}_Corpse_PR', ctex)
+            # skeletal: the dying body wears it from the kill on (creatures.json material_from_corpse)
+            cparent = surface_material(folder, f'M_{name}_Corpse_PR', ctex, skeletal=True, membrane=key == 'dragon')
             body, changed = import_static([MD / f'SM_{name}_Corpse_PR.fbx'], folder, f'SM_{name}_Corpse_PR', True)
             assign_slots(body, AnySlot(cparent), f'SM_{name}_Corpse_PR')
             corpse_lod_count = corpse_lods(body)
@@ -2199,10 +2262,10 @@ for key, family, name, variants, corpse, two_sided in MONSTERS:
                                'size_cm': [round(box.max.x - box.min.x, 1), round(box.max.y - box.min.y, 1), round(box.max.z - box.min.z, 1)]}
             # what lies round the body, projected on the ground and the grass (the class row's corpse decal): the lobed
             # pool with its thrown drops (551-559, 645; Unclaimed/tools/corpse_blood.py), or the stone giant's dark grit (825)
-            for kind, rough in (('BloodPool', 0.30), ('Grit', 0.9)):   # 0.12 read as wet paint in full sun
+            for kind, rough in (('BloodPool', 0.45), ('Grit', 0.9)):   # 0.12 read as wet paint in full sun
                 picture = MD / f'T_{name}_PR_{kind}_BC.png'
                 if picture.exists():
-                    ground = decal_material(folder, f'M_{name}_{kind}_Decal', import_texture(picture, tex_folder, 'BCA', wrap=False), roughness=rough)
+                    ground = decal_material(folder, f'M_{name}_{kind}_Decal', import_texture(picture, tex_folder, 'BCA', wrap=False), roughness=rough, specular=0.05 if kind == 'BloodPool' else None)
                     entry['corpse']['ground_decal'] = ground.get_path_name()
     except Exception as error:
         entry['error'] = str(error)

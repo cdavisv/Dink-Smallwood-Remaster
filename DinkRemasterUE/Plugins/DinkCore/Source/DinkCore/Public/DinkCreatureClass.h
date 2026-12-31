@@ -38,10 +38,13 @@ struct DINKCORE_API FDinkCreatureLocomotion
 	 * (default 1), "bones": [bone names] (default: every spine, neck and head bone)}. The clip's rotations of those bones away
 	 * from the reference pose are laid over the gaits in the share the gaits have (the idle already holds them): the old man
 	 * of AN_Stoop_Stand stays bent over his cane when he walks (takeover A4, 25 Nov 2026). Empty clip: none.
+	 * "hold": [bone names] (default: none): these bones do not get the clip on top of the gait, they take the clip's own rotation,
+	 * "hold_weight" of it (default 1): the arm with the cane keeps its place and does not swing (30 Dec 2026).
 	 */
 	FString PostureClip;
 	float PostureWeight = 0.f;
-	TArray<FName> PostureBones;
+	TArray<FName> PostureBones, PostureHold;
+	float PostureHoldWeight = 1.f;
 	bool IsSet() const { return !Idle.IsEmpty() && Gaits.Num() > 0; }
 };
 
@@ -194,6 +197,17 @@ struct DINKCORE_API FDinkCreatureClassBinding
 	{
 		const int32* Index = RoleBySequence.Find(Sequence);
 		return Index ? &Roles[*Index] : nullptr;
+	}
+	/**
+	 * creatures.json "borrowed_bases": a placement of this class whose script gives it another creature's base (S712_P15, a goblin
+	 * soldier under en-gh: base_walk 760, base_attack 750). Those sequences play as this row's own of the same direction. They do not
+	 * claim script-made sprites: a sequence still belongs to one class (FindBySprite).
+	 */
+	TMap<int32, int32> BorrowedBases;
+	int32 OwnSequence(int32 Sequence) const
+	{
+		const int32* Own = Sequence > 0 ? BorrowedBases.Find(Sequence / 10 * 10) : nullptr;
+		return Own ? *Own + Sequence % 10 : Sequence;
 	}
 	/** Burst for a sprite removed while it showed Sequence with Brain; nullptr when the row has none. */
 	const FDinkCreatureBurst* BurstFor(int32 Sequence, int32 Brain) const

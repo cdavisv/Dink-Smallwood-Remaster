@@ -3,39 +3,49 @@
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 1,
-  "warnings": 16
+  "errors": 2,
+  "warnings": 23
  },
  "findings": [
   [
+   "error",
+   "PIVOT",
+   "pivot is wrong for character_hero (rule feet): origin is 24.5 cm off, should move by (-21.0, 12.7, 0.1) cm. "
+  ],
+  [
    "warning",
-   "NON_MANIFOLD",
-   "12256 non-manifold edges (12256 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "TRIS_OVER_TARGET",
+   "LOD0 has 46535 triangles, target for character_hero is 40000 (hard max 70000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12230 non-manifold edges (12230 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "14383 non-manifold edges (14383 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "11119 non-manifold edges (11119 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "14353 non-manifold edges (14353 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "8376 non-manifold edges (8376 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "13071 non-manifold edges (13071 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "NON_MANIFOLD",
+   "10255 non-manifold edges (10255 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (307.3 % of UV area, 3778 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (148.1 % of UV area, 4216 triangles); class character_hero needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "216 triangles are collapsed in UV space"
+   "875 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -96,52 +106,82 @@
    "warning",
    "NAME_TEXTURE",
    "image 'T_OldMan_PR_Hair_FLOW.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_OldMan_PR_Outfit_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_OldMan_PR_Outfit_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_OldMan_PR_Outfit_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_Dink_PR_Gear_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_Dink_PR_Gear_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_Dink_PR_Gear_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ]
  ],
  "normals": [
   {
    "mesh": "SK_OldMan_Photoreal_LOD0",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 3
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD1",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 3
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 3
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 3
   }
  ],
  "lods": [
   {
    "mesh": "SK_OldMan_Photoreal_LOD0",
-   "triangles": 31032,
-   "vertices": 23088,
+   "triangles": 46535,
+   "vertices": 32048,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD1",
-   "triangles": 20880,
-   "vertices": 17999,
+   "triangles": 32865,
+   "vertices": 25198,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD2",
-   "triangles": 16091,
-   "vertices": 14876,
+   "triangles": 25199,
+   "vertices": 20531,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD3",
-   "triangles": 11830,
-   "vertices": 11036,
+   "triangles": 17019,
+   "vertices": 14695,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -239,9 +279,9 @@
  ],
  "bone_count": 89,
  "dimensions_m": [
-  1.100469946861267,
-  0.6002174615859985,
-  1.8046573400497437
+  1.5206143856048584,
+  0.8570308685302734,
+  1.8044257164001465
  ],
  "materials": [
   "MI_OldMan_PR_Skin",
@@ -252,9 +292,9 @@
  ],
  "uv_per_slot": {
   "MI_OldMan_PR_Skin": {
-   "uv_area": 0.4974,
-   "texels_used_1k": 461119,
-   "texels_overlapping_1k": 0,
+   "uv_area": 0.4973,
+   "texels_used_1k": 460987,
+   "texels_overlapping_1k": 4,
    "overlap_fraction": 0.0,
    "outside_0_1": 0
   },
@@ -266,24 +306,24 @@
    "outside_0_1": 0
   },
   "MI_OldMan_PR_Hair": {
-   "uv_area": 16.4977,
-   "texels_used_1k": 628787,
-   "texels_overlapping_1k": 363209,
-   "overlap_fraction": 0.5776,
+   "uv_area": 18.0376,
+   "texels_used_1k": 634380,
+   "texels_overlapping_1k": 363803,
+   "overlap_fraction": 0.5735,
    "outside_0_1": 0
   },
   "MI_OldMan_PR_Outfit": {
-   "uv_area": 0.5704,
-   "texels_used_1k": 529081,
-   "texels_overlapping_1k": 0,
-   "overlap_fraction": 0.0,
+   "uv_area": 0.6345,
+   "texels_used_1k": 554565,
+   "texels_overlapping_1k": 29235,
+   "overlap_fraction": 0.0527,
    "outside_0_1": 0
   },
   "MI_OldMan_PR_Gear": {
-   "uv_area": 0.0806,
-   "texels_used_1k": 74749,
-   "texels_overlapping_1k": 6,
-   "overlap_fraction": 0.0001,
+   "uv_area": 0.3068,
+   "texels_used_1k": 285702,
+   "texels_overlapping_1k": 110,
+   "overlap_fraction": 0.0004,
    "outside_0_1": 0
   }
  }

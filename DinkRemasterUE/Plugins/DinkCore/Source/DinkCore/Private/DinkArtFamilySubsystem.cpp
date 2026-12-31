@@ -1298,6 +1298,7 @@ bool UDinkArtFamilySubsystem::DressScriptSprite(AActor* Actor, int32 Sequence, i
 		Shown->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Shown->SetCanEverAffectNavigation(false);
 		Shown->SetGenerateOverlapEvents(false);
+		Shown->bReceivesDecals = false; // the gold a kill leaves lies in the blood; it is not painted with it
 		Shown->ComponentTags.Add(FamilyTag);
 		Shown->ComponentTags.Add(ScriptSpriteTag);
 		Shown->SetStaticMesh(Mesh);

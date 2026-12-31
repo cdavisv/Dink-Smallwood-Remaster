@@ -446,6 +446,7 @@ return lerp(BC*1.32, metal*(.66+BC.g*5.0), Paint.g)*Tone;
         mat.set_editor_property('two_sided', True)
         mat.set_editor_property('opacity_mask_clip_value', 0.5)
         dith = custom(mat, -300, -560, PIT_DITHER, F1, ['A'], 'Cover dithered per frame (the blood soaks into the ground)')
+        EDIT.connect_material_property(expr(mat, unreal.MaterialExpressionScalarParameter, -300, -640, parameter_name='Specular', default_value=0.1), '', MP.MP_SPECULAR)
         link(bc, 'A', dith, 'A')
         EDIT.connect_material_property(dith, '', MP.MP_OPACITY_MASK)
     elif kind == 'pit':
@@ -1111,7 +1112,7 @@ if shared_parent:
 flask_parent = None
 baked_parents = {}
 for mat_name, row in integration['materials'].items():
-    if refit and mat_name in ('MI_Dink_Dead_Pool','MI_Dink_Dead_PR','MI_Corpse_Soldier_PR'):
+    if refit and mat_name.startswith(('MI_Corpse_','MI_Dink_Dead_')) and mat_name!='MI_Corpse_Knight_PR':      # the nine bodies and every pool (28 Dec 2026)
         kind = row['kind']
         master = LIB.load_asset(FOLDER+'/M_Struct_Baked_'+{'masked':'Cut','soak':'Soak'}[kind])
         if not master:

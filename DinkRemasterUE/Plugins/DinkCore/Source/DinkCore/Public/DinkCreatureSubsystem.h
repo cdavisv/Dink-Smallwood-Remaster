@@ -67,7 +67,7 @@ class DINKCORE_API UDinkCreatureSubsystem : public UWorldSubsystem
 	 */
 	void EmitBlood(UStaticMesh* DropMesh, const FVector& From, const FVector& Direction, float SpeedCmS, float SpreadDeg, int32 Count, float SizeCm, float GroundZ,
 		const FVector& Carry = FVector::ZeroVector, int32 MaxInAir = MaxBloodDrops);
-	void AddBloodDecal(UMaterialInterface* Material, const FVector& Ground, float YawDeg, float SizeCm);
+	void AddBloodDecal(UMaterialInterface* Material, const FVector& Ground, float YawDeg, float SizeCm, float SpreadS = 0.f);
 	/** A part that flies, spins and lands: Flying is shown in the air, Landed (with its decal) where it comes down. */
 	void ThrowPart(UStaticMesh* Flying, UStaticMesh* Landed, UMaterialInterface* LandedDecal, float DecalSizeCm, const FVector& From, const FVector& Velocity, float GroundZ, double Scale);
 	/** The class's burst for a sprite removed while it showed Sequence with Brain (the dead duck's sequence 164). False when the row has none. */
@@ -88,6 +88,8 @@ class DINKCORE_API UDinkCreatureSubsystem : public UWorldSubsystem
 	static constexpr int32 MaxBloodDecals = 96;
 	/** Ground decals are projected from this far below the ground point: with a 45 cm half depth they reach 20 cm above it. */
 	static constexpr double DecalSinkCm = 25.0;
+	/** The pool under a body runs out while the body falls. */
+	static constexpr float PoolSpreadS = 1.6f;
 
   private:
 	TArray<TWeakObjectPtr<AActor>> FoodActors;
@@ -119,10 +121,22 @@ class DINKCORE_API UDinkCreatureSubsystem : public UWorldSubsystem
 		float Age = 0.f, Life = 0.f;
 		float Gravity = 1.f, Drag = 0.6f;
 		uint8 Kind = 0;
+		/** Where the last frame drew it: the renderer needs it to know the drop's motion. */
+		bool bShown = false;
+		FTransform Shown;
 	};
+	/** A burst's stain or a body's pool that is still growing. */
+	struct FSpreadingDecal
+	{
+		TWeakObjectPtr<class UDecalComponent> Decal;
+		float Age = 0.f, Seconds = 1.f;
+	};
+	TArray<FSpreadingDecal> SpreadingDecals;
+	/** A stain starts small and runs out to its size in this time (0: it is there whole). */
+	void SpreadDecal(class UDecalComponent& Decal, float Seconds);
 	class UInstancedStaticMeshComponent* GoreInstances(TObjectPtr<class UInstancedStaticMeshComponent>& Slot, UStaticMesh* Mesh, bool bShadow);
 	/** Shows exactly these instances: the ones there are moved in place, only the difference is added or removed. */
-	static void SetGoreInstances(class UInstancedStaticMeshComponent& Instances, const TArray<FTransform>& Transforms);
+	static void SetGoreInstances(class UInstancedStaticMeshComponent& Instances, const TArray<FTransform>& Transforms, const TArray<FTransform>& Previous);
 	int32 BloodDecalsMade = 0, BurstCount = 0;
 	struct FFlyingPart
 	{

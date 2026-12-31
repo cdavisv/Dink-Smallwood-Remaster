@@ -2,21 +2,25 @@
 """Blood-soaked textures for the corpses that clips_bonca.py / clips_monsters.py freeze from the death pose.
 
 The 1997 pictures of the dead bonca (551-559) and the dead slayer (645) show the body dark with blood, in a pool. The
-corpse mesh keeps the living animal's UVs, so the soak is laid in UV space: large wet patches (about two thirds of the
-skin), runs and spatter between them, the base colour showing through at the edges. Roughness drops where it is wet.
+corpse mesh keeps the living animal's UVs. The soak is laid on the body as it lies, not on the flat map (corpse_uvpos.py gives
+each texel its place): large wet patches (about two thirds of the skin), most of all low down where the body lies in its
+pool, runs down the sides and spatter between them, the base colour showing through at the edges. Until 30 Dec 2026 it was
+painted across the flat map, and every seam of a finely cut map (the slayer's back) cut the blood into hard triangles.
+Roughness drops where it is wet.
 
 The pool is its own picture, T_<Name>_PR_BloodPool_BC.png (RGBA, seen from straight above, +X of the picture = the
-animal's forward): a lobed pool that reaches past the body on every side, runs and fingers at its rim, and a ring of
-dozens of thrown drops and streaks out to a body-width beyond it, in the saturated red of the 1997 pictures. The game
+animal's forward): puddles that ran together past the body on every side, a torn rim with fingers, a stain in the soil and
+hundreds of thrown drops out to a body-width beyond it (Props/tools/blood_splats.py pool), dark where the blood stands. The game
 projects it on the ground and the grass as the class row's corpse decal.
 
-    python3 -I corpse_blood.py            writes T_<Name>_PR_Corpse_BC.png, T_<Name>_PR_Corpse_ORM.png and T_<Name>_PR_BloodPool_BC.png
+    python3 -I corpse_blood.py [Name ...]  writes T_<Name>_PR_Corpse_BC.png, T_<Name>_PR_Corpse_ORM.png and T_<Name>_PR_BloodPool_BC.png
 """
-import os
+import os, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__)); UNC = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(UNC), 'Props', 'tools')); import blood_splats  # noqa: E402  (the pools)
 # family, name, 1997 picture (seed), share of the skin soaked, base colour the corpse wears (all three boncas leave the brown body of 551-559)
 WHO = (('bonca_gray', 'Bonca', 551, 0.56, 'T_Bonca_PR_Brown_BC.png'), ('slayer', 'Slayer', 645, 0.60, 'T_Slayer_PR_BC.png'),
        # the goblins of 765 / 785 / 805 lie drenched: more of the skin and the clothes soaked than the animals
@@ -42,47 +46,39 @@ def soak(size, cover, seed):
     return np.clip(np.maximum(wet, spat * 0.9), 0, 1), n
 
 
-def pool(size, seed, aspect=1.28):
-    """RGBA float picture of the pool: alpha 1 in the pool and on every drop."""
-    rng = np.random.default_rng(seed * 7 + 1)
-    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32); cx = cy = size / 2.0
-    dx = (xx - cx) / (size * 0.5); dy = (yy - cy) / (size * 0.5) * aspect; r = np.hypot(dx, dy); th = np.arctan2(dy, dx)
-    # the rim: a few big lobes, fingers between them, fine wobble
-    rim = np.full_like(r, 0.50)
-    for k, amp in ((2, 0.050), (3, 0.060), (5, 0.050), (8, 0.030), (13, 0.022), (21, 0.012)):
-        rim += amp * np.sin(k * th + rng.uniform(0, 6.283))
-    rim += 0.045 * (noise(size, 48, rng) - 0.5) + 0.02 * (noise(size, 12, rng) - 0.5)
-    a = np.clip((rim - r) * size / 6.0 + 0.5, 0, 1)
-    img = Image.fromarray((a * 255).astype(np.uint8)); from PIL import ImageDraw; dr = ImageDraw.Draw(img)
-    for _ in range(26):                                             # runs: fingers that leave the rim and thin out
-        t = rng.uniform(0, 6.283); r0 = 0.47; ln = rng.uniform(0.06, 0.20); w = rng.uniform(5, 13) * size / 1024
-        for q in np.linspace(0, 1, 14):
-            rr = r0 + ln * q; px = cx + np.cos(t) * rr * size * 0.5; py = cy + np.sin(t) * rr * size * 0.5 / aspect; ww = w * (1 - 0.75 * q)
-            dr.ellipse((px - ww, py - ww, px + ww, py + ww), fill=255)
-        ww = w * 0.7; dr.ellipse((px - ww, py - ww, px + ww, py + ww), fill=255)                      # the bead at the end of the run
-    for _ in range(150):                                            # thrown drops: many small near the rim, fewer and farther out
-        t = rng.uniform(0, 6.283); rr = 0.56 + abs(rng.normal(0, 0.16)); rad = max(2.0, rng.gamma(2.0, 2.6)) * size / 1024
-        if rr > 0.97: continue
-        px = cx + np.cos(t) * rr * size * 0.5; py = cy + np.sin(t) * rr * size * 0.5 / aspect; el = rng.uniform(1.0, 2.2)      # drawn out along its flight
-        d = Image.new('L', (int(rad * el * 2 + 4), int(rad * 2 + 4)), 0); ImageDraw.Draw(d).ellipse((1, 1, d.width - 2, d.height - 2), fill=255)
-        d = d.rotate(-np.degrees(np.arctan2(np.sin(t) / aspect, np.cos(t))), expand=True, resample=Image.BICUBIC); img.paste(255, (int(px - d.width / 2), int(py - d.height / 2)), d)
-    a = np.asarray(img.filter(ImageFilter.GaussianBlur(0.8 * size / 1024)), np.float32) / 255.0
-    a = np.clip((a - 0.35) / 0.3, 0, 1)
-    # colour: saturated red, darker where it stands deep (middle) and at a thin dried line along the rim
-    # colour: not one flat red. Where it stands deep (the middle, in blotches) it is dark, almost black-red; the body of the pool
-    # is saturated red; along the rim runs a band that has begun to dry, browner and duller; the thrown drops are the dry tone
-    inside = np.clip((rim - r) * size / 40.0, 0, 1)                 # 0 at the rim, 1 a few centimetres in
-    blot = np.clip(noise(size, 96, rng) * 1.9 - 0.62, 0, 1) * inside   # standing blood in blotches all over the pool, not only under the body
-    # (16 Nov, seen in the game: a pool that is bright red all over reads as spilled paint in full sun.) Blood is bright only where
-    # it lies thin: a hand's width inside the rim it already stands and darkens, and it is darkest in the blotches and the middle
-    stand = np.clip((rim - r) / 0.13, 0, 1) ** 0.8 * (0.80 + 0.35 * (noise(size, 40, rng) - 0.5))
-    deep = np.clip(np.maximum(np.clip(1 - r / 0.36, 0, 1) ** 0.7 * 0.9, 0.62 * stand) + 0.55 * blot, 0, 1)
-    edge = np.clip(1 - np.abs(rim - r) * size / 55.0, 0, 1) * (r > 0.2)
-    out = np.clip((r - rim) * size / 10.0, 0, 1)                    # 1 outside the pool: drops and runs
-    dry = np.clip(edge + 0.85 * out, 0, 1)
-    red = 0.53 - 0.38 * deep - 0.17 * dry * (1 - deep) + 0.05 * (noise(size, 24, rng) - 0.5)
-    rgb = np.stack([red, 0.012 + 0.034 * dry, 0.009 + 0.014 * dry], -1)
-    return np.dstack([rgb, a])
+def noise3(P, cell, rng):
+    """smooth noise at points in space, 0..1; cell in metres"""
+    G = rng.random((37, 41, 31)).astype(np.float32); q = P / cell + rng.random(3) * 30; i = np.floor(q).astype(np.int64); f = (q - i).astype(np.float32); f = f * f * (3 - 2 * f); o = np.zeros(len(P), np.float32)
+    for a in (0, 1):
+        for b in (0, 1):
+            for c in (0, 1): o += G[(i[:, 0] + a) % 37, (i[:, 1] + b) % 41, (i[:, 2] + c) % 31] * (f[:, 0] if a else 1 - f[:, 0]) * (f[:, 1] if b else 1 - f[:, 1]) * (f[:, 2] if c else 1 - f[:, 2])
+    return o
+
+
+def places(d, name, size):
+    """where on the lying body each texel of the map sits, and how far its skin looks up; texels off the islands take their neighbour's"""
+    npz = os.path.join(tempfile.mkdtemp(prefix='corpse_'), 'p.npz')
+    subprocess.run(['blender', '-b', '--factory-startup', '-t', '2', '--python', os.path.join(HERE, 'corpse_uvpos.py'), '--', os.path.join(d, 'SM_%s_Corpse_PR.fbx' % name), npz], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    z = np.load(npz); V = np.concatenate([z['pos'], z['nor']], -1); T = np.stack([z['uv'][..., 0] * size, (1 - z['uv'][..., 1]) * size], -1); out = np.zeros((size, size, 6), np.float32); on = np.zeros((size, size), bool)
+    for t, v in zip(T, V):
+        x0, y0 = np.floor(t.min(0) - 1).astype(int).clip(0, size - 1); x1, y1 = np.ceil(t.max(0) + 1).astype(int).clip(0, size - 1); a, b, c = t; den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(den) < 1e-9: continue
+        X, Y = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5); l0 = ((b[1] - c[1]) * (X - c[0]) + (c[0] - b[0]) * (Y - c[1])) / den; l1 = ((c[1] - a[1]) * (X - c[0]) + (a[0] - c[0]) * (Y - c[1])) / den
+        e = .75 / max(.75, abs(den) ** .5); k = (l0 > -e) & (l1 > -e) & (l0 + l1 < 1 + e)
+        if k.any(): yy, xx = np.nonzero(k); L = np.stack([l0[k], l1[k], 1 - l0[k] - l1[k]], -1); out[y0 + yy, x0 + xx] = L @ v; on[y0 + yy, x0 + xx] = True
+    for _ in range(24):                                              # into the gutters
+        for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            o2 = np.roll(on, sh, ax); g = o2 & ~on; out[g] = np.roll(out, sh, ax)[g]; on |= g
+    return out, on
+
+
+def soak3(d, name, size, cover, seed):
+    """soak() laid on the body: the same patches and drops, by place"""
+    rng = np.random.default_rng(seed); M, on = places(d, name, size); P = M[on][:, :3]; up = M[on][:, 5]; ext = np.ptp(P, axis=0); s = float(np.sort(ext)[1]) / 1.6; h = P[:, 2] / max(.05, float(np.quantile(P[:, 2], .98)))
+    run = P * np.array([1, 1, .30], np.float32); side = np.clip(1 - np.abs(up) * 1.3, 0, 1)      # drawn out downwards on the flanks
+    v = .42 * noise3(P, .34 * s, rng) + .26 * noise3(P, .13 * s, rng) + .16 * (noise3(run, .040 * s, rng) * side + noise3(P, .045 * s, rng) * (1 - side)) + .08 * noise3(P, .016 * s, rng) + .05 * noise3(P, .006 * s, rng) + .17 * np.clip(1.05 - h, 0, 1) ** 1.6
+    cut = np.quantile(v, 1 - cover); wet = np.clip((v - cut) / .030 + .5, 0, 1); drops = np.clip((noise3(P, .011 * s, rng) - .74) / .05, 0, 1) * (noise3(P, .15 * s, rng) > .42)
+    m = np.zeros((size, size), np.float32); n = np.full((size, size), float(cut) - .2, np.float32); m[on] = np.maximum(wet, drops * .9); n[on] = v; t = np.zeros((size, size), np.float32); t[on] = noise3(P, .05 * s, rng); return m, n, on, t
 
 
 def grit(size, seed):
@@ -104,13 +100,16 @@ def grit(size, seed):
     return np.dstack([rgb, a])
 
 
+ONLY = [n for n in sys.argv[1:] if not n.startswith('-')]      # names, none = all
 for fam, name, seq, cover, wears in WHO:
+    if ONLY and name not in ONLY: continue
     d = os.path.join(UNC, fam, name)
     if not os.path.exists(os.path.join(d, wears)): continue
     bc = np.asarray(Image.open(os.path.join(d, wears)).convert('RGB'), np.float32) / 255.0
     orm = np.asarray(Image.open(os.path.join(d, 'T_%s_PR_ORM.png' % name)).convert('RGB'), np.float32) / 255.0
     size = bc.shape[0]
-    m, n = soak(size, cover, seq)
+    if name == 'Dragon': m, n = soak(size, cover, seq); on3 = np.ones_like(m, bool); tone3 = noise(size, 24, np.random.default_rng(seq + 11))   # accepted in the game on 30 Dec, and its map has large islands
+    else: m, n, on3, tone3 = soak3(d, name, size, cover, seq)
     wj = os.path.join(d, 'corpse_wing_uv.json')
     if os.path.exists(wj):                                          # the wing that still stands (clips_monsters.py tear): pale skin, blood from the root
         import json; from PIL import ImageDraw
@@ -124,19 +123,26 @@ for fam, name, seq, cover, wears in WHO:
         m = np.where(on, np.clip(np.maximum(m * keep, spat * (t < 0.85)), 0, 1), m)
         print('%s: standing wing %.1f%% of the texture, %.0f%% of it bloodied' % (name, 100 * float(on.mean()), 100 * float((m[on] > 0.5).mean())))
     # fresh blood over skin: dark where it stands thick, a little brighter at thin edges; dried rims darker still
-    thick = np.clip((n - np.quantile(n, 1.0 - cover * 0.6)) / 0.1, 0, 1)
+    thick = np.clip((n - np.quantile(n[on3], 1.0 - cover * 0.6)) / 0.1, 0, 1)
     # (16 Nov, seen in the game beside the darker pools: a body at 0.54 red with a 0.16 roughness reads as a toy dipped in paint.)
     # Blood on a body is as dark as the pool it lies in, brighter only where it is thin, and it is tacky, not lacquer
-    blood = np.stack([0.41 - 0.27 * thick + 0.05 * (noise(size, 24, np.random.default_rng(seq + 11)) - 0.5), 0.012 + 0.0 * thick, 0.009 + 0.0 * thick], -1)
+    blood = np.stack([0.345 - 0.175 * thick + 0.05 * (tone3 - 0.5), 0.050 - 0.024 * thick, 0.042 - 0.018 * thick], -1)   # the pool's own reds (30 Dec)
     out = bc * (1 - 0.94 * m[..., None]) + blood * (0.94 * m[..., None])
-    if name == 'Dragon':                                            # raw flesh for the tear faces: UV (0.010, 0.990) = the top-left corner
-        k = size // 40; rng2 = np.random.default_rng(216); fl = rng2.random((k, k)).astype(np.float32)
-        out[:k, :k] = np.stack([0.50 + 0.18 * fl, 0.030 + 0.03 * fl, 0.028 + 0.02 * fl], -1)
+    fw = None
+    if name == 'Dragon':                                            # a cut through a limb for the wounds: clips_monsters.py FLESH_BOX
+        u0, v0, sd = 0.1475, 0.9425, 0.0535; a0, b0, k = int(u0 * size), int((1 - v0 - sd) * size), int(sd * size); rng2 = np.random.default_rng(216)
+        yy, xx = np.mgrid[0:k, 0:k].astype(np.float32); X = (xx - k / 2) / (k * .48); Y = (k / 2 - yy) / (k * .48); r = np.hypot(X, Y); an = np.arctan2(Y, X)
+        nz = lambda c: noise(k, max(2, int(c * k / 224)), rng2); fib = .5 + .5 * np.sin(an * 26 + 9 * nz(40) + 14 * r); bund = np.clip(np.abs(np.sin(an * 4.5 + 3.2 * nz(70) + 2.2 * r)) * 3.2, 0, 1)
+        mus = np.stack([.40 + .15 * fib + .10 * (nz(18) - .5), .070 + .055 * fib, .060 + .045 * fib], -1); fat = np.stack([.70 + .1 * nz(9), .47 + .1 * nz(9), .33 + 0 * r], -1)
+        mus = mus * bund[..., None] + fat * .75 * (1 - bund[..., None]); rim = np.clip((r - .86 + .10 * (nz(24) - .5)) / .06, 0, 1)[..., None]; mus = mus * (1 - rim * .8) + fat * rim * .8
+        b = np.clip((.205 - r) / .02, 0, 1)[..., None]; mar = np.clip((.105 - r + .03 * (nz(8) - .5)) / .03, 0, 1)[..., None]; bone = np.stack([.74 + .1 * nz(6), .64 + .1 * nz(6), .49 + .08 * nz(6)], -1) * (1 - mar) + np.array([.30, .06, .05]) * mar; fl = mus * (1 - b) + bone * b
+        bl = np.clip((nz(34) * .6 + nz(12) * .4 - .52) / .10, 0, 1)[..., None] * (1 - .6 * b); fl = fl * (1 - .8 * bl) + np.array([.24, .028, .024]) * .8 * bl; fw = (a0, b0, k, .30 + .22 * (1 - bl[..., 0]))
+        out[b0:b0 + k, a0:a0 + k] = fl
     Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(os.path.join(d, 'T_%s_PR_Corpse_BC.png' % name))
     o2 = orm.copy(); o2[..., 1] = orm[..., 1] * (1 - m) + (0.24 + 0.20 * (1 - thick)) * m; o2[..., 2] = orm[..., 2] * (1 - m)
+    if fw: a0, b0, k, ro = fw; o2[b0:b0 + k, a0:a0 + k] = np.stack([np.full((k, k), .85, np.float32), ro, np.zeros((k, k), np.float32)], -1)
     Image.fromarray((np.clip(o2, 0, 1) * 255).astype(np.uint8)).save(os.path.join(d, 'T_%s_PR_Corpse_ORM.png' % name))
-    pl = pool(1024, seq)
-    Image.fromarray((np.clip(pl, 0, 1) * 255).astype(np.uint8), 'RGBA').save(os.path.join(d, 'T_%s_PR_BloodPool_BC.png' % name))
+    pl = blood_splats.pool(seq, 2048); blood_splats.write(pl, os.path.join(d, 'T_%s_PR_BloodPool_BC.png' % name))
     print('%s: %d px, blood on %.0f%% of the skin texture; pool covers %.0f%% of its picture' % (name, size, 100 * float((m > 0.5).mean()), 100 * float((pl[..., 3] > 0.5).mean())))
 
 gd = os.path.join(UNC, 'stone_giant', 'Stone_Giant'); gp = grit(1024, 825)

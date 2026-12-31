@@ -105,12 +105,18 @@ def loaded_sequences():
 GUARD_IDLE = '/Game/Dink/Hero/Animations/Pass1/AN_Guard_Stand.AN_Guard_Stand'
 GUARDS = {'Knight', 'KnightRed', 'KnightSilver', 'KnightGold', 'Peasant'}
 # A figure that stands in a pose of its own whatever picture it shows: the old man bent over his cane (pictures 231-239;
-# AnimationPassV1 clips_people.py Stoop_Stand closes his right fist on the cane, which stands on the root bone). His walk
+# AnimationPassV1 clips_people.py Stoop_Stand; his right hand is closed round the cane for good, hand_grip.py). His walk
 # is the shared one: he straightens when he walks (a posture row for his class is a need of the motion code, not a clip).
 STAND_IDLE = {'OldMan': '/Game/Dink/Hero/Animations/Pass1/AN_Stoop_Stand.AN_Stoop_Stand'}
+# The women and the girl stand upright and at ease (28 Dec 2026; clips_people.py Woman_Stand). The template's idle is a soldier's:
+# chest rounded, chin ahead of the shoulders, hands in the skirt. Mother takes the same clip through animation_natural.json.
+WOMEN = ('MaidenRed', 'MaidenBrown', 'MaidenBlue', 'MatronGreen', 'Girl')
+STAND_IDLE.update({n: '/Game/Dink/Hero/Animations/Pass1/AN_Woman_Stand.AN_Woman_Stand' for n in WOMEN})
 # ... and keeps it when he walks (takeover A4, 25 Nov 2026): the locomotion set's `posture` lays the idle's spine, neck and head
 # (DinkCreatureClass.h FDinkCreatureLocomotion) over the shared walk and jog in the gaits' share.
-WALK_POSTURE = {'OldMan': {'weight': 1.0}}
+# His right arm is held as in the stance (`hold`), or it would swing the cane about (30 Dec 2026).
+WALK_POSTURE = {'OldMan': {'weight': 1.0, 'hold': ['clavicle_r', 'upperarm_r', 'upperarm_twist_01_r', 'upperarm_twist_02_r', 'lowerarm_r', 'lowerarm_twist_01_r', 'lowerarm_twist_02_r', 'hand_r'], 'hold_weight': 0.94}}
+WALK_POSTURE.update({n: {'weight': 0.7} for n in WOMEN})      # the head stays over the shoulders when they walk
 
 # One figure the 1997 map places twice on one spot, at the edge of one screen and inside the next (the knights by the castle door,
 # 70 over 102): the copy at the edge gets no body, or two figures stand in each other (creatures.json "border_copies").

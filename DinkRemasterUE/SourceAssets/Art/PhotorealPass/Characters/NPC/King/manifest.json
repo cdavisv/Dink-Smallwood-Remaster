@@ -1,9 +1,9 @@
 {
  "schema": "dink-photoreal-character/1",
  "asset": "SK_King_Photoreal",
- "class": "character_humanoid",
- "source_blend": "Unclaimed/king_on_throne/King_On_Throne/SM_King_On_Throne_PR.blend",
- "build": "blender -b -t 4 --python Characters/Tools/npc_port.py -- King",
+ "class": "character_hero",
+ "source_blend": "NPC/King/SK_King_Photoreal.blend",
+ "build": "Characters/Tools/run_townsfolk.sh King (the stages are listed in that file)",
  "fbx": [
   "Export/SK_King_Photoreal_LOD0.fbx",
   "Export/SK_King_Photoreal_LOD1.fbx",
@@ -11,61 +11,63 @@
   "Export/SK_King_Photoreal_LOD3.fbx"
  ],
  "dimensions_m": [
-  2.1539676189422607,
-  1.1867668628692627,
-  1.8099756240844727
+  1.2204625606536865,
+  1.0215829610824585,
+  1.9728955030441284
  ],
  "bone_count": 89,
  "root_bone": "root",
- "skeleton": "/Game/Characters/Mannequins/Meshes/SK_Mannequin (89 bones; armature of Characters/Milder)",
+ "skeleton": "/Game/Characters/Mannequins/Meshes/SK_Mannequin (89 bones, names/hierarchy/rest pose unchanged from Characters/Dink/HandBindingV2)",
  "lods": [
   {
    "mesh": "SK_King_Photoreal_LOD0",
-   "triangles": 20392,
-   "vertices": 10771,
+   "triangles": 46426,
+   "vertices": 32228,
    "max_influences": 1,
    "unweighted": 0
   },
   {
    "mesh": "SK_King_Photoreal_LOD1",
-   "triangles": 10195,
-   "vertices": 5565,
+   "triangles": 29105,
+   "vertices": 23368,
    "max_influences": 1,
    "unweighted": 0
   },
   {
    "mesh": "SK_King_Photoreal_LOD2",
-   "triangles": 5098,
-   "vertices": 2932,
+   "triangles": 20455,
+   "vertices": 18081,
    "max_influences": 1,
    "unweighted": 0
   },
   {
    "mesh": "SK_King_Photoreal_LOD3",
-   "triangles": 2447,
-   "vertices": 1527,
+   "triangles": 14158,
+   "vertices": 13075,
    "max_influences": 1,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 20392,
+ "lod0_triangles": 46426,
  "material_slots": [
   "MI_King_PR_Skin",
   "MI_King_PR_Eyes",
   "MI_King_PR_Hair",
   "MI_King_PR_Outfit",
+  "MI_King_PR_Gear",
+  "MI_King_PR_Cloak",
   "MI_King_PR_Throne"
  ],
  "materials": {
   "MI_King_PR_Skin": {
    "textures": {
-    "BC": "../../../Unclaimed/king_on_throne/King/T_King_PR_Skin_BC.png",
-    "N": "../../../Unclaimed/king_on_throne/King/T_King_PR_Skin_N.png",
-    "ORM": "../../../Unclaimed/king_on_throne/King/T_King_PR_Skin_ORM.png",
+    "BC": "Textures/T_King_PR_Skin_BC.png",
+    "N": "Textures/T_King_PR_Skin_N.png",
+    "ORM": "Textures/T_King_PR_Skin_ORM.png",
     "SSS": "Textures/T_King_PR_Skin_SSS.png"
    },
-   "shading": "subsurface profile / skin; SSS is a flat scatter colour (the source has no thickness map)",
-   "normal": "OpenGL (+Y), flip green for UE"
+   "shading": "subsurface profile / skin; SSS.rgb = scatter colour x thickness",
+   "normal": "OpenGL (+Y), flip green for UE as the existing importer does"
   },
   "MI_King_PR_Eyes": {
    "textures": {
@@ -73,17 +75,21 @@
     "N": "Textures/T_King_PR_Eyes_N.png",
     "ORM": "Textures/T_King_PR_Eyes_ORM.png"
    },
-   "shading": "default lit, low roughness",
-   "normal": "OpenGL (+Y), flip green for UE"
+   "shading": "default lit, low roughness from ORM.G; single-shell eye with modelled cornea bulge"
   },
   "MI_King_PR_Hair": {
    "textures": {
-    "BC": "../../../Unclaimed/king_on_throne/King/T_King_PR_Hair_BC.png",
-    "N": "../../../Unclaimed/king_on_throne/King/T_King_PR_Hair_N.png",
-    "ORM": "Textures/T_King_PR_Hair_ORM.png"
+    "BC": "Textures/T_King_PR_Hair_BC.png",
+    "N": "Textures/T_King_PR_Hair_N.png",
+    "ORM": "Textures/T_King_PR_Hair_ORM.png",
+    "FLOW": "Textures/T_King_PR_Hair_FLOW.png",
+    "MSK": "Textures/T_King_PR_Hair_MSK.png"
    },
-   "shading": "MASKED (alpha in BC.a), two-sided hair cards, default lit",
-   "normal": "OpenGL (+Y), flip green for UE"
+   "shading": "hair shading model, MASKED (alpha in BC.a, clip about 0.33 with dithered opacity / TAA), two-sided; cap shell + lock cards + brow and lash cards in one slot",
+   "anisotropy": "FLOW.rg = strand direction in UV space, encoded 0.5 + 0.5 * d (root to tip): world tangent = normalize(d.x * dP/du + d.y * dP/dv); use it as the hair tangent / anisotropy direction so highlights run along the hair. Baked from the strand groom (cap rect) and from the strand clumps (card tiles). N is the strand-relief normal (OpenGL), ORM.r = strand depth occlusion, ORM.g = roughness.",
+   "masks": "FLOW.b = back-light mask (0 on the opaque cap shell, 1 on cards: scale back-scatter / two-sided transmission by it). MSK.r = strand depth, MSK.g = per-strand id (use for per-strand colour / roughness jitter), MSK.b = root-to-tip gradient (0 root, 1 tip; the BC already carries a root-dark to tip-light gradient).",
+   "atlas_layout": "uv: cap texture u 0-0.5, v 0.5-1 (whole groom projected about the head centre, opaque under-fill inside the hairline); 32 narrow lock tiles u 0.5-1, v 0.25-1 (root at top); 4 wide tiles u 0-0.5, v 0.25-0.5; brow groom band u 0-0.5, v 0-0.25; lash band u 0.5-1, v 0-0.25",
+   "shell_order": "vertex attribute hl (also the build order, inner first): 1 = cap shell (opaque, never drop, casts the shadow), 2 = mid lock cards, 3 = outer lock cards, 4 = brows and lashes, 5 = hairline wisps and flyaways. LOD1 keeps all, LOD2 keeps 1, 3, 4 and LOD3 keeps 1, 4 and every other whole outer lock. Custom split normals are scalp-blended and exported in the FBX: import normals, do not recompute."
   },
   "MI_King_PR_Outfit": {
    "textures": {
@@ -91,101 +97,168 @@
     "N": "../../../Unclaimed/king_on_throne/King/T_King_PR_Outfit_N.png",
     "ORM": "../../../Unclaimed/king_on_throne/King/T_King_PR_Outfit_ORM.png"
    },
-   "shading": "default lit",
-   "normal": "OpenGL (+Y), flip green for UE"
+   "shading": "default lit"
+  },
+  "MI_King_PR_Gear": {
+   "textures": {
+    "BC": "../../../Unclaimed/king_on_throne/King/T_King_PR_Outfit_BC.png",
+    "N": "../../../Unclaimed/king_on_throne/King/T_King_PR_Outfit_N.png",
+    "ORM": "../../../Unclaimed/king_on_throne/King/T_King_PR_Outfit_ORM.png"
+   },
+   "shading": "default lit, metallic from ORM.B (buckles)"
+  },
+  "MI_King_PR_Cloak": {
+   "textures": {
+    "BC": "Textures/T_King_PR_Cloak_BC.png",
+    "N": "Textures/T_King_PR_Cloak_N.png",
+    "ORM": "Textures/T_King_PR_Cloak_ORM.png"
+   },
+   "shading": "default lit"
   },
   "MI_King_PR_Throne": {
    "textures": {
-    "BC": "../../../Unclaimed/king_on_throne/King_On_Throne/T_King_On_Throne_PR_Throne_BC.png",
-    "N": "../../../Unclaimed/king_on_throne/King_On_Throne/T_King_On_Throne_PR_Throne_N.png",
-    "ORM": "../../../Unclaimed/king_on_throne/King_On_Throne/T_King_On_Throne_PR_Throne_ORM.png"
+    "BC": "Textures/T_King_PR_Throne_BC.png",
+    "N": "Textures/T_King_PR_Throne_N.png",
+    "ORM": "Textures/T_King_PR_Throne_ORM.png"
    },
-   "shading": "default lit",
-   "normal": "OpenGL (+Y), flip green for UE"
+   "shading": "default lit"
   }
- },
- "port": {
-  "height_ratio": 1.0,
-  "static": true,
-  "lods": [
-   {
-    "vertices": 10771,
-    "pole_vertices": 0
-   },
-   {
-    "vertices": 5565,
-    "pole_vertices": 0
-   },
-   {
-    "vertices": 2932,
-    "pole_vertices": 0
-   },
-   {
-    "vertices": 1527,
-    "pole_vertices": 0
-   }
-  ]
  },
  "placement_scale": 1.0,
  "animation_set": "NpcM",
  "families": [
   "king_on_throne"
  ],
+ "what": "King Daniel of picture 421-31 (items/food): crowned and cloaked on his throne",
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 1,
-  "warnings": 7
+  "errors": 2,
+  "warnings": 17
  },
  "validator_findings": [
   [
+   "info",
+   "NAME_MESHDATA",
+   "mesh data 'SK_King_Photoreal_LOD0.001' differs from object name 'SK_King_Photoreal_LOD0'"
+  ],
+  [
+   "info",
+   "NAME_MESHDATA",
+   "mesh data 'SK_King_Photoreal_LOD1.001' differs from object name 'SK_King_Photoreal_LOD1'"
+  ],
+  [
+   "info",
+   "NAME_MESHDATA",
+   "mesh data 'SK_King_Photoreal_LOD2.001' differs from object name 'SK_King_Photoreal_LOD2'"
+  ],
+  [
+   "info",
+   "NAME_MESHDATA",
+   "mesh data 'SK_King_Photoreal_LOD3.001' differs from object name 'SK_King_Photoreal_LOD3'"
+  ],
+  [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 20392 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 46426 triangles, target for character_hero is 40000 (hard max 70000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "905 non-manifold edges (904 open boundary, 1 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "14282 non-manifold edges (14282 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "690 non-manifold edges (689 open boundary, 1 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
-  ],
-  [
-   "warning",
-   "LOOSE_GEOMETRY",
-   "0 loose vertices, 2 loose (wire) edges"
+   "13883 non-manifold edges (13883 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "519 non-manifold edges (516 open boundary, 1 >2 faces, 2 wire); acceptable for character_humanoid only if intentional (cards)"
-  ],
-  [
-   "warning",
-   "LOOSE_GEOMETRY",
-   "0 loose vertices, 3 loose (wire) edges"
+   "12401 non-manifold edges (12401 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "359 non-manifold edges (355 open boundary, 1 >2 faces, 3 wire); acceptable for character_humanoid only if intentional (cards)"
+   "9412 non-manifold edges (9412 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (40.3 % of UV area, 8915 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (245.2 % of UV area, 4021 triangles); class character_hero needs unique UVs"
+  ],
+  [
+   "warning",
+   "UV_DEGENERATE",
+   "72 triangles are collapsed in UV space"
   ],
   [
    "info",
    "UV_OVERLAP",
    "UV overlap test truncated (very dense UVs); result is a lower bound"
+  ],
+  [
+   "error",
+   "SLOTS_OVER",
+   "7 material slots, limit for character_hero is 6"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Skin_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Skin_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Skin_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Skin_SSS.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Eyes_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Eyes_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Eyes_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Hair_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Hair_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Hair_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_King_PR_Hair_FLOW.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ]
  ],
  "known_weaknesses": [
-  "King Daniel seated on his throne is one frozen piece on the root bone (throne, footstool and king): he does not move, breathe or turn his head.",
-  "The cloak is modelled, not draped; plain throne carving."
+  "King Daniel seated on his throne is one frozen piece on the root bone (throne, footstool, cloak and king): he does not move, breathe or turn his head."
  ]
 }

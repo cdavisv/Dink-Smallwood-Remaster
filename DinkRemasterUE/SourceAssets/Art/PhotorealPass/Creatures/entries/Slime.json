@@ -7,26 +7,26 @@
  "build_script": "Tools/slime.py",
  "dimensions_m": [
   0.9935588836669922,
-  0.6418240070343018,
-  0.3129276633262634
+  0.6418241262435913,
+  0.3043215870857239
  ],
  "lods": [
   {
    "name": "SK_Slime_LOD0",
-   "triangles": 13550
+   "triangles": 13701
   },
   {
    "name": "SK_Slime_LOD1",
-   "triangles": 6775
+   "triangles": 6850
   },
   {
    "name": "SK_Slime_LOD2",
-   "triangles": 3387
+   "triangles": 3425
   }
  ],
  "uv": {
-  "uv_area": 0.44007577573694656,
-  "area_3d": 1.0218170376994562,
+  "uv_area": 0.44054156160066454,
+  "area_3d": 1.0173403176942186,
   "overlap_area": 0.0,
   "overlap_ratio": 0.0,
   "overlapping_tris": 0,
@@ -150,6 +150,7 @@
   "Export/SK_Slime_LOD0.fbx",
   "Export/SK_Slime_LOD1.fbx",
   "Export/SK_Slime_LOD2.fbx",
+  "Export/SM_Slime_Splat.fbx",
   "Export/SM_Slime_Trail_LOD0.fbx"
  ],
  "rig_compatibility": "NEW rig (made in this pass, no earlier asset existed): 10 bones (root, pelvis, body_01..04, head, hump_02..04), identity root, all bones world-aligned; unchanged from the first delivery of this pass, so its four clips still apply. Interior and meniscus are skinned to the same bones by position. Clips are translation/rotation only (no bone scale): {\"Idle\": {\"frames\": [1, 61], \"loop\": true}, \"Walk\": {\"frames\": [1, 28], \"loop\": true}, \"Attack\": {\"frames\": [1, 16], \"loop\": false}, \"Death\": {\"frames\": [1, 31], \"loop\": false}} at 30 fps, in place, nominal walk speed 30 cm/s (a guess: fit playback to the en-slim* brain speed).",

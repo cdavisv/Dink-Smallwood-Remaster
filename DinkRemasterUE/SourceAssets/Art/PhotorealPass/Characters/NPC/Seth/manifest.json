@@ -13,7 +13,7 @@
  "dimensions_m": [
   1.1003458499908447,
   0.5392696261405945,
-  2.1975784301757812
+  2.1229305267333984
  ],
  "bone_count": 89,
  "root_bone": "root",
@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_Seth_Photoreal_LOD0",
-   "triangles": 66924,
-   "vertices": 44460,
+   "triangles": 63248,
+   "vertices": 40903,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Seth_Photoreal_LOD1",
-   "triangles": 33437,
-   "vertices": 27503,
+   "triangles": 29850,
+   "vertices": 23993,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Seth_Photoreal_LOD2",
-   "triangles": 19845,
-   "vertices": 15772,
+   "triangles": 17734,
+   "vertices": 13734,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Seth_Photoreal_LOD3",
-   "triangles": 11285,
-   "vertices": 8710,
+   "triangles": 10188,
+   "vertices": 7688,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 66924,
+ "lod0_triangles": 63248,
  "material_slots": [
   "MI_Seth_PR_Skin",
   "MI_Seth_PR_Eyes",
@@ -129,32 +129,32 @@
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 66924 triangles, target for character_hero is 40000 (hard max 70000)"
+   "LOD0 has 63248 triangles, target for character_hero is 40000 (hard max 70000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "19205 non-manifold edges (19204 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "15779 non-manifold edges (15778 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "18778 non-manifold edges (18777 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "15355 non-manifold edges (15354 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "10288 non-manifold edges (10287 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "8333 non-manifold edges (8332 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "5394 non-manifold edges (5393 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "4455 non-manifold edges (4454 open boundary, 1 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (77.0 % of UV area, 4185 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (93.3 % of UV area, 4119 triangles); class character_hero needs unique UVs"
   ],
   [
    "warning",
@@ -229,12 +229,12 @@
   [
    "warning",
    "NAME_TEXTURE",
-   "image 'T_Dink_PR_Outfit_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+   "image 'T_Seth_PR_Outfit_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ],
   [
    "warning",
    "NAME_TEXTURE",
-   "image 'T_Dink_PR_Outfit_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+   "image 'T_Seth_PR_Outfit_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ],
   [
    "warning",

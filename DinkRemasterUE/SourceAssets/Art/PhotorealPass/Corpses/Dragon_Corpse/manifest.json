@@ -159,5 +159,8 @@
    "outside_lod0_cm": 0.0
   }
  ],
- "lod_build": "Unclaimed/tools/bl.sh ../../Corpses/tools/fbx_lods.py Dragon_Corpse (after the build; no rebake)"
+ "lod_build": "Unclaimed/tools/bl.sh ../../Corpses/tools/fbx_lods.py Dragon_Corpse (after the build; no rebake)",
+ "pool_area_m2": 2.556,
+ "pool_extent_m": 2.826,
+ "pool_sheen": 1
 }

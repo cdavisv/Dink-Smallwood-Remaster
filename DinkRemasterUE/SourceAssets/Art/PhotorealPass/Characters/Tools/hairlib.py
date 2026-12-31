@@ -21,6 +21,11 @@ class Head:
         s.bvh = bvh_of(sk)
     def hairline(s, d):
         a = abs(math.atan2(d[0], -d[1])); front, side, backv = s.HL[:3]
+        if len(s.HL) > 3:      # a cut that follows the ears (28 Dec 2026; without it the hair ends on one straight line above them): temple, sideburn before the ear, round its top, down behind it to the nape
+            burn, ear = s.HL[3], s.HL[4]; pts = ((0.0, front), (.62, front - .04), (.98, side + .14), (ear - .34, side), (ear - .20, burn), (ear - .10, burn), (ear + .02, side + .02), (ear + .24, side - .06), (ear + .52, backv + .10), (ear + .85, backv), (math.pi, backv))
+            for (a0, v0), (a1, v1) in zip(pts, pts[1:]):
+                if a <= a1: t = (a - a0) / (a1 - a0); t = t * t * (3 - 2 * t); return v0 + (v1 - v0) * t
+            return backv
         if a < 1.15: t = a / 1.15; t = t * t * (3 - 2 * t); return front + (side - front) * t
         t = (a - 1.15) / (math.pi - 1.15); t = t * t * (3 - 2 * t); return side + (backv - side) * t
     def params(s, p):

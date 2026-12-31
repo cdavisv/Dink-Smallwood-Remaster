@@ -7,7 +7,7 @@
  "dimensions_m": [
   2.3,
   2.3,
-  0.2086
+  0.2606
  ],
  "bounds_min_m": [
   -1.15,
@@ -17,9 +17,9 @@
  "bounds_max_m": [
   1.15,
   1.15,
-  0.20863
+  0.26055
  ],
- "lod0_triangles": 19500,
+ "lod0_triangles": 19488,
  "textures": [
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Maiden/T_Corpse_Maiden_PR_BC.png",
@@ -92,7 +92,7 @@
   },
   {
    "name": "MI_Corpse_Maiden_Pool",
-   "kind": "masked",
+   "kind": "soak",
    "files": {
     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Maiden/T_Corpse_Maiden_Pool_BC.png",
     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Maiden/T_Corpse_Maiden_Pool_N.png",
@@ -112,52 +112,54 @@
   "MakeHuman CC0 base mesh, skin, eyes and hair (Art/Characters/ThirdParty/MakeHuman), through the source character",
   "park_dirt (render ground)"
  ],
- "known_weaknesses": "The body is the rigged woman in the crimson dress of PhotorealPass/Unclaimed posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. The pool and drops share a flat cutout at local Z = 4 mm. Ground contact depends on the underlying surface. Static.",
+ "known_weaknesses": "The body is the rigged woman in the crimson dress of PhotorealPass/Characters posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. The pool and drops share a flat cutout at local Z = 4 mm. Ground contact depends on the underlying surface. Static.",
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 39.2,
-   "p99": 128.7
+   "mean": 32.4,
+   "p99": 174.8
   },
   "roughness": {
-   "p5": 0.281,
-   "mean": 0.436,
-   "p95": 0.546
+   "p5": 0.0,
+   "mean": 0.417,
+   "p95": 0.922
   },
   "metallic_mean": 0.0,
-  "ao_mean": 0.357
+  "ao_mean": 0.42
  },
- "derived_from": "Unclaimed/npc_maiden_red/Maiden_Red (SK_Maiden_Red_PR LOD0), posed dead, opened, bloodied and baked again",
+ "derived_from": "Characters/NPC/MaidenRed/SK_MaidenRed_Photoreal (LOD0), posed dead, opened, bloodied and baked again",
  "sprite_footprint_m": 1.57,
  "body_scale": 0.831,
- "pool_extent_m": 1.99,
- "pool_area_m2": 1.73,
+ "pool_extent_m": 1.837,
+ "pool_area_m2": 1.734,
  "sprite_red_area_m2": 0.71,
  "gore_in_mesh": "opened body with flesh rims, ribs and entrails as the picture shows, severed parts with stumps, blood round the wounds; pool card with drops and a soaked fringe (no companion decal)",
  "pool_card_m": 2.3,
  "lods": [
   {
    "lod": 0,
-   "triangles": 19500,
-   "flat_faces_for_cancelled_normals": 12,
-   "tangent_repairs": 54,
+   "triangles": 19488,
+   "flat_faces_for_cancelled_normals": 2,
+   "tangent_repairs": 3,
    "body_bounds_change_cm": 0.0
   },
   {
    "lod": 1,
    "triangles": 9949,
-   "flat_faces_for_cancelled_normals": 8,
-   "tangent_repairs": 23,
+   "flat_faces_for_cancelled_normals": 2,
+   "tangent_repairs": 0,
    "body_bounds_change_cm": 0.0
   },
   {
    "lod": 2,
    "triangles": 5400,
-   "flat_faces_for_cancelled_normals": 6,
-   "tangent_repairs": 1,
+   "flat_faces_for_cancelled_normals": 4,
+   "tangent_repairs": 0,
    "body_bounds_change_cm": 0.0
   }
  ],
- "source_triangles": 55020,
- "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Maiden"
+ "source_triangles": 59005,
+ "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Maiden",
+ "body_uv_area": 0.3949,
+ "pool_sheen": 1
 }

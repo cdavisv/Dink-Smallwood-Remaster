@@ -1,10 +1,13 @@
 #include "DinkCreaturePresenter.h"
 #include "DinkCreatureClassComponent.h"
+#include "DinkCreatureComponent.h"
 #include "DinkCreatureEvents.h"
 #include "DinkCreatureOneShots.h"
 #include "DinkCreatureSubsystem.h"
 #include "DinkDirector.h"
 #include "DinkGameplay.h"
+#include "Greybox/DinkPlaceholderActor.h"
+#include "DinkOriginComponent.h"
 #include "DinkScriptSpriteComponent.h"
 #include "DinkStorySubsystem.h"
 #include "Engine/GameInstance.h"
@@ -103,7 +106,24 @@ void UDinkCreaturePresenter::Present()
 			const float Yaw = float(DinkCreatureClass::DirYawDegrees(DinkCreatureClass::DirOfSequence(Seq > 0 ? Seq : PSeq)));
 			Body = Creatures->PresentScriptSprite(Actor, View, -ScriptSpriteLiftCm, Yaw, Size > 0 ? Size : 100);
 		}
-		if (!Body) continue;
+		if (!Body)
+		{
+			// The placements with a creature row of their own (creatures.json `placements`: the five Stonebrook pigs that feed, the
+			// pillbugs of screen 438) have no class body, but they die as their class does. Without this they were gone without a
+			// body or a drop of blood (seen 30 Dec 2026, SCR_407).
+			const ADinkPlaceholderActor* Placed = Cast<ADinkPlaceholderActor>(Actor);
+			if (!Placed || !Placed->Origin || !Actor->FindComponentByClass<UDinkCreatureComponent>()) continue;
+			FSeen& Entry = Seen.FindOrAdd(Pair.Key);
+			Entry.ClassId = Placed->Origin->ClassId;
+			Entry.Ground = Actor->GetActorLocation();
+			Entry.Yaw = float(Actor->GetActorRotation().Yaw); // the director turns these actors with their sprite (ApplyDir)
+			Entry.Hitpoints = Sprite.GetProp(C_Hitpoints);
+			Entry.Brain = Sprite.GetProp(C_Brain);
+			Entry.Sequence = Seq > 0 ? Seq : PSeq;
+			Entry.SizePercent = Size > 0 ? Size : 100;
+			Alive.Add(Pair.Key);
+			continue;
+		}
 		// A script that lays the remains out itself: Mog's `die` (en-gmog.c:44-53) takes the brain away and shows the corpse
 		// picture 785 on the LIVING sprite (it goes on talking), so add_kill_sprite never runs. A still picture that is a
 		// corpse of the class's rows is drawn as that corpse in its pool, with the death clip, exactly as a kill's; the
@@ -165,8 +185,10 @@ void UDinkCreaturePresenter::Present()
 		// The kill path of UDinkGameplay::ProcessDamage (pill_brain 9, dragon_brain 10): the hit points ran out, `die` ran
 		// and left the brain alone, add_kill_sprite (dink.cpp:12359) removed the sprite. Anything else that removes a
 		// sprite (sp_active, sp_kill, a script's own handling) leaves no corpse, as in the original.
-		const bool bKilled = Sprite && !Sprite->bActive && Last.Hitpoints >= 1 && Sprite->GetProp(C_Hitpoints) < 1 &&
-			(Last.Brain == 9 || Last.Brain == 10) && Sprite->GetProp(C_Brain) == Last.Brain;
+		// The brain is no witness: a goblin (en-gh, en-gs: brain 16) killed by one blow is brain 9 from its `hit`, or 0 from
+		// people_brain, before this step sees it again, and every such goblin vanished without a body (seen 29 Dec 2026, SCR_712).
+		const bool bKilled = Sprite && !Sprite->bActive && Last.Hitpoints >= 1 && Sprite->GetProp(C_Hitpoints) < 1 && (Sprite->bKillSprite ||
+			((Last.Brain == 9 || Last.Brain == 10) && Sprite->GetProp(C_Brain) == Last.Brain));
 		// The port removes the sprite without the direction change the engine makes for the corpse; it is made here.
 		if (bKilled)
 		{

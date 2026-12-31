@@ -19,7 +19,6 @@ wait 8
 fps 50_pillbug_438
 shot <PROJECT>/Saved/PhotorealPass/ingame6/50_pillbug_438.png
 wait 1
-dink.PillbugCarcass
 wait 3
 dink.View 90 -32
 wait 4

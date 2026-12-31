@@ -92,7 +92,7 @@
   },
   {
    "name": "MI_Corpse_Mother_Joppa_Pool",
-   "kind": "masked",
+   "kind": "soak",
    "files": {
     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Mother_Joppa/T_Corpse_Mother_Joppa_Pool_BC.png",
     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Mother_Joppa/T_Corpse_Mother_Joppa_Pool_N.png",
@@ -129,8 +129,8 @@
  "derived_from": "Unclaimed/../Characters/Mother (SK_Mother_Photoreal LOD0), posed dead, opened, bloodied and baked again",
  "sprite_footprint_m": 1.7,
  "body_scale": 0.894,
- "pool_extent_m": 2.11,
- "pool_area_m2": 1.86,
+ "pool_extent_m": 1.99,
+ "pool_area_m2": 1.884,
  "sprite_red_area_m2": 0.69,
  "gore_in_mesh": "opened body with flesh rims, ribs and entrails as the picture shows, severed parts with stumps, blood round the wounds; pool card with drops and a soaked fringe (no companion decal)",
  "pool_card_m": 2.4,
@@ -158,5 +158,6 @@
   }
  ],
  "source_triangles": 51081,
- "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Mother_Joppa"
+ "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Mother_Joppa",
+ "pool_sheen": 1
 }

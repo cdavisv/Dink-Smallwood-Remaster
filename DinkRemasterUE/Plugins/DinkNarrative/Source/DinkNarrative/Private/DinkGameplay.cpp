@@ -1613,6 +1613,7 @@ void UDinkGameplay::AddKillSprite(int32 Handle)
 	{
 		AddExp(S->GetProp(P_Exp), Handle);
 	}
+	if (FDinkSprite* Killed = D->FindSprite(Handle)) Killed->bKillSprite = true; // the class layer lays the body down (UDinkCreaturePresenter)
 	D->DeactivateSprite(Handle, 0, /*bEndScripts*/ false);
 	Note(FString::Printf(TEXT("killed %d"), Handle));
 }

@@ -17,6 +17,7 @@
 #include "Greybox/DinkPlaceholderActor.h"
 #include "Greybox/DinkScreenVolume.h"
 #include "AssetCompilingManager.h"
+#include "Components/DecalComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
@@ -504,12 +505,22 @@ bool FDinkCreatureClassFollowTest::RunTest(const FString&)
 	Scene.Presenter->Present();
 	TestEqual(TEXT("and only one"), Scene.Creatures->GetCorpseCount(), 1);
 	TestEqual(TEXT("its blood pool lies under it as a ground decal"), Scene.Creatures->GetCorpseDecalCount(), 1);
+	UDecalComponent* Pool = nullptr;
+	for (TActorIterator<AActor> It(Scene.World); It && !Pool; ++It) Pool = It->FindComponentByTag<UDecalComponent>(TEXT("DinkCreatureCorpse"));
+	if (TestNotNull(TEXT("the pool exists in the world"), Pool))
+	{
+		const double Small = Pool->GetRelativeScale3D().Y;
+		TestTrue(TEXT("the blood starts small"), Small < 0.7);
+		for (float Ran = 0.f; Ran < UDinkCreatureSubsystem::PoolSpreadS + 0.1f; Ran += 0.02f) Scene.Creatures->StepGore(0.02f);
+		TestTrue(TEXT("and has run out to its whole size"), FMath::IsNearlyEqual(Pool->GetRelativeScale3D().Y, 1.0, 1e-3) && FMath::IsNearlyEqual(Pool->GetRelativeScale3D().Z, 1.0, 1e-3));
+	}
 	UStaticMeshComponent* Carcass = nullptr;
 	for (TActorIterator<AActor> It(Scene.World); It; ++It)
 		if (UStaticMeshComponent* Found = It->FindComponentByTag<UStaticMeshComponent>(TEXT("DinkCreatureCorpse"))) Carcass = Found;
 	if (TestNotNull(TEXT("the carcass exists in the world"), Carcass))
 	{
 		TestTrue(TEXT("it lies where the body stood"), FVector::DistXY(Carcass->GetComponentLocation(), Stood) < 1.0);
+		TestTrue(TEXT("its plates are as large as the living bug's"), FMath::IsNearlyEqual(Carcass->GetComponentScale().X, Body->GetComponentScale().X, 1e-3));
 		TestTrue(TEXT("it is the burst pillbug"), Carcass->GetStaticMesh() && Carcass->GetStaticMesh()->GetName() == TEXT("SM_Pillbug_Corpse_PR"));
 		TestEqual(TEXT("it collides with nothing"), Carcass->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
 		TestFalse(TEXT("the pool decal is not projected onto the carcass itself"), bool(Carcass->bReceivesDecals));
@@ -658,6 +669,100 @@ bool FDinkCreatureClassParityTest::RunTest(const FString&)
 	}
 	TestEqual(TEXT("frames that differ"), Different, 0);
 	TestTrue(TEXT("the trace is not empty and the sprites moved"), Traces[0].Num() == 240 && Traces[0][0] != Traces[0][239]);
+	return true;
+}
+
+// A peaceful creature (people_brain 16) killed by one blow leaves its body: its `hit` or people_brain changes the brain before the
+// presenter looks again. A sprite a script takes away leaves none.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassOneBlowTest, "Dink.Art.CreatureClass.OneBlowOnAPeacefulCreatureLeavesItsBody", DINK_TEST_FLAGS)
+bool FDinkCreatureClassOneBlowTest::RunTest(const FString&)
+{
+	if (!ShippedRowReady(*this, TEXT("pillbug"))) return true;
+	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	FClassArtMode Art(2);
+	FPillbugScene Scene;
+	Scene.Brain = 16;
+	Scene.Script = NAME_None;
+	if (!TestTrue(TEXT("scene starts"), Scene.Start(Plane))) return false;
+	ON_SCOPE_EXIT { Scene.Stop(); };
+	const float Dt = 1.f / 60.f;
+	for (int32 Frame = 0; Frame < 10; ++Frame) Scene.Step(Dt);
+	for (const int32 Index : { 0, 1, 2 })
+	{
+		Scene.D->FindSprite(Scene.Handles[Index])->Props.Add(TEXT("hitpoints"), 5);
+		Scene.D->FindSprite(Scene.Handles[Index])->Props.Add(TEXT("base_death"), 140);   // the pillbug's, as en-pill sets it
+	}
+	for (int32 Frame = 0; Frame < 5; ++Frame) Scene.Step(Dt);
+	Scene.Game->HurtThing(Scene.Handles[0], 500);
+	Scene.D->FindSprite(Scene.Handles[1])->Props.Add(TEXT("brain"), 9);   // what the goblins' `hit` does in the same blow
+	Scene.Game->HurtThing(Scene.Handles[1], 500);
+	Scene.Game->ProcessDamage();
+	Scene.Story->RunUntilIdle();
+	Scene.D->DeactivateSprite(Scene.Handles[2], 0);
+	for (int32 Frame = 0; Frame < 3; ++Frame) Scene.Step(Dt);
+	TestFalse(TEXT("the blow killed the first"), Scene.D->FindSprite(Scene.Handles[0])->bActive);
+	TestFalse(TEXT("and the second"), Scene.D->FindSprite(Scene.Handles[1])->bActive);
+	TestEqual(TEXT("two bodies, none for the one a script removed"), Scene.Creatures->GetCorpseCount(), 2);
+	return true;
+}
+
+// The placements with a creature row of their own (the feeding pigs of Stonebrook, the pillbugs of screen 438) wear no class body,
+// yet they leave what their class leaves: the pillbug its body, the pig its burst.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassOwnRowDeathTest, "Dink.Art.CreatureClass.CreaturesWithTheirOwnRowDieAsTheirClass", DINK_TEST_FLAGS)
+bool FDinkCreatureClassOwnRowDeathTest::RunTest(const FString&)
+{
+	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	FClassArtMode Art(2);
+	for (const bool bPig : { false, true })
+	{
+		if (!ShippedRowReady(*this, bPig ? TEXT("pig") : TEXT("pillbug"))) continue;
+		FPillbugScene Scene;
+		Scene.Family = bPig ? TEXT("pig") : TEXT("pillbug");
+		Scene.Sequence = bPig ? 41 : 131;
+		Scene.Brain = bPig ? 4 : 9;
+		Scene.BaseWalk = bPig ? 40 : 130;
+		Scene.Script = NAME_None;
+		if (!TestTrue(TEXT("scene starts"), Scene.Start(Plane))) return false;
+		ON_SCOPE_EXIT { Scene.Stop(); };
+		if (UDinkCreatureClassComponent* Body = UDinkCreatureSubsystem::FindClassBody(Scene.Bugs[0])) Body->DestroyComponent();
+		UDinkCreatureComponent* Own = NewObject<UDinkCreatureComponent>(Scene.Bugs[0]);
+		Own->SetupAttachment(Scene.Bugs[0]->GetRootComponent());
+		Own->RegisterComponent();
+		TestNull(TEXT("no class body"), UDinkCreatureSubsystem::FindClassBody(Scene.Bugs[0]));
+		Scene.D->FindSprite(Scene.Handles[0])->Props.Add(TEXT("hitpoints"), 5);
+		Scene.D->FindSprite(Scene.Handles[0])->Props.Add(TEXT("base_death"), bPig ? -1 : 140);
+		const float Dt = 1.f / 60.f;
+		for (int32 Frame = 0; Frame < 5; ++Frame) Scene.Step(Dt);
+		Scene.Game->HurtThing(Scene.Handles[0], 500);
+		Scene.Game->ProcessDamage();
+		Scene.Story->RunUntilIdle();
+		for (int32 Frame = 0; Frame < 3; ++Frame) Scene.Step(Dt);
+		TestEqual(TEXT("bodies left"), Scene.Creatures->GetCorpseCount(), bPig ? 0 : 1);
+		TestEqual(TEXT("bursts"), Scene.Creatures->GetBurstCount(), bPig ? 1 : 0);
+	}
+	return true;
+}
+
+// creatures.json "borrowed_bases": another creature's sequences play on this body, and claim no script-made sprite.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassBorrowedTest, "Dink.Art.CreatureClass.BorrowedBasesPlayOnTheOwnBody", DINK_TEST_FLAGS)
+bool FDinkCreatureClassBorrowedTest::RunTest(const FString&)
+{
+	const TSharedPtr<FJsonObject> Manifest = ParseJson(TEXT(R"({"schema":"dink-creatures/1","classes":[
+		{"class":"soldier","mesh":"/Game/A/SK_S.SK_S","locomotion":{"idle":"/Game/A/I.I","gaits":[{"clip":"/Game/A/W.W","speed_cm_s":60}]},
+		 "borrowed_bases":{"760":800,"750":790},
+		 "roles":{"walk":{"sequences":[801,803],"locomotion":true},"attack":{"sequences":[792],"clip":"/Game/A/T.T"}},
+		 "corpses":[{"sequences":[805],"mesh":"/Game/A/SM_C.SM_C"}]}]})"));
+	TArray<FDinkCreatureClassBinding> Bindings;
+	if (!TestEqual(TEXT("the row is kept"), DinkCreatureClass::ParseBindings(*Manifest, Bindings, nullptr), 1)) return false;
+	const FDinkCreatureClassBinding& B = Bindings[0];
+	DinkCreatureClass::FSpriteView View;
+	View.Seq = 752;
+	const FDinkCreatureRole* Role = DinkCreatureClass::RoleForSprite(B, View);
+	TestTrue(TEXT("the borrowed attack is the own attack"), Role && Role->Name == FName(TEXT("attack")));
+	TestNotNull(TEXT("the borrowed walk base leaves the own body"), B.CorpseFor(-1, 3, 760));
+	TestNotNull(TEXT("so does the own"), B.CorpseFor(-1, 3, 800));
+	TestNull(TEXT("another base does not"), B.CorpseFor(-1, 3, 780));
+	TestNull(TEXT("a script-made sprite with those pictures is not claimed"), DinkCreatureClass::FindBySprite(Bindings, View));
 	return true;
 }
 

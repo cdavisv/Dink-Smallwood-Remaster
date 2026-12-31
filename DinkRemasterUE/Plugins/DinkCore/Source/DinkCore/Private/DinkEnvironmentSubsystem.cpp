@@ -2788,13 +2788,6 @@ void UDinkEnvironmentSubsystem::ApplyForest(int32 ScreenNumber, const FDinkScree
 	UE_LOG(LogDink, Display, TEXT("DINK ENV: forest on screen %d: %d trees of %d points (%d dropped: open collision), %d understory plants"), ScreenNumber, Placed, Trees->Num(), Dropped, Under);
 }
 
-static FAutoConsoleCommandWithWorldAndArgs GDinkPillbugCarcassCommand(
-	TEXT("dink.PillbugCarcass"), TEXT("Review only: lays a carcass beside every photoreal pillbug of the current screen (nothing is killed)."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* World)
-	{
-		if (UDinkEnvironmentSubsystem* Env = World ? World->GetSubsystem<UDinkEnvironmentSubsystem>() : nullptr) Env->ReviewCarcasses();
-	}));
-
 static TAutoConsoleVariable<int32> CVarDinkDecalFromCard(TEXT("dink.DecalFromCard"), 1,
 	TEXT("1 (default): a sprite-class ground decal is at least as large as the 1997 card it replaces. 0: the class's fixed size (the old look, for before/after captures). Read when a screen's decals are made."));
 
@@ -3028,68 +3021,6 @@ void UDinkEnvironmentSubsystem::ApplyDecals(int32 ScreenNumber)
 		}
 	}
 	if (Count > 0) UE_LOG(LogDink, Display, TEXT("DINK ENV: %d ground decals on screen %d"), Count, ScreenNumber);
-}
-
-void UDinkEnvironmentSubsystem::UpdateCorpses(int32 CurrentScreen)
-{
-	DINK_PERF_SCOPE(Dink_Env_UpdateCorpses);
-	if (!bCorpsesGathered)
-	{
-		bCorpsesGathered = true;
-		static const TCHAR* Path = TEXT("/Game/Dink/Photoreal/Creatures/Pillbug/SM_Pillbug_Corpse_PR");
-		if (FPackageName::DoesPackageExist(Path)) CorpseMesh = LoadObject<UStaticMesh>(nullptr, *(FString(Path) + TEXT(".SM_Pillbug_Corpse_PR")), nullptr, LOAD_NoWarn | LOAD_Quiet);
-		if (!CorpseMesh) return;
-		for (TActorIterator<ADinkPlaceholderActor> It(GetWorld()); It; ++It)
-		{
-			if (!It->ActorHasTag(TEXT("DinkCreature"))) continue;
-			USkeletalMeshComponent* Body = It->FindComponentByClass<USkeletalMeshComponent>();
-			if (!Body || !Body->GetSkeletalMeshAsset() || Body->GetSkeletalMeshAsset()->GetName() != TEXT("SK_Pillbug_Photoreal")) continue;
-			FDinkCorpseWatch Watch;
-			Watch.Actor = *It;
-			Watch.Body = Body;
-			Watch.Screen = It->ScreenNumber;
-			CorpseWatches.Add(Watch);
-		}
-		UE_LOG(LogDink, Display, TEXT("DINK ENV: %d photoreal pillbugs watched for their carcass"), CorpseWatches.Num());
-	}
-	if (!CorpseMesh || !Holder) return;
-	if (CurrentScreen != CorpseScreen)
-	{
-		// the original drops its corpses with the screen
-		CorpseScreen = CurrentScreen;
-		for (UStaticMeshComponent* C : Corpses) if (C) C->DestroyComponent();
-		Corpses.Reset();
-		for (FDinkCorpseWatch& W : CorpseWatches) { W.bSeen = false; W.bDone = false; }
-	}
-	for (FDinkCorpseWatch& W : CorpseWatches)
-	{
-		if (W.Screen != CurrentScreen) continue;
-		const AActor* Actor = W.Actor.Get();
-		const USkeletalMeshComponent* Body = W.Body.Get();
-		if (Actor && Body && !Actor->IsHidden())
-		{
-			W.bSeen = true;
-			W.bDone = false;
-			W.Last = Body->GetComponentLocation();
-			W.Yaw = Body->GetComponentRotation().Yaw;
-			if (!bCorpseReview) continue;
-		}
-		if ((!W.bSeen || W.bDone) && !bCorpseReview) continue;
-		if (bCorpseReview) { if (!Actor) continue; W.Last = Actor->GetActorLocation() + FVector(260.0, 0.0, 0.0); W.Last.Z = Body ? Body->GetComponentLocation().Z : W.Last.Z; }
-		W.bDone = true;
-		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Holder);
-		C->SetMobility(EComponentMobility::Movable);
-		C->SetupAttachment(Holder->GetRootComponent());
-		C->SetStaticMesh(CorpseMesh);
-		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		C->SetGenerateOverlapEvents(false);
-		C->SetCanEverAffectNavigation(false);
-		C->SetWorldTransform(FTransform(FRotator(0.0, W.Yaw, 0.0), W.Last));
-		C->RegisterComponent();
-		Corpses.Add(C);
-		UE_LOG(LogDink, Display, TEXT("DINK ENV: pillbug carcass at %s (screen %d)"), *W.Last.ToCompactString(), CurrentScreen);
-	}
-	bCorpseReview = false;
 }
 
 bool UDinkEnvironmentSubsystem::IsScreenDressed(int32 ScreenNumber) const
@@ -3756,8 +3687,15 @@ void UDinkEnvironmentSubsystem::GatherGrassClears()
 			for (const UDecalComponent* D : Decals)
 			{
 				if (!D->ComponentHasTag(GrassClearTag) || !D->IsRegistered()) continue;
-				const double Half = FMath::Max(D->DecalSize.Y, D->DecalSize.Z) * 0.7;
-				Add(FTransform(D->GetComponentLocation()), FBox(FVector(-Half, -Half, -1.0), FVector(Half, Half, 1.0)), ClearReachCm * 0.5f);
+				// the blood runs out before the sheet's edge, so the grass opens over a ragged pool, turned with it: a square of bare
+				// turf round a corpse reads as a mat laid in the meadow
+				const FVector2D Semi(D->DecalSize.Z * 0.8, D->DecalSize.Y * 0.8);
+				const FVector Grown(Semi.X * (1.0 + PoolRag), Semi.Y * (1.0 + PoolRag), 1.0);
+				const FVector Up = D->GetUpVector();                                  // laid flat, the sheet's Z runs along the ground
+				const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Up.Y, Up.X));
+				Add(FTransform(FRotator(0.0, Yaw, 0.0), D->GetComponentLocation()), FBox(-Grown, Grown), ClearReachCm * 0.75f);
+				Found.Last().bPool = true;
+				Found.Last().PoolPhase = float(FMath::Fmod(FMath::Abs(D->GetComponentLocation().X * 0.37 + D->GetComponentLocation().Y * 0.61), 2.0 * UE_DOUBLE_PI));
 			}
 		}
 		for (TActorIterator<ADinkPlaceholderActor> It(World); It; ++It)
@@ -3801,6 +3739,11 @@ void UDinkEnvironmentSubsystem::GatherGrassClears()
 	if (GrassClears.Num() != Before) UE_LOG(LogDink, Display, TEXT("DINK ENV: %d grass clearings (low props and decals), %d changed"), GrassClears.Num(), Changed.Num());
 }
 
+float UDinkEnvironmentSubsystem::PoolOutline(float Angle, float Phase)
+{
+	return 1.f + PoolRag * (0.45f * FMath::Sin(2.f * Angle + Phase) + 0.3f * FMath::Sin(5.f * Angle + 2.3f * Phase) + 0.25f * FMath::Sin(9.f * Angle + 4.1f * Phase));
+}
+
 float FDinkGrassSampler::GrassClearAt(const FVector2D& At, const TArray<FGrassClear>& Candidates) const
 {
 	// 1 over the footprint, falling to 0 across the rim
@@ -3809,6 +3752,14 @@ float FDinkGrassSampler::GrassClearAt(const FVector2D& At, const TArray<FGrassCl
 	{
 		if (!C.WorldBounds.IsInside(At)) continue;
 		const FVector L = C.WorldToLocal.TransformPosition(FVector(At, 0.0));
+		if (C.bPool)
+		{
+			const FVector2D Semi = FVector2D(C.LocalBox.Max) / (1.0 + UDinkEnvironmentSubsystem::PoolRag);
+			const FVector2D N(L.X / FMath::Max(Semi.X, 1.0), L.Y / FMath::Max(Semi.Y, 1.0));
+			const double Past = (N.Size() - UDinkEnvironmentSubsystem::PoolOutline(float(FMath::Atan2(N.Y, N.X)), C.PoolPhase)) * FMath::Min(Semi.X, Semi.Y);
+			Clear = FMath::Max(Clear, FMath::Clamp(1.f - float(Past) / FMath::Max(C.ReachCm, 1.f), 0.f, 1.f));
+			continue;
+		}
 		const FVector Scale = C.WorldToLocal.GetScale3D().GetAbs();
 		const double DX = FMath::Max3(C.LocalBox.Min.X - L.X, 0.0, L.X - C.LocalBox.Max.X) / FMath::Max(Scale.X, 1e-4);
 		const double DY = FMath::Max3(C.LocalBox.Min.Y - L.Y, 0.0, L.Y - C.LocalBox.Max.Y) / FMath::Max(Scale.Y, 1e-4);
@@ -4807,7 +4758,6 @@ void UDinkEnvironmentSubsystem::Tick(float DeltaTime)
 	{
 		NextBurnCheck = Now + 0.1;
 		if (!Burnables.IsEmpty()) UpdateBurnables();
-		if (Now > 1.0) UpdateCorpses(ScreenNumber);
 	}
 	if (Now >= NextStateCheck)
 	{

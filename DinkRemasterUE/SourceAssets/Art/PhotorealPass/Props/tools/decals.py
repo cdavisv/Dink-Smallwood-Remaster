@@ -1,11 +1,12 @@
 """Decal texture sets for the photoreal pass: blood splats (glossy wet blood: gore stays) and burn marks (a black scorch on the ground).
-Each set is a 2 x 2 atlas of four variants, 1024 px: T_Decal_<Name>_BC (sRGB + alpha), _N (linear, OpenGL +Y), _ORM (linear;
+Each set is a 2 x 2 atlas of four variants, 1024 px (the blood 2048 px, painted by blood_splats.py): T_Decal_<Name>_BC (sRGB + alpha), _N (linear, OpenGL +Y), _ORM (linear;
 R ambient occlusion, G roughness, B metallic 0). Writes Props/Decals/decals.json and a preview.   python3 -I decals.py"""
-import json, os
+import json, os, sys
 import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(os.path.dirname(HERE), 'Decals'); os.makedirs(OUT, exist_ok=True)
-C = 512                                                    # one variant cell
+sys.path.insert(0, HERE); import blood_splats  # noqa: E402
+C = 512                                                    # one variant cell of the burn marks
 
 
 def noise(rng, n, cells):
@@ -31,43 +32,6 @@ def normal(h, k):
 
 def srgb(x):
     x = np.clip(x, 0, 1); return np.where(x <= 0.0031308, x * 12.92, 1.055 * x ** (1 / 2.4) - 0.055)
-
-
-def blood(rng):
-    """one splat: a pooled centre with a scalloped edge, radial streaks and thrown droplets; h = film thickness 0..1"""
-    y, x = np.mgrid[0:C, 0:C].astype(np.float32); cx, cy = C / 2 + rng.uniform(-30, 30), C / 2 + rng.uniform(-30, 30)
-    dx, dy = x - cx, y - cy; r = np.hypot(dx, dy); th = np.arctan2(dy, dx)
-    lob = sum(rng.uniform(0.05, 0.22) * np.cos(k * th + rng.uniform(0, 6.28)) for k in (2, 3, 5, 7, 11)); R0 = rng.uniform(70, 105)
-    h = ss(R0 * (1 + lob) + 22 * (fbm(rng, C, 6) - 0.5) - r, -4, 14)
-    for i in range(int(rng.integers(7, 13))):                # streaks thrown outward, tapering
-        a = rng.uniform(0, 6.28); L = rng.uniform(60, 150); w = rng.uniform(3, 9)
-        u = dx * np.cos(a) + dy * np.sin(a); v = -dx * np.sin(a) + dy * np.cos(a); t = np.clip((u - R0 * 0.6) / L, 0, 1)
-        h = np.maximum(h, ss(w * (1 - t) ** 0.7 - np.abs(v + 6 * np.sin(u * 0.05 + i)), -1.5, 2.5) * (u > R0 * 0.5) * (u < R0 * 0.6 + L))
-    for i in range(int(rng.integers(50, 90))):               # droplets: many small, a few large, further out the smaller
-        a = rng.uniform(0, 6.28); d = R0 * rng.uniform(1.05, 2.4); s_ = min(9.0, max(1.2, rng.pareto(2.2) * 3.0 * (2.6 - d / R0))); e = rng.uniform(1.0, 2.2)
-        px, py = cx + d * np.cos(a), cy + d * np.sin(a)
-        if not (8 < px < C - 8 and 8 < py < C - 8):
-            continue
-        u = (x - px) * np.cos(a) + (y - py) * np.sin(a); v = -(x - px) * np.sin(a) + (y - py) * np.cos(a)
-        h = np.maximum(h, ss(1.0 - np.hypot(u / (s_ * e), v / s_), 0.0, 0.5))
-    edge = ss(np.minimum(np.minimum(x, C - 1 - x), np.minimum(y, C - 1 - y)), 2, 14)
-    return h * edge
-
-
-def blood_set(rng):
-    H = np.zeros((2 * C, 2 * C), np.float32)
-    for j in range(2):
-        for i in range(2):
-            H[j * C:(j + 1) * C, i * C:(i + 1) * C] = blood(rng)
-    n = 2 * C; thick = np.clip(H * (0.55 + 0.9 * fbm(rng, n, 10)), 0, 1)        # meniscus: thicker in from the edge, uneven
-    dry = ss(fbm(rng, n, 5), 0.5, 0.75) * 0.7 + (1 - ss(thick, 0.1, 0.5)) * 0.5      # dried: thin rims and patches
-    wet = np.array([0.105, 0.004, 0.004]); thin = np.array([0.3, 0.012, 0.008]); crust = np.array([0.07, 0.016, 0.01])
-    col = thin + (wet - thin) * ss(thick, 0.15, 0.7)[..., None]; col = col + (crust - col) * np.clip(dry, 0, 1)[..., None] * 0.75
-    col *= (0.85 + 0.3 * fbm(rng, n, 40))[..., None]
-    alpha = ss(H, 0.04, 0.3) * (0.82 + 0.18 * ss(thick, 0.1, 0.5))
-    rough = 0.07 + 0.1 * fbm(rng, n, 30) + 0.5 * np.clip(dry, 0, 1) ** 1.5
-    hh = ss(H, 0.0, 0.6) * (0.7 + 0.3 * thick)
-    return col, alpha, normal(hh, 14.0), np.stack([np.ones_like(rough), np.clip(rough, 0.04, 1), np.zeros_like(rough)], -1)
 
 
 def burn(rng):
@@ -118,21 +82,22 @@ def save(name, col, alpha, nrm, orm):
     return f
 
 
-rng = np.random.default_rng(1997)
+rng = np.random.default_rng(1997); state = rng.bit_generator.state          # where the first blood set left the generator: the burn marks stay as they are
+state['state']['state'] = 64968001740227584158880984185692931940; state['has_uint32'] = 0; state['uinteger'] = 806559433; rng.bit_generator.state = state
 sets = {}
-bc = blood_set(rng); sets['BloodSplat'] = save('BloodSplat', *bc)
+bc = blood_splats.paint(); sets['BloodSplat'] = save('BloodSplat', *bc)
 bu = burn_set(rng); sets['BurnHole'] = save('BurnHole', *bu)
 man = {'schema': 'dink-decals/1', 'folder': 'DinkRemasterUE/SourceAssets/Art/PhotorealPass/Props/Decals', 'sets': [
-    {'name': 'BloodSplat', 'class': 'blood_splat (46 placements)', 'files': sets['BloodSplat'], 'resolution_px': 1024, 'atlas': '2 x 2 variants, 512 px cells; pick one cell per placement, random yaw',
-     'size_m': 'one cell covers about 0.9 x 0.9 m (the pool is 0.3-0.4 m across)', 'material': 'deferred decal, translucent blend: base colour = BC.rgb, opacity = BC.a, normal = N (OpenGL: flip green), roughness = ORM.G (0.07 wet centre to 0.6 dried rim), metallic 0, specular 0.5; no emissive',
-     'known_weaknesses': 'procedural: streaks are straight tapered lines, droplets are ellipses, there is no soak-in tint on porous ground and no directional cast-off pattern; four variants only'},
+    {'name': 'BloodSplat', 'class': 'blood_splat (46 placements)', 'files': sets['BloodSplat'], 'resolution_px': 2048, 'specular': 0.05, 'atlas': '2 x 2 variants, 1024 px cells; pick one cell per placement, random yaw',
+     'size_m': 'one cell covers about 0.9 x 0.9 m (the pool is 0.25-0.35 m across)', 'material': 'deferred decal, translucent blend: base colour = BC.rgb, opacity = BC.a, normal = N (OpenGL: flip green), roughness = ORM.G (0.4 damp centre to 0.9 dried rim: soil drinks blood, a mirror finish read as lacquer), metallic 0, specular 0.05 (at 0.5 it turned white against the sun); no emissive',
+     'known_weaknesses': 'procedural; four variants only (two fell, two were flung)'},
     {'name': 'BurnHole', 'class': 'burn_hole_decal (26 placements)', 'files': sets['BurnHole'], 'resolution_px': 1024, 'specular': 0.0, 'atlas': '2 x 2 variants, 512 px cells',
      'size_m': 'one cell covers about 1.2 x 1.2 m (the charred pit is 0.5-0.6 m across)', 'material': 'deferred decal, translucent blend: base colour = BC.rgb, opacity = BC.a (scorch halo fades out), normal = N (a shallow hollow), specular 0 (manifest row "specular": a lit black decal with the default specular is grey in the sun), roughness = ORM.G, AO = ORM.R, metallic 0; optional faint ember emissive is not authored',
      'known_weaknesses': 'procedural: a flat scorch (black heart, soot spikes, singed rim), no burnt debris and no depth; four variants only'}]}
 json.dump(man, open(os.path.join(OUT, 'decals.json'), 'w'), indent=1)
 # preview on a dirt-brown ground, lit from the upper left, with a crude specular so the wet gloss shows
 prev = []
-for (col, alpha, nrm, orm) in (bc, bu):
+for (col, alpha, nrm, orm) in (tuple(m[::2, ::2] for m in bc), bu):
     g = np.array([0.2, 0.15, 0.1]) * (0.8 + 0.4 * fbm(rng, 2 * C, 60))[..., None]; n = nrm * 2 - 1
     L = np.array([-0.5, 0.5, 0.7]); L /= np.linalg.norm(L); Hv = L + np.array([0, 0, 1.0]); Hv /= np.linalg.norm(Hv)
     dif = np.clip(n @ L, 0, 1)[..., None]; sp = (np.clip(n @ Hv, 0, 1) ** (2 / np.clip(orm[..., 1], 0.05, 1) ** 2))[..., None] * (1 - orm[..., 1:2]) * 0.6

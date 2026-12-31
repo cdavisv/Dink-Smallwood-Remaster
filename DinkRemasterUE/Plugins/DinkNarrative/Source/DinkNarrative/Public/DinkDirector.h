@@ -93,6 +93,8 @@ struct DINKNARRATIVE_API FDinkSprite
 	 * or a script's own handling does not have it, as the original shows no blood then.
 	 */
 	bool bBurstKill = false;
+	/** Set by UDinkGameplay::AddKillSprite (add_kill_sprite, D:12359): this sprite was killed, whatever brain it has by then. Presentation only, as bBurstKill. */
+	bool bKillSprite = false;
 
 	// Brain state (UDinkGameplay::ThinkSprite; the engine's sprite fields of the same names). Script-visible
 	// values (seq, frame, speed, timing, target, follow, distance, attack_wait, mx, my, base_*) live in Props.

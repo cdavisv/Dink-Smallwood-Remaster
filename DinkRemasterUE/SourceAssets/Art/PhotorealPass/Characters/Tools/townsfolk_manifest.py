@@ -16,6 +16,7 @@ rep = json.loads((HERE / 'export_report.json').read_text())
 hero = json.loads((CHARS / 'Dink/manifest.json').read_text())
 OWN = {'Skin': ('BC', 'N', 'ORM', 'SSS'), 'Eyes': ('BC', 'N', 'ORM'), 'Hair': ('BC', 'N', 'ORM', 'FLOW', 'MSK'), 'Outfit': ('BC',), 'Gear': ('BC', 'N', 'ORM')}
 PORT = ROW.get('body') == 'port'      # the clothes are the Unclaimed source's: Outfit and Gear both show its outfit maps, where they are
+HERO_GEAR = ROW.get('gear_set') == 'hero'      # the hero's boots with the hero's maps
 if PORT: OWN.update(Outfit=(), Gear=())
 materials = {}
 for slot, row in hero['materials'].items():
@@ -26,8 +27,9 @@ for slot, row in hero['materials'].items():
         if role in OWN[part]:
             textures[role] = f'Textures/T_{NAME}_PR_{part}_{role}.png'
             assert (HERE / textures[role]).is_file(), textures[role]
+        elif PORT and part == 'Gear' and HERO_GEAR: textures[role] = '../../Dink/' + rel
         elif PORT and part in ('Outfit', 'Gear') and (HERE / f'Textures/T_{NAME}_PR_Outfit_{role}.png').is_file():
-            textures[role] = f'Textures/T_{NAME}_PR_Outfit_{role}.png'      # a map of the source repainted for this figure (merchant_outfit.py: the fur mantle)
+            textures[role] = f'Textures/T_{NAME}_PR_Outfit_{role}.png'      # a map of the source repainted for this figure (robe_paint.py)
         elif PORT and part in ('Outfit', 'Gear'):
             textures[role] = f'../../../Unclaimed/{ROW["src"][0]}/T_{ROW["src"][1]}_Outfit_{role}.png'
             assert (HERE / textures[role]).is_file(), textures[role]
@@ -37,6 +39,11 @@ for slot, row in hero['materials'].items():
     if part == 'Gear' and ROW.get('cap'):      # townsfolk_cap.py: a bare-headed twin hides the cap by the alpha of its Gear colour map (npc_variants.py)
         row['shading'] = 'default lit, MASKED by BC.a (a colour map without alpha shows everything), two-sided: boots, pouch and the cap; a bare-headed twin sets alpha 0 outside the boots and the pouch'
     materials[slot.replace('MI_Dink_PR_', f'MI_{NAME}_PR_')] = row
+for part in ROW.get('extra', ()):      # a set piece's own slots (king_seated.py: the King's cloak and throne)
+    textures = {role: f'Textures/T_{NAME}_PR_{part}_{role}.png' for role in ('BC', 'N', 'ORM')}
+    for rel in textures.values(): assert (HERE / rel).is_file(), rel
+    materials[f'MI_{NAME}_PR_{part}'] = {'textures': textures, 'shading': 'default lit'}
+if ROW.get('extra'): materials = {k: materials[k] for k in rep['materials']}      # joined in the set piece's own order
 assert list(materials) == rep['materials'], (list(materials), rep['materials'])
 manifest = {
     'schema': 'dink-photoreal-character/1', 'asset': rep['asset'], 'class': 'character_hero',
@@ -47,7 +54,7 @@ manifest = {
     'skeleton': hero['skeleton'], 'lods': rep['lods'], 'lod0_triangles': rep['lods'][0]['triangles'],
     'material_slots': rep['materials'], 'materials': materials,
     # the importer takes these from the hero's content folder instead of importing them again
-    **({} if PORT else {'shared_textures': {'../../Dink/Textures': '/Game/Dink/Photoreal/Characters/Dink/Textures'}}),
+    **({} if PORT and not HERO_GEAR else {'shared_textures': {'../../Dink/Textures': '/Game/Dink/Photoreal/Characters/Dink/Textures'}}),
     'placement_scale': ROW['placement_scale'], 'animation_set': ROW['animation_set'], 'families': ROW['families'],
     'what': ROW['what'],
     'validation': rep['validation'], 'validator_findings': rep['findings'],

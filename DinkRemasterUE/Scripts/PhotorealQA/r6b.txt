@@ -221,7 +221,6 @@ dink.View 20 -12
 wait 8
 shot <PROJECT>/Saved/PhotorealPass/ingame6/work/b_50_pillbug_438.png
 wait 1
-dink.PillbugCarcass
 wait 3
 dink.View 60 -25
 wait 3

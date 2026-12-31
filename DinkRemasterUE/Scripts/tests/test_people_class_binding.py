@@ -27,7 +27,8 @@ class PeopleClassBinding(unittest.TestCase):
             self.assertEqual(len(m['fbx']), 4)
             for rel in m['fbx']:
                 self.assertTrue((mf.parent / rel).is_file(), rel)
-            self.assertLessEqual(len(m['materials']), 5)
+            # the King (one in the whole game) brings his throne and his ermine cloak along, each with its own maps (28 Dec 2026)
+            self.assertLessEqual(len(m['materials']), 7 if mf.parent.name == 'King' else 5, mf)
             for name, row in m['materials'].items():
                 self.assertIn(name, m['material_slots'])
                 for role in ('BC', 'N', 'ORM'):
@@ -80,7 +81,8 @@ class PeopleClassBinding(unittest.TestCase):
         alpha = im.getchannel('A')
         lo, hi = alpha.getextrema()
         self.assertEqual((lo, hi), (0, 255))
-        cap = json.loads(json.dumps(__import__('ast').literal_eval(re.search(r"cap=dict\(.*?uv=(\([^)]*\))", (NPC.parent / 'Tools/townsfolk.py').read_text(), re.S).group(1))))
+        cap = json.loads((NPC / 'Merchant/cfg/cap_uv.json').read_text())      # written by robe_pack.py: centre and radius of the cap's cloth
+        cap = cap['uv'] if isinstance(cap, dict) else cap
         w = im.size[0]
         for du, dv in ((0, 0), (0.9, 0), (-0.9, 0), (0, 0.9), (0, -0.9)):      # the disc of coat cloth the cap shows is cut out
             self.assertEqual(alpha.getpixel((int((cap[0] + du * cap[2]) * w), int((1 - cap[1] - dv * cap[2]) * w))), 0)
@@ -109,12 +111,16 @@ class PeopleClassBinding(unittest.TestCase):
         self.assertIn('seth', {r['class'] for r in PEOPLE})
 
     def test_old_man_keeps_his_stoop_walking(self):
-        """Takeover A4: the old man's walk set lays his idle's stoop (AN_Stoop_Stand) over the shared walk; nobody else's does."""
+        """Takeover A4: the old man's walk set lays his idle's stoop (AN_Stoop_Stand) over the shared walk; of the others only the women have one."""
         rows = {r['class']: r for r in PEOPLE}
         loco = rows['npc_old_man']['locomotion']
         self.assertTrue(loco['idle'].endswith('AN_Stoop_Stand.AN_Stoop_Stand'))
-        self.assertEqual(loco.get('posture'), {'weight': 1.0})
-        self.assertEqual([c for c, r in rows.items() if 'posture' in r.get('locomotion', {})], ['npc_old_man'])
+        self.assertEqual(loco['posture']['weight'], 1.0)
+        self.assertTrue({'upperarm_r', 'lowerarm_r', 'hand_r'} <= set(loco['posture']['hold']))      # the cane arm does not swing
+        women = ['npc_girl', 'npc_maiden_blue', 'npc_maiden_brown', 'npc_maiden_red', 'npc_matron_green']
+        for c in women:      # 28 Dec 2026: the women stand upright (Woman_Stand) and keep the head over the shoulders when they walk
+            self.assertTrue(rows[c]['locomotion']['idle'].endswith('AN_Woman_Stand.AN_Woman_Stand'), c)
+        self.assertEqual(sorted(c for c, r in rows.items() if 'posture' in r.get('locomotion', {})), sorted(women + ['npc_old_man']))
 
     def test_no_person_is_an_origin_row(self):
         """An origin row of characters.json gives the actor a body that replaces the 1997 talk, hit and touch boxes."""

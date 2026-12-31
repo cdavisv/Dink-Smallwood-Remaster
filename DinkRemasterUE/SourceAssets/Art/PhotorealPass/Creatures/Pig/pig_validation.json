@@ -1,8 +1,8 @@
 {
   "tool": "validate",
   "schema_version": 1,
-  "blender": "5.2.2 LTS",
-  "file": "~/Work/DinkGate2Creatures/DinkRemasterUE/SourceAssets/Art/PhotorealPass/Creatures/Pig/SK_Pig.blend",
+  "blender": "5.3.0",
+  "file": "~/Work/SlimeDec30/PhotorealPass/Creatures/Pig/SK_Pig.blend",
   "strict": false,
   "passed": false,
   "summary": {
@@ -18,35 +18,35 @@
       "class": "creature_quadruped",
       "collection": "SK_Pig",
       "tris_per_lod": {
-        "LOD0": 17626,
-        "LOD1": 8812,
-        "LOD2": 4406
+        "LOD0": 21726,
+        "LOD1": 10862,
+        "LOD2": 5432
       },
       "bounds": {
         "blender_min_cm": [
-          -78.262,
-          -37.177,
+          -77.146,
+          -36.147,
           -0.0
         ],
         "blender_max_cm": [
-          100.885,
-          36.907,
-          99.883
+          100.2,
+          36.213,
+          100.397
         ],
         "size_cm": [
-          179.146,
-          74.084,
-          99.883
+          177.346,
+          72.36,
+          100.397
         ],
         "unreal_min_cm": [
-          -78.262,
-          -36.907,
+          -77.146,
+          -36.213,
           -0.0
         ],
         "unreal_max_cm": [
-          100.885,
-          37.177,
-          99.883
+          100.2,
+          36.147,
+          100.397
         ]
       },
       "errors": 1,
@@ -77,10 +77,10 @@
           "code": "TRIS_OVER_TARGET",
           "severity": "warning",
           "asset": "SK_Pig",
-          "message": "LOD0 has 17626 triangles, target for creature_quadruped is 15000 (hard max 30000)",
+          "message": "LOD0 has 21726 triangles, target for creature_quadruped is 15000 (hard max 30000)",
           "object": "SK_Pig_LOD0",
           "data": {
-            "tris": 17626,
+            "tris": 21726,
             "target": 15000
           }
         },
@@ -88,10 +88,10 @@
           "code": "NON_MANIFOLD",
           "severity": "warning",
           "asset": "SK_Pig",
-          "message": "8856 non-manifold edges (8856 open boundary, 0 >2 faces, 0 wire); acceptable for creature_quadruped only if intentional (cards)",
+          "message": "13256 non-manifold edges (13256 open boundary, 0 >2 faces, 0 wire); acceptable for creature_quadruped only if intentional (cards)",
           "object": "SK_Pig_LOD0",
           "data": {
-            "boundary": 8856,
+            "boundary": 13256,
             "multi_face": 0,
             "wire": 0
           }
@@ -100,10 +100,10 @@
           "code": "NON_MANIFOLD",
           "severity": "warning",
           "asset": "SK_Pig",
-          "message": "8856 non-manifold edges (8856 open boundary, 0 >2 faces, 0 wire); acceptable for creature_quadruped only if intentional (cards)",
+          "message": "13256 non-manifold edges (13256 open boundary, 0 >2 faces, 0 wire); acceptable for creature_quadruped only if intentional (cards)",
           "object": "SK_Pig_LOD1",
           "data": {
-            "boundary": 8856,
+            "boundary": 13256,
             "multi_face": 0,
             "wire": 0
           }
@@ -112,10 +112,10 @@
           "code": "NON_MANIFOLD",
           "severity": "warning",
           "asset": "SK_Pig",
-          "message": "8252 non-manifold edges (8252 open boundary, 0 >2 faces, 0 wire); acceptable for creature_quadruped only if intentional (cards)",
+          "message": "10264 non-manifold edges (10264 open boundary, 0 >2 faces, 0 wire); acceptable for creature_quadruped only if intentional (cards)",
           "object": "SK_Pig_LOD2",
           "data": {
-            "boundary": 8252,
+            "boundary": 10264,
             "multi_face": 0,
             "wire": 0
           }
@@ -124,10 +124,10 @@
           "code": "UV_OVERLAP",
           "severity": "error",
           "asset": "SK_Pig",
-          "message": "UV0 islands overlap (3270.9 % of UV area, 1004 triangles); class creature_quadruped needs unique UVs",
+          "message": "UV0 islands overlap (2009.9 % of UV area, 3039 triangles); class creature_quadruped needs unique UVs",
           "object": "SK_Pig_LOD0",
           "data": {
-            "overlap_ratio": 32.70949
+            "overlap_ratio": 20.09919
           }
         },
         {
@@ -141,10 +141,10 @@
           "code": "TEXEL_DENSITY",
           "severity": "warning",
           "asset": "SK_Pig",
-          "message": "texel density 12798 px/m at the declared 2048 px texture; target 512 px/m (accepted 256-1024)",
+          "message": "texel density 15788 px/m at the declared 2048 px texture; target 512 px/m (accepted 256-1024)",
           "object": "SK_Pig_LOD0",
           "data": {
-            "density_px_per_m": 12798.1,
+            "density_px_per_m": 15788.2,
             "target": 512
           }
         },

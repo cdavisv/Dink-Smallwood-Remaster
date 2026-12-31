@@ -4,43 +4,58 @@
   "assets": 1,
   "assets_passed": 0,
   "errors": 1,
-  "warnings": 5
+  "warnings": 8
  },
  "findings": [
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 21086 triangles, target for character_humanoid is 20000 (hard max 35000)"
+   "LOD0 has 34252 triangles, target for character_humanoid is 20000 (hard max 35000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "340 non-manifold edges (340 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "1656 non-manifold edges (1656 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "340 non-manifold edges (340 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "1460 non-manifold edges (1460 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "340 non-manifold edges (340 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "1160 non-manifold edges (1160 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "340 non-manifold edges (340 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "848 non-manifold edges (848 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (3429.9 % of UV area, 1780 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (2.1 % of UV area, 5010 triangles); class character_humanoid needs unique UVs"
   ],
   [
    "info",
    "UV_OVERLAP",
    "UV overlap test truncated (very dense UVs); result is a lower bound"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Knight_PR_BC' has no pixel data (missing file?)"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Knight_PR_N' has no pixel data (missing file?)"
+  ],
+  [
+   "warning",
+   "TEXTURE_MISSING",
+   "image 'T_Knight_PR_ORM' has no pixel data (missing file?)"
   ]
  ],
  "normals": [
@@ -54,39 +69,39 @@
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 2
+   "flat_faces_for_cancelled_normals": 30
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 46
+   "flat_faces_for_cancelled_normals": 32
   }
  ],
  "lods": [
   {
    "mesh": "SK_Knight_Photoreal_LOD0",
-   "triangles": 21086,
-   "vertices": 11023,
+   "triangles": 34252,
+   "vertices": 18380,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD1",
-   "triangles": 11432,
-   "vertices": 6196,
+   "triangles": 16990,
+   "vertices": 9651,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD2",
-   "triangles": 6606,
-   "vertices": 3783,
+   "triangles": 9404,
+   "vertices": 5708,
    "max_influences": 2,
    "unweighted": 0
   },
   {
    "mesh": "SK_Knight_Photoreal_LOD3",
-   "triangles": 4096,
-   "vertices": 2528,
+   "triangles": 5486,
+   "vertices": 3593,
    "max_influences": 2,
    "unweighted": 0
   }
@@ -184,19 +199,19 @@
  ],
  "bone_count": 89,
  "dimensions_m": [
-  1.152684211730957,
-  0.46218645572662354,
-  2.231983184814453
+  1.0901061296463013,
+  0.48025980591773987,
+  2.231395959854126
  ],
  "materials": [
   "MI_Knight_PR_Outfit"
  ],
  "uv_per_slot": {
   "MI_Knight_PR_Outfit": {
-   "uv_area": 2.9247,
-   "texels_used_1k": 305829,
-   "texels_overlapping_1k": 2832,
-   "overlap_fraction": 0.0093,
+   "uv_area": 2.1034,
+   "texels_used_1k": 613951,
+   "texels_overlapping_1k": 77437,
+   "overlap_fraction": 0.1261,
    "outside_0_1": 0
   }
  }

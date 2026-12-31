@@ -7,7 +7,7 @@
  "dimensions_m": [
   2.6,
   2.6,
-  0.3713
+  0.3919
  ],
  "bounds_min_m": [
   -1.3,
@@ -17,9 +17,9 @@
  "bounds_max_m": [
   1.3,
   1.3,
-  0.37131
+  0.39187
  ],
- "lod0_triangles": 19500,
+ "lod0_triangles": 19489,
  "textures": [
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant_Green/T_Corpse_Merchant_Green_PR_BC.png",
@@ -92,7 +92,7 @@
   },
   {
    "name": "MI_Corpse_Merchant_Green_Pool",
-   "kind": "masked",
+   "kind": "soak",
    "files": {
     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant_Green/T_Corpse_Merchant_Green_Pool_BC.png",
     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Corpse_Merchant_Green/T_Corpse_Merchant_Green_Pool_N.png",
@@ -112,52 +112,54 @@
   "MakeHuman CC0 base mesh, skin, eyes and hair (Art/Characters/ThirdParty/MakeHuman), through the source character",
   "park_dirt (render ground)"
  ],
- "known_weaknesses": "The body is the rigged merchant of PhotorealPass/Unclaimed posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. The pool and drops share a flat cutout at local Z = 4 mm. Ground contact depends on the underlying surface. Static.",
+ "known_weaknesses": "The body is the rigged merchant of PhotorealPass/Characters posed by rule (limbs aimed into the plane of the back and sunk to the ground, no cloth simulation: the clothes follow the skin weights), baked again onto one 2048 px atlas, so face, hands and hair are softer than on the living character and the hair is a hard cut-out. The openings are cut by a ragged ellipse and their inside is a displaced lump of muscle with plain rib rods and three loops of gut: no organs, no anatomy beyond that; severed ends are a lump and a rod of bone. The pool and drops share a flat cutout at local Z = 4 mm. Ground contact depends on the underlying surface. Static.",
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 46.7,
-   "p99": 174.2
+   "mean": 48.3,
+   "p99": 156.7
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.476,
-   "p95": 0.877
+   "mean": 0.482,
+   "p95": 0.902
   },
-  "metallic_mean": 0.001,
-  "ao_mean": 0.528
+  "metallic_mean": 0.0,
+  "ao_mean": 0.52
  },
- "derived_from": "Unclaimed/npc_merchant_blue/Merchant (SK_Merchant_PR LOD0), posed dead, opened, bloodied and baked again",
+ "derived_from": "Characters/NPC/Merchant/SK_Merchant_Photoreal (MerchantGreen outfit) (LOD0), posed dead, opened, bloodied and baked again",
  "sprite_footprint_m": 1.85,
  "body_scale": 0.974,
- "pool_extent_m": 2.2,
- "pool_area_m2": 1.76,
+ "pool_extent_m": 2.058,
+ "pool_area_m2": 1.77,
  "sprite_red_area_m2": 0.47,
  "gore_in_mesh": "opened body with flesh rims, ribs and entrails as the picture shows, severed parts with stumps, blood round the wounds; pool card with drops and a soaked fringe (no companion decal)",
  "pool_card_m": 2.6,
  "lods": [
   {
    "lod": 0,
-   "triangles": 19500,
+   "triangles": 19489,
    "flat_faces_for_cancelled_normals": 0,
-   "tangent_repairs": 0,
+   "tangent_repairs": 2,
    "body_bounds_change_cm": 0.0
   },
   {
    "lod": 1,
    "triangles": 9949,
    "flat_faces_for_cancelled_normals": 0,
-   "tangent_repairs": 0,
+   "tangent_repairs": 1,
    "body_bounds_change_cm": 0.0
   },
   {
    "lod": 2,
    "triangles": 5400,
-   "flat_faces_for_cancelled_normals": 0,
+   "flat_faces_for_cancelled_normals": 2,
    "tangent_repairs": 0,
    "body_bounds_change_cm": 0.0
   }
  ],
- "source_triangles": 33428,
- "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Merchant_Green"
+ "source_triangles": 50212,
+ "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Corpse_Merchant_Green",
+ "body_uv_area": 0.48274,
+ "pool_sheen": 1
 }

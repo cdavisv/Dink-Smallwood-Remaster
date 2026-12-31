@@ -7,19 +7,19 @@
  "dimensions_m": [
   5.2,
   5.2,
-  0.5063
+  0.5033
  ],
  "bounds_min_m": [
   -2.6,
   -2.6,
-  -0.0
+  0.0
  ],
  "bounds_max_m": [
   2.6,
   2.6,
-  0.50626
+  0.50332
  ],
- "lod0_triangles": 19492,
+ "lod0_triangles": 19486,
  "textures": [
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Corpses/Dink_Dead/T_Dink_Dead_PR_BC.png",
@@ -116,50 +116,51 @@
  "bake_stats": {
   "albedo_luma_srgb": {
    "p1": 0.0,
-   "mean": 28.2,
-   "p99": 163.1
+   "mean": 42.5,
+   "p99": 174.1
   },
   "roughness": {
    "p5": 0.0,
-   "mean": 0.369,
-   "p95": 0.922
+   "mean": 0.488,
+   "p95": 0.958
   },
   "metallic_mean": 0.001,
-  "ao_mean": 0.378
+  "ao_mean": 0.523
  },
  "derived_from": "Unclaimed/../Characters/Dink (SK_Dink_Photoreal LOD0), posed dead, opened, bloodied and baked again",
  "sprite_footprint_m": 2.6,
  "body_scale": 1.0,
- "pool_extent_m": 3.489,
- "pool_area_m2": 4.467,
+ "pool_extent_m": 3.4,
+ "pool_area_m2": 4.522,
  "sprite_red_area_m2": 0.74,
  "gore_in_mesh": "opened body with flesh rims, ribs and entrails as the picture shows, severed parts with stumps, blood round the wounds; pool card with drops and a soaked fringe (no companion decal)",
  "pool_card_m": 5.2,
  "lods": [
   {
    "lod": 0,
-   "triangles": 19492,
-   "flat_faces_for_cancelled_normals": 15,
-   "tangent_repairs": 2,
+   "triangles": 19486,
+   "flat_faces_for_cancelled_normals": 11,
+   "tangent_repairs": 3,
    "body_bounds_change_cm": 0.0
   },
   {
    "lod": 1,
-   "triangles": 9949,
-   "flat_faces_for_cancelled_normals": 12,
-   "tangent_repairs": 6,
+   "triangles": 9950,
+   "flat_faces_for_cancelled_normals": 9,
+   "tangent_repairs": 1,
    "body_bounds_change_cm": 0.0
   },
   {
    "lod": 2,
    "triangles": 5400,
-   "flat_faces_for_cancelled_normals": 17,
-   "tangent_repairs": 9,
+   "flat_faces_for_cancelled_normals": 8,
+   "tangent_repairs": 1,
    "body_bounds_change_cm": 0.0
   }
  ],
- "source_triangles": 86230,
+ "source_triangles": 89529,
  "lod_build": "blender -b --factory-startup --python-exit-code 1 --python tools/fit_bodies.py -- Dink_Dead",
  "pool_build": "python3 -I tools/build_dink_pool.py",
- "body_uv_area": 0.27627
+ "body_uv_area": 0.47753,
+ "pool_sheen": 1
 }

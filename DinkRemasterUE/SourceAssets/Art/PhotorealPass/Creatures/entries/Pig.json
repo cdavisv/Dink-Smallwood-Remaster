@@ -6,36 +6,36 @@
  "source_blend": "Pig/SK_Pig.blend (contains the high-poly bake source PigHigh, hidden)",
  "build_script": "Tools/pig.py, Tools/gen_bristle_atlas.py",
  "dimensions_m": [
-  1.7946662902832031,
-  0.7925595045089722,
-  0.9921361207962036
+  1.7734644412994385,
+  0.7236015796661377,
+  1.0039727687835693
  ],
  "lods": [
   {
    "name": "SK_Pig_LOD0",
-   "triangles": 17626
+   "triangles": 21726
   },
   {
    "name": "SK_Pig_LOD1",
-   "triangles": 8812
+   "triangles": 10862
   },
   {
    "name": "SK_Pig_LOD2",
-   "triangles": 4406
+   "triangles": 5432
   }
  ],
  "uv": {
-  "uv_area": 0.5595176158791453,
-  "area_3d": 4.487866433870473,
-  "overlap_area": 0.000436243922028519,
-  "overlap_ratio": 0.0007796786189529854,
-  "overlapping_tris": 192,
+  "uv_area": 0.6381173436915561,
+  "area_3d": 4.152077925430381,
+  "overlap_area": 8.666112377148441e-06,
+  "overlap_ratio": 1.3580750410284005e-05,
+  "overlapping_tris": 19,
   "degenerate_tris": 0,
   "tris_out_of_range": 0,
   "truncated": false,
-  "tris": 13198
+  "tris": 15098
  },
- "high_triangles": 231188,
+ "high_triangles": 223168,
  "families": [
   "pig",
   "41 animals/pig/pg-w1-",

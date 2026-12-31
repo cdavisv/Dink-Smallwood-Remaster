@@ -4,43 +4,73 @@
   "assets": 1,
   "assets_passed": 0,
   "errors": 3,
-  "warnings": 18
+  "warnings": 24
  },
  "findings": [
   [
    "error",
    "SCALE_RANGE",
-   "longest dimension 2.383 m is outside the character_hero range 1.40-2.20 m."
+   "longest dimension 2.497 m is outside the character_hero range 1.40-2.20 m."
   ],
   [
    "error",
    "SCALE_RANGE",
-   "height 2.383 m outside 1.40-2.20 m for character_hero"
+   "height 2.497 m outside 1.40-2.20 m for character_hero"
+  ],
+  [
+   "warning",
+   "TRIS_OVER_TARGET",
+   "LOD0 has 48679 triangles, target for character_hero is 40000 (hard max 70000)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "80 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9235 non-manifold edges (9235 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "11989 non-manifold edges (11989 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "59 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "9200 non-manifold edges (9200 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "11880 non-manifold edges (11880 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "35 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "8030 non-manifold edges (8030 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "10722 non-manifold edges (10722 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "DUPLICATE_VERTS",
+   "9 vertices coincide with another vertex (within 0.01 mm); merge by distance"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "7117 non-manifold edges (7117 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "9699 non-manifold edges (9699 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (271.9 % of UV area, 4338 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (168.3 % of UV area, 4595 triangles); class character_hero needs unique UVs"
+  ],
+  [
+   "warning",
+   "UV_DEGENERATE",
+   "860 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -139,29 +169,29 @@
  "lods": [
   {
    "mesh": "SK_Gnome_Photoreal_LOD0",
-   "triangles": 29411,
-   "vertices": 20457,
+   "triangles": 48679,
+   "vertices": 31527,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD1",
-   "triangles": 18412,
-   "vertices": 14940,
+   "triangles": 32864,
+   "vertices": 23565,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD2",
-   "triangles": 13244,
-   "vertices": 11584,
+   "triangles": 23482,
+   "vertices": 18128,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Gnome_Photoreal_LOD3",
-   "triangles": 10251,
-   "vertices": 9497,
+   "triangles": 15829,
+   "vertices": 13676,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -260,8 +290,8 @@
  "bone_count": 89,
  "dimensions_m": [
   1.187530517578125,
-  1.0239075422286987,
-  2.3826022148132324
+  0.6359726190567017,
+  2.4967944622039795
  ],
  "materials": [
   "MI_Gnome_PR_Skin",
@@ -286,22 +316,22 @@
    "outside_0_1": 0
   },
   "MI_Gnome_PR_Hair": {
-   "uv_area": 12.1085,
-   "texels_used_1k": 578720,
-   "texels_overlapping_1k": 355427,
-   "overlap_fraction": 0.6142,
+   "uv_area": 12.8848,
+   "texels_used_1k": 584478,
+   "texels_overlapping_1k": 349635,
+   "overlap_fraction": 0.5982,
    "outside_0_1": 0
   },
   "MI_Gnome_PR_Outfit": {
-   "uv_area": 0.5411,
-   "texels_used_1k": 501356,
-   "texels_overlapping_1k": 0,
-   "overlap_fraction": 0.0,
+   "uv_area": 0.5577,
+   "texels_used_1k": 495982,
+   "texels_overlapping_1k": 18788,
+   "overlap_fraction": 0.0379,
    "outside_0_1": 0
   },
   "MI_Gnome_PR_Gear": {
-   "uv_area": 0.0737,
-   "texels_used_1k": 68178,
+   "uv_area": 0.09,
+   "texels_used_1k": 81581,
    "texels_overlapping_1k": 0,
    "overlap_fraction": 0.0,
    "outside_0_1": 0

@@ -8,25 +8,25 @@
   "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/stone_giant/Stone_Giant/SK_Stone_Giant_PR_LOD2.fbx"
  ],
  "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/stone_giant/Stone_Giant/SK_Stone_Giant_PR.blend",
- "build": "Unclaimed/tools/bl.sh build_giant.py final",
+ "build": "Unclaimed/tools/bl.sh build_giant.py final, then giant_carve.py and giant_rock.py",
  "dimensions_m": [
-  2.096,
-  1.8511,
-  2.0888
+  2.1157,
+  1.885,
+  2.0829
  ],
  "bounds_min_m": [
-  -1.0472,
-  -1.2013,
-  -0.0135
+  -1.0461,
+  -1.2199,
+  -0.0002
  ],
  "bounds_max_m": [
-  1.0489,
-  0.6499,
-  2.0753
+  1.0695,
+  0.665,
+  2.0827
  ],
- "lod0_triangles": 14000,
- "lod1_triangles": 7000,
- "lod2_triangles": 3500,
+ "lod0_triangles": 18000,
+ "lod1_triangles": 9000,
+ "lod2_triangles": 4500,
  "triangle_budget": {
   "soft": 25000,
   "hard": 60000,
@@ -36,24 +36,24 @@
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/stone_giant/Stone_Giant/T_Stone_Giant_PR_BC.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "base colour sRGB"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/stone_giant/Stone_Giant/T_Stone_Giant_PR_N.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "tangent normal, OpenGL (green up; flip green on import)"
   },
   {
    "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/stone_giant/Stone_Giant/T_Stone_Giant_PR_ORM.png",
    "size_px": [
-    2048,
-    2048
+    4096,
+    4096
    ],
    "channels": "R occlusion, G roughness, B metallic"
   }
@@ -99,24 +99,10 @@
   "loose_verts": 0,
   "zero_area_faces": 0,
   "uv_range": [
-   0.0061,
-   0.9939
+   0.0016,
+   0.9984
   ],
   "transforms_applied": true
- },
- "bake_stats": {
-  "albedo_luma_srgb": {
-   "p1": 0.0,
-   "mean": 54.4,
-   "p99": 85.9
-  },
-  "roughness": {
-   "p5": 0.0,
-   "mean": 0.52,
-   "p95": 0.852
-  },
-  "metallic_mean": 0.0,
-  "ao_mean": 0.53
  },
  "pivot": "feet: armature origin on the ground between the feet, front on -Y",
  "families": [
@@ -143,11 +129,14 @@
   ]
  },
  "supersedes": "none (placeholder greybox cards)",
- "dresses": "stone giant: a knuckle-walking, ape-built giant of bedded tan sandstone, 2.1 m at the shoulder and 1.9 m across, with massive forearms, a small head sunk between the shoulders and deep-set eye pits",
+ "dresses": "stone giant: a knuckle-walking, ape-built giant of broken grey-green rock with lichen and rust stains (821-829), 2.1 m at the shoulder and 1.9 m across, with massive forearms, a small head sunk between the shoulders and deep-set eye pits",
  "third_party": [
-  "rock_boulder_dry"
+  "rock_boulder_dry",
+  "mossy_rock",
+  "rock_face",
+  "rock_face_03"
  ],
  "status": "source delivered; not imported into Unreal, not bound to any placement",
- "known_weaknesses": "NOT photoreal at 1 m: a blob figure with a rock texture. The body is a fused joint graph with strata, jointing and chips from displacement; it does not break into separate blocks at the joints, so it reads as a stone-skinned ape rather than as stacked rock. The eyes are dark stones in displaced sockets and the mouth a displaced cleft: no lids, no teeth. The game mesh is a decimation (no joint loops); the skin weights are hardened (5th power) so each bone carries a block and a narrow seam bends, but it is still one skin, not separate rocks. Inverse-distance or bone-heat automatic weights, one test pose. No animation clips, no Physics Asset.",
+ "known_weaknesses": "One skin, not separate blocks: the weights are hardened so that each bone carries a block and a narrow seam bends. The head is simple: dark stones for eyes, a cleft for a mouth.",
  "contact_crop": 0.9
 }

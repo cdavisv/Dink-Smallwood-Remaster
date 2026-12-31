@@ -9,6 +9,7 @@ copied to every other part from the nearest body vertex.
 import bpy, bmesh, math, os, sys, json
 import numpy as np
 from mathutils import Matrix, Vector, kdtree
+from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pplib as L
 import creature as C
@@ -321,6 +322,16 @@ class Person:
                 return sx
         return 0
 
+    def fuse_toes(s, o):
+        """the front of a boot has no toes (28 Dec 2026: five toes showed through the leather): it is drawn out to the hull of the forefoot, a little fuller over the big toe"""
+        k = s.k; P = L.co(o); low = P[:, 2] < 0.10 * k; y0, y1 = float(P[low, 1].min()), float(P[low, 1].max()); cut = y0 + 0.40 * (y1 - y0); sel = low & (P[:, 1] < cut + 0.02 * k); bm = bmesh.new()
+        for q in P[sel]: bm.verts.new(q)
+        bmesh.ops.convex_hull(bm, input=list(bm.verts)); tree = BVHTree.FromBMesh(bm); bm.free()
+        for i in np.nonzero(low & (P[:, 1] < cut))[0]:
+            hit = tree.find_nearest(Vector(P[i]))[0]
+            if hit is not None: P[i] += (np.array(hit) - P[i]) * float(smoothstep(cut, cut - 0.035 * k, P[i, 1]))
+        L.set_co(o, P)
+
     def boots(s, top_z, mat, sole=0.008):
         """soft leather boots: the leg and foot below top_z grown by a centimetre so the toes fuse, remeshed to one skin, lifted on a sole, rolled cuff"""
         k = s.k; out = []
@@ -329,7 +340,7 @@ class Person:
             bm = bmesh.new(); bm.from_mesh(hi.data); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0); bm.to_mesh(hi.data); bm.free()
             for l_ in list(hi.data.uv_layers):
                 hi.data.uv_layers.remove(l_)
-            L.mod(hi, 'REMESH', mode='VOXEL', voxel_size=0.0035 * k, adaptivity=0.0, use_smooth_shade=True); L.apply_mods(hi); L.mod(hi, 'SMOOTH', factor=0.6, iterations=8); L.apply_mods(hi)
+            s.fuse_toes(hi); L.mod(hi, 'REMESH', mode='VOXEL', voxel_size=0.0035 * k, adaptivity=0.0, use_smooth_shade=True); L.apply_mods(hi); L.mod(hi, 'SMOOTH', factor=0.6, iterations=8); L.apply_mods(hi)
             P = L.co(hi); P[:, 2] += sole * k - float(P[:, 2].min()); flat = P[:, 2] < (sole + 0.010) * k; P[flat, 2] = sole * k + (P[flat, 2] - sole * k) * 0.25 - sole * k * 0.999; L.set_co(hi, P)     # flat tread on the ground
             top = P[np.abs(P[:, 2] - (P[:, 2].max() - 0.012 * k)) < 0.008 * k]; c = top.mean(0); rx = (top[:, 0].max() - top[:, 0].min()) / 2; ry = (top[:, 1].max() - top[:, 1].min()) / 2
             cuff = L.ring('cuff_%s_hi' % sd, 1.0, 0.010 * k, s.hi, seg=40, sides=10); Q = L.co(cuff); r = np.hypot(Q[:, 0], Q[:, 1]); th = np.arctan2(Q[:, 1], Q[:, 0])

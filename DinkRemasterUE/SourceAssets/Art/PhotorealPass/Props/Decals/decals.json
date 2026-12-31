@@ -10,11 +10,12 @@
     "N": "T_Decal_BloodSplat_N.png",
     "ORM": "T_Decal_BloodSplat_ORM.png"
    },
-   "resolution_px": 1024,
-   "atlas": "2 x 2 variants, 512 px cells; pick one cell per placement, random yaw",
-   "size_m": "one cell covers about 0.9 x 0.9 m (the pool is 0.3-0.4 m across)",
-   "material": "deferred decal, translucent blend: base colour = BC.rgb, opacity = BC.a, normal = N (OpenGL: flip green), roughness = ORM.G (0.07 wet centre to 0.6 dried rim), metallic 0, specular 0.5; no emissive",
-   "known_weaknesses": "procedural: streaks are straight tapered lines, droplets are ellipses, there is no soak-in tint on porous ground and no directional cast-off pattern; four variants only"
+   "resolution_px": 2048,
+   "specular": 0.05,
+   "atlas": "2 x 2 variants, 1024 px cells; pick one cell per placement, random yaw",
+   "size_m": "one cell covers about 0.9 x 0.9 m (the pool is 0.25-0.35 m across)",
+   "material": "deferred decal, translucent blend: base colour = BC.rgb, opacity = BC.a, normal = N (OpenGL: flip green), roughness = ORM.G (0.4 damp centre to 0.9 dried rim: soil drinks blood, a mirror finish read as lacquer), metallic 0, specular 0.05 (at 0.5 it turned white against the sun); no emissive",
+   "known_weaknesses": "procedural; four variants only (two fell, two were flung)"
   },
   {
    "name": "BurnHole",

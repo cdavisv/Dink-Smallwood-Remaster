@@ -1,4 +1,5 @@
 #include "DinkBloodPresenter.h"
+#include "DinkDecalShaders.h"
 #include "DinkEnvironmentSubsystem.h"
 #include "DinkDirector.h"
 #include "DinkGameplay.h"
@@ -85,7 +86,11 @@ void UDinkBloodPresenter::LoadConfig()
 			const FString Path = V->AsString();
 			int32 Dot = INDEX_NONE;
 			if (!Path.FindChar(TEXT('.'), Dot) || !FPackageName::DoesPackageExist(Path.Left(Dot))) continue;
-			if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet)) Materials.Add(M);
+			if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet))
+			{
+				Materials.Add(M);
+				DinkDecalShaders::Prepare(M);
+			}
 		}
 	}
 	const TSharedPtr<FJsonObject>* Pictures = nullptr;

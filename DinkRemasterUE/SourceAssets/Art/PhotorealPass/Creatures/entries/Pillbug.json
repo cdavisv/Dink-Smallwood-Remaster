@@ -6,34 +6,34 @@
  "source_blend": "Pillbug/SK_Pillbug.blend",
  "build_script": "Tools/pillbug.py",
  "dimensions_m": [
-  1.8517934083938599,
-  1.1484967470169067,
-  0.4951809346675873
+  1.8519008159637451,
+  1.1486799716949463,
+  0.500226616859436
  ],
  "lods": [
   {
    "name": "SK_Pillbug_LOD0",
-   "triangles": 26136
+   "triangles": 49692
   },
   {
    "name": "SK_Pillbug_LOD1",
-   "triangles": 13068
+   "triangles": 24846
   },
   {
    "name": "SK_Pillbug_LOD2",
-   "triangles": 6534
+   "triangles": 12422
   }
  ],
  "uv": {
-  "uv_area": 0.4781443135812943,
-  "area_3d": 6.190955119073042,
-  "overlap_area": 3.125176492591031e-07,
-  "overlap_ratio": 6.536052827196672e-07,
-  "overlapping_tris": 2,
+  "uv_area": 0.4180586573461596,
+  "area_3d": 6.31890807217438,
+  "overlap_area": 8.009444464274207e-06,
+  "overlap_ratio": 1.9158661885196298e-05,
+  "overlapping_tris": 12,
   "degenerate_tris": 0,
   "tris_out_of_range": 0,
   "truncated": true,
-  "tris": 26136
+  "tris": 49692
  },
  "families": [
   "pillbug",
@@ -91,21 +91,21 @@
   "lods": [
    {
     "name": "SM_Pillbug_Corpse_LOD0",
-    "triangles": 21456
+    "triangles": 33864
    },
    {
     "name": "SM_Pillbug_Corpse_LOD1",
-    "triangles": 10728
+    "triangles": 21584
    },
    {
     "name": "SM_Pillbug_Corpse_LOD2",
-    "triangles": 5363
+    "triangles": 11008
    }
   ],
   "dimensions_m": [
-   2.557528257369995,
-   2.1733245849609375,
-   0.47241321206092834
+   1.9235050678253174,
+   2.8801770210266113,
+   0.5528294444084167
   ],
   "slots": [
    "MI_Pillbug_Carapace",
