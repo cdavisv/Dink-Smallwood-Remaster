@@ -7,17 +7,26 @@ Engine 5.8. The Unreal project lives inside the
 [Dink-Smallwood-Remaster repository](../), alongside the design documents, original game data
 and extraction pipeline. Read [the remaster plan](../doc/remaster/REMASTER_PLAN.md) first.
 
-Status: pre-production. There is C++ gameplay core (quest facts, world state, origin IDs, the
-original combat maths, inventory and save) with automated tests, and a headless importer that
-turns the original world into a walkable 3D greybox (every screen, placement, warp and blocker of
-the 1997 map, a third-person character at Dink's start). The original scripts, converted to Ink,
-run in the greybox: Dink's mother greets you on a new game, NPCs talk with their original words
-and menus, and their choices write the original quest facts. The original engine's gameplay rules
-decide when scripts run: hitting things (a minimal fist attack), touching pickups and enemies,
-pushing, deaths with their drops and experience, items and spells, level-ups. Every creature and
-townsperson runs its original "brain" (monsters wander, chase and attack Dink, villagers, ducks and
-pigs wander, missiles stop at walls), locked fights close the screen's exits until the last monster
-dies, and an optional, data-driven 3D layer telegraphs attacks and limits attackers to two. The starting house and yard have an authored Blender art pass, with new Dink and mother character candidates. Combat animation and the wider world remain unfinished. The owner’s selected44SFX and28music cues are imported and play through the approved audio layer; four rejected sound effects remain excluded. Review/import details are in [SourceAssets/Audio/README.md](SourceAssets/Audio/README.md).
+Status: release candidate. The whole original story can be played from the first morning in Stonebrook to the last fight:
+all 644 screens of the 1997 map stand as one continuous 3D world, the original scripts run (converted to Ink, dialogue word
+for word), and twenty chapter tests replay the story and compare every step with the original. Every creature and person runs
+its original "brain"; the original engine's rules decide combat, magic, items, drops and levels. Models, materials, music,
+effects and voices are new. The gore, the dark comedy and the optional nastiness of the original are all still there: the
+game is for adults and says so before it starts.
+
+## Play
+
+Start `DinkRemaster.sh` in a packaged build (`Scripts/package.sh`), or press Play in the editor.
+
+| | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Move, look | WASD, mouse | left stick, right stick |
+| Walk, jump | hold Left Shift, Space | left shoulder, bottom face button |
+| Talk, open, next line | E | see Controls in the main menu |
+| Options | O or F10 | Y while the escape menu is open |
+
+The main menu has New Game, Continue, Options (picture, sound, look speed, text size), Controls (every key and button, and how
+to change them) and Credits.
 
 ## Build and test (Linux, headless)
 
@@ -89,23 +98,22 @@ In `L_Greybox_Stonebrook`: **F** (or Left Ctrl) attacks with the armed item (fis
 the hit lands on the attack animation's hit frame, about 0.2 s later, 28 px of the original screen
 in front of Dink), **Q** casts the armed spell, **E** talks. Walk onto the sack of
 pig feed in Dink's house to pick it up; `dink.Inventory` lists items, `dink.Arm 2` arms slot 2 (or
-`dink.Arm item-pig`), `dink.ArmMagic 1` arms a spell (there is no inventory screen yet). Hit the
+`dink.Arm item-pig`), `dink.ArmMagic 1` arms a spell; in play the item screen (**I** or Enter) does it. Hit the
 furniture in the houses (`S002_P21`, `S003_P16`), the pillbugs south of the village (`dink.Goto 278`)
-or the AlkTree (`dink.Goto 474`). Dink’s fist action uses the authored animation with the original hit timing. Dying enemies
-and vanishing pickups still use provisional presentation. Fireballs are a placeholder cylinder (they stop at walls and
-fly over water). `dink.Attack`, `dink.Magic` and `dink.Seed <n>` do the same from the console.
+or the AlkTree (`dink.Goto 474`). Dink’s fist action uses the authored animation with the original hit timing. Fireballs stop at walls and
+fly over water, as in 1997. `dink.Attack`, `dink.Magic` and `dink.Seed <n>` do the same from the console.
 
-Enemies and townsfolk move by the 1997 engine's rules ("Classic", in the original screen's pixels):
-the placeholder cards slide around. Hit a Bonca (`dink.Goto 29`) and it chases you and swings; its
+Enemies and townsfolk move by the 1997 engine's rules ("Classic", in the original screen's pixels).
+Hit a Bonca (`dink.Goto 29`) and it chases you and swings; its
 hit lands on its attack animation's hit frame. A locked fight (`dink.Goto 302`, two Boncas) raises
 grey slabs on the screen's open edges until both are dead (sound 43 in the audio log). The 3D
 adaptation layer is on in play: before each attack a red sphere over the monster marks a 0.45 s
 wind-up, and at most two monsters attack you at once; its numbers are in
 `Content/Dink/Data/AI/adaptation.ini` (`Enabled=0` gives the original's rules).
 
-## Authored Blender art and rendered playtests
+## Art sources and rendered playtests
 
-The starting house now has an authored 3D environment: oak floors and ceiling, timber-and-plaster walls, windows and an open doorway, furniture, a stone hearth, barrels, feed sack and pie. Sources and rebuild instructions are in [SourceAssets/Art/README.md](SourceAssets/Art/README.md). The player and mother now use authored humanoid candidates with CC0 anatomy, original clothing and four actual LODs, retaining the existing animation rig and original scripts. The initial art pass is documented in [Characters/README.md](SourceAssets/Art/Characters/README.md); fine clothing polish, the house-fire variants and wider world remain in progress.
+Every mesh, texture and animation has its source and its build script under `SourceAssets/Art/` (Blender, Python); start with [SourceAssets/Art/README.md](SourceAssets/Art/README.md) and, for the photoreal pass that the game shows today, the folders under `SourceAssets/Art/PhotorealPass/`. `SourceAssets/asset_ledger.csv` lists origin, licence and hash.
 
 ```
 Scripts/import_stonebrook_art.sh        # import Blender kit, PBR materials, scale and collision settings
@@ -141,8 +149,5 @@ Copyright (c) 2023 The Chinese Room).
 Dink Smallwood is by Robinson Technologies (RTsoft). This remaster is a free fan project; the
 rights position (permission, credits, asset ledger) is in section 0 of the data repository's
 plan. Check it before distributing anything.
-
-
-The 7 Nov2026 verified build passes103/103 automation tests, with one unrelated engine HTTP connectivity warning. Rendered keyboard checks pass all12 interaction cases and the exit/yard/return route; actual approved music and swing effects were captured from the game mixer. The stable report is `Saved/Automation/final_all_verified/index.html`; screenshots/audio/launch receipts are in `Saved/Playtest/evidence`. This validates the current starting-area pass, not a finished world or complete Terris playthrough.
 
 Fireplace source import supports `DINK_FIREPLACE_MODE=check` and `publish`. If an unpublished import was interrupted, restore its approved source bytes and use `DINK_FIREPLACE_MODE=resume Scripts/import_fireplace_refinement.sh`; this backs up and rebuilds only its six unique candidate packages. Resume refuses a published runtime refinement. Source bytes must match the ledger before import, check, render configuration or publication.

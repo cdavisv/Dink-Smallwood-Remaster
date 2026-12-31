@@ -8,6 +8,7 @@
 #include "DinkFactSubsystem.h"
 #include "DinkGameplay.h"
 #include "DinkInventoryComponent.h"
+#include "DinkPlayerSettings.h"
 #include "DinkPresentationData.h"
 #include "DinkStorySubsystem.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
@@ -20,6 +21,7 @@
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Rendering/DrawElements.h"
 #include "Rendering/SlateRenderer.h"
 #include "Styling/CoreStyle.h"
@@ -380,11 +382,11 @@ namespace DinkOverlay
 			const FVector2f IconCentre = Pos + FVector2f(Tile * 0.5f, 40.f) * Scale;
 			if (const FSlateBrush* Icon = Overlay.FindItemIcon(Script))
 			{
-				P.Image(IconCentre - FVector2f(30.f, 30.f) * Scale, FVector2f(60.f, 60.f) * Scale, Icon);
+				P.Image(IconCentre - FVector2f(32.f, 32.f) * Scale, FVector2f(64.f, 64.f) * Scale, Icon);
 			}
 			else
 			{
-				// Icons are an art follow-up (items.csv icon column): until then a monogram disc.
+				// An item without a picture in items.csv (a D-Mod's own): a monogram disc.
 				const FLinearColor Disc = bMagic ? MagicBlue : Accent;
 				P.Box(IconCentre - FVector2f(25.f, 25.f) * Scale, FVector2f(50.f, 50.f) * Scale, WithAlpha(Disc, 0.20f), 25.f * Scale, WithAlpha(Disc, 0.65f), 1.5f * Scale);
 				P.TextCentered(IconCentre, Monogram(Name), Font(TEXT("Bold"), 17.f * Scale), Disc);
@@ -507,6 +509,8 @@ namespace DinkOverlay
 		double Now;
 		/** Top of the dialogue box when it is drawn this frame (menus and captions keep above it). */
 		float BoxTop = -1.f;
+		/** The player's text size (options); every layout below measures its text, so the panels grow with it. */
+		const float Big = FDinkPlayerSettings::Get().TextScale();
 
 		FVector2f View() const { return P.Size(); }
 
@@ -516,10 +520,10 @@ namespace DinkOverlay
 		void PaintBox(const SDinkNarrativeOverlay::FBoxContent& C, float PanelAlpha, float PanelSlide)
 		{
 			const float BaseAlpha = P.Alpha;
-			const FSlateFontInfo Body = Font(TEXT("Regular"), 21.f);
+			const FSlateFontInfo Body = Font(TEXT("Regular"), 21.f * Big);
 			const float W = BoxWidth();
 			const float PadX = 34.f;
-			const float PadTop = C.Name.IsEmpty() ? 24.f : 30.f;
+			const float PadTop = C.Name.IsEmpty() ? 24.f : 26.f + 4.f * Big;
 			const float PadBottom = C.bBlocking ? 34.f : 24.f;
 			const float LineH = FPainter::LineHeight(Body) * 1.12f;
 			const TArray<FString> Lines = Wrap(C.Text, Body, W - 2.f * PadX);
@@ -533,7 +537,7 @@ namespace DinkOverlay
 			const float TextAlpha = EaseOut(static_cast<float>((Now - C.TextSince) / AppearSeconds));
 			if (!C.Name.IsEmpty())
 			{
-				const FSlateFontInfo NameFont = Font(TEXT("Bold"), 14.f);
+				const FSlateFontInfo NameFont = Font(TEXT("Bold"), 14.f * Big);
 				const FVector2f NameSize = FPainter::Measure(C.Name, NameFont);
 				const FVector2f Pill(NameSize.X + 32.f, NameSize.Y + 12.f);
 				const FVector2f PillPos(Pos.X + 26.f, Pos.Y - Pill.Y * 0.5f);
@@ -569,9 +573,9 @@ namespace DinkOverlay
 		{
 			const float BaseAlpha = P.Alpha;
 			P.Alpha = BaseAlpha * Alpha;
-			const FSlateFontInfo Body = Font(TEXT("Regular"), 15.f);
-			const FSlateFontInfo NameFont = Font(TEXT("Bold"), 11.f);
-			const TArray<FString> Lines = Wrap(Text, Body, 340.f);
+			const FSlateFontInfo Body = Font(TEXT("Regular"), 15.f * Big);
+			const FSlateFontInfo NameFont = Font(TEXT("Bold"), 11.f * Big);
+			const TArray<FString> Lines = Wrap(Text, Body, 340.f * Big);
 			float TextW = 0.f;
 			for (const FString& L : Lines)
 			{
@@ -612,7 +616,7 @@ namespace DinkOverlay
 		{
 			const float BaseAlpha = P.Alpha;
 			P.Alpha = BaseAlpha * Alpha;
-			const FSlateFontInfo Body = Font(TEXT("Light"), 24.f);
+			const FSlateFontInfo Body = Font(TEXT("Light"), 24.f * Big);
 			const float MaxW = FMath::Min(1100.f, View().X - 96.f);
 			const TArray<FString> Lines = Wrap(T.Text, Body, MaxW - 64.f);
 			float TextW = 0.f;
@@ -653,10 +657,10 @@ namespace DinkOverlay
 		{
 			const float BaseAlpha = P.Alpha;
 			P.Alpha = BaseAlpha * Alpha;
-			const float W = FMath::Min(780.f, View().X - 96.f);
+			const float W = FMath::Min(780.f * Big, View().X - 96.f);
 			const float PadX = 30.f;
-			const FSlateFontInfo TitleFont = Font(TEXT("Regular"), 19.f);
-			const FSlateFontInfo RowFont = Font(TEXT("Regular"), 18.f);
+			const FSlateFontInfo TitleFont = Font(TEXT("Regular"), 19.f * Big);
+			const FSlateFontInfo RowFont = Font(TEXT("Regular"), 18.f * Big);
 			const FSlateFontInfo BadgeFont = Font(TEXT("Bold"), 12.f);
 			TArray<FString> Title;
 			for (const FString& L : M.TitleLines)
@@ -672,7 +676,7 @@ namespace DinkOverlay
 			{
 				Title.Add(TEXT(" "));
 				for (const TCHAR* L : { TEXT("In this remaster: F, Left Ctrl or left click attack and choose; E talks; Q casts magic;"),
-					TEXT("Enter or I opens the items; Space skips text (in cutscenes Enter too); Esc is this menu; M is the map; Shift walks slowly."),
+					TEXT("Enter or I opens the items; Space skips text (in cutscenes Enter too); Esc is this menu; O opens the options; M is the map; Shift walks slowly."),
 					TEXT("Gamepad: X attack, B talk, Y magic, RB items, A choose and skip, Start menu, Back map, LB walk.") })
 				{
 					Title.Append(Wrap(L, TitleFont, W - 2.f * PadX));
@@ -735,7 +739,11 @@ namespace DinkOverlay
 			float X = Pos.X + PadX;
 			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("W"), TEXT("S") }, TEXT("Move")) + 22.f;
 			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("1-9") }, TEXT("Pick")) + 22.f;
-			P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("Enter"), TEXT("Space"), TEXT("Click") }, TEXT("Choose"));
+			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("Enter"), TEXT("Space"), TEXT("Click") }, TEXT("Choose")) + 22.f;
+			if (S.IsMainMenuUp())
+			{
+				P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("O") }, TEXT("Options (pad: Y)"));
+			}
 			P.Alpha = BaseAlpha;
 		}
 	};
@@ -762,18 +770,25 @@ namespace DinkOverlay
 			const float Scale = FMath::Clamp(FMath::Min(View.X / 1920.f, View.Y / 1080.f), 0.55f, 1.6f);
 			const float BaseAlpha = P.Alpha;
 
-			// The column: dark at the left edge, fading out towards the picture (a few stacked bands).
+			// The column: dark at the left edge, fading out towards the picture (stacked bands, fine enough not to show).
 			const float ColW = FMath::Min(ColumnW * Scale, View.X * 0.62f);
-			for (int32 i = 0; i < 8; ++i)
+			const float Band = T.Page == EDinkTitlePage::Main ? 0.0287f : 0.0545f;	// text pages need the calmer ground
+			for (int32 i = 0; i < 32; ++i)
 			{
-				const float W = ColW * (1.f - i * 0.085f);
-				P.Box(FVector2f::ZeroVector, FVector2f(W, View.Y), FLinearColor(0.012f, 0.014f, 0.02f, 0.11f), 0.f);
+				const float W = ColW * (1.04f - i * 0.0225f);
+				P.Box(FVector2f::ZeroVector, FVector2f(W, View.Y), FLinearColor(0.012f, 0.014f, 0.02f, Band), 0.f);
 			}
 			// A light vignette over the whole picture.
 			P.Box(FVector2f::ZeroVector, View, FLinearColor(0.f, 0.f, 0.f, 0.12f), 0.f);
 
 			const float X = 96.f * Scale;
 			float Y = View.Y * 0.16f;
+			if (T.Page == EDinkTitlePage::Options || T.Page == EDinkTitlePage::Credits || T.Page == EDinkTitlePage::Notice)
+			{
+				PaintLongPage(FVector2f(X, View.Y * 0.075f), Scale, BaseAlpha);
+				PaintFooter(X, Scale);
+				return;
+			}
 			FSlateFontInfo Logo = Font(TEXT("Bold"), 64.f * Scale);
 			Logo.LetterSpacing = 160;
 			P.Text(FVector2f(X, Y), TEXT("DINK"), Logo, TextMain, true);
@@ -792,7 +807,7 @@ namespace DinkOverlay
 			T.RowScreenRects.Reset();
 			if (T.Page == EDinkTitlePage::Main)
 			{
-				PaintRows(FVector2f(PageX, Y), Scale, 30.f, 62.f, 380.f);
+				PaintRows(FVector2f(PageX, Y), Scale, 28.f, 56.f, 380.f);
 			}
 			else if (T.Page == EDinkTitlePage::Continue)
 			{
@@ -804,20 +819,224 @@ namespace DinkOverlay
 				PaintControls(FVector2f(PageX, Y - 30.f * Scale), Scale);
 			}
 			P.Alpha = BaseAlpha;
+			PaintFooter(X, Scale);
+		}
 
-			// Key hints and the build line.
+		/** Key hints and the build line. */
+		void PaintFooter(float X, float Scale)
+		{
+			const FDinkTitleScreen& T = S.GetTitleScreen();
+			const FVector2f View = P.Size();
 			const float HintY = View.Y - 64.f * Scale;
 			float HX = X;
 			HX += P.KeyHint(FVector2f(HX, HintY), { TEXT("W"), TEXT("S") }, TEXT("Move"), Scale) + 26.f * Scale;
 			HX += P.KeyHint(FVector2f(HX, HintY), { TEXT("Enter"), TEXT("Click") }, TEXT("Select"), Scale) + 26.f * Scale;
-			if (T.Page != EDinkTitlePage::Main)
+			if (T.Page == EDinkTitlePage::Options)
 			{
-				P.KeyHint(FVector2f(HX, HintY), { TEXT("Esc") }, TEXT("Back"), Scale);
+				HX += P.KeyHint(FVector2f(HX, HintY), { TEXT("A"), TEXT("D") }, TEXT("Change"), Scale) + 26.f * Scale;
+			}
+			if (T.Page != EDinkTitlePage::Main && T.Page != EDinkTitlePage::Notice)
+			{
+				P.KeyHint(FVector2f(HX, HintY), { TEXT("Esc") }, T.bInGame ? TEXT("Back to the game") : TEXT("Back"), Scale);
+			}
+			if (T.bInGame)
+			{
+				return;
 			}
 			const FSlateFontInfo Small = Font(TEXT("Regular"), 11.f * Scale);
-			const FString Build = TEXT("Alpha build  -  based on Dink Smallwood (1997) by Robinson Technologies");
+			FString Version;
+			GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"), Version, GGameIni);
+			const FString Build = FString::Printf(TEXT("Version %s  -  based on Dink Smallwood (1997) by Robinson Technologies"), *Version);
 			const FVector2f BS = FPainter::Measure(Build, Small);
 			P.Text(FVector2f(View.X - BS.X - 40.f * Scale, View.Y - 40.f * Scale), Build, Small, FLinearColor(1.f, 1.f, 1.f, 0.45f), true);
+		}
+
+		void SelectionBar(FVector2f RowPos, FVector2f RowSize, float Scale)
+		{
+			P.Box(RowPos, RowSize, WithAlpha(Accent, 0.12f + 0.05f * Pulse(Now)), 10.f * Scale);
+			P.Box(RowPos + FVector2f(0.f, 8.f * Scale), FVector2f(4.f * Scale, RowSize.Y - 16.f * Scale), Accent, 2.f * Scale);
+		}
+
+		FBox2D Absolute(FVector2f Pos, FVector2f Size) const
+		{
+			return FBox2D(FVector2D(P.Geometry.LocalToAbsolute(FVector2D(Pos))), FVector2D(P.Geometry.LocalToAbsolute(FVector2D(Pos + Size))));
+		}
+
+		/** Options, credits and the content notice: a one-line name instead of the big one leaves them the height they need. */
+		void PaintLongPage(FVector2f Pos, float Scale, float BaseAlpha)
+		{
+			const FDinkTitleScreen& T = S.GetTitleScreen();
+			T.RowScreenRects.Reset();
+			T.ValueScreenRects.Reset();
+			if (T.bInGame)
+			{
+				P.Box(FVector2f::ZeroVector, P.Size(), FLinearColor(0.f, 0.f, 0.f, 0.35f), 0.f);
+			}
+			FSlateFontInfo Name = Font(TEXT("Bold"), 17.f * Scale);
+			Name.LetterSpacing = 160;
+			P.Text(Pos, TEXT("DINK"), Name, TextMain, true);
+			P.Text(Pos + FVector2f(FPainter::Measure(TEXT("DINK "), Name).X + 8.f * Scale, 0.f), TEXT("SMALLWOOD"), Name, Accent, true);
+			const float In = EaseOut(static_cast<float>((Now - T.PageChangedAt) / 0.22));
+			P.Alpha = BaseAlpha * In;
+			const FVector2f Page(Pos.X + (1.f - In) * 18.f * Scale, Pos.Y + 44.f * Scale);
+			const TCHAR* Title = T.Page == EDinkTitlePage::Options ? TEXT("Options") : T.Page == EDinkTitlePage::Credits ? TEXT("Credits") : TEXT("Before you play");
+			P.Text(Page, Title, Font(TEXT("Bold"), 30.f * Scale), TextMain, true);
+			const FVector2f Body(Page.X, Page.Y + 58.f * Scale);
+			if (T.Page == EDinkTitlePage::Options)
+			{
+				PaintOptions(Body, Scale);
+			}
+			else if (T.Page == EDinkTitlePage::Credits)
+			{
+				PaintCredits(Body, Scale);
+			}
+			else
+			{
+				PaintNotice(Body, Scale);
+			}
+			P.Alpha = BaseAlpha;
+		}
+
+		void PaintOptions(FVector2f Pos, float Scale)
+		{
+			const FDinkTitleScreen& T = S.GetTitleScreen();
+			const TArray<FDinkOptionRow> Rows = S.GetOptionRows();
+			const FSlateFontInfo Plain = Font(TEXT("Regular"), 17.f * Scale);
+			const FSlateFontInfo Selected = Font(TEXT("Bold"), 17.f * Scale);
+			const FSlateFontInfo Heading = Font(TEXT("Bold"), 11.f * Scale);
+			const float RowW = 610.f * Scale, H = 36.f * Scale;
+			const float ValueX = Pos.X + 270.f * Scale, ValueW = 300.f * Scale;
+			float Y = Pos.Y;
+			for (int32 i = 0; i < Rows.Num(); ++i)
+			{
+				const FDinkOptionRow& R = Rows[i];
+				if (!R.Group.IsEmpty())
+				{
+					Y += (i > 0 ? 12.f : 0.f) * Scale;
+					P.Text(FVector2f(Pos.X, Y), R.Group, Heading, Accent);
+					Y += 22.f * Scale;
+				}
+				else if (R.Value.IsEmpty() && i > 0 && !Rows[i - 1].Value.IsEmpty())
+				{
+					Y += 12.f * Scale; // the buttons at the end stand apart
+				}
+				const bool bSel = i == T.Selected;
+				const FVector2f RowPos(Pos.X - 22.f * Scale, Y);
+				const FVector2f RowSize(RowW, H - 4.f * Scale);
+				if (bSel)
+				{
+					SelectionBar(RowPos, RowSize, Scale);
+				}
+				const FLinearColor Color = !R.bEnabled ? FLinearColor(1.f, 1.f, 1.f, 0.35f) : (bSel ? TextMain : FLinearColor(0.80f, 0.81f, 0.84f, 1.f));
+				const FSlateFontInfo& F = bSel ? Selected : Plain;
+				const float TY = Y + (RowSize.Y - FPainter::LineHeight(F)) * 0.5f;
+				const float Mid = Y + RowSize.Y * 0.5f;
+				P.Text(FVector2f(Pos.X, TY), R.Label, F, Color, true);
+				T.RowScreenRects.Add(Absolute(RowPos, RowSize));
+				if (R.Value.IsEmpty())
+				{
+					T.ValueScreenRects.Add(FBox2D(ForceInit));
+				}
+				else if (R.Fraction >= 0.f)
+				{
+					const float BarW = ValueW - 74.f * Scale, BarH = 6.f * Scale, Knob = 16.f * Scale;
+					P.Box(FVector2f(ValueX, Mid - BarH * 0.5f), FVector2f(BarW, BarH), FLinearColor(1.f, 1.f, 1.f, 0.18f), BarH * 0.5f);
+					P.Box(FVector2f(ValueX, Mid - BarH * 0.5f), FVector2f(BarW * R.Fraction, BarH), Accent, BarH * 0.5f);
+					P.Box(FVector2f(ValueX + BarW * R.Fraction - Knob * 0.5f, Mid - Knob * 0.5f), FVector2f(Knob, Knob), bSel ? TextMain : FLinearColor(0.80f, 0.81f, 0.84f, 1.f), Knob * 0.5f);
+					const FVector2f VS = FPainter::Measure(R.Value, F);
+					P.Text(FVector2f(ValueX + ValueW - VS.X, TY), R.Value, F, Color, true);
+					T.ValueScreenRects.Add(Absolute(FVector2f(ValueX, Y), FVector2f(BarW, RowSize.Y)));
+				}
+				else
+				{
+					P.TextCentered(FVector2f(ValueX + ValueW * 0.5f, Mid), R.Value, F, Color, true);
+					if (R.bEnabled)
+					{
+						const float A = 5.f * Scale;
+						for (const float Side : { -1.f, 1.f })
+						{
+							const FVector2f Tip(Side < 0.f ? ValueX + 6.f * Scale : ValueX + ValueW - 6.f * Scale, Mid);
+							P.Lines({ Tip + FVector2f(-Side * A, -A), Tip, Tip + FVector2f(-Side * A, A) }, bSel ? Accent : TextDim, 2.f * Scale);
+						}
+					}
+					T.ValueScreenRects.Add(Absolute(FVector2f(ValueX, Y), FVector2f(ValueW, RowSize.Y)));
+				}
+				Y += H;
+			}
+		}
+
+		/** Wrapped paragraphs; returns the y below them. */
+		float Paragraph(FVector2f Pos, const FString& Text, const FSlateFontInfo& F, float Width, const FLinearColor& Color)
+		{
+			for (const FString& Line : Wrap(Text, F, Width))
+			{
+				P.Text(Pos, Line, F, Color, true);
+				Pos.Y += FPainter::LineHeight(F) * 1.12f;
+			}
+			return Pos.Y;
+		}
+
+		/** The last rows of a text page, stacked from Y. */
+		void PageButtons(FVector2f Pos, float Scale)
+		{
+			const FDinkTitleScreen& T = S.GetTitleScreen();
+			const TArray<FString> Rows = S.GetTitleRows();
+			for (int32 i = 0; i < Rows.Num(); ++i)
+			{
+				const bool bSel = i == T.Selected;
+				const FSlateFontInfo F = Font(bSel ? TEXT("Bold") : TEXT("Regular"), 18.f * Scale);
+				const FVector2f RowPos(Pos.X - 22.f * Scale, Pos.Y + i * 46.f * Scale);
+				const FVector2f RowSize(330.f * Scale, 40.f * Scale);
+				if (bSel)
+				{
+					SelectionBar(RowPos, RowSize, Scale);
+				}
+				P.Text(FVector2f(Pos.X, RowPos.Y + (RowSize.Y - FPainter::LineHeight(F)) * 0.5f), Rows[i], F, bSel ? TextMain : FLinearColor(0.80f, 0.81f, 0.84f, 1.f), true);
+				T.RowScreenRects.Add(Absolute(RowPos, RowSize));
+			}
+		}
+
+		void PaintNotice(FVector2f Pos, float Scale)
+		{
+			const FSlateFontInfo Body = Font(TEXT("Regular"), 17.f * Scale);
+			const float W = FMath::Min(600.f * Scale, P.Size().X - Pos.X - 40.f * Scale);
+			float Y = Pos.Y;
+			static const TCHAR* const Text[] = {
+				TEXT("Dink Smallwood is a dark comedy from 1997 for adults. This remaster keeps all of it."),
+				TEXT("It contains blood and gore, killing of people and animals, corpses, human sacrifice, violence in the home, sexual remarks, crude insults and drinking."),
+				TEXT("Lights flash when spells and explosions go off."),
+				TEXT("It is a free fan remaster. It is not made or endorsed by Robinson Technologies."),
+			};
+			for (const TCHAR* T : Text)
+			{
+				Y = Paragraph(FVector2f(Pos.X, Y), T, Body, W, FLinearColor(0.86f, 0.87f, 0.89f, 1.f)) + 16.f * Scale;
+			}
+			PageButtons(FVector2f(Pos.X, Y + 14.f * Scale), Scale);
+		}
+
+		void PaintCredits(FVector2f Pos, float Scale)
+		{
+			struct FCredit { const TCHAR* Heading; const TCHAR* Text; };
+			static const FCredit Credits[] = {
+				{ TEXT("DINK SMALLWOOD (1997)"), TEXT("Seth A. Robinson, Justin Martin, Greg Smith and Shawn Teal. Additional music by Joel Bakker and Mitch Brink.") },
+				{ TEXT("REMASTER"), TEXT("A free fan project, built on the published Dink Smallwood HD source code and the original scripts, maps and dialogue. Its models, textures, music, effects and voices are new; many were made with generative tools.") },
+				{ TEXT("BODIES AND MATERIALS"), TEXT("MakeHuman and MPFB (CC0). Poly Haven and ambientCG scans (CC0).") },
+				{ TEXT("MUSIC, EFFECTS AND VOICES"), TEXT("Generated with ElevenLabs.") },
+				{ TEXT("SOFTWARE"), TEXT("ink, copyright inkle Ltd. InkPlusPlus, copyright The Chinese Room and Sumo Digital. Inkpot, copyright The Chinese Room. All under the MIT licence; the texts are in THIRD_PARTY_NOTICES.md beside the game.") },
+				{ TEXT("ENGINE"), TEXT("This game uses Unreal Engine. Unreal is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal Engine, copyright 1998 - 2026, Epic Games, Inc. All rights reserved.") },
+			};
+			const FSlateFontInfo Heading = Font(TEXT("Bold"), 11.f * Scale);
+			const FSlateFontInfo Body = Font(TEXT("Regular"), 14.f * Scale);
+			const float W = FMath::Min(600.f * Scale, P.Size().X - Pos.X - 40.f * Scale);
+			float Y = Pos.Y;
+			for (const FCredit& C : Credits)
+			{
+				P.Text(FVector2f(Pos.X, Y), C.Heading, Heading, Accent);
+				Y = Paragraph(FVector2f(Pos.X, Y + 21.f * Scale), C.Text, Body, W, FLinearColor(0.86f, 0.87f, 0.89f, 1.f)) + 13.f * Scale;
+			}
+			// LICENSE.md, clause 2: this sentence, word for word.
+			Y = Paragraph(FVector2f(Pos.X, Y), TEXT("This product includes software developed by Seth A. Robinson ( www.rtsoft.com )"), Font(TEXT("Bold"), 14.f * Scale), W, TextMain);
+			PageButtons(FVector2f(Pos.X, Y + 16.f * Scale), Scale);
 		}
 
 		void PaintRows(FVector2f Pos, float Scale, float TextSize, float RowH, float RowW)
@@ -875,6 +1094,7 @@ namespace DinkOverlay
 				{ TEXT("Quick-arm item 1-10"), TEXT("1-9, 0"), TEXT("") },
 				{ TEXT("Menu (load, restart, quit, help)"), TEXT("Esc"), TEXT("Start") },
 				{ TEXT("Map"), TEXT("M"), TEXT("Back / View") },
+				{ TEXT("Options"), TEXT("O, F10"), TEXT("Start, then Y") },
 			};
 			const FSlateFontInfo A = Font(TEXT("Bold"), 15.f * Scale);
 			const FSlateFontInfo K = Font(TEXT("Regular"), 15.f * Scale);
@@ -943,7 +1163,7 @@ namespace DinkOverlay
 			const FVector2f C = Pos + FVector2f(Size, Size) * 0.5f;
 			if (const FSlateBrush* Icon = Overlay.FindItemIcon(Script))
 			{
-				P.Image(C - FVector2f(Size, Size) * 0.36f, FVector2f(Size, Size) * 0.72f, Icon);
+				P.Image(C - FVector2f(Size, Size) * 0.44f, FVector2f(Size, Size) * 0.88f, Icon);
 			}
 			else
 			{
@@ -965,7 +1185,7 @@ namespace DinkOverlay
 			const FVector2f View = P.Size();
 			const float Scale = FMath::Clamp(FMath::Min(View.X / 1920.f, View.Y / 1080.f), 0.6f, 1.5f);
 			const FVector2f Pos(28.f * Scale, 24.f * Scale);
-			const FVector2f Size(392.f * Scale, 112.f * Scale);
+			const FVector2f Size(410.f * Scale, 112.f * Scale);
 			P.Shadow(Pos, Size, 16.f * Scale, 0.6f);
 			P.Box(Pos, Size, WithAlpha(PanelFill, 0.80f), 16.f * Scale, PanelEdge, 1.f);
 
@@ -973,8 +1193,8 @@ namespace DinkOverlay
 			const FVector2f Badge = Pos + FVector2f(14.f, 14.f) * Scale;
 			const float BadgeS = 52.f * Scale;
 			P.Box(Badge, FVector2f(BadgeS, BadgeS), WithAlpha(Accent, 0.18f), 12.f * Scale, WithAlpha(Accent, 0.7f), 1.5f);
-			P.TextCentered(Badge + FVector2f(BadgeS * 0.5f, BadgeS * 0.36f), FString::FromInt(Fact(TEXT("level"))), Font(TEXT("Bold"), 20.f * Scale), Accent);
-			P.TextCentered(Badge + FVector2f(BadgeS * 0.5f, BadgeS * 0.78f), TEXT("LEVEL"), Font(TEXT("Bold"), 7.f * Scale), TextDim);
+			P.TextCentered(Badge + FVector2f(BadgeS * 0.5f, BadgeS * 0.34f), FString::FromInt(Fact(TEXT("level"))), Font(TEXT("Bold"), 20.f * Scale), Accent);
+			P.TextCentered(Badge + FVector2f(BadgeS * 0.5f, BadgeS * 0.75f), TEXT("LEVEL"), Font(TEXT("Bold"), 7.5f * Scale), TextDim);
 
 			// Life and experience.
 			const float BX = Badge.X + BadgeS + 14.f * Scale;
@@ -1013,8 +1233,8 @@ namespace DinkOverlay
 				const float SX = Pos.X + Size.X - 2.f * SlotS - 22.f * Scale;
 				Slot(FVector2f(SX, Badge.Y), SlotS, Inv->GetArmedItem(), false, Scale);
 				Slot(FVector2f(SX + SlotS + 8.f * Scale, Badge.Y), SlotS, Inv->GetArmedMagic(), true, Scale);
-				P.TextCentered(FVector2f(SX + SlotS * 0.5f, Badge.Y + SlotS + 12.f * Scale), TEXT("WEAPON"), Font(TEXT("Bold"), 7.f * Scale), TextDim);
-				P.TextCentered(FVector2f(SX + SlotS * 1.5f + 8.f * Scale, Badge.Y + SlotS + 12.f * Scale), TEXT("MAGIC"), Font(TEXT("Bold"), 7.f * Scale), TextDim);
+				P.TextCentered(FVector2f(SX + SlotS * 0.5f, Badge.Y + SlotS + 12.f * Scale), TEXT("WEAPON"), Font(TEXT("Bold"), 8.f * Scale), TextDim);
+				P.TextCentered(FVector2f(SX + SlotS * 1.5f + 8.f * Scale, Badge.Y + SlotS + 12.f * Scale), TEXT("MAGIC"), Font(TEXT("Bold"), 8.f * Scale), TextDim);
 			}
 		}
 	};

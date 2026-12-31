@@ -1,0 +1,107 @@
+[
+ {
+  "name": "SM_SnowDrift_A",
+  "fbx": "SM_SnowDrift_A.fbx",
+  "triangles": [
+   2802,
+   624,
+   142
+  ],
+  "size_cm": [
+   340.0,
+   230.0,
+   29.6
+  ],
+  "materials": [
+   "M_SnowDress"
+  ]
+ },
+ {
+  "name": "SM_SnowDrift_B",
+  "fbx": "SM_SnowDrift_B.fbx",
+  "triangles": [
+   2824,
+   604,
+   142
+  ],
+  "size_cm": [
+   250.0,
+   310.0,
+   24.4
+  ],
+  "materials": [
+   "M_SnowDress"
+  ]
+ },
+ {
+  "name": "SM_SnowDrift_C",
+  "fbx": "SM_SnowDrift_C.fbx",
+  "triangles": [
+   1552,
+   322,
+   124
+  ],
+  "size_cm": [
+   190.0,
+   120.0,
+   20.4
+  ],
+  "materials": [
+   "M_SnowDress"
+  ]
+ },
+ {
+  "name": "SM_SnowStone_A",
+  "fbx": "SM_SnowStone_A.fbx",
+  "triangles": [
+   3954,
+   1228,
+   318
+  ],
+  "size_cm": [
+   76.9,
+   76.9,
+   41.9
+  ],
+  "materials": [
+   "MI_Boulder_Field_A_PR",
+   "M_SnowDress"
+  ]
+ },
+ {
+  "name": "SM_SnowStone_B",
+  "fbx": "SM_SnowStone_B.fbx",
+  "triangles": [
+   3290,
+   1010,
+   278
+  ],
+  "size_cm": [
+   51.4,
+   53.0,
+   24.0
+  ],
+  "materials": [
+   "MI_Boulder_Field_B_PR",
+   "M_SnowDress"
+  ]
+ },
+ {
+  "name": "SM_SnowStone_C",
+  "fbx": "SM_SnowStone_C.fbx",
+  "triangles": [
+   4402,
+   1348,
+   350
+  ],
+  "size_cm": [
+   109.1,
+   109.1,
+   39.7
+  ],
+  "materials": [
+   "MI_Boulder_Field_C_PR",
+   "M_SnowDress"
+  ]
+ }
+]

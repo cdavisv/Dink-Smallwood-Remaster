@@ -49,6 +49,10 @@ for letter in 'ABC':
 FOOT['SM_Basalt_Stack'] = ('rect', -1.83, -1.76, 1.83, 1.76)
 FOOT['SM_Basalt_Talus'] = ('rect', -2.15, -.91, 2.15, .91)
 
+# Dripstone and fallen rock of the caves (CaveDress). The hanging pieces end above two metres: no body.
+FOOT.update({'SM_Cave_Stalagmites_A': ('rect', -.73, -.62, .82, .62), 'SM_Cave_Stalagmites_B': ('rect', -.60, -.45, .62, .51), 'SM_Cave_Column_A': ('disc', .69),
+             'SM_Cave_Rockfall_A': ('rect', -.68, -.38, .72, .49), 'SM_Cave_Rockfall_B': ('rect', -.42, -.31, .55, .38)})
+
 
 def arg(name, default=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default

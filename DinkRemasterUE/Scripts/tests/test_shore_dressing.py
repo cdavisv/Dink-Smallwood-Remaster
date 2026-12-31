@@ -57,8 +57,26 @@ class ShoreDressingTests(unittest.TestCase):
             screens = [self.screen, dict(self.screen, screen=472, indoor=True), dict(self.screen, screen=473)]
             shores.write_shores(folder, screens, info, output)
             data = json.loads(output.read_text())
-            self.assertEqual(list(data["screens"]), ["471"])
-            self.assertEqual(data["screens"]["471"], shores.shore_points(self.screen, self.mask))
+            self.assertEqual(list(data["screens"]), ["471", "473"])      # 473 has no water, only its strip of snow
+            snow = shores.snow_points(self.screen, self.mask)
+            self.assertEqual(data["screens"]["471"], shores.shore_points(self.screen, self.mask) + snow)
+
+    def test_snow_dressing_stays_on_the_snow(self):
+        self.mask[:, :, 3] = 255
+        self.mask[50:, :, 0] = 255
+        self.mask[:, 48:, :3] = 0                                        # the eastern half is snow from edge to edge
+        points = shores.snow_points(self.screen, self.mask)
+        self.assertEqual(points, shores.snow_points(self.screen, self.mask))
+        self.assertGreater(len(points), 10)
+        self.assertLessEqual(len(points), shores.SNOW_MAX)
+        self.assertTrue({kind for _, _, kind in points} & set(shores.SNOW_DRIFTS))
+        for x, y, kind in points:
+            row, col = round(y * 63 / 400), round(x * 95 / 600)
+            self.assertFalse(self.mask[row, col, :3].any())
+            if kind in shores.SNOW_DRIFTS:
+                self.assertGreater((x - 300) * 64 / 600, 1.0)            # no drift hangs over the turf
+        self.screen["ground_layers"][3]["name"] = "EarthPath"
+        self.assertFalse(shores.snow_points(self.screen, self.mask))
 
     def test_shipped_data(self):
         env = PROJECT / "Content/Dink/Data/Environment"
@@ -70,13 +88,18 @@ class ShoreDressingTests(unittest.TestCase):
             self.assertTrue((PROJECT / "Content" / asset).is_file(), asset)
         for n in ("438", "471"):
             self.assertIn(n, data["screens"])
-        wasted = 0
+        wasted = snowed = 0
         for n, points in data["screens"].items():
             watered = ground[n].get("water_surface") or ground[n].get("water_tiles")
             waste = shores.WASTE in ground[n].get("layers", [])
-            self.assertTrue(watered or waste)
+            snow = set(shores.SNOW + shores.ICE) & set(ground[n].get("layers", []))
+            self.assertTrue(watered or waste or snow)
             shore = [p for p in points if p[2] < 6]
             litter = [p for p in points if p[2] >= 6]
+            if snow and not waste:
+                self.assertLessEqual(len(litter), shores.SNOW_MAX)
+                snowed += any(p[2] >= 12 for p in litter)
+                litter = []
             # Shore pieces only by water, wasteland litter only on scorched ground, each within its own budget.
             self.assertTrue(watered or not shore)
             self.assertTrue(waste or not litter)
@@ -86,6 +109,7 @@ class ShoreDressingTests(unittest.TestCase):
             for x, y, k in points:
                 self.assertTrue(0 <= x < 600 and 0 <= y < 400 and 0 <= k < len(data["meshes"]))
         self.assertGreaterEqual(wasted, 40)
+        self.assertGreaterEqual(snowed, 25)
 
     def test_wasteland_litter_stays_on_scorched_soil(self):
         mask = np.zeros((64, 96, 4), np.uint8)

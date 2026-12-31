@@ -1,18 +1,18 @@
 script,name,icon
-item-fst,Fists,
-item-sw1,Longsword,
-item-sw2,Clawsword,
-item-sw3,Light Sword,
-item-b1,Bow,
-item-b2,Massive Bow,
-item-b3,Flamebow,
-item-axe,Throwing Axe,
-item-bom,Bomb,
-item-eli,Elixir,
-item-nut,Nut,
-item-pig,Pig Feed,
-item-bt,Hyper Boots,
-item-fb,Fireball,
-item-sfb,Hellfire,
-item-ice,Acid Rain,
-item-p1,Mordavia Scroll,
+item-fst,Fists,/Game/Dink/Photoreal/Icons/T_Item_fst.T_Item_fst
+item-sw1,Longsword,/Game/Dink/Photoreal/Icons/T_Item_sw1.T_Item_sw1
+item-sw2,Clawsword,/Game/Dink/Photoreal/Icons/T_Item_sw2.T_Item_sw2
+item-sw3,Light Sword,/Game/Dink/Photoreal/Icons/T_Item_sw3.T_Item_sw3
+item-b1,Bow,/Game/Dink/Photoreal/Icons/T_Item_b1.T_Item_b1
+item-b2,Massive Bow,/Game/Dink/Photoreal/Icons/T_Item_b2.T_Item_b2
+item-b3,Flamebow,/Game/Dink/Photoreal/Icons/T_Item_b3.T_Item_b3
+item-axe,Throwing Axe,/Game/Dink/Photoreal/Icons/T_Item_axe.T_Item_axe
+item-bom,Bomb,/Game/Dink/Photoreal/Icons/T_Item_bom.T_Item_bom
+item-eli,Elixir,/Game/Dink/Photoreal/Icons/T_Item_eli.T_Item_eli
+item-nut,Nut,/Game/Dink/Photoreal/Icons/T_Item_nut.T_Item_nut
+item-pig,Pig Feed,/Game/Dink/Photoreal/Icons/T_Item_pig.T_Item_pig
+item-bt,Hyper Boots,/Game/Dink/Photoreal/Icons/T_Item_bt.T_Item_bt
+item-fb,Fireball,/Game/Dink/Photoreal/Icons/T_Item_fb.T_Item_fb
+item-sfb,Hellfire,/Game/Dink/Photoreal/Icons/T_Item_sfb.T_Item_sfb
+item-ice,Acid Rain,/Game/Dink/Photoreal/Icons/T_Item_ice.T_Item_ice
+item-p1,Mordavia Scroll,/Game/Dink/Photoreal/Icons/T_Item_p1.T_Item_p1

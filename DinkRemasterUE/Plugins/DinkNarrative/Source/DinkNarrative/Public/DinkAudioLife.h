@@ -213,6 +213,8 @@ private:
 	void UpdateMenu(UDinkStorySubsystem* Story);
 	void UpdateSteps(UDinkStorySubsystem* Story);
 	void EnterScreen(ADinkScreenVolume* Screen);
+	/** FDinkPlayerSettings::OnChanged: the effects slider on the running ambience bed. */
+	void HandlePlayerSettings();
 	void SetBed(FName Name);
 	void HandleWarped(APawn* Pawn, const UDinkWarpComponent& Warp);
 	void UpdateSweep();

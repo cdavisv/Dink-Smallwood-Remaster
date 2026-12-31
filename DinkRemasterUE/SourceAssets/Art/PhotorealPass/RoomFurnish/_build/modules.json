@@ -1,0 +1,408 @@
+[
+ {
+  "name": "SM_Room_Window_A",
+  "class": "prop",
+  "fbx": "SM_Room_Window_A.fbx",
+  "materials": [
+   "MI_Room_Pane",
+   "MI_Prop_OakWarm",
+   "MI_Prop_Iron",
+   "MI_Prop_Linen",
+   "MI_Prop_Glaze_Brown"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 3048,
+  "lod1_triangles": 1370,
+  "lod2_triangles": 548,
+  "dimensions_m": [
+   1.13,
+   0.226,
+   1.224
+  ],
+  "bounds_min_m": [
+   -0.565,
+   -0.198,
+   0.913
+  ],
+  "bounds_max_m": [
+   0.565,
+   0.028,
+   2.137
+  ],
+  "open_edges": 8,
+  "collision_hulls": 0,
+  "note": "leaded casement, jug and cup on the sill"
+ },
+ {
+  "name": "SM_Room_Window_B",
+  "class": "prop",
+  "fbx": "SM_Room_Window_B.fbx",
+  "materials": [
+   "MI_Room_Pane",
+   "MI_Prop_OakWarm",
+   "MI_Prop_Iron",
+   "MI_Prop_Linen",
+   "MI_Prop_Glaze_Brown"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 13816,
+  "lod1_triangles": 6216,
+  "lod2_triangles": 2486,
+  "dimensions_m": [
+   1.182,
+   0.229,
+   1.28
+  ],
+  "bounds_min_m": [
+   -0.591,
+   -0.202,
+   0.913
+  ],
+  "bounds_max_m": [
+   0.591,
+   0.027,
+   2.193
+  ],
+  "open_edges": 8,
+  "collision_hulls": 0,
+  "note": "leaded casement with tied linen curtains"
+ },
+ {
+  "name": "SM_Room_Tapestry_A",
+  "class": "prop",
+  "fbx": "SM_Room_Tapestry_A.fbx",
+  "materials": [
+   "MI_Room_Tapestry_A",
+   "MI_Prop_OakWarm",
+   "MI_Prop_Iron",
+   "MI_Prop_Linen"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 13524,
+  "lod1_triangles": 6084,
+  "lod2_triangles": 2434,
+  "dimensions_m": [
+   1.182,
+   0.086,
+   1.498
+  ],
+  "bounds_min_m": [
+   -0.591,
+   -0.064,
+   0.845
+  ],
+  "bounds_max_m": [
+   0.591,
+   0.022,
+   2.343
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "note": "woven hanging: two stags under a tree"
+ },
+ {
+  "name": "SM_Room_Tapestry_B",
+  "class": "prop",
+  "fbx": "SM_Room_Tapestry_B.fbx",
+  "materials": [
+   "MI_Room_Tapestry_B",
+   "MI_Prop_OakWarm",
+   "MI_Prop_Iron",
+   "MI_Prop_Linen"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 13524,
+  "lod1_triangles": 6084,
+  "lod2_triangles": 2434,
+  "dimensions_m": [
+   1.142,
+   0.091,
+   1.418
+  ],
+  "bounds_min_m": [
+   -0.571,
+   -0.069,
+   0.925
+  ],
+  "bounds_max_m": [
+   0.571,
+   0.022,
+   2.343
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "note": "woven hanging: lozenges"
+ },
+ {
+  "name": "SM_Room_Shelf_Crockery",
+  "class": "prop",
+  "fbx": "SM_Room_Shelf_Crockery.fbx",
+  "materials": [
+   "MI_Prop_Glaze_Brown",
+   "MI_Prop_OakWarm",
+   "MI_Prop_Iron",
+   "MI_Prop_Glaze_Green",
+   "MI_Prop_Glaze_Blue",
+   "MI_Prop_Linen",
+   "MI_Prop_Tallow",
+   "MI_Prop_Cloth_Madder"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 6900,
+  "lod1_triangles": 3104,
+  "lod2_triangles": 1242,
+  "dimensions_m": [
+   0.966,
+   0.236,
+   0.844
+  ],
+  "bounds_min_m": [
+   -0.482,
+   -0.211,
+   1.17
+  ],
+  "bounds_max_m": [
+   0.483,
+   0.024,
+   2.014
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "note": "wall shelf: plates, jugs, bowls, cups on hooks"
+ },
+ {
+  "name": "SM_Room_Shelf_Linen",
+  "class": "prop",
+  "fbx": "SM_Room_Shelf_Linen.fbx",
+  "materials": [
+   "MI_Prop_Glaze_Brown",
+   "MI_Prop_OakWarm",
+   "MI_Prop_Iron",
+   "MI_Prop_Glaze_Green",
+   "MI_Prop_Glaze_Blue",
+   "MI_Prop_Linen",
+   "MI_Prop_Tallow",
+   "MI_Prop_Cloth_Madder"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 4672,
+  "lod1_triangles": 2102,
+  "lod2_triangles": 840,
+  "dimensions_m": [
+   0.964,
+   0.237,
+   0.825
+  ],
+  "bounds_min_m": [
+   -0.482,
+   -0.213,
+   1.17
+  ],
+  "bounds_max_m": [
+   0.482,
+   0.024,
+   1.995
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "note": "wall shelf: store jars, folded linen, books, a candle"
+ },
+ {
+  "name": "SM_Room_PegRail",
+  "class": "prop",
+  "fbx": "SM_Room_PegRail.fbx",
+  "materials": [
+   "MI_Prop_Cloth_Madder",
+   "MI_Prop_OakWarm",
+   "MI_Prop_Iron",
+   "MI_Prop_Hessian",
+   "MI_Struct_Rope",
+   "MI_Prop_Hessian_Olive"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 7368,
+  "lod1_triangles": 3314,
+  "lod2_triangles": 1326,
+  "dimensions_m": [
+   1.036,
+   0.214,
+   1.202
+  ],
+  "bounds_min_m": [
+   -0.516,
+   -0.19,
+   0.827
+  ],
+  "bounds_max_m": [
+   0.52,
+   0.024,
+   2.029
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "note": "peg rail: cloak, felt hat, coil of rope"
+ },
+ {
+  "name": "SM_Room_Herbs",
+  "class": "prop",
+  "fbx": "SM_Room_Herbs.fbx",
+  "materials": [
+   "MI_Prop_Hessian_Olive",
+   "MI_Prop_OakWarm",
+   "MI_Prop_Iron",
+   "MI_Prop_Hessian",
+   "MI_Struct_Rope",
+   "MI_Prop_PieCrust",
+   "MI_Prop_Tallow",
+   "MI_Prop_Hessian_Red"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 17332,
+  "lod1_triangles": 6932,
+  "lod2_triangles": 2426,
+  "dimensions_m": [
+   0.98,
+   0.179,
+   0.515
+  ],
+  "bounds_min_m": [
+   -0.49,
+   -0.156,
+   1.621
+  ],
+  "bounds_max_m": [
+   0.49,
+   0.023,
+   2.136
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "note": "drying pole: herbs, onions, garlic"
+ },
+ {
+  "name": "SM_Room_Pans",
+  "class": "prop",
+  "fbx": "SM_Room_Pans.fbx",
+  "materials": [
+   "MI_Prop_Glaze_Brown",
+   "MI_Prop_OakWarm",
+   "MI_Prop_Iron",
+   "MI_Struct_Rope"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 2324,
+  "lod1_triangles": 1044,
+  "lod2_triangles": 418,
+  "dimensions_m": [
+   1.005,
+   0.17,
+   0.606
+  ],
+  "bounds_min_m": [
+   -0.502,
+   -0.144,
+   1.358
+  ],
+  "bounds_max_m": [
+   0.502,
+   0.026,
+   1.963
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "note": "hook rail: two pans, ladle, wooden spoon"
+ },
+ {
+  "name": "SM_Room_Antlers",
+  "class": "prop",
+  "fbx": "SM_Room_Antlers.fbx",
+  "materials": [
+   "MI_Prop_Bone",
+   "MI_Prop_OakWarm",
+   "MI_Prop_Iron"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 2716,
+  "lod1_triangles": 1222,
+  "lod2_triangles": 488,
+  "dimensions_m": [
+   0.728,
+   0.2,
+   0.81
+  ],
+  "bounds_min_m": [
+   -0.366,
+   -0.178,
+   1.79
+  ],
+  "bounds_max_m": [
+   0.362,
+   0.022,
+   2.6
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "note": "stag antlers on an oak shield"
+ },
+ {
+  "name": "SM_Room_RagRug",
+  "class": "prop",
+  "fbx": "SM_Room_RagRug.fbx",
+  "materials": [
+   "MI_Room_RagRug"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 1438,
+  "lod1_triangles": 646,
+  "lod2_triangles": 258,
+  "dimensions_m": [
+   2.049,
+   1.442,
+   0.015
+  ],
+  "bounds_min_m": [
+   -1.017,
+   -0.713,
+   0.0
+  ],
+  "bounds_max_m": [
+   1.032,
+   0.729,
+   0.015
+  ],
+  "open_edges": 144,
+  "collision_hulls": 0,
+  "note": "plaited oval rag rug, 2.0 x 1.4 m"
+ },
+ {
+  "name": "SM_Room_Runner",
+  "class": "prop",
+  "fbx": "SM_Room_Runner.fbx",
+  "materials": [
+   "MI_Room_Runner",
+   "MI_Prop_Linen"
+  ],
+  "source_blend": "RoomFurnish.blend",
+  "lod0_triangles": 5008,
+  "lod1_triangles": 2252,
+  "lod2_triangles": 900,
+  "dimensions_m": [
+   2.451,
+   0.85,
+   0.01
+  ],
+  "bounds_min_m": [
+   -1.225,
+   -0.425,
+   0.001
+  ],
+  "bounds_max_m": [
+   1.226,
+   0.425,
+   0.011
+  ],
+  "open_edges": 0,
+  "collision_hulls": 0,
+  "note": "striped woven runner, 2.3 x 0.84 m"
+ }
+]

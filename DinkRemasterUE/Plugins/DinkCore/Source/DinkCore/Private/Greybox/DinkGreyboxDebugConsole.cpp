@@ -188,9 +188,11 @@ namespace
 				S->MaxFrameSeconds = 0.0;
 				return true;
 			}
-			if (Line.StartsWith(TEXT("shot ")))
+			// "shotui" keeps the menus, captions and status bar in the picture
+			const bool bWithUI = Line.StartsWith(TEXT("shotui "));
+			if (bWithUI || Line.StartsWith(TEXT("shot ")))
 			{
-				FScreenshotRequest::RequestScreenshot(Rest.TrimStartAndEnd(), false, false);
+				FScreenshotRequest::RequestScreenshot(Rest.TrimStartAndEnd(), bWithUI, false);
 				UE_LOG(LogDink, Display, TEXT("DINK CAPTURE: shot %s"), *Rest);
 				S->WaitUntil = Now + 0.5;
 				return true;

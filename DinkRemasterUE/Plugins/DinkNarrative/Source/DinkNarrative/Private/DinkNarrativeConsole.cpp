@@ -419,6 +419,32 @@ static FAutoConsoleCommandWithWorld GDinkInventoryCommand(
 		}
 	}));
 
+static FAutoConsoleCommandWithWorldAndArgs GDinkPackCommand(
+	TEXT("dink.Pack"),
+	TEXT("dink.Pack [script ...]: review only. Puts the items (item-sw1) and spells (item-fb, item-sfb, item-ice, item-p1) in the pack without their pickup scripts and opens or closes the pack page."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		UDinkStorySubsystem* S = GetStory(World);
+		UDinkInventoryComponent* Inv = S && S->GetDirector() ? S->GetDirector()->GetInventory() : nullptr;
+		if (!Inv)
+		{
+			return;
+		}
+		static const TSet<FString> Spells = { TEXT("item-fb"), TEXT("item-sfb"), TEXT("item-ice"), TEXT("item-p1") };
+		for (const FString& Script : Args)
+		{
+			Spells.Contains(Script) ? Inv->AddMagic(FName(*Script)) : Inv->AddItem(FName(*Script));
+		}
+		if (S->IsInventoryOpen())
+		{
+			S->CloseInventory();
+		}
+		else
+		{
+			S->OpenInventory();
+		}
+	}));
+
 static FAutoConsoleCommandWithWorldAndArgs GDinkSeedCommand(
 	TEXT("dink.Seed"),
 	TEXT("dink.Seed <n>: reseeds the gameplay random source (DinkC random(), combat rolls, callback timers)."),

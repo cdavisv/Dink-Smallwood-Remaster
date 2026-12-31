@@ -1122,7 +1122,10 @@ void UDinkStorySubsystem::Advance(double DeltaSeconds)
 	}
 	if (TitleScreen.bOpen)
 	{
-		UpdateTitle(static_cast<float>(DeltaSeconds));
+		if (!TitleScreen.bInGame) // over a running game only the options are up and the world is paused
+		{
+			UpdateTitle(static_cast<float>(DeltaSeconds));
+		}
 		return;
 	}
 	// The inventory screen stops the game (dink.cpp:17361: the main loop only runs process_item): no time passes for scripts,

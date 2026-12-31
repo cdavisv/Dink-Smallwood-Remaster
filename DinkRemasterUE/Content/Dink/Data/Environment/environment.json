@@ -197,7 +197,34 @@
         "joists": ["/Game/Dink/Photoreal/WallKits/SM_Ceil_Joist_Oak_A.SM_Ceil_Joist_Oak_A", "/Game/Dink/Photoreal/WallKits/SM_Ceil_Joist_Oak_B.SM_Ceil_Joist_Oak_B"],
         "joist_spacing_cm": 62,
         "joist_scale": 0.72,
-        "beam_lamp_light": false
+        "beam_lamp_light": false,
+        "furnish": {
+          "note": "30 Dec 2026. Lived-in plaster rooms (screens with a room_edges row): leaded windows on the outer walls, things hung in the free bays of the wall kit, one rug. A piece needs its whole box clear of the room's furniture, doorway and corners; the choice goes by the place, so a room always looks the same. No collision. bare_screens (barns, cells, empty rooms) get windows only, windowless_screens (cellars) none.",
+          "windows": [
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_Window_A.SM_Room_Window_A", "width_cm": 113, "bottom_cm": 90, "top_cm": 215, "depth_cm": 21, "limit": 1},
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_Window_B.SM_Room_Window_B", "width_cm": 118, "bottom_cm": 88, "top_cm": 220, "depth_cm": 21, "limit": 1}
+          ],
+          "wall_pieces": [
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_Shelf_Crockery.SM_Room_Shelf_Crockery", "width_cm": 97, "bottom_cm": 116, "top_cm": 202, "depth_cm": 22, "limit": 2},
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_Tapestry_A.SM_Room_Tapestry_A", "width_cm": 118, "bottom_cm": 82, "top_cm": 236, "depth_cm": 8, "limit": 2},
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_PegRail.SM_Room_PegRail", "width_cm": 104, "bottom_cm": 80, "top_cm": 204, "depth_cm": 20, "limit": 2},
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_Herbs.SM_Room_Herbs", "width_cm": 98, "bottom_cm": 160, "top_cm": 215, "depth_cm": 17, "limit": 2},
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_Shelf_Linen.SM_Room_Shelf_Linen", "width_cm": 97, "bottom_cm": 116, "top_cm": 202, "depth_cm": 22, "limit": 2},
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_Tapestry_B.SM_Room_Tapestry_B", "width_cm": 114, "bottom_cm": 90, "top_cm": 236, "depth_cm": 8, "limit": 1},
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_Pans.SM_Room_Pans", "width_cm": 101, "bottom_cm": 134, "top_cm": 198, "depth_cm": 15, "limit": 1},
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_Antlers.SM_Room_Antlers", "width_cm": 77, "bottom_cm": 178, "top_cm": 262, "depth_cm": 20, "limit": 1}
+          ],
+          "rugs": [
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_RagRug.SM_Room_RagRug", "size_cm": [206, 146]},
+            {"mesh": "/Game/Dink/Photoreal/Rooms/SM_Room_Runner.SM_Room_Runner", "size_cm": [246, 86]}
+          ],
+          "windows_per_room": 5,
+          "pieces_per_room": 10,
+          "window_light": 9.0,
+          "window_colour": [0.72, 0.85, 1.0],
+          "bare_screens": [],
+          "windowless_screens": []
+        }
       }
     },
     "dungeon": {

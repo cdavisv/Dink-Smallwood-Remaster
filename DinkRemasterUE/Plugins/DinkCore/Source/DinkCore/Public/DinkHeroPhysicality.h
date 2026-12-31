@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Math/RandomStream.h"
 
 /**
  * Player-only body language state. Never moves the capsule, never locks input and never

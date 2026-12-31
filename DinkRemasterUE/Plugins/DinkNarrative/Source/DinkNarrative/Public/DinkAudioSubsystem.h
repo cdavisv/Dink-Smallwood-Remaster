@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "UObject/ObjectKey.h"
 #include "DinkAudioSubsystem.generated.h"
 class UAudioComponent;
 class USkeletalMeshComponent;
@@ -178,6 +179,10 @@ private:
  /** Text handle -> recording whose loudness gain (mix.json `voice`) is applied; set in the frame the recording starts. */
  TMap<int32, TWeakObjectPtr<UAudioComponent>> VoiceGainApplied;
  void ApplyVoiceGains();
+ /** Effect -> its volume in the approved mix, before the player's slider. */
+ TMap<TObjectKey<UAudioComponent>, float> EffectVolumes;
+ /** FDinkPlayerSettings::OnChanged: the volume sliders on everything that is playing. */
+ void HandlePlayerSettings();
  USoundConcurrency* ConcurrencyFor(const FString& Id);
  void EnterScreen(ADinkScreenVolume* Screen);
  void PlayMusic(const FDinkApprovedSound& Entry);

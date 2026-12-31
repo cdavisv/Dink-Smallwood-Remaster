@@ -78,11 +78,12 @@ public:
 	 * The title screen (FDinkTitleScreen) takes every key first while it is open: Up/Down, W/S, the d-pad and the wheel move
 	 * the highlight (rows that do nothing are skipped); Enter, Space, E, F, gamepad A or a left click on a row pick it; 1-9, 0
 	 * pick a row directly; Esc, Backspace or gamepad B go back to the main page. Talk, attack, magic, map and inventory keys
-	 * do nothing; any other key (the console key) passes. The mouse highlights the row under it.
+	 * do nothing; any other key (the console key) passes. The mouse highlights the row under it. On the options page Left/Right,
+	 * A/D, the d-pad or a click on the value change it, a slider can be dragged, and held keys repeat.
 	 */
 	bool ProcessTitleKey(const FKey& Key);
 	/** A click (bClick) or a move of the mouse at an absolute position while the title is open. True if a row was hit. */
-	bool ProcessTitlePointer(const FVector2D& ScreenPos, bool bClick);
+	bool ProcessTitlePointer(const FVector2D& ScreenPos, bool bClick, bool bDrag = false);
 	/** Wheel: Delta > 0 is up. True if a menu or the inventory used it. */
 	bool ProcessWheel(float Delta);
 	/** Tick's release check: a key-up that outlived the repeat guard at Now, or the window lost (no key-up will come), lets the attack go. */

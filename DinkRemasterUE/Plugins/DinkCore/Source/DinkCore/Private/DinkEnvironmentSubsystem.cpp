@@ -29,6 +29,7 @@
 #include "DinkArtFamilySubsystem.h"
 #include "Components/PostProcessComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Components/LocalFogVolumeComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Engine/ExponentialHeightFog.h"
@@ -349,6 +350,53 @@ void UDinkEnvironmentSubsystem::LoadConfig()
 					if ((*Dress)->TryGetNumberField(TEXT("rubble_share"), Share)) L.RubbleShare = int32(Share);
 					const TArray<TSharedPtr<FJsonValue>>* SkipDress = nullptr;
 					if ((*Dress)->TryGetArrayField(TEXT("skip_screens"), SkipDress) && SkipDress) for (const auto& V : *SkipDress) L.DressSkipScreens.Add(int32(V->AsNumber()));
+					const TSharedPtr<FJsonObject>* Furnish = nullptr;
+					if ((*Dress)->TryGetObjectField(TEXT("furnish"), Furnish) && Furnish)
+					{
+						auto Pieces = [&](const TCHAR* Field, TArray<FDinkIndoorLook::FWallPiece>& Out)
+						{
+							const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+							if (!(*Furnish)->TryGetArrayField(Field, List) || !List) return;
+							for (const TSharedPtr<FJsonValue>& V : *List)
+							{
+								const TSharedPtr<FJsonObject> Row = V->AsObject();
+								FDinkIndoorLook::FWallPiece Piece;
+								if (!Row || !Row->TryGetStringField(TEXT("mesh"), Piece.Mesh)) continue;
+								Number(Row, TEXT("width_cm"), Piece.Width);
+								Number(Row, TEXT("bottom_cm"), Piece.Bottom);
+								Number(Row, TEXT("top_cm"), Piece.Top);
+								Number(Row, TEXT("depth_cm"), Piece.Depth);
+								double Limit = 0.0;
+								if (Row->TryGetNumberField(TEXT("limit"), Limit)) Piece.Limit = int32(Limit);
+								Out.Add(MoveTemp(Piece));
+							}
+						};
+						Pieces(TEXT("windows"), L.Windows);
+						Pieces(TEXT("wall_pieces"), L.WallPieces);
+						const TArray<TSharedPtr<FJsonValue>>* RugRows = nullptr;
+						if ((*Furnish)->TryGetArrayField(TEXT("rugs"), RugRows) && RugRows)
+							for (const TSharedPtr<FJsonValue>& V : *RugRows)
+							{
+								const TSharedPtr<FJsonObject> Row = V->AsObject();
+								const TArray<TSharedPtr<FJsonValue>>* Extent = nullptr;
+								FDinkIndoorLook::FRug Rug;
+								if (!Row || !Row->TryGetStringField(TEXT("mesh"), Rug.Mesh)) continue;
+								if (Row->TryGetArrayField(TEXT("size_cm"), Extent) && Extent && Extent->Num() == 2) Rug.Size = FVector2D((*Extent)[0]->AsNumber(), (*Extent)[1]->AsNumber());
+								L.Rugs.Add(MoveTemp(Rug));
+							}
+						double Wanted = 0.0;
+						if ((*Furnish)->TryGetNumberField(TEXT("windows_per_room"), Wanted)) L.WindowsPerRoom = int32(Wanted);
+						if ((*Furnish)->TryGetNumberField(TEXT("pieces_per_room"), Wanted)) L.PiecesPerRoom = int32(Wanted);
+						Number(*Furnish, TEXT("window_light"), L.WindowLight);
+						Colour(*Furnish, TEXT("window_colour"), L.WindowColour);
+						auto Numbers = [&](const TCHAR* Field, TSet<int32>& Out)
+						{
+							const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+							if ((*Furnish)->TryGetArrayField(Field, List) && List) for (const TSharedPtr<FJsonValue>& V : *List) Out.Add(int32(V->AsNumber()));
+						};
+						Numbers(TEXT("bare_screens"), L.BareScreens);
+						Numbers(TEXT("windowless_screens"), L.WindowlessScreens);
+					}
 				}
 			};
 			Look(TEXT("interior"), InteriorLook);
@@ -836,6 +884,9 @@ void UDinkEnvironmentSubsystem::PreloadRoomAssets()
 		Paths.Append(Look->OuterWalls);
 		Paths.Append(Look->Rubble);
 		for (const auto& Pair : Look->WallHeads) Paths.Append(Pair.Value);
+		for (const FDinkIndoorLook::FWallPiece& Piece : Look->Windows) Paths.Add(Piece.Mesh);
+		for (const FDinkIndoorLook::FWallPiece& Piece : Look->WallPieces) Paths.Add(Piece.Mesh);
+		for (const FDinkIndoorLook::FRug& Rug : Look->Rugs) Paths.Add(Rug.Mesh);
 	}
 	for (const FString& Path : Paths)
 	{
@@ -889,6 +940,168 @@ void UDinkEnvironmentSubsystem::DressRoomEdge(const FScreenInfo& Screen, const F
 	Trim->SetRelativeTransform(FTransform(FRotator(0., Edge.Portal.B, 0.), At,
 		FVector(Edge.Portal.A * Scale / 320., 1., 1.)));
 	Trim->RegisterComponent();
+}
+
+void UDinkEnvironmentSubsystem::FurnishRoom(const FScreenInfo& Screen, const FRoomEdge& Edge, const FDinkIndoorLook& Look,
+	TFunctionRef<void(const FString&, const FTransform&, bool, bool)> Place, TArray<TPair<FVector, FVector>>& OutDaylight) const
+{
+	const FVector A = DinkLayout::MapPixelToUnreal(Screen.Corners, Edge.Room.R, Edge.Room.G), C = DinkLayout::MapPixelToUnreal(Screen.Corners, Edge.Room.B, Edge.Room.A);
+	const FBox2D Room(FVector2D(FMath::Min(A.X, C.X), FMath::Min(A.Y, C.Y)), FVector2D(FMath::Max(A.X, C.X), FMath::Max(A.Y, C.Y)));
+	if (Room.GetSize().GetMin() < 300.0) return;
+	const double Scale = FVector::Distance(DinkLayout::MapPixelToUnreal(Screen.Corners, 0., 0.), DinkLayout::MapPixelToUnreal(Screen.Corners, 600., 0.)) / 600.;
+	struct FBay { FVector Foot, Normal; double Width; bool bOuter, bShutter; uint32 Order; };
+	TArray<FBay> Bays;
+	TArray<FBox> Taken;
+	auto Part = [&](const UStaticMeshComponent& P)
+	{
+		const UStaticMesh* Asset = P.GetStaticMesh();
+		if (!Asset || !P.IsVisible() || P.bHiddenInGame) return;
+		const FString Name = Asset->GetName();
+		const bool bFamily = P.ComponentHasTag(UDinkArtFamilySubsystem::FamilyTag);
+		const bool bWall = Name.StartsWith(TEXT("SM_Wall_"));
+		auto One = [&](const FTransform& T)
+		{
+			if (!bWall)
+			{
+				const FBox Box = Asset->GetBoundingBox().TransformBy(T);
+				if (Box.GetSize().Z > 6.0 && Room.ExpandBy(60.0).Intersect(FBox2D(FVector2D(Box.Min), FVector2D(Box.Max)))) Taken.Add(Box);
+				return;
+			}
+			if (!bFamily || !Name.StartsWith(TEXT("SM_Wall_Plaster_")) || Name.Contains(TEXT("Door"))) return;
+			const double Along = FMath::Abs(T.GetScale3D().X);
+			for (const double X : {69.5, 194.5})
+			{
+				const FVector Axis = T.GetRotation().GetAxisY().GetSafeNormal2D();
+				const FVector Mid = T.TransformPosition(FVector(X, 0.0, 0.0));
+				const double Side = FVector::DotProduct(FVector(Room.GetCenter(), 0.0) - Mid, Axis) >= 0.0 ? 1.0 : -1.0;
+				FBay Bay;
+				Bay.Normal = Axis * Side;
+				Bay.Foot = FVector(Mid.X, Mid.Y, T.GetLocation().Z) + Bay.Normal * 9.5;
+				Bay.Width = 111.0 * Along;
+				// along an east-west wall the run is X, along the others Y: keep clear of the corners and of the runs outside the room
+				const bool bRunX = FMath::Abs(Axis.Y) > FMath::Abs(Axis.X);
+				const double Run = bRunX ? Mid.X : Mid.Y, Low = bRunX ? Room.Min.X : Room.Min.Y, High = bRunX ? Room.Max.X : Room.Max.Y;
+				const double Off = bRunX ? FMath::Min(FMath::Abs(Mid.Y - Room.Min.Y), FMath::Abs(Mid.Y - Room.Max.Y)) : FMath::Min(FMath::Abs(Mid.X - Room.Min.X), FMath::Abs(Mid.X - Room.Max.X));
+				if (Run < Low + 62.0 || Run > High - 62.0) continue;
+				if (!Room.ExpandBy(45.0).IsInside(FVector2D(Mid))) continue;
+				Bay.bOuter = Off < 45.0;
+				Bay.bShutter = X > 125.0 && Name.EndsWith(TEXT("Straight_D"));
+				Bay.Order = Hash3(uint32(FMath::RoundToInt32(Mid.X / 20.0)), uint32(FMath::RoundToInt32(Mid.Y / 20.0)), 71u);
+				Bays.Add(Bay);
+			}
+		};
+		if (const UInstancedStaticMeshComponent* Many = Cast<UInstancedStaticMeshComponent>(&P))
+		{
+			FTransform T;
+			for (int32 I = 0; I < Many->GetInstanceCount(); ++I) if (Many->GetInstanceTransform(I, T, /*bWorldSpace*/ true)) One(T);
+		}
+		else One(P.GetComponentTransform());
+	};
+	auto Parts = [&](const AActor& Owner)
+	{
+		TInlineComponentArray<UStaticMeshComponent*> Components(&Owner);
+		for (const UStaticMeshComponent* P : Components) Part(*P);
+	};
+	for (TActorIterator<ADinkPlaceholderActor> It(GetWorld()); It; ++It) if (It->ScreenNumber == Screen.Number) Parts(**It);
+	for (TActorIterator<ADinkGreyboxScreen> It(GetWorld()); It; ++It)
+	{
+		if (It->ScreenNumber != Screen.Number) continue;
+		// the floor and the hidden originals are not furniture: only the art that stands in for a sprite counts
+		TInlineComponentArray<UStaticMeshComponent*> Components(*It);
+		for (const UStaticMeshComponent* P : Components) if (P->ComponentHasTag(UDinkArtFamilySubsystem::FamilyTag)) Part(*P);
+	}
+	if (Edge.Portal.A > 0.f)
+	{
+		const FVector Door = DinkLayout::MapPixelToUnreal(Screen.Corners, Edge.Portal.R, Edge.Portal.G);
+		const double Half = 0.5 * Edge.Portal.A * Scale + 30.0;
+		Taken.Add(FBox(Door - FVector(Half, Half, 10.0), Door + FVector(Half, Half, 320.0)));
+	}
+	Bays.Sort([](const FBay& L, const FBay& R) { return L.Order != R.Order ? L.Order < R.Order : L.Foot.X != R.Foot.X ? L.Foot.X < R.Foot.X : L.Foot.Y < R.Foot.Y; });
+	TArray<FVector> Hung, Lights;
+	TArray<TPair<FString, FVector>> Pairs;
+	auto Try = [&](const FBay& Bay, const FDinkIndoorLook::FWallPiece& Piece)
+	{
+		if (Bay.Width < Piece.Width - 8.0) return false;
+		for (const FVector& Other : Hung) if (FVector::DistSquared2D(Other, Bay.Foot) < FMath::Square(118.0)) return false;
+		// a second one of a kind belongs in another part of the room
+		for (const TPair<FString, FVector>& Other : Pairs) if (Other.Key == Piece.Mesh && FVector::DistSquared2D(Other.Value, Bay.Foot) < FMath::Square(600.0)) return false;
+		const FVector Side = FVector(-Bay.Normal.Y, Bay.Normal.X, 0.0);
+		FBox Space(ForceInit);
+		for (const double S : {-0.5, 0.5})
+			for (const double D : {-4.0, double(Piece.Depth) + 6.0}) Space += Bay.Foot + Side * (S * Piece.Width) + Bay.Normal * D;
+		Space.Min.Z = Bay.Foot.Z + Piece.Bottom;
+		Space.Max.Z = Bay.Foot.Z + Piece.Top;
+		// nothing in the way, and nothing tall standing close in front that would hide it
+		FBox View = Space;
+		View.Max.Z += 25.0;
+		for (const double S : {-0.3, 0.3}) View += FVector(FVector2D(Bay.Foot + Side * (S * Piece.Width) + Bay.Normal * 150.0), Space.Min.Z);
+		for (const FBox& Box : Taken) if (Box.Intersect(Space) || (Box.Intersect(View) && Box.Max.Z > 0.5 * (Space.Min.Z + Space.Max.Z))) return false;
+		// the meshes look along -Y in Blender, +Y in Unreal
+		Place(Piece.Mesh, FTransform(FRotator(0.0, Bay.Normal.Rotation().Yaw - 90.0, 0.0), Bay.Foot), true, true);
+		Hung.Add(Bay.Foot);
+		Pairs.Emplace(Piece.Mesh, Bay.Foot);
+		return true;
+	};
+	if (!Look.Windows.IsEmpty() && !Look.WindowlessScreens.Contains(Screen.Number))
+	{
+		// the shuttered bays of the kit first, then others, well apart
+		for (const bool bShutter : {true, false})
+			for (const FBay& Bay : Bays)
+			{
+				if (Lights.Num() >= Look.WindowsPerRoom) break;
+				if (!Bay.bOuter || Bay.bShutter != bShutter) continue;
+				bool bApart = true;
+				for (const FVector& Other : Lights) bApart &= FVector::DistSquared2D(Other, Bay.Foot) > FMath::Square(320.0);
+				if (!bApart || !Try(Bay, Look.Windows[int32((Bay.Order >> 5) % uint32(Look.Windows.Num()))])) continue;
+				Lights.Add(Bay.Foot);
+				OutDaylight.Emplace(Bay.Foot, Bay.Normal);
+			}
+	}
+	int32 Pieces = 0;
+	if (!Look.WallPieces.IsEmpty() && !Look.BareScreens.Contains(Screen.Number))
+	{
+		TArray<int32> Used;
+		Used.SetNumZeroed(Look.WallPieces.Num());
+		int32 Next = int32(Hash3(uint32(Screen.Number), 5u, 73u) % uint32(Look.WallPieces.Num()));
+		for (const FBay& Bay : Bays)
+		{
+			if (Pieces >= Look.PiecesPerRoom) break;
+			if (Bay.bShutter) continue;
+			for (int32 I = 0; I < Look.WallPieces.Num(); ++I)
+			{
+				const int32 Row = (Next + I) % Look.WallPieces.Num();
+				if (Used[Row] >= Look.WallPieces[Row].Limit || !Try(Bay, Look.WallPieces[Row])) continue;
+				++Used[Row];
+				++Pieces;
+				Next = Row + 1;
+				break;
+			}
+		}
+	}
+	bool bRug = false;
+	if (!Look.Rugs.IsEmpty() && !Look.BareScreens.Contains(Screen.Number))
+	{
+		const uint32 Hash = Hash3(uint32(Screen.Number), 11u, 79u);
+		const FDinkIndoorLook::FRug& Rug = Look.Rugs[int32(Hash % uint32(Look.Rugs.Num()))];
+		const FVector2D Centre = Room.GetCenter(), Half = Room.GetSize() * 0.5;
+		// nearest free place to the middle of the floor
+		TArray<FVector2D> Spots;
+		for (int32 Y = -4; Y <= 4; ++Y) for (int32 X = -4; X <= 4; ++X) Spots.Add(FVector2D(X, Y) * FVector2D(Half.X, Half.Y) / 5.0);
+		Spots.Sort([](const FVector2D& L, const FVector2D& R) { return L.SizeSquared() < R.SizeSquared(); });
+		for (const FVector2D& Spot : Spots)
+		{
+			const FVector2D At = Centre + Spot, Reach = Rug.Size * 0.5 + FVector2D(12.0);
+			const FBox2D Footprint(At - Reach, At + Reach);
+			if (!Room.ExpandBy(-40.0).IsInside(Footprint)) continue;
+			bool bFree = true;
+			for (const FBox& Box : Taken) if (Box.Min.Z < 40.0 && FBox2D(FVector2D(Box.Min), FVector2D(Box.Max)).Intersect(Footprint)) { bFree = false; break; }
+			if (!bFree) continue;
+			Place(Rug.Mesh, FTransform(FRotator(0.0, double(int32(Hash >> 8) % 7) - 3.0, 0.0), FVector(At, A.Z + 0.4)), false, true);
+			bRug = true;
+			break;
+		}
+	}
+	UE_LOG(LogDink, Display, TEXT("DINK ENV: room %d furnished: %d bays, %d windows, %d wall pieces, %d rug, clear of %d things"), Screen.Number, Bays.Num(), Lights.Num(), Pieces, bRug ? 1 : 0, Taken.Num());
 }
 
 void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
@@ -1205,6 +1418,27 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 			}
 		}
 	}
+	// daylight through the windows below: position and inward direction
+	TArray<TPair<FVector, FVector>> Daylight;
+	if (bDress && (!KitLook->Windows.IsEmpty() || !KitLook->WallPieces.IsEmpty() || !KitLook->Rugs.IsEmpty()))
+	{
+		if (IndoorSameScreens.IsEmpty())
+		{
+			// the pieces hang on the family art: build again when more of the interior has its walls
+			const UDinkArtFamilySubsystem* Families = World->GetSubsystem<UDinkArtFamilySubsystem>();
+			for (const int32 Index : Same)
+			{
+				IndoorSameScreens.Add(Screens[Index].Number);
+				if (Families && Families->IsScreenApplied(Screens[Index].Number)) ++IndoorDressedScreens;
+			}
+		}
+		for (const int32 Index : Lit)
+		{
+			const FScreenInfo& S = Screens[Index];
+			const FRoomEdge* Edge = RoomEdges.Find(S.Number);
+			if (Edge && !Edge->bEmpty) FurnishRoom(S, *Edge, *KitLook, DressMesh, Daylight);
+		}
+	}
 	const double Top = FMath::Max(bVault ? FMath::Max(Look.LavaRoofCm, IndoorCeilingCm) : IndoorCeilingCm, float(RoomTop) + 20.f), Thick = 80.0, Out = 300.0;
 	Mesh(Cube, FTransform(FQuat::Identity, FVector(Mid, Top + Thick * 0.5), FVector((Size.X + 2 * Out) / 100.0, (Size.Y + 2 * Out) / 100.0, Thick / 100.0)), true);
 	const double WallH = Top + Thick + 100.0, WallZ = (Top + Thick - 100.0) * 0.5;
@@ -1291,6 +1525,25 @@ void UDinkEnvironmentSubsystem::BuildIndoor(const ADinkScreenVolume& Current)
 		L->SetLightingChannels(!bFixture, !bFixture, bFixture);
 		L->RegisterComponent();
 	};
+	for (const TPair<FVector, FVector>& Window : Daylight)
+	{
+		if (KitLook->WindowLight <= 0.f) break;
+		// a soft shaft of daylight on the floor before the window; the lamps stay the key light of the room
+		USpotLightComponent* L = NewObject<USpotLightComponent>(IndoorSet);
+		L->SetMobility(EComponentMobility::Movable);
+		L->SetupAttachment(Root);
+		L->SetWorldLocationAndRotation(Window.Key + Window.Value * 16.0 + FVector(0.0, 0.0, 175.0), (Window.Value - FVector(0.0, 0.0, 0.75)).Rotation());
+		L->SetIntensityUnits(ELightUnits::Candelas);
+		L->SetIntensity(KitLook->WindowLight * Gain);
+		L->SetLightColor(KitLook->WindowColour);
+		L->SetAttenuationRadius(900.f);
+		L->SetInnerConeAngle(18.f);
+		L->SetOuterConeAngle(58.f);
+		L->SetSourceRadius(45.f);
+		L->SetCastShadows(false);
+		L->SetSpecularScale(0.25f);
+		L->RegisterComponent();
+	}
 	TMap<int32, FVector> Centres;
 	// a visible ceiling over rooms whose walls are the kit that stops at that height (one-sided planes facing down)
 	if (UMaterialInterface* CeilingMaterial = KitLook ? LoadObject<UMaterialInterface>(nullptr, *KitLook->CeilingMaterial, nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr)

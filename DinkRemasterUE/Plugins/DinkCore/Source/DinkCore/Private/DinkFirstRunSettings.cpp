@@ -8,7 +8,8 @@
 // dink.Perf.AutoDetectTargetMs (13.5 ms: headroom for 60 fps) it steps one level down (High, Medium, Low) and measures
 // again. A level change rebuilds every mesh draw command (about 100 ms), so a step down waits for the next screen
 // change, where the game redresses the scene anyway, instead of hitching in the middle of a screen. The result is saved with the game's settings ([DinkPerf] FirstRunDone in
-// GameUserSettings.ini), so later launches keep it and a player's own choice is never touched again. Epic stays a
+// GameUserSettings.ini), so later launches keep it and a player's own choice is never touched again; a session that ends
+// before it is done goes on measuring at the next launch. Epic stays a
 // player's choice.
 //
 // The engine's own synthetic hardware benchmark (UGameUserSettings::RunHardwareBenchmark) is NOT used: on this
@@ -36,9 +37,9 @@
 #include "Misc/DelayedAutoRegister.h"
 #include "Misc/Parse.h"
 
-// Off by default (16 Nov 2026): the step-down has not yet been seen end to end in a packaged first launch; turn it on with
-// -ini:Engine:[ConsoleVariables]:dink.Perf.AutoDetect=1 or DINK_AUTODETECT=1 in Scripts/perf/run_bench.sh to test it.
-static TAutoConsoleVariable<int32> CVarDinkAutoDetect(TEXT("dink.Perf.AutoDetect"), 0,
+// On in the players' package only (Shipping, 30 Dec 2026): QA captures, benchmarks and tests need fixed settings. Elsewhere turn
+// it on with -ini:Engine:[ConsoleVariables]:dink.Perf.AutoDetect=1 or DINK_AUTODETECT=1 in Scripts/perf/run_bench.sh to test it.
+static TAutoConsoleVariable<int32> CVarDinkAutoDetect(TEXT("dink.Perf.AutoDetect"), UE_BUILD_SHIPPING,
 	TEXT("1 = the first launch that renders starts at High and steps down while the measured GPU frame time is above dink.Perf.AutoDetectTargetMs (once; saved). 0 = keep the defaults."));
 static TAutoConsoleVariable<float> CVarDinkAutoDetectTargetMs(TEXT("dink.Perf.AutoDetectTargetMs"), 13.5f,
 	TEXT("GPU milliseconds per frame the first-run quality detection aims below (13.5 = headroom for 60 fps)."));
@@ -47,6 +48,8 @@ namespace
 {
 	const TCHAR* const Section = TEXT("DinkPerf");
 	const TCHAR* const DoneKey = TEXT("FirstRunDone");
+	/** Set while the measuring is unfinished: applying a level saves it, which must not look like a player's own choice at the next launch. */
+	const TCHAR* const BegunKey = TEXT("FirstRunBegun");
 
 	struct FFirstRunDetect
 	{
@@ -90,8 +93,11 @@ namespace
 	{
 		UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr;
 		if (!Settings) return false;
+		// the player chose a quality in the options meanwhile (the options page sets the key): theirs stands
+		bool bDone = false;
+		GConfig->GetBool(Section, DoneKey, bDone, GGameUserSettingsIni);
+		if (bDone) return false;
 		const double Now = FPlatformTime::Seconds();
-		if (Now - D->Began > 600.0) { Finish(*D, *Settings, TEXT("time limit, kept the last measured level"), 0.f); return false; }
 		if (D->LastFrame == GFrameCounter) return true;
 		D->LastFrame = GFrameCounter;
 		const ADinkScreenVolume* Screen = GameplayScreen();
@@ -138,9 +144,11 @@ static FDelayedAutoRegisterHelper GDinkFirstRunSettings(EDelayedRegisterRunPhase
 	bool bDone = false;
 	GConfig->GetBool(Section, DoneKey, bDone, GGameUserSettingsIni);
 	if (!Settings || bDone) return;
+	bool bBegun = false;
+	GConfig->GetBool(Section, BegunKey, bBegun, GGameUserSettingsIni);
 	// settings saved by an earlier version (a player who already chose): keep them, and never detect on this machine
 	TArray<FString> Saved;
-	if (GConfig->GetSection(TEXT("ScalabilityGroups"), Saved, GGameUserSettingsIni) && !Saved.IsEmpty())
+	if (!bBegun && GConfig->GetSection(TEXT("ScalabilityGroups"), Saved, GGameUserSettingsIni) && !Saved.IsEmpty())
 	{
 		GConfig->SetBool(Section, DoneKey, true, GGameUserSettingsIni);
 		return;
@@ -148,6 +156,11 @@ static FDelayedAutoRegisterHelper GDinkFirstRunSettings(EDelayedRegisterRunPhase
 	TSharedRef<FFirstRunDetect> D = MakeShared<FFirstRunDetect>();
 	D->Began = FPlatformTime::Seconds();
 	D->SettleUntil = D->Began + 10.0;
+	if (bBegun)   // left before the measuring was done: go on from the level it had reached
+	{
+		D->Level = FMath::Clamp(Settings->GetViewDistanceQuality(), 0, D->Level);
+	}
+	GConfig->SetBool(Section, BegunKey, true, GGameUserSettingsIni);
 	Settings->SetOverallScalabilityLevel(D->Level);
 	Settings->ApplySettings(false);
 	UE_LOG(LogDink, Display, TEXT("DINK FIRST RUN: starting at quality level %d, measuring the GPU frame time in play"), D->Level);

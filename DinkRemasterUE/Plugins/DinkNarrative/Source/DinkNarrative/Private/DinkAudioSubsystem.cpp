@@ -1,4 +1,5 @@
 #include "DinkAudioSubsystem.h"
+#include "DinkPlayerSettings.h"
 #include "DinkAudioLife.h"
 #include "DinkPerfScope.h"
 #include "DinkDirector.h"
@@ -13,6 +14,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogDinkPlayback, Log, All);
 #include "Components/AudioComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
@@ -131,6 +133,7 @@ void UDinkAudioSubsystem::Initialize(FSubsystemCollectionBase& Collection)
  PitchRandom.Initialize(int32(FPlatformTime::Cycles() & 0x7fffffff));
  for (const auto& Pair : Selection.Sounds) if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, *Pair.Value.Asset)) Preloaded.AddUnique(Sound);
  GetWorld()->GetSubsystem<UDinkGreyboxSubsystem>()->OnScreenChanged.AddUObject(this, &UDinkAudioSubsystem::EnterScreen);
+ FDinkPlayerSettings::OnChanged().AddUObject(this, &UDinkAudioSubsystem::HandlePlayerSettings);
 }
 void UDinkAudioSubsystem::StopOwnerlessRepeats()
 {
@@ -248,9 +251,9 @@ void UDinkAudioSubsystem::SpawnVoice(const FDinkVoiceTracker::FVoice& V, USoundB
  if (Actor && Actor->GetRootComponent())
  {
   if (!VoiceAttenuation) { VoiceAttenuation = NewObject<USoundAttenuation>(this); FDinkAudioMix::Voice(VoiceAttenuation->Attenuation); } // made in Initialize
-  Component = UGameplayStatics::SpawnSoundAttached(Sound, Actor->GetRootComponent(), NAME_None, FVector::ZeroVector, EAttachLocation::KeepRelativeOffset, true, Voices.Volume, 1.f, 0.f, VoiceAttenuation, nullptr, true);
+  Component = UGameplayStatics::SpawnSoundAttached(Sound, Actor->GetRootComponent(), NAME_None, FVector::ZeroVector, EAttachLocation::KeepRelativeOffset, true, Voices.Volume * FDinkPlayerSettings::Get().Gain(EDinkVolume::Voice), 1.f, 0.f, VoiceAttenuation, nullptr, true);
  }
- else Component = UGameplayStatics::SpawnSound2D(GetWorld(), Sound, Voices.Volume, 1.f, 0.f, nullptr, false, true);
+ else Component = UGameplayStatics::SpawnSound2D(GetWorld(), Sound, Voices.Volume * FDinkPlayerSettings::Get().Gain(EDinkVolume::Voice), 1.f, 0.f, nullptr, false, true);
  if (!Component) { VoiceTracker.Forget(V.Text); return; }
  if (bVoicesPaused) Component->SetPaused(true);
  VoiceComponents.Add(V.Text, Component);
@@ -260,6 +263,7 @@ void UDinkAudioSubsystem::SpawnVoice(const FDinkVoiceTracker::FVoice& V, USoundB
 }
 void UDinkAudioSubsystem::Deinitialize()
 {
+ FDinkPlayerSettings::OnChanged().RemoveAll(this);
  if (UDinkGreyboxSubsystem* Greybox = GetWorld()->GetSubsystem<UDinkGreyboxSubsystem>()) Greybox->OnScreenChanged.RemoveAll(this);
  if (UDinkStorySubsystem* Story = HookedStory.Get()) { Story->OnLineSkipped.Remove(LineSkippedHandle); Story->OnInventoryToggled.Remove(InventoryToggledHandle); }
  HookedStory.Reset();
@@ -289,7 +293,7 @@ void UDinkAudioSubsystem::PlayMusic(const FDinkApprovedSound& Entry)
 }
 void UDinkAudioSubsystem::StartMusic(const FString& Asset, USoundBase* Sound)
 {
- Music = UGameplayStatics::CreateSound2D(GetWorld(), Sound, Selection.MusicVolume * Selection.MusicGainOf(Asset), 1.f, 0.f, nullptr, false, false);
+ Music = UGameplayStatics::CreateSound2D(GetWorld(), Sound, Selection.MusicVolume * Selection.MusicGainOf(Asset) * FDinkPlayerSettings::Get().Gain(EDinkVolume::Music), 1.f, 0.f, nullptr, false, false);
  if (Music) { Music->FadeIn(FDinkAudioMix::MusicFadeInS, 1.f); PlayingMusic = Asset; UE_LOG(LogDinkPlayback, Log, TEXT("Playing approved music %s volume=%.3f"), *Asset, Selection.MusicVolume * Selection.MusicGainOf(Asset)); }
 }
 void UDinkAudioSubsystem::StopMusic(float FadeSeconds)
@@ -356,7 +360,8 @@ void UDinkAudioSubsystem::HandleCue(const FString& Cue, UDinkDirector* Director)
  if (Speed > 0) Speed = FDinkAudioMix::Frequency(Speed, Plus, PitchRandom);
  // One-shots only: a repeating cue (loop asset or replayed one-shot) is never evicted by its own kind (the warp machines layer seven 34s).
  USoundConcurrency* Concurrency = Repeat != 0 ? nullptr : ConcurrencyFor(Tokens[0]);
- const float Volume = Selection.SfxVolume * Selection.SfxGainOf(Tokens[0]);
+ const float Mixed = Selection.SfxVolume * Selection.SfxGainOf(Tokens[0]); // the approved mix; the player's slider goes on top
+ const float Volume = Mixed * FDinkPlayerSettings::Get().Gain(EDinkVolume::Effects);
  UAudioComponent* Component = nullptr;
  if (Actor && Actor->GetRootComponent())
  {
@@ -364,6 +369,7 @@ void UDinkAudioSubsystem::HandleCue(const FString& Cue, UDinkDirector* Director)
   Component = UGameplayStatics::SpawnSoundAttached(Sound, Actor->GetRootComponent(), NAME_None, FVector::ZeroVector, EAttachLocation::KeepRelativeOffset, true, Volume, FDinkAudioSelection::Pitch(Speed), 0.f, EffectAttenuation, Concurrency, !bReplay);
  }
  else if (!Sprite) Component = UGameplayStatics::SpawnSound2D(GetWorld(), Sound, Volume, FDinkAudioSelection::Pitch(Speed), 0.f, Concurrency, false, !bReplay);
+ if (Component) EffectVolumes.Add(Component, Mixed);
  if (Component && bReplay) { RepeatEffects.Add(Component, FPlatformTime::Seconds()); }
  if (Component && FDinkAudioSelection::StopsOnScreenBuild(Repeat, Sprite, false)) OwnerlessRepeats.Add(Component, GFrameCounter);
  if (Component) { UE_LOG(LogDinkPlayback, Log, TEXT("Playing approved sound %s sprite=%d pitch=%.3f repeat=%d"), *Entry->Asset, Sprite, FDinkAudioSelection::Pitch(Speed), Repeat); Effects.Add(Component); if (Sprite) EffectSprites.Add(Component, Sprite); }
@@ -402,6 +408,7 @@ void UDinkAudioSubsystem::Tick(float DeltaTime)
  // Components destroyed elsewhere (level change, garbage collection) leave stale keys: prune them.
  for (auto It = RepeatEffects.CreateIterator(); It; ++It) if (!It.Key().ResolveObjectPtr()) It.RemoveCurrent();
  for (auto It = OwnerlessRepeats.CreateIterator(); It; ++It) if (!It.Key().ResolveObjectPtr()) It.RemoveCurrent();
+ for (auto It = EffectVolumes.CreateIterator(); It; ++It) if (!It.Key().ResolveObjectPtr()) It.RemoveCurrent();
  for (int32 I = Effects.Num() - 1; I >= 0; --I)
  {
   UAudioComponent* C = Effects[I];
@@ -423,6 +430,15 @@ void UDinkAudioSubsystem::Tick(float DeltaTime)
  for (int32 I = FadingMusic.Num() - 1; I >= 0; --I) // themes that have faded out under a new one
   if (!IsValid(FadingMusic[I]) || !FadingMusic[I]->IsPlaying()) { if (IsValid(FadingMusic[I])) FadingMusic[I]->DestroyComponent(); FadingMusic.RemoveAtSwap(I); }
 }
+void UDinkAudioSubsystem::HandlePlayerSettings()
+{
+ // The sliders act on what is playing now, not only on the next sound.
+ const FDinkPlayerSettings& Player = FDinkPlayerSettings::Get();
+ if (IsValid(Music)) Music->SetVolumeMultiplier(Selection.MusicVolume * Selection.MusicGainOf(PlayingMusic) * Player.Gain(EDinkVolume::Music));
+ for (UAudioComponent* C : Effects) if (const float* Mixed = IsValid(C) ? EffectVolumes.Find(C) : nullptr) C->SetVolumeMultiplier(*Mixed * Player.Gain(EDinkVolume::Effects));
+ for (const FDinkVoiceTracker::FVoice& V : VoiceTracker.Playing)
+  if (const TWeakObjectPtr<UAudioComponent>* C = VoiceComponents.Find(V.Text); C && C->IsValid()) (*C)->SetVolumeMultiplier(Voices.Volume * Selection.VoiceGainOf(V.LineId) * Player.Gain(EDinkVolume::Voice));
+}
 void UDinkAudioSubsystem::ApplyVoiceGains()
 {
  // The few recorded lines far louder or quieter than the rest (mix.json `voice`) get their gain in the frame they start, before the
@@ -433,7 +449,7 @@ void UDinkAudioSubsystem::ApplyVoiceGains()
   const TWeakObjectPtr<UAudioComponent>* C = VoiceComponents.Find(V.Text);
   if (!C || !C->IsValid() || VoiceGainApplied.FindRef(V.Text) == *C) continue;
   VoiceGainApplied.Add(V.Text, *C);
-  if (const float Gain = Selection.VoiceGainOf(V.LineId); Gain != 1.f) (*C)->SetVolumeMultiplier(Voices.Volume * Gain);
+  if (const float Gain = Selection.VoiceGainOf(V.LineId); Gain != 1.f) (*C)->SetVolumeMultiplier(Voices.Volume * Gain * FDinkPlayerSettings::Get().Gain(EDinkVolume::Voice));
  }
 }
 TStatId UDinkAudioSubsystem::GetStatId() const { RETURN_QUICK_DECLARE_CYCLE_STAT(UDinkAudioSubsystem, STATGROUP_Tickables); }

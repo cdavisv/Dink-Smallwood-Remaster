@@ -86,6 +86,8 @@ class HellfireTests(unittest.TestCase):
         labels,_ = walk.label_components(walk.erode(~blocked,4))
         self.assertNotEqual(labels[160,235], 0)
         for m in modules(100,'cave'):
+            if 'Stalactites' in m['mesh']:
+                continue            # they hang from the ceiling
             footprint = walk.footprint(m,.0675,.0675,0.)
             self.assertIsNotNone(footprint)
             self.assertFalse(np.any(footprint & (labels==labels[160,235])), m)

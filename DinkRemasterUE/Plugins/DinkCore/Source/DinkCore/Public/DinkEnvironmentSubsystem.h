@@ -92,6 +92,17 @@ struct FDinkIndoorLook
 	float DressFogDensity = -1.f;           // fog of a room with wall heads (below 0 = FogDensity)
 	FString FloorMaterial;                  // drawn on the floor of the dressed screens that have no room_edges row
 	TSet<int32> DressSkipScreens;
+	// 30 Dec 2026, "furnish": what hangs on the plaster walls of a lived-in room, daylight windows and a rug. Placed on the
+	// wall kit's own bays, clear of the room's furniture and doorways; the same room gets the same pieces every time.
+	struct FWallPiece { FString Mesh; float Width = 100.f, Bottom = 100.f, Top = 220.f, Depth = 22.f; int32 Limit = 1; };
+	TArray<FWallPiece> Windows, WallPieces;
+	struct FRug { FString Mesh; FVector2D Size = FVector2D(200.f, 140.f); };
+	TArray<FRug> Rugs;
+	int32 WindowsPerRoom = 0, PiecesPerRoom = 0;
+	TSet<int32> BareScreens;                // barns, cells and empty rooms: windows only
+	TSet<int32> WindowlessScreens;
+	float WindowLight = 0.f;                // candelas of the daylight that falls in through each window
+	FLinearColor WindowColour = FLinearColor(0.72f, 0.85f, 1.f);
 };
 
 /** A scripted placement whose look follows its DinkC sprite state (burnable pines). */
@@ -317,6 +328,9 @@ private:
 	TArray<TObjectPtr<UObject>> RoomAssets;
 	void PreloadRoomAssets();
 	void DressRoomEdge(const FScreenInfo& Screen, const FRoomEdge& Edge);
+	/** Windows, wall pieces and a rug for one plaster room; Place(mesh, transform, shadow, lamps) adds a piece, OutDaylight gets each window's foot and inward normal. */
+	void FurnishRoom(const FScreenInfo& Screen, const FRoomEdge& Edge, const FDinkIndoorLook& Look,
+		TFunctionRef<void(const FString&, const FTransform&, bool, bool)> Place, TArray<TPair<FVector, FVector>>& OutDaylight) const;
 	TArray<TWeakObjectPtr<ADinkScreenVolume>> RoomWallRestore;
 	TArray<TPair<TWeakObjectPtr<UStaticMeshComponent>, TWeakObjectPtr<UMaterialInterface>>> RoomFloorRestore;
 	// indoor set
