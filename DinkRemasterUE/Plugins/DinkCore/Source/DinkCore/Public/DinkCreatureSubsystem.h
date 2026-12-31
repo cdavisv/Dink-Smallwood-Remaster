@@ -27,6 +27,8 @@ class DINKCORE_API UDinkCreatureSubsystem : public UWorldSubsystem
 	virtual bool DoesSupportWorldType(EWorldType::Type Type) const override;
 	/** Called only for real script-created sprite actors, including restored ones. */
 	void NotifyScriptSprite(AActor* Actor, int32 Sequence);
+	/** Where a handful of feed falls that a script puts at Scripted: in a throw's reach of the player. */
+	static FVector FeedLandsAt(const UWorld* World, const FVector& Scripted);
 	const TArray<TWeakObjectPtr<AActor>>& GetFoodActors() const
 	{
 		return FoodActors;
@@ -92,6 +94,8 @@ class DINKCORE_API UDinkCreatureSubsystem : public UWorldSubsystem
 	static constexpr float PoolSpreadS = 1.6f;
 
   private:
+	/** The feed that stays on the ground after the thrown sprite has ended (presentation only). */
+	void ScatterFeed(const AActor& Thrown, const FVector& Ground);
 	TArray<TWeakObjectPtr<AActor>> FoodActors;
 	TSet<int32> FoodSequences;
 	UPROPERTY(Transient) TObjectPtr<class UStaticMesh> FoodMesh;

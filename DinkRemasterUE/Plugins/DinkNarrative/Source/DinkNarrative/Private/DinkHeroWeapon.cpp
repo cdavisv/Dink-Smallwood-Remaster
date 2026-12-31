@@ -1,4 +1,5 @@
 #include "DinkHeroWeapon.h"
+#include "DinkPlayerActionComponent.h"
 #include "DinkBodyAnimInstance.h"
 #include "DinkDirector.h"
 #include "DinkFactSubsystem.h"
@@ -157,7 +158,9 @@ void UDinkHeroWeaponSubsystem::Tick(float)
 	// A dead Dink drops nothing in 1997 either: his death pictures (436) carry no weapon.
 	const UDinkFactSubsystem* Facts = Story->GetFacts();
 	const bool bAlive = !Facts || Facts->GetFact(TEXT("life")) > 0;
-	const bool bShow = CVarHeroWeapons.GetValueOnGameThread() != 0 && bAlive;
+	const UDinkPlayerActionComponent* Action = Hero->FindComponentByClass<UDinkPlayerActionComponent>();
+	const bool bThrown = Item == TEXT("item-axe") && Action && Action->IsHandEmpty();   // the axe is in the air
+	const bool bShow = CVarHeroWeapons.GetValueOnGameThread() != 0 && bAlive && !bThrown;
 	Shown = DinkHeroWeapons::Apply(Hero, Item, bShow) ? Item : NAME_None;
 }
 

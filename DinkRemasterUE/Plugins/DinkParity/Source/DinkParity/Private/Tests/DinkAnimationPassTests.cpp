@@ -63,6 +63,9 @@ bool FDinkAttackComboTest::RunTest(const FString&)
 	TestEqual(TEXT("every sword uses the sword cuts"), UDinkPlayerActionComponent::ClipFor(TEXT("item-sw3"), 2), FName(TEXT("Sword_Chop")));
 	TestTrue(TEXT("bow and magic have no melee clip"), UDinkPlayerActionComponent::ClipFor(TEXT("item-b1"), 0).IsNone() &&
 		UDinkPlayerActionComponent::ClipFor(TEXT("magic"), 0).IsNone());
+	TestTrue(TEXT("the axe is thrown on item-axe.c's sequence"), UDinkPlayerActionComponent::IsThrow(326, TEXT("item-axe")));
+	TestFalse(TEXT("a spell on the same sequence is no throw"), UDinkPlayerActionComponent::IsThrow(326, TEXT("magic")));
+	TestFalse(TEXT("nor is a sword's cut"), UDinkPlayerActionComponent::IsThrow(106, TEXT("item-sw1")));
 	return true;
 }
 

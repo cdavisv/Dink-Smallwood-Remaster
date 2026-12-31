@@ -19,12 +19,15 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/App.h"
 #include "Misc/PackageName.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "TimerManager.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 // Photoreal pass (round 6): visual only, same skeleton or refused; headless runs keep validating the manifest's mesh.
@@ -210,6 +213,66 @@ void UDinkCreatureSubsystem::NotifyScriptSprite(AActor* Actor, int32 Sequence)
 	Visual->RegisterComponent();
 	Visual->SetWorldTransform(
 		FTransform(Actor->GetActorRotation(), Actor->GetActorLocation() + FoodMeshOffset, FVector::OneVector));
+	ScatterFeed(*Actor, Visual->GetComponentLocation());
+}
+
+FVector UDinkCreatureSubsystem::FeedLandsAt(const UWorld* World, const FVector& Scripted)
+{
+	// 50 px from Dink is 1.3 m by his height in 1997 and over 5 m by the map's scale here: a handful of grain falls nearer
+	constexpr double Reach = 240.;
+	const APlayerController* Controller = World ? World->GetFirstPlayerController() : nullptr;
+	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
+	if (!Pawn) return Scripted;
+	const FVector Away(Scripted.X - Pawn->GetActorLocation().X, Scripted.Y - Pawn->GetActorLocation().Y, 0);
+	const double Distance = Away.Size();
+	if (Distance <= Reach || Distance > 900.) return Scripted;
+	return Scripted - Away * (1. - Reach / Distance);
+}
+
+void UDinkCreatureSubsystem::ScatterFeed(const AActor& Thrown, const FVector& Ground)
+{
+	// item-pig.c: the thrown sprite ends after four frames and the 1997 engine leaves its last picture on the ground. One patch
+	// is a hand's breadth; a handful lies in a fan. It is there once the thrown kernels are down, and the pigs find it.
+	UWorld* World = Thrown.GetWorld();
+	if (!World || !World->IsGameWorld()) return;
+	constexpr int32 Patches = 26;
+	constexpr double Larger = 2.3;       // kernels true to life cannot be told from the soil
+	constexpr float SecondsLying = 150.f;
+	AActor* Feed = World->SpawnActor<AActor>();
+	if (!Feed) return;
+	USceneComponent* Root = NewObject<USceneComponent>(Feed, TEXT("Root"));
+	Feed->SetRootComponent(Root);
+	Root->RegisterComponent();
+	Feed->SetActorLocation(FeedLandsAt(World, Ground));
+	Feed->SetActorEnableCollision(false);
+	Feed->Tags.Add(TEXT("DinkScatteredFeed"));
+	FRandomStream Random(FMath::FloorToInt32(Ground.X) * 7919 + FMath::FloorToInt32(Ground.Y));
+	for (int32 Index = 0; Index < Patches; ++Index)
+	{
+		const double Angle = Index * 2.39996;
+		const double Radius = Index == 0 ? 0. : 66. * FMath::Sqrt(Random.FRandRange(.03f, 1.f));
+		UStaticMeshComponent* Patch = NewObject<UStaticMeshComponent>(Feed);
+		Feed->AddInstanceComponent(Patch);
+		Patch->SetStaticMesh(FoodMesh);
+		Patch->SetMobility(EComponentMobility::Movable);
+		Patch->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		if (Index == 0) Patch->ComponentTags.Add(TEXT("DinkAuthoredFood"));   // where a pig's snout goes
+		Patch->SetForcedLodModel(1);   // the coarser levels drop kernels
+		Patch->SetupAttachment(Root);
+		Patch->SetRelativeTransform(FTransform(FRotator(0, Random.FRandRange(0.f, 360.f), 0),
+			FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, 0), FVector(Larger)));
+		Patch->RegisterComponent();
+	}
+	Feed->SetActorHiddenInGame(true);
+	Feed->SetLifeSpan(SecondsLying);
+	FTimerHandle Handle;
+	World->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this, Lying = TWeakObjectPtr<AActor>(Feed)]
+	{
+		if (!Lying.IsValid()) return;
+		Lying->SetActorHiddenInGame(false);
+		FoodActors.AddUnique(Lying);
+		UE_LOG(LogDink, Verbose, TEXT("Pig feed lies at %s"), *Lying->GetActorLocation().ToCompactString());
+	}), .4f, false);
 }
 
 namespace

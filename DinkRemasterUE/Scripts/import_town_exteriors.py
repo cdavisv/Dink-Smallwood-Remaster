@@ -392,6 +392,39 @@ return Band.x > 1.5 ? edge : N;
             link(sample, 'RGB', node, pin)
             if not EDIT.connect_material_property(node,'',prop):
                 raise RuntimeError('Missing coin material output '+str(prop))
+    elif kind == 'ice_star':
+        # The ice star Dink throws (script-made sprite 163): cold light held in the needles, brightest at the heart and
+        # along the rims. No translucency: it must read against snow, grass and cave floors, and it casts a shadow.
+        surface = expr(mat, unreal.MaterialExpressionPixelNormalWS, -1130, 640)
+        view = expr(mat, unreal.MaterialExpressionCameraVectorWS, -1130, 780)
+        where = expr(mat, unreal.MaterialExpressionWorldPosition, -1130, 920)
+        centre = expr(mat, unreal.MaterialExpressionObjectPositionWS, -1130, 1060)
+        radius = expr(mat, unreal.MaterialExpressionObjectRadius, -1130, 1200)
+        glow = custom(mat, -480, 800, """
+float rim = pow(1.0 - saturate(dot(Surface, View)), 2.4);
+float core = pow(1.0 - saturate(length(Where - Centre) / max(Radius, 1.0)), 2.0);
+float vein = saturate(dot(BC, .3333) * 1.7 - .55);
+return float3(.03,.20,.85) * (.12 + 1.1*core + .6*rim) + float3(.22,.52,1.0) * vein * (.10 + .4*core);
+""", F3, ['Surface','View','Where','Centre','Radius','BC'], 'Cold light in the ice')
+        for node,sock,pin in ((surface,'','Surface'),(view,'','View'),(where,'','Where'),(centre,'','Centre'),(radius,'','Radius'),(bc,'RGB','BC')):
+            link(node,sock,glow,pin)
+        wet = custom(mat, -300, 520, 'return clamp(R*.55,.06,.32);', F1, ['R'], 'Wet ice')
+        link(orm,'G',wet,'R')
+        for node,prop in ((glow,MP.MP_EMISSIVE_COLOR),(wet,MP.MP_ROUGHNESS)):
+            if not EDIT.connect_material_property(node,'',prop):
+                raise RuntimeError('Missing ice star material output '+str(prop))
+    elif kind == 'bomb_heat':
+        # dam-bom.c swaps pictures 1, 2 and 3 of the bomb (black, dull red, red) faster and faster until it bursts. The
+        # iron glows by the scalar Heat, which UDinkArtFamilySubsystem sets from families.json script_heat per picture.
+        heat = expr(mat, unreal.MaterialExpressionScalarParameter, -1130, 640, parameter_name='Heat', default_value=0.0)
+        glow = custom(mat, -480, 760, """
+float iron = saturate(Packed.b * 1.6 + .25);
+float grain = .55 + .9 * saturate(dot(BC,.3333) * 4.0);
+return lerp(float3(.30,.006,.001), float3(.62,.045,.004), Heat) * Heat * grain * iron * Packed.r;
+""", F3, ['Heat','Packed','BC'], 'Red hot iron')
+        link(heat,'',glow,'Heat'); link(orm,'RGB',glow,'Packed'); link(bc,'RGB',glow,'BC')
+        if not EDIT.connect_material_property(glow,'',MP.MP_EMISSIVE_COLOR):
+            raise RuntimeError('Missing bomb material output')
     elif kind == 'save_pulse':
         # Sequence 449 runs 1 2 3 4 5 4 3 2 at 135 ms per frame. Use
         # world time so the glow survives LOD changes and pauses with play.
@@ -994,6 +1027,8 @@ groups = {
     'DINK_KIT_HEARTS': ('heart_pulse', {'SM_Heart_Red_PR','SM_Heart_Gold_PR'}),
     'DINK_KIT_COIN_HEAPS': ('coin_edges', {'SM_Gold_Pile_PR','SM_Gold_Coins_Few_PR'}),
     'DINK_KIT_SAVE_MACHINE': ('save_pulse', {'SM_Save_Machine_PR'}),
+    'DINK_KIT_ICE_STAR': ('ice_star', {'SM_Ice_Star_PR'}),
+    'DINK_KIT_BOMB': ('bomb_heat', {'SM_Bomb_PR'}),
 }
 selected = [key for key in groups if os.environ.get(key)=='1']
 if selected:
@@ -1012,6 +1047,17 @@ if selected:
         slots[slot] = dict(mat,files={k:TEX+'/'+Path(v).stem for k,v in mat['files'].items()})
     manifest = {'assets':assets}
     integration = {'materials':slots}
+if os.environ.get('DINK_KIT_ASSETS'):
+    # Add or renew named props of a kit without touching its other packages: only their maps, materials and meshes.
+    names = set(os.environ['DINK_KIT_ASSETS'].split(','))
+    if selected or mesh_only or not manifest.get('assets'):
+        raise ValueError('DINK_KIT_ASSETS names assets of a prop kit, with their materials')
+    assets = [m for m in manifest['assets'] if m['name'] in names]
+    if {m['name'] for m in assets} != names:
+        raise ValueError('Not in the kit manifest: ' + ', '.join(sorted(names - {m['name'] for m in assets})))
+    wanted = {slot for asset in assets for slot in asset['materials']}
+    manifest = {'assets': assets}
+    integration = {'materials': {k: v for k, v in integration['materials'].items() if k in wanted}}
 if os.environ.get('DINK_KIT_CHESTS') == '1':
     # Material-only pass. The five opening meshes keep their cavity colour
     # and use the very same parent as the closed chest, even on a full rebuild.
@@ -1170,7 +1216,7 @@ for mat_name, row in integration['materials'].items():
                 if not baked_parents[key]:
                     raise RuntimeError('Import the Props chest iron before the opening poses')
         elif key not in baked_parents:
-            baked_parents[key] = baked_master(tex, 'M_Struct_Baked' + {'opaque': '', 'subsurface': '_Wax', 'translucent': '_Pane', 'masked': '_Cut', 'pit': '_Pit', 'soak': '_Soak', 'save_pulse': '_SavePulse', 'coin_edges': '_CoinEdges', 'heart_pulse': '_HeartPulse'}.get(kind, '') + ('_Glow' if 'E' in tex else ''), 'E' in tex, kind)
+            baked_parents[key] = baked_master(tex, 'M_Struct_Baked' + {'opaque': '', 'subsurface': '_Wax', 'translucent': '_Pane', 'masked': '_Cut', 'pit': '_Pit', 'soak': '_Soak', 'save_pulse': '_SavePulse', 'coin_edges': '_CoinEdges', 'heart_pulse': '_HeartPulse', 'ice_star': '_IceStar', 'bomb_heat': '_BombHeat'}.get(kind, '') + ('_Glow' if 'E' in tex else ''), 'E' in tex, kind)
         textures = {k: tex[k] for k in ('BC', 'N', 'ORM', 'E') if k in tex}
         scalars = {'EmissiveNits': row.get('emissive_nits') or 0.0} if 'E' in tex else {}
         if kind == 'pit':                             # the pit shader reads the same two maps as texture objects, and the depths of this hole

@@ -62,6 +62,8 @@ public:
 	int32 GetPlayingCount() const { return Playing.Num(); }
 	bool IsDinkFallen() const { return bDinkFallen; }
 	bool HasDeathPool() const { return DeathPool != nullptr; }
+	/** Width of the blood pool under the dead hero, 0 (not yet) to 1, by the seconds since he fell. */
+	static float DeathPoolScale(float Seconds);
 
 	/** The explosion add_kill_sprite falls back to (seq 164, brain 7). */
 	static constexpr int32 Explosion = 164;
@@ -147,4 +149,6 @@ private:
 	ECollisionResponse LivingCapsulePhysicsResponse = ECR_Block;
 	UPROPERTY(Transient)
 	TObjectPtr<UDecalComponent> DeathPool;
+	float DeathPoolAge = 0.f;
+	void GrowDeathPool(float DeltaTime);
 };

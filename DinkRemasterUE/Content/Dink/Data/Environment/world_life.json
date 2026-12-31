@@ -1,6 +1,6 @@
 {
   "schema": "dink-world-life/1",
-  "note": "World life layer (UDinkWorldLifeSubsystem, UDinkWorldLifePresenter; stream world-alive, 15 Nov 2026). Presentation only. wind: per region (ADinkScreenVolume.Region) strength 0..2 (1 = the photoreal pass's tuned breeze), gustiness 0..1, direction_deg = where the wind blows to in Unreal XY (0 east, 90 south); indoor screens are always still; ease_s = seconds to blend between screens. push: walk-through bend of grass and bushes (MPC_Dink_World Push0..3). particles: pool size, cull distance, footstep stride. fire: flame height (cm) and scale of fire placements by class id and of fire sequences (1997 dink.ini). sprite_roles: extra 1997 sequences for the presenter (fire, fireball, bursts, barrel_break, push).",
+  "note": "World life layer (UDinkWorldLifeSubsystem, UDinkWorldLifePresenter; stream world-alive, 15 Nov 2026). Presentation only. wind: per region (ADinkScreenVolume.Region) strength 0..2 (1 = the photoreal pass's tuned breeze), gustiness 0..1, direction_deg = where the wind blows to in Unreal XY (0 east, 90 south); indoor screens are always still; ease_s = seconds to blend between screens. push: walk-through bend of grass and bushes (MPC_Dink_World Push0..3). particles: pool size, cull distance, footstep stride. fire: flame height (cm) and scale of fire placements by class id and of fire sequences (1997 dink.ini). The island torch (425) is not a fire: all six 1997 pictures show a bone pole with a red crystal and no flame. sprite_roles: extra 1997 sequences for the presenter (fire, fireball, bursts, barrel_break, push).",
   "wind": {
     "ease_s": 4.0,
     "default": { "strength": 1.0, "gustiness": 0.9, "direction_deg": 37 },
@@ -33,8 +33,7 @@
     "classes": {
       "hearth_fire": { "height_cm": 45, "scale": 0.7 },
       "small_fire_fx": { "height_cm": 35, "scale": 0.6 },
-      "fire_fx": { "height_cm": 90, "scale": 1.0 },
-      "island_torch": { "height_cm": 170, "scale": 0.5 }
+      "fire_fx": { "height_cm": 90, "scale": 1.0 }
     },
     "sequences": {
       "20": { "height_cm": 420, "scale": 2.6 },
@@ -42,7 +41,6 @@
       "155": { "height_cm": 35, "scale": 0.6 },
       "156": { "height_cm": 35, "scale": 0.6 },
       "157": { "height_cm": 55, "scale": 0.8 },
-      "425": { "height_cm": 170, "scale": 0.5 },
       "427": { "height_cm": 90, "scale": 1.0 }
     }
   },

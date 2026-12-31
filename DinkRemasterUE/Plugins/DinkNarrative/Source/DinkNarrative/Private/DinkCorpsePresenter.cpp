@@ -82,6 +82,7 @@ void UDinkCorpsePresenter::Tick(float DeltaTime)
 	if (!FApp::CanEverRender()) return;
 	// two switches: the fall does not depend on the corpse cards
 	UpdateDinkDeath();
+	GrowDeathPool(DeltaTime);
 	if (CVarDinkCorpseCards.GetValueOnGameThread() != 0) Present(DeltaTime);
 	else Suppress();
 }
@@ -463,6 +464,38 @@ void UDinkCorpsePresenter::LayDownKinematic(USkeletalMeshComponent& Mesh, UCapsu
 	bDinkKinematic = true;
 }
 
+float UDinkCorpsePresenter::DeathPoolScale(float Seconds)
+{
+	// the blood appears in the last frames of 436, when he is down, and spreads
+	constexpr float Begins = 1.2f, Spreads = 3.f;
+	if (Seconds < Begins) return 0.f;
+	const float T = FMath::Min((Seconds - Begins) / Spreads, 1.f);
+	return FMath::Lerp(0.22f, 1.f, 1.f - FMath::Square(1.f - T));
+}
+
+void UDinkCorpsePresenter::GrowDeathPool(float DeltaTime)
+{
+	if (!DeathPool || !bDinkFallen) return;
+	const float Before = DeathPoolScale(DeathPoolAge);
+	DeathPoolAge += DeltaTime;
+	const float Now = DeathPoolScale(DeathPoolAge);
+	if (Now <= 0.f || Now == Before) return;
+	if (Before <= 0.f)
+	{
+		// under his chest as he lies, not where his feet were: the body falls its own length from there
+		if (const USkeletalMeshComponent* Body = FallenMesh.Get())
+		{
+			const FVector Chest = Body->DoesSocketExist(TEXT("spine_03")) ? Body->GetSocketLocation(TEXT("spine_03")) : Body->Bounds.Origin;
+			const FVector Feet = DeathPool->GetComponentLocation();
+			if (FVector::Dist2D(Chest, Feet) < DeathBodyMaxDriftCm) DeathPool->SetWorldLocation(FVector(Chest.X, Chest.Y, Feet.Z));
+		}
+		DeathPool->SetHiddenInGame(false);
+	}
+	DeathPool->SetWorldScale3D(FVector(1.0, Now, Now));
+	if (Before < 0.6f && Now >= 0.6f) UDinkEnvironmentSubsystem::OpenGrassUnder(DeathPool);
+	if (Now >= 1.f) UDinkEnvironmentSubsystem::OpenGrassUnder(DeathPool);
+}
+
 void UDinkCorpsePresenter::UpdateDinkDeath()
 {
 	UWorld* World = GetWorld();
@@ -521,10 +554,9 @@ void UDinkCorpsePresenter::UpdateDinkDeath()
 			DeathPool->SetUsingAbsoluteLocation(true);
 			DeathPool->SetUsingAbsoluteRotation(true);
 			DeathPool->SetWorldLocationAndRotation(Feet, FRotator(-90.0, Hero->GetActorRotation().Yaw, 0.0));
-			// the pool spreads after he has fallen (the blood appears in the last frames of 436)
-			DeathPool->SetFadeIn(1.0f, 1.6f);
+			DeathPool->SetHiddenInGame(true);   // GrowDeathPool shows it once he lies
 			DeathPool->RegisterComponent();
-			UDinkEnvironmentSubsystem::OpenGrassUnder(DeathPool);
+			DeathPoolAge = 0.f;
 		}
 		UE_LOG(LogTemp, Display, TEXT("DINK DEATH: the hero falls (sprite picture 436): %s, blood pool %s"),
 			Mesh->GetPhysicsAsset() ? TEXT("ragdoll") : TEXT("laid down"), DeathPool ? TEXT("spawned") : TEXT("missing"));

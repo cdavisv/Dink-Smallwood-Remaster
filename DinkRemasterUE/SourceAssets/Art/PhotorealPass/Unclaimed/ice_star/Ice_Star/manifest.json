@@ -1,0 +1,99 @@
+{
+ "name": "SM_Ice_Star_PR",
+ "class": "prop_small",
+ "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ice_star/Ice_Star/SM_Ice_Star_PR.fbx",
+ "source_blend": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ice_star/Ice_Star/SM_Ice_Star_PR.blend",
+ "build": "Unclaimed/tools/bl.sh build_props5.py Ice_Star final",
+ "dimensions_m": [
+  0.52,
+  0.52,
+  0.52
+ ],
+ "bounds_min_m": [
+  -0.26,
+  -0.26,
+  0.0
+ ],
+ "bounds_max_m": [
+  0.26,
+  0.26,
+  0.52
+ ],
+ "lod0_triangles": 504,
+ "triangle_budget": {
+  "soft": 1500,
+  "hard": 5000,
+  "within_soft": true
+ },
+ "textures": [
+  {
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ice_star/Ice_Star/T_Ice_Star_PR_BC.png",
+   "size_px": [
+    1024,
+    1024
+   ],
+   "channels": "base colour sRGB"
+  },
+  {
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ice_star/Ice_Star/T_Ice_Star_PR_N.png",
+   "size_px": [
+    1024,
+    1024
+   ],
+   "channels": "tangent normal, OpenGL (green up; flip green on import)"
+  },
+  {
+   "file": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ice_star/Ice_Star/T_Ice_Star_PR_ORM.png",
+   "size_px": [
+    1024,
+    1024
+   ],
+   "channels": "R occlusion, G roughness, B metallic"
+  }
+ ],
+ "materials": [
+  "MI_Ice_Star_PR"
+ ],
+ "material_exception": "unique BC/N/ORM bake private to this asset (not a row of ART_STANDARD.md section 2): the task for the unclaimed families asks for a baked set per asset, and the surface detail here (see dresses) does not exist in the shared library",
+ "collision_hulls": 0,
+ "validation": {
+  "non_manifold_edges": 0,
+  "open_edges": 0,
+  "loose_verts": 0,
+  "zero_area_faces": 0,
+  "signed_volume_positive": true,
+  "uv_range": [
+   0.012,
+   0.988
+  ],
+  "transforms_applied": true
+ },
+ "bake_stats": {
+  "albedo_luma_srgb": {
+   "p1": 0.0,
+   "mean": 158.5,
+   "p99": 233.2
+  },
+  "roughness": {
+   "p5": 0.0,
+   "mean": 0.118,
+   "p95": 0.307
+  },
+  "metallic_mean": 0.0,
+  "ao_mean": 0.475
+ },
+ "pivot": "base centre (bbox centre in X/Y, mesh bottom at z = 0), front on -Y",
+ "families": [
+  "ice_star",
+  "163 effects/stars/star2-"
+ ],
+ "origin_ids": {
+  "ice_star": []
+ },
+ "supersedes": "none (placeholder greybox cards)",
+ "dresses": "the missile of the ice spell: a burst of six long and eight short ice needles, 52 cm from point to point",
+ "third_party": [],
+ "status": "source delivered; not imported into Unreal, not bound in families.json",
+ "known_weaknesses": "Opaque ice: depth is painted and lit from within by the material, not refracted.",
+ "material_kind": "ice_star"
+}

@@ -46,7 +46,7 @@ class ShopShelves(unittest.TestCase):
             self.assertEqual(row['fit'], 'none')
 
     def test_joppa_stock(self):
-        (row,) = [r for r in FAMILIES if r['family'].startswith('420 ') and r.get('frame') == 1]
+        (row,) = [r for r in FAMILIES if r['family'].startswith('420 ') and r.get('frame') == 1 and not r.get('script_only')]
         self.assertTrue(row['placements_only'])
         self.assertEqual(set(row['offset_cm']), {'S228_P40', 'S228_P41', 'S228_P42'})
         self.assertEqual({p[2] for p in row['offset_cm'].values()}, {102})

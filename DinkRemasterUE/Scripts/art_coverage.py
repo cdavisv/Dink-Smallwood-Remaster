@@ -315,6 +315,8 @@ def load_families(assets, notes):
     if isinstance(fam, dict) and fam.get("schema") == "dink-art-families/1":
         seen = set()
         for r in fam.get("families") or []:
+            if isinstance(r, dict) and r.get("script_only") is True:
+                continue  # dresses only what a script makes (UDinkArtFamilySubsystem::ResolveScriptSprite), never a placement
             # an effect row that also draws on placed sprites (the fires of the burning house): its "mesh" is the material
             placed_fx = isinstance(r, dict) and r.get("effect_placed") is True and "mesh" not in r and str(r.get("effect", "")).startswith("/Game/")
             if placed_fx:

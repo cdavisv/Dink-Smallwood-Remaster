@@ -2,7 +2,7 @@
  "schema": "dink-props/1",
  "root": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed",
  "generated_by": "Unclaimed/tools/make_kit_manifest.py (do not edit by hand)",
- "summary": "62 static meshes of the unclaimed gate 2 families used by families.json and structure_sets.json, each with one baked opaque set (BC / N OpenGL / ORM). The save machine has three authored LODs. Other FBXs hold one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull that the importer drops: the family layer is visual only.",
+ "summary": "66 static meshes of the unclaimed gate 2 families used by families.json and structure_sets.json, each with one baked opaque set (BC / N OpenGL / ORM). The save machine has three authored LODs. Other FBXs hold one object named after the asset (LOD0 only) and, where collision_hulls is 1, a UCX hull that the importer drops: the family layer is visual only.",
  "assets": [
   {
    "name": "SM_Axe_Throwing_PR",
@@ -1182,6 +1182,82 @@
     "89 lands/details/crack- frame 10"
    ],
    "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/cave_hole_warp/Cave_Hole"
+  },
+  {
+   "name": "SM_Duck_Roast_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_duck/Duck_Roast/SM_Duck_Roast_PR.fbx",
+   "materials": [
+    "MI_Duck_Roast_PR"
+   ],
+   "dimensions_m": [
+    0.351,
+    0.229,
+    0.226
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "food_duck",
+    "421 items/food/food- frames 5, 6"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_duck/Duck_Roast"
+  },
+  {
+   "name": "SM_Ice_Star_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ice_star/Ice_Star/SM_Ice_Star_PR.fbx",
+   "materials": [
+    "MI_Ice_Star_PR"
+   ],
+   "dimensions_m": [
+    0.52,
+    0.52,
+    0.52
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "ice_star",
+    "163 effects/stars/star2-"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ice_star/Ice_Star"
+  },
+  {
+   "name": "SM_Scroll_Purple_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Purple/SM_Scroll_Purple_PR.fbx",
+   "materials": [
+    "MI_Scroll_Purple_PR"
+   ],
+   "dimensions_m": [
+    0.352,
+    0.094,
+    0.077
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "scroll_note",
+    "422 items/paper/paper- frame 7"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Purple"
+  },
+  {
+   "name": "SM_Scroll_Red_PR",
+   "class": "prop_small",
+   "fbx": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Red/SM_Scroll_Red_PR.fbx",
+   "materials": [
+    "MI_Scroll_Red_PR"
+   ],
+   "dimensions_m": [
+    0.352,
+    0.094,
+    0.077
+   ],
+   "collision_hulls": 0,
+   "families": [
+    "scroll_note",
+    "422 items/paper/paper- frame 5"
+   ],
+   "folder": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Red"
   }
  ],
  "flipbooks": [
@@ -1688,7 +1764,7 @@
    },
    "MI_Bomb_PR": {
     "baked": true,
-    "kind": "opaque",
+    "kind": "bomb_heat",
     "files": {
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/bomb_item/Bomb/T_Bomb_PR_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/bomb_item/Bomb/T_Bomb_PR_N.png",
@@ -2215,6 +2291,42 @@
      "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/cave_hole_warp/Cave_Hole/T_Cave_Hole_PR_BC.png",
      "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/cave_hole_warp/Cave_Hole/T_Cave_Hole_PR_N.png",
      "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/cave_hole_warp/Cave_Hole/T_Cave_Hole_PR_ORM.png"
+    }
+   },
+   "MI_Duck_Roast_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_duck/Duck_Roast/T_Duck_Roast_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_duck/Duck_Roast/T_Duck_Roast_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/food_duck/Duck_Roast/T_Duck_Roast_PR_ORM.png"
+    }
+   },
+   "MI_Ice_Star_PR": {
+    "baked": true,
+    "kind": "ice_star",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ice_star/Ice_Star/T_Ice_Star_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ice_star/Ice_Star/T_Ice_Star_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/ice_star/Ice_Star/T_Ice_Star_PR_ORM.png"
+    }
+   },
+   "MI_Scroll_Purple_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Purple/T_Scroll_Purple_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Purple/T_Scroll_Purple_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Purple/T_Scroll_Purple_PR_ORM.png"
+    }
+   },
+   "MI_Scroll_Red_PR": {
+    "baked": true,
+    "kind": "opaque",
+    "files": {
+     "BC": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Red/T_Scroll_Red_PR_BC.png",
+     "N": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Red/T_Scroll_Red_PR_N.png",
+     "ORM": "DinkRemasterUE/SourceAssets/Art/PhotorealPass/Unclaimed/scroll_note/Scroll_Red/T_Scroll_Red_PR_ORM.png"
     }
    }
   }
