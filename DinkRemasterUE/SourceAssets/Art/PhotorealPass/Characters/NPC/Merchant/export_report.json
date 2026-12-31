@@ -4,58 +4,43 @@
   "assets": 1,
   "assets_passed": 0,
   "errors": 1,
-  "warnings": 21
+  "warnings": 20
  },
  "findings": [
   [
    "warning",
    "TRIS_OVER_TARGET",
-   "LOD0 has 55594 triangles, target for character_hero is 40000 (hard max 70000)"
-  ],
-  [
-   "warning",
-   "DUPLICATE_VERTS",
-   "3515 vertices coincide with another vertex (within 0.01 mm); merge by distance"
+   "LOD0 has 49715 triangles, target for character_hero is 40000 (hard max 70000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "42652 non-manifold edges (42652 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
-  ],
-  [
-   "warning",
-   "DUPLICATE_VERTS",
-   "3052 vertices coincide with another vertex (within 0.01 mm); merge by distance"
+   "9735 non-manifold edges (9735 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "21183 non-manifold edges (21183 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
-  ],
-  [
-   "warning",
-   "DUPLICATE_VERTS",
-   "2008 vertices coincide with another vertex (within 0.01 mm); merge by distance"
+   "9626 non-manifold edges (9626 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "14716 non-manifold edges (14716 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "8629 non-manifold edges (8629 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "5087 non-manifold edges (5087 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "5422 non-manifold edges (5422 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (107.6 % of UV area, 4048 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (178.5 % of UV area, 4459 triangles); class character_hero needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "352 triangles are collapsed in UV space"
+   "1218 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -121,6 +106,16 @@
    "warning",
    "NAME_TEXTURE",
    "image 'T_Merchant_PR_Outfit_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_Merchant_PR_Outfit_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_Merchant_PR_Outfit_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ]
  ],
  "normals": [
@@ -144,29 +139,29 @@
  "lods": [
   {
    "mesh": "SK_Merchant_Photoreal_LOD0",
-   "triangles": 55594,
-   "vertices": 56409,
+   "triangles": 49715,
+   "vertices": 30706,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD1",
-   "triangles": 26457,
-   "vertices": 28146,
+   "triangles": 32252,
+   "vertices": 21920,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD2",
-   "triangles": 18022,
-   "vertices": 19062,
+   "triangles": 22605,
+   "vertices": 16462,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_Merchant_Photoreal_LOD3",
-   "triangles": 10181,
-   "vertices": 8098,
+   "triangles": 13302,
+   "vertices": 9832,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -265,8 +260,8 @@
  "bone_count": 89,
  "dimensions_m": [
   1.100469946861267,
-  0.4476785659790039,
-  1.8199409246444702
+  0.46360865235328674,
+  1.8184263706207275
  ],
  "materials": [
   "MI_Merchant_PR_Skin",
@@ -291,22 +286,22 @@
    "outside_0_1": 0
   },
   "MI_Merchant_PR_Hair": {
-   "uv_area": 31.6658,
-   "texels_used_1k": 698386,
-   "texels_overlapping_1k": 437879,
-   "overlap_fraction": 0.627,
+   "uv_area": 11.1619,
+   "texels_used_1k": 619130,
+   "texels_overlapping_1k": 358754,
+   "overlap_fraction": 0.5794,
    "outside_0_1": 0
   },
   "MI_Merchant_PR_Outfit": {
-   "uv_area": 0.5649,
-   "texels_used_1k": 522956,
-   "texels_overlapping_1k": 0,
-   "overlap_fraction": 0.0,
+   "uv_area": 0.5571,
+   "texels_used_1k": 462212,
+   "texels_overlapping_1k": 49674,
+   "overlap_fraction": 0.1075,
    "outside_0_1": 0
   },
   "MI_Merchant_PR_Gear": {
-   "uv_area": 0.1142,
-   "texels_used_1k": 105949,
+   "uv_area": 0.1096,
+   "texels_used_1k": 101712,
    "texels_overlapping_1k": 0,
    "overlap_fraction": 0.0,
    "outside_0_1": 0

@@ -102,17 +102,17 @@ def silver_knight():
 
 variants['KnightSilver'] = silver_knight()
 # the townsmen in red and purple (pictures 341-349 Jack and the men of Terris, 391-399 the barkeep) and the gold knights (301-309, the Cast):
-# the merchant's and the knight's own maps, blue turned to the 1997 colour
+# the knight's own map, blue turned to the 1997 colour
 for name, src, colour, gain, base, slot, what in (
-        # the merchant's own map (merchant_outfit.py: the source's map with the fur mantle), its blue coat turned to the twin's colour
-        ('MerchantGreen', 'Merchant/Textures/T_Merchant_PR_Outfit_BC.png', (0.12, 0.34, 0.11), 3.0, 'Merchant', 'Outfit', 'the merchant in green'),
-        ('MerchantRed', 'Merchant/Textures/T_Merchant_PR_Outfit_BC.png', (0.50, 0.07, 0.06), 3.0, 'Merchant', 'Outfit', 'the townsman in red'),
-        ('MerchantPurple', 'Merchant/Textures/T_Merchant_PR_Outfit_BC.png', (0.30, 0.12, 0.42), 3.0, 'Merchant', 'Outfit', 'the townsman in purple'),
+        # the merchant's twins are painted by robe_paint.py like the merchant himself (their dyes: LOOK['twins'] there); no hue is turned
+        ('MerchantGreen', None, None, 0, 'Merchant', 'Outfit', 'the merchant in green'),
+        ('MerchantRed', None, None, 0, 'Merchant', 'Outfit', 'the townsman in red'),
+        ('MerchantPurple', None, None, 0, 'Merchant', 'Outfit', 'the townsman in purple'),
         ('KnightGold', f'{UNC}/npc_knight_blue/Knight/T_Knight_PR_BC.png', (0.62, 0.43, 0.12), 3.2, 'Knight', 'Outfit', 'the knight in gilded harness'),
         # the red knights (271-279, 711-719) are a dark maroon in 1997; the kit's own red map was magenta pink in daylight
         ('KnightRed', f'{UNC}/npc_knight_blue/Knight/T_Knight_PR_BC.png', (0.30, 0.085, 0.09), 3.0, 'Knight', 'Outfit', 'the knight in dark red harness')):
     out = NPC / name / 'Textures' / f'T_{name}_PR_Outfit_BC.png'
-    if want(name): recolour((NPC / src).resolve(), out, colour, is_blue, gain=gain, size=4096 if base == 'Knight' else 2048)
+    if src and want(name): recolour((NPC / src).resolve(), out, colour, is_blue, gain=gain, size=4096 if base == 'Knight' else 2048)
     variants[name] = {'base': f'NPC/{base}', 'base_asset': f'SK_{base}_Photoreal', 'animation_set': 'NpcM', 'what': what,
                       'families': ['npc_knight_red', 'npc_knight_red_attacking'] if name == 'KnightRed' else ['npc_merchant_green'] if name == 'MerchantGreen' else [],
                       'materials': {f'MI_{base}_PR_{slot}': {'textures': {'BC': f'{name}/Textures/{out.name}'}}}}
@@ -120,7 +120,7 @@ for name, src, colour, gain, base, slot, what in (
     if name == 'MerchantRed':
         # 1997: the man in red (341-349) is bare-headed, the others wear a cap of the coat's colour (townsfolk_cap.py: faces of the
         # Gear slot that show a disc of the coat's cloth). His Gear map is his outfit map with alpha 0 everywhere but on the boots
-        # and the pouch (NPC/Merchant/cfg/gear_uv.json, merchant_outfit.py); the Gear material is masked.
+        # and the pouch (NPC/Merchant/cfg/gear_uv.json, robe_pack.py); the Gear material is masked.
         from PIL import ImageDraw, ImageFilter
         rgb = Image.open(out).convert('RGB'); S = rgb.size[0]; keep = Image.new('L', (S, S), 0); d = ImageDraw.Draw(keep)
         for poly in json.loads((NPC / 'Merchant/cfg/gear_uv.json').read_text()): d.polygon([(u * S, (1 - v) * S) for u, v in poly], fill=255, outline=255)
