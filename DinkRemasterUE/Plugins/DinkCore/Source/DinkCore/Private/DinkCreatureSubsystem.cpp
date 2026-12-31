@@ -318,6 +318,8 @@ TSharedPtr<const FDinkCreatureLoadedClass> UDinkCreatureSubsystem::LoadClass(con
 			Out.Posture = Set.PostureClip == Set.Idle ? Out.Idle : LoadClip(Set.PostureClip);
 			Out.PostureWeight = Set.PostureWeight;
 			Out.PostureBones = Set.PostureBones;
+			Out.PostureHold = Set.PostureHold;
+			Out.PostureHoldWeight = Set.PostureHoldWeight;
 		}
 	};
 	FDinkCreatureLoadedLocomotion RowSet;

@@ -15,3 +15,9 @@ for frac in (.0, .2, .45, .7):
     out['walk_%02d' % int(frac * 100)] = {b.name: [list(r) for r in norm(ref.matrix_world @ b.matrix, root)] for b in ref.pose.bones}
 json.dump(out, open(os.path.join(os.path.dirname(__file__), 'pose_cache', 'walk_poses.json'), 'w'))
 print('[PR] walk poses', list(out), len(ref.pose.bones))
+# twelve steps of one cycle (the clip holds two), for the fit of a skirt to the legs (robe_pack.py)
+out = {}
+for k in range(12):
+    bpy.context.scene.frame_set(round(s + (e - s) * k / 24)); bpy.context.view_layer.update(); root = ref.matrix_world.translation.copy()
+    out['step_%02d' % k] = {b.name: [list(r) for r in norm(ref.matrix_world @ b.matrix, root)] for b in ref.pose.bones}
+json.dump(out, open(os.path.join(os.path.dirname(__file__), 'pose_cache', 'walk_steps.json'), 'w'))

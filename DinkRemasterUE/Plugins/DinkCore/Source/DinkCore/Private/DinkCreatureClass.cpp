@@ -55,6 +55,9 @@ namespace
 			const TArray<TSharedPtr<FJsonValue>>* Bones = nullptr;
 			if ((*Posture)->TryGetArrayField(TEXT("bones"), Bones))
 				for (const TSharedPtr<FJsonValue>& Bone : *Bones) if (Bone.IsValid() && !Bone->AsString().IsEmpty()) Out.PostureBones.Add(FName(*Bone->AsString()));
+			if ((*Posture)->TryGetArrayField(TEXT("hold"), Bones))
+				for (const TSharedPtr<FJsonValue>& Bone : *Bones) if (Bone.IsValid() && !Bone->AsString().IsEmpty()) Out.PostureHold.Add(FName(*Bone->AsString()));
+			Out.PostureHoldWeight = FMath::Clamp(float(ClassNumber(**Posture, TEXT("hold_weight"), 1.0)), 0.f, 1.f);
 		}
 		return Out.Gaits.Num() > 0;
 	}

@@ -1,0 +1,204 @@
+"""Game mesh, texture layout, bake and weights of the draped robe: <name>_drape.blend -> <name>_robe_parts.blend + bake maps in maps/<name>_*.npy"""
+import bpy, bmesh, sys, os, math, time
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
+A = sys.argv[sys.argv.index('--') + 1:]; NAME = A[0]; SZ = int(A[1]) if len(A) > 1 else 2048; C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.environ.get('DINK_ROBE_WORK') or os.path.join(C, '../../../../Saved/RobeWork'); os.makedirs(W, exist_ok=True)
+os.makedirs(f'{W}/maps', exist_ok=True); sys.path.insert(0, C + '/Tools')
+bpy.ops.wm.open_mainfile(filepath=f'{W}/{NAME}_drape.blend'); D = bpy.data.objects; sc = bpy.context.scene; t0 = time.time(); log = lambda *a: print('[BUILD]', round(time.time() - t0), *a, flush=True)
+sst = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+def act(*os_):
+    for x in list(bpy.context.selected_objects): x.select_set(False)
+    for o in os_: o.hide_set(False); o.select_set(True)
+    bpy.context.view_layer.objects.active = os_[0]
+def apply(o):
+    act(o)
+    for m in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=m.name)
+def co_of(o): c = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', c); return c.reshape(-1, 3)
+def put(o, c): o.data.vertices.foreach_set('co', np.asarray(c, float).ravel()); o.data.update()
+def dup(o, n): q = o.copy(); q.data = o.data.copy(); q.name = n; q.data.name = n; sc.collection.objects.link(q); return q
+def smooth(o, on=True): o.data.polygons.foreach_set('use_smooth', [on] * len(o.data.polygons)); o.data.update()
+def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
+def obj(name, v, f):
+    m = bpy.data.meshes.new(name); m.from_pydata([tuple(p) for p in v], [], f); m.update(); o = bpy.data.objects.new(name, m); sc.collection.objects.link(o); return o
+def outward(o):
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); o.data.update()
+    n = np.array([p.normal[:] for p in o.data.polygons]); c = np.array([p.center[:] for p in o.data.polygons]); a = np.array([p.area for p in o.data.polygons]); mid = c.copy(); mid[:, 0] *= .55; mid[:, 1] = -.02
+    if ((n * (c - mid)).sum(1) * a).sum() < 0: o.data.flip_normals()
+
+
+robe, cape_, hood_ = D['Robe'], D['Cape'], D['Hood']; arm = next(o for o in D if o.type == 'ARMATURE')
+for o in (robe, cape_): outward(o)
+rest = np.empty(len(robe.data.vertices) * 3, np.float32); robe.data.attributes['rest'].data.foreach_get('vector', rest); rest = rest.reshape(-1, 3)
+# ---- the rope: two strands laid round each other, twice round the waist, knotted at his left hip with two hanging ends
+bv = BVHTree.FromObject(robe, bpy.context.evaluated_depsgraph_get())
+def waist(z, off):
+    n = 240; r = np.zeros(n)
+    for i in range(n):
+        a = 2 * np.pi * i / n; d = Vector((math.cos(a), math.sin(a), 0)); best = 0
+        for dz in (-.006, 0, .006):
+            h = bv.ray_cast(Vector((0, -.05, z + dz)) + d * .235, -d, .23)
+            if h[0] is not None and h[3] < .20: best = max(best, .235 - h[3])
+        r[i] = best
+    r[r == 0] = np.median(r[r > 0]); lo = np.array([np.sort(np.roll(r, k - i)[:2 * k + 1])[int(1.2 * k)] for i in range(n) for k in (9,)])
+    for _ in range(14): lo = (lo + np.roll(lo, 1) + np.roll(lo, -1)) / 3
+    a = np.arange(n) / n * 2 * np.pi; return np.stack([(lo + off) * np.cos(a), -.05 + (lo + off) * np.sin(a), np.full(n, z)], 1)
+RR = .0085; ZB = 1.107; L1, L2 = waist(ZB + .0085, RR * .6), waist(ZB - .0085, RR * .6); a0 = int(240 * (-55 % 360) / 360)
+turns = np.concatenate([np.roll(L1, -a0, 0), np.roll(L2, -a0, 0)[:]]); turns[:, 2] += -.0085 * 0 + np.interp(np.arange(480), [0, 215, 265, 480], [0, 0, 0, 0]); k = turns[0].copy(); out = (k - np.array([0, -.05, k[2]])); out /= np.linalg.norm(out)
+turns[:, 2] = np.interp(np.arange(480), [0, 205, 275, 479], [ZB + .0085, ZB + .0085, ZB - .0085, ZB - .0085])
+for _ in range(3): turns[1:-1] = (turns[:-2] + 2 * turns[1:-1] + turns[2:]) / 4
+def hang(dx, L, dy=0):      # an end that falls on the skirt
+    P = [k + out * .012 + [0, 0, -.002]]; side = np.array([-out[1], out[0], 0])
+    for t in np.linspace(.04, 1, 40):
+        z = k[2] - L * t; g = k + side * (dx * t ** .7 + .006 * math.sin(4 * t + dx * 40)); h = bv.ray_cast(Vector((g[0], g[1], z)) + Vector(out) * .25, -Vector(out), .5); q = np.array(h[0]) + out * (RR + .002) if h[0] is not None else np.array([g[0], g[1], z]) ; P.append(np.array([q[0], q[1], z]))
+    P = np.array(P)
+    for _ in range(8): P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
+    return P
+def frames(P):
+    T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; u = np.cross(T[0], [0, 0, 1.]); u = u if np.linalg.norm(u) > .2 else np.cross(T[0], out); u /= np.linalg.norm(u); U = [u]
+    for i in range(1, len(P)): u = U[-1] - T[i] * (U[-1] @ T[i]); U.append(u / np.linalg.norm(u))
+    U = np.array(U); return T, U, np.cross(T, U)
+def resample(P, step): s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); n = max(2, int(s[-1] / step)); q = np.linspace(0, s[-1], n + 1); return np.stack([np.interp(q, s, P[:, i]) for i in range(3)], 1), q
+def pipe(name, P, R, ns, twist=0., strands=0):
+    P, s = resample(P, .0022 if strands else .003 if name == 'Cane_HI' else .009 if 'Knot' in name else .021 if 'Cane' in name else .027); T, U, V = frames(P); a = np.arange(ns) / ns * 2 * np.pi; v = []
+    for i in range(len(P)):
+        r = R(s[i] / s[-1]) if callable(R) else R; rr = np.full(ns, r)
+        if strands: rr = r * (.80 + .20 * np.abs(np.cos(strands / 2 * (a - twist * s[i]))) ** .7 + .018 * np.sin(9 * (a - twist * s[i]) + 900 * s[i]))
+        v.append(P[i] + (np.cos(a) * rr)[:, None] * U[i] + (np.sin(a) * rr)[:, None] * V[i])
+    n = len(P); f = [(i * ns + j, i * ns + (j + 1) % ns, (i + 1) * ns + (j + 1) % ns, (i + 1) * ns + j) for i in range(n - 1) for j in range(ns)] + [tuple(range(ns))[::-1], tuple((n - 1) * ns + j for j in range(ns))]
+    o = obj(name, np.concatenate(v), f); uv = o.data.uv_layers.new(name='UVMap').data
+    for p in o.data.polygons:
+        i, j = divmod(p.index, ns)
+        if p.index < (n - 1) * ns:
+            for l, (di, dj) in zip(p.loop_indices, ((0, 0), (0, 1), (1, 1), (1, 0))): uv[l].uv = ((j + dj) * 2 * np.pi / ns * (R if not callable(R) else R(.3)), s[i + di])
+        else:
+            for q, l in enumerate(p.loop_indices): uv[l].uv = (.002 * math.cos(q) + .01, .002 * math.sin(q) + (0 if i < n else s[-1]))
+    o['len'] = float(s[-1]); return o
+side = np.array([-out[1], out[0], 0]); kp = np.array([k + out * .004 + side * .020 + [0, 0, .012], k + out * .016 + side * .012 + [0, 0, .006], k + out * .020 + [0, 0, -.010], k + out * .017 - side * .012 + [0, 0, -.006], k + out * .015 - side * .013 + [0, 0, .010], k + out * .021 + [0, 0, .014], k + out * .018 + side * .013 + [0, 0, -.004], k + out * .006 + side * .018 + [0, 0, -.018]])
+def spline(P, n=60):
+    t = np.linspace(0, len(P) - 1, n); i = np.clip(t.astype(int), 0, len(P) - 2); f = (t - i)[:, None]; g = lambda j: P[np.clip(j, 0, len(P) - 1)]; p0, p1, p2, p3 = g(i - 1), g(i), g(i + 1), g(i + 2)
+    return .5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f ** 2 + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3)
+tail = lambda t: RR * (1 if t < .90 else 1.25 if t < .945 else 1.0 + .5 * (t - .945) / .055)      # whipped above the frayed end
+RP = [('RopeTurns', turns, RR), ('RopeKnot', spline(kp), RR * 1.05), ('RopeEndA', hang(.030, .44), tail), ('RopeEndB', hang(-.022, .35), tail)]
+ropes = [(pipe(n + '_LO', P, r, 6), pipe(n + '_HI', P, r, 28, twist=2 * np.pi / .034, strands=3)) for n, P, r in RP]
+# ---- the cane: a branch with a bent head, in the place where the closed hand holds it (cane_path.py)
+if os.path.exists(f'{W}/{NAME}_cane.json'):
+    import json
+    cp = spline(np.array(json.load(open(f'{W}/{NAME}_cane.json'))), 260); cr = lambda t: (.0152 - .0040 * t) * (1 + .95 * math.exp(-((t - .022) / .020) ** 2) + .16 * math.exp(-((t - .33) / .012) ** 2) + .13 * math.exp(-((t - .61) / .012) ** 2)) * (.86 if t > .965 else 1) * (1.0 if t > .008 else .55)
+    a_, b_ = pipe('Cane_LO', cp, cr, 10), pipe('Cane_HI', cp, cr, 44); c = co_of(b_); P_, s_ = resample(cp, .003); q = np.minimum(np.arange(len(c)) // 44, len(P_) - 1); d = c - P_[q]; rn = np.linalg.norm(d, axis=1, keepdims=True); th = (np.arange(len(c)) % 44) / 44 * 2 * np.pi; sv = s_[q]; dr = .0006 * np.sin(5 * th + 9 * sv) + .0004 * np.sin(11 * th - 22 * sv + 2 * np.sin(30 * sv)); r_ = np.random.default_rng(3)
+    for k_ in range(9):
+        s0, t0_ = r_.uniform(.06, s_[-1] - .08), r_.uniform(0, 6.28); w_ = np.exp(-((sv - s0) / .011) ** 2 - ((np.angle(np.exp(1j * (th - t0_)))) / .55) ** 2); dr = dr + .0042 * w_ - .0030 * np.exp(-((sv - s0) / .004) ** 2 - ((np.angle(np.exp(1j * (th - t0_)))) / .22) ** 2)
+    dr = np.where(sv > s_[-1] * .965, 0, dr); put(b_, c + d / np.maximum(rn, 1e-6) * dr[:, None]); ropes.append((a_, b_))
+log('rope', [(a.name, tris(a), tris(b)) for a, b in ropes])
+# ---- detailed cloth
+def hi_of(o, n, it=2):
+    q = dup(o, n); m = q.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = it; m = q.modifiers.new('d', 'SUBSURF'); m.levels = 1; m.subdivision_type = 'CATMULL_CLARK'; apply(q); smooth(q); return q
+hi = [hi_of(robe, 'Robe_HI'), hi_of(cape_, 'Cape_HI', 3), hi_of(hood_, 'Hood_HI', 1)]
+# ---- game mesh of the robe
+lo = dup(robe, 'Robe_LO'); m = lo.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = 2; m = lo.modifiers.new('d', 'DECIMATE'); m.ratio = 9600 / tris(robe); apply(lo); smooth(lo); lc = co_of(lo); me = robe.data
+sb = BVHTree.FromPolygons([v.co[:] for v in robe.data.vertices], [p.vertices[:] for p in me.polygons]); lr = np.zeros_like(lc)
+from mathutils.interpolate import poly_3d_calc
+for i, p in enumerate(lc): h = sb.find_nearest(Vector(p)); q = me.polygons[h[2]].vertices[:]; w = np.array(poly_3d_calc([me.vertices[j].co for j in q], h[0])); lr[i] = (w[:, None] * rest[list(q)]).sum(0)
+bh = lambda n: np.array(arm.data.bones[n].head_local); S, E, H = bh('upperarm_l'), bh('lowerarm_l'), bh('hand_l'); dU = (E - S) / np.linalg.norm(E - S)
+def label(c):      # 0 front 1 back 2/3 sleeve left upper half, 4/5 right
+    x = np.stack([np.abs(c[:, 0]), c[:, 1], c[:, 2]], 1); s = (x - S) @ np.array([.92, 0, -.39]); sl = (s > .012) & (x[:, 2] > 1.0) & (x[:, 0] > .19 + .10 * sst(1.25, 1.10, x[:, 2]))
+    return np.where(sl, np.where(c[:, 0] > 0, 2, 3), np.where(c[:, 1] < -.015, 0, 1))
+fc = np.array([lr[list(p.vertices)].mean(0) for p in lo.data.polygons]); lab = label(fc)
+fm = bmesh.new(); fm.from_mesh(lo.data); fm.faces.ensure_lookup_table()
+for _ in range(6):      # even borders between the pieces
+    new = lab.copy()
+    for f in fm.faces:
+        q = [lab[g.index] for e in f.edges for g in e.link_faces if g is not f]
+        if q and q.count(max(set(q), key=q.count)) >= 2: new[f.index] = max(set(q), key=q.count)
+    lab = new
+axis = lambda s_: s_ * np.array([-1, 1, 1]) if False else s_
+for e in fm.edges:
+    if len(e.link_faces) < 2: continue
+    a, b = [f.index for f in e.link_faces]; e.seam = bool(lab[a] != lab[b])
+    if lab[a] == lab[b] and lab[a] in (2, 3):      # the under side of the sleeve
+        def under(i):
+            c = fc[i] * [1 if lab[i] == 2 else -1, 1, 1]; t = c[2] < 1.209; o_, d = (S, dU) if not t else (E, (H - E) / np.linalg.norm(H - E)); q = c - o_; q = q - d * (q @ d); f = np.cross(d, [0, 0, 1.]); f /= np.linalg.norm(f); return q @ f, q @ np.cross(f, d)
+        (fa, ua), (fb, ub) = under(a), under(b)
+        if fa * fb < 0 and ua < 0 and ub < 0: e.seam = True
+fm.to_mesh(lo.data); fm.free()
+for l in list(lo.data.uv_layers): lo.data.uv_layers.remove(l)
+lo.data.uv_layers.new(name='UVMap'); put(lo, lr); act(lo); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='MINIMUM_STRETCH' if False else 'ANGLE_BASED', margin=.0); bpy.ops.object.mode_set(mode='OBJECT'); put(lo, lc)
+def grid_lo(o, si, sj, name, closed_i, closed_j):
+    n, m = o['grid']; c = co_of(o).reshape(n, m, 3); I = list(range(0, n, si)); J = list(range(0, m, sj))
+    if not closed_i and I[-1] != n - 1: I[-1] = n - 1
+    if not closed_j and J[-1] != m - 1: J[-1] = m - 1
+    G = c[np.ix_(I, J)]; a, b = len(I), len(J); f = []; uvs = []
+    P = np.concatenate([G, G[:1]], 0) if closed_i else G; P = np.concatenate([P, P[:, :1]], 1) if closed_j else P
+    U = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2).mean(1))]); V = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2).mean(0))])
+    for i in range(P.shape[0] - 1):
+        for j in range(P.shape[1] - 1): f.append([(i % a) * b + j % b, ((i + 1) % a) * b + j % b, ((i + 1) % a) * b + (j + 1) % b, (i % a) * b + (j + 1) % b]); uvs.append([(U[i], V[j]), (U[i + 1], V[j]), (U[i + 1], V[j + 1]), (U[i], V[j + 1])])
+    q = obj(name, G.reshape(-1, 3), f); uv = q.data.uv_layers.new(name='UVMap').data
+    for p in q.data.polygons:
+        for l, t in zip(p.loop_indices, uvs[p.index]): uv[l].uv = t
+    smooth(q); return q
+def facing(o, ref):      # as the detailed one
+    b = BVHTree.FromObject(ref, bpy.context.evaluated_depsgraph_get()); s = sum((np.array(b.find_nearest(p.center)[1]) @ np.array(p.normal)) > 0 for p in o.data.polygons)
+    if s < len(o.data.polygons) / 2: o.data.flip_normals()
+cape = grid_lo(cape_, 3, 3, 'Cape_LO', False, True); hood = grid_lo(hood_, 5, 3, 'Hood_LO', True, True); facing(cape, hi[1]); facing(hood, hi[2]); facing(lo, hi[0])
+# the cape as a ring sector: around x down is a flat strip; cut it at the back into one piece (its u runs round)
+LO = [lo, cape, hood] + [a for a, b in ropes]; HI = hi + [b for a, b in ropes]
+for a, b in ropes: smooth(a); smooth(b); outward(b) if False else None
+def cut_strip(o, ax, step):      # the pieces of a long strip become islands of their own
+    uv = np.empty(len(o.data.loops) * 2); o.data.uv_layers.active.data.foreach_get('uv', uv); uv = uv.reshape(-1, 2); top = uv[:, ax].max(); n = max(1, round(top / step))
+    for p in o.data.polygons: l = list(p.loop_indices); g = min(n - 1, int(uv[l, ax].mean() / top * n)); uv[l, ax] -= 0; uv[l, 1 - ax] += g * 5.
+    o.data.uv_layers.active.data.foreach_set('uv', uv.ravel())
+def swap(o):
+    uv = np.empty(len(o.data.loops) * 2); o.data.uv_layers.active.data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)[:, ::-1] * [1, -1]; o.data.uv_layers.active.data.foreach_set('uv', uv.ravel())
+swap(cape); swap(hood)
+cut_strip(cape, 0, .75)
+for a, b in ropes: cut_strip(a, 1, .42)
+# scale every piece to metres, then pack
+def metric(o):
+    uv = np.empty(len(o.data.loops) * 2); o.data.uv_layers.active.data.foreach_get('uv', uv); uv = uv.reshape(-1, 2); o.data.calc_loop_triangles(); a3 = a2 = 0; c = lr if o is lo else co_of(o)
+    for t in o.data.loop_triangles: p = c[list(t.vertices)]; q = uv[list(t.loops)]; a3 += np.linalg.norm(np.cross(p[1] - p[0], p[2] - p[0])); a2 += abs(np.cross(np.append(q[1] - q[0], 0), np.append(q[2] - q[0], 0))[2])
+    return uv, math.sqrt(a3 / a2)
+for o in LO:
+    uv, k_ = metric(o); uv = uv * k_ * (1.25 if 'Rope' in o.name or 'Cane' in o.name else 1.0)
+    if o is lo:      # every panel upright: the grain of the cloth runs down
+        lv = np.array([l.vertex_index for l in o.data.loops]); fl = np.concatenate([[lab[p.index]] * len(p.vertices) for p in o.data.polygons]); 
+        for g in range(4):
+            s_ = fl == g; c = lr[lv[s_]]; h = c[:, 2] if g < 2 else -(c * [1 if g == 2 else -1, 1, 1]) @ dU; q = uv[s_] - uv[s_].mean(0); d = q.T @ (h - h.mean()); d /= np.linalg.norm(d); R = np.array([[d[1], -d[0]], [d[0], d[1]]]); uv[s_] = q @ R.T + [g * 3, 0]
+    o.data.uv_layers.active.data.foreach_set('uv', uv.ravel())
+act(*LO); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=False, scale=True, margin_method='FRACTION', margin=.004, shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT')
+u, k_ = metric(lo); ppm = SZ / k_; log('texture', round(ppm), 'pixels per metre; used', [round(float(x), 2) for x in (u.min(), u.max())], 'triangles', {o.name: tris(o) for o in LO})
+# ---- what the maps need to know: place in the pattern, distance to an open edge
+kd = {}
+def rims(o, c, pick):
+    bm = bmesh.new(); bm.from_mesh(o.data); r = [v.index for v in bm.verts if v.is_boundary]; bm.free(); r = [i for i in r if pick(c[i])]; k = KDTree(len(r))
+    for i in r: k.insert(c[i], i)
+    k.balance(); return np.array([k.find(p)[2] for p in c])
+hc = co_of(hi[0]); hr = np.empty(len(hc) * 3, np.float32); hi[0].data.attributes['rest'].data.foreach_get('vector', hr); hr = hr.reshape(-1, 3).astype(float)
+RIM = {0: rims(hi[0], hr, lambda p: p[2] < 1.3), 1: rims(hi[1], co_of(hi[1]), lambda p: p[2] < 1.40)}
+for i, o in enumerate(HI):
+    n = len(o.data.vertices); P = hr if i == 0 else co_of(o); d = RIM.get(i, np.full(n, 1.)); a = o.data.attributes.new('pos', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', P.astype(np.float32).ravel()); a = o.data.attributes.new('inf', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', np.stack([d, np.full(n, float(4 if 'Cane' in o.name else min(i, 3))), co_of(o)[:, 2]], 1).astype(np.float32).ravel())
+# ---- bake
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.render.bake.use_selected_to_active = True; sc.render.bake.margin = 0; sc.render.bake.use_clear = False; sc.render.bake.max_ray_distance = .05
+for o in D:
+    if o.type == 'MESH': o.hide_render = o not in HI and o.name not in ('BodyVol', 'Skin')
+mh = bpy.data.materials.new('hi'); mh.use_nodes = True; nt = mh.node_tree; em = nt.nodes.new('ShaderNodeEmission'); at = nt.nodes.new('ShaderNodeAttribute'); nt.links.new(at.outputs['Vector'], em.inputs['Color']); mo = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); bs = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+for o in HI: o.data.materials.clear(); o.data.materials.append(mh)
+IM = {}
+for n in ('N', 'AO', 'pos', 'inf'): im = bpy.data.images.new(n, SZ, SZ, alpha=True, float_buffer=True, is_data=True); im.generated_color = (0, 0, 0, 0); IM[n] = im
+ml = bpy.data.materials.new('lo'); ml.use_nodes = True; tn = ml.node_tree.nodes.new('ShaderNodeTexImage'); ml.node_tree.nodes.active = tn
+for o in LO: o.data.materials.clear(); o.data.materials.append(ml)
+for kind in ('N', 'AO', 'pos', 'inf'):
+    tn.image = IM[kind]; at.attribute_name = kind
+    for l in list(mo.inputs['Surface'].links): nt.links.remove(l)
+    nt.links.new((em if kind in ('pos', 'inf') else bs).outputs[0], mo.inputs['Surface']); sc.cycles.samples = 64 if kind == 'AO' else 4
+    for a, b in zip(LO, HI):
+        for o in HI: o.hide_render = ('Cane' in o.name) != ('Cane' in a.name)
+        for n_ in ('BodyVol', 'Skin'): D[n_].hide_render = 'Cane' in a.name
+        act(b, a); bpy.context.view_layer.objects.active = a; a.hide_render = False; sc.render.bake.cage_extrusion = .006 if 'Cane' in a.name else .004 if 'Rope' in a.name else .016
+        bpy.ops.object.bake(type={'N': 'NORMAL', 'AO': 'AO'}.get(kind, 'EMIT')); a.hide_render = True
+    px = np.empty(SZ * SZ * 4, np.float32); IM[kind].pixels.foreach_get(px); np.save(f'{W}/maps/{NAME}_{kind}.npy', px.reshape(SZ, SZ, 4)[::-1]); log('baked', kind)
+uvm = [[list(o.data.uv_layers.active.data[l].uv) for l in p.loop_indices] for o in LO for p in o.data.polygons]; np.save(f'{W}/maps/{NAME}_uv.npy', np.array([np.array(q + [q[-1]] * (6 - len(q)))[:6] for q in uvm if len(q) < 7]))
+np.save(f'{W}/maps/{NAME}_ppm.npy', np.array([ppm]))
+at_ = lo.data.attributes.get('rest') or lo.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); at_.data.foreach_set('vector', lr.astype(np.float32).ravel())
+for o in HI: bpy.data.objects.remove(o, do_unlink=True)
+bpy.ops.wm.save_as_mainfile(filepath=f'{W}/{NAME}_parts.blend'); log('saved')

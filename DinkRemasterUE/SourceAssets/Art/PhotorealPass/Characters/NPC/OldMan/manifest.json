@@ -11,9 +11,9 @@
   "Export/SK_OldMan_Photoreal_LOD3.fbx"
  ],
  "dimensions_m": [
-  1.100469946861267,
-  0.592464804649353,
-  1.8059552907943726
+  1.5206143856048584,
+  0.8570308685302734,
+  1.8044257164001465
  ],
  "bone_count": 89,
  "root_bone": "root",
@@ -21,34 +21,34 @@
  "lods": [
   {
    "mesh": "SK_OldMan_Photoreal_LOD0",
-   "triangles": 37184,
-   "vertices": 27305,
+   "triangles": 46535,
+   "vertices": 32048,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD1",
-   "triangles": 24772,
-   "vertices": 21054,
+   "triangles": 32865,
+   "vertices": 25198,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD2",
-   "triangles": 18975,
-   "vertices": 17329,
+   "triangles": 25199,
+   "vertices": 20531,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD3",
-   "triangles": 14218,
-   "vertices": 13232,
+   "triangles": 17019,
+   "vertices": 14695,
    "max_influences": 4,
    "unweighted": 0
   }
  ],
- "lod0_triangles": 37184,
+ "lod0_triangles": 46535,
  "material_slots": [
   "MI_OldMan_PR_Skin",
   "MI_OldMan_PR_Eyes",
@@ -91,20 +91,23 @@
   },
   "MI_OldMan_PR_Outfit": {
    "textures": {
-    "BC": "../../../Unclaimed/npc_old_man/Old_Man/T_Old_Man_PR_Outfit_BC.png",
-    "N": "../../../Unclaimed/npc_old_man/Old_Man/T_Old_Man_PR_Outfit_N.png",
-    "ORM": "../../../Unclaimed/npc_old_man/Old_Man/T_Old_Man_PR_Outfit_ORM.png"
+    "BC": "Textures/T_OldMan_PR_Outfit_BC.png",
+    "N": "Textures/T_OldMan_PR_Outfit_N.png",
+    "ORM": "Textures/T_OldMan_PR_Outfit_ORM.png"
    },
    "shading": "default lit"
   },
   "MI_OldMan_PR_Gear": {
    "textures": {
-    "BC": "../../../Unclaimed/npc_old_man/Old_Man/T_Old_Man_PR_Outfit_BC.png",
-    "N": "../../../Unclaimed/npc_old_man/Old_Man/T_Old_Man_PR_Outfit_N.png",
-    "ORM": "../../../Unclaimed/npc_old_man/Old_Man/T_Old_Man_PR_Outfit_ORM.png"
+    "BC": "../../Dink/Textures/T_Dink_PR_Gear_BC.png",
+    "N": "../../Dink/Textures/T_Dink_PR_Gear_N.png",
+    "ORM": "../../Dink/Textures/T_Dink_PR_Gear_ORM.png"
    },
    "shading": "default lit, metallic from ORM.B (buckles)"
   }
+ },
+ "shared_textures": {
+  "../../Dink/Textures": "/Game/Dink/Photoreal/Characters/Dink/Textures"
  },
  "placement_scale": 0.87,
  "animation_set": "NpcM",
@@ -115,54 +118,49 @@
  "validation": {
   "assets": 1,
   "assets_passed": 0,
-  "errors": 1,
-  "warnings": 19
+  "errors": 2,
+  "warnings": 23
  },
  "validator_findings": [
   [
+   "error",
+   "PIVOT",
+   "pivot is wrong for character_hero (rule feet): origin is 24.5 cm off, should move by (-21.0, 12.7, 0.1) cm. "
+  ],
+  [
    "warning",
-   "DUPLICATE_VERTS",
-   "40 vertices coincide with another vertex (within 0.01 mm); merge by distance"
+   "TRIS_OVER_TARGET",
+   "LOD0 has 46535 triangles, target for character_hero is 40000 (hard max 70000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "14266 non-manifold edges (14266 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
-  ],
-  [
-   "warning",
-   "DUPLICATE_VERTS",
-   "3 vertices coincide with another vertex (within 0.01 mm); merge by distance"
+   "14383 non-manifold edges (14383 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "14176 non-manifold edges (14176 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
-  ],
-  [
-   "warning",
-   "DUPLICATE_VERTS",
-   "1 vertices coincide with another vertex (within 0.01 mm); merge by distance"
+   "14353 non-manifold edges (14353 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12909 non-manifold edges (12909 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "13071 non-manifold edges (13071 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "10148 non-manifold edges (10148 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+   "10255 non-manifold edges (10255 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (195.7 % of UV area, 4134 triangles); class character_hero needs unique UVs"
+   "UV0 islands overlap (148.1 % of UV area, 4216 triangles); class character_hero needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "216 triangles are collapsed in UV space"
+   "875 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -223,12 +221,43 @@
    "warning",
    "NAME_TEXTURE",
    "image 'T_OldMan_PR_Hair_FLOW.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_OldMan_PR_Outfit_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_OldMan_PR_Outfit_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_OldMan_PR_Outfit_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_Dink_PR_Gear_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_Dink_PR_Gear_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_Dink_PR_Gear_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ]
  ],
  "known_weaknesses": [
-  "The habit, the hood, the shoes and the cane are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.",
-  "He stands upright; the 1997 figure is bent double over his cane (a pose for a clip, not built).",
-  "The cane stands on the root bone beside him: his hand does not hold it.",
+  "The habit, its cape and the rope are simulated and modelled cloth (robe_sim.py) that follows the bones: the hem and the rope ends do not swing on their own.",
+  "The boots are the hero's, cut lower.",
+  "His right hand is closed round the cane for good (hand_grip.py): his right arm keeps the hold of the stoop while he walks (`hold` in creatures.json), so the cane stays upright but its foot is not planted step by step.",
+  "He is modelled upright and stoops over his cane by the clip AN_Stoop_Stand; the skirt is fitted to the steps of the common walk and to that stoop, not to other clips.",
   "Hair and beard are cards rigid on the head bone: the beard does not swing and a deep nod carries it into the chest.",
   "The face is sculpted with the kit's face operations (cfg/head.json): an old man of no particular likeness."
  ]

@@ -114,7 +114,8 @@ class PeopleClassBinding(unittest.TestCase):
         rows = {r['class']: r for r in PEOPLE}
         loco = rows['npc_old_man']['locomotion']
         self.assertTrue(loco['idle'].endswith('AN_Stoop_Stand.AN_Stoop_Stand'))
-        self.assertEqual(loco.get('posture'), {'weight': 1.0})
+        self.assertEqual(loco['posture']['weight'], 1.0)
+        self.assertTrue({'upperarm_r', 'lowerarm_r', 'hand_r'} <= set(loco['posture']['hold']))      # the cane arm does not swing
         women = ['npc_girl', 'npc_maiden_blue', 'npc_maiden_brown', 'npc_maiden_red', 'npc_matron_green']
         for c in women:      # 28 Dec 2026: the women stand upright (Woman_Stand) and keep the head over the shoulders when they walk
             self.assertTrue(rows[c]['locomotion']['idle'].endswith('AN_Woman_Stand.AN_Woman_Stand'), c)

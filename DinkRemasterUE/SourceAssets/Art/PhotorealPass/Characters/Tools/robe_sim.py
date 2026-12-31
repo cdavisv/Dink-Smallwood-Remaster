@@ -1,0 +1,186 @@
+"""A robe as real cloth (30 Dec 2026): a loose pattern is cut round the hero's body, simulated as wool under gravity and drawn in at the waist.
+
+    blender -b -t 6 --python robe_sim.py -- <Name> [frames, 70] [keep]      -> <work>/<Name>_robe.blend, <Name>_drape.blend   (keep: the robe of the last run)
+    blender -b -t 6 --python robe_build.py -- <Name> [map size, 2048]       game meshes, texture layout, bake maps -> <Name>_parts.blend, maps/
+    python3 robe_paint.py <Name> <NPC/<Name>/Textures>                      colour, normal and packed map
+    blender -b -t 4 --python robe_pack.py -- <Name> <NPC/<Name>/Work/<name>_packed.blend>      weights, linings, boots: the parts file of dink_06_assemble.py
+
+<work> is Saved/RobeWork, or DINK_ROBE_WORK. run_townsfolk.sh runs all four in its pack stage for a figure with the row key `robe` (townsfolk.py).
+Before this the robes were swept tubes with painted ribs. Robe: cloth simulation on the closed body; cape: cut a finger off the robe and let
+down on it (body and robe as ONE closed volume: points slip through open cloth and are pushed out sideways); hood: modelled."""
+import bpy, bmesh, sys, os, math, time
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+C = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+A = sys.argv[sys.argv.index('--') + 1:]; NAME = A[0]; FR = int(A[1]) if len(A) > 1 else 90; W = os.environ.get('DINK_ROBE_WORK') or os.path.join(C, '../../../../Saved/RobeWork'); os.makedirs(W, exist_ok=True)
+bpy.ops.wm.open_mainfile(filepath=f'{C}/Dink/Work/dink_bodyvol.blend'); D = bpy.data.objects; sc = bpy.context.scene
+arm = next(o for o in D if o.type == 'ARMATURE'); B = arm.data.bones; bh = lambda n: np.array(B[n].head_local)
+for o in list(D):
+    if o.type == 'MESH' and o.name not in ('BodyVol', 'Skin'): bpy.data.objects.remove(o, do_unlink=True)
+body, skin = D['BodyVol'], D['Skin']
+for o in (body, skin): o.modifiers.clear()
+t0 = time.time(); log = lambda *a: print('[ROBE]', round(time.time() - t0), *a, flush=True)
+sst = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+
+
+def obj(name, v, f):
+    m = bpy.data.meshes.new(name); m.from_pydata([tuple(p) for p in v], [], f); m.update(); o = bpy.data.objects.new(name, m); sc.collection.objects.link(o); return o
+def act(o):
+    for x in bpy.context.selected_objects: x.select_set(False)
+    o.hide_set(False); o.select_set(True); bpy.context.view_layer.objects.active = o
+def apply(o):
+    act(o)
+    for m in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=m.name)
+def co_of(o): c = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', c); return c.reshape(-1, 3)
+def put(o, c): o.data.vertices.foreach_set('co', np.asarray(c, float).ravel()); o.data.update()
+def loft(name, rings, cap=True):      # rings: list of (n, 3) arrays
+    n = len(rings[0]); v = np.concatenate(rings); f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(rings) - 1) for j in range(n)]
+    if cap: f += [tuple(range(n))[::-1], tuple((len(rings) - 1) * n + j for j in range(n))]
+    return obj(name, v, f)
+def ell(z, rx, fy, by, n=64, p=2.2):      # a ring: half width, front (y<0) and back extents; p rounds the corners
+    a = np.arange(n) / n * 2 * np.pi; c, s = np.cos(a), np.sin(a); k = (np.abs(c) ** p + np.abs(s) ** p) ** (-1 / p); cy = (by + fy) / 2; ry = (by - fy) / 2
+    return np.stack([rx * c * k, cy + ry * s * k, np.full(n, z)], 1)
+def tube(name, P, R, n=40, ref=(0, 0, 1)):
+    P = np.array(P, float); rings = []
+    for i in range(len(P)):
+        d = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]; d /= np.linalg.norm(d); u = np.cross(d, ref); u /= np.linalg.norm(u); w = np.cross(u, d); a = np.arange(n) / n * 2 * np.pi
+        ru, rw, dn = R[i]; rings.append(P[i] + np.outer(np.cos(a), u) * ru + np.outer(np.sin(a), w) * rw - w * dn)
+    return loft(name, rings)
+def union(objs, vox, name):
+    act(objs[0])
+    for o in objs: o.select_set(True)
+    bpy.ops.object.join(); o = objs[0]; o.name = name; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
+    m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = vox; m = o.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = 10; apply(o); return o
+def cut(o, drop):      # drop(centres) -> faces to take away
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); c = np.array([f.calc_center_median()[:] for f in bm.faces]); k = drop(c)
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(k)[0]], context='FACES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    # keep the largest piece
+    seen = set(); best = []
+    for f0 in bm.faces:
+        if f0 in seen: continue
+        st = [f0]; seen.add(f0); c_ = []
+        while st:
+            f = st.pop(); c_.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g not in seen: seen.add(g); st.append(g)
+        if len(c_) > len(best): best = c_
+    b = set(best); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in b], context='FACES'); bm.to_mesh(o.data); bm.free(); o.data.update()
+def even_rim(o, it=30):      # the stair steps of the cut leave the open edges
+    bm = bmesh.new(); bm.from_mesh(o.data); nb = {}
+    for e in bm.edges:
+        if len(e.link_faces) == 1: a, b = e.verts; nb.setdefault(a.index, []).append(b.index); nb.setdefault(b.index, []).append(a.index)
+    bm.free(); c = co_of(o); ix = np.array([i for i, q in nb.items() if len(q) == 2]); q = np.array([nb[i] for i in ix])
+    for _ in range(it): c[ix] = .5 * c[ix] + .25 * (c[q[:, 0]] + c[q[:, 1]])
+    put(o, c); m = o.modifiers.new('s', 'LAPLACIANSMOOTH') if False else None; return ix
+def tris(o, edge):      # even triangles of the wanted length: quads fold along their grid
+    act(o); a = sum(p.area for p in o.data.polygons); n = int(a / edge ** 2); bpy.ops.object.quadriflow_remesh(target_faces=n, use_mesh_symmetry=False, use_preserve_boundary=True, smooth_normals=False, seed=1); log(o.name, 'area', round(a, 2), 'faces', len(o.data.polygons), 'of', n)
+def drape(o, cols, frames, pin=None, goal=None, bend=.35, stiff=18., mass=.32, dist=.004, selfc=False, fric=12., damp=4., grav=1., shrink=0., key_end=.45, pressure=None, air=2.):
+    """cloth on `cols`; pin: weights 0..1, goal: where the pinned points travel in the first `key_end` of the run"""
+    sc.frame_start = 1; sc.frame_end = frames; sc.frame_set(1)
+    for c in cols:
+        c.modifiers.new('col', 'COLLISION'); c.collision.thickness_outer = .003; c.collision.thickness_inner = .02; c.collision.cloth_friction = fric; c.collision.damping = .6
+    if goal is not None:
+        o.shape_key_add(name='Basis'); k = o.shape_key_add(name='goal'); k.data.foreach_set('co', np.asarray(goal, float).ravel()); k.value = 0; k.keyframe_insert('value', frame=1); k.value = 1; k.keyframe_insert('value', frame=max(2, int(frames * key_end)))
+    m = o.modifiers.new('cloth', 'CLOTH'); s = m.settings; s.quality = 8; s.mass = mass; s.tension_stiffness = stiff; s.compression_stiffness = stiff * .6; s.shear_stiffness = stiff * .3; s.bending_stiffness = bend; s.bending_model = 'ANGULAR'
+    s.tension_damping = damp; s.compression_damping = damp; s.shear_damping = damp; s.bending_damping = .4; s.air_damping = air; s.effector_weights.gravity = grav; s.shrink_min = shrink
+    if pin is not None:
+        g = o.vertex_groups.get('pin') or o.vertex_groups.new(name='pin')
+        for i in np.nonzero(pin > 0)[0]: g.add([int(i)], float(pin[i]), 'REPLACE')
+        s.vertex_group_mass = 'pin'; s.pin_stiffness = 1.
+    if pressure: s.use_pressure = True; s.uniform_pressure_force = pressure
+    cs = m.collision_settings; cs.use_collision = True; cs.distance_min = dist; cs.collision_quality = 4; cs.use_self_collision = selfc; cs.self_distance_min = .004
+    m.point_cache.frame_start = 1; m.point_cache.frame_end = frames
+    for f in range(1, frames + 1):
+        sc.frame_set(f)
+        if f % 30 == 0: log(o.name, 'frame', f)
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); c = np.array([v.co[:] for v in ev.data.vertices]); o.modifiers.remove(m)
+    if goal is not None: o.shape_key_clear()
+    for x in cols: x.modifiers.remove(x.modifiers['col'])
+    sc.frame_set(1); put(o, c); log(o.name, 'draped', np.round(c.min(0), 2), np.round(c.max(0), 2)); return c
+
+
+# ---- the body the cloth lies on
+m = body.modifiers.new('d', 'DECIMATE'); m.ratio = .16; apply(body); log('body', len(body.data.polygons))
+S, E, H = bh('upperarm_l'), bh('lowerarm_l'), bh('hand_l'); X = np.array([-1, 1, 1.])
+rng = np.random.default_rng(231)
+
+
+def robe():
+    dF = (H - E) / np.linalg.norm(H - E); parts = []
+    for sg in (np.ones(3), X):
+        P = [S * [.35, 1, 1] + [0, 0, -.02], S + [0, 0, -.015], (S + E) / 2, E, (E + H) / 2, H - dF * .015, H + dF * .03]
+        parts.append(tube('sl', [p * sg for p in P], [(.092, .092, .008), (.088, .092, .012), (.076, .080, .010), (.064, .068, .008), (.055, .058, .006), (.050, .053, .004), (.051, .054, .004)]))
+    T = [ell(1.535, .09, -.055, .085), ell(1.505, .15, -.075, .125), ell(1.45, .205, -.13, .165), ell(1.36, .225, -.175, .18), ell(1.22, .222, -.195, .172), ell(1.10, .22, -.20, .155), ell(.98, .235, -.21, .165), ell(.80, .262, -.225, .185), ell(.55, .295, -.25, .225), ell(.30, .322, -.27, .265), ell(.08, .345, -.285, .30)]
+    o = union([loft('torso', T)] + parts, .011, 'Robe'); Hx = lambda c: np.abs(c[:, 0])
+    cut(o, lambda c: (c[:, 2] < .125) | ((c * [0, 0, 1]).sum(1) > 1.515) | (((np.stack([Hx(c), c[:, 1], c[:, 2]], 1) - H) @ dF > .012) & (Hx(c) > .36)))
+    even_rim(o); tris(o, .0115); even_rim(o, 6); c = co_of(o)
+    c += rng.normal(0, .0006, c.shape); put(o, c)
+    # the rope draws the waist in: the points of the band travel to a ring close to the body, gathered in uneven folds, a little upwards so that the cloth above bags over it
+    zb = 1.085; ax = np.abs(c[:, 0]); band = (np.abs(c[:, 2] - zb) < .010) & (ax < .3); top = c[:, 2] > 1.497; a = np.arctan2(c[:, 1] + .05, c[:, 0]); tgt = c.copy()
+    rx, ry = .150, .125; q = 1.0 + .035 * np.sin(17 * a + 1.3 * np.sin(3 * a)) + .025 * np.sin(29 * a + 2 * np.sin(2 * a) + 1); tgt[band, 0] = (rx * np.cos(a) * q)[band]; tgt[band, 1] = (-.052 + ry * np.sin(a) * q)[band]; tgt[band, 2] += .022
+    m_ = np.stack([ax, c[:, 1], c[:, 2]], 1); along = (m_ - H) @ dF; cuff = (ax > .36) & (along > -.012); up = cuff * sst(-.01, .05, ((m_ - H) - np.outer(along, dF)) @ np.array([.4, .3, .86]))      # the back of the cuff rests on the wrist
+    at = o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); at.data.foreach_set('vector', c.astype(np.float32).ravel())
+    drape(o, [body], FR, pin=np.maximum((band | top).astype(float), .6 * up), goal=tgt); return o
+
+
+def solid(objs, vox=.010, name='Solid'):
+    """one closed volume of the body and the clothes already on it: open cloth is a poor thing to lie on (points slip through and are pushed out sideways)"""
+    parts = []
+    for o in objs:
+        q = o.copy(); q.data = o.data.copy(); sc.collection.objects.link(q); q.modifiers.clear(); parts.append(q)
+        if o.name != 'BodyVol': m = q.modifiers.new('s', 'SOLIDIFY'); m.thickness = .016; m.offset = 0; apply(q)
+    s_ = union(parts, vox, name); m = s_.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = 3; apply(s_); s_.hide_render = True; log('solid', len(s_.data.polygons)); return s_
+def cape(under):
+    """the shoulder cape: cut close over the shoulders, wide at the hem, let down on the robe; held at the neck and along the shoulder line so that it cannot slide"""
+    n = 240; a = np.arange(n) / n * 2 * np.pi; rings = []; m = 40; bv = BVHTree.FromObject(under, bpy.context.evaluated_depsgraph_get()); by = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+    for i in range(m):      # a ray from outside towards the spine finds the robe: the cape starts a finger off it
+        t = i / (m - 1); ring = []
+        for q in a:
+            el = np.radians(78 - 92 * t ** .9 - 6 * t * (np.sin(q) < 0)); o_ = Vector((0, .025, 1.33)); d = Vector((np.cos(q) * np.cos(el), np.sin(q) * np.cos(el), np.sin(el))); r = 0
+            for tr in (bv, by):
+                h = tr.ray_cast(o_ + d * 1.2, -d); r = max(r, (h[0] - o_).length if h[0] is not None and h[3] < 1.19 else 0)
+            ring.append(r)
+        rings.append(ring)
+    R = np.array(rings); lim = np.full((m, n), .36); R = np.minimum(R, lim)
+    for _ in range(6): R = np.maximum(R, (np.roll(R, 3, 1) + np.roll(R, -3, 1)) / 2)      # no hollow: cloth spans it
+    for _ in range(8): R = (R + np.roll(R, 1, 1) + np.roll(R, -1, 1)) / 3; R[1:-1] = (R[:-2] + R[1:-1] * 2 + R[2:]) / 4
+    P = np.zeros((m, n, 3))
+    for i in range(m):
+        t = i / (m - 1); el = np.radians(78 - 92 * t ** .9 - 6 * t * (np.sin(a) < 0)); r = R[i] + .012 + .035 * t ** 1.5 * (1 + .35 * np.sin(7 * a + 1) + .25 * np.sin(12 * a))
+        P[i] = np.stack([r * np.cos(a) * np.cos(el), .025 + r * np.sin(a) * np.cos(el), 1.33 + r * np.sin(el)], 1)
+    keep = P[:, :, :2] - [0, .02]; k0 = int(np.argmax(np.hypot(keep[:, :, 0], keep[:, :, 1]).min(1) > .062)); P = P[k0:]; m = len(P)
+    o = loft('Cape', list(P), cap=False); o['grid'] = [m, n]; c = co_of(o) + rng.normal(0, .0006, (m * n, 3)); put(o, c)
+    pin = np.zeros(m * n); pin[:n * 3] = 1; side = (np.abs(np.cos(np.tile(a, m))) > .93) & (np.repeat(np.arange(m), n) < m * .45); pin[side] = np.maximum(pin[side], .15)
+    s_ = solid([body, under]); drape(o, [s_], 80, pin=pin, bend=.5, mass=.34, dist=.005, fric=20.); bpy.data.objects.remove(s_, do_unlink=True); return o
+def hood(unders):
+    """the hood thrown back: modelled, not simulated: a soft doubled roll round the neck with slack folds, a bag that hangs in a point between the shoulder blades"""
+    n = 220; m = 60; a = np.arange(n) / n * 2 * np.pi; back = .5 + .5 * np.sin(a); bk = back ** 1.8; pt = back ** 7; V = np.zeros((n, m, 3))      # a = 90 degrees is the back
+    dg = bpy.context.evaluated_depsgraph_get(); T = [BVHTree.FromObject(u, dg) for u in unders]
+    for j in range(m):
+        q = 2 * np.pi * j / m; c, s_ = np.cos(q), np.sin(q)      # q = 0 outside, 90 top, 180 inside, 270 under
+        hw = .019 + .040 * bk; hh = .023 + .034 * bk; low = max(0, -s_) ** .8 * (.55 + .45 * c); drop = low * (.055 * bk + .165 * pt)
+        fold = 1 + (.10 * np.sin(5 * q + 3 * a + 1.5 * np.sin(2 * a)) + .07 * np.sin(8 * q - 5 * a + 1) * bk + .05 * np.sin(13 * a + 2 * q)) * (.45 + .55 * bk)
+        r = .083 + hw + hw * c * fold + .012 * pt * low; z = 1.532 + .018 * bk - .036 * (1 - back) ** 2.2 + hh * s_ * fold - drop
+        V[:, j] = np.stack([r * np.cos(a), .018 + r * np.sin(a) * .95, z], 1)
+    # the under side lies on the cape
+    for i in range(n):
+        for j in range(m):
+            p = Vector(V[i, j]); q = 2 * np.pi * j / m
+            for t in T:
+                h = t.ray_cast(Vector((p.x, p.y, 1.75)), Vector((0, 0, -1)))
+                if h[0] is not None and p.z < h[0].z + .004:
+                    g = t.find_nearest(p); nr = g[1] if g[1].z > -.2 else -g[1]; p = g[0] + nr * (.004 + .004 * (np.sin(q) > 0)); V[i, j] = p
+    for _ in range(3): V = V * .5 + .125 * (np.roll(V, 1, 0) + np.roll(V, -1, 0) + np.roll(V, 1, 1) + np.roll(V, -1, 1))
+    fr = (sst(.62, .30, back))[:, None, None]      # the narrow front, pressed on the cape, evened out
+    for _ in range(14): V = V * (1 - fr) + fr * (V * .4 + .15 * (np.roll(V, 1, 0) + np.roll(V, -1, 0) + np.roll(V, 1, 1) + np.roll(V, -1, 1)))
+    V[:, :, 2] += .007 * fr[:, :, 0]; V[:, :, 1] -= .006 * fr[:, :, 0]
+    f = [(i * m + j, ((i + 1) % n) * m + j, ((i + 1) % n) * m + (j + 1) % m, i * m + (j + 1) % m) for i in range(n) for j in range(m)]
+    o = obj('Hood', V.reshape(-1, 3), f); o['grid'] = [n, m]; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); return o
+
+
+if 'keep' in A:      # the robe of the last run
+    bpy.ops.wm.open_mainfile(filepath=f'{W}/{NAME}_robe.blend'); D = bpy.data.objects; sc = bpy.context.scene; body = D['BodyVol']; r = D['Robe']; skin = D['Skin']
+else: r = robe(); bpy.ops.wm.save_as_mainfile(filepath=f'{W}/{NAME}_robe.blend')
+c = cape(r); h = hood([r, c]); bpy.ops.wm.save_as_mainfile(filepath=f'{W}/{NAME}_drape.blend'); log('saved')
