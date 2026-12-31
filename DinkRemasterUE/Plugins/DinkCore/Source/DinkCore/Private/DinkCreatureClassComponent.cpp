@@ -14,9 +14,11 @@
 #include "BonePose.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInterface.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/App.h"
 
 namespace
 {
@@ -44,22 +46,24 @@ void FDinkCreatureAnimProxy::ApplyPosture(FPoseContext& Output)
 	if (!Posture.Sequence || Posture.Weight <= .001f) return;
 	FCompactPose& Out = Output.Pose;
 	const FBoneContainer& Bones = Out.GetBoneContainer();
-	if (PostureSerial != Bones.GetSerialNumber() || PostureCachedFor != Posture.Sequence || PostureCachedBones != Posture.Bones.Num())
+	if (PostureSerial != Bones.GetSerialNumber() || PostureCachedFor != Posture.Sequence || PostureCachedBones != Posture.Bones.Num() + 1000 * Posture.Hold.Num())
 	{
 		PostureSerial = Bones.GetSerialNumber();
 		PostureCachedFor = Posture.Sequence;
-		PostureCachedBones = Posture.Bones.Num();
+		PostureCachedBones = Posture.Bones.Num() + 1000 * Posture.Hold.Num();
 		PostureCompact.Reset();
+		PostureHeld.Reset();
 		const FReferenceSkeleton& Reference = Bones.GetReferenceSkeleton();
 		for (FCompactPoseBoneIndex Bone(1); Bone.GetInt() < Out.GetNumBones(); ++Bone)
 		{
 			const FName Name = Reference.GetBoneName(Bones.MakeMeshPoseIndex(Bone).GetInt());
 			const FString Text = Name.ToString();
 			const bool bWanted = Posture.Bones.Num() > 0 ? Posture.Bones.Contains(Name) : (Text.StartsWith(TEXT("spine")) || Text.StartsWith(TEXT("neck")) || Text == TEXT("head"));
-			if (bWanted) PostureCompact.Add(Bone.GetInt());
+			if (Posture.Hold.Contains(Name)) PostureHeld.Add(Bone.GetInt());
+			else if (bWanted) PostureCompact.Add(Bone.GetInt());
 		}
 	}
-	if (PostureCompact.IsEmpty()) return;
+	if (PostureCompact.IsEmpty() && PostureHeld.IsEmpty()) return;
 	FCompactPose Pose;
 	Pose.SetBoneContainer(&Bones);
 	FBlendedCurve Curve;
@@ -74,6 +78,14 @@ void FDinkCreatureAnimProxy::ApplyPosture(FPoseContext& Output)
 		// The clip's rotation away from the reference pose, in the bone's own frame, on top of what the gait does there.
 		const FQuat Delta = (Bones.GetRefPoseTransform(Bone).GetRotation().Inverse() * Pose[Bone].GetRotation()).GetNormalized();
 		Out[Bone].SetRotation((Out[Bone].GetRotation() * FQuat::Slerp(FQuat::Identity, Delta, W)).GetNormalized());
+	}
+	// Held bones: the clip's own rotation in place of the gait's (the cane arm). Not in the gaits' share: at a slow walk half of
+	// the swing would be left, and a stick in the hand would stand out sideways.
+	const float Hold = FMath::Clamp(Posture.HoldWeight, 0.f, 1.f) * FMath::Min(1.f, W * 8.f);
+	for (const int32 Index : PostureHeld)
+	{
+		const FCompactPoseBoneIndex Bone(Index);
+		Out[Bone].SetRotation(FQuat::Slerp(Out[Bone].GetRotation(), Pose[Bone].GetRotation(), Hold).GetNormalized());
 	}
 }
 
@@ -373,6 +385,8 @@ void UDinkCreatureClassComponent::BuildLayers(float DeltaTime)
 				Posture.Time = FMath::Fmod(IdleTime, FMath::Max(Set.Posture->GetPlayLength(), 0.01f));
 				Posture.Weight += W * (1.f - Idle) * Set.PostureWeight;
 				Posture.Bones = Set.PostureBones;
+				Posture.Hold = Set.PostureHold;
+				Posture.HoldWeight = Set.PostureHoldWeight;
 			}
 			for (int32 Gait = 0; Gait < Set.Gaits.Num(); ++Gait)
 			{
@@ -440,6 +454,27 @@ void UDinkCreatureClassComponent::PresentBreach(const AActor& Owner, float Delta
 	SetWorldScale3D(FVector(Scale));
 }
 
+// The dying body puts on the corpse's bloody skin at the kill frame. Nothing had drawn that skin before the first kill, so its small
+// mips flashed for a moment. While the creature is on screen its corpse's maps stay loaded.
+void UDinkCreatureClassComponent::KeepCorpseTextures(float DeltaTime)
+{
+	CorpseTexturesIn -= DeltaTime;
+	if (CorpseTexturesIn > 0.f || !FApp::CanEverRender() || Class->CorpseMeshes.IsEmpty() || !WasRecentlyRendered(.5f)) return;
+	CorpseTexturesIn = 4.f;
+	for (const UStaticMesh* Mesh : Class->CorpseMeshes)
+	{
+		if (!Mesh) continue;
+		for (const FStaticMaterial& Slot : Mesh->GetStaticMaterials())
+		{
+			if (!Slot.MaterialInterface) continue;
+			TArray<UTexture*> Maps;
+			Slot.MaterialInterface->GetUsedTextures(Maps);
+			for (UTexture* Map : Maps)
+				if (UTexture2D* Texture = Cast<UTexture2D>(Map); Texture && Texture->IsStreamable()) Texture->SetForceMipLevelsToBeResident(8.f);
+		}
+	}
+}
+
 void UDinkCreatureClassComponent::Present(float DeltaTime)
 {
 	const AActor* Owner = GetOwner();
@@ -479,6 +514,7 @@ void UDinkCreatureClassComponent::Present(float DeltaTime)
 	SetWorldScale3D(FVector(Scale));
 	BuildLayers(DeltaTime);
 	PresentFlash(DeltaTime);
+	KeepCorpseTextures(DeltaTime);
 	++StepsSinceSprite;
 	PresentGore(DeltaTime);
 }

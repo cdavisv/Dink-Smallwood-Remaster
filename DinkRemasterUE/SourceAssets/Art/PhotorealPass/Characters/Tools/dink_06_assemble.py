@@ -263,6 +263,15 @@ if CFG.get('clean_degenerate'):
 bmesh.ops.delete(bm, geom=[e for e in bm.edges if not e.link_faces], context='EDGES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(lod0.data); bm.free()
 smooth_shade(lod0)
 hair_slot = order.index('Hair')
+def lod_wave(o, sign):
+    """cfg `lod_wave` [height of the wave, its length, z from, z to]: a robe's long straight folds cost the decimation nothing, so it left slivers from hip to
+    hem that broke at the knee in a step. While it works the cloth is waved in and out along its height; then the same wave is taken off (30 Dec 2026)."""
+    if not CFG.get('lod_wave'): return
+    A_, L_, z0_, z1_ = CFG['lod_wave']; n_ = len(o.data.vertices); c = np.empty(n_ * 3); o.data.vertices.foreach_get('co', c); c = c.reshape(-1, 3); d_ = c[:, :2] - (0, .02); r_ = np.linalg.norm(d_, axis=1)
+    w_ = A_ * np.sin(2 * np.pi * c[:, 2] / L_) * np.clip((c[:, 2] - z0_) / .06, 0, 1) * np.clip((z1_ - c[:, 2]) / .06, 0, 1) * (r_ > .05) * (r_ < .42); c[:, :2] += sign * w_[:, None] * d_ / np.maximum(r_, 1e-6)[:, None]
+    o.data.vertices.foreach_set('co', c.ravel()); o.data.update()
+
+
 def make_lod(i, ratio):
     o = dup(lod0, 'SK_%s_Photoreal_LOD%d' % (N, i))
     me = o.data
@@ -298,7 +307,9 @@ def make_lod(i, ratio):
         nt_ = sum(len(p_.vertices) - 2 for p_ in me.polygons); nh_ = sum(len(p_.vertices) - 2 for p_ in me.polygons if all(hl2[v_] > .5 for v_ in p_.vertices))
         ratio = (nh_ + ratio * (nt_ - nh_)) / max(nt_, 1)
     d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = ratio; d.vertex_group = '_dec'; d.use_collapse_triangulate = True
+    lod_wave(o, 1)
     activate(o); bpy.ops.object.modifier_move_to_index(modifier='dec', index=0); bpy.ops.object.modifier_apply(modifier='dec')
+    lod_wave(o, -1)
     o.vertex_groups.remove(o.vertex_groups['_dec'])
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[e for e in bm.edges if not e.link_faces], context='EDGES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(o.data); bm.free()
     clean_weights(o); return o

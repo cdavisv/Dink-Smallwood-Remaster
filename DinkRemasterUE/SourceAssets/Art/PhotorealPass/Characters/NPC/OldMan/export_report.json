@@ -4,58 +4,48 @@
   "assets": 1,
   "assets_passed": 0,
   "errors": 2,
-  "warnings": 19
+  "warnings": 23
  },
  "findings": [
   [
    "error",
-   "TRIS_OVER_BUDGET",
-   "LOD0 has 37184 triangles, hard budget for character_humanoid is 35000"
+   "PIVOT",
+   "pivot is wrong for character_hero (rule feet): origin is 24.5 cm off, should move by (-21.0, 12.7, 0.1) cm. "
   ],
   [
    "warning",
-   "DUPLICATE_VERTS",
-   "40 vertices coincide with another vertex (within 0.01 mm); merge by distance"
-  ],
-  [
-   "warning",
-   "NON_MANIFOLD",
-   "14266 non-manifold edges (14266 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
-  ],
-  [
-   "warning",
-   "DUPLICATE_VERTS",
-   "3 vertices coincide with another vertex (within 0.01 mm); merge by distance"
+   "TRIS_OVER_TARGET",
+   "LOD0 has 46535 triangles, target for character_hero is 40000 (hard max 70000)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "14176 non-manifold edges (14176 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
-  ],
-  [
-   "warning",
-   "DUPLICATE_VERTS",
-   "1 vertices coincide with another vertex (within 0.01 mm); merge by distance"
+   "14383 non-manifold edges (14383 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "12909 non-manifold edges (12909 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "14353 non-manifold edges (14353 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "warning",
    "NON_MANIFOLD",
-   "10148 non-manifold edges (10148 open boundary, 0 >2 faces, 0 wire); acceptable for character_humanoid only if intentional (cards)"
+   "13071 non-manifold edges (13071 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
+  ],
+  [
+   "warning",
+   "NON_MANIFOLD",
+   "10255 non-manifold edges (10255 open boundary, 0 >2 faces, 0 wire); acceptable for character_hero only if intentional (cards)"
   ],
   [
    "error",
    "UV_OVERLAP",
-   "UV0 islands overlap (200.1 % of UV area, 4060 triangles); class character_humanoid needs unique UVs"
+   "UV0 islands overlap (148.1 % of UV area, 4216 triangles); class character_hero needs unique UVs"
   ],
   [
    "warning",
    "UV_DEGENERATE",
-   "216 triangles are collapsed in UV space"
+   "875 triangles are collapsed in UV space"
   ],
   [
    "info",
@@ -116,52 +106,82 @@
    "warning",
    "NAME_TEXTURE",
    "image 'T_OldMan_PR_Hair_FLOW.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_OldMan_PR_Outfit_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_OldMan_PR_Outfit_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_OldMan_PR_Outfit_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_Dink_PR_Gear_BC.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_Dink_PR_Gear_ORM.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
+  ],
+  [
+   "warning",
+   "NAME_TEXTURE",
+   "image 'T_Dink_PR_Gear_N.png' should be T_<Name>_<BC|N|ORM|E|MSK|H>"
   ]
  ],
  "normals": [
   {
    "mesh": "SK_OldMan_Photoreal_LOD0",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 3
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD1",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 3
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD2",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 3
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD3",
-   "flat_faces_for_cancelled_normals": 0
+   "flat_faces_for_cancelled_normals": 3
   }
  ],
  "lods": [
   {
    "mesh": "SK_OldMan_Photoreal_LOD0",
-   "triangles": 37184,
-   "vertices": 27305,
+   "triangles": 46535,
+   "vertices": 32048,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD1",
-   "triangles": 24772,
-   "vertices": 21054,
+   "triangles": 32865,
+   "vertices": 25198,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD2",
-   "triangles": 18975,
-   "vertices": 17329,
+   "triangles": 25199,
+   "vertices": 20531,
    "max_influences": 4,
    "unweighted": 0
   },
   {
    "mesh": "SK_OldMan_Photoreal_LOD3",
-   "triangles": 14218,
-   "vertices": 13232,
+   "triangles": 17019,
+   "vertices": 14695,
    "max_influences": 4,
    "unweighted": 0
   }
@@ -259,9 +279,9 @@
  ],
  "bone_count": 89,
  "dimensions_m": [
-  1.100469946861267,
-  0.592464804649353,
-  1.8059552907943726
+  1.5206143856048584,
+  0.8570308685302734,
+  1.8044257164001465
  ],
  "materials": [
   "MI_OldMan_PR_Skin",
@@ -272,9 +292,9 @@
  ],
  "uv_per_slot": {
   "MI_OldMan_PR_Skin": {
-   "uv_area": 0.4974,
-   "texels_used_1k": 461119,
-   "texels_overlapping_1k": 0,
+   "uv_area": 0.4973,
+   "texels_used_1k": 460987,
+   "texels_overlapping_1k": 4,
    "overlap_fraction": 0.0,
    "outside_0_1": 0
   },
@@ -286,24 +306,24 @@
    "outside_0_1": 0
   },
   "MI_OldMan_PR_Hair": {
-   "uv_area": 19.4988,
-   "texels_used_1k": 740834,
-   "texels_overlapping_1k": 468889,
-   "overlap_fraction": 0.6329,
+   "uv_area": 18.0376,
+   "texels_used_1k": 634380,
+   "texels_overlapping_1k": 363803,
+   "overlap_fraction": 0.5735,
    "outside_0_1": 0
   },
   "MI_OldMan_PR_Outfit": {
-   "uv_area": 0.5809,
-   "texels_used_1k": 524468,
-   "texels_overlapping_1k": 10934,
-   "overlap_fraction": 0.0208,
+   "uv_area": 0.6345,
+   "texels_used_1k": 554565,
+   "texels_overlapping_1k": 29235,
+   "overlap_fraction": 0.0527,
    "outside_0_1": 0
   },
   "MI_OldMan_PR_Gear": {
-   "uv_area": 0.0806,
-   "texels_used_1k": 74749,
-   "texels_overlapping_1k": 6,
-   "overlap_fraction": 0.0001,
+   "uv_area": 0.3068,
+   "texels_used_1k": 285702,
+   "texels_overlapping_1k": 110,
+   "overlap_fraction": 0.0004,
    "outside_0_1": 0
   }
  }

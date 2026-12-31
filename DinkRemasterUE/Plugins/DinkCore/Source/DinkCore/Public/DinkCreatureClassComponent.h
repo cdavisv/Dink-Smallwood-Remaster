@@ -30,6 +30,9 @@ struct FDinkCreaturePostureLayer
 	float Weight = 0.f;
 	/** Empty: every bone whose name begins with spine or neck, and head. */
 	TArray<FName> Bones;
+	/** Bones that take the clip's own rotation, HoldWeight of it, in place of the gait's. */
+	TArray<FName> Hold;
+	float HoldWeight = 1.f;
 };
 
 struct DINKCORE_API FDinkCreatureAnimProxy : public FAnimInstanceProxy
@@ -48,6 +51,7 @@ private:
 	uint16 PostureSerial = 0;
 	const UAnimSequence* PostureCachedFor = nullptr;
 	int32 PostureCachedBones = -1;
+	TArray<int32, TInlineAllocator<16>> PostureHeld;
 };
 
 /** Stateless native animation of a class-bound creature: blends the layers its component computed this frame. No blueprint. */
@@ -82,7 +86,8 @@ struct DINKCORE_API FDinkCreatureLoadedLocomotion
 	/** The walking posture (FDinkCreatureLocomotion posture); nullptr: none. */
 	const UAnimSequence* Posture = nullptr;
 	float PostureWeight = 0.f;
-	TArray<FName> PostureBones;
+	TArray<FName> PostureBones, PostureHold;
+	float PostureHoldWeight = 1.f;
 	bool IsValid() const { return Idle != nullptr && Gaits.Num() > 0; }
 };
 
@@ -196,6 +201,9 @@ private:
 	void BuildLayers(float DeltaTime);
 	/** The role's blood this frame: the fountain from its bone and the stains along the way. */
 	void PresentGore(float DeltaTime);
+	/** The corpse's maps stay loaded while the creature is on screen: its first kill must not show blurred blood. */
+	void KeepCorpseTextures(float DeltaTime);
+	float CorpseTexturesIn = 0.f;
 	/** The row's flash: its scalar parameter on the materials, eased towards the sprite's picture. */
 	void PresentFlash(float DeltaTime);
 

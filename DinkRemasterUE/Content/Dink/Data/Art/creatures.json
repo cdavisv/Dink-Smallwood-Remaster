@@ -2060,7 +2060,18 @@
           }
         ],
         "posture": {
-          "weight": 1.0
+          "weight": 1.0,
+          "hold": [
+            "clavicle_r",
+            "upperarm_r",
+            "upperarm_twist_01_r",
+            "upperarm_twist_02_r",
+            "lowerarm_r",
+            "lowerarm_twist_01_r",
+            "lowerarm_twist_02_r",
+            "hand_r"
+          ],
+          "hold_weight": 0.94
         }
       },
       "rotation_deg": [

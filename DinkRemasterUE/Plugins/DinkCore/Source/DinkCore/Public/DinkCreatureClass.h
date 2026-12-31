@@ -38,10 +38,13 @@ struct DINKCORE_API FDinkCreatureLocomotion
 	 * (default 1), "bones": [bone names] (default: every spine, neck and head bone)}. The clip's rotations of those bones away
 	 * from the reference pose are laid over the gaits in the share the gaits have (the idle already holds them): the old man
 	 * of AN_Stoop_Stand stays bent over his cane when he walks (takeover A4, 25 Nov 2026). Empty clip: none.
+	 * "hold": [bone names] (default: none): these bones do not get the clip on top of the gait, they take the clip's own rotation,
+	 * "hold_weight" of it (default 1): the arm with the cane keeps its place and does not swing (30 Dec 2026).
 	 */
 	FString PostureClip;
 	float PostureWeight = 0.f;
-	TArray<FName> PostureBones;
+	TArray<FName> PostureBones, PostureHold;
+	float PostureHoldWeight = 1.f;
 	bool IsSet() const { return !Idle.IsEmpty() && Gaits.Num() > 0; }
 };
 

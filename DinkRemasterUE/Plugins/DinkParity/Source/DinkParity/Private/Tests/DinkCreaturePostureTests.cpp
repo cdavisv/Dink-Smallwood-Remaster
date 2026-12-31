@@ -68,7 +68,7 @@ bool FDinkCreaturePostureRowTest::RunTest(const FString&)
 	const FDinkCreatureClassBinding* OldMan = Shipped.FindByPredicate([](const FDinkCreatureClassBinding& B) { return B.ClassId == FName(TEXT("npc_old_man")); });
 	if (TestNotNull(TEXT("npc_old_man row"), OldMan))
 		TestTrue(TEXT("the old man walks with his stoop (AN_Stoop_Stand, weight 1)"), OldMan->Locomotion.PostureClip.EndsWith(TEXT("AN_Stoop_Stand.AN_Stoop_Stand")) &&
-			OldMan->Locomotion.PostureWeight == 1.f);
+			OldMan->Locomotion.PostureWeight == 1.f && OldMan->Locomotion.PostureHold.Contains(FName(TEXT("hand_r"))));
 	return true;
 }
 

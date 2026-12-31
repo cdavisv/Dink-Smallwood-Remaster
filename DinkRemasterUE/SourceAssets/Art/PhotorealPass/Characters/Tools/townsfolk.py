@@ -14,6 +14,9 @@ hands, the hair and the beard are new. `src`: its folder and texture stem under 
 modelled beard), one inside a gear box moves to the Gear slot (shoes, a cane). `undersleeve`: a narrow tube of the robe's
 cloth from the hand up the forearm (townsfolk_port_pack.py), so no hand hangs in a wide sleeve.
 
+`robe`: the clothes of the source are replaced by simulated cloth (robe_sim.py and its three partners). `grip`: that hand is closed round a
+stick for good (hand_grip.py, cane_path.py). `gear_set='hero'`: the Gear slot shows the hero's gear maps (his boots).
+
 `junk`: parts of Dink/Work/dink_packed.blend the figure does not wear (the bracers stay on every figure: the hero's
 sleeves end above the wrist and his skin has no forearm under them). `outfit` may give a part the gain None: it then takes the
 brightness of the jerkin, so shirt sleeves and jerkin read as ONE sleeved coat; `mottle` wears the cloth unevenly. `gear_red`: colour and gain for the hero's red
@@ -42,13 +45,14 @@ TOWNSFOLK = {
     # people/oldman, pictures 231-239 (Ethel of SCR_002 is drawn with it): a stooped figure in a brown hooded habit, long grey hair
     # and beard, a cane
     'OldMan': dict(
-        body='port', skirt={}, src=('npc_old_man/Old_Man', 'Old_Man_PR'), families=['npc_old_man'], animation_set='NpcM', placement_scale=0.87, iris='118,126,132', eye_seed=23,
+        body='port', robe=True, grip='r', gear_set='hero', skirt={}, src=('npc_old_man/Old_Man', 'Old_Man_PR'), families=['npc_old_man'], animation_set='NpcM', placement_scale=0.87, iris='118,126,132', eye_seed=23,
         drop=[(-0.11, 0.11, -0.21, 0.0, 1.38, 1.63)], gear=[(-0.25, 0.25, -0.25, 0.10, -0.01, 0.20), (-0.40, -0.28, -0.12, -0.02, -0.01, 1.35)],
         undersleeve=dict(over=0.012, length=0.085, r0=0.033, r1=0.039),      # a forearm's worth of under-sleeve inside each wide sleeve (the hero's skin ends at the wrist)
         what='the old man of pictures 231-239 (people/oldman): brown habit, grey hair and beard, a cane',
-        weak=['The habit, the hood, the shoes and the cane are those of the Unclaimed source, carried onto the rig by its own skin weights: swept shapes with a painted weave, no cloth simulation.',
-              'He stands upright; the 1997 figure is bent double over his cane (a pose for a clip, not built).',
-              'The cane stands on the root bone beside him: his hand does not hold it.',
+        weak=['The habit, its cape and the rope are simulated and modelled cloth (robe_sim.py) that follows the bones: the hem and the rope ends do not swing on their own.',
+              'The boots are the hero\'s, cut lower.',
+              'His right hand is closed round the cane for good (hand_grip.py): his right arm keeps the hold of the stoop while he walks (`hold` in creatures.json), so the cane stays upright but its foot is not planted step by step.',
+              'He is modelled upright and stoops over his cane by the clip AN_Stoop_Stand; the skirt is fitted to the steps of the common walk and to that stoop, not to other clips.',
               'Hair and beard are cards rigid on the head bone: the beard does not swing and a deep nod carries it into the chest.',
               'The face is sculpted with the kit\'s face operations (cfg/head.json): an old man of no particular likeness.']),
     # people/gnome/purple, pictures 561-569 (Martridge of SCR_006): a squat little man with a head as big as a grown man's, a long
