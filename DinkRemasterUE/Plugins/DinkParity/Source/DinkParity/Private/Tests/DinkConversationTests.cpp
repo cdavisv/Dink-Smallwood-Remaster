@@ -14,6 +14,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "FileHelpers.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
 #include "Misc/App.h"
@@ -26,7 +27,7 @@ namespace
 class FDinkTalkFacingCheck : public IAutomationLatentCommand
 {
 public:
-	explicit FDinkTalkFacingCheck(FAutomationTestBase* InTest) : Test(InTest) {}
+	FDinkTalkFacingCheck(FAutomationTestBase* InTest, TFunction<void(UDinkDirector&, bool)> InFreeze) : Test(InTest), Freeze(MoveTemp(InFreeze)) {}
 
 	bool Update() override
 	{
@@ -73,16 +74,22 @@ public:
 			Test->TestTrue(TEXT("before the talk Mother looks past Dink"), HerAngle > 45.0);
 			Test->TestTrue(TEXT("...and nobody is in a talk"), !Talk->IsTalking());
 			if (!Test->TestTrue(TEXT("the talk key starts her talk"), Story->TryTalk(Hero))) return true;
+			PC->SetControlRotation(FRotator(-12.0, (-ToDink).Rotation().Yaw + 90.0, 0.0)); // she stands off to the left of the picture
 			Hero->SetActorRotation(FRotator(0.0, (-ToDink).Rotation().Yaw + 40.0, 0.0)); // within the 1997 rule he may look well past her
 			Next(2); return false;
 		}
-		if (Stage == 2 && Frame > 120)
+		if (Stage == 2 && Frame > 240)
 		{
 			Test->AddInfo(FString::Printf(TEXT("Mother %.0f degrees off Dink before, %.0f in the talk; Dink %.0f off her"), Before, HerAngle, HisAngle));
 			Test->TestTrue(TEXT("in the talk Mother looks at Dink"), HerAngle < 10.0);
 			Test->TestTrue(TEXT("...and Dink at her"), HisAngle < 10.0);
 			Test->TestEqual(TEXT("her sprite keeps its 1997 direction"), D->FindSprite(Handle)->Dir, Dir);
 			Test->TestEqual(TEXT("...and her actor its yaw"), float(Actor->GetActorRotation().Yaw), Yaw, 0.1f);
+			FVector Eye; FRotator View;
+			PC->GetPlayerViewPoint(Eye, View);
+			const float Seen = FMath::FindDeltaAngleDegrees(float(View.Yaw), float((Actor->GetActorLocation() - Eye).Rotation().Yaw));
+			Test->AddInfo(FString::Printf(TEXT("Mother is seen %.0f degrees from the middle of the picture"), Seen));
+			Test->TestTrue(TEXT("the view has turned so that Mother is in the picture"), FMath::Abs(Seen) < 38.f);
 			Story->KillInstance(Story->GetTalkInstance(), TEXT("test"));
 			Next(3); return false;
 		}
@@ -92,6 +99,20 @@ public:
 			if (Frame < 240) return false;
 			Test->TestTrue(TEXT("the talk is over"), !Talk->IsTalking());
 			Test->TestEqual(TEXT("...and Mother looks where she looked before"), HerAngle, Before, 6.0);
+			// A scene that freezes Dink in the middle of a jump: he lands, and only then is he held.
+			Hero->SetActorLocation(Hero->GetActorLocation() + FVector(0.0, 0.0, 60.0), false, nullptr, ETeleportType::TeleportPhysics);
+			High = Hero->GetActorLocation();
+			Freeze(*D, true);
+			Next(4); return false;
+		}
+		if (Stage == 4 && Frame > 90)
+		{
+			Test->AddInfo(FString::Printf(TEXT("frozen 60 cm above the floor: he came down %.0f cm"), High.Z - Hero->GetActorLocation().Z));
+			Test->TestTrue(TEXT("frozen in the air Dink lands"), !Hero->GetCharacterMovement()->IsFalling() && High.Z - Hero->GetActorLocation().Z > 50.0);
+			Test->TestEqual(TEXT("...straight down"), float(FVector::Dist2D(High, Hero->GetActorLocation())), 0.f, 0.5f);
+			Test->TestEqual(TEXT("...and is held without gravity as before"), Hero->GetCharacterMovement()->GravityScale, 0.f);
+			Freeze(*D, false);
+			Test->TestTrue(TEXT("let go, he has his gravity again"), Hero->GetCharacterMovement()->GravityScale > 0.f);
 			return true;
 		}
 		return false;
@@ -100,9 +121,11 @@ public:
 private:
 	void Next(int32 To) { Stage = To; Frame = 0; }
 	FAutomationTestBase* Test;
+	TFunction<void(UDinkDirector&, bool)> Freeze;
 	double Began = 0.0, Before = 0.0;
 	int32 Stage = 0, Frame = 0, Handle = 0, Dir = 0;
 	float Yaw = 0.f;
+	FVector High = FVector::ZeroVector;
 	TWeakObjectPtr<AActor> Actor;
 	TWeakObjectPtr<UDinkHumanoidComponent> Mother;
 };
@@ -130,6 +153,11 @@ bool FDinkTalkFacingTest::RunTest(const FString&)
 	TestEqual(TEXT("a glance is enough"), P::StepYaw(10.f, 14.f, 6.f, 200.f, .1f), 10.f);
 	TestEqual(TEXT("a turn takes the short way"), P::StepYaw(160.f, -170.f, 6.f, 100.f, .1f), 170.f, .01f);
 	TestEqual(TEXT("...and stops at its end"), P::StepYaw(0.f, 30.f, 6.f, 1000.f, .1f), 30.f, .01f);
+	TestEqual(TEXT("the other one seen beside Dink: the view stays"), P::ViewError(15.f, -12.f), 0.f);
+	TestEqual(TEXT("...on either side of him"), P::ViewError(-30.f, -12.f), 0.f);
+	TestTrue(TEXT("...hidden behind Dink: it turns the shorter way"), P::ViewError(-10.f, -12.f) < 0.f && P::ViewError(-14.f, -12.f) > 0.f);
+	TestTrue(TEXT("...off to the left: it turns left"), P::ViewError(-80.f, -12.f) < -40.f);
+	TestTrue(TEXT("...off to the right: it turns right"), P::ViewError(70.f, -12.f) > 30.f);
 	if (!IFileManager::Get().FileExists(*(FPaths::ProjectContentDir() / TEXT("Dink/Data/Art/animation_pass.json"))))
 	{ AddWarning(TEXT("skipped: animation pass manifest absent")); return true; }
 	const FString File = FPackageName::LongPackageNameToFilename(TEXT("/Game/Dink/_Generated/Maps/L_Greybox_Stonebrook"), FPackageName::GetMapPackageExtension());
@@ -137,7 +165,7 @@ bool FDinkTalkFacingTest::RunTest(const FString&)
 	FAssetCompilingManager::Get().FinishAllCompilation();
 	ADD_LATENT_AUTOMATION_COMMAND(FDinkTalkFixedStep(true));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
-	ADD_LATENT_AUTOMATION_COMMAND(FDinkTalkFacingCheck(this));
+	ADD_LATENT_AUTOMATION_COMMAND(FDinkTalkFacingCheck(this, [](UDinkDirector& D, bool bOn) { D.SetFrozen(1, bOn); }));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	ADD_LATENT_AUTOMATION_COMMAND(FDinkTalkFixedStep(false));
 	return true;
