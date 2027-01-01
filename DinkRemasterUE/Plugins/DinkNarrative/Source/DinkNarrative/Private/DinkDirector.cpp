@@ -641,6 +641,8 @@ void UDinkDirector::RegisterCommands()
 				const bool bPastEdge = bDinkCanWalkOffScreen && (Dink.X < 20.0 || Dink.X > 620.0 || Dink.Y < 0.0 || Dink.Y > 400.0);
 				if (Greybox->GotoScreen(Target, bPastEdge ? FMath::Clamp(Dink.X - 20.0, 0.0, 599.0) : Dink.X - 20.0, bPastEdge ? FMath::Clamp(Dink.Y, 0.0, 399.0) : Dink.Y, true))
 				{
+					const ADinkScreenVolume* Shown = Greybox->GetCurrentScreen();
+					if (Shown && Shown->ScreenNumber != Target) Greybox->WaitForLoadedScreen();
 					// load_map also stops movement. Otherwise the last outdoor stride can
 					// carry Dink from y 383 across the room exit at 393 on the next tick.
 					if (APawn* Pawn = Cast<APawn>(Dink.Actor.Get()))

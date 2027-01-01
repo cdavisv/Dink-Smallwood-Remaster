@@ -100,6 +100,7 @@ namespace
 				Hero->AddMovementInput(FVector::RightVector, 1.f, true);
 				Director->Execute(Instance ? *Instance : Stand, FDinkStoryLine::Parse(TEXT(">> load_screen"), { TEXT("cmd"), TEXT("src:1") }));
 				Test->TestTrue(TEXT("the pawn overlaps the door's trigger after load_screen"), Exit->IsOverlappingActor(Hero));
+				Test->TestFalse(TEXT("loading the screen he is on needs no black view"), Greybox->IsWaitingForLoadedScreen());
 				Test->TestTrue(TEXT("load_screen stops the stride from the previous screen"), Movement->Velocity.IsNearlyZero());
 				Test->TestTrue(TEXT("load_screen consumes the previous screen's pending movement"), Hero->GetPendingMovementInputVector().IsNearlyZero());
 				Wait = World->GetTimeSeconds() + 1.0;
@@ -110,13 +111,30 @@ namespace
 			{
 				return false;
 			}
+			if (Stage == 2)
+			{
+				Test->TestEqual(TEXT("a view into the room stays"), UDinkGreyboxSubsystem::YawIntoRoom(-100., FVector2D(0., -900.)), -100.);
+				Test->TestEqual(TEXT("a view at the wall turns to the room's middle"), UDinkGreyboxSubsystem::YawIntoRoom(90., FVector2D(0., -900.)), -90., .01);
+				Test->TestFalse(TEXT("and not longer"), Greybox->IsWaitingForLoadedScreen());
+				Test->TestEqual(TEXT("the loaded screen is entered"), Greybox->GetCurrentScreen() ? Greybox->GetCurrentScreen()->ScreenNumber : 0, 1);
+				return true;
+			}
 			Greybox->RefreshCurrentScreen();
 			const ADinkScreenVolume* Now = Greybox->FindScreenAt(Hero->GetActorLocation());
 			Test->TestEqual(TEXT("load_screen into a warp's trigger: Dink stays on SCR_001 (no warp, as in the original)"), Now ? Now->ScreenNumber : 0, 1);
 			Test->TestTrue(TEXT("and not at the warp's destination"), FVector2D(Hero->GetActorLocation() - Exit->DestLocation).Size() > 200.0);
 			Test->TestTrue(TEXT("the same exit remains usable"), Exit->TryWarp(Hero));
 			Test->AddInfo(FString::Printf(TEXT("placed at pixel %d,%d of SCR_001"), Pixel.X, Pixel.Y));
-			return true;
+			Greybox->RefreshCurrentScreen();
+			Story->GetFacts()->SetFact(TEXT("player_map"), 1);
+			Director->GetDink().X = 320.;
+			Director->GetDink().Y = 250.;
+			FDinkScriptInstance Stand;
+			Director->Execute(Stand, FDinkStoryLine::Parse(TEXT(">> load_screen"), { TEXT("cmd"), TEXT("src:1") }));
+			Test->TestTrue(TEXT("the view is black until the loaded screen is entered (A370)"), Greybox->IsWaitingForLoadedScreen());
+			Wait = World->GetTimeSeconds() + .5;
+			Stage = 2;
+			return false;
 		}
 
 	private:

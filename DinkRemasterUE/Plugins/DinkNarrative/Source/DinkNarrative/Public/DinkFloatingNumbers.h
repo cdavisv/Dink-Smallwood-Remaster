@@ -33,6 +33,11 @@ public:
 	/** The text of the newest number (tests). */
 	FString NewestText() const;
 
+	/** The glyph height at a distance from the camera: Full as far as FullSizeCm and farther, and nearer in proportion, so that a number
+	 *  over a monster right in front of the camera never fills the view. */
+	static float SizeAt(float Full, double DistanceCm) { return Full * float(FMath::Clamp(DistanceCm / FullSizeCm, .1, 1.)); }
+	static constexpr double FullSizeCm = 600.;
+
 	/** One second on screen, as kill 1000. */
 	static constexpr float LifeSeconds = 1.f;
 	/** Rise over that second: the original's 60 px is a little more than a monster's height; here about one body. */
@@ -52,6 +57,7 @@ private:
 		TWeakObjectPtr<AActor> Actor;
 		TWeakObjectPtr<UTextRenderComponent> Text, Shadow;
 		FVector Start = FVector::ZeroVector;
+		float Size = 0.f;
 		float Age = 0.f;
 	};
 	TArray<FLive> Live;
