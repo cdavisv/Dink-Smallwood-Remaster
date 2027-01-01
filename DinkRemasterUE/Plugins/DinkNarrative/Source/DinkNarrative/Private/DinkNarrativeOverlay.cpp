@@ -1217,12 +1217,18 @@ namespace DinkOverlay
 			// Gold and magic charge on the bottom line.
 			const float LineY = Pos.Y + Size.Y - 30.f * Scale;
 			P.Box(FVector2f(Badge.X + 2.f * Scale, LineY + 3.f * Scale), FVector2f(12.f, 12.f) * Scale, FLinearColor(0.98f, 0.80f, 0.28f, 1.f), 6.f * Scale);
-			P.Text(FVector2f(Badge.X + 22.f * Scale, LineY), FString::Printf(TEXT("%d gold"), Fact(TEXT("gold"))), Font(TEXT("Regular"), 12.f * Scale), TextMain);
+			const FString GoldText = FString::Printf(TEXT("%d gold"), Fact(TEXT("gold")));
+			const FSlateFontInfo GoldFont = Font(TEXT("Regular"), 12.f * Scale);
+			const float GoldX = Badge.X + 22.f * Scale;
+			P.Text(FVector2f(GoldX, LineY), GoldText, GoldFont, TextMain);
 			const int32 Cost = Fact(TEXT("magic_cost"));
 			if (Cost > 0)
 			{
-				P.Text(FVector2f(BX + 34.f * Scale, LineY + 1.f * Scale), TEXT("MAGIC"), Label, TextDim);
-				Bar(FVector2f(BX + 80.f * Scale, LineY + 5.f * Scale), FVector2f(BW - 80.f * Scale, 7.f * Scale), static_cast<float>(Fact(TEXT("magic_level"))) / Cost,
+				// Four and more digits of gold reach past the label's usual place ("1505 goldMAGIC"): it moves right, and the bar gives way.
+				const float MagicX = FMath::Max(BX + 34.f * Scale, GoldX + FPainter::Measure(GoldText, GoldFont).X + 12.f * Scale);
+				const float BarX = MagicX + FPainter::Measure(TEXT("MAGIC"), Label).X + 8.f * Scale;
+				P.Text(FVector2f(MagicX, LineY + 1.f * Scale), TEXT("MAGIC"), Label, TextDim);
+				Bar(FVector2f(BarX, LineY + 5.f * Scale), FVector2f(FMath::Max(BX + BW - BarX, 30.f * Scale), 7.f * Scale), static_cast<float>(Fact(TEXT("magic_level"))) / Cost,
 					Fact(TEXT("magic_level")) >= Cost ? FLinearColor(0.55f, 0.75f, 1.f, 1.f) : MagicBlue);
 			}
 

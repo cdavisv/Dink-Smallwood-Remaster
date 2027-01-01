@@ -515,7 +515,7 @@ public:
 	 * (UDinkArtFamilySubsystem::SetPlacementPicture). A placement without such an override shows its imported picture again. Fitted
 	 * barrels publish their own released picture and are left alone. Nothing here touches hardness, collision or scripts.
 	 */
-	void PresentPlacementPictures(int32 Screen) const;
+	void PresentPlacementPictures(int32 Screen, const FDinkOriginId& Only = FDinkOriginId()) const;
 	/** One placement actor of PresentPlacementPictures: Seq/Frame is the picture to show; bSaved when it comes from the save. */
 	bool PresentPlacementPicture(class ADinkPlaceholderActor& Actor, int32 Seq, int32 Frame, bool bSaved) const;
 	/**

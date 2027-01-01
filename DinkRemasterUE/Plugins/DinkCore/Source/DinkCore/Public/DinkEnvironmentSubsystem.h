@@ -10,6 +10,7 @@ class ADinkScreenVolume;
 class ADinkPlaceholderActor;
 class UPointLightComponent;
 class UPostProcessComponent;
+class UMeshComponent;
 class USceneComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
@@ -156,6 +157,8 @@ class DINKCORE_API UDinkEnvironmentSubsystem : public UTickableWorldSubsystem
 
 public:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
+	/** Whether the indoor light may swap this sprite card's material for its lit copy; not the card of a smashed fitted barrel. */
+	static bool MayRelightCard(const UMeshComponent& Card);
 	virtual void OnWorldBeginPlay(UWorld& World) override;
 	virtual void Tick(float DeltaTime) override;
 	virtual void Deinitialize() override;
@@ -189,6 +192,19 @@ public:
 	{
 		const FRoomEdge* Edge = RoomEdges.Find(ScreenNumber);
 		return Edge && !Edge->bEmpty && Edge->Portal.A > 0.f ? &Edge->Portal : nullptr;
+	}
+	/** The faces of this room's drawn walls in map pixels, its main part and its wing; none without a drawn edge inside the screen. */
+	TArray<FIntRect> DrawnRoom(int32 ScreenNumber) const
+	{
+		TArray<FIntRect> Parts;
+		const FRoomEdge* Edge = RoomEdges.Find(ScreenNumber);
+		if (!Edge || Edge->bEmpty) return Parts;
+		for (const FLinearColor& P : { Edge->Room, Edge->Wing })
+		{
+			const FIntRect R(FMath::CeilToInt32(P.R), FMath::CeilToInt32(P.G), FMath::FloorToInt32(P.B), FMath::FloorToInt32(P.A));
+			if (R.Width() > 0 && R.Height() > 0 && (R.Min.X > 0 || R.Min.Y > 0 || R.Max.X < 600 || R.Max.Y < 400)) Parts.Add(R);
+		}
+		return Parts;
 	}
 	bool IsSceneryPreloaded() const { return bSceneryPreloaded; }
 

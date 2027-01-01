@@ -5,6 +5,7 @@
 #include "Engine/EngineTypes.h"
 #include "UObject/StrongObjectPtr.h"
 
+class USceneComponent;
 class ADinkPlaceholderActor;
 class UStaticMesh;
 class UStaticMeshComponent;
@@ -165,4 +166,6 @@ namespace DinkFamilyCollisionFit
     DINKCORE_API bool ProjectLegacyCard(const FDinkLegacyPictureDescriptor& Source,
         const FDinkLegacyPictureDescriptor& Displayed,const FTransform& ImportedBaseline,
         FTransform& Out,FString& Error);
+    /** Puts the smashed barrel at Relative. OutWorld is the pose it really got; false when that is not World. */
+    DINKCORE_API bool PublishReleasedPose(USceneComponent& Child,const FTransform& Relative,const FTransform& World,FTransform& OutWorld);
 }

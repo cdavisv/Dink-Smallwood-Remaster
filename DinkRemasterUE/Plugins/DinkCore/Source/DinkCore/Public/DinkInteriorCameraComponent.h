@@ -215,6 +215,7 @@ private:
     bool bSnapClearance = false;
     bool bShoulderDropped = false;
     TBitArray<> RoomPixels;
+    bool bRoomDressed=false;   // the furniture of RoomScreen stood when its room was made
     TWeakObjectPtr<ADinkScreenVolume> RoomScreen;
     int32 RoomTries = 0;
     float OutdoorArm = 400.f;

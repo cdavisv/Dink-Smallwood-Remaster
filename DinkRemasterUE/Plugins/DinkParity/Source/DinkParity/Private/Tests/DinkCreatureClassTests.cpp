@@ -583,6 +583,56 @@ bool FDinkCreatureClassFollowTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassTransformTest, "Dink.Art.CreatureClass.ScriptTurnsASpriteIntoAnotherCreature", DINK_TEST_FLAGS)
+bool FDinkCreatureClassTransformTest::RunTest(const FString&)
+{
+	// The cult (s2-cult.c): a girl sprite gets the script of a bonca (s2-cbon.c: base_walk 530, base_death 550). She fought on as
+	// a girl, and her remains were the 1997 picture on a card, because no corpse of the girl's row has sequence 55x (31 Dec 2026).
+	if (!ShippedPillbugRowReady(*this)) return true;
+	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	FClassArtMode Art(2);
+	FPillbugScene Scene;
+	if (!TestTrue(TEXT("scene starts"), Scene.Start(Plane))) return false;
+	ON_SCOPE_EXIT { Scene.Stop(); };
+	FDinkScriptInstance Caller; Caller.Id = 900001; Caller.Sprite = 1; Caller.Screen = FPillbugScene::Screen;
+	Scene.D->Execute(Caller, FDinkStoryLine::Parse(TEXT(">> create_sprite 320 200 0 331 1"), { TEXT("cmd"), TEXT("src:1") }));
+	int32 Girl = 0;
+	for (const auto& Pair : Scene.D->GetSprites()) if (Pair.Value.bSpawned && Pair.Value.GetProp(TEXT("pseq")) == 331) Girl = Pair.Key;
+	FDinkSprite* Sprite = Scene.D->FindSprite(Girl);
+	if (!TestNotNull(TEXT("the girl is made"), Sprite)) return false;
+	AActor* Actor = Sprite->Actor.Get();
+	Scene.Presenter->Present();
+	UDinkCreatureClassComponent* Body = UDinkCreatureSubsystem::FindClassBody(Actor);
+	if (!TestNotNull(TEXT("she has a body"), Body)) return false;
+	TestEqual(TEXT("a girl's"), Body->GetClassId(), FName(TEXT("npc_girl")));
+	const FVector Stood = Body->GetShownLocation();
+	Sprite->Props.Add(TEXT("base_walk"), 530);
+	Scene.Presenter->Present();
+	TestTrue(TEXT("the walk base alone changes nothing: the picture is still the girl's"), UDinkCreatureSubsystem::FindClassBody(Actor) == Body);
+	Sprite->Props.Add(TEXT("brain"), 9);
+	Sprite->Props.Add(TEXT("hitpoints"), 20);
+	Sprite->Props.Add(TEXT("base_death"), 550);
+	Sprite->Props.Add(TEXT("seq"), 533);
+	Sprite->Props.Add(TEXT("pseq"), 533);
+	Scene.Presenter->Present();
+	UDinkCreatureClassComponent* Beast = UDinkCreatureSubsystem::FindClassBody(Actor);
+	if (!TestNotNull(TEXT("there is a body after the change"), Beast)) return false;
+	TestEqual(TEXT("the bonca's"), Beast->GetClassId(), FName(TEXT("bonca_brown")));
+	TestTrue(TEXT("on the same spot of ground"), Beast->GetShownLocation().Equals(Stood, 1.0));
+	TArray<UDinkCreatureClassComponent*> Bodies;
+	Actor->GetComponents(Bodies);
+	TestEqual(TEXT("and only one"), Bodies.Num(), 1);
+	Scene.Presenter->Present();
+	TestTrue(TEXT("the next frame keeps it"), UDinkCreatureSubsystem::FindClassBody(Actor) == Beast);
+	const int32 Before = Scene.Creatures->GetCorpseCount();
+	Scene.Game->HurtThing(Girl, 100);
+	Scene.Game->ProcessDamage();
+	Scene.Story->RunUntilIdle();
+	Scene.Presenter->Present();
+	TestEqual(TEXT("its kill leaves the bonca's carcass"), Scene.Creatures->GetCorpseCount(), Before + 1);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkCreatureClassScriptRemainsTest, "Dink.Art.CreatureClass.ScriptShownCorpsePictureLeavesTheCorpse", DINK_TEST_FLAGS)
 bool FDinkCreatureClassScriptRemainsTest::RunTest(const FString&)
 {

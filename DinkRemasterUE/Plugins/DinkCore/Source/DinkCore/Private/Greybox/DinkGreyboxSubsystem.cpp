@@ -353,6 +353,15 @@ namespace
 			}
 			Card->SetWorldRotation(FRotator(0.0, Yaw, 0.0));
 		}
+	}
+
+	/** The pieces that turn with the camera in both card paths: script picture cards and the pickup hearts of "faces_camera" rows. */
+	void FaceScriptPiecesToCamera(UWorld& World)
+	{
+		if (CVarDinkBillboard.GetValueOnGameThread() == 0 || World.GetNetMode() == NM_DedicatedServer || !FApp::CanEverRender()) return;
+		const APlayerController* PC = World.GetFirstPlayerController();
+		if (!PC || !PC->PlayerCameraManager) return;
+		const FVector Camera = PC->PlayerCameraManager->GetCameraLocation();
 		// The 1997 pictures of script-created sprites that have no family mesh (UDinkArtFamilySubsystem::DressScriptSprite).
 		TArray<TWeakObjectPtr<UStaticMeshComponent>>& Pictures = UDinkArtFamilySubsystem::ScriptPictureCards();
 		for (int32 I = Pictures.Num() - 1; I >= 0; --I)
@@ -376,6 +385,7 @@ namespace
 			const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(-To.X, To.Y));
 			if (FMath::Abs(FRotator::NormalizeAxis(Card->GetComponentRotation().Yaw - Yaw)) >= 0.5) Card->SetWorldRotation(FRotator(0.0, Yaw, 0.0));
 		}
+		UDinkArtFamilySubsystem::FaceCamera(World, Camera, double(CVarDinkBillboardRange.GetValueOnGameThread()));
 	}
 }
 
@@ -611,6 +621,7 @@ void UDinkGreyboxSubsystem::Tick(float DeltaTime)
 	DINK_PERF_SCOPE(Dink_Greybox_Tick);
 	UWorld* World = GetWorld();
 	if (DinkPerf::FixesEnabled()) FaceNearbyCardsToCamera(*World); else FaceCardsToCamera(*World);
+	FaceScriptPiecesToCamera(*World);
     APlayerController* IntentPC=World->GetFirstPlayerController();
     ObserveDoorMovement(IntentPC ? Cast<ACharacter>(IntentPC->GetPawn()) : nullptr);
 	const double Now = World->GetTimeSeconds();

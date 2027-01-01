@@ -4,6 +4,7 @@
 #include "DinkTestHelpers.h"
 #include "Materials/MaterialInterface.h"
 #include "DinkArtFamilySubsystem.h"
+#include "DinkEnvironmentSubsystem.h"
 #include "DinkFlickerLightComponent.h"
 #include "DinkOriginComponent.h"
 #include "DinkStorySubsystem.h"
@@ -20,6 +21,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/ScopeExit.h"
+#include "PhysicsEngine/BodySetup.h"
 #include "Dom/JsonObject.h"
 #include "Editor.h"
 #include "Engine/StaticMesh.h"
@@ -54,6 +56,98 @@ namespace
 		P.bHardnessOnly = bHardnessOnly;
 		return P;
 	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkShippedSmashedBarrelTest, "Dink.Art.Family.ShippedSmashedBarrel", DINK_TEST_FLAGS)
+bool FDinkShippedSmashedBarrelTest::RunTest(const FString&)
+{
+	// The fitted barrels show their smashed mesh only when the shipped families.json asks for it and the asset keeps the rules
+	// of PrepareCollisionFitReleaseCandidate; without it they show the 1997 picture, several times Dink's size.
+	FString Text, Error;
+	FDinkReleasedFamilyVisualBinding Binding;
+	if (!TestTrue(TEXT("families.json"), FFileHelper::LoadFileToString(Text, *DinkArtFamily::DefaultFamiliesPath())) ||
+		!TestTrue(TEXT("the binding is valid"), DinkFamilyCollisionFit::ParseReleasedVisual(Text, Binding, Error)) ||
+		!TestTrue(TEXT("a smashed barrel mesh is asked for"), Binding.bRequested)) return false;
+	const UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Binding.Mesh);
+	if (!TestNotNull(TEXT("the smashed barrel"), Mesh)) return false;
+	TestTrue(TEXT("no navigation data"), !Mesh->bHasNavigationData && !Mesh->GetNavCollision());
+	TestTrue(TEXT("no collision"), !Mesh->GetBodySetup() || Mesh->GetBodySetup()->AggGeom.GetElementCount() == 0);
+	const FVector Size = Mesh->GetBoundingBox().GetSize();
+	TestTrue(TEXT("it lies flat at real size"), Size.X > 80 && Size.X < 200 && Size.Y > 80 && Size.Y < 200 && Size.Z > 2 && Size.Z < 40);
+	if (!TestEqual(TEXT("materials"), Mesh->GetStaticMaterials().Num(), Binding.Materials.Num())) return false;
+	for (int32 I = 0; I < Binding.Materials.Num(); ++I)
+		TestEqual(TEXT("material in its slot"), GetPathNameSafe(Mesh->GetMaterial(I)), Binding.Materials[I]);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkShippedSmashedCrateTest, "Dink.Art.Family.ShippedSmashedCrates", DINK_TEST_FLAGS)
+bool FDinkShippedSmashedCrateTest::RunTest(const FString&)
+{
+	// A crate comes apart at its second picture and stays so at the last (443/7, 444/7); without these rows all 31 crates of the
+	// game fell back to the flat 1997 picture.
+	FString Text;
+	TArray<FDinkFamilyBinding> Bindings;
+	TArray<FString> Errors;
+	if (!TestTrue(TEXT("families.json"), FFileHelper::LoadFileToString(Text, *DinkArtFamily::DefaultFamiliesPath())) ||
+		!TestTrue(TEXT("it parses"), DinkArtFamily::ParseFamilies(Text, Bindings, Errors))) return false;
+	for (const TPair<int32, FName>& Kind : { TPair<int32, FName>(443, TEXT("crate")), TPair<int32, FName>(444, TEXT("crate_small")) })
+	{
+		const FDinkFamilyBinding* Whole = DinkArtFamily::Resolve(Bindings, Kind.Key, Kind.Value, 1);
+		const FDinkFamilyBinding* Broken = DinkArtFamily::Resolve(Bindings, Kind.Key, Kind.Value, 2);
+		const FDinkFamilyBinding* Kept = DinkArtFamily::Resolve(Bindings, Kind.Key, Kind.Value, 7);
+		if (!TestTrue(TEXT("rows for the whole, the breaking and the smashed crate"), Whole && Broken && Kept)) return false;
+		TestEqual(TEXT("the kept heap is the one of the blow"), Kept->Mesh, Broken->Mesh);
+		TestEqual(TEXT("it lies where the whole crate stood"), Kept->StandsAs, Whole->Mesh);
+		const UStaticMesh* Crate = LoadObject<UStaticMesh>(nullptr, *Whole->Mesh);
+		const UStaticMesh* Heap = LoadObject<UStaticMesh>(nullptr, *Kept->Mesh);
+		if (!TestTrue(TEXT("both meshes"), Crate && Heap)) return false;
+		TestTrue(TEXT("the same wood"), Heap->GetMaterial(0) && Heap->GetMaterial(0) == Crate->GetMaterial(0));
+		TestTrue(TEXT("no navigation data, no collision"), !Heap->bHasNavigationData && (!Heap->GetBodySetup() || Heap->GetBodySetup()->AggGeom.GetElementCount() == 0));
+		const FVector Was = Crate->GetBoundingBox().GetSize(), Is = Heap->GetBoundingBox().GetSize();
+		TestTrue(TEXT("a flat heap"), Is.Z > 5 && Is.Z < 20 && Is.Z < Was.Z / 2);
+		TestTrue(TEXT("that keeps clear of walls and neighbours"), Is.X < Was.X + 60 && Is.Y < Was.Y + 60);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkSmashedBarrelIndoorsTest, "Dink.Art.Family.IndoorLightLeavesTheSmashedBarrel", DINK_TEST_FLAGS)
+bool FDinkSmashedBarrelIndoorsTest::RunTest(const FString&)
+{
+	// The indoor light gives sprite cards a lit copy of their material. On a smashed fitted barrel the release check then found
+	// another material than it had published, and the room stayed in its loading gate (S161_P22, only in a game that draws).
+	ADinkPlaceholderActor* Barrel = NewObject<ADinkPlaceholderActor>();
+	if (!TestNotNull(TEXT("its card"), Barrel->Card.Get())) return false;
+	TestTrue(TEXT("a whole barrel's card may be lit"), UDinkEnvironmentSubsystem::MayRelightCard(*Barrel->Card));
+	Barrel->bHasPublishedLegacyPicture = true;
+	TestFalse(TEXT("a smashed fitted barrel's card stays as published"), UDinkEnvironmentSubsystem::MayRelightCard(*Barrel->Card));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkSmashedBarrelPlacesTest, "Dink.Art.Family.SmashedBarrelStandsAnywhere", DINK_TEST_FLAGS)
+bool FDinkSmashedBarrelPlacesTest::RunTest(const FString&)
+{
+	// An exact comparison of the pose refused the smashed barrel on S209 and left the screen in its loading gate for good.
+	FRandomStream Random(209);
+	auto* Root = NewObject<USceneComponent>();
+	auto* Child = NewObject<USceneComponent>();
+	Child->SetupAttachment(Root);
+	int32 Refused = 0, Inexact = 0;
+	for (int32 I = 0; I < 500; ++I)
+	{
+		Root->SetWorldTransform(FTransform(FRotator(0, Random.FRandRange(-180.f, 180.f), 0),
+			FVector(Random.FRandRange(-300000.f, 300000.f), Random.FRandRange(-300000.f, 300000.f), Random.FRandRange(-500.f, 900.f)), FVector(1, 1, 1)));
+		const FQuat Yaw(FVector::UpVector, Random.FRandRange(-3.f, 3.f));
+		const FTransform World(Yaw, Root->GetComponentLocation() - Yaw.RotateVector(FVector(1.37, -2.91, -.43)), FVector::OneVector);
+		FTransform Got;
+		if (!DinkFamilyCollisionFit::PublishReleasedPose(*Child, World.GetRelativeTransform(Root->GetComponentTransform()), World, Got)) ++Refused;
+		if (!Got.Equals(World, 0)) ++Inexact;
+	}
+	TestEqual(TEXT("places that refuse the smashed barrel"), Refused, 0);
+	TestTrue(TEXT("the places include ones an exact comparison refuses"), Inexact > 0);
+	FTransform Got;
+	TestFalse(TEXT("a wrong place is still refused"), DinkFamilyCollisionFit::PublishReleasedPose(*Child, FTransform::Identity,
+		FTransform(Root->GetComponentQuat(), Root->GetComponentLocation() + FVector(1, 0, 0)), Got));
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkArtFamilyPrecedenceTest, "Dink.Art.Family.ResolverPrecedence", DINK_TEST_FLAGS)

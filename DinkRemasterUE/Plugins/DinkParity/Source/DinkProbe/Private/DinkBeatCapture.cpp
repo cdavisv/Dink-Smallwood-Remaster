@@ -39,6 +39,9 @@ namespace
 		bool bMenu = false;
 		double LastWall = 0.0;
 		double LastPeriodic = 0.0;
+		/** -DinkBeatPeriod=<seconds>: also a picture every so many seconds of the story clock (fights and scenes between the beats); 0 = off. */
+		float StoryPeriod = 0.f;
+		double LastStoryShot = 0.0;
 		// The last event processed (UDinkStorySubsystem::Events is a bounded list: find it again from the end).
 		bool bHaveEvent = false;
 		double EventTime = 0.0;
@@ -183,6 +186,11 @@ namespace
 			if (S.LastPeriodic > 0.0) { Request(TEXT("periodic"), FString::Printf(TEXT("%d"), Screen)); }
 			S.LastPeriodic = Wall;
 		}
+		if (S.StoryPeriod > 0.f && FMath::Abs(Story->GetNowMs() - S.LastStoryShot) >= S.StoryPeriod * 1000.0)
+		{
+			S.LastStoryShot = Story->GetNowMs();
+			Request(TEXT("clock"), FString::Printf(TEXT("%d"), Screen));
+		}
 		// One screenshot per frame; the rest wait their turn.
 		if (!FScreenshotRequest::IsScreenshotRequested())
 		{
@@ -258,6 +266,7 @@ void Startup()
 	if (FParse::Value(FCommandLine::Get(), TEXT("DinkBeatShots="), Dir) && !Dir.IsEmpty())
 	{
 		SetDir(Dir);
+		FParse::Value(FCommandLine::Get(), TEXT("DinkBeatPeriod="), State().StoryPeriod);
 	}
 	State().Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&Tick));
 }

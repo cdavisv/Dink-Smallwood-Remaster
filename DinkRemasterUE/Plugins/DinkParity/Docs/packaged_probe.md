@@ -305,6 +305,9 @@ The first `package.sh` of the night **failed to compile** (`redefinition of 'Ins
   Not touched: every `FProbeCommand` step, tactic, constant and the report format.
 * **`DinkProbeHold.{h,cpp}` + `DinkProbeModule.cpp`** (new): the packaged start-up alignment of section 3, active only in a game started
   with `-DinkProbeHold`.
+* **The same probe in the editor binary with `-game`** (31 Dec 2026): `UsesPIE()` asks at run time whether there is an editor, so a chapter
+  also runs in `UnrealEditor ... -game -DinkProbeHold`, rendered, without packaging. `-DinkBeatShots=<folder>` keeps a picture of every
+  beat and `-DinkBeatPeriod=<seconds>` one more every so many story seconds: `Scripts/PhotorealQA/story_pictures.sh <chapter...>`.
 * **`DinkStorySubsystem.cpp`** (outside the probe, no behaviour change): the event texts built from FNames are lower-cased
   (`Script.ToString().ToLower()` etc., four places; section 4).
 * **Scripts:** `package.sh` (see section 2), `run_packaged_tests.sh` (`-DinkProbeHold`, `Automation ...; Now; Quit`, report path).

@@ -26,6 +26,7 @@ class HeartPickups(unittest.TestCase):
             binding, = [b for b in bindings if b['family']==key]
             self.assertEqual(binding['fit'],'footprint')
             self.assertTrue(binding['scripted'] and binding['fit_script_picture'] and binding['shrink_on_pickup'])
+            self.assertTrue(binding['faces_camera'])  # seen from its side a heart is a plain ball
             self.assertTrue(binding['mesh'].endswith(f'.SM_Heart_{colour}_PR'))
             folder = 'golden_heart' if colour=='Gold' else 'heart_pickup'
             source = read(KIT/folder/('Heart_'+colour)/'manifest.json')

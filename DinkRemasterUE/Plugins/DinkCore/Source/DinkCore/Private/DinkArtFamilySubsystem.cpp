@@ -43,6 +43,7 @@
 #include "Serialization/JsonSerializer.h"
 
 const FName UDinkArtFamilySubsystem::PickupMeshTag(TEXT("DinkPickupMesh"));
+const FName UDinkArtFamilySubsystem::FacesCameraTag(TEXT("DinkFacesCamera"));
 const FName UDinkArtFamilySubsystem::FamilyTag(TEXT("DinkFamilyArt"));
 const FName UDinkArtFamilySubsystem::ScriptSpriteTag(TEXT("DinkScriptFamilyArt"));
 const FName UDinkArtFamilySubsystem::ScriptEffectTag(TEXT("DinkScriptFamilyEffect"));
@@ -53,6 +54,38 @@ TArray<TWeakObjectPtr<UStaticMeshComponent>>& UDinkArtFamilySubsystem::ScriptPic
 {
 	static TArray<TWeakObjectPtr<UStaticMeshComponent>> Cards;
 	return Cards;
+}
+
+static TArray<TWeakObjectPtr<UStaticMeshComponent>>& DinkFacingMeshes()
+{
+	static TArray<TWeakObjectPtr<UStaticMeshComponent>> Meshes;
+	return Meshes;
+}
+
+void UDinkArtFamilySubsystem::FollowCamera(UStaticMeshComponent& Mesh)
+{
+	Mesh.ComponentTags.AddUnique(FacesCameraTag);
+	DinkFacingMeshes().AddUnique(&Mesh);
+}
+
+int32 UDinkArtFamilySubsystem::FaceCamera(const UWorld& World, const FVector& Camera, double Range)
+{
+	int32 Turned = 0;
+	TArray<TWeakObjectPtr<UStaticMeshComponent>>& Meshes = DinkFacingMeshes();
+	for (int32 I = Meshes.Num() - 1; I >= 0; --I)
+	{
+		UStaticMeshComponent* Mesh = Meshes[I].Get();
+		if (!Mesh) { Meshes.RemoveAtSwap(I); continue; }
+		if (Mesh->GetWorld() != &World || !Mesh->IsRegistered() || !Mesh->IsVisible() || Mesh->bHiddenInGame) continue;
+		const FVector To = (Camera - Mesh->GetComponentLocation()) * FVector(1, 1, 0);
+		if (To.SizeSquared() > FMath::Square(Range) || To.SizeSquared() < 1.0) continue;
+		// The broad side is the local XZ plane, as a card's: +Y points at the camera.
+		const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(-To.X, To.Y));
+		if (FMath::Abs(FRotator::NormalizeAxis(Mesh->GetComponentRotation().Yaw - Yaw)) < 0.5) continue;
+		Mesh->SetWorldRotation(FRotator(0.0, Yaw, 0.0));
+		++Turned;
+	}
+	return Turned;
 }
 
 namespace
@@ -628,6 +661,7 @@ bool DinkArtFamily::ParseFamilies(const FString& Json, TArray<FDinkFamilyBinding
 		(*Row)->TryGetBoolField(TEXT("scripted"), B.bScripted);
 		(*Row)->TryGetBoolField(TEXT("shrink_on_pickup"), B.bShrinkOnPickup);
 		(*Row)->TryGetBoolField(TEXT("fit_script_picture"), B.bFitScriptPicture);
+		(*Row)->TryGetBoolField(TEXT("faces_camera"), B.bFacesCamera);
 		{
 			const TArray<TSharedPtr<FJsonValue>>* Scripts = nullptr;
 			if ((*Row)->TryGetArrayField(TEXT("scripted_scripts"), Scripts) && Scripts)
@@ -1435,11 +1469,14 @@ bool UDinkArtFamilySubsystem::DressScriptSprite(AActor* Actor, int32 Sequence, i
 		Shown->bReceivesDecals = false; // the gold a kill leaves lies in the blood; it is not painted with it
 		Shown->ComponentTags.Add(FamilyTag);
 		Shown->ComponentTags.Add(ScriptSpriteTag);
+		if (B->bFacesCamera) FollowCamera(*Shown);
 		Shown->SetStaticMesh(Mesh);
 		Actor->AddInstanceComponent(Shown);
 		Shown->RegisterComponent();
 	}
-	const double Yaw = (B->bYawFromSprite ? 0.0 : DinkArtFamily::StableYaw(Key)) + B->YawOffset;
+	// A mesh that faces the camera keeps its turn when its picture changes.
+	const double Yaw = Shown->ComponentHasTag(FacesCameraTag) && Shown->IsRegistered() ? Shown->GetComponentRotation().Yaw :
+		(B->bYawFromSprite ? 0.0 : DinkArtFamily::StableYaw(Key)) + B->YawOffset;
 	// The pulsing heart pictures vary by a few pixels. Fit once to the reference silhouette
 	// so a change of animation frame does not rock the base or fight the pickup's sp_size.
 	float Scale = Size * float(B->Scale);
@@ -1812,6 +1849,7 @@ bool UDinkArtFamilySubsystem::DressActor(ADinkPlaceholderActor& Actor)
 		Part->SetGenerateOverlapEvents(false);
 		Part->ComponentTags.Add(FamilyTag);
 		if (B->bShrinkOnPickup && P.bScripted && Pieces.Num() == 1) Part->ComponentTags.Add(PickupMeshTag);
+		if (B->bFacesCamera && Pieces.Num() == 1) FollowCamera(*Part);
 		Part->SetStaticMesh(PieceMesh);
 		DinkPerf::CacheVegetationShadows(*Part, PieceMesh);   // perf-stutter: wind-swayed trees and bushes keep cached rest-pose shadows
 		Part->SetRelativeTransform(DinkArtFamily::SpanTransform(DinkArtFamily::SeatBounds(StandsAs && PieceMesh == Mesh ? PlaceBounds : PieceMesh->GetBoundingBox(), B->bGroundAtPivot), FVector(Stand.X, Stand.Y, Lift), Yaw, Scale, Pieces[Index], B->PitchDegrees.FindRef(FName(*P.Origin))));

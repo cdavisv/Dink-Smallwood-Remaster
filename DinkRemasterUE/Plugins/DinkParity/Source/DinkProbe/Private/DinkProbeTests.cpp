@@ -73,6 +73,16 @@ namespace DinkProbeTest
 	const TCHAR* WorldMap = TEXT("/Game/Dink/_Generated/Maps/L_Greybox_World");
 	const TCHAR* StonebrookMap = TEXT("/Game/Dink/_Generated/Maps/L_Greybox_Stonebrook");
 
+	/** Whether the probe starts a PIE session: in the editor. A packaged game and the editor binary's -game play in the process's own world. */
+	inline bool UsesPIE()
+	{
+#if WITH_EDITOR
+		return GEditor != nullptr;
+#else
+		return false;
+#endif
+	}
+
 	/**
 	 * The world the probe plays in: the PIE world in the editor, the one game world of a packaged (or -game) process.
 	 * A packaged process has a single GameInstance for its whole life, so there is no second PIE-like session: the
@@ -4111,13 +4121,11 @@ namespace DinkProbeTest
 			FCtx C;
 			C.P = &Probe;
 			C.World = ProbeWorld();
-#if !WITH_EDITOR
-			// A packaged game started with -DinkProbeHold waits here, paused, until the probe starts (see DinkProbeHold.h).
-			if (DinkProbeHold::Process(C.World))
+			// A packaged (or editor binary's -game) process started with -DinkProbeHold waits here, paused, until the probe starts (see DinkProbeHold.h).
+			if (!UsesPIE() && DinkProbeHold::Process(C.World))
 			{
 				return false;
 			}
-#endif
 			APlayerController* PC = C.World ? C.World->GetFirstPlayerController() : nullptr;
 			C.Pawn = PC ? PC->GetPawn() : nullptr;
 			C.S = C.World && C.World->GetGameInstance() ? C.World->GetGameInstance()->GetSubsystem<UDinkStorySubsystem>() : nullptr;
@@ -6238,20 +6246,13 @@ namespace DinkProbeTest
 
 namespace DinkProbeTest
 {
-	/**
-	 * Runs one chapter of the play-through in PIE on the generated world. The tests are named Ch1..ChN so the automation
-	 * runner (alphabetical by path) plays them in order; each starts from the slot the previous one saved. Floor = steps the
-	 * chapter completed in the last recorded run (raise it when the game gets further). Every run is deterministic (fixed
-	 * 60 Hz step, seed 1997 in chapter 1, the generator's state travels in the save), so the floor is exact.
-	 */
-	inline bool RunChapterTest(FAutomationTestBase& T, const FChapterSpec& Spec, int32 WorldFloor, int32 StonebrookFloor)
+	/** One chapter in the game this process runs (a packaged game, or the editor binary started with -game). */
+	inline bool RunChapterInThisGame(FAutomationTestBase& T, const FChapterSpec& Spec, int32 WorldFloor)
 	{
-#if !WITH_EDITOR
 		// Packaged game (Development): the engine has already loaded GameDefaultMap (L_Greybox_World) and its game has been
 		// running since process start; there is no PIE to start and no editor world to load a map into. Only the world
 		// map is cooked, and a package that lacks it is an error, never a skip (a skipped probe passes, which would be a
 		// false pass). A cooked map is not a loose .umap on disk (IoStore), so ask the package store, not the file system.
-		(void)StonebrookFloor;
 		if (!FPackageName::DoesPackageExist(WorldMap))
 		{
 			T.AddError(FString::Printf(TEXT("%s is not in this build (the cook did not include the generated greybox)"), WorldMap));
@@ -6260,15 +6261,29 @@ namespace DinkProbeTest
 		const UWorld* Running = ProbeWorld();
 		if (Running && Running->GetOutermost()->GetName() != WorldMap)
 		{
-			T.AddError(FString::Printf(TEXT("the packaged game started on %s, not on %s (GameDefaultMap)"), *Running->GetOutermost()->GetName(), WorldMap));
+			T.AddError(FString::Printf(TEXT("the game started on %s, not on %s"), *Running->GetOutermost()->GetName(), WorldMap));
 			return true;
 		}
-		T.AddInfo(FString::Printf(TEXT("chapter %d (%s) on %s, packaged game process"), Spec.Number, *Spec.Title, WorldMap));
+		T.AddInfo(FString::Printf(TEXT("chapter %d (%s) on %s, this game process"), Spec.Number, *Spec.Title, WorldMap));
 		UseFixedTimeStep();
 		ADD_LATENT_AUTOMATION_COMMAND(FProbeCommand(&T, Spec, WorldFloor));
 		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([]() { RestoreTimeStep(); }, 0.0f));
 		return true;
-#else
+	}
+
+	/**
+	 * Runs one chapter of the play-through in PIE on the generated world. The tests are named Ch1..ChN so the automation
+	 * runner (alphabetical by path) plays them in order; each starts from the slot the previous one saved. Floor = steps the
+	 * chapter completed in the last recorded run (raise it when the game gets further). Every run is deterministic (fixed
+	 * 60 Hz step, seed 1997 in chapter 1, the generator's state travels in the save), so the floor is exact.
+	 */
+	inline bool RunChapterTest(FAutomationTestBase& T, const FChapterSpec& Spec, int32 WorldFloor, int32 StonebrookFloor)
+	{
+		if (!UsesPIE())
+		{
+			return RunChapterInThisGame(T, Spec, WorldFloor);
+		}
+#if WITH_EDITOR
 		const TCHAR* ProbeMap = WorldMap;
 		FString File = FPackageName::LongPackageNameToFilename(ProbeMap, FPackageName::GetMapPackageExtension());
 		if (!IFileManager::Get().FileExists(*File))
@@ -6302,6 +6317,8 @@ namespace DinkProbeTest
 		ADD_LATENT_AUTOMATION_COMMAND(FProbeCommand(&T, Spec, ProbeMap == WorldMap ? WorldFloor : StonebrookFloor));
 		ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([]() { RestoreTimeStep(); }, 0.0f));
+		return true;
+#else
 		return true;
 #endif
 	}

@@ -147,6 +147,8 @@ bool FDinkHardnessFittedLifecycle::RunTest(const FString& Parameters)
            !TestTrue(TEXT("disabled graphics cannot erase requested fits"),Families->IsCollisionFitRequested(Id)))return false;
     }
     FDinkFamilyFittedGeometry Geometry;if(!TestTrue(TEXT("actual cooked complex geometry"),DinkFamilyCollisionFit::ReadCookedGeometry(*Barrel,Geometry,Error)))return false;
+    // The shipped policy names a broken-barrel mesh. The first part below covers a policy without one.
+    Families->ReleasedVisualBinding={};
     Families->bReady=true;Families->bCollisionFitPolicyError=false;Families->Precedence={};Families->Bindings.Reset();Families->CollisionFitRules.Reset();
     FDinkFamilyBinding Binding;Binding.Family=TEXT("barrel");Binding.ClassId=TEXT("barrel");Binding.Mesh=Barrel->GetPathName();Binding.Fit=EDinkFamilyFit::None;Binding.bScripted=true;Families->Bindings.Add(Binding);
     FDinkFamilyCollisionFitRule ActiveRule;
@@ -657,13 +659,34 @@ bool FDinkHardnessFittedLifecycle::RunTest(const FString& Parameters)
     }
     const int32 MeshHit=Story->StartProcedure(Placement->Script,TEXT("hit"),Handle,{},209,true);
     if(!TestTrue(TEXT("second source hit really starts"),MeshHit>0))return false;Story->RunNow(MeshHit);
-    for(int32 F=0;F<180&&D->FindSprite(Handle)->bActive;++F)G->ThinkSprite(Handle,NaturalStart+4000+F*(1000.0/60.0));
+    // While it breaks (173/2 to 173/5) the card is published but not drawn: the broken barrel stands in for the giant 1997 picture.
+    const FName BreakingName(TEXT("DinkBreakingBarrel"));int32 BreakingFrames=0,GiantFrames=0;FTransform BreakingPose;
+    for(int32 F=0;F<180&&D->FindSprite(Handle)->bActive;++F)
+    {
+        G->ThinkSprite(Handle,NaturalStart+4000+F*(1000.0/60.0));
+        // Another barrel broken in the same half second redraws this one after kill_this_task took its script.
+        if(F==12)
+        {
+            const auto* Mid=D->FindSprite(Handle);
+            TestTrue(TEXT("the breaking barrel already lost its script"),Mid->bActive&&Mid->Script.IsNone()&&Mid->GetProp(TEXT("brain"))==5);
+            if(!TestTrue(TEXT("a redraw while it breaks keeps the game running"),G->RedrawRuntimeHardnessMap(209,Error)&&!G->IsHardnessLoading())){AddError(Error);return false;}
+        }
+        if(!Actor->Card->IsVisible()||Actor->Card->bHiddenInGame)continue;
+        const auto* Breaking=FindObjectFast<UStaticMeshComponent>(Actor,BreakingName);
+        if(Actor->Card->bRenderInMainPass||Actor->Card->CastShadow)++GiantFrames;
+        if(Breaking&&Breaking->IsRegistered()&&Breaking->IsVisible()&&!Breaking->bHiddenInGame&&Breaking->GetStaticMesh()==VisualMesh&&
+            Breaking->GetCollisionEnabled()==ECollisionEnabled::NoCollision){++BreakingFrames;BreakingPose=Breaking->GetComponentTransform();}
+    }
+    TestTrue(TEXT("a breaking barrel shows the broken mesh"),BreakingFrames>0);
+    TestEqual(TEXT("a breaking barrel never draws its giant 1997 card"),GiantFrames,0);
     S=D->FindSprite(Handle);auto* Released=Actor->ReleasedFamilyArt.Get();
     if(!TestNotNull(TEXT("natural final1736 publishes dedicated mesh child"),Released))return false;
     TestTrue(TEXT("natural released mesh preserves inactive/scriptend/type3/no-body domains"),!S->bActive&&S->Script.IsNone()&&S->GetProp(TEXT("pframe"))==6&&Story->GetWorldState()->GetOverrideType(Id)==EDinkOverrideType::BackgroundNoHardness&&!G->FindHardnessFitPrimitive(*S)&&!G->IsHardnessLoading());
     TestTrue(TEXT("real-size released child replaces visible giant card, not collision source"),Released->IsVisible()&&!Released->bHiddenInGame&&Released->GetStaticMesh()==VisualMesh&&Released->GetComponentScale().Equals(FVector::OneVector,0)&&Actor->Card->bHiddenInGame&&!Actor->Card->IsVisible()&&FamilyMesh->bHiddenInGame&&FamilyMesh->GetStaticMesh()==Barrel);
     TestTrue(TEXT("released child is visual only without authored/family interaction tags"),Released->GetCollisionEnabled()==ECollisionEnabled::NoCollision&&!Released->CanEverAffectNavigation()&&!Released->GetGenerateOverlapEvents()&&!Released->ComponentHasTag(UDinkArtFamilySubsystem::FamilyTag)&&!Actor->ActorHasTag(TEXT("DinkAuthoredArt")));
     TestTrue(TEXT("hidden canonical card still holds exact1736 source witness"),Actor->Card->GetMaterial(0)==FirstBrokenMaterial&&Actor->Card->GetRelativeTransform().Equals(FirstBrokenPose,0));
+    const auto* Breaking=FindObjectFast<UStaticMeshComponent>(Actor,BreakingName);
+    TestTrue(TEXT("the final broken barrel replaces its stand-in in place"),Breaking&&Breaking->bHiddenInGame&&Released->GetComponentTransform().Equals(BreakingPose,0.01));
     auto* Brain7Actor=W->SpawnActor<AActor>();const int32 Brain7Handle=D->CreateVirtualSprite(209,Placement->X+100,Placement->Y);
     auto* Brain7Sprite=D->FindSprite(Brain7Handle);Brain7Sprite->Actor=Brain7Actor;Brain7Sprite->bSpawned=false;Brain7Sprite->Props.Add(TEXT("brain"),7);Brain7Sprite->Props.Add(TEXT("seq"),173);
     for(int32 F=0;F<180&&D->FindSprite(Brain7Handle)->bActive;++F)G->ThinkSprite(Brain7Handle,NaturalStart+8000+F*(1000.0/60.0));

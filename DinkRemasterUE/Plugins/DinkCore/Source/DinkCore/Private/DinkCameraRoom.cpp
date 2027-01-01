@@ -65,4 +65,23 @@ bool BuildRoom(const TBitArray<>& Solid, int32 Width, int32 Height, int32 SeedX,
 	for (int32 I = 0; I < Width * Height; ++I) OutRoom[I] = !Outside[I];
 	return true;
 }
+
+void ExtendToWalls(TBitArray<>& Room, int32 Width, int32 Height, const FIntRect& Walls, const TBitArray<>& Tall, int32 Reach)
+{
+	if (Width <= 0 || Height <= 0 || Room.Num() != Width * Height) return;
+	const FIntRect In(FMath::Max(Walls.Min.X, 0), FMath::Max(Walls.Min.Y, 0), FMath::Min(Walls.Max.X, Width), FMath::Min(Walls.Max.Y, Height));
+	const bool bTall = Tall.Num() == Width * Height;
+	auto Take = [&](int32 I) { if (bTall && Tall[I]) return false; Room[I] = true; return true; };
+	// one column or row: from its outermost room pixels out to the walls
+	auto Line = [&](int32 From, int32 To, auto At)
+	{
+		int32 First = INDEX_NONE, Last = INDEX_NONE;
+		for (int32 I = From; I < To; ++I) if (Room[At(I)]) { if (First == INDEX_NONE) First = I; Last = I; }
+		if (First == INDEX_NONE) return;
+		if (First - From <= Reach) for (int32 I = First - 1; I >= From && Take(At(I)); --I) {}
+		if (To - 1 - Last <= Reach) for (int32 I = Last + 1; I < To && Take(At(I)); ++I) {}
+	};
+	for (int32 X = In.Min.X; X < In.Max.X; ++X) Line(In.Min.Y, In.Max.Y, [&](int32 Y) { return Y * Width + X; });
+	for (int32 Y = In.Min.Y; Y < In.Max.Y; ++Y) Line(In.Min.X, In.Max.X, [&](int32 X) { return Y * Width + X; });   // and the corners
+}
 }

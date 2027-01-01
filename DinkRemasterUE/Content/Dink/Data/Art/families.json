@@ -1461,6 +1461,50 @@
       "note": "Photoreal pass props kit (Props/manifest.json, 12 Nov 2026). Unscripted placements only: scripted ones (pickups, chests, things a script moves or kills) keep their card. Round 6: scripted crates included, like the barrel (a box script flattens the picture on a hit; placement cards are not redrawn from script state either)."
     },
     {
+      "family": "443 items/boxes/boxb1-",
+      "frame": 2,
+      "mesh": "/Game/Dink/Photoreal/Props/SM_Crate_Large_Smashed_PR.SM_Crate_Large_Smashed_PR",
+      "anchor": "hardbox",
+      "stands_as": "/Game/Dink/Photoreal/Props/SM_Crate_Large_PR.SM_Crate_Large_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "scripted": true,
+      "note": "boxb1- frame 2: the blow: the crate has come apart when its second picture shows. The 19 placements with picture 443 used to fall back to the flat 1997 picture once smashed. The heap is the crate's own boards (Props/tools/build_crate_smashed.py), lying where the crate stood. 1 Jan 2027."
+    },
+    {
+      "family": "443 items/boxes/boxb1-",
+      "frame": 7,
+      "mesh": "/Game/Dink/Photoreal/Props/SM_Crate_Large_Smashed_PR.SM_Crate_Large_Smashed_PR",
+      "anchor": "hardbox",
+      "stands_as": "/Game/Dink/Photoreal/Props/SM_Crate_Large_PR.SM_Crate_Large_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "scripted": true,
+      "note": "boxb1- frame 7: the last picture, kept on the screen and in the save. The 19 placements with picture 443 used to fall back to the flat 1997 picture once smashed. The heap is the crate's own boards (Props/tools/build_crate_smashed.py), lying where the crate stood. 1 Jan 2027."
+    },
+    {
+      "family": "444 items/boxes/boxb3-",
+      "frame": 2,
+      "mesh": "/Game/Dink/Photoreal/Props/SM_Crate_Small_Smashed_PR.SM_Crate_Small_Smashed_PR",
+      "anchor": "hardbox",
+      "stands_as": "/Game/Dink/Photoreal/Props/SM_Crate_Small_PR.SM_Crate_Small_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "scripted": true,
+      "note": "boxb3- frame 2: the blow: the crate has come apart when its second picture shows. The 12 placements with picture 444 used to fall back to the flat 1997 picture once smashed. The heap is the crate's own boards (Props/tools/build_crate_smashed.py), lying where the crate stood. 1 Jan 2027."
+    },
+    {
+      "family": "444 items/boxes/boxb3-",
+      "frame": 7,
+      "mesh": "/Game/Dink/Photoreal/Props/SM_Crate_Small_Smashed_PR.SM_Crate_Small_Smashed_PR",
+      "anchor": "hardbox",
+      "stands_as": "/Game/Dink/Photoreal/Props/SM_Crate_Small_PR.SM_Crate_Small_PR",
+      "fit": "none",
+      "yaw_from_sprite": false,
+      "scripted": true,
+      "note": "boxb3- frame 7: the last picture, kept on the screen and in the save. The 12 placements with picture 444 used to fall back to the flat 1997 picture once smashed. The heap is the crate's own boards (Props/tools/build_crate_smashed.py), lying where the crate stood. 1 Jan 2027."
+    },
+    {
       "family": "chest_small",
       "mesh": "/Game/Dink/Photoreal/Props/SM_Chest_Small_PR.SM_Chest_Small_PR",
       "yaw_offset": 40,
@@ -2907,6 +2951,7 @@
       "yaw_from_sprite": true,
       "scripted": true,
       "fit_script_picture": true,
+      "faces_camera": true,
       "shrink_on_pickup": true,
       "note": "54. Small heal. The same pulsing ruby fits the smaller card and shrinks on pickup."
     },
@@ -2917,6 +2962,7 @@
       "yaw_from_sprite": true,
       "scripted": true,
       "fit_script_picture": true,
+      "faces_camera": true,
       "shrink_on_pickup": true,
       "note": "52. Full heal. Pulsing ruby fitted to the card footprint. Shrinks on pickup."
     },
@@ -2927,6 +2973,7 @@
       "yaw_from_sprite": true,
       "scripted": true,
       "fit_script_picture": true,
+      "faces_camera": true,
       "shrink_on_pickup": true,
       "note": "53. Maximum life bonus. Placed and spawned gold hearts pulse at the 33 px footprint and grow on pickup."
     },
@@ -3735,6 +3782,16 @@
     {"family": "189 effects/spurt/sprtr- blood (made by a script)", "script_only": true, "effect": "/Game/Dink/Photoreal/Unclaimed/MI_FX_Blood_Burst.MI_FX_Blood_Burst", "effect_size_cm": 85, "script_above": true, "yaw_from_sprite": false, "fit": "none"},
     {"family": "168 effects/splode/whirl- fire round a man (made by a script)", "script_only": true, "effect": "/Game/Dink/Photoreal/FableF/MI_FX_Fire_Wall.MI_FX_Fire_Wall", "effect_size_cm": 260, "effect_light": [1.0, 0.45, 0.12, 9.0, 560], "effect_light_flicker": 0.35, "yaw_from_sprite": false, "fit": "none", "note": "31 Dec 2026. s2-cave2.c: the Cast's fire takes the prisoner; he burns while he screams, until the script takes the sprite away."}
   ],
+  "released_barrel_visual": {
+    "sequence": 173,
+    "frame": 6,
+    "mesh": "/Game/Dink/Props/Stonebrook/Cooper/SM_Barrel_Smashed_PR.SM_Barrel_Smashed_PR",
+    "materials": [
+      "/Game/Dink/Materials/Stonebrook440/MI_S440_WorkedOak.MI_S440_WorkedOak",
+      "/Game/Dink/Materials/Stonebrook440/MI_S440_CutEnds.MI_S440_CutEnds",
+      "/Game/Dink/Materials/Stonebrook440/MI_S440_WornIron.MI_S440_WornIron"
+    ]
+  },
   "collision_fit": {
     "schema": "dink-family-collision-fit/3",
     "origins": [

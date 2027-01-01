@@ -23,3 +23,27 @@ bool FDinkDoorwayCameraTest::RunTest(const FString&)
 	TestEqual(TEXT("A pivot outside the doorway is not pulled through its wall"), DoorFraction(FVector(0, 175, 150), Ray, 0., 320., 20.), 1.);
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkRoomReachesDrawnWallsTest, "Dink.Art.InteriorCamera.RoomReachesTheDrawnWalls", DINK_TEST_FLAGS)
+bool FDinkRoomReachesDrawnWallsTest::RunTest(const FString&)
+{
+	// SCR_228 in small: 1997's solid strip is 33 px deep, the drawn wall stands at its back. A camera that stopped at the strip had no
+	// room behind Dink at the south wall and looked straight down through the ceiling beams.
+	constexpr int32 W = 120, H = 120;
+	TBitArray<> Solid(true, W * H), Room;
+	for (int32 Y = 40; Y < 80; ++Y) for (int32 X = 40; X < 80; ++X) Solid[Y * W + X] = false;
+	if (!TestTrue(TEXT("a closed room"), DinkCameraRoom::BuildRoom(Solid, W, H, 60, 60, Room))) return false;
+	TestFalse(TEXT("the strip is not in it"), bool(Room[90 * W + 60]));
+	TBitArray<> Far = Room;
+	TBitArray<> Tall(false, W * H);
+	for (int32 Y = 85; Y < 110; ++Y) for (int32 X = 41; X < 50; ++X) Tall[Y * W + X] = true;   // a shelf at the south wall
+	DinkCameraRoom::ExtendToWalls(Room, W, H, FIntRect(10, 10, 110, 110), Tall);
+	TestTrue(TEXT("up to the shelf"), bool(Room[84 * W + 45]));
+	TestFalse(TEXT("not into the shelf"), bool(Room[95 * W + 45]));
+	TestTrue(TEXT("the floor in front of the drawn wall is"), bool(Room[109 * W + 60]) && bool(Room[60 * W + 10]) && bool(Room[10 * W + 109]));
+	TestFalse(TEXT("nothing behind the drawn wall"), bool(Room[110 * W + 60]) || bool(Room[60 * W + 9]));
+	DinkCameraRoom::ExtendToWalls(Far, W, H, FIntRect(0, 0, 120, 120), TBitArray<>(), 30);
+	TestEqual(TEXT("walls too far off change nothing"), Far.CountSetBits(), 1600);
+	return true;
+}
+

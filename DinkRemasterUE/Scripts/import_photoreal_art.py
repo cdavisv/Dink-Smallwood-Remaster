@@ -966,6 +966,22 @@ MEADOW_PATCHES = {f'SM_Veg_GrassPatch_{kind}_{number:02d}'
                   for kind, count in (('Tall', 3), ('Short', 2), ('Dry', 1))
                   for number in range(1, count + 1)}
 
+# The distances in cm (90 degree view, 16:9) where LOD1 and LOD2 start. LOD1 of a dead tree has no branch under 3 cm and
+# LOD2 none under 7 cm, but both keep twig cards that hung on them: nearer than this the twigs float in the air.
+FAR_LODS = {**{f'SM_Veg_DeadTree_{kind}_01': (4500., 9000.) for kind in ('Dark', 'DarkTall', 'Frosted')},
+            'SM_Veg_Willow_01': (4000., 8000.), 'SM_Veg_Willow_Large_01': (4000., 8000.),    # the same: their LOD1 has no branch under 4 cm
+            'SM_Veg_Cabbage_01': (1000., 2500.), 'SM_Veg_Mushroom_01': (470., 950.), 'SM_Veg_Mushroom_02': (470., 950.),
+            'SM_Veg_ThornBranch_01': (1000., 2000.)}
+
+
+def far_lods(mesh, name):
+    # A358: the auto sizes drew these meshes' coarse levels at 17 m (dead trees), 0.7 m (cabbage) and 0.3 m (mushrooms)
+    diameter = (16.0 / 9.0) * mesh.get_bounds().sphere_radius
+    sizes = [1.0] + [min(0.99, diameter / cm) for cm in FAR_LODS[name]]
+    if MESHES.get_lod_count(mesh) != 3 or not MESHES.set_lod_screen_sizes(mesh, sizes):
+        raise RuntimeError('Missing detail level on ' + name)
+    report.setdefault('far_lods', {})[name] = [round(x, 4) for x in sizes]
+
 
 def import_vegetation_mesh(asset, folder, materials):
     fbx = [VEG / lod['fbx'] for lod in sorted(asset['lods'], key=lambda l: l['lod'])]
@@ -987,6 +1003,8 @@ def import_vegetation_mesh(asset, folder, materials):
         sizes = [1.0, diameter / 470., diameter / 950.]
         if MESHES.get_lod_count(mesh) != 3 or not MESHES.set_lod_screen_sizes(mesh, sizes):
             raise RuntimeError('Missing grass detail level on ' + asset['name'])
+    if asset['name'] in FAR_LODS:
+        far_lods(mesh, asset['name'])
     if asset['name'] in SHRUBS | THORNS | STUMPS | FALLEN | VINES | TUFTS | FERNS | HERBS | WILDFLOWERS | BEDS:
         counts = [mesh.get_num_triangles(i) for i in range(3)]
         if counts != [r['triangles'] for r in asset['lods']]:
@@ -1021,6 +1039,12 @@ def import_vegetation_mesh(asset, folder, materials):
     report['vegetation'].append({'mesh': folder + '/' + asset['name'], 'lods': MESHES.get_lod_count(mesh), 'size_m': size,
                                  'families': asset['families'], 'reimported': changed})
 
+if 'far_lods' in ONLY:
+    # only the switch distances of the installed meshes: no source is read, no geometry changes
+    for name in FAR_LODS:
+        mesh = LIB.load_asset(BASE + '/Vegetation/' + name)
+        far_lods(mesh, name)
+        save(mesh)
 if ONLY.intersection({'vegetation','thorns','meadow','shrubs','stumps','deadwood','herbs','flowers','ferns','tufts','vines'}) and os.environ.get('DINK_PHOTOREAL_ALLOW_MIXED') != '1':
     # an export still being written has files newer than its manifest: do not import a mixed state
     manifest_time = (VEG / 'manifest.json').stat().st_mtime
