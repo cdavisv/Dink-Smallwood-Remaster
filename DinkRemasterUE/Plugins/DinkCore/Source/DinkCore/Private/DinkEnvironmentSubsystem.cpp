@@ -3542,7 +3542,7 @@ struct FDinkGrassStream
 		const auto Work = Capture(Env, Origin);
 		FJob Job;
 		Job.Output = Work;
-		Job.Task = Lanes[NextLane++ % UE_ARRAY_COUNT(Lanes)].Launch(UE_SOURCE_LOCATION,
+		Job.Task = Lanes[NextLane++ % UE_ARRAY_COUNT(Lanes)].Launch(TEXT("DinkGrassPlacement"),
 			[Input = Source, Work, Origin, Density]()
 			{
 				Work->Sample(*Input, Origin, Density, nullptr);
