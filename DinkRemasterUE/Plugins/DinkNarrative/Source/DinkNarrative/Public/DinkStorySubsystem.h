@@ -579,6 +579,9 @@ public:
 	static int32 CurrentSpriteField(const FDinkScriptInstance& I);
 	/** The talk key: runs `talk` of the nearest scripted actor in front of Pawn. True if one started. */
 	bool TryTalk(APawn* Pawn);
+	/** The last talk TryTalk started: its script instance, and a number that grows with every one (0: none yet). For presentation; not saved. */
+	int32 GetTalkInstance() const { return TalkInstance; }
+	int32 GetTalkSerial() const { return TalkSerial; }
 	/** Screen load (the engine's load_screen + draw_screen): kills scripts of the old screen, runs `main` of the new one. */
 	void OnScreenEntered(int32 Screen, bool bForceVisionRebuild=false, int32 InitialVision=0, bool bRestartSavedRuntime=false);
     bool ForceOriginalHardnessVision(FDinkScriptInstance& Caller,int32 Vision);
@@ -757,6 +760,8 @@ private:
 	/** FDinkActiveText::ShownSerial of the last text shown. */
 	int32 LastTextSerial = 0;
 	int32 CurrentInstanceId = 0;
+	int32 TalkInstance = 0, TalkSerial = 0;
+	bool NoteTalk(int32 InstanceId);
 	double NowMs = 0.0;
 	/** Guards against echoing a value back to where it came from. */
 	bool bSyncingFacts = false;

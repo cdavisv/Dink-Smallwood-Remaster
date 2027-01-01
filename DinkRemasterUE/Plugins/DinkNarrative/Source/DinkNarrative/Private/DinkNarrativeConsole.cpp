@@ -233,6 +233,18 @@ static FAutoConsoleCommandWithWorld GDinkStoryCommand(
 		}
 	}));
 
+static FAutoConsoleCommandWithWorld GDinkTalkCommand(
+	TEXT("dink.Talk"),
+	TEXT("dink.Talk: the talk key (E): Dink talks to whom he stands before."),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+	{
+		if (UDinkStorySubsystem* S = GetStory(World))
+		{
+			const APlayerController* PC = World->GetFirstPlayerController();
+			UE_LOG(LogDinkNarrative, Display, TEXT("dink.Talk: %s"), S->TryTalk(PC ? PC->GetPawn() : nullptr) ? TEXT("a talk begins") : TEXT("nobody answers"));
+		}
+	}));
+
 static FAutoConsoleCommandWithWorld GDinkAttackCommand(
 	TEXT("dink.Attack"),
 	TEXT("dink.Attack: the attack key (F / Left Ctrl): runs the armed item's use; the hit lands on its animation's hit frame."),

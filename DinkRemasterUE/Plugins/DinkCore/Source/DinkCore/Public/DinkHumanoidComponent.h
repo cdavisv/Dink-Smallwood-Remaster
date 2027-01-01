@@ -99,6 +99,9 @@ public:
 	void SetSlowCadencePower(float Power);
 	/** UDinkBodyAnimInstance::SetArmFade on this body. */
 	void SetArmFade(FVector2f Fade);
+	/** In a talk: the facing (GetShownYaw's measure) the body turns to and keeps instead of its actor's; unset: the actor's again.
+	 * Drawing only (UDinkConversationPresenter). */
+	void SetTalkYaw(const TOptional<float>& Yaw) { TalkYaw = Yaw; }
 	/** How much the head is turned towards Dink now, 0..1 (eased). */
 	float GetLookWeight() const { return LookWeight; }
 protected:
@@ -106,6 +109,7 @@ protected:
 private:
 	void UpdateLook(UDinkBodyAnimInstance& Body, float DeltaTime);
 	FDinkHumanoidPresentTickFunction PresentTick;
+	TOptional<float> TalkYaw;
 	FVector LookTarget = FVector::ZeroVector;
 	float LookWeight = 0.f;
 	bool bLooking = false;

@@ -172,7 +172,7 @@ void UDinkHumanoidComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 		Smoother.SmoothTime = CVarNpcSmoothTime.GetValueOnGameThread();
 		Smoother.TurnRateDeg = CVarNpcTurnRate.GetValueOnGameThread();
 		const float ActorYaw = float(Owner->GetActorRotation().Yaw);
-		Smoother.Update(Location, ActorYaw, DeltaTime);
+		Smoother.Update(Location, TalkYaw.Get(ActorYaw), DeltaTime);
 		LocomotionSpeed = Smoother.GetSpeed();
 		// Shown now for anything that reads the body during this frame, and again at the end of the
 		// frame (PresentTick), once the scripts have moved and turned the actor.

@@ -1711,7 +1711,7 @@ bool UDinkStorySubsystem::TryTalk(APawn* Pawn)
 		const FDinkSprite* Sprite = Director->FindSprite(Target);
 		UE_LOG(LogDinkNarrative, Log, TEXT("talk: sprite %d (%s, %s) from Dink at %.0f,%.0f dir %d on screen %d"), Target, Sprite ? *Sprite->Script.ToString() : TEXT("?"),
 			Sprite ? *Sprite->Origin.ToString() : TEXT("-"), Director->GetDink().X, Director->GetDink().Y, Director->GetDink().Dir, Director->GetDink().Screen);
-		return Sprite && StartProcedure(Sprite->Script, NAME_Talk, Target, {}, Sprite->Screen) != 0;
+		return Sprite && NoteTalk(StartProcedure(Sprite->Script, NAME_Talk, Target, {}, Sprite->Screen));
 	}
 	UE_LOG(LogDinkNarrative, Log, TEXT("talk: no sprite by the original rule from Dink at %.0f,%.0f dir %d on screen %d; nearest actor in front"),
 		Director->GetDink().X, Director->GetDink().Y, Director->GetDink().Dir, Director->GetDink().Screen);
@@ -1789,9 +1789,17 @@ bool UDinkStorySubsystem::TryTalk(APawn* Pawn)
 	{
 		const int32 Handle = Director->HandleByActor.FindRef(Best);
 		const FDinkSprite* Sprite = Director->FindSprite(Handle);
-		return Sprite && StartProcedure(Sprite->Script, NAME_Talk, Handle, {}, Sprite->Screen) != 0;
+		return Sprite && NoteTalk(StartProcedure(Sprite->Script, NAME_Talk, Handle, {}, Sprite->Screen));
 	}
-	return RunForActor(Best, NAME_Talk) != 0;
+	return NoteTalk(RunForActor(Best, NAME_Talk));
+}
+
+bool UDinkStorySubsystem::NoteTalk(int32 InstanceId)
+{
+	if (InstanceId == 0) return false;
+	TalkInstance = InstanceId;
+	++TalkSerial;
+	return true;
 }
 
 // ---------------------------------------------------------------------------------------------
