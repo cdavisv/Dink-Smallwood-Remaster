@@ -40,16 +40,40 @@ float UDinkConversationPresenter::StepYaw(float Yaw, float Wanted, float DeadBan
 	return FMath::Abs(Delta) <= DeadBand ? Yaw : FRotator::NormalizeAxis(Yaw + FMath::Clamp(Delta, -Step, Step));
 }
 
-float UDinkConversationPresenter::ViewError(float OtherAngle, float DinkAngle)
+float UDinkConversationPresenter::ViewError(float OtherAngle, float DinkAngle, float Clear)
 {
 	// Seen to the right or to the left of Dink, clear of his back and of the picture's edges: whichever takes the smaller turn.
-	constexpr float Clear = 15.f, Left = -33.f, Right = 30.f;
+	constexpr float Left = -33.f, Right = 30.f;
 	const auto Outside = [OtherAngle](float Low, float High) { return OtherAngle < Low ? OtherAngle - Low : OtherAngle > High ? OtherAngle - High : 0.f; };
 	const float LeftEnd = DinkAngle - Clear, RightStart = DinkAngle + Clear;
 	const float ToRight = Outside(FMath::Min(RightStart, Right), Right);
 	if (LeftEnd <= Left) return ToRight;
 	const float ToLeft = Outside(Left, LeftEnd);
 	return FMath::Abs(ToLeft) < FMath::Abs(ToRight) ? ToLeft : ToRight;
+}
+
+float UDinkConversationPresenter::ClearAngle(float TalkCm, float ViewCm)
+{
+	const float Widest = TalkCm >= ViewCm ? 90.f : FMath::RadiansToDegrees(FMath::Asin(TalkCm / FMath::Max(ViewCm, 1.f)));
+	return FMath::Min(15.f, .7f * Widest);
+}
+
+float UDinkConversationPresenter::PlanTurn(const FVector2D& Talk, float ViewYaw, float ViewCm, float DinkAngle)
+{
+	const float Clear = ClearAngle(float(Talk.Size()), ViewCm);
+	// What a turn costs: its degrees, much more for what stays out of place, and something for the back of the other one's head.
+	const auto Cost = [&](float Turn)
+	{
+		const double Towards = FMath::DegreesToRadians(double(ViewYaw + Turn + DinkAngle)); // from the eye to Dink
+		const FVector2D FromEye = Talk + FVector2D(FMath::Cos(Towards), FMath::Sin(Towards)) * ViewCm;
+		const float Error = ViewError(FMath::FindDeltaAngleDegrees(ViewYaw + Turn, float(FMath::RadiansToDegrees(FMath::Atan2(FromEye.Y, FromEye.X)))), DinkAngle, Clear);
+		return FMath::Abs(Turn) + 1000.f * FMath::Abs(Error) + (FromEye.Size() < ViewCm ? BackCost : 0.f);
+	};
+	float Best = 0.f, BestCost = Cost(0.f);
+	for (float Turn = 2.f; Turn <= 180.f; Turn += 2.f)
+		for (const float Side : { Turn, -Turn })
+			if (const float Here = Cost(Side); Here < BestCost) { Best = Side; BestCost = Here; }
+	return Best;
 }
 
 void UDinkConversationPresenter::TurnView(AActor& Hero, const AActor& Actor, float DeltaTime)
@@ -63,20 +87,22 @@ void UDinkConversationPresenter::TurnView(AActor& Hero, const AActor& Actor, flo
 		bViewFree = false; // the player looks around: the view is his
 		return;
 	}
-	ViewAge += DeltaTime;
-	FVector Eye;
-	FRotator View;
-	PC->GetPlayerViewPoint(Eye, View);
-	const auto Angle = [&Eye, &View](const AActor& A) { return FMath::FindDeltaAngleDegrees(float(View.Yaw), float((A.GetActorLocation() - Eye).Rotation().Yaw)); };
-	const float Error = ViewError(Angle(Actor), Angle(Hero));
-	ViewSet = Now;
-	if (FMath::Abs(Error) > 1.f)
+	if (ViewAge == 0.f)
 	{
-		const float Ease = FMath::SmoothStep(0.f, ViewEaseSeconds, ViewAge);
-		ViewSet.Yaw = FRotator::ClampAxis(Now.Yaw + FMath::Clamp(Error * 2.5f, -ViewTurnRate, ViewTurnRate) * Ease * DeltaTime);
-		PC->SetControlRotation(ViewSet);
-		ViewSet = PC->GetControlRotation();
+		FVector Eye;
+		FRotator View;
+		PC->GetPlayerViewPoint(Eye, View);
+		const FVector ToDink = Hero.GetActorLocation() - Eye;
+		ViewTurn = PlanTurn(FVector2D(Actor.GetActorLocation() - Hero.GetActorLocation()), float(View.Yaw), float(ToDink.Size2D()),
+			FMath::FindDeltaAngleDegrees(float(View.Yaw), float(ToDink.Rotation().Yaw)));
 	}
+	ViewAge += DeltaTime;
+	const float Rate = FMath::Min(FMath::Abs(ViewTurn) * 2.5f + 4.f, ViewTurnRate) * FMath::SmoothStep(0.f, ViewEaseSeconds, ViewAge);
+	const float Step = FMath::Clamp(ViewTurn, -Rate * DeltaTime, Rate * DeltaTime);
+	ViewTurn -= Step;
+	PC->SetControlRotation(FRotator(Now.Pitch, FRotator::ClampAxis(Now.Yaw + Step), Now.Roll));
+	ViewSet = PC->GetControlRotation();
+	if (FMath::IsNearlyZero(ViewTurn)) bViewFree = false; // both are seen: one turn a talk
 }
 
 void UDinkConversationPresenter::SetBodyYaw(AActor& Actor, bool bFace, const FVector& Towards)
@@ -124,7 +150,7 @@ void UDinkConversationPresenter::Begin(int32 InstanceId)
 	OtherDir = Sprite->Dir;
 	DinkDir = Dink.Dir;
 	bOtherFree = bDinkFree = bViewFree = true;
-	ViewAge = 0.f;
+	ViewAge = ViewTurn = 0.f;
 	Quiet = 0.f;
 }
 

@@ -158,6 +158,22 @@ bool FDinkTalkFacingTest::RunTest(const FString&)
 	TestTrue(TEXT("...hidden behind Dink: it turns the shorter way"), P::ViewError(-10.f, -12.f) < 0.f && P::ViewError(-14.f, -12.f) > 0.f);
 	TestTrue(TEXT("...off to the left: it turns left"), P::ViewError(-80.f, -12.f) < -40.f);
 	TestTrue(TEXT("...off to the right: it turns right"), P::ViewError(70.f, -12.f) > 30.f);
+	// Every distance a talk and a zoomed camera can have, from every side: one turn shows both (review of PR #309: 130 cm apart
+	// seen from 650 cm the view never came to rest).
+	int32 Unseen = 0;
+	for (const float Talk : { 60.f, 130.f, 250.f })
+		for (const float View : { 150.f, 300.f, 650.f })
+			for (int32 Start = 0; Start < 360; Start += 5)
+			{
+				const float Yaw = Start + P::PlanTurn(FVector2D(Talk, 0.0), float(Start), View, -12.f);
+				const FVector Eye = -FRotator(0.0, Yaw - 12.0, 0.0).Vector() * View;
+				const float Other = FMath::FindDeltaAngleDegrees(Yaw, float((FVector(Talk, 0.0, 0.0) - Eye).Rotation().Yaw));
+				if (FMath::Abs(P::ViewError(Other, -12.f, P::ClearAngle(Talk, View))) < .5f) continue;
+				++Unseen;
+				AddInfo(FString::Printf(TEXT("not seen: %.0f cm apart, from %.0f cm and %d degrees: turned to %.0f, other one at %.0f"), Talk, View, Start, Yaw, Other));
+			}
+	TestEqual(TEXT("one turn of the view shows both, from every side and distance"), Unseen, 0);
+	TestEqual(TEXT("...and there is none when both are seen"), P::PlanTurn(FVector2D(150.0, 0.0), -40.f, 300.f, -12.f), 0.f);
 	if (!IFileManager::Get().FileExists(*(FPaths::ProjectContentDir() / TEXT("Dink/Data/Art/animation_pass.json"))))
 	{ AddWarning(TEXT("skipped: animation pass manifest absent")); return true; }
 	const FString File = FPackageName::LongPackageNameToFilename(TEXT("/Game/Dink/_Generated/Maps/L_Greybox_Stonebrook"), FPackageName::GetMapPackageExtension());
