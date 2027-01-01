@@ -504,7 +504,7 @@ void UDinkCreatureClassComponent::Present(float DeltaTime)
 	}
 	// Steady pixel steps become steady motion, starts and stops short ramps; the body trails the sprite by speed x
 	// smooth time and never moves faster than the sprite does. A jump beyond the warp distance takes the body along.
-	Shown = Smoother.Update(Target, TargetYaw, DeltaTime);
+	Shown = Smoother.Update(Target, TalkYaw.Get(TargetYaw), DeltaTime);
 	const float Yaw = Smoother.GetYaw();
 	const double Scale = Binding.Scale * SizePercent / 100.0;
 	// Keep Shown in the scripted frame for reach and contact queries. Only the drawn mesh follows the slope.

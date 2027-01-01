@@ -174,6 +174,8 @@ public:
 	FName GetRoleName() const;
 	float GetShownSpeed() const { return Smoother.GetSpeed(); }
 	float GetShownYaw() const { return Smoother.GetYaw(); }
+	/** In a talk: the facing the body turns to and keeps instead of its sprite's; unset: the sprite's again. Drawing only. */
+	void SetTalkYaw(const TOptional<float>& Yaw) { TalkYaw = Yaw; }
 	const FVector& GetShownLocation() const { return Shown; }
 	float GetCyclesPerSecond() const { return CyclesPerSecond; }
 	int32 GetSizePercent() const { return SizePercent; }
@@ -214,6 +216,7 @@ private:
 	TArray<FTrack, TInlineAllocator<4>> Tracks;
 	TArray<FDinkCreaturePoseLayer, TInlineAllocator<8>> Layers;
 	FDinkBodySmoother Smoother;
+	TOptional<float> TalkYaw;
 	FVector Shown = FVector::ZeroVector;
 	FVector BreachTravel = FVector::ZeroVector;
 	void PresentBreach(const AActor& Owner, float DeltaTime);
