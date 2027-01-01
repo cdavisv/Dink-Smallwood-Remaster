@@ -366,6 +366,7 @@ private:
 	friend class FDinkFreezeFallbackGravityTest; // Dink.Input.ResetRestoresGravityWithoutPawnLink
 	friend class FDinkScreenLoadUnfreezeTest; // Dink.Input.ScreenLoadClearsFreeze
 	friend class FDinkScriptlessEntryOpensGateTest; // Dink.Input.ScriptlessScreenEntryOpensHardnessGate
+	friend class FDinkTalkFacingTest;
 	void RegisterCommands();
 	void Register(const TCHAR* Name, EDinkCommandStatus Status, const TCHAR* Note, FDinkCommandHandler Handler);
 	/** Registers sp_<Prop> as a recorded property (stored on the sprite for the animation/AI layers). */
@@ -418,6 +419,10 @@ private:
 	void RestoreDinkGravity();
 	/** Gravity follows the hold: taken from Dink's current pawn while he is frozen and his controller is held, else given back. */
 	void SyncDinkGravity();
+	/** Frozen Dink is in the air with ground below him: he keeps his gravity until he stands. */
+	bool LandsWhileFrozen(const class ACharacter& Character, UCharacterMovementComponent& Movement);
+	/** World time the frozen Dink was first seen in the air, -1: he stands. */
+	double FrozenFallSince = -1.0;
 	int32 DinkFreezeSerial = 0;
 	int32 DinkMoveSerial = 0;
 

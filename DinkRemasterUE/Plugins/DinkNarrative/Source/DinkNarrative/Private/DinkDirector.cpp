@@ -1652,6 +1652,27 @@ void UDinkDirector::UpdatePlayerMoveHold()
 	SyncDinkGravity();
 }
 
+bool UDinkDirector::LandsWhileFrozen(const ACharacter& Character, UCharacterMovementComponent& Movement)
+{
+	const UWorld* World = Character.GetWorld();
+	if (!World || !Movement.IsFalling())
+	{
+		FrozenFallSince = -1.0;
+		return false;
+	}
+	const double Now = World->GetTimeSeconds();
+	if (FrozenFallSince < 0.0) FrozenFallSince = Now;
+	constexpr double DeepestCm = 600.0, LongestSeconds = 2.5; // wedged between things he never lands: then he is held as he is
+	if (Now - FrozenFallSince > LongestSeconds) return false;
+	FHitResult Ground;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(DinkFrozenLanding), false, &Character);
+	const FVector At = Character.GetActorLocation();
+	if (!World->LineTraceSingleByChannel(Ground, At, At - FVector(0.0, 0.0, DeepestCm), ECC_Pawn, Params) || Ground.ImpactNormal.Z < 0.7 ||
+		(Ground.GetActor() && Ground.GetActor()->IsA<APawn>())) return false;
+	Movement.Velocity.X = Movement.Velocity.Y = 0.0; // straight down: the script's pixels are not moved
+	return true;
+}
+
 void UDinkDirector::SyncDinkGravity()
 {
 	// A frozen Dink is carried by script in screen pixels, and the original's pixels reach past the map (a cutscene puts him
@@ -1661,6 +1682,10 @@ void UDinkDirector::SyncDinkGravity()
 	const FDinkSprite* Dink = Sprites.Find(1);
 	const ACharacter* Character = Dink && Dink->bFrozen && HoldsPlayerMoveInput() ? Cast<ACharacter>(Dink->Actor.Get()) : nullptr;
 	UCharacterMovementComponent* Want = Character ? Character->GetCharacterMovement() : nullptr;
+	// Frozen in the air over solid ground (a jump into a scene, the few centimetres a screen entry puts him above the floor), he
+	// lands first: without gravity he hung there in his falling pose until the script let him go.
+	if (!Want) FrozenFallSince = -1.0;
+	else if (LandsWhileFrozen(*Character, *Want)) Want = nullptr;
 	if (GravityHeldMovement.Get() == Want && (Want || !GravityHeldMovement.IsValid()))
 	{
 		return;
