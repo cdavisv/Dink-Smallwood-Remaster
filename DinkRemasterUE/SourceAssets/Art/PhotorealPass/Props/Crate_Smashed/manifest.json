@@ -1,0 +1,53 @@
+{
+ "source": "Props/tools/build_crate_smashed.py",
+ "assets": [
+  {
+   "name": "SM_Crate_Large_Smashed_PR",
+   "class": "prop",
+   "fbx": "Crate_Smashed/SM_Crate_Large_Smashed_PR.fbx",
+   "material": "/Game/Dink/Photoreal/Props/MI_Crate_Large",
+   "source": "Crate_Large/SM_Crate_Large_PR.fbx",
+   "pieces": 26,
+   "swept_away": 14,
+   "triangles": 1608,
+   "collision_hulls": 0,
+   "bounds_min_m": [
+    -0.769,
+    -0.587,
+    0.0
+   ],
+   "bounds_max_m": [
+    0.744,
+    0.597,
+    0.135
+   ],
+   "families": [
+    "443 items/boxes frame 7"
+   ]
+  },
+  {
+   "name": "SM_Crate_Small_Smashed_PR",
+   "class": "prop",
+   "fbx": "Crate_Smashed/SM_Crate_Small_Smashed_PR.fbx",
+   "material": "/Game/Dink/Photoreal/Props/MI_Crate_Small",
+   "source": "Crate_Small/SM_Crate_Small_PR.fbx",
+   "pieces": 27,
+   "swept_away": 12,
+   "triangles": 1204,
+   "collision_hulls": 0,
+   "bounds_min_m": [
+    -0.649,
+    -0.508,
+    0.0
+   ],
+   "bounds_max_m": [
+    0.583,
+    0.513,
+    0.138
+   ],
+   "families": [
+    "444 items/boxes frame 7"
+   ]
+  }
+ ]
+}

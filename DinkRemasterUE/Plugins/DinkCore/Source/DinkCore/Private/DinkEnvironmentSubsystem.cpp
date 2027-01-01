@@ -1803,7 +1803,7 @@ void UDinkEnvironmentSubsystem::UpdateIndoor(const ADinkScreenVolume* Current, f
 		{
 			UMeshComponent* C = Card.Get();
 			UMaterialInterface* M = C && C->GetNumMaterials() > 0 ? C->GetMaterial(0) : nullptr;
-			if (!M || IndoorLitSource.Contains(M) || Cast<UMaterialInstanceDynamic>(M)) continue;
+			if (!M || IndoorLitSource.Contains(M) || Cast<UMaterialInstanceDynamic>(M) || !MayRelightCard(*C)) continue;
 			const UMaterial* Base = M->GetMaterial();
 			if (!Base || Base->GetName() != TEXT("M_DinkSprite")) continue;
 			TObjectPtr<UMaterialInterface>& Lit = IndoorLitBySource.FindOrAdd(M);
@@ -1996,6 +1996,14 @@ void UDinkEnvironmentSubsystem::SpawnFlame(const FVector& At, const FVector2D& S
 	}
 }
 
+bool UDinkEnvironmentSubsystem::MayRelightCard(const UMeshComponent& Card)
+{
+	// A smashed fitted barrel: its card is covered by the smashed mesh, and the release checks that the card still shows the material it
+	// published (PublishedReleaseMatches). With a lit copy on it the break was refused and the room stayed in its loading gate.
+	const ADinkPlaceholderActor* Actor = Cast<ADinkPlaceholderActor>(Card.GetOwner());
+	return !Actor || !Actor->bHasPublishedLegacyPicture || Actor->Card != &Card;
+}
+
 void UDinkEnvironmentSubsystem::RelightIndoorCards(const TSet<int32>& ScreenNumbers)
 {
 	if (!LitCardMaterial || !IndoorSet || CVarDinkIndoorLitCards.GetValueOnGameThread() == 0) return;
@@ -2003,7 +2011,7 @@ void UDinkEnvironmentSubsystem::RelightIndoorCards(const TSet<int32>& ScreenNumb
 	int32 Count = 0;
 	auto Relight = [&](UMeshComponent* C, FName ClassId)
 	{
-		if (!C || C->bHiddenInGame || C->GetNumMaterials() < 1) return;
+		if (!C || C->bHiddenInGame || C->GetNumMaterials() < 1 || !MayRelightCard(*C)) return;
 		UMaterialInterface* M = C->GetMaterial(0);
 		const UMaterial* Base = M ? M->GetMaterial() : nullptr;
 		// only the importer's unlit sprite material; fire sprites stay what they are: light sources

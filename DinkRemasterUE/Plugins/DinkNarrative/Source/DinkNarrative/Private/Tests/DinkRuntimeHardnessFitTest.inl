@@ -147,6 +147,8 @@ bool FDinkHardnessFittedLifecycle::RunTest(const FString& Parameters)
            !TestTrue(TEXT("disabled graphics cannot erase requested fits"),Families->IsCollisionFitRequested(Id)))return false;
     }
     FDinkFamilyFittedGeometry Geometry;if(!TestTrue(TEXT("actual cooked complex geometry"),DinkFamilyCollisionFit::ReadCookedGeometry(*Barrel,Geometry,Error)))return false;
+    // The shipped policy names a broken-barrel mesh. The first part below covers a policy without one.
+    Families->ReleasedVisualBinding={};
     Families->bReady=true;Families->bCollisionFitPolicyError=false;Families->Precedence={};Families->Bindings.Reset();Families->CollisionFitRules.Reset();
     FDinkFamilyBinding Binding;Binding.Family=TEXT("barrel");Binding.ClassId=TEXT("barrel");Binding.Mesh=Barrel->GetPathName();Binding.Fit=EDinkFamilyFit::None;Binding.bScripted=true;Families->Bindings.Add(Binding);
     FDinkFamilyCollisionFitRule ActiveRule;
@@ -662,6 +664,13 @@ bool FDinkHardnessFittedLifecycle::RunTest(const FString& Parameters)
     for(int32 F=0;F<180&&D->FindSprite(Handle)->bActive;++F)
     {
         G->ThinkSprite(Handle,NaturalStart+4000+F*(1000.0/60.0));
+        // Another barrel broken in the same half second redraws this one after kill_this_task took its script.
+        if(F==12)
+        {
+            const auto* Mid=D->FindSprite(Handle);
+            TestTrue(TEXT("the breaking barrel already lost its script"),Mid->bActive&&Mid->Script.IsNone()&&Mid->GetProp(TEXT("brain"))==5);
+            if(!TestTrue(TEXT("a redraw while it breaks keeps the game running"),G->RedrawRuntimeHardnessMap(209,Error)&&!G->IsHardnessLoading())){AddError(Error);return false;}
+        }
         if(!Actor->Card->IsVisible()||Actor->Card->bHiddenInGame)continue;
         const auto* Breaking=FindObjectFast<UStaticMeshComponent>(Actor,BreakingName);
         if(Actor->Card->bRenderInMainPass||Actor->Card->CastShadow)++GiantFrames;

@@ -44,5 +44,5 @@
       "427": { "height_cm": 90, "scale": 1.0 }
     }
   },
-  "sprite_roles": { "fire": [], "fireball": [], "bursts": [], "barrel_break": [], "push": [] }
+  "sprite_roles": { "fire": [], "fireball": [], "bursts": [], "barrel_break": [443, 444], "push": [] }
 }

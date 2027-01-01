@@ -26,6 +26,15 @@
 #include "Misc/PackageName.h"
 #include "Tests/AutomationEditorCommon.h"
 
+// The released barrel shows its smashed mesh, and the flat 1997 card stays away behind it.
+static bool ShowsTheSmashedBarrel(const ADinkPlaceholderActor& Actor)
+{
+    const auto* Staves=Actor.ReleasedFamilyArt.Get();
+    const bool bCard=Actor.Card&&Actor.Card->IsVisible()&&!Actor.Card->bHiddenInGame;
+    return !Actor.IsHidden()&&!bCard&&Staves&&Staves->IsVisible()&&!Staves->bHiddenInGame
+        &&Staves->GetStaticMesh()&&Staves->GetStaticMesh()->GetName()==TEXT("SM_Barrel_Smashed_PR");
+}
+
 class FDinkRealBarrelCheck : public IAutomationLatentCommand
 {
 public:
@@ -180,10 +189,10 @@ public:
         {
             const int32 H=D->HandleForPlacement(Screen,Index);auto* S=D->FindSprite(H);
             Test->TestTrue(TEXT("reentry cannot resurrect broken collision"),!S||!G->FindHardnessFitPrimitive(*S));
-            bool IntactVisible=false,CardExposed=false;for(TActorIterator<ADinkPlaceholderActor> It(W);It;++It)if(It->Origin&&It->Origin->OriginId==Id)
-            {CardExposed|=It->Card&&It->Card->IsVisible()&&!It->Card->bHiddenInGame&&!It->IsHidden();TArray<UStaticMeshComponent*> Cs;It->GetComponents(Cs);for(auto* C:Cs)if(C->ComponentHasTag(UDinkArtFamilySubsystem::FamilyTag))IntactVisible|=C->IsVisible()&&!C->bHiddenInGame;}
+            bool IntactVisible=false,StavesShown=false;for(TActorIterator<ADinkPlaceholderActor> It(W);It;++It)if(It->Origin&&It->Origin->OriginId==Id)
+            {StavesShown|=ShowsTheSmashedBarrel(**It);TArray<UStaticMeshComponent*> Cs;It->GetComponents(Cs);for(auto* C:Cs)if(C->ComponentHasTag(UDinkArtFamilySubsystem::FamilyTag))IntactVisible|=C->IsVisible()&&!C->bHiddenInGame;}
             Test->TestFalse(TEXT("persisted broken state hides intact family"),IntactVisible);
-            Test->TestTrue(TEXT("persisted broken state exposes original card (rendered frame acceptance separate)"),CardExposed);
+            Test->TestTrue(TEXT("persisted broken state shows the smashed barrel (rendered frame acceptance separate)"),StavesShown);
             Test->TestTrue(TEXT("persistent editor picture is actual173/6"),G->EditorHardnessPicture(Id,true,-1)==173&&G->EditorHardnessPicture(Id,false,-1)==6);
             if(!Test->TestTrue(TEXT("actual same-screen broken save load"),Broken.Restore(*Story)))return true;
             Phase=5;Until=Now+.5;return false;
@@ -192,10 +201,10 @@ public:
         {
             const int32 LoadedHandle=D->HandleForPlacement(Screen,Index);const auto* Loaded=D->FindSprite(LoadedHandle);
             Test->TestTrue(TEXT("broken SAVE LOAD does not resurrect fitted body"),!Loaded||!G->FindHardnessFitPrimitive(*Loaded));
-            bool LoadedIntactVisible=false,LoadedCardExposed=false;for(TActorIterator<ADinkPlaceholderActor> It(W);It;++It)if(It->Origin&&It->Origin->OriginId==Id)
-            {LoadedCardExposed|=It->Card&&It->Card->IsVisible()&&!It->Card->bHiddenInGame&&!It->IsHidden();TArray<UStaticMeshComponent*> Cs;It->GetComponents(Cs);for(auto* C:Cs)if(C->ComponentHasTag(UDinkArtFamilySubsystem::FamilyTag))LoadedIntactVisible|=C->IsVisible()&&!C->bHiddenInGame;}
+            bool LoadedIntactVisible=false,LoadedStavesShown=false;for(TActorIterator<ADinkPlaceholderActor> It(W);It;++It)if(It->Origin&&It->Origin->OriginId==Id)
+            {LoadedStavesShown|=ShowsTheSmashedBarrel(**It);TArray<UStaticMeshComponent*> Cs;It->GetComponents(Cs);for(auto* C:Cs)if(C->ComponentHasTag(UDinkArtFamilySubsystem::FamilyTag))LoadedIntactVisible|=C->IsVisible()&&!C->bHiddenInGame;}
             Test->TestFalse(TEXT("broken SAVE LOAD keeps intact family hidden"),LoadedIntactVisible);
-            Test->TestTrue(TEXT("broken SAVE LOAD exposes original card and preserves173/6 (rendered frame separate)"),LoadedCardExposed&&G->EditorHardnessPicture(Id,true,-1)==173&&G->EditorHardnessPicture(Id,false,-1)==6);
+            Test->TestTrue(TEXT("broken SAVE LOAD shows the smashed barrel and preserves173/6 (rendered frame separate)"),LoadedStavesShown&&G->EditorHardnessPicture(Id,true,-1)==173&&G->EditorHardnessPicture(Id,false,-1)==6);
             if(!Test->TestTrue(TEXT("actual same-screen intact save load"),Intact.Restore(*Story)))return true;
             const auto* Immediate=D->FindSprite(D->HandleForPlacement(Screen,Index));
             Test->AddInfo(FString::Printf(TEXT("intact reload return: sprite=%d body=%d hardness_loading=%d controller_ignored=%d dink_frozen=%d"),

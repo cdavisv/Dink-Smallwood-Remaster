@@ -193,3 +193,45 @@ bool FDinkOverridePictureTest::RunTest(const FString& Parameters)
 	Check(*this, Story, World, 536, 31, 4, 175, 4, 535);
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkSmashedStaysTest, "Dink.Gameplay.OverridePicture.SmashedBarrelStaysThisVisit", DINK_TEST_FLAGS)
+bool FDinkSmashedStaysTest::RunTest(const FString& Parameters)
+{
+	// Brain 5 draws its last frame into the background (dink.cpp:15741-15761). The remaster hid the barrel until the next visit.
+	using namespace DinkOverridePictureTest;
+	UGameInstance* GI = NewObject<UGameInstance>(GEngine);
+	GI->InitializeStandalone();
+	UWorld* World = GI->GetWorld();
+	UDinkStorySubsystem* Story = GI->GetSubsystem<UDinkStorySubsystem>();
+	ON_SCOPE_EXIT
+	{
+		GI->Shutdown();
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+	if (!TestTrue(TEXT("story and gameplay data load"), Story && Story->IsReady() && Story->GetGameplay() && Story->GetGameplay()->HasData())) return false;
+	Story->ResetRuntime();
+	Story->bInstantMode = true;
+	Story->GetGameplay()->Adaptation.bEnabled = false;
+	Story->GetGameplay()->StartNewGame();
+	Story->RunUntilIdle();
+	UDinkGameplay* G = Story->GetGameplay();
+	const FDinkOriginId Origin(60, 8); // bar-sh, a barrel without a fit
+	ADinkPlaceholderActor* A = Spawn(World, *G, Origin);
+	if (!TestNotNull(TEXT("S060_P08 is in map.dat"), A)) return false;
+	Story->OnScreenEntered(60);
+	Story->RunUntilIdle();
+	const FDinkSprite* S = SpriteFor(Story->GetDirector(), Origin);
+	if (!TestNotNull(TEXT("the whole barrel is a live sprite"), S)) return false;
+	const int32 Handle = S->Handle;
+	const int32 Hit = Story->StartProcedure(A->Origin->ScriptName, TEXT("hit"), Handle, {}, 60, true);
+	if (!TestTrue(TEXT("its hit starts"), Hit > 0)) return false;
+	Story->RunNow(Hit);
+	const double Start = Story->GetNowMs();
+	for (int32 I = 0; I < 180 && SpriteFor(Story->GetDirector(), Origin); ++I) G->ThinkSprite(Handle, Start + 1000 + I * (1000.0 / 60.0));
+	TestNull(TEXT("the animation ended"), SpriteFor(Story->GetDirector(), Origin));
+	TestFalse(TEXT("the smashed barrel stays in view"), A->IsHidden());
+	TestEqual(TEXT("as the smashed picture"), Shown(A), MaterialPath(173, 6));
+	A->Destroy();
+	return true;
+}

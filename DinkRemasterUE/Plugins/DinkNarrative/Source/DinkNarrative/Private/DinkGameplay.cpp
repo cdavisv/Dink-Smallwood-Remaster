@@ -2725,7 +2725,7 @@ namespace
 		TEXT("0: review only, placements keep whatever they showed (the look before 14 Nov 2026). Presentation only."));
 }
 
-void UDinkGameplay::PresentPlacementPictures(int32 Screen) const
+void UDinkGameplay::PresentPlacementPictures(int32 Screen, const FDinkOriginId& Only) const
 {
 	if (CVarDinkSavedPicture.GetValueOnGameThread() == 0)
 	{
@@ -2743,7 +2743,7 @@ void UDinkGameplay::PresentPlacementPictures(int32 Screen) const
 		ADinkPlaceholderActor* Actor = *It;
 		const FDinkPlacementInfo* P = Actor->Origin && Actor->Origin->OriginId.Screen == Screen ? Data.FindPlacement(Actor->Origin->OriginId) : nullptr;
 		// Fitted barrels (families.json collision_fit) publish their own released picture and own their actor's state.
-		if (!P || (Family && Family->IsCollisionFitRequested(P->Origin)))
+		if (!P || (Only.IsValid() && P->Origin != Only) || (Family && Family->IsCollisionFitRequested(P->Origin)))
 		{
 			continue;
 		}

@@ -6,6 +6,9 @@
 #include "DinkArtSubsystem.h"
 #include "DinkCameraFraming.h"
 #include "DinkCameraRoom.h"
+#include "Greybox/DinkPlaceholderActor.h"
+#include "DinkArtFamilySubsystem.h"
+#include "DinkScreenIndex.h"
 #include "DinkLayout.h"
 #include "DinkCameraHeadroom.h"
 #include "DinkLandforms.h"
@@ -46,6 +49,8 @@ namespace
 const FName OpacityParameter(TEXT("DinkCameraOpacity"));
 const FName FoliageProxyTag(TEXT("DinkCameraFoliageProxy"));
 constexpr double FoliageRefreshSeconds=5.0;
+TAutoConsoleVariable<int32> CVarDinkCameraDrawnRoom(TEXT("dink.CameraDrawnRoom"), 1,
+    TEXT("1: the indoor camera may use the floor up to the drawn walls of a room (environment.json room_edges). 0: it stops at 1997's solid strip (review only). Read when a room is entered."));
 TAutoConsoleVariable<int32> CVarDinkCameraFoliageFade(TEXT("dink.CameraFoliageFade"), 1,
     TEXT("1: trees and tall bushes between the play camera and Dink fade (dithered, their shadows stay; DinkCameraFoliage.h). ")
     TEXT("0: off, the look before 15 Nov 2026 (the camera may stand in a pine crown). Presentation only."));
@@ -573,7 +578,11 @@ void UDinkInteriorCameraComponent::UpdateRoom()
     double MX=0,MY=0;
     if (!DinkLayout::MetresToMapPixel(Screen->Corners,DinkLayout::UnrealToMetres(Here),MX,MY)) { bInteriorRoomKnown=false; return; }
     const int32 PX=FMath::FloorToInt32(MX),PY=FMath::FloorToInt32(MY);
-    const bool bSame=RoomScreen.Get()==Screen;
+    // made again once the room's furniture has come in: its tall pieces limit the camera
+    const UDinkArtFamilySubsystem* Families=GetWorld()->GetSubsystem<UDinkArtFamilySubsystem>();
+    const bool bDressed=Families && Families->IsScreenApplied(Screen->ScreenNumber);
+    const bool bSame=RoomScreen.Get()==Screen && (!bInteriorRoomKnown || bRoomDressed==bDressed);
+    bRoomDressed=bDressed;
     if (bSame && bInteriorRoomKnown && PX>=0 && PY>=0 && PX<W && PY<H && RoomPixels.Num()==W*H && RoomPixels[PY*W+PX]) return;
     // an open screen (or none here) is not retried every tick: once per screen, and on each new spot after a few seconds of ticks
     if (bSame && !bInteriorRoomKnown && ++RoomTries%120!=0) return;
@@ -582,6 +591,29 @@ void UDinkInteriorCameraComponent::UpdateRoom()
     int32 SX=0,SY=0;
     if (!Solid || Solid->Num()!=W*H || !DinkCameraRoom::FindOpenPixel(*Solid,W,H,PX,PY,12,SX,SY)) return;
     bInteriorRoomKnown=DinkCameraRoom::BuildRoom(*Solid,W,H,SX,SY,RoomPixels);
+    const UDinkEnvironmentSubsystem* Env=GetWorld()->GetSubsystem<UDinkEnvironmentSubsystem>();
+    if (bInteriorRoomKnown && Env && CVarDinkCameraDrawnRoom.GetValueOnGameThread()!=0)
+    {
+        // what stands against a wall and is taller than the camera's eye: shelves, stairs, fireplaces (the wall modules are the limit itself)
+        TBitArray<> Tall(false,W*H);
+        for (const ADinkPlaceholderActor* Actor : DinkScreenIndex::Placeholders(GetWorld(),Screen->ScreenNumber))
+        {
+            if (!Actor || Actor->IsHidden()) continue;
+            TInlineComponentArray<UStaticMeshComponent*> Parts(Actor);
+            for (const UStaticMeshComponent* Part : Parts)
+            {
+                if (Part==Actor->Card || !Part->IsVisible() || !Part->GetStaticMesh() || Part->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Wall_"))) continue;
+                const FBox Box=Part->Bounds.GetBox();
+                if (Box.Max.Z<Here.Z+10.) continue;
+                double X0=0,Y0=0,X1=0,Y1=0;
+                if (!DinkLayout::MetresToMapPixel(Screen->Corners,DinkLayout::UnrealToMetres(Box.Min),X0,Y0) ||
+                    !DinkLayout::MetresToMapPixel(Screen->Corners,DinkLayout::UnrealToMetres(Box.Max),X1,Y1)) continue;
+                for (int32 Y=FMath::Max(0,FMath::FloorToInt32(FMath::Min(Y0,Y1))); Y<=FMath::Min(H-1,FMath::CeilToInt32(FMath::Max(Y0,Y1))); ++Y)
+                    for (int32 X=FMath::Max(0,FMath::FloorToInt32(FMath::Min(X0,X1))); X<=FMath::Min(W-1,FMath::CeilToInt32(FMath::Max(X0,X1))); ++X) Tall[Y*W+X]=true;
+            }
+        }
+        for (const FIntRect& Walls : Env->DrawnRoom(Screen->ScreenNumber)) DinkCameraRoom::ExtendToWalls(RoomPixels,W,H,Walls,Tall);
+    }
 }
 
 bool UDinkInteriorCameraComponent::IsOverRoom(const FVector& Point) const

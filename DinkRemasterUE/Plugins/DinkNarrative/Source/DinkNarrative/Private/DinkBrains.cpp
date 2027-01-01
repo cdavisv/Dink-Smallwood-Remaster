@@ -815,7 +815,8 @@ void UDinkGameplay::OneTimeBrain(FDinkSprite& S, bool bForReal)
 	}
 	if (S.GetProp(B_Seq) == 0)
 	{
-        const int32 Handle=S.Handle; // Deactivation callbacks may invalidate S.
+        const int32 Handle=S.Handle, Screen=S.Screen; // Deactivation callbacks may invalidate S.
+        const FDinkOriginId Placement=S.bSpawned?FDinkOriginId():S.Origin;
 		Director()->DeactivateSprite(Handle, 0, /*bEndScripts*/ false);
         if(!bForReal)
         {
@@ -824,6 +825,8 @@ void UDinkGameplay::OneTimeBrain(FDinkSprite& S, bool bForReal)
             FString Error;
             if(!CommitFittedBrain5Background(Handle,Error))
                 UE_LOG(LogTemp,Warning,TEXT("fitted brain5 final background refused: %s"),*Error);
+            // A barrel or crate without a fit stays as its smashed picture too; it used to vanish until the next visit.
+            if(Placement.IsValid())PresentPlacementPictures(Screen,Placement);
         }
 		return;
 	}
