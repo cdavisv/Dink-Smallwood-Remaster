@@ -65,6 +65,8 @@ namespace DinkWorldLife
 	DINKCORE_API void PickPushers(const FVector2D& Focus, const TArray<FVector4f>& Candidates, float Radius, int32 MaxSlots, TArray<FVector4f>& Out);
 	/** Ground dust from a ground colour: 0 on green meadow and moss .. 1 on bare earth, sand, snow and stone. */
 	DINKCORE_API float DustinessOfGround(const FLinearColor& Ground);
+	/** The colour of a footstep's dust: a little darker than pale earth and sand, lighter than brown and black earth. */
+	DINKCORE_API FLinearColor DustTint(const FLinearColor& Ground);
 	/** True when the family art layer draws an effect on this actor (a placed sprite of an "effect_placed" row: its card
 	 *  carries UDinkArtFamilySubsystem::FamilyTag; or a script sprite drawn by an effect row: ScriptEffectTag). The family
 	 *  row owns that sprite's fire, smoke and light, so the world-life layer adds none of its own there (PR #166). */

@@ -6,7 +6,7 @@ class UWorld;
 
 /**
  * Start-up alignment of a PACKAGED game process with the editor's PIE session, so that the probe's traces are byte-identical
- * (Plugins/DinkParity/Docs/packaged_probe.md, "Start-up alignment"). Active only in game builds started with -DinkProbeHold
+ * (Plugins/DinkParity/Docs/packaged_probe.md, "Start-up alignment"). Active only in a game process (a packaged game, or the editor binary with -game) started with -DinkProbeHold
  * (Scripts/run_packaged_tests.sh passes it); never in the editor, never without the switch. No gameplay code is involved.
  *
  * PIE: the probe's first Update comes right after the first world frame (story clock 16.667 ms), the story ticks before the

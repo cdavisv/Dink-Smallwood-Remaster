@@ -481,6 +481,41 @@ bool DinkFamilyCollisionFit::BuildFootprint(const FDinkFamilyFittedGeometry& G,c
 
 namespace
 {
+// Frames 173/2 to 173/5 of a smashed barrel have no mesh of their own: the published legacy card stays the witness of the
+// picture, but it is a 1997 sprite several times the hero's size. The broken barrel stands in for it, render only.
+const FName BreakingBarrelName(TEXT("DinkBreakingBarrel"));
+void SetLegacyCardDrawn(UStaticMeshComponent& Card,bool bDrawn)
+{
+    if(Card.bRenderInMainPass==bDrawn&&Card.bRenderInDepthPass==bDrawn&&bool(Card.CastShadow)==bDrawn)return;
+    Card.SetRenderInMainPass(bDrawn);Card.SetRenderInDepthPass(bDrawn);Card.SetVisibleInRayTracing(bDrawn);
+    Card.SetCastShadow(bDrawn);Card.SetAffectDistanceFieldLighting(bDrawn);Card.SetAffectDynamicIndirectLighting(bDrawn);
+}
+void HideBreakingBarrel(AActor& Actor)
+{
+    if(auto* Old=FindObjectFast<UStaticMeshComponent>(&Actor,BreakingBarrelName))Old->SetHiddenInGame(true);
+}
+/** Make: the collisionless component of MakeUnpublishedReleasedVisual, without its released-visual tag. */
+bool ShowBreakingBarrel(AActor& Actor,const FString& MeshPath,const FQuat& Yaw,TFunctionRef<UStaticMeshComponent*(UStaticMesh&)> Make)
+{
+    auto* Mesh=MeshPath.IsEmpty()?nullptr:LoadObject<UStaticMesh>(nullptr,*MeshPath,nullptr,LOAD_NoWarn|LOAD_Quiet);
+    if(!Mesh||!Actor.GetRootComponent())return false;
+    auto* Child=FindObjectFast<UStaticMeshComponent>(&Actor,BreakingBarrelName);
+    if(!Child)
+    {
+        Child=Make(*Mesh);
+        if(!Child||!Child->Rename(*BreakingBarrelName.ToString(),&Actor,REN_DontCreateRedirectors|REN_NonTransactional))return false;
+        Child->ComponentTags.Reset();Actor.AddInstanceComponent(Child);Child->RegisterComponent();
+    }
+    // The place of the final broken barrel (PrepareCollisionFitReleaseCandidate), so frame 6 does not move it.
+    const FBox Bounds=Mesh->GetBoundingBox();
+    Child->SetWorldTransform(FTransform(Yaw,Actor.GetActorLocation()-Yaw.RotateVector(FVector(Bounds.GetCenter().X,Bounds.GetCenter().Y,Bounds.Min.Z)),FVector::OneVector));
+    Child->SetVisibility(true);Child->SetHiddenInGame(false);
+    return true;
+}
+}
+
+namespace
+{
 const FName ReleasedVisualTag(TEXT("DinkReleasedFamilyVisual"));
 bool ReleasedInventoryMatches(const ADinkPlaceholderActor& Actor,const UStaticMeshComponent* Expected)
 {
@@ -711,6 +746,7 @@ bool UDinkArtFamilySubsystem::ApplyCollisionFitVisual(FDinkFamilyCollisionFitCan
     C.Card->SetVisibility(false);
     C.Card->SetHiddenInGame(true);
     if(auto* Released=C.Actor->ReleasedFamilyArt.Get()){Released->SetVisibility(false);Released->SetHiddenInGame(true);}
+    HideBreakingBarrel(*C.Actor.Get());
     C.bVisualApplied=true;
     if(!C.FamilyComponent->GetComponentTransform().Equals(C.ProposedWorld,1.e-4)||
        !C.FamilyComponent->IsVisible()||C.FamilyComponent->bHiddenInGame||
@@ -844,6 +880,9 @@ bool UDinkArtFamilySubsystem::ReleaseCollisionFitVisual(const FDinkFamilyCollisi
        (Released&&(Released->IsVisible()!=C.bReleasedMeshPrepared||Released->bHiddenInGame==C.bReleasedMeshPrepared)))
     {Error=TEXT("effective released presentation failed; retain loading gate");return false;}
     if(C.ReleasedMesh&&!ReleasedComponentMatches(*Actor,*Witness,Error))return false;
+    if(C.bReleasedMeshPrepared)HideBreakingBarrel(*Actor);
+    else SetLegacyCardDrawn(*Card,!(ReleasedVisualBinding.bRequested&&ShowBreakingBarrel(*Actor,ReleasedVisualBinding.Mesh,C.ProposedWorld.GetRotation(),
+        [&](UStaticMesh& Mesh){return MakeUnpublishedReleasedVisual(*Actor,Mesh);})));
     // Stock setters can round-trip local coordinates while producing the EXACT requested world pose.
     // Freeze the observed relative epoch, never the unrepresentable ideal local request.
     Actor->PublishedLegacyCardRelative=Card->GetRelativeTransform();

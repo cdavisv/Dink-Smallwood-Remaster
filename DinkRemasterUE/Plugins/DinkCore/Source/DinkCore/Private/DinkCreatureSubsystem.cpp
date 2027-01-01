@@ -597,6 +597,31 @@ UDinkCreatureClassComponent* UDinkCreatureSubsystem::PresentScriptSprite(AActor*
 	return Body;
 }
 
+UDinkCreatureClassComponent* UDinkCreatureSubsystem::ExchangeClassBody(UDinkCreatureClassComponent& Body, const DinkCreatureClass::FSpriteView& Sprite,
+	float GroundOffsetCm, int32 SizePercent)
+{
+	const int32 Picture = Sprite.Seq > 0 ? Sprite.Seq : Sprite.PSeq;
+	AActor* Actor = Body.GetOwner();
+	if (!Actor || Picture <= 0 || Sprite.BaseWalk <= 0) return nullptr;
+	const auto Walks = [&Sprite](const FDinkCreatureClassBinding& B)
+	{
+		for (int32 Dir = 1; Dir <= 9; ++Dir)
+			if (const FDinkCreatureRole* Role = Dir == 5 ? nullptr : B.RoleFor(Sprite.BaseWalk + Dir); Role && Role->bLocomotion) return true;
+		return false;
+	};
+	const FName Worn = Body.GetClassId();
+	const FDinkCreatureClassBinding* Own = ClassBindings.FindByPredicate([Worn](const FDinkCreatureClassBinding& B) { return B.ClassId == Worn; });
+	if (!Own || Own->RoleBySequence.Contains(Picture) || Walks(*Own)) return nullptr;
+	const int32 Index = ClassBindings.IndexOfByPredicate([&Walks, Picture](const FDinkCreatureClassBinding& B) { return B.RoleBySequence.Contains(Picture) && Walks(B); });
+	if (Index == INDEX_NONE) return nullptr;
+	UDinkCreatureClassComponent* Next = AttachClassBody(*Actor, LoadedClasses[Index].ToSharedRef(), GroundOffsetCm, Body.GetShownYaw(), SizePercent);
+	if (!Next) return nullptr;
+	UE_LOG(LogDink, Display, TEXT("DINK CREATURE CLASS: %s became %s"), *Worn.ToString(), *Next->GetClassId().ToString());
+	Actor->RemoveInstanceComponent(&Body);
+	Body.DestroyComponent();
+	return Next;
+}
+
 bool UDinkCreatureSubsystem::LeaveCorpse(FName ClassId, int32 BaseDeath, int32 Dir, const FVector& Ground, float YawDeg, int32 SizePercent, int32 BaseWalk)
 {
 	UWorld* World = GetWorld();

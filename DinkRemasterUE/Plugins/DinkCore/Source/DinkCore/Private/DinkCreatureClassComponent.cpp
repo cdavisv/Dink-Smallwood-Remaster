@@ -188,6 +188,13 @@ bool UDinkCreatureClassComponent::Configure(TSharedRef<const FDinkCreatureLoaded
 	if (InClass->Binding.BreachDurationS > 0.) SetVisibility(false);
 	StartRole(InClass->DefaultRole, true);
 	Present(0.f);
+	if (FApp::CanEverRender())
+	{
+		// The pose follows the picture (OnlyTickPoseWhenRendered), so the first frame that draws a body drew the mesh's reference
+		// pose: everybody in a room stood there with the arms spread as Dink came through the door (seen 31 Dec 2026, SCR_195).
+		TickAnimation(0.f, false);
+		RefreshBoneTransforms();
+	}
 	return true;
 }
 

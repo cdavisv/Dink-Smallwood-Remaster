@@ -1294,5 +1294,18 @@ bool FDinkPlacedPickupShrinkTest::RunTest(const FString&)
 	E.D->PresentPickupScale(*Sprite, 80, 30);
 	E.D->ResetSprites();
 	TestTrue(TEXT("load during pickup restores art"), Mesh->GetRelativeTransform().Equals(Rest));
+	// A heart is flat: its broad side (local XZ) follows the camera, also while it grows.
+	TestTrue(TEXT("a heart faces the camera"), Heart->bFacesCamera);
+	TestFalse(TEXT("a coin lies as it is"), Coin->bFacesCamera);
+	UDinkArtFamilySubsystem::FollowCamera(*Mesh);
+	const FVector Camera = Mesh->GetComponentLocation() + FVector(300, 400, 150);
+	TestEqual(TEXT("turned once"), UDinkArtFamilySubsystem::FaceCamera(*World, Camera, 6000.0), 1);
+	const FVector Facing = Mesh->GetComponentQuat().GetRightVector();
+	TestTrue(TEXT("broad side to the camera, upright"), Facing.Equals(FVector(0.6, 0.8, 0), 0.01));
+	TestTrue(TEXT("the place and size stay"), Mesh->GetRelativeLocation().Equals(Rest.GetLocation()) && Mesh->GetRelativeScale3D().Equals(Rest.GetScale3D(), .001));
+	TestEqual(TEXT("already turned"), UDinkArtFamilySubsystem::FaceCamera(*World, Camera, 6000.0), 0);
+	TestEqual(TEXT("out of range"), UDinkArtFamilySubsystem::FaceCamera(*World, Camera + FVector(-9000, 0, 0), 6000.0), 0);
+	E.D->PresentPickupScale(*Sprite, 100, 130);
+	TestTrue(TEXT("stays turned while it grows"), Mesh->GetComponentQuat().GetRightVector().Equals(Facing, 0.01));
 	return true;
 }

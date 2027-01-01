@@ -7,7 +7,8 @@
  * -DinkBeatShots=<dir> or the console runs `dink.BeatShots <dir>` (`dink.BeatShots off` stops it). While on, a core ticker watches
  * the running game and takes a viewport screenshot WITH the UI (dialogue box, menus) into <dir> at every story beat:
  * a change of &story, the first arrival on each screen, a load, a menu, a locked fight (screenlock), a level-up, a
- * death (Dink's life reaching 0), a script error, every probe step done, and every 60 s of wall time. Each shot logs one line
+ * death (Dink's life reaching 0), a script error, every probe step done, and every 60 s of wall time (and, with
+ * -DinkBeatPeriod=<s>, every so many seconds of the story clock: fights and scenes between the beats). Each shot logs one line
  * `DINK BEAT: <n> <kind> <detail> screen=<s> story=<st> life=<l> gold=<g> t=<story ms> file=<png>`. Frames longer than 200 ms of
  * wall time are logged as `DINK HITCH: <ms> ms screen=<s>` (always on while beats are on).
  *

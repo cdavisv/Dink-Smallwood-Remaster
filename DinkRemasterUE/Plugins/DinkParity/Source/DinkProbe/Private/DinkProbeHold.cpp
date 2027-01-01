@@ -34,8 +34,7 @@ namespace DinkProbeHold
 
 	void Engage()
 	{
-#if !WITH_EDITOR
-		if (!FParse::Param(FCommandLine::Get(), TEXT("DinkProbeHold")))
+		if (GIsEditor || !FParse::Param(FCommandLine::Get(), TEXT("DinkProbeHold")))
 		{
 			return;
 		}
@@ -48,7 +47,6 @@ namespace DinkProbeHold
 		UGameplayStatics::SetGamePaused(World, true);
 		State = EState::Held;
 		UE_LOG(LogDinkProbeHold, Display, TEXT("-DinkProbeHold: world paused until the probe starts"));
-#endif
 	}
 
 	bool IsEngaged()

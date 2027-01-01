@@ -162,6 +162,19 @@ float DinkWorldLife::DustinessOfGround(const FLinearColor& G)
 	return FMath::Clamp(1.f - (Rel - 0.05f) / 0.25f, 0.f, 1.f);
 }
 
+FLinearColor DinkWorldLife::DustTint(const FLinearColor& G)
+{
+	// On pale earth and sand a touch darker and warmer than the ground, so the puff reads there too (16 Nov: 0.32 x ground x 1.25
+	// was invisible on 408). On brown and black earth lighter than it: fine dust scatters more light than the soil it rises from,
+	// and the same darkening made the puffs look like smoke (A360). The card is lit by the light volume, not by the sun itself.
+	const float Light = 0.2126f * G.R + 0.7152f * G.G + 0.0722f * G.B;
+	// Snow throws up snow: as white as the ground, not warmed.
+	const float Gain = FMath::Lerp(1.8f, 1.f, FMath::SmoothStep(0.06f, 0.4f, Light));
+	const float Snow = FMath::SmoothStep(0.45f, 0.62f, Light);
+	const FLinearColor Warm = FMath::Lerp(FLinearColor(0.95f, 0.88f, 0.78f), FLinearColor(1.12f, 1.12f, 1.12f), Snow);
+	return (G * Warm * Gain).GetClamped(0.f, 1.f);
+}
+
 // ------------------------------------------------------------------------------------------------ subsystem
 
 bool UDinkWorldLifeSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -813,8 +826,7 @@ void UDinkWorldLifeSubsystem::UpdateAmbient(float DeltaTime, const ADinkScreenVo
 					S.Velocity = Back * (20.f + 30.f * Frand()) + FVector(0, 0, 18.f + 14.f * Frand());
 					S.Life = 0.9f + 0.6f * Frand();
 					S.SizeStart = 16.f; S.SizeEnd = 70.f + 30.f * Frand();
-					// a touch darker and warmer than the ground it rises from, so it reads on pale earth too (16 Nov: 0.32 x ground x 1.25 was invisible on 408)
-					const FLinearColor Tint = (Ground * FLinearColor(0.95f, 0.88f, 0.78f)).GetClamped(0.f, 1.f);
+					const FLinearColor Tint = DinkWorldLife::DustTint(Ground);
 					S.Colour = FLinearColor(Tint.R, Tint.G, Tint.B, 0.55f * Dusty);
 					S.Drag = 2.5f; S.Gravity = -4.f; S.WindFollow = 0.25f;
 					Emit(S);

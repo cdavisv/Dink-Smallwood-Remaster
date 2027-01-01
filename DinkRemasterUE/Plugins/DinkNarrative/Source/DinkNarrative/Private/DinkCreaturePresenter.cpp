@@ -97,12 +97,20 @@ void UDinkCreaturePresenter::Present()
 		if (Sprite.bBurstKill) continue;
 		const int32 Seq = Sprite.GetProp(C_Seq), PSeq = Sprite.GetProp(C_PSeq), Size = Sprite.GetProp(C_Size, 100);
 		UDinkCreatureClassComponent* Body = UDinkCreatureSubsystem::FindClassBody(Actor);
-		if (!Body && Sprite.bSpawned && Actor->IsA<ADinkScriptSpriteActor>())
+		DinkCreatureClass::FSpriteView View;
+		View.Seq = Seq;
+		View.PSeq = PSeq;
+		View.BaseWalk = Sprite.GetProp(C_BaseWalk, -1);
+		if (Body)
 		{
-			DinkCreatureClass::FSpriteView View;
-			View.Seq = Seq;
-			View.PSeq = PSeq;
-			View.BaseWalk = Sprite.GetProp(C_BaseWalk, -1);
+			if (UDinkCreatureClassComponent* Next = Creatures->ExchangeClassBody(*Body, View, Actor->IsA<ADinkScriptSpriteActor>() ? -ScriptSpriteLiftCm : 0.f, Size > 0 ? Size : 100))
+			{
+				Body = Next;
+				Seen.Remove(Pair.Key); // a body never seen: it gets its tick order below, and the old one's life points are not its own
+			}
+		}
+		else if (Sprite.bSpawned && Actor->IsA<ADinkScriptSpriteActor>())
+		{
 			const float Yaw = float(DinkCreatureClass::DirYawDegrees(DinkCreatureClass::DirOfSequence(Seq > 0 ? Seq : PSeq)));
 			Body = Creatures->PresentScriptSprite(Actor, View, -ScriptSpriteLiftCm, Yaw, Size > 0 ? Size : 100);
 		}

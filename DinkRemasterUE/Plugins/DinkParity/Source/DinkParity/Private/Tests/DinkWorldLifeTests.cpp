@@ -110,6 +110,11 @@ bool FDinkWorldDustTest::RunTest(const FString&)
 	TestTrue(TEXT("dry sand does"), DinkWorldLife::DustinessOfGround(FLinearColor(0.45f, 0.38f, 0.26f)) > 0.9f);
 	TestTrue(TEXT("snow does"), DinkWorldLife::DustinessOfGround(FLinearColor(0.8f, 0.82f, 0.85f)) > 0.9f);
 	TestEqual(TEXT("black (no data) does not"), DinkWorldLife::DustinessOfGround(FLinearColor::Black), 0.f);
+	// A360: the puff is lighter than dark earth (darker, it read as smoke) and a touch darker than sand and snow (the same tone vanished on 408).
+	TestTrue(TEXT("dust on dark earth is lighter than the earth"), DinkWorldLife::DustTint(FLinearColor(0.09f, 0.065f, 0.045f)).G > 0.065f * 1.5f);
+	TestTrue(TEXT("dust on an earth path is lighter than the path"), DinkWorldLife::DustTint(FLinearColor(0.20f, 0.15f, 0.10f)).G > 0.15f);
+	TestTrue(TEXT("dust on dry sand is a touch darker than the sand"), DinkWorldLife::DustTint(FLinearColor(0.45f, 0.38f, 0.26f)).G < 0.38f);
+	TestTrue(TEXT("dust on snow stays in range"), DinkWorldLife::DustTint(FLinearColor(0.8f, 0.82f, 0.85f)).GetMax() <= 1.f);
 	return true;
 }
 

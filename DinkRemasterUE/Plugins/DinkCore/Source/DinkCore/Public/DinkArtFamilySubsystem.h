@@ -94,6 +94,8 @@ struct DINKCORE_API FDinkFamilyBinding
 	bool bShrinkOnPickup = false;
 	/** Fit a script spawn to the first picture at the base 2.5 cm per pixel, then apply sp_size. */
 	bool bFitScriptPicture = false;
+	/** "faces_camera": a flat pickup (a heart) turns its broad side to the camera, as its 1997 picture did. Presentation only. */
+	bool bFacesCamera = false;
 	/**
 	 * JSON "offset_cm": {"S439_P05": [x, y, z]}: the mesh or effect card of single placements moves by this in world axes
 	 * (cm; x east, y south, z up) after the anchor and every other rule. For the few placements whose 1997 point is not
@@ -334,6 +336,8 @@ public:
 	/** Tag on every family component and on the actors that carry one. Never DinkAuthoredArt: gameplay keeps pixel rules. */
 	static const FName FamilyTag;
 	static const FName PickupMeshTag;
+	/** Tag on the collisionless meshes of "faces_camera" rows. */
+	static const FName FacesCameraTag;
 
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	virtual void Deinitialize() override;
@@ -361,6 +365,10 @@ public:
 
 	/** The picture cards made by DressScriptSprite; UDinkGreyboxSubsystem turns them to face the camera each frame. */
 	static TArray<TWeakObjectPtr<class UStaticMeshComponent>>& ScriptPictureCards();
+	/** Registers a collisionless mesh of a "faces_camera" row for FaceCamera. */
+	static void FollowCamera(class UStaticMeshComponent& Mesh);
+	/** Turns the "faces_camera" meshes of this world within Range (cm) about their vertical axis to Camera. Returns how many it turned. */
+	static int32 FaceCamera(const UWorld& World, const FVector& Camera, double Range);
 	/** Pixel width, height and origin (x, y) of a 1997 picture "<seq>_<frame:02d>" from Data/Art/sprite_pictures.json. */
 	static bool PictureInfo(int32 Sequence, int32 Frame, FIntVector4& Out);
 	/** The same for a picture key ("<seq>_<frame:02d>" or "init_<file>_<frame:02d>"). */

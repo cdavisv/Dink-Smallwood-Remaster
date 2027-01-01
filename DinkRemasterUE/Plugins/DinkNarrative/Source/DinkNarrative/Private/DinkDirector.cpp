@@ -1348,6 +1348,8 @@ void UDinkDirector::PresentPickupScale(const FDinkSprite& Sprite, int32 Previous
 	FTransform Drawn = Pose->Rest;
 	Drawn.SetScale3D(Pose->Rest.GetScale3D() * Ratio);
 	Drawn.SetLocation(Pose->Base + (Pose->Rest.GetLocation() - Pose->Base) * Ratio);
+	// A heart turned to the camera (families.json "faces_camera") stays turned while it grows.
+	if (Pose->Mesh->ComponentHasTag(UDinkArtFamilySubsystem::FacesCameraTag)) Drawn.SetRotation(Pose->Mesh->GetRelativeTransform().GetRotation());
 	Pose->Mesh->SetRelativeTransform(Drawn);
 }
 

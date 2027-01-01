@@ -49,6 +49,12 @@ class DINKCORE_API UDinkCreatureSubsystem : public UWorldSubsystem
 	 */
 	UDinkCreatureClassComponent* PresentScriptSprite(AActor* Actor, const DinkCreatureClass::FSpriteView& Sprite, float GroundOffsetCm, float YawDeg, int32 SizePercent);
 	/**
+	 * A script that turns a sprite into another creature (the cult's girls become boncas, Bishop Nelson a slayer: s2-cbon.c, s2-cslay.c):
+	 * when the picture shown and the walk base both belong to another row than Body's, the body of that row takes its place.
+	 * Returns the new body, or nullptr when Body stays.
+	 */
+	UDinkCreatureClassComponent* ExchangeClassBody(UDinkCreatureClassComponent& Body, const DinkCreatureClass::FSpriteView& Sprite, float GroundOffsetCm, int32 SizePercent);
+	/**
 	 * add_kill_sprite's picture (dink.cpp:12359): the class's corpse where a sprite was killed, until ClearCorpses. False
 	 * when the row has no corpse for the sprite's death sequence (base_death + facing).
 	 */

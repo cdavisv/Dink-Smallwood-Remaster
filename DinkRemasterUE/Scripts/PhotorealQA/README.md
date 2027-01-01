@@ -6,6 +6,8 @@ from this folder, so they run from any checkout. `UE_ROOT` names the engine (def
 
 - `run_capture.sh <ABSOLUTE script> [engine args]`: runs one capture script (`dink.CaptureScript`: `wait`, `shot`,
   `fps` lines and console commands). In the scripts kept here `<PROJECT>` stands for the `DinkRemasterUE` folder.
+- `story_pictures.sh <chapter...>`: plays story chapters with the probe and keeps a picture of every beat and every five
+  story seconds in `Saved/StoryPictures/`, to look through the whole game by eye.
 - `round.sh <name> [--extra]`: the fixed review cameras into `Saved/PhotorealPass/lighting/<name>/` and a sheet.
 - `cal.sh <tag> [--only ...] [--var name='cmd;cmd']` + `cal_compare.py <tag>`: foliage calibration against the
   Cycles review renders; `cal2_script.py`, `cal2_compare.py`, `cal2_patches.json`: structures.
