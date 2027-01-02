@@ -1385,7 +1385,9 @@ void SDinkNarrativeOverlay::PaintNarrative(FPainterRef PRef, const UDinkStorySub
 {
 	FPainter& P = *static_cast<FPainter*>(PRef);
 	// Fade (fade_down / fade_up) under the texts, as in the original.
-	if (const float Fade = S.GetFadeAlpha(); Fade > 0.f)
+	const UWorld* FadeWorld = S.GetWorld();
+	const UDinkGreyboxSubsystem* FadeGrey = FadeWorld ? FadeWorld->GetSubsystem<UDinkGreyboxSubsystem>() : nullptr;
+	if (const float Fade = FadeGrey && FadeGrey->IsWaitingForLoadedScreen() ? 1.f : S.GetFadeAlpha(); Fade > 0.f)
 	{
 		P.Box(FVector2f::ZeroVector, P.Size(), FLinearColor(0.f, 0.f, 0.f, Fade), 0.f);
 	}

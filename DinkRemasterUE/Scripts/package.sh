@@ -46,7 +46,7 @@
 #                           UAT process group started by THIS script (and only it) is stopped and the script exits 5.
 #
 # Log: Saved/Logs/package.log. Prints one PACKAGE OK / PACKAGE FAILED line. Exit code is UAT's
-# (2 = preflight failed, 3 = UAT succeeded but the binary is missing, 4 = string-path content missing from the package:
+# (2 = preflight failed, 3 = UAT succeeded but the binary is missing, 4 = a path of this machine in the Shipping binary, or string-path content missing from the package:
 # Scripts/check_package_content.py, 5 = the no-progress watchdog stopped UAT, 6 = DINK_PACKAGE_ZEN=launch and the Zen server
 # did not answer).
 set -euo pipefail
@@ -269,6 +269,14 @@ if [[ $rc -eq 0 ]]; then
 			exit 4
 		fi
 		content_note="$(head -1 <<<"$content_note")"
+	fi
+	# A release must not carry the builder's home folder (a user name) in its program: 8-bit or UTF-16 text.
+	if [[ "$CONFIG" == Shipping ]]; then
+		wide="$(sed -E 's/[^[:alnum:]]/\\&/g; s/(\\?.)/\1\\x00/g' <<<"$HOME/")"
+		if LC_ALL=C grep -aqF "$HOME/" "$BIN" || LC_ALL=C grep -aqP "$wide" "$BIN"; then
+			echo "PACKAGE FAILED (exit 4) in ${secs}s: $(basename "$BIN") contains a path of the build machine: strings -a \"$BIN\" | grep -F \"\$HOME/\""
+			exit 4
+		fi
 	fi
 	# The credits page points to the licence texts beside the game.
 	if [[ "$TARGET" == DinkRemaster ]]; then

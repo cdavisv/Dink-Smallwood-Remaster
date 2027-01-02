@@ -519,9 +519,38 @@ void UDinkGreyboxSubsystem::UpdateLegacyCardVisibility(int32 ActiveScreenNumber)
 	for (auto It=LegacyCardVisibility.CreateIterator();It;++It) if (!It.Key().IsValid()) It.RemoveCurrent();
 }
 
+double UDinkGreyboxSubsystem::YawIntoRoom(double Yaw, const FVector2D& ToMiddle)
+{
+	if (ToMiddle.Size() < 100.0) return Yaw;
+	const double Middle = FMath::RadiansToDegrees(FMath::Atan2(ToMiddle.Y, ToMiddle.X));
+	return FMath::Abs(FMath::FindDeltaAngleDegrees(Yaw, Middle)) > 30.0 ? Middle : Yaw;
+}
+
+void UDinkGreyboxSubsystem::WaitForLoadedScreen()
+{
+	bWaitsForLoadedScreen = true;
+	APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+	const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+	const ADinkScreenVolume* Room = Pawn ? FindScreenAt(Pawn->GetActorLocation()) : nullptr;
+	if (!Room || !Room->bIndoor) return;
+	FRotator View = PC->GetControlRotation();
+	View.Yaw = YawIntoRoom(View.Yaw, FVector2D(Room->MapPixelToWorld(300., 200.) - Pawn->GetActorLocation()));
+	PC->SetControlRotation(View);
+}
+
+bool UDinkGreyboxSubsystem::IsWaitingForLoadedScreen() const
+{
+	return bWaitsForLoadedScreen || (GetWorld() && GetWorld()->GetTimeSeconds() < LoadedScreenSettledAt);
+}
+
 void UDinkGreyboxSubsystem::RefreshCurrentScreen()
 {
 	DINK_PERF_SCOPE(Dink_Greybox_RefreshScreen);
+	if (bWaitsForLoadedScreen)
+	{
+		bWaitsForLoadedScreen = false;
+		LoadedScreenSettledAt = GetWorld()->GetTimeSeconds() + LoadedScreenSettleSeconds;
+	}
 	UWorld* World = GetWorld();
 	APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
 	APawn* Pawn = PC ? PC->GetPawn() : nullptr;

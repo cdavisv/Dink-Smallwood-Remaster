@@ -70,7 +70,7 @@ void UDinkFloatingNumbers::Show(const FVector& At, int32 Value, EDinkFloatingNum
 	UTextRenderComponent* Shadow = MakeText(TEXT("Shadow"), FColor(0, 0, 0), false);
 	// The shadow sits a little behind and below the number, as seen from the camera (set each tick with the facing).
 	FLive L;
-	L.Actor = Actor; L.Text = Text; L.Shadow = Shadow; L.Start = Start;
+	L.Actor = Actor; L.Text = Text; L.Shadow = Shadow; L.Start = Start; L.Size = Size;
 	Live.Add(L);
 	Tick(0.f);
 }
@@ -97,8 +97,11 @@ void UDinkFloatingNumbers::Tick(float DeltaTime)
 		}
 		// speed 1, my -1: a steady rise for the whole second.
 		const FVector At = L.Start + FVector(0, 0, RiseCm * (L.Age / LifeSeconds));
-		const FVector ToCamera = (CameraLocation(World, At) - At).GetSafeNormal();
-		const FRotator Facing = ToCamera.Rotation();
+		const FVector ToCamera = CameraLocation(World, At) - At;
+		const FRotator Facing = ToCamera.GetSafeNormal().Rotation();
+		const float Size = SizeAt(L.Size, ToCamera.Size());
+		for (UTextRenderComponent* T : { L.Text.Get(), L.Shadow.Get() })
+			if (T && !FMath::IsNearlyEqual(T->WorldSize, Size, .5f)) T->SetWorldSize(Size);
 		Actor->SetActorLocationAndRotation(At, Facing);
 		if (UTextRenderComponent* Shadow = L.Shadow.Get())
 			Shadow->SetRelativeLocation(FVector(-1.5f, 1.5f, -1.5f) * (Shadow->WorldSize / 34.f) * 2.f);

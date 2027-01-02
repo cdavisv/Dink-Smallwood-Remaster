@@ -299,6 +299,8 @@ public:
             Test->TestEqual(TEXT("the hit took 4 of 10 hitpoints"), D->FindSprite(Monster)->GetProp(TEXT("hitpoints")), 6);
             Test->TestEqual(TEXT("one number is shown"), Numbers->Num(), 1);
             Test->TestEqual(TEXT("it is the damage"), Numbers->NewestText(), FString(TEXT("4")));
+            Test->TestEqual(TEXT("full size from the play camera's distance on"), UDinkFloatingNumbers::SizeAt(34.f, 900.), 34.f);
+            Test->TestEqual(TEXT("never larger in the picture nearer by"), UDinkFloatingNumbers::SizeAt(34.f, 300.), 17.f);
             Story->GetFacts()->SetFact(TEXT("lifemax"), 100); Story->GetFacts()->SetFact(TEXT("life"), 100);
             D->GetDink().Damage = 3; // human_brain draws Dink's damage too (D:14699)
             Next(53); return false;

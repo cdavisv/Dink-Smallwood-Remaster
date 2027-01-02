@@ -1072,7 +1072,9 @@ void UDinkStorySubsystem::EnsureOverlay()
 	{
 		return;
 	}
-	Overlay = SNew(SDinkNarrativeOverlay, this);
+	// SNew written out: its __FILE__ put the full source path into the Shipping binary (Scripts/package.sh refuses one).
+	Overlay = MakeTDecl<SDinkNarrativeOverlay>("SDinkNarrativeOverlay", "DinkStorySubsystem.cpp", __LINE__, RequiredArgs::MakeRequiredArgs(this))
+		<<= SDinkNarrativeOverlay::FArguments();
 	Viewport->AddViewportWidgetContent(Overlay.ToSharedRef(), 50);
 }
 

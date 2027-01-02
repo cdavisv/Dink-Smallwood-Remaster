@@ -147,7 +147,7 @@ struct FDinkCookedCopyPool
 
     UE::Tasks::TTask<FReady> Refill()
     {
-        return Builder.Launch(UE_SOURCE_LOCATION, [Data = Seed]()
+        return Builder.Launch(TEXT("DinkHardnessPrismCopy"), [Data = Seed]()
         {
             FReady Result;
             auto Copied = Data->Mesh->DeepCopyGeometry();

@@ -73,6 +73,18 @@ public:
 	 * and all) and then entered the saved one.
 	 */
 	void RefreshCurrentScreen();
+	/**
+	 * A script's load_screen put the player on another screen: true until the next check has entered it (up to 0.25 s)
+	 * and the room's light has settled (LoadedScreenSettleSeconds; its first frames are far too bright). The old screen's
+	 * walls and light are still there and the new one's are not, so the overlay shows black (A370). Presentation only: an earlier
+	 * check would start the new screen's scripts earlier and change the story.
+	 */
+	void WaitForLoadedScreen();
+	/** The yaw to look with from a place whose room's middle lies at ToMiddle: Yaw when it looks into the room, else straight at the
+	 *  middle (a script can put the player beside a wall with the camera on it, as s2-sec1 does in SCR_101). */
+	static double YawIntoRoom(double Yaw, const FVector2D& ToMiddle);
+	bool IsWaitingForLoadedScreen() const;
+	static constexpr double LoadedScreenSettleSeconds = .2;
 
 	/**
 	 * Set by the narrative runtime: true while a script carries the pawn through hardness (`move(1, dir, stop, 1)`), when the
@@ -184,6 +196,8 @@ private:
 	TWeakObjectPtr<ADinkScreenVolume> CurrentScreen;
 	int32 LockedScreen = 0;
 	double NextScreenCheck = 0.0;
+	bool bWaitsForLoadedScreen = false;
+	double LoadedScreenSettledAt = 0.0;
 	/** Sprite warps an sp_prop switched off until the next screen load. */
 	TSet<FString> PropOffWarps;
 
