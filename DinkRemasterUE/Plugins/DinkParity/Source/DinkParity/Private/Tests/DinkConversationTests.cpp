@@ -111,6 +111,10 @@ public:
 			Test->TestTrue(TEXT("frozen in the air Dink lands"), !Hero->GetCharacterMovement()->IsFalling() && High.Z - Hero->GetActorLocation().Z > 50.0);
 			Test->TestEqual(TEXT("...straight down"), float(FVector::Dist2D(High, Hero->GetActorLocation())), 0.f, 0.5f);
 			Test->TestEqual(TEXT("...and is held without gravity as before"), Hero->GetCharacterMovement()->GravityScale, 0.f);
+			// A gentle push of the right stick is the player's look, however small its turn in one frame.
+			Test->TestFalse(TEXT("nobody turns the view"), Hero->HasPlayerLookThisFrame());
+			Hero->PlayerLookInput(ADinkGreyboxCharacter::StickLookStep(FVector2D(.1, 0.), 1.f / 144.f));
+			Test->TestTrue(TEXT("a gentle stick does"), Hero->HasPlayerLookThisFrame());
 			Freeze(*D, false);
 			Test->TestTrue(TEXT("let go, he has his gravity again"), Hero->GetCharacterMovement()->GravityScale > 0.f);
 			return true;

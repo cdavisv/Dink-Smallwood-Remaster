@@ -234,9 +234,10 @@ bool FDinkNarrativeInputProcessor::HandleMouseButtonDownEvent(FSlateApplication&
 	// click on the focused game viewport is game input.
 	if (IsGameInputAllowed() && AcceptsClick(IsOverGameViewport(SlateApp, MouseEvent)))
 	{
-		const UDinkStorySubsystem* S = Story.Get();
+		UDinkStorySubsystem* S = Story.Get();
 		if (S && S->IsTitleOpen())
 		{
+			S->NotePadInUse(false);
 			if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
 			{
 				ProcessTitlePointer(MouseEvent.GetScreenSpacePosition(), /*bClick*/ true);
@@ -398,6 +399,7 @@ bool FDinkNarrativeInputProcessor::ProcessKeyDown(const FKey& Key, bool bRepeat)
 	{
 		return false;
 	}
+	S->NotePadInUse(Key.IsGamepadKey());
 	if (bRepeat)
 	{
 		// Held keys do nothing, but on the options page they run a slider and the highlight.
@@ -462,7 +464,7 @@ bool FDinkNarrativeInputProcessor::ProcessKeyDown(const FKey& Key, bool bRepeat)
 			S->MoveInventoryCursor(0, 1);
 			return true;
 		}
-		if (IsAttackKey(Key) || Key == EKeys::SpaceBar)
+		if (IsAttackKey(Key) || IsFreeSkipKey(Key)) // Space and gamepad A
 		{
 			S->ArmInventorySelection();
 			return true;
@@ -558,7 +560,12 @@ bool FDinkNarrativeInputProcessor::ProcessKeyDown(const FKey& Key, bool bRepeat)
 bool FDinkNarrativeInputProcessor::ProcessMouseDown(const FKey& Button)
 {
 	UDinkStorySubsystem* S = Story.Get();
-	if (!S || !S->IsReady() || Button != EKeys::LeftMouseButton)
+	if (!S || !S->IsReady())
+	{
+		return false;
+	}
+	S->NotePadInUse(false);
+	if (Button != EKeys::LeftMouseButton)
 	{
 		return false;
 	}
@@ -615,6 +622,7 @@ bool FDinkNarrativeInputProcessor::ProcessWheel(float Delta)
 	{
 		return false;
 	}
+	S->NotePadInUse(false);
 	if (S->IsTitleOpen())
 	{
 		S->MoveTitleSelection(Delta > 0.f ? -1 : 1);

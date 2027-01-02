@@ -140,6 +140,10 @@ public:
 	float WalkPaceScale() const;
 	/** Movement from the player's own controls (stick or keys; X right, Y forward, relative to the camera). */
 	void PlayerMoveInput(FVector2D Axis);
+	/** A turn of the view from the player's own controls, in input units (times InputYawScale: degrees). */
+	void PlayerLookInput(FVector2D Axis);
+	/** The look input of one frame for a right stick held at Stick (0..1): the same turn per second at every frame rate. */
+	static FVector2D StickLookStep(FVector2D Stick, float DeltaSeconds);
 	/**
 	 * 1997 input rules for the player's own keys (alpha mechanics QA, 15 Nov 2026). Entering Rooted or TurnOnly while a person
 	 * steers stops the walk at once, as the original's Dink stands for the attack. Movement fed directly (the bot, scripted
@@ -157,6 +161,8 @@ public:
 	void ClearPlayerFacing() { bPlayerFacing = false; }
 	/** True when the player's own movement keys gave input on this frame or the last (the original's sjoy direction bits). */
 	bool HasPlayerKeysThisFrame() const;
+	/** The same for the view: the player's own mouse or right stick, however little it turned. */
+	bool HasPlayerLookThisFrame() const;
 	/** Turns the pawn to Direction at once (the attack plays where it hits). */
 	void FaceDirectionNow(const FVector& Direction);
 	void ZoomCamera(float Steps);
@@ -192,7 +198,7 @@ private:
 	void StartWalking() { SetRunKeyHeld(true); }
 	void StopWalking() { SetRunKeyHeld(false); }
 	void UpdateGait(float DeltaSeconds);
-	double LastHumanMoveSeconds = -1.e9;
+	double LastHumanMoveSeconds = -1.e9, LastHumanLookSeconds = -1.e9;
 	EDinkPlayerHold PlayerHold = EDinkPlayerHold::None;
 	FVector PlayerFacing = FVector::ForwardVector;
 	bool bPlayerFacing = false;
@@ -243,6 +249,7 @@ protected:
 
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
+	void StickLook(const FInputActionValue& Value);
 };
 
 /** Game mode of the generated greybox maps: spawns ADinkGreyboxCharacter at the map's player start. */

@@ -292,8 +292,9 @@ namespace DinkOverlay
 			// Header.
 			P.Text(At(40.f, 30.f), TEXT("Inventory"), Font(TEXT("Bold"), 26.f * Scale), TextMain);
 			{
-				const float W = FPainter::KeyHintWidth({ TEXT("Enter"), TEXT("I"), TEXT("Esc") }, TEXT("Close"), Scale);
-				P.KeyHint(At(PanelW - 40.f, 38.f) - FVector2f(W, 0.f), { TEXT("Enter"), TEXT("I"), TEXT("Esc") }, TEXT("Close"), Scale);
+				const TArray<FString> Keys = S.IsPadInUse() ? TArray<FString>{ TEXT("RB"), TEXT("B") } : TArray<FString>{ TEXT("Enter"), TEXT("I"), TEXT("Esc") };
+				const float W = FPainter::KeyHintWidth(Keys, TEXT("Close"), Scale);
+				P.KeyHint(At(PanelW - 40.f, 38.f) - FVector2f(W, 0.f), Keys, TEXT("Close"), Scale);
 			}
 			P.Box(At(40.f, 86.f), FVector2f((PanelW - 80.f) * Scale, 1.f), FLinearColor(1.f, 1.f, 1.f, 0.08f), 0.f);
 
@@ -338,12 +339,16 @@ namespace DinkOverlay
 			P.Text(At(40.f, FootY + 34.f), Where, Font(TEXT("Regular"), 12.f * Scale), TextDim);
 			float X = PanelW - 40.f;
 			struct FHint { TArray<FString> Keys; FString Label; };
-			const FHint Hints[] = {
+			const TArray<FHint> KeyboardHints = {
 				{ { TEXT("F"), TEXT("Space"), TEXT("Click") }, TEXT("Arm") },
 				{ { TEXT("1-0") }, TEXT("Quick-arm") },
 				{ { TEXT("WASD"), TEXT("Arrows") }, TEXT("Move") },
 			};
-			for (const FHint& H : Hints)
+			const TArray<FHint> PadHints = {
+				{ { TEXT("A"), TEXT("X") }, TEXT("Arm") },
+				{ { TEXT("D-pad"), TEXT("Left stick") }, TEXT("Move") },
+			};
+			for (const FHint& H : S.IsPadInUse() ? PadHints : KeyboardHints)
 			{
 				const float W = FPainter::KeyHintWidth(H.Keys, H.Label, Scale) / Scale;
 				X -= W;
@@ -558,7 +563,7 @@ namespace DinkOverlay
 				// (gamepad A) skips, so Enter, E and the click keep their own jobs; while he is held they skip too.
 				UDinkDirector* Dir = S.GetDirector();
 				const bool bHeld = (Dir && Dir->GetDink().bFrozen) || S.HasButtonWait();
-				const FString Hint = bHeld ? TEXT("Space / Enter / Click") : TEXT("Space");
+				const FString Hint = S.IsPadInUse() ? TEXT("A button") : bHeld ? TEXT("Space / Enter / Click") : TEXT("Space");
 				const FVector2f HintSize = FPainter::Measure(Hint, HintFont);
 				const FVector2f ChevronCentre(Pos.X + W - 30.f, Pos.Y + H - 18.f);
 				// Measured widths come out a little short at small pixel sizes (hinting): keep a clear gap before the chevron.
@@ -737,14 +742,23 @@ namespace DinkOverlay
 			Y += 8.f;
 			P.Box(FVector2f(Pos.X + PadX, Y), FVector2f(W - 2.f * PadX, 1.f), FLinearColor(1.f, 1.f, 1.f, 0.08f), 0.f);
 			float X = Pos.X + PadX;
-			const float Gap = S.IsMainMenuUp() ? 14.f : 22.f; // five hints in the same width
-			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("W"), TEXT("S") }, TEXT("Move")) + Gap;
-			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("1-9") }, TEXT("Pick")) + Gap;
-			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("Enter"), TEXT("Space"), TEXT("Click") }, TEXT("Choose")) + Gap;
+			const bool bPad = S.IsPadInUse();
+			auto Hint = [&](const TArray<FString>& Keys, const TCHAR* Label) { X += P.KeyHint(FVector2f(X, Y + 10.f), Keys, Label) + 22.f; };
+			if (bPad)
+			{
+				Hint({ TEXT("D-pad") }, TEXT("Move"));
+				Hint({ TEXT("A") }, TEXT("Choose"));
+			}
+			else
+			{
+				Hint({ TEXT("W"), TEXT("S") }, TEXT("Move"));
+				Hint({ TEXT("1-9") }, TEXT("Pick"));
+				Hint({ TEXT("Enter"), TEXT("Space"), TEXT("Click") }, TEXT("Choose"));
+			}
 			if (S.IsMainMenuUp())
 			{
-				X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("O") }, TEXT("Options (pad: Y)")) + Gap;
-				P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("Esc") }, TEXT("Back"));
+				Hint({ bPad ? TEXT("Y") : TEXT("O") }, TEXT("Options"));
+				Hint({ bPad ? TEXT("B") : TEXT("Esc") }, TEXT("Back"));
 			}
 			P.Alpha = BaseAlpha;
 		}
@@ -831,15 +845,17 @@ namespace DinkOverlay
 			const FVector2f View = P.Size();
 			const float HintY = View.Y - 64.f * Scale;
 			float HX = X;
-			HX += P.KeyHint(FVector2f(HX, HintY), { TEXT("W"), TEXT("S") }, TEXT("Move"), Scale) + 26.f * Scale;
-			HX += P.KeyHint(FVector2f(HX, HintY), { TEXT("Enter"), TEXT("Click") }, TEXT("Select"), Scale) + 26.f * Scale;
+			const bool bPad = S.IsPadInUse();
+			auto Hint = [&](const TArray<FString>& Keys, const TCHAR* Label) { HX += P.KeyHint(FVector2f(HX, HintY), Keys, Label, Scale) + 26.f * Scale; };
+			Hint(bPad ? TArray<FString>{ TEXT("D-pad") } : TArray<FString>{ TEXT("W"), TEXT("S") }, TEXT("Move"));
+			Hint(bPad ? TArray<FString>{ TEXT("A") } : TArray<FString>{ TEXT("Enter"), TEXT("Click") }, TEXT("Select"));
 			if (T.Page == EDinkTitlePage::Options)
 			{
-				HX += P.KeyHint(FVector2f(HX, HintY), { TEXT("A"), TEXT("D") }, TEXT("Change"), Scale) + 26.f * Scale;
+				Hint(bPad ? TArray<FString>{ TEXT("Left"), TEXT("Right") } : TArray<FString>{ TEXT("A"), TEXT("D") }, TEXT("Change"));
 			}
 			if (T.Page != EDinkTitlePage::Main && T.Page != EDinkTitlePage::Notice)
 			{
-				P.KeyHint(FVector2f(HX, HintY), { TEXT("Esc") }, T.bInGame ? TEXT("Back to the game") : TEXT("Back"), Scale);
+				Hint({ bPad ? TEXT("B") : TEXT("Esc") }, T.bInGame && !S.GetActiveMenu() ? TEXT("Back to the game") : TEXT("Back")); // the 1997 menu may be under it
 			}
 			if (T.bInGame)
 			{
@@ -954,11 +970,11 @@ namespace DinkOverlay
 					P.TextCentered(FVector2f(ValueX + ValueW * 0.5f, Mid), R.Value, F, Color, true);
 					if (R.bEnabled)
 					{
-						const float A = 5.f * Scale;
+						const FSlateFontInfo ArrowFont = Font(TEXT("Bold"), 20.f * Scale); // glyphs: thin lines of this size smear
 						for (const float Side : { -1.f, 1.f })
 						{
 							const FVector2f Tip(Side < 0.f ? ValueX + 6.f * Scale : ValueX + ValueW - 6.f * Scale, Mid);
-							P.Lines({ Tip + FVector2f(-Side * A, -A), Tip, Tip + FVector2f(-Side * A, A) }, bSel ? Accent : TextDim, 2.f * Scale);
+							P.TextCentered(Tip, Side < 0.f ? TEXT("\u2039") : TEXT("\u203A"), ArrowFont, bSel ? Accent : TextDim);
 						}
 					}
 					T.ValueScreenRects.Add(Absolute(FVector2f(ValueX, Y), FVector2f(ValueW, RowSize.Y)));
@@ -1279,8 +1295,9 @@ namespace DinkOverlay
 			P.Box(PanelPos, PanelSize, FLinearColor(0.10f, 0.09f, 0.07f, 0.97f), 22.f, PanelEdge, 1.f);
 			P.Text(PanelPos + FVector2f(32.f, 22.f), TEXT("Map"), Font(TEXT("Bold"), 26.f), TextMain);
 			{
-				const float W = FPainter::KeyHintWidth({ TEXT("Enter"), TEXT("Esc"), TEXT("M") }, TEXT("Close"));
-				P.KeyHint(PanelPos + FVector2f(PanelSize.X - 32.f - W, 28.f), { TEXT("Enter"), TEXT("Esc"), TEXT("M") }, TEXT("Close"));
+				const TArray<FString> Keys = S.IsPadInUse() ? TArray<FString>{ TEXT("B"), TEXT("Back") } : TArray<FString>{ TEXT("Enter"), TEXT("Esc"), TEXT("M") };
+				const float W = FPainter::KeyHintWidth(Keys, TEXT("Close"));
+				P.KeyHint(PanelPos + FVector2f(PanelSize.X - 32.f - W, 28.f), Keys, TEXT("Close"));
 			}
 			if (Map.Screens.Num() == 0 || !Map.Bounds.bIsValid)
 			{

@@ -16,8 +16,7 @@
  *                        (Y there, or O / F10 at any time, opens the remaster's options)
  *   Back (View)          the original's map button, button6.c (keyboard M)
  * Movement, camera, run (left shoulder) and jump (A) are the character's Enhanced Input mappings. Enter or I opens the item screen
- * (the original's Enter, dink.cpp:14946-14960; FDinkNarrativeInputProcessor has its keys); it has no gamepad button yet, and there is
- * no gamepad-button screen (escape.c's "View/change gamepad buttons" is the original's own text).
+ * (the original's Enter, dink.cpp:14946-14960; FDinkNarrativeInputProcessor has its keys), and so does the right shoulder.
  */
 namespace DinkInput
 {

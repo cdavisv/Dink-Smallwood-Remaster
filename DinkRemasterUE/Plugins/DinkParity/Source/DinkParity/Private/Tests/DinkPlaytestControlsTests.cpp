@@ -436,7 +436,23 @@ bool FDinkControlsPigFeedingTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("the arm sound (18 at 42050, dink.cpp:16479)"), E.D->Audio.Cues.Num() > Cues && E.D->Audio.Cues.Last().StartsWith(TEXT("sound:18 speed=42050")));
 	TestTrue(TEXT("still open after arming"), E.Story->IsInventoryOpen());
 	E.Input->ProcessKeyUp(EKeys::F);
+	// The gamepad: the d-pad moves, A arms as it chooses everywhere else, and the key hints follow the last device (A374).
+	TestFalse(TEXT("the hints name keys"), E.Story->IsPadInUse());
+	E.Input->ProcessKeyDown(EKeys::Gamepad_DPad_Left);
+	TestTrue(TEXT("the hints name buttons"), E.Story->IsPadInUse());
+	TestTrue(TEXT("A is used"), E.Input->ProcessKeyDown(EKeys::Gamepad_FaceButton_Bottom));
+	TestEqual(TEXT("A armed the fists"), E.D->GetInventory()->GetArmedItem(), FName(TEXT("item-fst")));
+	E.Input->ProcessKeyDown(EKeys::Gamepad_DPad_Right);
+	E.Input->ProcessKeyDown(EKeys::Gamepad_FaceButton_Bottom);
+	TestEqual(TEXT("and the feed again"), E.D->GetInventory()->GetArmedItem(), FName(TEXT("item-pig")));
 	TestTrue(TEXT("Enter closes it"), E.Input->ProcessKeyDown(EKeys::Enter));
+	TestFalse(TEXT("the hints name keys again"), E.Story->IsPadInUse());
+	for (const bool bWheel : { false, true })
+	{
+		E.Story->NotePadInUse(true);
+		if (bWheel) E.Input->ProcessWheel(1.f); else E.Input->ProcessMouseDown(EKeys::RightMouseButton);
+		TestFalse(bWheel ? TEXT("the wheel means the mouse") : TEXT("any mouse button means the mouse"), E.Story->IsPadInUse());
+	}
 	TestFalse(TEXT("closed"), E.Story->IsInventoryOpen());
 	Frames(E, 6);
 	TestTrue(TEXT("game time runs again"), E.Story->GetNowMs() > Paused);

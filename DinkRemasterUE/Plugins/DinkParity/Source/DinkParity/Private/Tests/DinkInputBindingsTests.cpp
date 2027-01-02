@@ -6,6 +6,7 @@
 #include "DinkDirector.h"
 #include "DinkStorySubsystem.h"
 #include "DinkNarrativeTypes.h"
+#include "Greybox/DinkGreyboxCharacter.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkInputGamepadTest, "Dink.Input.GamepadAndKeyboardBindings", DINK_TEST_FLAGS)
 bool FDinkInputGamepadTest::RunTest(const FString& Parameters)
@@ -132,5 +133,27 @@ bool FDinkKillGameTest::RunTest(const FString& Parameters)
 	const FDinkCommandResult R = Story->GetDirector()->Execute(Instance, FDinkStoryLine::Parse(TEXT(">> kill_game"), { TEXT("cmd"), TEXT("src:1") }));
 	TestEqual(TEXT("kill_game asks to quit the application"), Quits, 1);
 	TestTrue(TEXT("and ends the script"), R.bEndScript);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDinkInputStickLookTest, "Dink.Input.StickLookSameAtEveryFrameRate", DINK_TEST_FLAGS)
+bool FDinkInputStickLookTest::RunTest(const FString& Parameters)
+{
+	// A375: the right stick turned the view by a fixed angle per frame.
+	auto OneSecond = [](FVector2D Stick, int32 Fps)
+	{
+		FVector2D Sum = FVector2D::ZeroVector;
+		for (int32 i = 0; i < Fps; ++i) Sum += ADinkGreyboxCharacter::StickLookStep(Stick, 1.f / Fps);
+		return Sum;
+	};
+	const FVector2D Full = OneSecond(FVector2D(1., 0.), 60);
+	TestTrue(TEXT("a full stick turns 180 degrees a second (times InputYawScale 2.5)"), FMath::IsNearlyEqual(Full.X * 2.5, 180., .01));
+	for (const int32 Fps : { 20, 30, 120, 144 })
+	{
+		TestTrue(FString::Printf(TEXT("the same at %d frames a second"), Fps), OneSecond(FVector2D(1., 0.), Fps).Equals(Full, 1.e-3));
+	}
+	TestTrue(TEXT("half a stick turns a quarter as fast"), FMath::IsNearlyEqual(OneSecond(FVector2D(.5, 0.), 60).X, Full.X / 4., 1.e-3));
+	TestTrue(TEXT("left turns left"), OneSecond(FVector2D(-1., 0.), 60).X < 0.);
+	TestTrue(TEXT("the vertical sign is the input's"), OneSecond(FVector2D(0., 1.), 60).Y > 0.);
 	return true;
 }
