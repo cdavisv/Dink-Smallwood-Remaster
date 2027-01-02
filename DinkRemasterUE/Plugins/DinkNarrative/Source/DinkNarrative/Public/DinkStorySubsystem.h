@@ -524,6 +524,9 @@ public:
 	bool SetOptionAt(int32 Row, float Fraction);
 	/** Applies changed picture settings once the player has settled on them (bNow: at once). Runs while the game is paused. */
 	void UpdateOptions(bool bNow = false);
+	/** Whether the player's last key came from a gamepad: the overlay's key hints then name its buttons. */
+	bool IsPadInUse() const { return bPadInUse; }
+	void NotePadInUse(bool bPad) { bPadInUse = bPad; }
 	/** Whether the menu on screen is the 1997 main menu (escape.c), which carries the hint to the options. */
 	bool IsMainMenuUp() const;
 	/** Esc, Start or B on the 1997 main menu: chooses the page's own way back ("Continue", "Nevermind"); false when there is none. */
@@ -703,6 +706,7 @@ private:
 	FDelegateHandle SaveCapturedHandle;
 	FDelegateHandle SaveAppliedHandle;
 	TSharedPtr<FDinkNarrativeInputProcessor> InputProcessor;
+	bool bPadInUse = false;
 
 	/** Stable addresses: instances are only removed between steps (RemoveFinishedInstances). */
 	TArray<TUniquePtr<FDinkScriptInstance>> Instances;

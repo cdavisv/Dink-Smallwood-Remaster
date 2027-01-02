@@ -24,7 +24,7 @@ class UDinkStorySubsystem;
  *   Esc / M          the original's main menu (escape.c) and map (button6.c), UDinkStorySubsystem::RunPlayerButton
  *
  * Precedence, first match wins (the console is never touched: nothing acts while it is open):
- *   1. Inventory open:   arrows / WASD / the wheel move the cursor; F, Left Ctrl, Space or left click arm the slot under it
+ *   1. Inventory open:   arrows / WASD / the wheel move the cursor; F, Left Ctrl, Space, gamepad A or X, or left click arm the slot under it
  *                        (the original arms with the attack button, dink.cpp:16473; Space, left click and the digits here
  *                        are the owner's 14 Nov 2026 additions, not 1997 keys); 1-9, 0 arm that item slot;
  *                        Enter, I, Escape or gamepad B close it (the original closes with Enter, dink.cpp:16630). The game is paused.

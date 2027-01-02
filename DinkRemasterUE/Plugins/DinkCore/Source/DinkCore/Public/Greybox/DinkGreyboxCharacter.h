@@ -140,6 +140,8 @@ public:
 	float WalkPaceScale() const;
 	/** Movement from the player's own controls (stick or keys; X right, Y forward, relative to the camera). */
 	void PlayerMoveInput(FVector2D Axis);
+	/** The look input of one frame for a right stick held at Stick (0..1): the same turn per second at every frame rate. */
+	static FVector2D StickLookStep(FVector2D Stick, float DeltaSeconds);
 	/**
 	 * 1997 input rules for the player's own keys (alpha mechanics QA, 15 Nov 2026). Entering Rooted or TurnOnly while a person
 	 * steers stops the walk at once, as the original's Dink stands for the attack. Movement fed directly (the bot, scripted
@@ -243,6 +245,8 @@ protected:
 
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
+	void StickLook(const FInputActionValue& Value);
+	void Turn(FVector2D Axis);
 };
 
 /** Game mode of the generated greybox maps: spawns ADinkGreyboxCharacter at the map's player start. */

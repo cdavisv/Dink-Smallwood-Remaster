@@ -234,11 +234,12 @@ bool FDinkNarrativeInputProcessor::HandleMouseButtonDownEvent(FSlateApplication&
 	// click on the focused game viewport is game input.
 	if (IsGameInputAllowed() && AcceptsClick(IsOverGameViewport(SlateApp, MouseEvent)))
 	{
-		const UDinkStorySubsystem* S = Story.Get();
+		UDinkStorySubsystem* S = Story.Get();
 		if (S && S->IsTitleOpen())
 		{
 			if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
 			{
+				S->NotePadInUse(false);
 				ProcessTitlePointer(MouseEvent.GetScreenSpacePosition(), /*bClick*/ true);
 			}
 			return false;
@@ -398,6 +399,7 @@ bool FDinkNarrativeInputProcessor::ProcessKeyDown(const FKey& Key, bool bRepeat)
 	{
 		return false;
 	}
+	S->NotePadInUse(Key.IsGamepadKey());
 	if (bRepeat)
 	{
 		// Held keys do nothing, but on the options page they run a slider and the highlight.
@@ -462,7 +464,7 @@ bool FDinkNarrativeInputProcessor::ProcessKeyDown(const FKey& Key, bool bRepeat)
 			S->MoveInventoryCursor(0, 1);
 			return true;
 		}
-		if (IsAttackKey(Key) || Key == EKeys::SpaceBar)
+		if (IsAttackKey(Key) || IsFreeSkipKey(Key)) // Space and gamepad A
 		{
 			S->ArmInventorySelection();
 			return true;
@@ -562,6 +564,7 @@ bool FDinkNarrativeInputProcessor::ProcessMouseDown(const FKey& Button)
 	{
 		return false;
 	}
+	S->NotePadInUse(false);
 	ObserveScreen(FPlatformTime::Seconds());
 	// Never an attack while the title is up, nor from the rest of the click (or double-click) that closed it.
 	if (S->IsTitleOpen() || ClickGuarded(S->GetTitleScreen().ClosedAt))
@@ -615,6 +618,7 @@ bool FDinkNarrativeInputProcessor::ProcessWheel(float Delta)
 	{
 		return false;
 	}
+	S->NotePadInUse(false);
 	if (S->IsTitleOpen())
 	{
 		S->MoveTitleSelection(Delta > 0.f ? -1 : 1);
