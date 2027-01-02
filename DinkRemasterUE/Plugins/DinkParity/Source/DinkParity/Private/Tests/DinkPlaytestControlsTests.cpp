@@ -447,6 +447,12 @@ bool FDinkControlsPigFeedingTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("and the feed again"), E.D->GetInventory()->GetArmedItem(), FName(TEXT("item-pig")));
 	TestTrue(TEXT("Enter closes it"), E.Input->ProcessKeyDown(EKeys::Enter));
 	TestFalse(TEXT("the hints name keys again"), E.Story->IsPadInUse());
+	for (const bool bWheel : { false, true })
+	{
+		E.Story->NotePadInUse(true);
+		if (bWheel) E.Input->ProcessWheel(1.f); else E.Input->ProcessMouseDown(EKeys::RightMouseButton);
+		TestFalse(bWheel ? TEXT("the wheel means the mouse") : TEXT("any mouse button means the mouse"), E.Story->IsPadInUse());
+	}
 	TestFalse(TEXT("closed"), E.Story->IsInventoryOpen());
 	Frames(E, 6);
 	TestTrue(TEXT("game time runs again"), E.Story->GetNowMs() > Paused);

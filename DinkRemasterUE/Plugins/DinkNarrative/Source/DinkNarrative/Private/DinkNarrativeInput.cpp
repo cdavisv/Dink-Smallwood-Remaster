@@ -237,9 +237,9 @@ bool FDinkNarrativeInputProcessor::HandleMouseButtonDownEvent(FSlateApplication&
 		UDinkStorySubsystem* S = Story.Get();
 		if (S && S->IsTitleOpen())
 		{
+			S->NotePadInUse(false);
 			if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
 			{
-				S->NotePadInUse(false);
 				ProcessTitlePointer(MouseEvent.GetScreenSpacePosition(), /*bClick*/ true);
 			}
 			return false;
@@ -560,11 +560,15 @@ bool FDinkNarrativeInputProcessor::ProcessKeyDown(const FKey& Key, bool bRepeat)
 bool FDinkNarrativeInputProcessor::ProcessMouseDown(const FKey& Button)
 {
 	UDinkStorySubsystem* S = Story.Get();
-	if (!S || !S->IsReady() || Button != EKeys::LeftMouseButton)
+	if (!S || !S->IsReady())
 	{
 		return false;
 	}
 	S->NotePadInUse(false);
+	if (Button != EKeys::LeftMouseButton)
+	{
+		return false;
+	}
 	ObserveScreen(FPlatformTime::Seconds());
 	// Never an attack while the title is up, nor from the rest of the click (or double-click) that closed it.
 	if (S->IsTitleOpen() || ClickGuarded(S->GetTitleScreen().ClosedAt))

@@ -351,6 +351,12 @@ bool ADinkGreyboxCharacter::HasPlayerKeysThisFrame() const
 	return World && World->GetTimeSeconds() - LastHumanMoveSeconds <= World->GetDeltaSeconds() + 1.e-3;
 }
 
+bool ADinkGreyboxCharacter::HasPlayerLookThisFrame() const
+{
+	const UWorld* World = GetWorld();
+	return World && World->GetTimeSeconds() - LastHumanLookSeconds <= World->GetDeltaSeconds() + 1.e-3;
+}
+
 bool ADinkGreyboxCharacter::GetPlayerFacing(FVector& OutDirection) const
 {
 	if (!bPlayerFacing) return false;
@@ -765,7 +771,7 @@ void ADinkGreyboxCharacter::PlayerMoveInput(FVector2D Axis)
 
 void ADinkGreyboxCharacter::Look(const FInputActionValue& Value)
 {
-	Turn(Value.Get<FVector2D>()); // the mouse: a distance, whatever time it took
+	PlayerLookInput(Value.Get<FVector2D>()); // the mouse: a distance, whatever time it took
 }
 
 FVector2D ADinkGreyboxCharacter::StickLookStep(FVector2D Stick, float DeltaSeconds)
@@ -777,11 +783,12 @@ FVector2D ADinkGreyboxCharacter::StickLookStep(FVector2D Stick, float DeltaSecon
 
 void ADinkGreyboxCharacter::StickLook(const FInputActionValue& Value)
 {
-	if (const UWorld* World = GetWorld()) Turn(StickLookStep(Value.Get<FVector2D>(), World->GetDeltaSeconds()));
+	if (const UWorld* World = GetWorld()) PlayerLookInput(StickLookStep(Value.Get<FVector2D>(), World->GetDeltaSeconds()));
 }
 
-void ADinkGreyboxCharacter::Turn(FVector2D Axis)
+void ADinkGreyboxCharacter::PlayerLookInput(FVector2D Axis)
 {
+	if (!Axis.IsZero() && GetWorld()) LastHumanLookSeconds = GetWorld()->GetTimeSeconds();
 	// The player's look speed and inverted vertical look (options menu); 100 and off leave the input as it is.
 	const FDinkPlayerSettings& Player = FDinkPlayerSettings::Get();
 	Axis *= Player.LookSpeed / 100.0;

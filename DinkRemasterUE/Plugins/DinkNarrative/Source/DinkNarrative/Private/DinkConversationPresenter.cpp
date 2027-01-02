@@ -82,7 +82,8 @@ void UDinkConversationPresenter::TurnView(AActor& Hero, const AActor& Actor, flo
 	APlayerController* PC = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
 	if (!bViewFree || !PC || !PC->PlayerCameraManager || PC->GetViewTarget() != &Hero || CVarDinkTalkCamera.GetValueOnGameThread() == 0) return;
 	const FRotator Now = PC->GetControlRotation();
-	if (ViewAge > 0.f && !Now.Equals(ViewSet, .05f))
+	const ADinkGreyboxCharacter* Person = Cast<ADinkGreyboxCharacter>(&Hero); // a gentle stick turns less than .05 degrees a frame
+	if (ViewAge > 0.f && (!Now.Equals(ViewSet, .05f) || (Person && Person->HasPlayerLookThisFrame())))
 	{
 		bViewFree = false; // the player looks around: the view is his
 		return;
