@@ -508,6 +508,11 @@ bool FDinkNarrativeInputProcessor::ProcessKeyDown(const FKey& Key, bool bRepeat)
 			S->Choose(Digit);
 			return true;
 		}
+		// The key that opened the 1997 main menu closes it again, and leaves its pages (1997: only the rows did).
+		if (DinkInput::IsBound(Key, DinkInput::EAction::MainMenu) || Key == EKeys::Gamepad_FaceButton_Right)
+		{
+			return S->MainMenuBack();
+		}
 		return false;
 	}
 	if (bConfirm && (IsFreeSkipKey(Key) || IsDinkHeld(*S)) && S->SkipDialogue())

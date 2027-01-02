@@ -542,5 +542,30 @@ bool FDinkEscapeMenuControlsTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("button 1 names the pad key (%s)"), *M->Choices[0].Text), M->Choices[0].Text.Contains(TEXT("X / RT - Attack")));
 		TestTrue(FString::Printf(TEXT("button 4 is the item screen on RB (%s)"), *M->Choices[3].Text), M->Choices[3].Text.Contains(TEXT("RB - Item Screen")));
 	}
+	// Esc, Start and B go back a page and close the menu (A373); other scripts' menus take no notice of them.
+	for (const FKey& Key : { EKeys::Escape, EKeys::Gamepad_FaceButton_Right })
+	{
+		if (!S->GetActiveMenu())
+		{
+			TestTrue(TEXT("escape.c runs again"), S->StartProcedure(TEXT("escape"), TEXT("main"), 1000) > 0);
+			S->RunUntilIdle();
+			TestTrue(TEXT("the ten slots"), S->Choose(0));
+			S->RunUntilIdle();
+		}
+		TestTrue(TEXT("back from the page"), E.Input->ProcessKeyDown(Key));
+		S->RunUntilIdle();
+		M = S->GetActiveMenu();
+		TestTrue(TEXT("the main menu again"), M && M->Choices.Num() == 6);
+		TestTrue(TEXT("and out of it"), E.Input->ProcessKeyDown(Key));
+		S->RunUntilIdle();
+		TestNull(TEXT("the menu is closed"), S->GetActiveMenu());
+	}
+	TestTrue(TEXT("escape.c runs once more"), S->StartProcedure(TEXT("escape"), TEXT("main"), 1000) > 0);
+	S->RunUntilIdle();
+	TestTrue(TEXT("Quit to Windows"), S->Choose(2));
+	S->RunUntilIdle();
+	TestTrue(TEXT("Start on the quit question"), E.Input->ProcessKeyDown(EKeys::Gamepad_Special_Right));
+	S->RunUntilIdle();
+	TestNull(TEXT("does not quit, it goes back to the game"), S->GetActiveMenu());
 	return true;
 }
