@@ -526,6 +526,8 @@ public:
 	void UpdateOptions(bool bNow = false);
 	/** Whether the menu on screen is the 1997 main menu (escape.c), which carries the hint to the options. */
 	bool IsMainMenuUp() const;
+	/** Esc, Start or B on the 1997 main menu: chooses the page's own way back ("Continue", "Nevermind"); false when there is none. */
+	bool MainMenuBack();
 	/** Tests: the picture settings the options page edits (never the user's own under automation), and the content notice on. */
 	TWeakObjectPtr<UGameUserSettings> DisplaySettingsForTests;
 	bool bContentNoticeForTests = false;

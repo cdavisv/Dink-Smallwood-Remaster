@@ -138,6 +138,23 @@ bool UDinkStorySubsystem::IsMainMenuUp() const
 	return Instance && Instance->Script == Escape;
 }
 
+bool UDinkStorySubsystem::MainMenuBack()
+{
+	if (!IsMainMenuUp()) return false;
+	// escape.c's rows that lead back, one on each of its pages
+	static const TCHAR* const Back[] = { TEXT("Continue"), TEXT("Nevermind"), TEXT("No, go back!"),
+		TEXT("I was just kidding, back to the action, please"), TEXT("Done"), TEXT("Ok") };
+	for (int32 Row = Menu.Choices.Num() - 1; Row >= 0; --Row)
+	{
+		const FString Text = Menu.Choices[Row].Text.TrimStartAndEnd();
+		for (const TCHAR* Way : Back)
+		{
+			if (Text.Equals(Way, ESearchCase::IgnoreCase)) return Choose(Row);
+		}
+	}
+	return false;
+}
+
 bool UDinkStorySubsystem::OpenOptions()
 {
 	if (!IsReady() || TitleScreen.bOpen || InventoryScreen.bOpen || GetShownBitmap() || bNewGamePending)

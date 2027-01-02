@@ -737,12 +737,14 @@ namespace DinkOverlay
 			Y += 8.f;
 			P.Box(FVector2f(Pos.X + PadX, Y), FVector2f(W - 2.f * PadX, 1.f), FLinearColor(1.f, 1.f, 1.f, 0.08f), 0.f);
 			float X = Pos.X + PadX;
-			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("W"), TEXT("S") }, TEXT("Move")) + 22.f;
-			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("1-9") }, TEXT("Pick")) + 22.f;
-			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("Enter"), TEXT("Space"), TEXT("Click") }, TEXT("Choose")) + 22.f;
+			const float Gap = S.IsMainMenuUp() ? 14.f : 22.f; // five hints in the same width
+			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("W"), TEXT("S") }, TEXT("Move")) + Gap;
+			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("1-9") }, TEXT("Pick")) + Gap;
+			X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("Enter"), TEXT("Space"), TEXT("Click") }, TEXT("Choose")) + Gap;
 			if (S.IsMainMenuUp())
 			{
-				P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("O") }, TEXT("Options (pad: Y)"));
+				X += P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("O") }, TEXT("Options (pad: Y)")) + Gap;
+				P.KeyHint(FVector2f(X, Y + 10.f), { TEXT("Esc") }, TEXT("Back"));
 			}
 			P.Alpha = BaseAlpha;
 		}
